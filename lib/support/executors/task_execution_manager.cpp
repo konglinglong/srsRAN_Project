@@ -27,6 +27,9 @@
 #include "srsran/support/executors/task_worker.h"
 #include "srsran/support/executors/task_worker_pool.h"
 #include <map>
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+#include "srsran/zig/support.h"
+#endif
 
 using namespace srsran;
 
@@ -398,6 +401,93 @@ void task_execution_manager::stop()
 
 bool task_execution_manager::add_execution_context(std::unique_ptr<task_execution_context> ctxt_to_insert)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  struct ctx_t {
+    task_execution_manager*                             manager;
+    std::unique_ptr<task_execution_context>*            pending_context;
+    task_execution_context*                             ctxt = nullptr;
+    std::vector<std::pair<std::string, task_executor*>> exec_list;
+  } ctx{this, &ctxt_to_insert};
+
+  const srsran_support_zig_exec_manager_api api{
+      &ctx,
+      [](void* raw) -> int {
+        auto* c = static_cast<ctx_t*>(raw);
+        return (c->pending_context == nullptr or *c->pending_context == nullptr) ? 1 : 0;
+      },
+      [](void* raw, const char** data, size_t* len) -> int {
+        auto* c = static_cast<ctx_t*>(raw);
+        task_execution_context* ctxt =
+            c->ctxt != nullptr ? c->ctxt : (c->pending_context != nullptr && *c->pending_context != nullptr ? c->pending_context->get() : nullptr);
+        if (ctxt == nullptr) {
+          return 0;
+        }
+        static thread_local std::string name_buf;
+        name_buf = ctxt->name();
+        *data    = name_buf.data();
+        *len     = name_buf.size();
+        return 1;
+      },
+      [](void* raw, const char* name, size_t len) -> int {
+        auto* c = static_cast<ctx_t*>(raw);
+        if (c->pending_context == nullptr or *c->pending_context == nullptr) {
+          return 0;
+        }
+        std::string ctxt_name(name, len);
+        auto ret = c->manager->contexts.insert(std::make_pair(ctxt_name, std::move(*c->pending_context)));
+        if (not ret.second) {
+          return 0;
+        }
+        c->ctxt      = ret.first->second.get();
+        c->exec_list = c->ctxt->executors();
+        return 1;
+      },
+      [](void* raw, const char* name, size_t len) {
+        auto* c = static_cast<ctx_t*>(raw);
+        c->manager->contexts.erase(std::string(name, len));
+        c->ctxt = nullptr;
+        c->exec_list.clear();
+      },
+      [](void* raw) -> size_t { return static_cast<ctx_t*>(raw)->exec_list.size(); },
+      [](void* raw, size_t idx, const char** data, size_t* len) -> int {
+        auto* c = static_cast<ctx_t*>(raw);
+        if (idx >= c->exec_list.size()) {
+          return 0;
+        }
+        *data = c->exec_list[idx].first.data();
+        *len  = c->exec_list[idx].first.size();
+        return 1;
+      },
+      [](void* raw, size_t idx) -> void* {
+        auto* c = static_cast<ctx_t*>(raw);
+        return idx < c->exec_list.size() ? static_cast<void*>(c->exec_list[idx].second) : nullptr;
+      },
+      [](void* raw, const char* name, size_t len, void* ptr) -> int {
+        auto* c = static_cast<ctx_t*>(raw);
+        std::string exec_name(name, len);
+        return c->manager->executor_list.insert(std::make_pair(exec_name, static_cast<task_executor*>(ptr))).second ? 1 : 0;
+      },
+      [](void* raw, const char* name, size_t len) {
+        auto* c = static_cast<ctx_t*>(raw);
+        c->manager->executor_list.erase(std::string(name, len));
+      },
+  };
+
+  const int status = srsran_support_zig_exec_manager_add_context(&api);
+  if (status == 0) {
+    return true;
+  }
+  if (status == 1) {
+    logger.error("Unable to create execution context. Cause: Context was not created successfully");
+  } else if (status == 2) {
+    logger.error("Unable to create execution context. Cause: Invalid name");
+  } else if (status == 3) {
+    logger.error("Unable to create execution context. Cause: A execution context with the same name already exists.");
+  } else {
+    logger.error("Unable to create executor. Cause: A executor with the same name already exists");
+  }
+  return false;
+#else
   if (ctxt_to_insert == nullptr) {
     logger.error("Unable to create execution context. Cause: Context was not created successfully");
     return false;
@@ -431,4 +521,5 @@ bool task_execution_manager::add_execution_context(std::unique_ptr<task_executio
   }
 
   return true;
+#endif
 }

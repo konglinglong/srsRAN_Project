@@ -691,3 +691,237 @@ pub export fn srsran_support_zig_sctp_set_nodelay(fd: c_int, value: c_int, err_o
     }
     return 1;
 }
+
+pub const YamlNodeApi = extern struct {
+    ctx: ?*anyopaque,
+    node_type: ?*const fn (?*anyopaque, ?*const anyopaque) callconv(.c) c_int,
+    map_key: ?*const fn (?*anyopaque, ?*const anyopaque, usize, *?[*]const u8, *usize) callconv(.c) c_int,
+    child_count: ?*const fn (?*anyopaque, ?*const anyopaque) callconv(.c) usize,
+    map_value: ?*const fn (?*anyopaque, ?*const anyopaque, usize) callconv(.c) ?*const anyopaque,
+    seq_item: ?*const fn (?*anyopaque, ?*const anyopaque, usize) callconv(.c) ?*const anyopaque,
+    scalar_data: ?*const fn (?*anyopaque, ?*const anyopaque, *usize) callconv(.c) ?[*]const u8,
+    dump_data: ?*const fn (?*anyopaque, ?*const anyopaque, *usize) callconv(.c) ?[*]const u8,
+};
+
+pub const YamlEmitApi = extern struct {
+    ctx: ?*anyopaque,
+    emit_item: ?*const fn (
+        ?*anyopaque,
+        ?[*]const u8,
+        usize,
+        ?[*]const ?[*]const u8,
+        ?[*]const usize,
+        usize,
+        ?[*]const ?[*]const u8,
+        ?[*]const usize,
+        usize,
+    ) callconv(.c) c_int,
+};
+
+const YamlFlatten = struct {
+    node_api: *const YamlNodeApi,
+    emit_api: *const YamlEmitApi,
+    arena: std.heap.ArenaAllocator,
+    prefix: std.ArrayList([]const u8),
+
+    fn init(node_api: *const YamlNodeApi, emit_api: *const YamlEmitApi) YamlFlatten {
+        return .{
+            .node_api = node_api,
+            .emit_api = emit_api,
+            .arena = std.heap.ArenaAllocator.init(std.heap.c_allocator),
+            .prefix = std.ArrayList([]const u8).empty,
+        };
+    }
+
+    fn deinit(self: *YamlFlatten) void {
+        self.prefix.deinit(std.heap.c_allocator);
+        self.arena.deinit();
+    }
+
+    fn emit(self: *YamlFlatten, name: []const u8, inputs: []const []const u8) bool {
+        const emit_cb = self.emit_api.emit_item orelse return false;
+        var parent_ptrs: [64]?[*]const u8 = undefined;
+        var parent_lens: [64]usize = undefined;
+        const n_parents = @min(self.prefix.items.len, parent_ptrs.len);
+        for (0..n_parents) |i| {
+            parent_ptrs[i] = self.prefix.items[i].ptr;
+            parent_lens[i] = self.prefix.items[i].len;
+        }
+        var input_ptrs: [64]?[*]const u8 = undefined;
+        var input_lens: [64]usize = undefined;
+        const n_inputs = @min(inputs.len, input_ptrs.len);
+        for (0..n_inputs) |i| {
+            input_ptrs[i] = inputs[i].ptr;
+            input_lens[i] = inputs[i].len;
+        }
+        return emit_cb(
+            self.emit_api.ctx,
+            name.ptr,
+            name.len,
+            &parent_ptrs,
+            &parent_lens,
+            n_parents,
+            &input_ptrs,
+            &input_lens,
+            n_inputs,
+        ) != 0;
+    }
+
+    fn pushPrefix(self: *YamlFlatten, key: []const u8) ?[]const u8 {
+        const copy = self.arena.allocator().dupe(u8, key) catch return null;
+        self.prefix.append(std.heap.c_allocator, copy) catch return null;
+        return copy;
+    }
+
+    fn flattenNode(self: *YamlFlatten, node: ?*const anyopaque) bool {
+        const napi = self.node_api;
+        const emit_cb = self.emit_api.emit_item orelse return false;
+        _ = emit_cb;
+        if (!self.emit("++", &.{})) return false;
+
+        const node_type = napi.node_type orelse return false;
+        const child_count = napi.child_count orelse return false;
+        const map_key = napi.map_key orelse return false;
+        const map_value = napi.map_value orelse return false;
+        const seq_item = napi.seq_item orelse return false;
+        const scalar_data = napi.scalar_data orelse return false;
+        const dump_data = napi.dump_data orelse return false;
+
+        const ty = node_type(napi.ctx, node);
+        if (ty == 2) {
+            const count = child_count(napi.ctx, node);
+            for (0..count) |i| {
+                var key_ptr: ?[*]const u8 = null;
+                var key_len: usize = 0;
+                if (map_key(napi.ctx, node, i, &key_ptr, &key_len) == 0) return false;
+                const key_slice: []const u8 = if (key_ptr) |p| p[0..key_len] else "";
+                const val_ptr = map_value(napi.ctx, node, i);
+                const vty = node_type(napi.ctx, val_ptr);
+                if (vty == 1) {
+                    var scalar_len: usize = 0;
+                    const scalar_ptr = scalar_data(napi.ctx, val_ptr, &scalar_len) orelse "";
+                    const value_slice = scalar_ptr[0..scalar_len];
+                    if (!self.emit(key_slice, &.{value_slice})) return false;
+                } else if (vty == 2) {
+                    _ = self.pushPrefix(key_slice) orelse return false;
+                    const ok = self.flattenNode(val_ptr);
+                    _ = self.prefix.pop();
+                    if (!ok) return false;
+                } else if (vty == 3) {
+                    const item_count = child_count(napi.ctx, val_ptr);
+                    var inputs = std.ArrayList([]const u8).empty;
+                    defer inputs.deinit(std.heap.c_allocator);
+                    for (0..item_count) |j| {
+                        const item = seq_item(napi.ctx, val_ptr, j);
+                        var dump_len: usize = 0;
+                        const dump_ptr = dump_data(napi.ctx, item, &dump_len) orelse "";
+                        inputs.append(std.heap.c_allocator, dump_ptr[0..dump_len]) catch return false;
+                    }
+                    if (!self.emit(key_slice, inputs.items)) return false;
+                } else if (vty == 4) {
+                    _ = self.pushPrefix(key_slice) orelse return false;
+                    const ok1 = self.emit("++", &.{});
+                    const ok2 = ok1 and self.emit("--", &.{});
+                    _ = self.prefix.pop();
+                    if (!ok2) return false;
+                }
+            }
+        }
+        return self.emit("--", &.{});
+    }
+};
+
+pub export fn srsran_support_zig_yaml_flatten(
+    node_api: ?*const YamlNodeApi,
+    emit_api: ?*const YamlEmitApi,
+    root: ?*const anyopaque,
+) callconv(.c) c_int {
+    const napi = node_api orelse return -1;
+    const eapi = emit_api orelse return -1;
+    var flatten = YamlFlatten.init(napi, eapi);
+    defer flatten.deinit();
+    return if (flatten.flattenNode(root)) 0 else -1;
+}
+
+pub const PriorityTryPopFn = ?*const fn (?*anyopaque, usize) callconv(.c) c_int;
+pub const PriorityTryPopBulkFn = ?*const fn (?*anyopaque, usize, usize, usize) callconv(.c) usize;
+
+pub export fn srsran_support_zig_priority_try_pop(
+    ctx: ?*anyopaque,
+    nof_queues: usize,
+    pop_fn: PriorityTryPopFn,
+) callconv(.c) c_int {
+    const f = pop_fn orelse return 0;
+    var idx: usize = 0;
+    while (idx < nof_queues) : (idx += 1) {
+        if (f(ctx, idx) != 0) return 1;
+    }
+    return 0;
+}
+
+pub export fn srsran_support_zig_priority_try_pop_bulk(
+    ctx: ?*anyopaque,
+    nof_queues: usize,
+    batch_size: usize,
+    pop_fn: PriorityTryPopBulkFn,
+) callconv(.c) usize {
+    const f = pop_fn orelse return 0;
+    var total: usize = 0;
+    var idx: usize = 0;
+    while (idx < nof_queues and total < batch_size) : (idx += 1) {
+        total += f(ctx, idx, total, batch_size - total);
+    }
+    return total;
+}
+
+pub const ExecManagerApi = extern struct {
+    ctx: ?*anyopaque,
+    is_null_context: ?*const fn (?*anyopaque) callconv(.c) c_int,
+    context_name: ?*const fn (?*anyopaque, *?[*]const u8, *usize) callconv(.c) c_int,
+    insert_context: ?*const fn (?*anyopaque, ?[*]const u8, usize) callconv(.c) c_int,
+    erase_context: ?*const fn (?*anyopaque, ?[*]const u8, usize) callconv(.c) void,
+    executor_count: ?*const fn (?*anyopaque) callconv(.c) usize,
+    executor_name: ?*const fn (?*anyopaque, usize, *?[*]const u8, *usize) callconv(.c) c_int,
+    executor_ptr: ?*const fn (?*anyopaque, usize) callconv(.c) ?*anyopaque,
+    insert_executor: ?*const fn (?*anyopaque, ?[*]const u8, usize, ?*anyopaque) callconv(.c) c_int,
+    erase_executor: ?*const fn (?*anyopaque, ?[*]const u8, usize) callconv(.c) void,
+};
+
+pub export fn srsran_support_zig_exec_manager_add_context(api: ?*const ExecManagerApi) callconv(.c) c_int {
+    const a = api orelse return 1;
+    if ((a.is_null_context orelse return 1)(a.ctx) != 0) return 1;
+    var name_ptr: ?[*]const u8 = null;
+    var name_len: usize = 0;
+    if ((a.context_name orelse return 1)(a.ctx, &name_ptr, &name_len) == 0) return 1;
+    const name: []const u8 = if (name_ptr) |p| p[0..name_len] else "";
+    if (name.len == 0) return 2;
+    if ((a.insert_context orelse return 1)(a.ctx, name.ptr, name.len) == 0) return 3;
+
+    const count = (a.executor_count orelse return 1)(a.ctx);
+    var i: usize = 0;
+    while (i < count) : (i += 1) {
+        var exec_ptr: ?[*]const u8 = null;
+        var exec_len: usize = 0;
+        if ((a.executor_name orelse return 1)(a.ctx, i, &exec_ptr, &exec_len) == 0) {
+            exec_len = 0;
+        }
+        const exec_name: []const u8 = if (exec_ptr) |p| p[0..exec_len] else "";
+        const ptr = (a.executor_ptr orelse return 1)(a.ctx, i);
+        const ok = exec_name.len != 0 and
+            (a.insert_executor orelse return 1)(a.ctx, exec_name.ptr, exec_name.len, ptr) != 0;
+        if (!ok) {
+            var j: usize = 0;
+            while (j < i) : (j += 1) {
+                var prev_ptr: ?[*]const u8 = null;
+                var prev_len: usize = 0;
+                if ((a.executor_name orelse return 1)(a.ctx, j, &prev_ptr, &prev_len) != 0) {
+                    const prev_name: []const u8 = if (prev_ptr) |p| p[0..prev_len] else "";
+                    (a.erase_executor orelse return 1)(a.ctx, prev_name.ptr, prev_name.len);
+                }
+            }
+            (a.erase_context orelse return 1)(a.ctx, name.ptr, name.len);
+            return 4;
+        }
+    }
+    return 0;
+}

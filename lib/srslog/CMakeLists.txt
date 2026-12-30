@@ -44,7 +44,7 @@ if (ENABLE_ZIG_SRSLOG)
     endif()
     add_library(srslog_zig STATIC IMPORTED)
     set_target_properties(srslog_zig PROPERTIES IMPORTED_LOCATION "${SRSRAN_ZIG_SRSLOG_LIB}")
-    target_compile_definitions(srslog PRIVATE SRSRAN_USE_ZIG_SRSLOG)
+    target_compile_definitions(srslog PUBLIC SRSRAN_USE_ZIG_SRSLOG)
     target_link_libraries(srslog srslog_zig)
 endif()
 

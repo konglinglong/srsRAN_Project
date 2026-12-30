@@ -24,6 +24,9 @@
 
 #include "srsran/srslog/shared_types.h"
 #include "srsran/srslog/sink.h"
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+#include "srsran/zig/srslog.h"
+#endif
 #include <syslog.h>
 
 namespace srslog {
@@ -45,6 +48,23 @@ public:
 
   detail::error_string write(detail::memory_buffer buffer) override
   {
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+    const int category = srslog_zig_syslog_category(buffer.data(), buffer.size());
+    switch (category) {
+      case 1:
+        syslog(LOG_WARNING, "%s", buffer.data());
+        break;
+      case 2:
+        syslog(LOG_INFO, "%s", buffer.data());
+        break;
+      case 3:
+        syslog(LOG_DEBUG, "%s", buffer.data());
+        break;
+      default:
+        syslog(LOG_ERR, "%s", buffer.data());
+        break;
+    }
+#else
     std::string entry(buffer.data(), buffer.size());
     if (entry.find("[E]") != std::string::npos) {
       syslog(LOG_ERR, "%s", buffer.data());
@@ -57,6 +77,7 @@ public:
     } else {
       syslog(LOG_ERR, "%s", buffer.data());
     }
+#endif
     // openlog syslog does not return any value.
     return {};
   }

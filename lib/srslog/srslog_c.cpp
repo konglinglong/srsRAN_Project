@@ -23,6 +23,9 @@
 #include "srsran/srslog/srslog_c.h"
 #include "srsran/srslog/srslog.h"
 #include <cstdarg>
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+#include "srsran/zig/srslog.h"
+#endif
 
 using namespace srslog;
 
@@ -153,6 +156,14 @@ const char* srslog_get_logger_id(srslog_logger* log)
 /// Translate the C API level enum to basic_levels.
 static basic_levels convert_c_enum_to_basic_levels(srslog_log_levels lvl)
 {
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  const int converted = srslog_zig_convert_c_level(static_cast<int>(lvl));
+  if (converted >= 0 && converted <= static_cast<int>(basic_levels::LAST)) {
+    return static_cast<basic_levels>(converted);
+  }
+  assert(false && "Invalid enum value");
+  return basic_levels::none;
+#else
   switch (lvl) {
     case srslog_lvl_none:
       return basic_levels::none;
@@ -168,6 +179,7 @@ static basic_levels convert_c_enum_to_basic_levels(srslog_log_levels lvl)
 
   assert(false && "Invalid enum value");
   return basic_levels::none;
+#endif
 }
 
 void srslog_set_logger_level(srslog_logger* log, srslog_log_levels lvl)

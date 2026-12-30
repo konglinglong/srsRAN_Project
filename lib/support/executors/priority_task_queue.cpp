@@ -27,6 +27,9 @@
 #include "srsran/adt/mutexed_mpmc_queue.h"
 #include "srsran/adt/mutexed_mpsc_queue.h"
 #include "srsran/adt/spsc_queue.h"
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+#include "srsran/zig/support.h"
+#endif
 
 using namespace srsran;
 
@@ -173,6 +176,17 @@ bool detail::priority_task_queue::try_push(task_priority prio, unique_task task)
 
 bool detail::priority_task_queue::try_pop(unique_task& t)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  struct ctx_t {
+    std::vector<std::unique_ptr<detail::any_task_queue>>* queues;
+    unique_task*                                          task;
+  } ctx{&queues, &t};
+  auto pop_fn = [](void* raw_ctx, size_t idx) -> int {
+    auto* c = static_cast<ctx_t*>(raw_ctx);
+    return (*c->queues)[idx]->try_pop(*c->task) ? 1 : 0;
+  };
+  return srsran_support_zig_priority_try_pop(&ctx, queues.size(), pop_fn) != 0;
+#else
   // Iterate through all priority levels, starting from the max priority, and try to pop a task from the queue.
   for (unsigned prio_idx = 0, nof_queues = queues.size(); prio_idx != nof_queues; ++prio_idx) {
     if (queues[prio_idx]->try_pop(t)) {
@@ -180,10 +194,22 @@ bool detail::priority_task_queue::try_pop(unique_task& t)
     }
   }
   return false;
+#endif
 }
 
 size_t detail::priority_task_queue::try_pop_bulk(span<unique_task> batch)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  struct ctx_t {
+    std::vector<std::unique_ptr<detail::any_task_queue>>* queues;
+    span<unique_task>                                     batch;
+  } ctx{&queues, batch};
+  auto pop_fn = [](void* raw_ctx, size_t idx, size_t offset, size_t max_count) -> size_t {
+    auto* c = static_cast<ctx_t*>(raw_ctx);
+    return (*c->queues)[idx]->try_pop_bulk(c->batch.subspan(offset, max_count));
+  };
+  return srsran_support_zig_priority_try_pop_bulk(&ctx, queues.size(), batch.size(), pop_fn);
+#else
   // Iterate through all priority levels, starting from the max priority.
   size_t total_popped = 0;
   for (unsigned prio_idx = 0, nof_queues = queues.size(); prio_idx != nof_queues; ++prio_idx) {
@@ -194,6 +220,7 @@ size_t detail::priority_task_queue::try_pop_bulk(span<unique_task> batch)
   }
   // Return the number of tasks popped.
   return total_popped;
+#endif
 }
 
 bool detail::priority_task_queue::pop_blocking(unique_task& t)
@@ -232,6 +259,17 @@ detail::priority_task_queue::consumer_type::~consumer_type() = default;
 
 bool detail::priority_task_queue::consumer_type::try_pop(unique_task& t)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  struct ctx_t {
+    std::vector<std::unique_ptr<detail::any_task_consumer>>* consumers;
+    unique_task*                                             task;
+  } ctx{&consumers, &t};
+  auto pop_fn = [](void* raw_ctx, size_t idx) -> int {
+    auto* c = static_cast<ctx_t*>(raw_ctx);
+    return (*c->consumers)[idx]->try_pop(*c->task) ? 1 : 0;
+  };
+  return srsran_support_zig_priority_try_pop(&ctx, consumers.size(), pop_fn) != 0;
+#else
   // Iterate through all priority levels, starting from the max priority, and try to pop a task from the queue.
   for (unsigned prio_idx = 0, nof_queues = consumers.size(); prio_idx != nof_queues; ++prio_idx) {
     if (consumers[prio_idx]->try_pop(t)) {
@@ -239,10 +277,22 @@ bool detail::priority_task_queue::consumer_type::try_pop(unique_task& t)
     }
   }
   return false;
+#endif
 }
 
 size_t detail::priority_task_queue::consumer_type::try_pop_bulk(span<unique_task> batch)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  struct ctx_t {
+    std::vector<std::unique_ptr<detail::any_task_consumer>>* consumers;
+    span<unique_task>                                        batch;
+  } ctx{&consumers, batch};
+  auto pop_fn = [](void* raw_ctx, size_t idx, size_t offset, size_t max_count) -> size_t {
+    auto* c = static_cast<ctx_t*>(raw_ctx);
+    return (*c->consumers)[idx]->try_pop_bulk(c->batch.subspan(offset, max_count));
+  };
+  return srsran_support_zig_priority_try_pop_bulk(&ctx, consumers.size(), batch.size(), pop_fn);
+#else
   // Iterate through all priority levels, starting from the max priority, and try to pop a task from the queue.
   size_t total_popped = 0;
   for (unsigned prio_idx = 0, nof_queues = consumers.size(); prio_idx != nof_queues; ++prio_idx) {
@@ -252,6 +302,7 @@ size_t detail::priority_task_queue::consumer_type::try_pop_bulk(span<unique_task
     }
   }
   return total_popped;
+#endif
 }
 
 bool detail::priority_task_queue::consumer_type::pop_blocking(unique_task& t)

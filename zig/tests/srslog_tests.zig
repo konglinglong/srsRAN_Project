@@ -88,3 +88,15 @@ test "trace time and threshold helpers" {
     try std.testing.expectEqual(@as(c_int, 1), srslog.srslog_zig_duration_exceeds(10, 10));
     try std.testing.expectEqual(@as(c_int, 0), srslog.srslog_zig_duration_exceeds(9, 10));
 }
+
+test "srslog sink/c helpers" {
+    const data = "[W] warning text";
+    try std.testing.expectEqual(@as(c_int, 1), srslog.srslog_zig_syslog_category(data.ptr, data.len));
+    try std.testing.expectEqual(@as(c_int, 0), srslog.srslog_zig_syslog_category("plain", 5));
+    var size: u64 = 100;
+    try std.testing.expectEqual(@as(c_int, 0), srslog.srslog_zig_file_update_size(500, &size, 200));
+    try std.testing.expectEqual(@as(c_int, 1), srslog.srslog_zig_file_update_size(500, &size, 200));
+    try std.testing.expectEqual(@as(u64, 500), size);
+    try std.testing.expectEqual(@as(c_int, 3), srslog.srslog_zig_convert_c_level(3));
+    try std.testing.expectEqual(@as(c_int, -1), srslog.srslog_zig_convert_c_level(9));
+}

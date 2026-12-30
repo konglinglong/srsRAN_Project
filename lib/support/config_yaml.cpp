@@ -23,10 +23,166 @@
 #include "srsran/support/config_parsers.h"
 #include "srsran/support/error_handling.h"
 #include <yaml-cpp/yaml.h>
+#include <deque>
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+#include "srsran/zig/support.h"
+#endif
 
 using namespace srsran;
 
 namespace {
+
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+/// Adapter that exposes yaml-cpp nodes to the Zig flattening implementation.
+class zig_yaml_adapter
+{
+public:
+  std::deque<YAML::Node>              nodes;
+  std::string                         key_buf;
+  std::string                         dump_buf;
+  std::string                         error;
+  std::vector<CLI::ConfigItem>*       results;
+
+  static int node_type(void* ctx, const void* raw_node)
+  {
+    auto& adapter = *static_cast<zig_yaml_adapter*>(ctx);
+    const auto& n = *static_cast<const YAML::Node*>(raw_node);
+    try {
+      if (n.IsScalar()) {
+        return 1;
+      }
+      if (n.IsMap()) {
+        return 2;
+      }
+      if (n.IsSequence()) {
+        return 3;
+      }
+      if (n.IsDefined() && n.IsNull()) {
+        return 4;
+      }
+    } catch (const YAML::Exception& ex) {
+      adapter.error = std::string("Error parsing YAML configuration file: ") + ex.what();
+    }
+    return 0;
+  }
+
+  static int map_key(void* ctx, const void* raw_node, size_t index, const char** data, size_t* len)
+  {
+    auto& adapter = *static_cast<zig_yaml_adapter*>(ctx);
+    const auto& n = *static_cast<const YAML::Node*>(raw_node);
+    try {
+      auto it = n.begin();
+      std::advance(it, index);
+      const YAML::Node key_node = it->first;
+      adapter.key_buf    = key_node.as<std::string>();
+      *data              = adapter.key_buf.data();
+      *len               = adapter.key_buf.size();
+      return 1;
+    } catch (const YAML::Exception& ex) {
+      adapter.error = std::string("Error parsing YAML configuration file: ") + ex.what();
+      return 0;
+    }
+  }
+
+  static size_t child_count(void* ctx, const void* raw_node)
+  {
+    auto& adapter = *static_cast<zig_yaml_adapter*>(ctx);
+    const auto& n = *static_cast<const YAML::Node*>(raw_node);
+    (void)adapter;
+    try {
+      return n.size();
+    } catch (...) {
+      return 0;
+    }
+  }
+
+  static const void* map_value(void* ctx, const void* raw_node, size_t index)
+  {
+    auto& adapter = *static_cast<zig_yaml_adapter*>(ctx);
+    const auto& n = *static_cast<const YAML::Node*>(raw_node);
+    try {
+      auto it = n.begin();
+      std::advance(it, index);
+      adapter.nodes.emplace_back(it->second);
+      return &adapter.nodes.back();
+    } catch (const YAML::Exception& ex) {
+      adapter.error = std::string("Error parsing YAML configuration file: ") + ex.what();
+      return nullptr;
+    }
+  }
+
+  static const void* seq_item(void* ctx, const void* raw_node, size_t index)
+  {
+    auto& adapter = *static_cast<zig_yaml_adapter*>(ctx);
+    const auto& n = *static_cast<const YAML::Node*>(raw_node);
+    try {
+      auto it = n.begin();
+      std::advance(it, index);
+      adapter.nodes.emplace_back(*it);
+      return &adapter.nodes.back();
+    } catch (const YAML::Exception& ex) {
+      adapter.error = std::string("Error parsing YAML configuration file: ") + ex.what();
+      return nullptr;
+    }
+  }
+
+  static const char* scalar_data(void* ctx, const void* raw_node, size_t* len)
+  {
+    (void)ctx;
+    const auto& n = *static_cast<const YAML::Node*>(raw_node);
+    try {
+      const std::string& scalar = n.Scalar();
+      *len                      = scalar.size();
+      return scalar.data();
+    } catch (...) {
+      *len = 0;
+      return nullptr;
+    }
+  }
+
+  static const char* dump_data(void* ctx, const void* raw_node, size_t* len)
+  {
+    auto& adapter = *static_cast<zig_yaml_adapter*>(ctx);
+    const auto& n = *static_cast<const YAML::Node*>(raw_node);
+    try {
+      adapter.dump_buf = YAML::Dump(n);
+      *len             = adapter.dump_buf.size();
+      return adapter.dump_buf.data();
+    } catch (const YAML::Exception& ex) {
+      adapter.error = std::string("Error parsing YAML configuration file: ") + ex.what();
+      *len = 0;
+      return nullptr;
+    }
+  }
+
+  static int emit_item(void* ctx,
+                       const char* name,
+                       size_t name_len,
+                       const char* const* parents,
+                       const size_t* parent_lens,
+                       size_t nof_parents,
+                       const char* const* inputs,
+                       const size_t* input_lens,
+                       size_t nof_inputs)
+  {
+    auto& adapter = *static_cast<zig_yaml_adapter*>(ctx);
+    try {
+      CLI::ConfigItem item;
+      item.name.assign(name, name_len);
+      for (size_t i = 0; i != nof_parents; ++i) {
+        item.parents.emplace_back(parents[i], parent_lens[i]);
+      }
+      for (size_t i = 0; i != nof_inputs; ++i) {
+        item.inputs.emplace_back(inputs[i], input_lens[i]);
+      }
+      adapter.results->push_back(std::move(item));
+      return 1;
+    } catch (...) {
+      return 0;
+    }
+  }
+};
+#endif
 
 /// \brief YAML configuration parser implementation.
 class yaml_config_parser : public CLI::Config
@@ -113,10 +269,31 @@ std::vector<CLI::ConfigItem> yaml_config_parser::from_config(std::istream& input
   } catch (const YAML::ParserException& ex) {
     throw CLI::FileError(std::string("Error parsing YAML configuration file: ") + ex.what());
   }
-
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  std::vector<CLI::ConfigItem> results;
+  zig_yaml_adapter             adapter;
+  adapter.results = &results;
+  srsran_support_zig_yaml_node_api node_api{
+      &adapter,
+      zig_yaml_adapter::node_type,
+      zig_yaml_adapter::map_key,
+      zig_yaml_adapter::child_count,
+      zig_yaml_adapter::map_value,
+      zig_yaml_adapter::seq_item,
+      zig_yaml_adapter::scalar_data,
+      zig_yaml_adapter::dump_data};
+  srsran_support_zig_yaml_emit_api emit_api{&adapter, zig_yaml_adapter::emit_item};
+  if (srsran_support_zig_yaml_flatten(&node_api, &emit_api, &config) != SRSRAN_SUPPORT_ZIG_OK) {
+    throw CLI::FileError(adapter.error.empty() ? std::string("Error parsing YAML configuration file")
+                                                : adapter.error);
+  }
+  return results;
+#else
   return from_config_impl(config);
+#endif
 }
 
+#ifndef SRSRAN_USE_ZIG_SUPPORT
 std::vector<CLI::ConfigItem> yaml_config_parser::from_config_impl(const YAML::Node&               config,
                                                                   const std::vector<std::string>& prefix) const
 {
@@ -201,6 +378,8 @@ std::vector<CLI::ConfigItem> yaml_config_parser::from_config_impl(const YAML::No
 
   return results;
 }
+
+#endif
 
 std::unique_ptr<CLI::Config> srsran::create_yaml_config_parser()
 {

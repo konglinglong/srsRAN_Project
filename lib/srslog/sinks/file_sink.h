@@ -24,6 +24,9 @@
 
 #include "file_utils.h"
 #include "srsran/srslog/sink.h"
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+#include "srsran/zig/srslog.h"
+#endif
 
 namespace srslog {
 
@@ -97,12 +100,19 @@ private:
   detail::error_string handle_rotation(size_t size)
   {
     assert(handler && "Expected a valid file handle");
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+    if (srslog_zig_file_update_size(max_size, &current_size, size) != 0) {
+      current_size = size;
+      return create_file();
+    }
+#else
     current_size += size;
     if (max_size && current_size >= max_size) {
       // TODO: consider handle_eof() here
       current_size = size;
       return create_file();
     }
+#endif
     return {};
   }
 

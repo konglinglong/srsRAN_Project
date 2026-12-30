@@ -23,6 +23,9 @@
 #pragma once
 
 #include "srsran/srslog/sink.h"
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+#include "srsran/zig/srslog.h"
+#endif
 
 namespace srslog {
 
@@ -44,15 +47,23 @@ public:
   detail::error_string write(detail::memory_buffer buffer) override
   {
     assert(handle && "Invalid stream handle");
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+    srslog_zig_stream_write(handle, buffer.data(), buffer.size(), 1);
+#else
     std::fwrite(buffer.data(), sizeof(char), buffer.size(), handle);
     // We want to see the output instantly.
     std::fflush(handle);
+#endif
     return {};
   }
 
   detail::error_string flush() override
   {
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+    srslog_zig_stream_flush(handle);
+#else
     std::fflush(handle);
+#endif
     return {};
   }
 

@@ -5,6 +5,8 @@
 
 const std = @import("std");
 extern "c" fn usleep(usec: c_uint) c_int;
+extern "c" fn fwrite(ptr: ?*const anyopaque, size: usize, nmemb: usize, stream: ?*anyopaque) usize;
+extern "c" fn fflush(stream: ?*anyopaque) c_int;
 
 pub const AppendFn = ?*const fn (?*anyopaque, [*]const u8, usize) callconv(.c) void;
 
@@ -280,4 +282,44 @@ pub export fn srslog_zig_format_trace_time(out: ?[*]u8, out_len: usize) callconv
 
 pub export fn srslog_zig_duration_exceeds(elapsed_us: i64, threshold_us: i64) callconv(.c) c_int {
     return if (elapsed_us >= threshold_us) 1 else 0;
+}
+
+pub export fn srslog_zig_stream_write(file_handle: ?*anyopaque, data: ?[*]const u8, len: usize, flush: c_int) callconv(.c) c_int {
+    if (len != 0) {
+        const src = data orelse return 0;
+        if (fwrite(src, 1, len, file_handle) != len) return 0;
+    }
+    if (flush != 0 and fflush(file_handle) != 0) return 0;
+    return 1;
+}
+
+pub export fn srslog_zig_stream_flush(file_handle: ?*anyopaque) callconv(.c) c_int {
+    return if (fflush(file_handle) == 0) 1 else 0;
+}
+
+fn containsSlice(haystack: []const u8, needle: []const u8) bool {
+    return std.mem.indexOf(u8, haystack, needle) != null;
+}
+
+pub export fn srslog_zig_syslog_category(data: ?[*]const u8, len: usize) callconv(.c) c_int {
+    const src = data orelse return 0;
+    const text = src[0..len];
+    if (containsSlice(text, "[E]")) return 0;
+    if (containsSlice(text, "[W]")) return 1;
+    if (containsSlice(text, "[I]")) return 2;
+    if (containsSlice(text, "[D]")) return 3;
+    return 0;
+}
+
+pub export fn srslog_zig_file_update_size(max_size: u64, current_size: ?*u64, write_size: u64) callconv(.c) c_int {
+    const cur = current_size orelse return 0;
+    cur.* +%= write_size;
+    return if (max_size != 0 and cur.* >= max_size) 1 else 0;
+}
+
+pub export fn srslog_zig_convert_c_level(c_level: c_int) callconv(.c) c_int {
+    return switch (c_level) {
+        0...4 => c_level,
+        else => -1,
+    };
 }

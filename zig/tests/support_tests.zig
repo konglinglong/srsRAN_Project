@@ -203,3 +203,189 @@ test "timer, epoll and sctp helpers" {
     try std.testing.expectEqual(@as(c_int, 2), support.srsran_support_zig_epoll_classify(0x008));
     try std.testing.expectEqual(@as(c_int, 3), support.srsran_support_zig_epoll_classify(0x004));
 }
+
+const YamlTestNode = struct {
+    kind: u8,
+    key: []const u8,
+    scalar: []const u8 = "",
+    children: []const YamlTestNode = &.{},
+};
+
+test "yaml flatten emits markers, scalar, map, sequence and null" {
+    const nodes = [_]YamlTestNode{
+        .{ .kind = 2, .key = "", .children = &.{
+            .{ .kind = 1, .key = "a", .scalar = "1" },
+            .{ .kind = 2, .key = "m", .children = &.{
+                .{ .kind = 1, .key = "b", .scalar = "two" },
+            } },
+            .{ .kind = 3, .key = "s", .children = &.{
+                .{ .kind = 1, .key = "", .scalar = "x" },
+                .{ .kind = 1, .key = "", .scalar = "y" },
+            } },
+            .{ .kind = 4, .key = "n" },
+        } },
+    };
+    const Api = struct {
+        fn ty(_: ?*anyopaque, n: ?*const anyopaque) callconv(.c) c_int {
+            const node: *const YamlTestNode = @ptrCast(@alignCast(n.?));
+            return node.kind;
+        }
+        fn count(_: ?*anyopaque, n: ?*const anyopaque) callconv(.c) usize {
+            const node: *const YamlTestNode = @ptrCast(@alignCast(n.?));
+            return node.children.len;
+        }
+        fn mapKey(_: ?*anyopaque, n: ?*const anyopaque, i: usize, data: *?[*]const u8, len: *usize) callconv(.c) c_int {
+            const node: *const YamlTestNode = @ptrCast(@alignCast(n.?));
+            data.* = node.children[i].key.ptr;
+            len.* = node.children[i].key.len;
+            return 1;
+        }
+        fn mapValue(_: ?*anyopaque, n: ?*const anyopaque, i: usize) callconv(.c) ?*const anyopaque {
+            const node: *const YamlTestNode = @ptrCast(@alignCast(n.?));
+            return &node.children[i];
+        }
+        fn seqItem(_: ?*anyopaque, n: ?*const anyopaque, i: usize) callconv(.c) ?*const anyopaque {
+            const node: *const YamlTestNode = @ptrCast(@alignCast(n.?));
+            return &node.children[i];
+        }
+        fn scalar(_: ?*anyopaque, n: ?*const anyopaque, len: *usize) callconv(.c) ?[*]const u8 {
+            const node: *const YamlTestNode = @ptrCast(@alignCast(n.?));
+            len.* = node.scalar.len;
+            return node.scalar.ptr;
+        }
+        fn dump(_: ?*anyopaque, n: ?*const anyopaque, len: *usize) callconv(.c) ?[*]const u8 {
+            return scalar(null, n, len);
+        }
+        fn emit(ctx: ?*anyopaque, name: ?[*]const u8, name_len: usize, parents: ?[*]const ?[*]const u8, parent_lens: ?[*]const usize, n_parents: usize, inputs: ?[*]const ?[*]const u8, input_lens: ?[*]const usize, n_inputs: usize) callconv(.c) c_int {
+            const out: *std.ArrayList(u8) = @ptrCast(@alignCast(ctx.?));
+            for (0..n_parents) |i| {
+                out.appendSlice(std.testing.allocator, parents.?[i].?[0..parent_lens.?[i]]) catch return 0;
+                out.appendSlice(std.testing.allocator, "/") catch return 0;
+            }
+            out.appendSlice(std.testing.allocator, name.?[0..name_len]) catch return 0;
+            if (n_inputs > 0) {
+                out.appendSlice(std.testing.allocator, "[") catch return 0;
+                for (0..n_inputs) |i| {
+                    if (i != 0) out.appendSlice(std.testing.allocator, ",") catch return 0;
+                    out.appendSlice(std.testing.allocator, inputs.?[i].?[0..input_lens.?[i]]) catch return 0;
+                }
+                out.appendSlice(std.testing.allocator, "]") catch return 0;
+            }
+            out.appendSlice(std.testing.allocator, ";") catch return 0;
+            return 1;
+        }
+    };
+    var output = std.ArrayList(u8).empty;
+    defer output.deinit(std.testing.allocator);
+    var napi = support.YamlNodeApi{
+        .ctx = null,
+        .node_type = Api.ty,
+        .map_key = Api.mapKey,
+        .child_count = Api.count,
+        .map_value = Api.mapValue,
+        .seq_item = Api.seqItem,
+        .scalar_data = Api.scalar,
+        .dump_data = Api.dump,
+    };
+    var eapi = support.YamlEmitApi{ .ctx = &output, .emit_item = Api.emit };
+    try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_yaml_flatten(&napi, &eapi, &nodes[0]));
+    try std.testing.expectEqualStrings(
+        "++;a[1];m/++;m/b[two];m/--;s[x,y];n/++;n/--;--;",
+        output.items,
+    );
+}
+
+test "priority pop tries queues in order and bulk fills" {
+    const Ctx = struct {
+        vals: [3]u32 = .{ 0, 2, 1 },
+        popped: [3]u32 = .{ 0, 0, 0 },
+        fn tryPop(raw: ?*anyopaque, idx: usize) callconv(.c) c_int {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            if (self.popped[idx] >= self.vals[idx]) return 0;
+            self.popped[idx] += 1;
+            return 1;
+        }
+        fn tryBulk(raw: ?*anyopaque, idx: usize, offset: usize, max: usize) callconv(.c) usize {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            _ = offset;
+            const avail = self.vals[idx] - self.popped[idx];
+            const take = @min(avail, max);
+            self.popped[idx] += take;
+            return take;
+        }
+    };
+    var ctx = Ctx{};
+    try std.testing.expectEqual(@as(c_int, 1), support.srsran_support_zig_priority_try_pop(&ctx, 3, Ctx.tryPop));
+    try std.testing.expectEqual(@as(u32, 1), ctx.popped[1]);
+    ctx.popped = .{ 0, 0, 0 };
+    try std.testing.expectEqual(@as(usize, 3), support.srsran_support_zig_priority_try_pop_bulk(&ctx, 3, 4, Ctx.tryBulk));
+    try std.testing.expectEqual(@as(u32, 2), ctx.popped[1]);
+    try std.testing.expectEqual(@as(u32, 1), ctx.popped[2]);
+    try std.testing.expectEqual(@as(u32, 0), ctx.popped[0]);
+}
+
+test "execution manager add context rollback" {
+    const Ctx = struct {
+        inserted_ctx: bool = false,
+        executors: [2][]const u8 = .{ "a", "a" },
+        inserted_execs: u32 = 0,
+        erased_execs: u32 = 0,
+        rolled_back_ctx: bool = false,
+        fn isNull(_: ?*anyopaque) callconv(.c) c_int {
+            return 0;
+        }
+        fn ctxName(_: ?*anyopaque, data: *?[*]const u8, len: *usize) callconv(.c) c_int {
+            data.* = "ctx".ptr;
+            len.* = 3;
+            return 1;
+        }
+        fn insertCtx(raw: ?*anyopaque, _: ?[*]const u8, _: usize) callconv(.c) c_int {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            self.inserted_ctx = true;
+            return 1;
+        }
+        fn eraseCtx(raw: ?*anyopaque, _: ?[*]const u8, _: usize) callconv(.c) void {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            self.rolled_back_ctx = true;
+        }
+        fn count(_: ?*anyopaque) callconv(.c) usize {
+            return 2;
+        }
+        fn execName(raw: ?*anyopaque, idx: usize, data: *?[*]const u8, len: *usize) callconv(.c) c_int {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            data.* = self.executors[idx].ptr;
+            len.* = self.executors[idx].len;
+            return 1;
+        }
+        fn execPtr(_: ?*anyopaque, idx: usize) callconv(.c) ?*anyopaque {
+            return @ptrFromInt(idx + 1);
+        }
+        fn insertExec(raw: ?*anyopaque, _: ?[*]const u8, _: usize, _: ?*anyopaque) callconv(.c) c_int {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            if (self.inserted_execs >= 1) return 0;
+            self.inserted_execs += 1;
+            return 1;
+        }
+        fn eraseExec(raw: ?*anyopaque, _: ?[*]const u8, _: usize) callconv(.c) void {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            self.erased_execs += 1;
+        }
+    };
+    var ctx = Ctx{};
+    const api = support.ExecManagerApi{
+        .ctx = &ctx,
+        .is_null_context = Ctx.isNull,
+        .context_name = Ctx.ctxName,
+        .insert_context = Ctx.insertCtx,
+        .erase_context = Ctx.eraseCtx,
+        .executor_count = Ctx.count,
+        .executor_name = Ctx.execName,
+        .executor_ptr = Ctx.execPtr,
+        .insert_executor = Ctx.insertExec,
+        .erase_executor = Ctx.eraseExec,
+    };
+    try std.testing.expectEqual(@as(c_int, 4), support.srsran_support_zig_exec_manager_add_context(&api));
+    try std.testing.expect(ctx.inserted_ctx);
+    try std.testing.expect(ctx.rolled_back_ctx);
+    try std.testing.expectEqual(@as(u32, 1), ctx.erased_execs);
+}

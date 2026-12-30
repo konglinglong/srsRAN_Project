@@ -171,6 +171,78 @@ int srsran_support_zig_epoll_classify(uint32_t events);
 int srsran_support_zig_sctp_set_nodelay(int fd, int value, int* err);
 
 
+
+/// \brief YAML config tree adapter callbacks used by Zig config flattening.
+struct srsran_support_zig_yaml_node_api {
+  void* ctx;
+  /// 1=scalar, 2=map, 3=sequence, 4=defined null, 0=other/undefined.
+  int (*node_type)(void* ctx, const void* node);
+  /// Writes the key of a map entry. Returns non-zero on success.
+  int (*map_key)(void* ctx, const void* node, size_t index, const char** data, size_t* len);
+  /// Returns number of map entries or sequence elements.
+  size_t (*child_count)(void* ctx, const void* node);
+  /// Returns opaque pointer to map value at index.
+  const void* (*map_value)(void* ctx, const void* node, size_t index);
+  /// Returns opaque pointer to sequence item at index.
+  const void* (*seq_item)(void* ctx, const void* node, size_t index);
+  /// Returns scalar data of node.
+  const char* (*scalar_data)(void* ctx, const void* node, size_t* len);
+  /// Returns dumped scalar/sequence item text.
+  const char* (*dump_data)(void* ctx, const void* node, size_t* len);
+};
+
+struct srsran_support_zig_yaml_emit_api {
+  void* ctx;
+  int (*emit_item)(void*                                ctx,
+                   const char*                          name,
+                   size_t                               name_len,
+                   const char* const*                   parents,
+                   const size_t*                        parent_lens,
+                   size_t                               nof_parents,
+                   const char* const*                   inputs,
+                   const size_t*                        input_lens,
+                   size_t                               nof_inputs);
+};
+
+/// \brief Flattens a YAML config tree into CLI ConfigItem emission callbacks.
+/// \return SRSRAN_SUPPORT_ZIG_OK on success, -1 on adapter error.
+int srsran_support_zig_yaml_flatten(const struct srsran_support_zig_yaml_node_api* node_api,
+                                    const struct srsran_support_zig_yaml_emit_api* emit_api,
+                                    const void*                                  root);
+
+
+
+/// \brief Priority queue pop helpers using callbacks.
+typedef int (*srsran_support_zig_priority_try_pop_fn)(void* ctx, size_t queue_idx);
+typedef size_t (*srsran_support_zig_priority_try_pop_bulk_fn)(void* ctx,
+                                                              size_t queue_idx,
+                                                              size_t offset,
+                                                              size_t max_count);
+int    srsran_support_zig_priority_try_pop(void* ctx, size_t nof_queues, srsran_support_zig_priority_try_pop_fn fn);
+size_t srsran_support_zig_priority_try_pop_bulk(void*                                  ctx,
+                                                size_t                                 nof_queues,
+                                                size_t                                 batch_size,
+                                                srsran_support_zig_priority_try_pop_bulk_fn fn);
+
+/// \brief Execution manager context insertion/rollback callback interface.
+struct srsran_support_zig_exec_manager_api {
+  void* ctx;
+  int (*is_null_context)(void* ctx);
+  int (*context_name)(void* ctx, const char** data, size_t* len);
+  int (*insert_context)(void* ctx, const char* name, size_t len);
+  void (*erase_context)(void* ctx, const char* name, size_t len);
+  size_t (*executor_count)(void* ctx);
+  int (*executor_name)(void* ctx, size_t idx, const char** data, size_t* len);
+  void* (*executor_ptr)(void* ctx, size_t idx);
+  int (*insert_executor)(void* ctx, const char* name, size_t len, void* ptr);
+  void (*erase_executor)(void* ctx, const char* name, size_t len);
+};
+
+/// \brief Adds an execution context and its executors, rolling back on failure.
+/// \return 0 success, 1 null context, 2 empty name, 3 duplicate context, 4 duplicate/invalid executor.
+int srsran_support_zig_exec_manager_add_context(const struct srsran_support_zig_exec_manager_api* api);
+
+
 #ifdef __cplusplus
 }
 #endif

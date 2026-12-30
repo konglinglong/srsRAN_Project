@@ -63,6 +63,21 @@ size_t srslog_zig_format_trace_time(char* out, size_t out_len);
 int srslog_zig_duration_exceeds(int64_t elapsed_us, int64_t threshold_us);
 
 
+
+/// \brief Writes data to a stdio FILE* and optionally flushes. Returns non-zero on success.
+int srslog_zig_stream_write(void* file_handle, const char* data, size_t len, int flush);
+int srslog_zig_stream_flush(void* file_handle);
+
+/// \brief Selects syslog priority category from log entry text: 0=err, 1=warning, 2=info, 3=debug.
+int srslog_zig_syslog_category(const char* data, size_t len);
+
+/// \brief Updates file sink current_size and returns non-zero when rotation is required.
+int srslog_zig_file_update_size(uint64_t max_size, uint64_t* current_size, uint64_t write_size);
+
+/// \brief Converts srslog C API level enum to internal basic_levels value.
+int srslog_zig_convert_c_level(int c_level);
+
+
 #ifdef __cplusplus
 }
 #endif
