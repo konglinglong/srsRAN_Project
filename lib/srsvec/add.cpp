@@ -22,10 +22,14 @@
 
 #include "srsran/srsvec/add.h"
 #include "srsran/srsvec/simd.h"
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+#include "srsran/zig/srsvec.h"
+#endif
 
 using namespace srsran;
 using namespace srsvec;
 
+#ifndef SRSRAN_USE_ZIG_SRSVEC
 static void add_fff_simd(const float* x, const float* y, float* z, std::size_t len)
 {
   std::size_t i = 0;
@@ -56,6 +60,7 @@ static void add_fff_simd(const float* x, const float* y, float* z, std::size_t l
     z[i] = x[i] + y[i];
   }
 }
+#endif
 
 static void add_ccc_simd(const cf_t* x, const cbf16_t* y, cf_t* z, std::size_t len)
 {
@@ -77,6 +82,7 @@ static void add_ccc_simd(const cf_t* x, const cbf16_t* y, cf_t* z, std::size_t l
   }
 }
 
+#ifndef SRSRAN_USE_ZIG_SRSVEC
 static void add_sss_simd(const int16_t* x, const int16_t* y, int16_t* z, std::size_t len)
 {
   std::size_t i = 0;
@@ -138,16 +144,25 @@ static void add_bbb_simd(const int8_t* x, const int8_t* y, int8_t* z, std::size_
     z[i] = x[i] + y[i];
   }
 }
+#endif
 
 void srsran::srsvec::add(span<cf_t> z, span<const cf_t> x, span<const cf_t> y)
 {
   srsran_srsvec_assert_size(x, y);
   srsran_srsvec_assert_size(x, z);
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_add_cf32(reinterpret_cast<float*>(z.data()),
+                                   reinterpret_cast<const float*>(x.data()),
+                                   reinterpret_cast<const float*>(y.data()),
+                                   z.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec add_cf32 failed with status {}", status);
+#else
   add_fff_simd(reinterpret_cast<const float*>(x.data()),
                reinterpret_cast<const float*>(y.data()),
                reinterpret_cast<float*>(z.data()),
                2 * z.size());
+#endif
 }
 
 void srsran::srsvec::add(span<cf_t> z, span<const cf_t> x, span<const cbf16_t> y)
@@ -163,7 +178,12 @@ void srsran::srsvec::add(span<float> z, span<const float> x, span<const float> y
   srsran_srsvec_assert_size(x, y);
   srsran_srsvec_assert_size(x, z);
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_add_f32(z.data(), x.data(), y.data(), z.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec add_f32 failed with status {}", status);
+#else
   add_fff_simd(x.data(), y.data(), z.data(), z.size());
+#endif
 }
 
 void srsran::srsvec::add(span<int16_t> z, span<const int16_t> x, span<const int16_t> y)
@@ -171,7 +191,12 @@ void srsran::srsvec::add(span<int16_t> z, span<const int16_t> x, span<const int1
   srsran_srsvec_assert_size(x, y);
   srsran_srsvec_assert_size(x, z);
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_add_i16(z.data(), x.data(), y.data(), z.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec add_i16 failed with status {}", status);
+#else
   add_sss_simd(x.data(), y.data(), z.data(), z.size());
+#endif
 }
 
 void srsran::srsvec::add(span<int8_t> z, span<const int8_t> x, span<const int8_t> y)
@@ -179,5 +204,10 @@ void srsran::srsvec::add(span<int8_t> z, span<const int8_t> x, span<const int8_t
   srsran_srsvec_assert_size(x, y);
   srsran_srsvec_assert_size(x, z);
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_add_i8(z.data(), x.data(), y.data(), z.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec add_i8 failed with status {}", status);
+#else
   add_bbb_simd(x.data(), y.data(), z.data(), z.size());
+#endif
 }

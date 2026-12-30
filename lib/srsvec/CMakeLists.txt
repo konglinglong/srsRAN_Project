@@ -38,4 +38,17 @@ set(SOURCES
 add_library(srsvec STATIC ${SOURCES})
 target_link_libraries(srsvec srslog)
 
+if (ENABLE_ZIG_SRSVEC)
+    if (NOT SRSRAN_ZIG_SRSVEC_LIB)
+        message(FATAL_ERROR "ENABLE_ZIG_SRSVEC requires SRSRAN_ZIG_SRSVEC_LIB to point to libsrsvec_zig.a")
+    endif()
+    if (NOT EXISTS "${SRSRAN_ZIG_SRSVEC_LIB}")
+        message(FATAL_ERROR "SRSRAN_ZIG_SRSVEC_LIB does not exist: ${SRSRAN_ZIG_SRSVEC_LIB}")
+    endif()
+    add_library(srsvec_zig STATIC IMPORTED)
+    set_target_properties(srsvec_zig PROPERTIES IMPORTED_LOCATION "${SRSRAN_ZIG_SRSVEC_LIB}")
+    target_compile_definitions(srsvec PRIVATE SRSRAN_USE_ZIG_SRSVEC)
+    target_link_libraries(srsvec srsvec_zig)
+endif()
+
 add_to_exported_libs(srsvec)

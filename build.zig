@@ -5,7 +5,17 @@ const std = @import("std");
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
-    const optimize = b.standardOptimizeOption(.{});
+    const optimize = b.option(
+        std.builtin.Optimize,
+        "optimize",
+        "Prioritize performance, safety, or binary size",
+    ) orelse .fast;
+    const test_optimize = b.option(
+        std.builtin.Optimize,
+        "test-optimize",
+        "Optimization mode for Zig unit tests",
+    ) orelse .debug;
+    const enable_cmake = b.option(bool, "cmake", "Build and test the existing C++ targets with CMake") orelse true;
 
     const srsvec_mod = b.addModule("srsvec", .{
         .root_source_file = b.path("zig/srsvec/root.zig"),
@@ -21,12 +31,18 @@ pub fn build(b: *std.Build) void {
     });
     b.installArtifact(srsvec_lib);
 
+    const srsvec_test_impl_mod = b.createModule(.{
+        .root_source_file = b.path("zig/srsvec/root.zig"),
+        .target = target,
+        .optimize = test_optimize,
+        .pic = true,
+    });
     const srsvec_test_mod = b.createModule(.{
         .root_source_file = b.path("zig/tests/srsvec_tests.zig"),
         .target = target,
-        .optimize = optimize,
+        .optimize = test_optimize,
         .imports = &.{
-            .{ .name = "srsvec", .module = srsvec_mod },
+            .{ .name = "srsvec", .module = srsvec_test_impl_mod },
         },
     });
     const srsvec_tests = b.addTest(.{
@@ -61,12 +77,13 @@ pub fn build(b: *std.Build) void {
     cpp_smoke_run.setCwd(b.path("."));
     cpp_smoke_run.step.dependOn(&cpp_smoke_compile.step);
 
-    const test_step = b.step("test", "Run Zig and C++ ABI smoke tests");
+    const test_step = b.step("test", "Run Zig, C++ ABI smoke, and CMake srsvec tests");
     test_step.dependOn(&fmt_cmd.step);
     test_step.dependOn(&run_srsvec_tests.step);
     test_step.dependOn(&cpp_smoke_run.step);
 
-    const enable_cmake = b.option(bool, "cmake", "Build the existing C++ gNB with CMake") orelse true;
+    const test_cpp_step = b.step("test-cpp", "Run the existing C++ srsvec test against the Zig implementation");
+
     if (enable_cmake) {
         const cmake_configure = b.addSystemCommand(&.{
             "cmake",
@@ -76,6 +93,11 @@ pub fn build(b: *std.Build) void {
             "build-zig/cmake",
             "-DCMAKE_BUILD_TYPE=Release",
             "-DBUILD_TESTING=OFF",
+            "-DENABLE_ZIG_SRSVEC=ON",
+        });
+        cmake_configure.addArtifactArg2(srsvec_lib, .{
+            .prefix = "-DSRSRAN_ZIG_SRSVEC_LIB=",
+            .make_absolute = true,
         });
         cmake_configure.setCwd(b.path("."));
 
@@ -94,5 +116,40 @@ pub fn build(b: *std.Build) void {
         const gnb_step = b.step("gnb", "Build the existing C++ gNB via CMake");
         gnb_step.dependOn(&cmake_build.step);
         b.getInstallStep().dependOn(&cmake_build.step);
+
+        const cmake_test_configure = b.addSystemCommand(&.{
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build-zig/cmake-test",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DBUILD_TESTING=ON",
+            "-DENABLE_ZIG_SRSVEC=ON",
+        });
+        cmake_test_configure.addArtifactArg2(srsvec_lib, .{
+            .prefix = "-DSRSRAN_ZIG_SRSVEC_LIB=",
+            .make_absolute = true,
+        });
+        cmake_test_configure.setCwd(b.path("."));
+
+        const cmake_test_build = b.addSystemCommand(&.{
+            "cmake",
+            "--build",
+            "build-zig/cmake-test",
+            "--target",
+            "srsvec_add_test",
+            "--parallel",
+            "8",
+        });
+        cmake_test_build.setCwd(b.path("."));
+        cmake_test_build.step.dependOn(&cmake_test_configure.step);
+
+        const cpp_srsvec_test_run = b.addSystemCommand(&.{"build-zig/cmake-test/tests/unittests/srsvec/srsvec_add_test"});
+        cpp_srsvec_test_run.setCwd(b.path("."));
+        cpp_srsvec_test_run.step.dependOn(&cmake_test_build.step);
+
+        test_cpp_step.dependOn(&cpp_srsvec_test_run.step);
+        test_step.dependOn(&cpp_srsvec_test_run.step);
     }
 }
