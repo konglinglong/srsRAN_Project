@@ -1,0 +1,4 @@
+/build/
+/build-zig/
+/.zig-cache/
+/zig-out/

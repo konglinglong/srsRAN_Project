@@ -1,0 +1,32 @@
+# 迁移测试矩阵
+
+本矩阵按迁移阶段列出主要测试来源、必须具备的测试类别和覆盖目标。所有模块默认采用 TDD：先固定 C++ 行为基线，再编写会失败的 Zig 测试，随后实现并通过测试。
+
+## 1. 通用要求
+
+- 每个被迁移公共 API 必须有先行测试，覆盖正常、边界、错误/生命周期路径。
+- 现有 C++ 测试保留作为行为 oracle，不能替代 Zig 单元测试。
+- 基础库/纯算法核心目标：行覆盖率 ≥ 90%，分支覆盖率 ≥ 80%；其他模块记录未覆盖分支、原因和风险。
+- 缺陷修复必须先添加可复现的回归测试。
+- 每个阶段先跑 ZeroMQ RF 快速回归；M6 首次双 B210，M7 起关键里程碑必须双 B210。
+
+## 2. 模块测试矩阵
+
+| 阶段 | 模块 | 现有主要测试来源 | 必须补充的测试 | ZMQ / B210 | 目标 |
+|---|---|---|---|---|---|
+| M2 | `srsvec` | `tests/unittests/srsvec/*`（13 个目标） | Zig 单测、差分/golden vector、边界长度、空/非对齐、NaN/Inf、整数回绕、属性/随机测试、SIMD 与标量一致性、性能基准 | ZMQ 烟雾；M6 前不强制 B210 | 行 ≥ 90%，分支 ≥ 80% |
+| M3 | `support` / `srslog` | `tests/unittests/support/*`、`srslog/*` | allocator 泄漏、byte buffer 生命周期/所有权、错误注入、epoll/socket/SCTP 集成、executor 启停/优先级/并发压力、日志格式 golden、日志 sink 并发 | ZMQ 快速回归；修改实时执行器时 B210 抽检 | 核心工具行 ≥ 90% |
+| M4 | apps config / `pcap` | `tests/unittests/apps/*`、`pcap/*`、示例配置 | YAML/CLI golden、默认值/别名/缺省字段、非法配置诊断与退出码、序列化等价、pcap golden | ZMQ 启动接入 | 配置分支全覆盖；关键错误路径 100% |
+| M5 | `ran` / `fapi` | `tests/unittests/{ran,fapi,fapi_adaptor}/*` | TBS/PRACH/SSB/CSI-RS/资源分配 golden vector、结构体大小/偏移/对齐、字节序与版本兼容、非法参数 | ZMQ 回归 | 纯计算行 ≥ 90%；ABI 断言全通过 |
+| M6 | 协议与控制面 | `tests/unittests/{security,ngap,f1ap,e1ap,e2,rrc,nrppa,cu_cp,cu_up}/*`、integration tests | 编解码 golden vector、畸形包/截断包、异常状态机、超时/重试、安全密钥/完整性、PCAP 对比、模糊测试 | ZMQ 完成 Open5GS 接入；退出前首次双 B210 | 关键协议分支 ≥ 80%；未覆盖项评审 |
+| M7 | 用户面与传输 | `tests/unittests/{gtpu,pdcp,rlc,sdap,f1u,nru,gateways,psup,rohc,cu_up}/*` | 缓冲区所有权/零拷贝、重排序/重传/流控/背压、多 UE/多承载、时延/吞吐基准、内存/线程检查 | 先 ZMQ 后双 B210 | 关键数据路径行 ≥ 90%；吞吐/时延达标 |
+| M8 | 调度/MAC/DU | `tests/unittests/{scheduler,mac,du_high,du_manager}/*`、`tests/integrationtests/du_high*` | golden 调度输出、slot/FAPI 时序、late indication、并发/压力、多 UE 长稳 | 先 ZMQ 后双 B210 | 调度策略 golden 全通过；无新增 late indication |
+| M9 | PHY | `tests/unittests/phy/*`、`tests/integrationtests/phy/*`、test vectors | bit-exact/误差阈值向量、标量/SIMD 对比、每 kernel 性能基准、FFT 接口封装、非法输入、sanitizer | 先 ZMQ 后双 B210 | 向量全通过；CPU/吞吐在阈值内 |
+| M10 | 射频/RU/OFH/HAL | `tests/unittests/{radio,ru,ofh,hal}/*`、`tests/integrationtests/ofh/*` | 插件/工厂 ABI、ZMQ/UHD 路径、RF failure 计数、OFH 时序/窗口、DPDK 可选构建、30 分钟长稳 | 先 ZMQ 后双 B210 | 双 B210 RF failure=0；长稳通过 |
+| M11 | apps 装配 | `tests/unittests/apps/*`、全量测试 | 进程生命周期/信号/配置/日志/指标、黑盒启动、全量回归 | ZMQ + 双 B210 长稳 | 无自研 C++；全量门禁通过 |
+
+## 3. 当前迭代（M0/M1/M2 起步）
+
+- M0：建立基线报告、测试矩阵和 ADR；归档已有 B210 结果。
+- M1：`build.zig` 编排、`zig fmt --check`、Zig 单测、C++ ABI 烟雾测试。
+- M2 首个 TDD 切片：`srsvec::add` 的 float / int16 / int8 / complex-float 路径，先写失败测试后实现。
