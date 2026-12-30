@@ -228,7 +228,9 @@ TDD 不要求机械地为已有代码补写形式化测试；对无法直接 TDD
 - 关闭 Zig 集成开关可完全回退到原 CMake 构建；
 - 现有 gNB 功能和 ZeroMQ 端到端结果无变化。
 
-### M2 基础库试点：`srsvec`（6–10 人周）
+### M2 基础库试点：`srsvec`（6–10 人周）——已完成
+
+> 完成证据、测试与性能结果见 `docs/migration/M2_REPORT.md` 与 `docs/migration/M2_BENCH_RESULTS.txt`。
 
 选择 `srsvec` 作为首个业务模块，因为它以纯计算为主、无线程/IO、已有较完整的单测和测试向量，并且是后续 PHY 的基础。
 

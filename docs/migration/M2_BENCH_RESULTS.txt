@@ -1,0 +1,12 @@
+benchmark                    cpp_ns     zig_ns    ratio       gate
+add_f32                      654.89     629.38     0.96         OK
+add_cf32                    1347.96    1286.09     0.95         OK
+prod_cf32                   1727.20    1503.92     0.87         OK
+sc_prod_cf32                1129.09     886.88     0.79         OK
+dot_prod_cf32               1763.90    1599.29     0.91         OK
+modulus_square_cf32          684.98     662.03     0.97         OK
+clip_magnitude_cf32         8576.01    4740.99     0.55         OK
+convert_cf32_i16             705.71     680.30     0.96         OK
+convert_i16_f32              225.01     226.86     1.01         OK
+
+limit: ratio <= 1.05; result: PASS
