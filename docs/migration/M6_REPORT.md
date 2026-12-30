@@ -50,7 +50,7 @@ CMake 新增 `ENABLE_ZIG_PROTO` / `SRSRAN_ZIG_PROTO_LIB`；关闭时保留原始
 ### Zig 与 C++ 单测
 
 - `./scripts/zig-fast.sh build test-fast`：exit 0
-  - Zig 测试声明：**166/166**（`srsvec` 44 + `support` 17 + `srslog` 8 + `pcap` 4 + `config` 4 + `ran` 17 + `fapi` 13 + `proto` 59）
+  - Zig 测试声明：**167/167**（`srsvec` 44 + `support` 17 + `srslog` 8 + `pcap` 4 + `config` 4 + `ran` 17 + `fapi` 13 + `proto` 60）
 - `./scripts/zig-fast.sh build test`：**196/196** 通过
 
 ### M6 相关 CTest / 目标
@@ -74,10 +74,10 @@ ctest --test-dir build-zig/cmake-test \
 
 ### 系统验证
 
-- ZeroMQ（`/data/workspace/srs/results_zmq/m6_final49/`，记录提交 `4ad7964`）：
+- ZeroMQ（`/data/workspace/srs/results_zmq/m6_final50/`，记录提交 `38e5bca`）：
   - RACH、RRC Connected、PDU Session `10.45.1.2`、RRC reconfiguration 成功；
   - UE→网关、VM→UE ping 均 **5/5、0% 丢包**；
-  - PUSCH **`crc=OK 45`、`crc=KO 0`**。
+  - PUSCH **`crc=OK 44`、`crc=KO 0`**。
 - 双 B210 尝试：
   - 结果目录：`/data/workspace/srs/results_b210_m6/`、`results_b210_m6_retry/`、`results_b210_m6_final/`、`results_b210_m6_attempt4/`、`results_b210_m6_attempt5/`；
   - 五次尝试均检测到 B210 并完成 UHD 初始化，实验室主机持续出现 `Real-time failure in RF: underflow` / `late`，未建立 PDU Session（attempt5 归档了 `gnb_b210.log` 与 `run_stdout.log`）；同环境 M4 也出现相同 underflow（`results_b210_m4/gnb_b210.log`），M3 曾成功（`results_b210_m3`）。判定为外部 B210/QEMU USB 实时环境退化，而非 M6 迁移逻辑差异，需实验室 RF 环境恢复后补跑正式 M6 B210 门禁。
@@ -88,8 +88,8 @@ ctest --test-dir build-zig/cmake-test \
 |---|---|
 | ASN.1 生成代码和 shim 明确标记为第三方/生成代码 | 通过：`M6_ASN1_BOUNDARY.md`，生成代码零修改 |
 | 协议/控制面单测、golden vector 通过 | 通过：487/487 CTest；36 个 M6 测试目标全部 exit 0 |
-| Zig 单测、`zig build test` | 通过：166/166 与 196/196 |
+| Zig 单测、`zig build test` | 通过：167/167 与 196/196 |
 | C++ 回退路径 | 通过：全部受影响目标 `ENABLE_ZIG_*=OFF` 构建成功 |
 | aarch64 交叉构建 | 通过：exit 0 |
-| ZeroMQ Open5GS 接入/PDU/ping/CRC | 通过：m6_final49，crc=OK 45、KO 0 |
+| ZeroMQ Open5GS 接入/PDU/ping/CRC | 通过：m6_final50，crc=OK 44、KO 0 |
 | 首次双 B210 验证 | 阻塞：实验室 B210 underflow/late 环境问题，已保留日志与复现证据；待环境恢复补跑 |
