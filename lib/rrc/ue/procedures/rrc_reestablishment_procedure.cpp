@@ -165,7 +165,15 @@ async_task<void> rrc_reestablishment_procedure::handle_rrc_reestablishment_fallb
                                                  logger,
                                                  true));
 
-    if (old_ue_reest_context.ue_index != ue_index_t::invalid and !old_ue_reest_context.old_ue_fully_attached) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_rrc_reest_fallback_release_required(
+            old_ue_reest_context.ue_index != ue_index_t::invalid ? 1 : 0,
+            old_ue_reest_context.old_ue_fully_attached ? 1 : 0) != 0
+#else
+        old_ue_reest_context.ue_index != ue_index_t::invalid and !old_ue_reest_context.old_ue_fully_attached
+#endif
+    ) {
       // The UE exists but still has not established an SRB2 and DRB. Request the release of the old UE.
       logger.log_debug("old_ue={} was not fully attached yet. Requesting UE context release",
                        old_ue_reest_context.ue_index);

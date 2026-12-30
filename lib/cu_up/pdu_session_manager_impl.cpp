@@ -464,7 +464,14 @@ pdu_session_manager_impl::modify_pdu_session(const e1ap_pdu_session_res_to_modif
   pdu_session_result.pdu_session_id = session.pdu_session_id;
   pdu_session_result.cause          = e1ap_cause_radio_network_t::unspecified;
 
-  if (pdu_sessions.find(session.pdu_session_id) == pdu_sessions.end()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_cu_up_pdu_session_lookup_precheck(
+          pdu_sessions.find(session.pdu_session_id) != pdu_sessions.end() ? 1 : 0) != 0
+#else
+      pdu_sessions.find(session.pdu_session_id) == pdu_sessions.end()
+#endif
+  ) {
     logger.log_error("PDU Session {} doesn't exists", session.pdu_session_id);
     return pdu_session_result;
   }
@@ -667,7 +674,14 @@ pdu_session_manager_impl::modify_pdu_session(const e1ap_pdu_session_res_to_modif
 
 void pdu_session_manager_impl::remove_pdu_session(pdu_session_id_t pdu_session_id)
 {
-  if (pdu_sessions.find(pdu_session_id) == pdu_sessions.end()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_cu_up_pdu_session_lookup_precheck(
+          pdu_sessions.find(pdu_session_id) != pdu_sessions.end() ? 1 : 0) != 0
+#else
+      pdu_sessions.find(pdu_session_id) == pdu_sessions.end()
+#endif
+  ) {
     logger.log_error("PDU session {} not found", pdu_session_id);
     return;
   }
@@ -680,7 +694,14 @@ void pdu_session_manager_impl::remove_pdu_session(pdu_session_id_t pdu_session_i
 
 void pdu_session_manager_impl::disconnect_pdu_session(pdu_session_id_t pdu_session_id)
 {
-  if (pdu_sessions.find(pdu_session_id) == pdu_sessions.end()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_cu_up_pdu_session_lookup_precheck(
+          pdu_sessions.find(pdu_session_id) != pdu_sessions.end() ? 1 : 0) != 0
+#else
+      pdu_sessions.find(pdu_session_id) == pdu_sessions.end()
+#endif
+  ) {
     logger.log_error("PDU session {} not found", pdu_session_id);
     return;
   }
@@ -714,6 +735,17 @@ void pdu_session_manager_impl::update_security_config(const security::sec_as_con
   security::sec_128_as_config sec_128 = security::truncate_config(security_info);
 
   for (const auto& [psi, pdu_session] : pdu_sessions) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const uint32_t security_flags = srsran_proto_zig_cu_up_security_enabled_flags(
+        pdu_session->security_ind.integrity_protection_ind == integrity_protection_indication_t::not_needed ? 1 : 0,
+        pdu_session->security_ind.confidentiality_protection_ind == confidentiality_protection_indication_t::not_needed
+            ? 1
+            : 0);
+    auto integrity_enabled =
+        (security_flags & 1U) != 0 ? security::integrity_enabled::on : security::integrity_enabled::off;
+    auto ciphering_enabled =
+        (security_flags & 2U) != 0 ? security::ciphering_enabled::on : security::ciphering_enabled::off;
+#else
     auto integrity_enabled =
         pdu_session->security_ind.integrity_protection_ind == integrity_protection_indication_t::not_needed
             ? security::integrity_enabled::off
@@ -722,6 +754,7 @@ void pdu_session_manager_impl::update_security_config(const security::sec_as_con
         pdu_session->security_ind.confidentiality_protection_ind == confidentiality_protection_indication_t::not_needed
             ? security::ciphering_enabled::off
             : security::ciphering_enabled::on;
+#endif
     for (const auto& [drb_id, drb] : pdu_session->drbs) {
       // Configure tx security.
       auto& pdcp_tx_ctrl = drb->pdcp->get_tx_upper_control_interface();

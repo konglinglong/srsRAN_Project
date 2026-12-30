@@ -2010,3 +2010,43 @@ pub export fn srsran_proto_zig_e1ap_cu_up_inactivity_action(activity_level: u32)
         else => 3,
     };
 }
+
+pub export fn srsran_proto_zig_e2_subscription_action_precheck(
+    e2sm_present: c_int,
+    deep_copy_ok: c_int,
+    action_supported: c_int,
+) callconv(.c) u32 {
+    if (e2sm_present == 0) return 1;
+    if (deep_copy_ok == 0) return 2;
+    if (action_supported == 0) return 3;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_rrc_reest_fallback_release_required(
+    old_ue_valid: c_int,
+    fully_attached: c_int,
+) callconv(.c) u32 {
+    return if (old_ue_valid != 0 and fully_attached == 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_cu_up_security_enabled_flags(
+    integrity_not_needed: c_int,
+    ciphering_not_needed: c_int,
+) callconv(.c) u32 {
+    var flags: u32 = 0;
+    if (integrity_not_needed == 0) flags |= 1;
+    if (ciphering_not_needed == 0) flags |= 2;
+    return flags;
+}
+
+pub export fn srsran_proto_zig_cu_up_pdu_session_lookup_precheck(session_exists: c_int) callconv(.c) u32 {
+    return if (session_exists != 0) 0 else 1;
+}
+
+pub export fn srsran_proto_zig_cu_cp_rrc_context_creation_action(
+    cell_found: c_int,
+    ue_index_invalid: c_int,
+) callconv(.c) u32 {
+    if (cell_found == 0) return 0;
+    return if (ue_index_invalid != 0) 1 else 2;
+}

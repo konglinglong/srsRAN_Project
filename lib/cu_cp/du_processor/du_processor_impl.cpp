@@ -27,6 +27,9 @@
 #include "srsran/ran/cause/f1ap_cause_converters.h"
 #include "srsran/rrc/rrc_du_factory.h"
 #include "srsran/support/async/coroutine.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_cp;
@@ -230,7 +233,14 @@ du_processor_impl::handle_ue_rrc_context_creation_request(const ue_rrc_context_c
 
   // Check that creation message is valid
   const du_cell_configuration* pcell = cfg.du_cfg_hdlr->get_context().find_cell(req.cgi);
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t creation_action =
+      srsran_proto_zig_cu_cp_rrc_context_creation_action(pcell != nullptr ? 1 : 0,
+                                                          req.ue_index == ue_index_t::invalid ? 1 : 0);
+  if (creation_action == 0) {
+#else
   if (pcell == nullptr) {
+#endif
     logger.warning("ue={} c-rnti={}: Could not find cell with nci={}", req.ue_index, req.c_rnti, req.cgi.nci);
     // Return the RRCReject container
     return make_unexpected(rrc->get_rrc_reject());
@@ -240,7 +250,13 @@ du_processor_impl::handle_ue_rrc_context_creation_request(const ue_rrc_context_c
   ue_index_t ue_index = req.ue_index;
   cu_cp_ue*  ue       = nullptr;
 
-  if (ue_index == ue_index_t::invalid) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      creation_action == 1
+#else
+      ue_index == ue_index_t::invalid
+#endif
+  ) {
     // Add new CU-CP UE
     ue_index = ue_mng.add_ue(cfg.du_index, cfg.du_cfg_hdlr->get_context().id, pci, req.c_rnti, pcell->cell_index);
     if (ue_index == ue_index_t::invalid) {

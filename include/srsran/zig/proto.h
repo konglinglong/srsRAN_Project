@@ -631,6 +631,22 @@ uint32_t srsran_proto_zig_f1ap_cu_release_request_precheck(int ue_found, int mar
    0 set UE activity, 1 warn PDU session level, 2 warn DRB level, 3 unsupported level. */
 uint32_t srsran_proto_zig_e1ap_cu_up_inactivity_action(uint32_t activity_level);
 
+
+/* E2 subscription action precheck: 0 accept, 1 E2SM missing, 2 deep copy failed, 3 action unsupported. */
+uint32_t srsran_proto_zig_e2_subscription_action_precheck(int e2sm_present, int deep_copy_ok, int action_supported);
+
+/* RRC reestablishment fallback old-UE release requirement. */
+uint32_t srsran_proto_zig_rrc_reest_fallback_release_required(int old_ue_valid, int fully_attached);
+
+/* CU-UP PDCP security flags: bit 0 integrity on, bit 1 ciphering on. */
+uint32_t srsran_proto_zig_cu_up_security_enabled_flags(int integrity_not_needed, int ciphering_not_needed);
+
+/* CU-UP PDU session lookup precheck: 0 proceed, 1 missing. */
+uint32_t srsran_proto_zig_cu_up_pdu_session_lookup_precheck(int session_exists);
+
+/* CU-CP DU RRC context creation action: 0 reject cell missing, 1 add new UE, 2 update existing UE context. */
+uint32_t srsran_proto_zig_cu_cp_rrc_context_creation_action(int cell_found, int ue_index_invalid);
+
 #ifdef __cplusplus
 }
 #endif

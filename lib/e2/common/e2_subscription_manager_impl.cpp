@@ -183,18 +183,36 @@ bool e2_subscription_manager_impl::action_supported(const ric_action_to_be_setup
                                                     const asn1::e2ap::ric_request_id_s&  ric_request_id)
 {
   e2sm_interface* e2sm = e2sm_mngr.get_e2sm_interface(ran_func_id);
+#ifdef SRSRAN_USE_ZIG_PROTO
+  auto action_def_buf = action.ric_action_definition.deep_copy();
+  const bool action_ok = e2sm != nullptr and action_def_buf.has_value() and e2sm->action_supported(action);
+  const uint32_t precheck = srsran_proto_zig_e2_subscription_action_precheck(
+      e2sm != nullptr ? 1 : 0, action_def_buf.has_value() ? 1 : 0, action_ok ? 1 : 0);
+  if (precheck == 1) {
+#else
   if (e2sm == nullptr) {
+#endif
     logger.error("Failed to get E2SM interface, RAN function {} not in allowed list", ran_func_id);
     return false;
   }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (precheck == 2) {
+#else
   auto action_def_buf = action.ric_action_definition.deep_copy();
   if (not action_def_buf.has_value()) {
+#endif
     logger.warning("Failed to deep copy a byte_buffer");
     return false;
   }
 
-  if (e2sm->action_supported(action)) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      precheck == 0
+#else
+      e2sm->action_supported(action)
+#endif
+  ) {
     subscriptions[{ric_request_id.ric_requestor_id, ric_request_id.ric_instance_id}]
         .subscription_info.action_list.push_back(
             {std::move(action_def_buf.value()), action.ric_action_id, action.ric_action_type});

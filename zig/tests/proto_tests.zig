@@ -738,3 +738,26 @@ test "M6 NGAP/F1AP/E1AP CU prechecks and inactivity action" {
     try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e1ap_cu_up_inactivity_action(3));
     try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e1ap_cu_up_inactivity_action(99));
 }
+
+test "M6 E2 action, RRC reest fallback, CU-UP security and CU-CP context creation decisions" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2_subscription_action_precheck(0, 1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e2_subscription_action_precheck(1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e2_subscription_action_precheck(1, 1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2_subscription_action_precheck(1, 1, 1));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_reest_fallback_release_required(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_reest_fallback_release_required(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_reest_fallback_release_required(0, 0));
+
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_cu_up_security_enabled_flags(0, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_up_security_enabled_flags(1, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_security_enabled_flags(0, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_security_enabled_flags(1, 1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_pdu_session_lookup_precheck(1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_pdu_session_lookup_precheck(0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_rrc_context_creation_action(0, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_rrc_context_creation_action(1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_rrc_context_creation_action(1, 0));
+}
