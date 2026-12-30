@@ -71,6 +71,14 @@ void f1ap_du_initiated_reset_procedure::send_f1_reset()
 
   ie->transaction_id = transaction.id();
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_f1ap_du_reset_cause_action(
+          req.cause == f1_reset_request::cause_type::cell_removal ? 1 : 0) != 0) {
+    ie->cause.set_radio_network().value = cause_radio_network_opts::cell_not_available;
+  } else {
+    ie->cause.set_misc().value = cause_misc_opts::unspecified;
+  }
+#else
   switch (req.cause) {
     case f1_reset_request::cause_type::cell_removal:
       ie->cause.set_radio_network().value = cause_radio_network_opts::cell_not_available;
@@ -80,8 +88,15 @@ void f1ap_du_initiated_reset_procedure::send_f1_reset()
       ie->cause.set_misc().value = cause_misc_opts::unspecified;
       break;
   }
+#endif
 
-  if (not req.ues_reset.empty()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_f1ap_du_reset_scope_action(static_cast<uint32_t>(req.ues_reset.size())) != 0
+#else
+      not req.ues_reset.empty()
+#endif
+  ) {
     // Fill UEs to be reset.
     ue_associated_lc_f1_conn_list_res_l& lst = ie->reset_type.set_part_of_f1_interface();
     lst.reserve(req.ues_reset.size());

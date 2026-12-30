@@ -914,3 +914,18 @@ test "M6 F1AP removal response, NGAP error indication and CU-CP RRC release deci
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_rrc_release_required_action(0));
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_rrc_release_required_action(1));
 }
+
+test "M6 F1AP reset scope/cause, E1AP partial reset and RRC PDCP flags" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_reset_scope_action(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_reset_scope_action(2));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_reset_cause_action(1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_reset_cause_action(0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_partial_reset_items_action(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_partial_reset_items_action(1));
+
+    try std.testing.expectEqual(@as(u32, 7), proto.srsran_proto_zig_rrc_pdcp_config_flags(0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_pdcp_config_flags(1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 5), proto.srsran_proto_zig_rrc_pdcp_config_flags(0, 1, 0));
+}

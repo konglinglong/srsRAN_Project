@@ -767,6 +767,19 @@ uint32_t srsran_proto_zig_ngap_error_ind_local_release_action(int release_reques
 /* CU-CP RRC release inclusion action: 1 if RRC release PDU must be included in F1AP release. */
 uint32_t srsran_proto_zig_cu_cp_rrc_release_required_action(int requires_rrc_release);
 
+
+/* F1AP DU initiated reset scope action: 1 partial (UEs reset), 0 full F1 interface reset. */
+uint32_t srsran_proto_zig_f1ap_du_reset_scope_action(uint32_t ues_reset_count);
+
+/* F1AP DU reset cause action: 1 cell_not_available, 0 unspecified misc. */
+uint32_t srsran_proto_zig_f1ap_du_reset_cause_action(int cell_removal);
+
+/* E1AP CU-CP partial reset send action: 1 if at least one UE item must be sent, 0 skip. */
+uint32_t srsran_proto_zig_e1ap_partial_reset_items_action(uint32_t item_count);
+
+/* RRC PDCP config flags: bit0 t_reordering_present, bit1 ciphering_disabled_present, bit2 is_drb. */
+uint32_t srsran_proto_zig_rrc_pdcp_config_flags(int t_reordering_infinity, int ciphering_required, int is_srb);
+
 #ifdef __cplusplus
 }
 #endif

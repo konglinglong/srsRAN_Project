@@ -21,6 +21,9 @@
  */
 
 #include "cu_cp_e1_reset_procedure.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "common/e1ap_asn1_converters.h"
 #include "srsran/asn1/e1ap/e1ap_pdu_contents.h"
 
@@ -93,7 +96,13 @@ bool cu_cp_e1_reset_procedure::send_e1_reset()
   asn1::e1ap::ue_associated_lc_e1_conn_list_res_l& reset_part_of_e1_interface =
       e1_reset->reset_type.set_part_of_e1_interface();
   for (auto& ue : reset.ues_to_reset) {
-    if (!ue_ctxt_list.contains(ue)) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_e1ap_ue_context_lookup_precheck(ue_ctxt_list.contains(ue) ? 1 : 0) != 0
+#else
+        !ue_ctxt_list.contains(ue)
+#endif
+    ) {
       logger.warning("ue={}: Excluding UE from E1 Reset. UE context does not exist", ue);
     } else {
       auto& ue_ctxt = ue_ctxt_list[ue];
@@ -114,7 +123,14 @@ bool cu_cp_e1_reset_procedure::send_e1_reset()
     }
   }
 
-  if (reset_part_of_e1_interface.size() == 0u) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_partial_reset_items_action(
+          static_cast<uint32_t>(reset_part_of_e1_interface.size())) == 0
+#else
+      reset_part_of_e1_interface.size() == 0u
+#endif
+  ) {
     // No E1 UEs to release. Skipping sending E1 reset.
     return false;
   }

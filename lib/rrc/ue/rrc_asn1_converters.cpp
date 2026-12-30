@@ -51,14 +51,37 @@ asn1::rrc_nr::pdcp_cfg_s srsran::srs_cu_cp::pdcp_config_to_rrc_nr_asn1(const pdc
 {
   asn1::rrc_nr::pdcp_cfg_s rrc_pdcp_cfg;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t pdcp_flags = srsran_proto_zig_rrc_pdcp_config_flags(
+      pdcp_cfg.rx.t_reordering == pdcp_t_reordering::infinity ? 1 : 0,
+      pdcp_cfg.ciphering_required ? 1 : 0,
+      pdcp_cfg.rb_type == pdcp_rb_type::srb ? 1 : 0);
+#else
+  const bool t_reordering_present     = pdcp_cfg.rx.t_reordering != pdcp_t_reordering::infinity;
+  const bool ciphering_disabled       = !pdcp_cfg.ciphering_required;
+  const bool is_srb                   = pdcp_cfg.rb_type == pdcp_rb_type::srb;
+#endif
+
   // Fill t reordering -- Need S.
-  if (pdcp_cfg.rx.t_reordering != pdcp_t_reordering::infinity) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      (pdcp_flags & 1U) != 0
+#else
+      t_reordering_present
+#endif
+  ) {
     rrc_pdcp_cfg.t_reordering_present = true;
     rrc_pdcp_cfg.t_reordering         = t_reordering_to_asn1(pdcp_cfg.rx.t_reordering);
   }
 
   // Fill ciphering disabled present -- Cond ConnectedTo5GC.
-  if (!pdcp_cfg.ciphering_required) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      (pdcp_flags & 2U) != 0
+#else
+      ciphering_disabled
+#endif
+  ) {
     rrc_pdcp_cfg.ciphering_disabled_present = true;
     // This is an extension field.
     rrc_pdcp_cfg.ext = true;
@@ -68,7 +91,13 @@ asn1::rrc_nr::pdcp_cfg_s srsran::srs_cu_cp::pdcp_config_to_rrc_nr_asn1(const pdc
   rrc_pdcp_cfg.more_than_one_rlc_present = false; // not supported.
 
   // Fill no more configurable parameters for SRBs.
-  if (pdcp_cfg.rb_type == pdcp_rb_type::srb) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      (pdcp_flags & 4U) == 0
+#else
+      is_srb
+#endif
+  ) {
     return rrc_pdcp_cfg;
   }
 

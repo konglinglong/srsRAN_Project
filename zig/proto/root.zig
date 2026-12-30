@@ -2270,3 +2270,27 @@ pub export fn srsran_proto_zig_ngap_error_ind_local_release_action(release_reque
 pub export fn srsran_proto_zig_cu_cp_rrc_release_required_action(requires_rrc_release: c_int) callconv(.c) u32 {
     return if (requires_rrc_release != 0) 1 else 0;
 }
+
+pub export fn srsran_proto_zig_f1ap_du_reset_scope_action(ues_reset_count: u32) callconv(.c) u32 {
+    return if (ues_reset_count != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_reset_cause_action(cell_removal: c_int) callconv(.c) u32 {
+    return if (cell_removal != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_e1ap_partial_reset_items_action(item_count: u32) callconv(.c) u32 {
+    return if (item_count != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_rrc_pdcp_config_flags(
+    t_reordering_infinity: c_int,
+    ciphering_required: c_int,
+    is_srb: c_int,
+) callconv(.c) u32 {
+    var flags: u32 = 0;
+    if (t_reordering_infinity == 0) flags |= 1;
+    if (ciphering_required == 0) flags |= 2;
+    if (is_srb == 0) flags |= 4;
+    return flags;
+}
