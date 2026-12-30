@@ -484,6 +484,15 @@ uint32_t srsran_proto_zig_e2sm_kpm_validate_metric_definition(uint32_t supported
                                                               int      cell_scope_supported);
 uint32_t srsran_proto_zig_e2sm_kpm_metric_in_level(uint32_t requested_level, uint32_t supported_levels);
 
+
+/* E2 subscription and indication procedure decisions.
+   setup_precheck: 0 proceed, 1 unsupported RAN function, 2 E2SM interface unavailable.
+   delete_found: 1 success, 0 failure.
+   indication_action: 0 unknown, 1 report send, 2 insert send, 3 report skipped/not ready. */
+uint32_t srsran_proto_zig_e2_subscription_setup_precheck(int ran_function_supported, int e2sm_available);
+uint32_t srsran_proto_zig_e2_subscription_delete_found(int subscription_exists);
+uint32_t srsran_proto_zig_e2_indication_action_decision(uint32_t action_type, int report_ready);
+
 #ifdef __cplusplus
 }
 #endif

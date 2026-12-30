@@ -23,6 +23,9 @@
 #include "e2_indication_procedure.h"
 #include "srsran/asn1/e2ap/e2ap.h"
 #include "srsran/support/async/async_timer.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace asn1::e2ap;
@@ -67,6 +70,28 @@ void e2_indication_procedure::operator()(coro_context<eager_async_task<void>>& c
 
       byte_buffer ind_msg_bytes;
       byte_buffer ind_hdr_bytes;
+#ifdef SRSRAN_USE_ZIG_PROTO
+      const bool is_report =
+          action.ric_action_type.value == ric_action_type_e::ric_action_type_opts::report;
+      bool report_ready = false;
+      if (is_report) {
+        action.report_service->collect_measurements();
+        report_ready = action.report_service->is_ind_msg_ready();
+      }
+      const uint32_t action_decision = srsran_proto_zig_e2_indication_action_decision(
+          static_cast<uint32_t>(action.ric_action_type.value), report_ready ? 1 : 0);
+      if (action_decision == 1) {
+        e2_ind.indication->ric_ind_type.value = ric_ind_type_e::ric_ind_type_opts::report;
+        ind_msg_bytes = action.report_service->get_indication_message();
+        ind_hdr_bytes = action.report_service->get_indication_header();
+      } else if (action_decision == 2) {
+        e2_ind.indication->ric_ind_type.value = ric_ind_type_e::ric_ind_type_opts::insert;
+      } else if (action_decision == 3) {
+        continue;
+      } else {
+        logger.error("Unknown action type");
+      }
+#else
       switch (action.ric_action_type) {
         case ric_action_type_e::ric_action_type_opts::report:
           e2_ind.indication->ric_ind_type.value = ric_ind_type_e::ric_ind_type_opts::report;
@@ -87,6 +112,7 @@ void e2_indication_procedure::operator()(coro_context<eager_async_task<void>>& c
           logger.error("Unknown action type");
           break;
       }
+#endif
 
       // Put RIC indication content into message.
       if (!e2_ind.indication->ric_ind_msg.resize(ind_msg_bytes.length())) {

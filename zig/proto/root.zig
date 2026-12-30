@@ -1650,3 +1650,24 @@ pub export fn srsran_proto_zig_e2sm_kpm_metric_in_level(
     const ue_match = (requested_level & 2) != 0 and (supported_levels & 2) != 0;
     return if (e2_node_match or ue_match) 1 else 0;
 }
+
+pub export fn srsran_proto_zig_e2_subscription_setup_precheck(
+    ran_function_supported: c_int,
+    e2sm_available: c_int,
+) callconv(.c) u32 {
+    if (ran_function_supported == 0) return 1;
+    if (e2sm_available == 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_e2_subscription_delete_found(subscription_exists: c_int) callconv(.c) u32 {
+    return if (subscription_exists != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_e2_indication_action_decision(action_type: u32, report_ready: c_int) callconv(.c) u32 {
+    return switch (action_type) {
+        0 => if (report_ready != 0) 1 else 3, // report
+        1 => 2, // insert
+        else => 0, // unknown
+    };
+}

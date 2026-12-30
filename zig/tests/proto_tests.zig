@@ -535,3 +535,17 @@ test "M6 E2SM-KPM metric definition validation and level filter" {
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_metric_in_level(1, 2));
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_metric_in_level(4, 4));
 }
+
+test "M6 E2 subscription and indication decisions" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2_subscription_setup_precheck(1, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2_subscription_setup_precheck(0, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e2_subscription_setup_precheck(1, 0));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2_subscription_delete_found(1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2_subscription_delete_found(0));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2_indication_action_decision(0, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e2_indication_action_decision(0, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e2_indication_action_decision(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2_indication_action_decision(2, 1));
+}

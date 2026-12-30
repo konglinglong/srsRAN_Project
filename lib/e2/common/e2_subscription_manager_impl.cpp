@@ -22,6 +22,9 @@
 
 #include "e2_subscription_manager_impl.h"
 #include "srsran/asn1/e2ap/e2ap.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace asn1::e2ap;
 using namespace srsran;
@@ -51,29 +54,32 @@ e2_subscription_manager_impl::handle_subscription_setup(const asn1::e2ap::ric_su
   subscription.subscription_info.ran_function_id             = msg->ran_function_id;
   e2sm_event_trigger_definition event_trigger_def;
 
-  if (supported_ran_functions.count(msg->ran_function_id)) {
-    e2sm_interface* e2sm = e2sm_mngr.get_e2sm_interface(msg->ran_function_id);
+  const bool ran_supported = supported_ran_functions.count(msg->ran_function_id) != 0;
+  e2sm_interface* e2sm     = nullptr;
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (ran_supported) {
+    e2sm = e2sm_mngr.get_e2sm_interface(msg->ran_function_id);
+  }
+  const uint32_t precheck = srsran_proto_zig_e2_subscription_setup_precheck(
+      ran_supported ? 1 : 0, e2sm != nullptr ? 1 : 0);
+  if (precheck == 1) {
+    outcome.request_id.ric_requestor_id = subscription.subscription_info.request_id.ric_requestor_id;
+    outcome.request_id.ric_instance_id  = subscription.subscription_info.request_id.ric_instance_id;
+    outcome.success                     = false;
+    outcome.cause.set_protocol();
+    logger.error("RAN function ID={} not supported", msg->ran_function_id);
+    return outcome;
+  }
+  if (precheck == 2) {
+    logger.error("Failed to get E2SM interface, RAN function {} not in allowed list", msg->ran_function_id);
+    return outcome;
+  }
+#else
+  if (ran_supported) {
+    e2sm = e2sm_mngr.get_e2sm_interface(msg->ran_function_id);
     if (e2sm == nullptr) {
       logger.error("Failed to get E2SM interface, RAN function {} not in allowed list", msg->ran_function_id);
       return outcome;
-    }
-    event_trigger_def = e2sm->get_e2sm_packer().handle_packed_event_trigger_definition(
-        msg->ric_sub_details.ric_event_trigger_definition);
-    subscription.subscription_info.report_period = event_trigger_def.report_period;
-    outcome.request_id.ric_requestor_id          = subscription.subscription_info.request_id.ric_requestor_id;
-    outcome.request_id.ric_instance_id           = subscription.subscription_info.request_id.ric_instance_id;
-    outcome.ran_function_id                      = subscription.subscription_info.ran_function_id;
-    subscriptions.insert(std::pair<e2_subscription_key_t, e2_subscription_t>(
-        std::make_tuple(subscription.subscription_info.request_id.ric_requestor_id,
-                        subscription.subscription_info.request_id.ric_instance_id),
-        std::move(subscription)));
-    get_subscription_result(msg->ran_function_id,
-                            outcome,
-                            subscriptions[{outcome.request_id.ric_requestor_id, outcome.request_id.ric_instance_id}],
-                            msg->ric_sub_details.ric_action_to_be_setup_list);
-    if (!outcome.success) {
-      logger.error("Failed to setup subscription");
-      subscriptions.erase({outcome.request_id.ric_requestor_id, outcome.request_id.ric_instance_id});
     }
   } else {
     outcome.request_id.ric_requestor_id = subscription.subscription_info.request_id.ric_requestor_id;
@@ -81,6 +87,27 @@ e2_subscription_manager_impl::handle_subscription_setup(const asn1::e2ap::ric_su
     outcome.success                     = false;
     outcome.cause.set_protocol();
     logger.error("RAN function ID={} not supported", msg->ran_function_id);
+    return outcome;
+  }
+#endif
+
+  event_trigger_def = e2sm->get_e2sm_packer().handle_packed_event_trigger_definition(
+      msg->ric_sub_details.ric_event_trigger_definition);
+  subscription.subscription_info.report_period = event_trigger_def.report_period;
+  outcome.request_id.ric_requestor_id          = subscription.subscription_info.request_id.ric_requestor_id;
+  outcome.request_id.ric_instance_id           = subscription.subscription_info.request_id.ric_instance_id;
+  outcome.ran_function_id                      = subscription.subscription_info.ran_function_id;
+  subscriptions.insert(std::pair<e2_subscription_key_t, e2_subscription_t>(
+      std::make_tuple(subscription.subscription_info.request_id.ric_requestor_id,
+                      subscription.subscription_info.request_id.ric_instance_id),
+      std::move(subscription)));
+  get_subscription_result(msg->ran_function_id,
+                          outcome,
+                          subscriptions[{outcome.request_id.ric_requestor_id, outcome.request_id.ric_instance_id}],
+                          msg->ric_sub_details.ric_action_to_be_setup_list);
+  if (!outcome.success) {
+    logger.error("Failed to setup subscription");
+    subscriptions.erase({outcome.request_id.ric_requestor_id, outcome.request_id.ric_instance_id});
   }
   return outcome;
 }
@@ -94,12 +121,22 @@ e2_subscription_manager_impl::handle_subscription_delete(const asn1::e2ap::ric_s
   outcome.response->ran_function_id            = msg->ran_function_id;
   outcome.response->ric_request_id             = msg->ric_request_id;
   outcome.success                              = false;
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool exists = subscriptions.count(
+      {outcome.request_id.ric_requestor_id, outcome.request_id.ric_instance_id}) != 0;
+  outcome.success = srsran_proto_zig_e2_subscription_delete_found(exists ? 1 : 0) != 0;
+  if (!outcome.success) {
+    outcome.failure->cause.set_misc();
+    logger.error("RIC instance ID not found");
+  }
+#else
   if (subscriptions.count({outcome.request_id.ric_requestor_id, outcome.request_id.ric_instance_id})) {
     outcome.success = true;
   } else {
     outcome.failure->cause.set_misc();
     logger.error("RIC instance ID not found");
   }
+#endif
   return outcome;
 }
 
