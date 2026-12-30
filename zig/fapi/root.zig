@@ -157,3 +157,11 @@ pub export fn srsran_fapi_zig_uci_part2_correspondence_index(
         (max_csi_res * max_codebooks * ri_restriction) +
         (max_csi_res * pmi_codebook) + nof_csi_resources;
 }
+
+pub export fn srsran_fapi_zig_in_range_i64(value: i64, min: i64, max: i64) callconv(.c) c_int {
+    return if (min <= value and value <= max) 1 else 0;
+}
+
+pub export fn srsran_fapi_zig_equal_i64(expected: i64, value: i64) callconv(.c) c_int {
+    return if (expected == value) 1 else 0;
+}

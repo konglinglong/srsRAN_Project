@@ -23,6 +23,9 @@
 #pragma once
 
 #include "srsran/fapi/message_validators.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 namespace srsran {
 namespace fapi {
@@ -42,9 +45,16 @@ inline bool validate_field(Integer           min,
 {
   static_assert(std::is_integral<Integer>::value, "Integral required");
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_in_range_i64(static_cast<int64_t>(value), static_cast<int64_t>(min), static_cast<int64_t>(max)) !=
+      0) {
+    return true;
+  }
+#else
   if (min <= value && value <= max) {
     return true;
   }
+#endif
 
   report.append(value, std::make_pair(min, max), property, msg_type, pdu_type);
   return false;
@@ -64,9 +74,16 @@ inline bool validate_field(Integer           min,
 {
   static_assert(std::is_integral<Integer>::value, "Integral required");
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_in_range_i64(static_cast<int64_t>(value), static_cast<int64_t>(min), static_cast<int64_t>(max)) !=
+      0) {
+    return true;
+  }
+#else
   if (min <= value && value <= max) {
     return true;
   }
+#endif
 
   report.append(value, std::make_pair(min, max), property, msg_type);
   return false;
@@ -85,9 +102,15 @@ inline bool validate_field_eq(Integer           expected_value,
 {
   static_assert(std::is_integral<Integer>::value, "Integral required");
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_equal_i64(static_cast<int64_t>(expected_value), static_cast<int64_t>(value)) != 0) {
+    return true;
+  }
+#else
   if (expected_value == value) {
     return true;
   }
+#endif
 
   report.append(value, property, msg_type, pdu_type);
   return false;

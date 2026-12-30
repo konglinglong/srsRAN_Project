@@ -96,6 +96,12 @@ unsigned srsran_fapi_zig_uci_part2_correspondence_index(unsigned nof_csi_resourc
                                                         unsigned quantities);
 
 
+
+/// \\brief Generic FAPI field validation decisions used by all validator adapters.
+int srsran_fapi_zig_in_range_i64(int64_t value, int64_t min, int64_t max);
+int srsran_fapi_zig_equal_i64(int64_t expected, int64_t value);
+
+
 #ifdef __cplusplus
 }
 #endif

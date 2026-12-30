@@ -82,3 +82,10 @@ test "FAPI adaptor index mappings" {
     try std.testing.expectEqual(@as(c_uint, 0), fapi.srsran_fapi_zig_uci_part2_correspondence_index(0, 0, 0, 0));
     try std.testing.expectEqual(@as(c_uint, 16 * 6 * 2 + 6 * 3 + 4 + 1), fapi.srsran_fapi_zig_uci_part2_correspondence_index(1, 4, 3, 2));
 }
+
+test "FAPI generic field range and equality checks" {
+    try std.testing.expectEqual(@as(c_int, 1), fapi.srsran_fapi_zig_in_range_i64(-5, -10, 10));
+    try std.testing.expectEqual(@as(c_int, 0), fapi.srsran_fapi_zig_in_range_i64(11, -10, 10));
+    try std.testing.expectEqual(@as(c_int, 1), fapi.srsran_fapi_zig_equal_i64(7, 7));
+    try std.testing.expectEqual(@as(c_int, 0), fapi.srsran_fapi_zig_equal_i64(7, 8));
+}
