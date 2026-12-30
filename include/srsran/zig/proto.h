@@ -129,6 +129,76 @@ int      srsran_proto_zig_serving_cell_meas_complete(int      has_pci,
 uint32_t srsran_proto_zig_next_round_robin_index(uint32_t* next, uint32_t gateway_count);
 int      srsran_proto_zig_security_result_required(uint32_t integrity_ind, uint32_t confidentiality_ind);
 
+
+/* Protocol procedure retry/outcome decision helpers. */
+struct srsran_proto_zig_retry_decision {
+  uint32_t retry_required;
+  uint32_t retry_no;
+  uint32_t time_to_wait_sec;
+  uint32_t reason;
+};
+void srsran_proto_zig_ng_setup_retry_decision(int      successful,
+                                              int      timeout_expired,
+                                              int      failed,
+                                              uint32_t cause_type,
+                                              uint32_t cause_value,
+                                              uint32_t time_to_wait_present,
+                                              uint32_t time_to_wait_value,
+                                              uint32_t retry_no,
+                                              uint32_t max_retries,
+                                              struct srsran_proto_zig_retry_decision* out);
+int  srsran_proto_zig_protocol_outcome_valid(uint32_t is_success,
+                                             uint32_t type_value,
+                                             uint32_t expected_success_type,
+                                             uint32_t expected_fail_type);
+void srsran_proto_zig_setup_retry_decision(int      aborted,
+                                              int      has_value,
+                                              uint32_t type_value,
+                                              uint32_t expected_success_type,
+                                              uint32_t expected_fail_type,
+                                              uint32_t time_to_wait_present,
+                                              uint32_t time_to_wait_value,
+                                              uint32_t retry_no,
+                                              uint32_t max_retries,
+                                              struct srsran_proto_zig_retry_decision* out);
+void srsran_proto_zig_e2_setup_retry_decision(int      aborted,
+                                              int      has_value,
+                                              uint32_t error_type_value,
+                                              uint32_t expected_fail_type,
+                                              uint32_t retry_no,
+                                              uint32_t max_retries,
+                                              struct srsran_proto_zig_retry_decision* out);
+
+/* RRC procedure state/validation helpers. */
+/* Returns 0 valid; 2 unexpected message type; 3 invalid selected PLMN. */
+uint32_t srsran_proto_zig_rrc_setup_complete_validate(uint32_t is_c1,
+                                                      uint32_t is_setup_complete,
+                                                      uint32_t sel_plmn_id,
+                                                      uint32_t plmn_list_size);
+int      srsran_proto_zig_rrc_can_reconfigure(uint32_t rrc_state);
+
+
+/* F1AP UE context setup / DU config update decisions. */
+uint32_t srsran_proto_zig_f1ap_requires_ue_ran_config_update(int srbs_present, int drbs_present, int scells_present);
+int      srsran_proto_zig_f1ap_validate_drb_to_be_setup_item(int ie_exts_present);
+
+/* RRC reestablishment acceptance decision. 0 accept, 1 force fallback, 2 recfg-fail, 3 old UE missing,
+   4 reestablishment ongoing, 5 old UE not fully attached. */
+uint32_t srsran_proto_zig_rrc_reest_accept_reason(uint32_t force_fallback,
+                                                  uint32_t reest_cause_is_recfg_fail,
+                                                  uint32_t old_ue_found,
+                                                  uint32_t reest_ongoing,
+                                                  uint32_t fully_attached);
+
+/* CU-CP PDU session setup decision. 1 invalid request, 2 no sessions, 3 initial setup, 4 modification. */
+uint32_t srsran_proto_zig_cu_cp_pdu_session_setup_decision(uint32_t request_valid,
+                                                          uint32_t has_setup_items,
+                                                          uint32_t initial_context_creation);
+
+/* CU-UP DRB/QoS flow setup decisions. */
+uint32_t srsran_proto_zig_cu_up_qos_flow_setup_decision(uint32_t already_mapped, uint32_t same_five_qi);
+uint32_t srsran_proto_zig_cu_up_drb_setup_precheck(uint32_t flow_count, uint32_t has_five_qi_config);
+
 #ifdef __cplusplus
 }
 #endif

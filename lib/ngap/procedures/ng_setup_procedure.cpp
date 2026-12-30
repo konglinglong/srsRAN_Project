@@ -25,6 +25,9 @@
 #include "srsran/ngap/ngap_setup.h"
 #include "srsran/support/async/async_timer.h"
 #include <variant>
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -88,6 +91,66 @@ void ng_setup_procedure::operator()(coro_context<async_task<ngap_ng_setup_result
 
 bool ng_setup_procedure::retry_required()
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool successful      = transaction_sink.successful();
+  const bool timeout_expired = transaction_sink.timeout_expired();
+  const bool failed          = transaction_sink.failed();
+  uint32_t   cause_type      = 0;
+  uint32_t   cause_value     = 0;
+  bool       wait_present    = false;
+  uint32_t   wait_value      = 0;
+  if (failed) {
+    const asn1::ngap::ng_setup_fail_s& ng_fail = transaction_sink.failure();
+    cause_type = static_cast<uint32_t>(ng_fail->cause.type().value);
+    if (ng_fail->cause.type() == cause_c::types_opts::misc) {
+      cause_value = static_cast<uint32_t>(ng_fail->cause.misc().value);
+    }
+    wait_present = ng_fail->time_to_wait_present;
+    if (wait_present) {
+      wait_value = ng_fail->time_to_wait.to_number();
+    }
+  }
+  srsran_proto_zig_retry_decision decision{};
+  srsran_proto_zig_ng_setup_retry_decision(successful ? 1 : 0,
+                                           timeout_expired ? 1 : 0,
+                                           failed ? 1 : 0,
+                                           cause_type,
+                                           cause_value,
+                                           wait_present ? 1 : 0,
+                                           wait_value,
+                                           ng_setup_retry_no,
+                                           max_setup_retries,
+                                           &decision);
+  ng_setup_retry_no = decision.retry_no;
+  if (decision.reason == 1) {
+    logger.warning("\"{}\" timed out after {}ms", name(), ng_setup_response_timeout.count());
+    return false;
+  }
+  if (decision.reason == 2) {
+    logger.warning("\"{}\" failed. No response received", name());
+    return false;
+  }
+  if (decision.reason == 3) {
+    logger.warning("\"{}\": Stopping procedure. Cause: misconfiguration between gNB and AMF", name());
+    return false;
+  }
+  if (decision.reason == 4) {
+    logger.warning("\"{}\": Stopping procedure. Cause: AMF did not set any retry waiting time", name());
+    return false;
+  }
+  if (decision.reason == 5) {
+    logger.warning("\"{}\": Stopping procedure. Cause: Reached maximum number of NG Setup connection retries ({})",
+                   name(),
+                   max_setup_retries);
+    return false;
+  }
+  if (decision.retry_required == 0) {
+    return false;
+  }
+  time_to_wait = std::chrono::seconds{decision.time_to_wait_sec};
+  return true;
+#else
+
   if (transaction_sink.successful()) {
     // Success case.
     return false;
@@ -136,7 +199,9 @@ bool ng_setup_procedure::retry_required()
 
   time_to_wait = std::chrono::seconds{ng_fail->time_to_wait.to_number()};
   return true;
+#endif
 }
+
 
 ngap_ng_setup_result ng_setup_procedure::create_ng_setup_result()
 {

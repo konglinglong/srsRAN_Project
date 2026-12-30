@@ -31,3 +31,8 @@ add_library(srsran_e1ap_cu_up
         )
 target_include_directories(srsran_e1ap_cu_up PRIVATE ..)
 target_link_libraries(srsran_e1ap_cu_up e1ap_asn1 srsran_e1ap_common)
+
+if (ENABLE_ZIG_PROTO)
+    target_compile_definitions(srsran_e1ap_cu_up PRIVATE SRSRAN_USE_ZIG_PROTO)
+    target_link_libraries(srsran_e1ap_cu_up srsran_proto_zig)
+endif()

@@ -34,3 +34,8 @@ add_library(srsran_f1ap_du
         ue_context/f1ap_du_ue_config_update.cpp)
 target_include_directories(srsran_f1ap_du PRIVATE ..)
 target_link_libraries(srsran_f1ap_du f1ap_asn1 srsran_f1ap_common srsran_f1ap_du_procedures srsran_f1u_du)
+
+if (ENABLE_ZIG_PROTO)
+    target_compile_definitions(srsran_f1ap_du PRIVATE SRSRAN_USE_ZIG_PROTO)
+    target_link_libraries(srsran_f1ap_du srsran_proto_zig)
+endif()

@@ -138,3 +138,55 @@ test "M6 protocol/control-plane core helpers" {
     try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_security_result_required(0, 1));
     try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_security_result_required(2, 2));
 }
+
+test "M6 protocol procedure retry and outcome decisions" {
+    var d: proto.RetryDecision = undefined;
+    proto.srsran_proto_zig_ng_setup_retry_decision(0, 0, 1, 4, 4, 1, 10, 0, 3, &d);
+    try std.testing.expectEqual(@as(u32, 0), d.retry_required);
+    try std.testing.expectEqual(@as(u32, 3), d.reason);
+
+    proto.srsran_proto_zig_ng_setup_retry_decision(0, 0, 1, 0, 1, 1, 7, 0, 3, &d);
+    try std.testing.expectEqual(@as(u32, 1), d.retry_required);
+    try std.testing.expectEqual(@as(u32, 1), d.retry_no);
+    try std.testing.expectEqual(@as(u32, 7), d.time_to_wait_sec);
+
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_protocol_outcome_valid(1, 5, 5, 6));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_protocol_outcome_valid(0, 5, 5, 6));
+
+    proto.srsran_proto_zig_setup_retry_decision(0, 0, 9, 5, 9, 1, 4, 1, 3, &d);
+    try std.testing.expectEqual(@as(u32, 1), d.retry_required);
+    try std.testing.expectEqual(@as(u32, 2), d.retry_no);
+    try std.testing.expectEqual(@as(u32, 4), d.time_to_wait_sec);
+
+    proto.srsran_proto_zig_e2_setup_retry_decision(0, 0, 1, 2, 0, 2, &d);
+    try std.testing.expectEqual(@as(u32, 1), d.retry_required);
+    try std.testing.expectEqual(@as(u32, 1), d.retry_no);
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_setup_complete_validate(1, 1, 2, 2));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_rrc_setup_complete_validate(1, 0, 2, 2));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_rrc_setup_complete_validate(1, 1, 3, 2));
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_rrc_can_reconfigure(1));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_rrc_can_reconfigure(0));
+}
+
+test "M6 F1AP/RRC/CU-CP/CU-UP control-plane decisions" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_requires_ue_ran_config_update(0, 1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_requires_ue_ran_config_update(0, 0, 0));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_f1ap_validate_drb_to_be_setup_item(1));
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_f1ap_validate_drb_to_be_setup_item(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_reest_accept_reason(1, 0, 1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_rrc_reest_accept_reason(0, 1, 1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_rrc_reest_accept_reason(0, 0, 0, 0, 1));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_rrc_reest_accept_reason(0, 0, 1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 5), proto.srsran_proto_zig_rrc_reest_accept_reason(0, 0, 1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_reest_accept_reason(0, 0, 1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_pdu_session_setup_decision(0, 1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_pdu_session_setup_decision(1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_cu_cp_pdu_session_setup_decision(1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_cu_cp_pdu_session_setup_decision(1, 1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_up_qos_flow_setup_decision(1, 0));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_cu_up_qos_flow_setup_decision(0, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_qos_flow_setup_decision(0, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_drb_setup_precheck(0, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_up_drb_setup_precheck(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_drb_setup_precheck(1, 1));
+}

@@ -25,6 +25,9 @@
 #include "srsran/asn1/e1ap/e1ap.h"
 #include "srsran/asn1/e1ap/e1ap_ies.h"
 #include "srsran/asn1/e1ap/e1ap_pdu_contents.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_up;
@@ -97,7 +100,18 @@ void e1ap_cu_up_release_procedure::handle_e1ap_release_response()
         name());
   } else {
     const asn1::e1ap::successful_outcome_s& success = transaction.response().value();
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const uint32_t expected_success = static_cast<uint32_t>(
+        e1ap_elem_procs_o::successful_outcome_c::types_opts::e1_release_resp);
+    const bool valid_outcome = srsran_proto_zig_protocol_outcome_valid(
+        1,
+        static_cast<uint32_t>(success.value.type().value),
+        expected_success,
+        expected_success) != 0;
+    if (!valid_outcome) {
+#else
     if (success.value.type().value != e1ap_elem_procs_o::successful_outcome_c::types_opts::e1_release_resp) {
+#endif
       logger.warning("{}: Received unexpected E1AP PDU type \"{}\"", name(), success.value.type().to_string());
 
       cause_c cause;

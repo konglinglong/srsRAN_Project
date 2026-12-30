@@ -25,6 +25,9 @@
 #include "srsran/ran/cause/common.h"
 #include "srsran/ran/cause/e1ap_cause_converters.h"
 #include "srsran/ran/cause/ngap_cause.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -102,7 +105,14 @@ void pdu_session_resource_setup_routine::operator()(
   logger.debug("ue={}: \"{}\" started...", setup_msg.ue_index, name());
 
   // Perform initial sanity checks on incoming message.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool request_valid = up_resource_mng.validate_request(setup_msg.pdu_session_res_setup_items);
+  const uint32_t request_decision = srsran_proto_zig_cu_cp_pdu_session_setup_decision(
+      request_valid ? 1U : 0U, setup_msg.pdu_session_res_setup_items.empty() ? 0U : 1U, 0U);
+  if (request_decision == 1) {
+#else
   if (!up_resource_mng.validate_request(setup_msg.pdu_session_res_setup_items)) {
+#endif
     logger.info("ue={}: \"{}\" Invalid PduSessionResourceSetup", setup_msg.ue_index, name());
     CORO_EARLY_RETURN(handle_pdu_session_resource_setup_result(
         false, cause_protocol_t::abstract_syntax_error_falsely_constructed_msg));
@@ -114,14 +124,26 @@ void pdu_session_resource_setup_routine::operator()(
   }
 
   // Check next configuration.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t next_decision = srsran_proto_zig_cu_cp_pdu_session_setup_decision(
+      1U,
+      next_config.pdu_sessions_to_setup_list.empty() ? 0U : 1U,
+      next_config.initial_context_creation ? 1U : 0U);
+  if (next_decision == 2) {
+#else
   if (next_config.pdu_sessions_to_setup_list.empty()) {
+#endif
     logger.info("ue={}: \"{}\" No PDU sessions to setup", setup_msg.ue_index, name());
     CORO_EARLY_RETURN(
         handle_pdu_session_resource_setup_result(false, ngap_cause_radio_network_t::radio_res_not_available));
   }
 
   // Sanity check passed, decide whether we have to create a Bearer Context at the CU-UP or modify an existing one.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (next_decision == 3) {
+#else
   if (next_config.initial_context_creation) {
+#endif
     // Prepare BearerContextSetupRequest.
     if (!fill_e1ap_bearer_context_setup_request(bearer_context_setup_request)) {
       logger.warning("ue={}: \"{}\" failed to fill bearer context at CU-UP", setup_msg.ue_index, name());

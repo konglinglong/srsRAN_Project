@@ -28,6 +28,9 @@
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/f1ap/f1ap_message.h"
 #include "srsran/support/async/async_timer.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_du;
@@ -127,6 +130,57 @@ void f1ap_du_setup_procedure::send_f1_setup_request()
 
 bool f1ap_du_setup_procedure::retry_required()
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool aborted = transaction.aborted();
+  bool       has_value = false;
+  uint32_t   type_value = 0;
+  bool       wait_present = false;
+  uint32_t   wait_value = 0;
+  if (!aborted) {
+    const f1ap_transaction_response& cu_pdu_response = transaction.response();
+    has_value = cu_pdu_response.has_value();
+    if (has_value) {
+      type_value = static_cast<uint32_t>(cu_pdu_response.value().value.type().value);
+    } else {
+      type_value = static_cast<uint32_t>(cu_pdu_response.error().value.type().value);
+      if (cu_pdu_response.error().value.type().value ==
+          f1ap_elem_procs_o::unsuccessful_outcome_c::types_opts::f1_setup_fail) {
+        const f1_setup_fail_ies_container& f1_setup_fail = *cu_pdu_response.error().value.f1_setup_fail();
+        wait_present = f1_setup_fail.time_to_wait_present;
+        if (wait_present) {
+          wait_value = f1_setup_fail.time_to_wait.to_number();
+        }
+      }
+    }
+  }
+  const uint32_t expected_success = static_cast<uint32_t>(
+      f1ap_elem_procs_o::successful_outcome_c::types_opts::f1_setup_resp);
+  const uint32_t expected_fail = static_cast<uint32_t>(
+      f1ap_elem_procs_o::unsuccessful_outcome_c::types_opts::f1_setup_fail);
+  srsran_proto_zig_retry_decision decision{};
+  srsran_proto_zig_setup_retry_decision(aborted ? 1 : 0,
+                                           has_value ? 1 : 0,
+                                           type_value,
+                                           expected_success,
+                                           expected_fail,
+                                           wait_present ? 1 : 0,
+                                           wait_value,
+                                           f1_setup_retry_no,
+                                           request.max_setup_retries,
+                                           &decision);
+  f1_setup_retry_no = decision.retry_no;
+  if (decision.reason == 4) {
+    logger.debug("CU-CP did not set any retry waiting time");
+  } else if (decision.reason == 5) {
+    logger.error("Reached maximum number of F1 Setup connection retries ({})", request.max_setup_retries);
+  }
+  if (decision.retry_required == 0) {
+    return false;
+  }
+  time_to_wait = std::chrono::seconds{decision.time_to_wait_sec};
+  return true;
+#else
+
   if (transaction.aborted()) {
     // Timeout or cancellation case.
     return false;
@@ -158,10 +212,24 @@ bool f1ap_du_setup_procedure::retry_required()
 
   time_to_wait = std::chrono::seconds{f1_setup_fail.time_to_wait.to_number()};
   return true;
+#endif
 }
+
 
 static bool validate_f1_response(const f1ap_transaction_response& transaction_resp)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool has_value = transaction_resp.has_value();
+  const uint32_t type_value = has_value
+                                  ? static_cast<uint32_t>(transaction_resp.value().value.type().value)
+                                  : static_cast<uint32_t>(transaction_resp.error().value.type().value);
+  const uint32_t expected_success = static_cast<uint32_t>(
+      f1ap_elem_procs_o::successful_outcome_c::types_opts::f1_setup_resp);
+  const uint32_t expected_fail = static_cast<uint32_t>(
+      f1ap_elem_procs_o::unsuccessful_outcome_c::types_opts::f1_setup_fail);
+  return srsran_proto_zig_protocol_outcome_valid(has_value ? 1U : 0U, type_value, expected_success, expected_fail) != 0;
+#else
+
   if (transaction_resp.has_value() and transaction_resp.value().value.type().value !=
                                            f1ap_elem_procs_o::successful_outcome_c::types_opts::f1_setup_resp) {
     // Unexpected successful outcome type.
@@ -174,6 +242,7 @@ static bool validate_f1_response(const f1ap_transaction_response& transaction_re
   }
 
   return true;
+#endif
 }
 
 f1_setup_result f1ap_du_setup_procedure::create_f1_setup_result()

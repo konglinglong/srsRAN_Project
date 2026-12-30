@@ -604,3 +604,231 @@ pub export fn srsran_proto_zig_security_result_required(
 ) callconv(.c) c_int {
     return if (integrity_ind == 1 or confidentiality_ind == 1) 1 else 0;
 }
+
+pub const RetryDecision = extern struct {
+    retry_required: u32,
+    retry_no: u32,
+    time_to_wait_sec: u32,
+    reason: u32,
+};
+comptime {
+    if (@sizeOf(RetryDecision) != 16) @compileError("unexpected RetryDecision size");
+}
+
+pub export fn srsran_proto_zig_ng_setup_retry_decision(
+    successful: c_int,
+    timeout_expired: c_int,
+    failed: c_int,
+    cause_type: u32,
+    cause_value: u32,
+    time_to_wait_present: u32,
+    time_to_wait_value: u32,
+    retry_no: u32,
+    max_retries: u32,
+    out_opt: ?*RetryDecision,
+) callconv(.c) void {
+    const out = out_opt orelse return;
+    var d = RetryDecision{ .retry_required = 0, .retry_no = retry_no, .time_to_wait_sec = 0, .reason = 0 };
+    if (successful != 0) {
+        d.reason = 0; // success
+        out.* = d;
+        return;
+    }
+    if (timeout_expired != 0) {
+        d.reason = 1; // timeout
+        out.* = d;
+        return;
+    }
+    if (failed == 0) {
+        d.reason = 2; // no response
+        out.* = d;
+        return;
+    }
+    if (cause_type == 4 and cause_value == 4) { // cause_misc + unknown_plmn_or_sn_pn
+        d.reason = 3; // misconfiguration
+        out.* = d;
+        return;
+    }
+    if (time_to_wait_present == 0) {
+        d.reason = 4; // no wait time
+        out.* = d;
+        return;
+    }
+    if (retry_no >= max_retries) {
+        d.reason = 5; // max retries
+        d.retry_no = retry_no +% 1;
+        out.* = d;
+        return;
+    }
+    d.retry_required = 1;
+    d.retry_no = retry_no + 1;
+    d.time_to_wait_sec = time_to_wait_value;
+    d.reason = 6; // retry
+    out.* = d;
+}
+
+pub export fn srsran_proto_zig_protocol_outcome_valid(
+    is_success: u32,
+    type_value: u32,
+    expected_success_type: u32,
+    expected_fail_type: u32,
+) callconv(.c) c_int {
+    if (is_success != 0) return if (type_value == expected_success_type) 1 else 0;
+    return if (type_value == expected_fail_type) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_setup_retry_decision(
+    aborted: c_int,
+    has_value: c_int,
+    type_value: u32,
+    expected_success_type: u32,
+    expected_fail_type: u32,
+    time_to_wait_present: u32,
+    time_to_wait_value: u32,
+    retry_no: u32,
+    max_retries: u32,
+    out_opt: ?*RetryDecision,
+) callconv(.c) void {
+    _ = expected_success_type;
+    const out = out_opt orelse return;
+    var d = RetryDecision{ .retry_required = 0, .retry_no = retry_no, .time_to_wait_sec = 0, .reason = 0 };
+    if (aborted != 0) {
+        d.reason = 1; // timeout/cancel
+        out.* = d;
+        return;
+    }
+    if (has_value != 0) {
+        d.reason = 0; // success
+        out.* = d;
+        return;
+    }
+    if (type_value != expected_fail_type) {
+        d.reason = 2; // invalid response type
+        out.* = d;
+        return;
+    }
+    if (time_to_wait_present == 0) {
+        d.reason = 4; // no wait time
+        out.* = d;
+        return;
+    }
+    if (retry_no >= max_retries) {
+        d.reason = 5; // max retries
+        d.retry_no = retry_no +% 1;
+        out.* = d;
+        return;
+    }
+    d.retry_required = 1;
+    d.retry_no = retry_no + 1;
+    d.time_to_wait_sec = time_to_wait_value;
+    d.reason = 6; // retry
+    out.* = d;
+}
+
+pub export fn srsran_proto_zig_e2_setup_retry_decision(
+    aborted: c_int,
+    has_value: c_int,
+    error_type_value: u32,
+    expected_fail_type: u32,
+    retry_no: u32,
+    max_retries: u32,
+    out_opt: ?*RetryDecision,
+) callconv(.c) void {
+    const out = out_opt orelse return;
+    var d = RetryDecision{ .retry_required = 0, .retry_no = retry_no, .time_to_wait_sec = 0, .reason = 0 };
+    if (aborted != 0) {
+        d.reason = 1;
+        out.* = d;
+        return;
+    }
+    if (has_value != 0) {
+        d.reason = 0;
+        out.* = d;
+        return;
+    }
+    if (error_type_value == expected_fail_type) {
+        d.reason = 2;
+        out.* = d;
+        return;
+    }
+    if (retry_no >= max_retries) {
+        d.reason = 5;
+        d.retry_no = retry_no +% 1;
+        out.* = d;
+        return;
+    }
+    d.retry_required = 1;
+    d.retry_no = retry_no + 1;
+    d.reason = 6;
+    out.* = d;
+}
+
+pub export fn srsran_proto_zig_rrc_setup_complete_validate(
+    is_c1: u32,
+    is_setup_complete: u32,
+    sel_plmn_id: u32,
+    plmn_list_size: u32,
+) callconv(.c) u32 {
+    if (is_c1 == 0 or is_setup_complete == 0) return 2;
+    if (sel_plmn_id == 0 or sel_plmn_id > plmn_list_size) return 3;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_rrc_can_reconfigure(rrc_state: u32) callconv(.c) c_int {
+    return if (rrc_state == 1) 1 else 0; // rrc_state::connected == 1
+}
+
+pub export fn srsran_proto_zig_f1ap_requires_ue_ran_config_update(
+    srbs_present: c_int,
+    drbs_present: c_int,
+    scells_present: c_int,
+) callconv(.c) u32 {
+    return if (srbs_present != 0 or drbs_present != 0 or scells_present != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_validate_drb_to_be_setup_item(ie_exts_present: c_int) callconv(.c) c_int {
+    return if (ie_exts_present != 0) 0 else -1;
+}
+
+pub export fn srsran_proto_zig_rrc_reest_accept_reason(
+    force_fallback: u32,
+    reest_cause_is_recfg_fail: u32,
+    old_ue_found: u32,
+    reest_ongoing: u32,
+    fully_attached: u32,
+) callconv(.c) u32 {
+    if (force_fallback != 0) return 1;
+    if (reest_cause_is_recfg_fail != 0) return 2;
+    if (old_ue_found == 0) return 3;
+    if (reest_ongoing != 0) return 4;
+    if (fully_attached == 0) return 5;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_pdu_session_setup_decision(
+    request_valid: u32,
+    has_setup_items: u32,
+    initial_context_creation: u32,
+) callconv(.c) u32 {
+    if (request_valid == 0) return 1;
+    if (has_setup_items == 0) return 2;
+    return if (initial_context_creation != 0) 3 else 4;
+}
+
+pub export fn srsran_proto_zig_cu_up_qos_flow_setup_decision(
+    already_mapped: u32,
+    same_five_qi: u32,
+) callconv(.c) u32 {
+    if (already_mapped != 0) return 2; // multiple_qos_flow_id_instances
+    if (same_five_qi == 0) return 3; // not_supported_5qi_value
+    return 1; // success
+}
+
+pub export fn srsran_proto_zig_cu_up_drb_setup_precheck(
+    flow_count: u32,
+    has_five_qi_config: u32,
+) callconv(.c) u32 {
+    if (flow_count == 0) return 1; // empty QoS flow list
+    if (has_five_qi_config == 0) return 2; // 5QI not supported
+    return 0;
+}

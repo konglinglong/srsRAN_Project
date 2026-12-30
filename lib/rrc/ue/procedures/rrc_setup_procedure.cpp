@@ -25,6 +25,9 @@
 #include "ue/rrc_asn1_converters.h"
 #include "srsran/asn1/rrc_nr/dl_ccch_msg.h"
 #include <variant>
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -81,8 +84,15 @@ void rrc_setup_procedure::operator()(coro_context<async_task<void>>& ctx)
     CORO_EARLY_RETURN();
   }
   auto& resp = transaction.response();
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool is_c1 = resp.msg.type().value == ul_dcch_msg_type_c::types_opts::c1;
+  const bool is_setup_complete =
+      is_c1 and resp.msg.c1().type().value == ul_dcch_msg_type_c::c1_c_::types_opts::rrc_setup_complete;
+  if (srsran_proto_zig_rrc_setup_complete_validate(is_c1 ? 1 : 0, is_setup_complete ? 1 : 0, 1, 1) == 2) {
+#else
   if (resp.msg.type().value != ul_dcch_msg_type_c::types_opts::c1 or
       resp.msg.c1().type().value != ul_dcch_msg_type_c::c1_c_::types_opts::rrc_setup_complete) {
+#endif
     logger.log_warning("Unexpected UL-DCCH message type {} in RRC Setup Procedure",
                        static_cast<int>(resp.msg.type().value));
     rrc_ue.on_ue_release_required(cause_protocol_t::unspecified);
@@ -93,7 +103,13 @@ void rrc_setup_procedure::operator()(coro_context<async_task<void>>& ctx)
 
   // Store selected PLMN in the RRC UE context and in the CU-CP UE.
   // Note: The selected PLMN starts at 1.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t sel_plmn_id = rrc_setup_complete_msg.crit_exts.rrc_setup_complete().sel_plmn_id;
+  if (srsran_proto_zig_rrc_setup_complete_validate(
+          1, 1, sel_plmn_id, static_cast<uint32_t>(context.cell.plmn_identity_list.size())) == 3) {
+#else
   if (context.cell.plmn_identity_list.size() < rrc_setup_complete_msg.crit_exts.rrc_setup_complete().sel_plmn_id - 1U) {
+#endif
     logger.log_warning("Invalid selected PLMN id {} in RRC Setup Complete",
                        rrc_setup_complete_msg.crit_exts.rrc_setup_complete().sel_plmn_id);
     CORO_EARLY_RETURN();

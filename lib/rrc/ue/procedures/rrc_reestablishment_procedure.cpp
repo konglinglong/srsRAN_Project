@@ -26,6 +26,9 @@
 #include "srsran/asn1/rrc_nr/nr_ue_variables.h"
 #include "srsran/cu_cp/cu_cp_types.h"
 #include "srsran/security/integrity.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -184,6 +187,34 @@ bool rrc_reestablishment_procedure::is_reestablishment_accepted()
       cu_cp_notifier.on_rrc_reestablishment_request(reestablishment_request.rrc_reest_request.ue_id.pci,
                                                     to_rnti(reestablishment_request.rrc_reest_request.ue_id.c_rnti));
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t reject_reason = srsran_proto_zig_rrc_reest_accept_reason(
+      context.cfg.force_reestablishment_fallback ? 1U : 0U,
+      reestablishment_request.rrc_reest_request.reest_cause.value == asn1::rrc_nr::reest_cause_opts::recfg_fail ? 1U : 0U,
+      old_ue_reest_context.ue_index != ue_index_t::invalid ? 1U : 0U,
+      old_ue_reest_context.reestablishment_ongoing ? 1U : 0U,
+      old_ue_reest_context.old_ue_fully_attached ? 1U : 0U);
+  switch (reject_reason) {
+    case 1:
+      log_rejected_reestablishment("RRC Reestablishments were disabled by the app configuration");
+      return false;
+    case 2:
+      log_rejected_reestablishment("Cannot recover from failed RRC Reconfiguration for old UE");
+      return false;
+    case 3:
+      log_rejected_reestablishment("Old UE context not found");
+      return false;
+    case 4:
+      log_rejected_reestablishment("Old UE is already in reestablishment procedure");
+      return false;
+    case 5:
+      log_rejected_reestablishment("Old UE bearers were not fully established");
+      return false;
+    default:
+      break;
+  }
+  return verify_security_context();
+#else
   if (context.cfg.force_reestablishment_fallback) {
     log_rejected_reestablishment("RRC Reestablishments were disabled by the app configuration");
     return false;
@@ -213,6 +244,7 @@ bool rrc_reestablishment_procedure::is_reestablishment_accepted()
 
   // Verify security context.
   return verify_security_context();
+#endif
 }
 
 bool rrc_reestablishment_procedure::verify_security_context()

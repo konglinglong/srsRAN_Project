@@ -25,6 +25,9 @@
 #include "srsran/e1ap/common/e1ap_message.h"
 #include "srsran/ran/bcd_helper.h"
 #include "srsran/support/async/async_timer.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_up;
@@ -98,6 +101,58 @@ void e1ap_cu_up_setup_procedure::send_cu_up_e1_setup_request()
 
 bool e1ap_cu_up_setup_procedure::retry_required()
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool aborted = transaction.aborted();
+  bool has_value = false;
+  uint32_t type_value = 0;
+  bool wait_present = false;
+  uint32_t wait_value = 0;
+  if (!aborted) {
+    const e1ap_transaction_response& cu_cp_pdu_response = transaction.response();
+    has_value = cu_cp_pdu_response.has_value();
+    if (has_value) {
+      type_value = static_cast<uint32_t>(cu_cp_pdu_response.value().value.type().value);
+    } else {
+      type_value = static_cast<uint32_t>(cu_cp_pdu_response.error().value.type().value);
+      if (cu_cp_pdu_response.error().value.type().value ==
+          e1ap_elem_procs_o::unsuccessful_outcome_c::types_opts::gnb_cu_up_e1_setup_fail) {
+        const gnb_cu_up_e1_setup_fail_ies_container& fail =
+            *cu_cp_pdu_response.error().value.gnb_cu_up_e1_setup_fail();
+        wait_present = fail.time_to_wait_present;
+        if (wait_present) {
+          wait_value = fail.time_to_wait.to_number();
+        }
+      }
+    }
+  }
+  const uint32_t expected_success = static_cast<uint32_t>(
+      e1ap_elem_procs_o::successful_outcome_c::types_opts::gnb_cu_up_e1_setup_resp);
+  const uint32_t expected_fail = static_cast<uint32_t>(
+      e1ap_elem_procs_o::unsuccessful_outcome_c::types_opts::gnb_cu_up_e1_setup_fail);
+  srsran_proto_zig_retry_decision decision{};
+  srsran_proto_zig_setup_retry_decision(aborted ? 1 : 0,
+                                        has_value ? 1 : 0,
+                                        type_value,
+                                        expected_success,
+                                        expected_fail,
+                                        wait_present ? 1 : 0,
+                                        wait_value,
+                                        e1_setup_retry_no,
+                                        request.max_setup_retries,
+                                        &decision);
+  e1_setup_retry_no = decision.retry_no;
+  if (decision.reason == 4) {
+    logger.error("CU-CP did not set any retry waiting time");
+  } else if (decision.reason == 5) {
+    logger.error("Reached maximum number of E1 Setup connection retries ({})", request.max_setup_retries);
+  }
+  if (decision.retry_required == 0) {
+    return false;
+  }
+  time_to_wait = std::chrono::seconds{decision.time_to_wait_sec};
+  return true;
+#else
+
   if (transaction.aborted()) {
     // Timeout or cancellation case.
     return false;
@@ -129,7 +184,9 @@ bool e1ap_cu_up_setup_procedure::retry_required()
 
   time_to_wait = std::chrono::seconds{e1_setup_fail.time_to_wait.to_number()};
   return true;
+#endif
 }
+
 
 cu_up_e1_setup_response e1ap_cu_up_setup_procedure::create_e1_setup_result()
 {

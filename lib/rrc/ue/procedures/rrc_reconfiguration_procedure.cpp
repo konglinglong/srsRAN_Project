@@ -23,6 +23,9 @@
 #include "rrc_reconfiguration_procedure.h"
 #include "../rrc_asn1_helpers.h"
 #include "srsran/ran/cause/ngap_cause.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -48,7 +51,11 @@ void rrc_reconfiguration_procedure::operator()(coro_context<async_task<bool>>& c
 {
   CORO_BEGIN(ctx);
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_rrc_can_reconfigure(static_cast<uint32_t>(context.state)) == 0) {
+#else
   if (context.state != rrc_state::connected) {
+#endif
     logger.log_error("\"{}\" failed. UE is not RRC connected", name());
     CORO_EARLY_RETURN(false);
   }

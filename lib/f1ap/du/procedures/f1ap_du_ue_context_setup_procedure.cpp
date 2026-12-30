@@ -27,6 +27,9 @@
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/f1ap/f1ap_message.h"
 #include "srsran/support/async/async_no_op_task.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_du;
@@ -37,8 +40,14 @@ static constexpr std::chrono::milliseconds rrc_container_delivery_timeout{120};
 
 static bool requires_ue_ran_config_update(const ue_context_setup_request_s& msg)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  return srsran_proto_zig_f1ap_requires_ue_ran_config_update(msg->srbs_to_be_setup_list_present ? 1 : 0,
+                                                            msg->drbs_to_be_setup_list_present ? 1 : 0,
+                                                            msg->scell_to_be_setup_list_present ? 1 : 0) != 0;
+#else
   return msg->srbs_to_be_setup_list_present or msg->drbs_to_be_setup_list_present or
          msg->scell_to_be_setup_list_present;
+#endif
 }
 
 static expected<default_success_t, asn1::f1ap::cause_c>
@@ -49,9 +58,15 @@ validate_drb_to_be_setup_item(const asn1::f1ap::drbs_to_be_setup_item_s& drb_to_
 
   // Check DL PDCP SN length information present.
   // DL PDCP SN information is mandatory in the IE extension field.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_f1ap_validate_drb_to_be_setup_item(drb_to_be_setup_item.ie_exts_present ? 1 : 0) != 0) {
+    return make_unexpected(cause);
+  }
+#else
   if (not drb_to_be_setup_item.ie_exts_present) {
     return make_unexpected(cause);
   }
+#endif
   return default_success_t{};
 }
 

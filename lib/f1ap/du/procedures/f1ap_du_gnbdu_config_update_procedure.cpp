@@ -25,6 +25,9 @@
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/asn1/f1ap/f1ap_pdu_contents.h"
 #include "srsran/f1ap/f1ap_message.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_du;
@@ -109,11 +112,22 @@ gnbdu_config_update_response f1ap_du_gnbdu_config_update_procedure::generate_du_
     return resp;
   }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t expected = static_cast<uint32_t>(
+      f1ap_elem_procs_o::successful_outcome_c::types_opts::gnb_du_cfg_upd_ack);
+  if (srsran_proto_zig_protocol_outcome_valid(1,
+                                              static_cast<uint32_t>(cu_pdu_response.value().value.type().value),
+                                              expected,
+                                              expected) == 0) {
+    return resp;
+  }
+#else
   if (cu_pdu_response.value().value.type().value !=
       f1ap_elem_procs_o::successful_outcome_c::types_opts::gnb_du_cfg_upd_ack) {
     // Invalid response type.
     return resp;
   }
+#endif
 
   // TODO: Handle remaining fields.
 

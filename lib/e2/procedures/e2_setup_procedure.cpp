@@ -22,6 +22,9 @@
 
 #include "e2_setup_procedure.h"
 #include "srsran/support/async/async_timer.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace asn1::e2ap;
@@ -79,6 +82,37 @@ void e2_setup_procedure::send_e2_setup_request()
 
 bool e2_setup_procedure::retry_required()
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool aborted = transaction.aborted();
+  bool       has_value = false;
+  uint32_t   error_type_value = 0;
+  if (!aborted) {
+    const e2ap_outcome& e2_setup_outcome = transaction.response();
+    has_value = e2_setup_outcome.has_value();
+    if (!has_value) {
+      error_type_value = static_cast<uint32_t>(e2_setup_outcome.error().value.type());
+    }
+  }
+  const uint32_t expected_fail = static_cast<uint32_t>(
+      e2ap_elem_procs_o::unsuccessful_outcome_c::types_opts::e2setup_fail);
+  srsran_proto_zig_retry_decision decision{};
+  srsran_proto_zig_e2_setup_retry_decision(aborted ? 1 : 0,
+                                           has_value ? 1 : 0,
+                                           error_type_value,
+                                           expected_fail,
+                                           e2_setup_retry_no,
+                                           request.max_setup_retries,
+                                           &decision);
+  e2_setup_retry_no = decision.retry_no;
+  if (decision.reason == 5) {
+    logger.error("Reached maximum number of E2 Setup connection retries ({}).", request.max_setup_retries);
+  }
+  if (decision.retry_required == 0) {
+    return false;
+  }
+  return true;
+#else
+
   if (transaction.aborted()) {
     // Timeout or cancelled procedure.
     return false;
@@ -100,6 +134,7 @@ bool e2_setup_procedure::retry_required()
   }
 
   return true;
+#endif
 }
 
 e2_setup_response_message e2_setup_procedure::create_e2_setup_result()

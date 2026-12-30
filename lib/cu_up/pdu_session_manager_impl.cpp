@@ -213,10 +213,23 @@ drb_setup_result pdu_session_manager_impl::handle_drb_to_setup_item(pdu_session&
     return drb_result;
   }
   five_qi_t five_qi = drb_to_setup.qos_flow_info_to_be_setup.begin()->qos_flow_level_qos_params.qos_desc.get_5qi();
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t precheck = srsran_proto_zig_cu_up_drb_setup_precheck(
+      static_cast<uint32_t>(drb_to_setup.qos_flow_info_to_be_setup.size()),
+      qos_cfg.find(five_qi) != qos_cfg.end() ? 1U : 0U);
+  if (precheck == 1) {
+    return drb_result;
+  }
+  if (precheck == 2) {
+    drb_result.cause = e1ap_cause_radio_network_t::not_supported_5qi_value;
+    return drb_result;
+  }
+#else
   if (qos_cfg.find(five_qi) == qos_cfg.end()) {
     drb_result.cause = e1ap_cause_radio_network_t::not_supported_5qi_value;
     return drb_result;
   }
+#endif
 
   // get DRB from list and create context
   new_session.drbs.emplace(drb_to_setup.drb_id, std::make_unique<drb_context>(drb_to_setup.drb_id));
@@ -231,8 +244,15 @@ drb_setup_result pdu_session_manager_impl::handle_drb_to_setup_item(pdu_session&
     flow_result.cause                 = e1ap_cause_radio_network_t::unspecified;
     flow_result.qos_flow_id           = qos_flow_info.qos_flow_id;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const uint32_t flow_decision = srsran_proto_zig_cu_up_qos_flow_setup_decision(
+        new_session.sdap->is_mapped(qos_flow_info.qos_flow_id) ? 1U : 0U,
+        qos_flow_info.qos_flow_level_qos_params.qos_desc.get_5qi() == five_qi ? 1U : 0U);
+    if (flow_decision == 1) {
+#else
     if (!new_session.sdap->is_mapped(qos_flow_info.qos_flow_id) &&
         qos_flow_info.qos_flow_level_qos_params.qos_desc.get_5qi() == five_qi) {
+#endif
       // create QoS flow context
       const auto& qos_flow                     = qos_flow_info;
       new_drb->qos_flows[qos_flow.qos_flow_id] = std::make_unique<qos_flow_context>(qos_flow);
@@ -246,9 +266,15 @@ drb_setup_result pdu_session_manager_impl::handle_drb_to_setup_item(pdu_session&
     } else {
       // fail if mapping already exists
       flow_result.success = false;
-      flow_result.cause   = new_session.sdap->is_mapped(qos_flow_info.qos_flow_id)
-                                ? e1ap_cause_radio_network_t::multiple_qos_flow_id_instances
-                                : e1ap_cause_radio_network_t::not_supported_5qi_value;
+#ifdef SRSRAN_USE_ZIG_PROTO
+      flow_result.cause = flow_decision == 2
+                              ? e1ap_cause_radio_network_t::multiple_qos_flow_id_instances
+                              : e1ap_cause_radio_network_t::not_supported_5qi_value;
+#else
+      flow_result.cause = new_session.sdap->is_mapped(qos_flow_info.qos_flow_id)
+                              ? e1ap_cause_radio_network_t::multiple_qos_flow_id_instances
+                              : e1ap_cause_radio_network_t::not_supported_5qi_value;
+#endif
       logger.log_error("Cannot overwrite existing mapping for {}", qos_flow_info.qos_flow_id);
     }
 
