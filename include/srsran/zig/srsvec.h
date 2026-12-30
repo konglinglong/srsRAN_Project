@@ -78,6 +78,25 @@ int srsvec_zig_clip_magnitude_f32(float* y,
                                   float threshold,
                                   unsigned* nof_clipped);
 
+/// \brief Finds the first occurrence of value, writing its index or len when not found.
+int srsvec_zig_find_u8(const uint8_t* input, size_t len, uint8_t value, size_t* index);
+
+/// \brief Finds the first complex sample with maximum squared magnitude.
+///
+/// len is the number of complex samples (2 * len floats). index is the complex sample index.
+int srsvec_zig_max_abs_element_cf32(const float* x, size_t len, unsigned* index, float* value);
+
+/// \brief Finds the first float with maximum value, matching the C++ zero-initialized maximum semantics.
+int srsvec_zig_max_element_f32(const float* x, size_t len, unsigned* index, float* value);
+
+/// \brief Counts complex samples where |real| or |imag| is greater than threshold.
+///
+/// len is the number of complex samples (2 * len floats).
+int srsvec_zig_count_if_part_abs_gt_cf32(const float* x,
+                                         size_t len,
+                                         float threshold,
+                                         unsigned* count);
+
 #ifdef __cplusplus
 }
 #endif

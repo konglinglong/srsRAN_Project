@@ -24,9 +24,55 @@
 #include "srsran/srsvec/simd.h"
 #include "srsran/support/math/math_utils.h"
 #include <numeric>
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+#include "srsran/zig/srsvec.h"
+#endif
 
 using namespace srsran;
 using namespace srsvec;
+
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+
+const char* srsran::srsvec::detail::find(span<const char> input, const char* value)
+{
+  size_t index  = 0;
+  int    status = srsvec_zig_find_u8(
+      reinterpret_cast<const uint8_t*>(input.data()), input.size(), static_cast<uint8_t>(*value), &index);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec find_u8 failed with status {}", status);
+  if (index < input.size()) {
+    return &input[index];
+  }
+  return input.end();
+}
+
+std::pair<unsigned, float> srsran::srsvec::max_abs_element(span<const cf_t> x)
+{
+  unsigned index  = 0;
+  float    value  = 0.0F;
+  int      status = srsvec_zig_max_abs_element_cf32(reinterpret_cast<const float*>(x.data()), x.size(), &index, &value);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec max_abs_element_cf32 failed with status {}", status);
+  return {index, value};
+}
+
+std::pair<unsigned, float> srsran::srsvec::max_element(span<const float> x)
+{
+  unsigned index  = 0;
+  float    value  = 0.0F;
+  int      status = srsvec_zig_max_element_f32(x.data(), x.size(), &index, &value);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec max_element_f32 failed with status {}", status);
+  return {index, value};
+}
+
+unsigned srsran::srsvec::count_if_part_abs_greater_than(span<const srsran::cf_t> x, float threshold)
+{
+  unsigned count  = 0;
+  int      status = srsvec_zig_count_if_part_abs_gt_cf32(
+      reinterpret_cast<const float*>(x.data()), x.size(), threshold, &count);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec count_if_part_abs_gt_cf32 failed with status {}", status);
+  return count;
+}
+
+#else
 
 const char* srsran::srsvec::detail::find(span<const char> input, const char* value)
 {
@@ -258,3 +304,5 @@ unsigned srsran::srsvec::count_if_part_abs_greater_than(span<const srsran::cf_t>
            return (std::abs(sample.real()) > threshold) || (std::abs(sample.imag()) > threshold);
          });
 }
+
+#endif

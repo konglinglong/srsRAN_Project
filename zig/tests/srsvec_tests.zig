@@ -250,3 +250,69 @@ test "clipMagnitudeF32: empty input" {
     const x_empty: [0]f32 = .{};
     try std.testing.expectEqual(@as(u32, 0), srsvec.clipMagnitudeF32(&y_empty, &x_empty, 1.0));
 }
+
+test "findU8: first match and not found" {
+    const input = [_]u8{ 1, 2, 3, 2, 5 };
+    try std.testing.expectEqual(@as(usize, 0), srsvec.findU8(&input, 1));
+    try std.testing.expectEqual(@as(usize, 1), srsvec.findU8(&input, 2));
+    try std.testing.expectEqual(@as(usize, 4), srsvec.findU8(&input, 5));
+    try std.testing.expectEqual(input.len, srsvec.findU8(&input, 9));
+
+    const empty = [_]u8{};
+    try std.testing.expectEqual(@as(usize, 0), srsvec.findU8(&empty, 1));
+}
+
+test "maxAbsElementCf32: index, squared magnitude, and tie behavior" {
+    const x = [_]f32{ 3.0, 4.0, 1.0, 7.0, -5.0, 0.0 };
+    const result = srsvec.maxAbsElementCf32(&x);
+    try std.testing.expectEqual(@as(usize, 1), result.index);
+    try std.testing.expectEqual(@as(f32, 50.0), result.value);
+
+    const tie = [_]f32{ 3.0, 4.0, -3.0, -4.0, 4.0, 3.0 };
+    const tie_result = srsvec.maxAbsElementCf32(&tie);
+    try std.testing.expectEqual(@as(usize, 0), tie_result.index);
+    try std.testing.expectEqual(@as(f32, 25.0), tie_result.value);
+
+    const zeros = [_]f32{ 0.0, 0.0, 0.0, 0.0 };
+    const zero_result = srsvec.maxAbsElementCf32(&zeros);
+    try std.testing.expectEqual(@as(usize, 0), zero_result.index);
+    try std.testing.expectEqual(@as(f32, 0.0), zero_result.value);
+
+    const empty = [_]f32{};
+    const empty_result = srsvec.maxAbsElementCf32(&empty);
+    try std.testing.expectEqual(@as(usize, 0), empty_result.index);
+    try std.testing.expectEqual(@as(f32, 0.0), empty_result.value);
+}
+
+test "maxElementF32: positive, negative, tie, and empty inputs" {
+    const values = [_]f32{ -5.0, -1.0, -3.0 };
+    const neg_result = srsvec.maxElementF32(&values);
+    try std.testing.expectEqual(@as(usize, 0), neg_result.index);
+    try std.testing.expectEqual(@as(f32, 0.0), neg_result.value);
+
+    const ties = [_]f32{ -5.0, 3.0, 3.0 };
+    const tie_result = srsvec.maxElementF32(&ties);
+    try std.testing.expectEqual(@as(usize, 1), tie_result.index);
+    try std.testing.expectEqual(@as(f32, 3.0), tie_result.value);
+
+    const positive = [_]f32{ -1.0, 0.0, 2.5, 1.0 };
+    const pos_result = srsvec.maxElementF32(&positive);
+    try std.testing.expectEqual(@as(usize, 2), pos_result.index);
+    try std.testing.expectEqual(@as(f32, 2.5), pos_result.value);
+
+    const empty = [_]f32{};
+    const empty_result = srsvec.maxElementF32(&empty);
+    try std.testing.expectEqual(@as(usize, 0), empty_result.index);
+    try std.testing.expectEqual(@as(f32, 0.0), empty_result.value);
+}
+
+test "countIfPartAbsGreaterThanCf32: parts, boundaries, and empty input" {
+    const x = [_]f32{ 4.0, 0.0, 0.0, 4.0, 1.0, 1.0, -4.0, 0.0, 2.0, 0.5 };
+
+    try std.testing.expectEqual(@as(u32, 3), srsvec.countIfPartAbsGreaterThanCf32(&x, 3.0));
+    try std.testing.expectEqual(@as(u32, 4), srsvec.countIfPartAbsGreaterThanCf32(&x, 1.0));
+    try std.testing.expectEqual(@as(u32, 0), srsvec.countIfPartAbsGreaterThanCf32(&x, 4.0));
+
+    const empty = [_]f32{};
+    try std.testing.expectEqual(@as(u32, 0), srsvec.countIfPartAbsGreaterThanCf32(&empty, 1.0));
+}

@@ -108,9 +108,27 @@ static void test_count_if_part_abs_greater_than(std::size_t N)
   TESTASSERT_EQ(expected, result);
 }
 
+static void test_find()
+{
+  const std::vector<char> input = {'a', 'b', 'c', 'b'};
+  span<const char>        view(input.data(), input.size());
+
+  const char* found = srsvec::find(view, 'b');
+  TESTASSERT(found == input.data() + 1);
+
+  const char* missing = srsvec::find(view, 'z');
+  TESTASSERT(missing == input.data() + input.size());
+
+  const char value = 'a';
+  const char* first = srsvec::find(view, value);
+  TESTASSERT(first == input.data());
+}
+
 int main()
 {
   std::vector<std::size_t> sizes = {1, 5, 7, 19, 23, 65, 130, 257, 1234};
+
+  test_find();
 
   for (std::size_t N : sizes) {
     test_max_abs_ccc(N);
