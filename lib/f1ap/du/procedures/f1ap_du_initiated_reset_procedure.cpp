@@ -22,6 +22,9 @@
 
 #include "f1ap_du_initiated_reset_procedure.h"
 #include "../ue_context/f1ap_du_ue_manager.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "f1ap_du_event_manager.h"
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/asn1/f1ap/f1ap.h"
@@ -111,6 +114,30 @@ f1_reset_acknowledgement f1ap_du_initiated_reset_procedure::handle_f1_reset_comp
 {
   using namespace asn1::f1ap;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool tx_valid = transaction.valid();
+  const bool tx_aborted = tx_valid and transaction.aborted();
+  const bool has_response = tx_valid and not tx_aborted;
+  const bool has_value = has_response and transaction.response().has_value();
+  const bool proc_code_match =
+      has_value and transaction.response()->proc_code == ASN1_F1AP_ID_RESET;
+  const uint32_t result_action = srsran_proto_zig_f1ap_du_initiated_reset_result(
+      tx_valid ? 1 : 0, tx_aborted ? 1 : 0, has_value ? 1 : 0, proc_code_match ? 1 : 0);
+  if (result_action == 2) {
+    logger.error("{}: Procedure cancelled. Cause: Could not allocate new transaction.", name());
+    return f1_reset_acknowledgement{false};
+  }
+  if (result_action == 3) {
+    logger.error("{}: Procedure cancelled. Cause: Timeout reached.", name());
+    return f1_reset_acknowledgement{false};
+  }
+  if (result_action == 4) {
+    const f1ap_transaction_response& cu_pdu_response = transaction.response();
+    logger.error(
+        "{}: Received PDU with unexpected PDU type {}", name(), cu_pdu_response.value().value.type().to_string());
+    return f1_reset_acknowledgement{false};
+  }
+#else
   if (not transaction.valid()) {
     // Transaction could not be allocated.
     logger.error("{}: Procedure cancelled. Cause: Could not allocate new transaction.", name());
@@ -130,6 +157,7 @@ f1_reset_acknowledgement f1ap_du_initiated_reset_procedure::handle_f1_reset_comp
         "{}: Received PDU with unexpected PDU type {}", name(), cu_pdu_response.value().value.type().to_string());
     return f1_reset_acknowledgement{false};
   }
+#endif
 
   // Note: For now, we do not handle the content of the RESET ACK
 

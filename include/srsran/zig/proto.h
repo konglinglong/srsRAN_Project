@@ -540,6 +540,18 @@ uint32_t srsran_proto_zig_cu_cp_validate_e1ap_response_item(int session_in_reque
 /* CU-UP E1 reset scope: 1 full reset, 2 partial reset, 3 partial reset with no UEs. */
 uint32_t srsran_proto_zig_cu_up_e1_reset_scope(int is_full, uint32_t ue_count);
 
+
+/* F1AP DU/N GAP procedure decision helpers.
+   f1ap_du_initiated_reset_result: 1 success, 2 transaction alloc failure, 3 timeout/abort, 4 invalid response.
+   f1ap_du_tx_action_decision: 0 none/ignore, 1 deactivate DRBs, 2 restart unsupported.
+   ngap_ng_setup_result_action: 1 success, 2 failure, 3 timeout/cancelled. */
+uint32_t srsran_proto_zig_f1ap_du_initiated_reset_result(int transaction_valid,
+                                                         int aborted,
+                                                         int has_value,
+                                                         int proc_code_match);
+uint32_t srsran_proto_zig_f1ap_du_tx_action_decision(int tx_action_present, int is_stop);
+uint32_t srsran_proto_zig_ngap_ng_setup_result_action(int successful, int failed);
+
 #ifdef __cplusplus
 }
 #endif

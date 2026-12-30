@@ -602,3 +602,19 @@ test "M6 CU-CP E1AP response validation and CU-UP reset scope" {
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_up_e1_reset_scope(0, 2));
     try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_cu_up_e1_reset_scope(0, 0));
 }
+
+test "M6 F1AP DU reset/tx-action and NGAP setup result actions" {
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_du_initiated_reset_result(0, 0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_f1ap_du_initiated_reset_result(1, 1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_f1ap_du_initiated_reset_result(1, 0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_f1ap_du_initiated_reset_result(1, 0, 1, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_initiated_reset_result(1, 0, 1, 1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_tx_action_decision(0, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_tx_action_decision(1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_du_tx_action_decision(1, 0));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_ng_setup_result_action(1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_ngap_ng_setup_result_action(0, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_ngap_ng_setup_result_action(0, 0));
+}

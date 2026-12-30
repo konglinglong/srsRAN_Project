@@ -207,7 +207,13 @@ ngap_ng_setup_result ng_setup_procedure::create_ng_setup_result()
 {
   ngap_ng_setup_result res{};
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t action = srsran_proto_zig_ngap_ng_setup_result_action(
+      transaction_sink.successful() ? 1 : 0, transaction_sink.failed() ? 1 : 0);
+  if (action == 1) {
+#else
   if (transaction_sink.successful()) {
+#endif
     logger.debug("\"{}\" finished successfully", name());
 
     fill_ngap_ng_setup_result(res, transaction_sink.response());
@@ -217,7 +223,13 @@ ngap_ng_setup_result ng_setup_procedure::create_ng_setup_result()
       context.served_guami_list.push_back(guami_item.guami);
     }
     context.amf_name = ng_setup_response.amf_name;
-  } else if (transaction_sink.failed()) {
+  } else if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      action == 2
+#else
+      transaction_sink.failed()
+#endif
+  ) {
     fill_ngap_ng_setup_result(res, transaction_sink.failure());
   } else {
     res = ngap_ng_setup_failure{ngap_cause_misc_t::unspecified};

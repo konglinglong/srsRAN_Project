@@ -307,10 +307,24 @@ async_task<bool> f1ap_du_ue_context_modification_procedure::handle_rrc_container
 
 async_task<void> f1ap_du_ue_context_modification_procedure::handle_tx_action_indicator()
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t tx_action = srsran_proto_zig_f1ap_du_tx_action_decision(
+      req->tx_action_ind_present ? 1 : 0,
+      req->tx_action_ind.value == asn1::f1ap::tx_action_ind_opts::stop ? 1 : 0);
+  if (tx_action == 1) {
+    return ue.du_handler.request_ue_drb_deactivation(ue.context.ue_index);
+  }
+  if (tx_action == 2) {
+    logger.error("{}: Ignoring Transmission Action Indicator IE with \"restart\" value. Cause: Feature not supported",
+                 f1ap_log_prefix{ue.context, name()});
+  }
+  return launch_no_op_task();
+#else
   if (req->tx_action_ind.value == asn1::f1ap::tx_action_ind_opts::stop) {
     return ue.du_handler.request_ue_drb_deactivation(ue.context.ue_index);
   }
   logger.error("{}: Ignoring Transmission Action Indicator IE with \"restart\" value. Cause: Feature not supported",
                f1ap_log_prefix{ue.context, name()});
   return launch_no_op_task();
+#endif
 }

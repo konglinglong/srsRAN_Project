@@ -1778,3 +1778,29 @@ pub export fn srsran_proto_zig_cu_up_e1_reset_scope(is_full: c_int, ue_count: u3
     if (ue_count == 0) return 3;
     return 2;
 }
+
+pub export fn srsran_proto_zig_f1ap_du_initiated_reset_result(
+    transaction_valid: c_int,
+    aborted: c_int,
+    has_value: c_int,
+    proc_code_match: c_int,
+) callconv(.c) u32 {
+    if (transaction_valid == 0) return 2;
+    if (aborted != 0) return 3;
+    if (has_value == 0 or proc_code_match == 0) return 4;
+    return 1;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_tx_action_decision(
+    tx_action_present: c_int,
+    is_stop: c_int,
+) callconv(.c) u32 {
+    if (tx_action_present == 0) return 0;
+    return if (is_stop != 0) 1 else 2;
+}
+
+pub export fn srsran_proto_zig_ngap_ng_setup_result_action(successful: c_int, failed: c_int) callconv(.c) u32 {
+    if (successful != 0) return 1;
+    if (failed != 0) return 2;
+    return 3;
+}
