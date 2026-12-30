@@ -22,6 +22,9 @@
 
 #include "mobility_helpers.h"
 #include "../pdu_session_routine_helpers.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -35,6 +38,31 @@ bool srsran::srs_cu_cp::handle_context_setup_response(
     bool                                      reestablish_pdcp)
 {
   // Sanity checks.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t reject_reason = srsran_proto_zig_cu_cp_handover_setup_response_reason(
+      target_ue_context_setup_response.ue_index != ue_index_t::invalid ? 1U : 0U,
+      target_ue_context_setup_response.srbs_failed_to_be_setup_list.empty() ? 1U : 0U,
+      target_ue_context_setup_response.drbs_failed_to_be_setup_list.empty() ? 1U : 0U,
+      target_ue_context_setup_response.c_rnti.has_value() ? 1U : 0U);
+  switch (reject_reason) {
+    case 1:
+      logger.warning("Failed to create UE at the target DU");
+      return false;
+    case 2:
+      logger.warning("Couldn't setup {} SRBs at target DU",
+                     target_ue_context_setup_response.srbs_failed_to_be_setup_list.size());
+      return false;
+    case 3:
+      logger.warning("Couldn't setup {} DRBs at target DU",
+                     target_ue_context_setup_response.drbs_failed_to_be_setup_list.size());
+      return false;
+    case 4:
+      logger.warning("No C-RNTI present in UE context setup");
+      return false;
+    default:
+      break;
+  }
+#else
   if (target_ue_context_setup_response.ue_index == ue_index_t::invalid) {
     logger.warning("Failed to create UE at the target DU");
     return false;
@@ -56,6 +84,7 @@ bool srsran::srs_cu_cp::handle_context_setup_response(
     logger.warning("No C-RNTI present in UE context setup");
     return false;
   }
+#endif
 
   // Create bearer context mod request.
   if (!target_ue_context_setup_response.drbs_setup_list.empty()) {

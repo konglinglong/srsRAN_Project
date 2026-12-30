@@ -205,6 +205,14 @@ uint32_t srsran_proto_zig_rrc_map_security_algorithm(uint32_t algo, uint32_t is_
 uint32_t srsran_proto_zig_rrc_map_sdap_hdr(uint32_t hdr_cfg);
 uint32_t srsran_proto_zig_rrc_map_establishment_cause(uint32_t asn1_cause);
 
+
+/* CU-CP handover UE context setup response sanity decision.
+   0 valid, 1 invalid ue, 2 srbs failed, 3 drbs failed, 4 missing C-RNTI. */
+uint32_t srsran_proto_zig_cu_cp_handover_setup_response_reason(uint32_t ue_valid,
+                                                              uint32_t srbs_failed_empty,
+                                                              uint32_t drbs_failed_empty,
+                                                              uint32_t has_crnti);
+
 #ifdef __cplusplus
 }
 #endif

@@ -200,3 +200,11 @@ test "M6 RRC ASN.1 enum conversion helpers" {
     try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_rrc_map_establishment_cause(4));
     try std.testing.expectEqual(@as(u32, 10), proto.srsran_proto_zig_rrc_map_establishment_cause(12));
 }
+
+test "M6 CU-CP handover context setup response sanity" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_handover_setup_response_reason(1, 1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_handover_setup_response_reason(0, 1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_handover_setup_response_reason(1, 0, 1, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_cu_cp_handover_setup_response_reason(1, 1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_cu_cp_handover_setup_response_reason(1, 1, 1, 0));
+}

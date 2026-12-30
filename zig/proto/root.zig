@@ -846,3 +846,16 @@ pub export fn srsran_proto_zig_rrc_map_sdap_hdr(hdr_cfg: u32) callconv(.c) u32 {
 pub export fn srsran_proto_zig_rrc_map_establishment_cause(asn1_cause: u32) callconv(.c) u32 {
     return if (asn1_cause <= 9) asn1_cause else 10; // 10 = unknown
 }
+
+pub export fn srsran_proto_zig_cu_cp_handover_setup_response_reason(
+    ue_valid: u32,
+    srbs_failed_empty: u32,
+    drbs_failed_empty: u32,
+    has_crnti: u32,
+) callconv(.c) u32 {
+    if (ue_valid == 0) return 1;
+    if (srbs_failed_empty == 0) return 2;
+    if (drbs_failed_empty == 0) return 3;
+    if (has_crnti == 0) return 4;
+    return 0;
+}
