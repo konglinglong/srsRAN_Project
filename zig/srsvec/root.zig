@@ -176,6 +176,29 @@ pub fn countIfPartAbsGreaterThanCf32(x: []const f32, threshold: f32) u32 {
     return count;
 }
 
+/// Sums all float samples, returning 0 for empty input.
+pub fn accumulateF32(x: []const f32) f32 {
+    var result: f32 = 0.0;
+    for (x) |v| {
+        result += v;
+    }
+    return result;
+}
+
+fn accumulateF32Raw(x: ?[*]const f32, len: usize, result: ?*f32) c_int {
+    if (len == 0) {
+        if (result) |out| {
+            out.* = 0.0;
+        }
+        return 0;
+    }
+
+    const x_ptr = x orelse return -1;
+    const out = result orelse return -1;
+    out.* = accumulateF32(x_ptr[0..len]);
+    return 0;
+}
+
 fn findU8Raw(input: ?[*]const u8, len: usize, value: u8, index: ?*usize) c_int {
     if (len == 0) {
         if (index) |out| {
@@ -487,6 +510,14 @@ pub export fn srsvec_zig_clip_magnitude_f32(
     nof_clipped: ?*c_uint,
 ) callconv(.c) c_int {
     return clipMagnitudeF32Raw(y, x, len, threshold, nof_clipped);
+}
+
+pub export fn srsvec_zig_accumulate_f32(
+    x: ?[*]const f32,
+    len: usize,
+    result: ?*f32,
+) callconv(.c) c_int {
+    return accumulateF32Raw(x, len, result);
 }
 
 pub export fn srsvec_zig_find_u8(

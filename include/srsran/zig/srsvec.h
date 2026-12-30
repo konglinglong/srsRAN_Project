@@ -78,6 +78,9 @@ int srsvec_zig_clip_magnitude_f32(float* y,
                                   float threshold,
                                   unsigned* nof_clipped);
 
+/// \brief Sums float samples into result; empty input produces 0.
+int srsvec_zig_accumulate_f32(const float* x, size_t len, float* result);
+
 /// \brief Finds the first occurrence of value, writing its index or len when not found.
 int srsvec_zig_find_u8(const uint8_t* input, size_t len, uint8_t value, size_t* index);
 

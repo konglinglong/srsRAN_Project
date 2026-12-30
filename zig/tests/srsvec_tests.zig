@@ -316,3 +316,33 @@ test "countIfPartAbsGreaterThanCf32: parts, boundaries, and empty input" {
     const empty = [_]f32{};
     try std.testing.expectEqual(@as(u32, 0), srsvec.countIfPartAbsGreaterThanCf32(&empty, 1.0));
 }
+
+test "accumulateF32: empty, positive, negative, and mixed values" {
+    const empty = [_]f32{};
+    try std.testing.expectEqual(@as(f32, 0.0), srsvec.accumulateF32(&empty));
+
+    const values = [_]f32{ 1.0, 2.0, 3.5, -0.5 };
+    try std.testing.expectEqual(@as(f32, 6.0), srsvec.accumulateF32(&values));
+
+    const negatives = [_]f32{ -1.0, -2.0, -3.5 };
+    try std.testing.expectEqual(@as(f32, -6.5), srsvec.accumulateF32(&negatives));
+
+    const zeros = [_]f32{ 0.0, -0.0, 0.0 };
+    try std.testing.expectEqual(@as(f32, 0.0), srsvec.accumulateF32(&zeros));
+}
+
+test "accumulateF32: longer sequence" {
+    const allocator = std.testing.allocator;
+    const len: usize = 257;
+    const values = try allocator.alloc(f32, len);
+    defer allocator.free(values);
+
+    var expected: f64 = 0.0;
+    for (values, 0..) |*v, i| {
+        const fv: f32 = @as(f32, @floatFromInt(i % 13)) * 0.25 - 1.5;
+        v.* = fv;
+        expected += @floatCast(fv);
+    }
+
+    try expectApprox(srsvec.accumulateF32(values), @floatCast(expected), 1e-4);
+}

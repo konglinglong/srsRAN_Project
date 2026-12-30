@@ -24,10 +24,14 @@
 #include "srsran/srsvec/simd.h"
 #include "srsran/support/srsran_assert.h"
 #include <numeric>
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+#include "srsran/zig/srsvec.h"
+#endif
 
 using namespace srsran;
 using namespace srsvec;
 
+#ifndef SRSRAN_USE_ZIG_SRSVEC
 static float accumulate_f_simd(const float* x, unsigned len)
 {
   float    result = 0;
@@ -56,8 +60,16 @@ static float accumulate_f_simd(const float* x, unsigned len)
 
   return result;
 }
+#endif
 
 float srsran::srsvec::accumulate(span<const float> x)
 {
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  float result = 0.0F;
+  int   status = srsvec_zig_accumulate_f32(x.data(), x.size(), &result);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec accumulate_f32 failed with status {}", status);
+  return result;
+#else
   return accumulate_f_simd(x.data(), x.size());
+#endif
 }

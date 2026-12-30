@@ -26,6 +26,10 @@ add_executable(srsvec_subtract_test srsvec_subtract_test.cpp)
 target_link_libraries(srsvec_subtract_test srsvec srslog)
 add_test(srsvec_subtract_test srsvec_subtract_test)
 
+add_executable(srsvec_accumulate_test srsvec_accumulate_test.cpp)
+target_link_libraries(srsvec_accumulate_test srsvec srslog)
+add_test(srsvec_accumulate_test srsvec_accumulate_test)
+
 add_executable(srsvec_bit_test srsvec_bit_test.cpp)
 target_link_libraries(srsvec_bit_test srsvec srslog gtest gtest_main)
 add_test(srsvec_bit_test srsvec_bit_test)
