@@ -87,7 +87,11 @@ void json_formatter::format_context_begin(const detail::log_entry_metadata& md,
   assert(scope_stack.empty() && "Stack should be empty");
   assert(nest_level == 0 && "Nesting level should be 0");
 
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  srslog_zig_format_json_ctx_begin(append_to_memory_buffer, &buffer);
+#else
   fmt::format_to(std::back_inserter(buffer), "{{\n");
+#endif
   push_scope(size);
 
   if (md.fmtstring) {
@@ -115,7 +119,11 @@ void json_formatter::format_context_end(const detail::log_entry_metadata& md,
                                         fmt::memory_buffer&               buffer)
 {
   pop_scope();
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  srslog_zig_format_json_ctx_end(append_to_memory_buffer, &buffer);
+#else
   fmt::format_to(std::back_inserter(buffer), "}}\n");
+#endif
 
   assert(scope_stack.empty() && "Stack should be empty");
   assert(nest_level == 0 && "Nesting level should be 0");
@@ -134,25 +142,42 @@ void json_formatter::format_metric_set_begin(fmt::string_view    set_name,
   //   }
   // ]
   if (in_list_scope()) {
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+    srslog_zig_format_json_list_open_object(append_to_memory_buffer, &buffer, indents(level));
+#else
     fmt::format_to(std::back_inserter(buffer), "{: <{}}{{\n", ' ', indents(level));
+#endif
     increment_nest_level();
   }
 
   consume_element();
 
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  srslog_zig_format_json_set_begin(append_to_memory_buffer, &buffer, indents(level), set_name.data(), set_name.size());
+#else
   fmt::format_to(std::back_inserter(buffer), "{: <{}}\"{}\": {{\n", ' ', indents(level), set_name);
+#endif
   push_scope(size);
 }
 
 void json_formatter::format_metric_set_end(fmt::string_view set_name, unsigned level, fmt::memory_buffer& buffer)
 {
   pop_scope();
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  srslog_zig_format_json_close_scope(
+      append_to_memory_buffer, &buffer, indents(level), needs_comma() && !in_list_scope() ? 1 : 0);
+#else
   fmt::format_to(
       std::back_inserter(buffer), "{: <{}}}}{}\n", ' ', indents(level), needs_comma() && !in_list_scope() ? "," : "");
+#endif
 
   if (in_list_scope()) {
     decrement_nest_level();
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+    srslog_zig_format_json_close_scope(append_to_memory_buffer, &buffer, indents(level), needs_comma() ? 1 : 0);
+#else
     fmt::format_to(std::back_inserter(buffer), "{: <{}}}}{}\n", ' ', indents(level), needs_comma() ? "," : "");
+#endif
   }
 }
 
@@ -165,6 +190,17 @@ void json_formatter::format_metric(fmt::string_view    metric_name,
 {
   consume_element();
 
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  srslog_zig_format_json_metric(append_to_memory_buffer,
+                                &buffer,
+                                indents(level),
+                                metric_name.data(),
+                                metric_name.size(),
+                                metric_value.data(),
+                                metric_value.size(),
+                                kind == metric_kind::string ? 1 : 0,
+                                needs_comma() ? 1 : 0);
+#else
   fmt::format_to(std::back_inserter(buffer),
                  "{: <{}}\"{}\": {}{}{}{}\n",
                  ' ',
@@ -174,6 +210,7 @@ void json_formatter::format_metric(fmt::string_view    metric_name,
                  metric_value,
                  kind == metric_kind::string ? "\"" : "",
                  needs_comma() ? "," : "");
+#endif
 }
 
 void json_formatter::format_list_begin(fmt::string_view    list_name,
@@ -183,12 +220,20 @@ void json_formatter::format_list_begin(fmt::string_view    list_name,
 {
   consume_element();
 
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  srslog_zig_format_json_list_begin(append_to_memory_buffer, &buffer, indents(level), list_name.data(), list_name.size());
+#else
   fmt::format_to(std::back_inserter(buffer), "{: <{}}\"{}\": [\n", ' ', indents(level), list_name);
+#endif
   push_list_scope(size);
 }
 
 void json_formatter::format_list_end(fmt::string_view list_name, unsigned level, fmt::memory_buffer& buffer)
 {
   pop_scope();
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  srslog_zig_format_json_list_end(append_to_memory_buffer, &buffer, indents(level), needs_comma() ? 1 : 0);
+#else
   fmt::format_to(std::back_inserter(buffer), "{: <{}}]{}\n", ' ', indents(level), needs_comma() ? "," : "");
+#endif
 }

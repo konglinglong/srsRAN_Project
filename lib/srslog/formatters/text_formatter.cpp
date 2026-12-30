@@ -108,6 +108,12 @@ void text_formatter::format_context_begin(const detail::log_entry_metadata& md,
   do_one_line_ctx_format = md.fmtstring;
 
   format_metadata(md, buffer);
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  if (do_one_line_ctx_format) {
+    assert(scope_stack.empty() && "Stack should be empty");
+  }
+  srslog_zig_format_text_ctx_begin(append_to_memory_buffer, &buffer, do_one_line_ctx_format ? 1 : 0, ctx_name.data(), ctx_name.size());
+#else
   if (do_one_line_ctx_format) {
     assert(scope_stack.empty() && "Stack should be empty");
     fmt::format_to(std::back_inserter(buffer), "[");
@@ -115,6 +121,7 @@ void text_formatter::format_context_begin(const detail::log_entry_metadata& md,
   }
 
   fmt::format_to(std::back_inserter(buffer), "Context dump for \"{}\"\n", ctx_name);
+#endif
 }
 
 void text_formatter::format_context_end(const detail::log_entry_metadata& md,
@@ -126,7 +133,11 @@ void text_formatter::format_context_end(const detail::log_entry_metadata& md,
   }
 
   if (md.store) {
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+    srslog_zig_format_text_ctx_end_prefix(append_to_memory_buffer, &buffer, 1);
+#else
     fmt::format_to(std::back_inserter(buffer), "]: ");
+#endif
     fmt::basic_format_args<fmt::buffered_context<char>> args(*md.store);
     try {
       fmt::vformat_to(std::back_inserter(buffer), fmt::string_view(md.fmtstring), args);
@@ -139,7 +150,12 @@ void text_formatter::format_context_end(const detail::log_entry_metadata& md,
     }
     fmt::format_to(std::back_inserter(buffer), "\n");
   } else {
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+    srslog_zig_format_text_ctx_end_prefix(append_to_memory_buffer, &buffer, 1);
+    fmt::format_to(std::back_inserter(buffer), "{}\n", md.fmtstring);
+#else
     fmt::format_to(std::back_inserter(buffer), "]: {}\n", md.fmtstring);
+#endif
   }
   assert(scope_stack.empty() && "Stack should be empty");
 }
@@ -149,6 +165,17 @@ void text_formatter::format_metric_set_begin(fmt::string_view    set_name,
                                              unsigned            level,
                                              fmt::memory_buffer& buffer)
 {
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  if (do_one_line_ctx_format) {
+    scope_stack.emplace_back(size, set_name.data());
+  }
+  srslog_zig_format_text_set_begin(append_to_memory_buffer,
+                                   &buffer,
+                                   do_one_line_ctx_format ? 1 : 0,
+                                   level,
+                                   set_name.data(),
+                                   set_name.size());
+#else
   if (do_one_line_ctx_format) {
     scope_stack.emplace_back(size, set_name.data());
     fmt::format_to(std::back_inserter(buffer), "[");
@@ -156,6 +183,7 @@ void text_formatter::format_metric_set_begin(fmt::string_view    set_name,
   }
 
   fmt::format_to(std::back_inserter(buffer), "{: <{}}> Set: {}\n", ' ', get_indents(level), set_name);
+#endif
 }
 
 void text_formatter::format_metric_set_end(fmt::string_view set_name, unsigned level, fmt::memory_buffer& buffer)
@@ -163,9 +191,13 @@ void text_formatter::format_metric_set_end(fmt::string_view set_name, unsigned l
   if (!do_one_line_ctx_format) {
     return;
   }
-
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  scope_stack.pop_back();
+  srslog_zig_format_text_set_end(append_to_memory_buffer, &buffer, 1);
+#else
   scope_stack.pop_back();
   fmt::format_to(std::back_inserter(buffer), "]");
+#endif
 }
 
 void text_formatter::format_metric(fmt::string_view    metric_name,
@@ -175,6 +207,39 @@ void text_formatter::format_metric(fmt::string_view    metric_name,
                                    unsigned            level,
                                    fmt::memory_buffer& buffer)
 {
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  if (do_one_line_ctx_format) {
+    consume_element();
+    const std::string& set_name = get_current_set_name();
+    srslog_zig_format_text_metric(append_to_memory_buffer,
+                                  &buffer,
+                                  1,
+                                  0,
+                                  set_name.data(),
+                                  set_name.size(),
+                                  metric_name.data(),
+                                  metric_name.size(),
+                                  metric_value.data(),
+                                  metric_value.size(),
+                                  metric_units.data(),
+                                  metric_units.size(),
+                                  needs_comma() ? 1U : 0U);
+    return;
+  }
+  srslog_zig_format_text_metric(append_to_memory_buffer,
+                                &buffer,
+                                0,
+                                level,
+                                nullptr,
+                                0,
+                                metric_name.data(),
+                                metric_name.size(),
+                                metric_value.data(),
+                                metric_value.size(),
+                                metric_units.data(),
+                                metric_units.size(),
+                                0);
+#else
   if (do_one_line_ctx_format) {
     consume_element();
     fmt::format_to(std::back_inserter(buffer),
@@ -196,6 +261,7 @@ void text_formatter::format_metric(fmt::string_view    metric_name,
                  metric_value,
                  metric_units.size() == 0 ? "" : " ",
                  metric_units);
+#endif
 }
 
 void text_formatter::format_list_begin(fmt::string_view    list_name,
@@ -206,7 +272,12 @@ void text_formatter::format_list_begin(fmt::string_view    list_name,
   if (do_one_line_ctx_format) {
     return;
   }
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  srslog_zig_format_text_list_begin(
+      append_to_memory_buffer, &buffer, 0, level, list_name.data(), list_name.size());
+#else
   fmt::format_to(std::back_inserter(buffer), "{: <{}}> List: {}\n", ' ', get_indents(level), list_name);
+#endif
 }
 
 std::unique_ptr<log_formatter> contextual_text_formatter::clone() const

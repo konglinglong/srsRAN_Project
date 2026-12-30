@@ -30,21 +30,24 @@
 
 using namespace srsran;
 
-byte_buffer_chain::byte_buffer_chain(void* mem) :
-  mem_block(mem),
-  // Number of slices that fit in the memory block.
-  max_slices(detail::get_default_byte_buffer_segment_pool().memory_block_size() / sizeof(buffer_storage_type)),
-  // Initialize slice array in the allocated memory block.
-  slices_ptr(static_cast<byte_buffer_slice*>(
-#ifdef SRSRAN_USE_ZIG_SUPPORT
-      reinterpret_cast<void*>(srsran_support_zig_align_next(
-          reinterpret_cast<uintptr_t>(mem_block.get()), alignof(buffer_storage_type)))
-#else
-      align_next(mem_block.get(), alignof(buffer_storage_type))
-#endif
-      ))
+byte_buffer_chain::byte_buffer_chain(void* mem) : mem_block(mem), max_slices(0), slices_ptr(nullptr)
 {
   srsran_assert(mem, "Invalid memory block");
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  void*  aligned_ptr = nullptr;
+  size_t max_count   = 0;
+  srsran_support_zig_chain_layout(mem,
+                                  alignof(buffer_storage_type),
+                                  sizeof(buffer_storage_type),
+                                  detail::get_default_byte_buffer_segment_pool().memory_block_size(),
+                                  &aligned_ptr,
+                                  &max_count);
+  slices_ptr = static_cast<byte_buffer_slice*>(aligned_ptr);
+  max_slices = max_count;
+#else
+  max_slices = detail::get_default_byte_buffer_segment_pool().memory_block_size() / sizeof(buffer_storage_type);
+  slices_ptr = static_cast<byte_buffer_slice*>(align_next(mem_block.get(), alignof(buffer_storage_type)));
+#endif
 }
 
 expected<byte_buffer_chain> byte_buffer_chain::create()

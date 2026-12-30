@@ -389,3 +389,76 @@ test "execution manager add context rollback" {
     try std.testing.expect(ctx.rolled_back_ctx);
     try std.testing.expectEqual(@as(u32, 1), ctx.erased_execs);
 }
+
+test "byte buffer trim head and linearize callback loops" {
+    const Node = struct {
+        data: [16]u8 = .{ 0, 1, 2, 3, 4, 5, 6, 7, 0, 0, 0, 0, 0, 0, 0, 0 },
+        len: usize,
+        next: ?*@This() = null,
+    };
+    const Ctx = struct {
+        destroyed: usize = 0,
+        fn next(_: ?*anyopaque, raw: ?*const anyopaque) callconv(.c) ?*const anyopaque {
+            const n: *const Node = @ptrCast(@alignCast(raw.?));
+            return n.next;
+        }
+        fn len(_: ?*anyopaque, raw: ?*const anyopaque) callconv(.c) usize {
+            const n: *const Node = @ptrCast(@alignCast(raw.?));
+            return n.len;
+        }
+        fn trim(_: ?*anyopaque, raw: ?*const anyopaque, bytes: usize) callconv(.c) void {
+            const n: *const Node = @ptrCast(@alignCast(raw.?));
+            const mut: *Node = @constCast(n);
+            mut.len -= bytes;
+        }
+        fn pop(_: ?*anyopaque, raw: ?*const anyopaque) callconv(.c) ?*const anyopaque {
+            const n: *const Node = @ptrCast(@alignCast(raw.?));
+            return n.next;
+        }
+        fn append(raw: ?*anyopaque, head_raw: ?*const anyopaque, seg_raw: ?*const anyopaque) callconv(.c) c_int {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            const head: *Node = @ptrCast(@alignCast(@constCast(head_raw.?)));
+            const seg: *const Node = @ptrCast(@alignCast(seg_raw.?));
+            @memcpy(head.data[head.len..][0..seg.len], seg.data[0..seg.len]);
+            head.len += seg.len;
+            self.destroyed += 1;
+            return 1;
+        }
+        fn destroy(raw: ?*anyopaque, _: ?*const anyopaque) callconv(.c) void {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            self.destroyed += 1;
+        }
+    };
+    var c = Ctx{};
+    var head = Node{ .len = 4 };
+    var second = Node{ .len = 4 };
+    var third = Node{ .len = 2 };
+    second.data[0..4].* = .{ 9, 9, 9, 9 };
+    third.data[0..2].* = .{ 8, 8 };
+    head.next = &second;
+    second.next = &third;
+    _ = support.srsran_support_zig_bb_linearize(&c, &head, Ctx.next, Ctx.append, Ctx.destroy);
+    try std.testing.expectEqual(@as(usize, 4), c.destroyed);
+    try std.testing.expectEqual(@as(usize, 10), head.len);
+    try std.testing.expectEqual(@as(u8, 9), head.data[5]);
+    try std.testing.expectEqual(@as(u8, 8), head.data[9]);
+
+    var list_head = Node{ .len = 3 };
+    var tail = Node{ .len = 2 };
+    list_head.next = &tail;
+    support.srsran_support_zig_bb_trim_head(&c, &list_head, 4, Ctx.len, Ctx.trim, Ctx.pop);
+    try std.testing.expectEqual(@as(usize, 0), list_head.len);
+    try std.testing.expectEqual(@as(usize, 1), tail.len);
+}
+
+test "chain layout aligns slice array and computes capacity" {
+    var backing: [256]u8 align(64) = undefined;
+    var slices: ?*anyopaque = null;
+    var max_slices: usize = 0;
+    const base = @intFromPtr(&backing);
+    const misaligned: *anyopaque = @ptrFromInt(base + 1);
+    support.srsran_support_zig_chain_layout(misaligned, 64, 32, 256, &slices, &max_slices);
+    try std.testing.expectEqual(@as(usize, 8), max_slices);
+    try std.testing.expectEqual(@as(usize, 0), @intFromPtr(slices.?) % 64);
+    try std.testing.expect(@intFromPtr(slices.?) > base);
+}

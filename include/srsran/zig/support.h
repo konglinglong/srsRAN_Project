@@ -243,6 +243,37 @@ struct srsran_support_zig_exec_manager_api {
 int srsran_support_zig_exec_manager_add_context(const struct srsran_support_zig_exec_manager_api* api);
 
 
+/// \brief Byte buffer linked-list operation callbacks (opaque nodes owned by C++).
+typedef const void* (*srsran_support_zig_bb_next_fn)(void* ctx, const void* node);
+typedef size_t (*srsran_support_zig_bb_len_fn)(void* ctx, const void* node);
+typedef void (*srsran_support_zig_bb_trim_fn)(void* ctx, const void* node, size_t bytes);
+typedef const void* (*srsran_support_zig_bb_pop_head_fn)(void* ctx, const void* node);
+typedef int (*srsran_support_zig_bb_append_segment_fn)(void* ctx, const void* head, const void* segment);
+typedef void (*srsran_support_zig_bb_destroy_node_fn)(void* ctx, const void* node);
+
+/// \brief Removes nof_bytes from the head segment chain using opaque callbacks.
+void srsran_support_zig_bb_trim_head(void*                             ctx,
+                                     const void*                       head,
+                                     size_t                            nof_bytes,
+                                     srsran_support_zig_bb_len_fn      len_fn,
+                                     srsran_support_zig_bb_trim_fn     trim_fn,
+                                     srsran_support_zig_bb_pop_head_fn pop_head_fn);
+
+/// \brief Appends all segments after head into head and destroys them.
+int srsran_support_zig_bb_linearize(void*                                   ctx,
+                                    const void*                             head,
+                                    srsran_support_zig_bb_next_fn           next_fn,
+                                    srsran_support_zig_bb_append_segment_fn append_fn,
+                                    srsran_support_zig_bb_destroy_node_fn   destroy_fn);
+
+/// \brief Computes byte_buffer_chain slice array alignment and capacity.
+void srsran_support_zig_chain_layout(void*   mem,
+                                     size_t  alignment,
+                                     size_t  slice_size,
+                                     size_t  mem_block_size,
+                                     void**  slices_ptr,
+                                     size_t* max_slices);
+
 #ifdef __cplusplus
 }
 #endif

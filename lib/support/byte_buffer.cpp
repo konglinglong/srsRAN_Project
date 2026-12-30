@@ -634,6 +634,25 @@ byte_buffer_view byte_buffer::reserve_prepend(size_t nof_bytes)
 void byte_buffer::trim_head(size_t nof_bytes)
 {
   srsran_assert(length() >= nof_bytes, "Trying to trim more bytes than those available");
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  auto* ctx = ctrl_blk_ptr.get();
+  auto len_fn = [](void* raw, const void* node) -> size_t {
+    return static_cast<const node_t*>(node)->length();
+  };
+  auto trim_fn = [](void* raw, const void* node, size_t bytes) {
+    auto* blk = static_cast<control_block*>(raw);
+    static_cast<node_t*>(const_cast<void*>(node))->trim_head(bytes);
+    blk->pkt_len -= bytes;
+  };
+  auto pop_fn = [](void* raw, const void* node) -> const void* {
+    auto* blk = static_cast<control_block*>(raw);
+    node_t* prev_head = blk->segments.head;
+    blk->segments.head = blk->segments.head->next;
+    blk->destroy_node(prev_head);
+    return blk->segments.head;
+  };
+  srsran_support_zig_bb_trim_head(ctx, ctrl_blk_ptr->segments.head, nof_bytes, len_fn, trim_fn, pop_fn);
+#else
   for (size_t trimmed = 0; trimmed != nof_bytes;) {
     size_t to_trim = std::min(nof_bytes - trimmed, ctrl_blk_ptr->segments.head->length());
     ctrl_blk_ptr->segments.head->trim_head(to_trim);
@@ -647,6 +666,7 @@ void byte_buffer::trim_head(size_t nof_bytes)
       ctrl_blk_ptr->destroy_node(prev_head);
     }
   }
+#endif
 }
 
 void byte_buffer::trim_tail(size_t nof_bytes)
@@ -696,12 +716,32 @@ bool byte_buffer::linearize()
   if (sz > ctrl_blk_ptr->segments.head->capacity() - ctrl_blk_ptr->segments.head->headroom()) {
     return false;
   }
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  auto* ctx = ctrl_blk_ptr.get();
+  auto next_fn = [](void*, const void* node) -> const void* {
+    return static_cast<const node_t*>(node)->next;
+  };
+  auto append_fn = [](void* raw, const void* head_node, const void* seg_node) -> int {
+    auto* head = static_cast<node_t*>(const_cast<void*>(head_node));
+    auto* seg  = static_cast<const node_t*>(seg_node);
+    head->append(seg->begin(), seg->end());
+    return 1;
+  };
+  auto destroy_fn = [](void* raw, const void* node) {
+    auto* blk = static_cast<control_block*>(raw);
+    blk->destroy_node(static_cast<node_t*>(const_cast<void*>(node)));
+  };
+  if (srsran_support_zig_bb_linearize(ctx, ctrl_blk_ptr->segments.head, next_fn, append_fn, destroy_fn) != 0) {
+    return false;
+  }
+#else
   for (node_t* seg = ctrl_blk_ptr->segments.head->next; seg != nullptr;) {
     node_t* next = seg->next;
     ctrl_blk_ptr->segments.head->append(seg->begin(), seg->end());
     ctrl_blk_ptr->destroy_node(seg);
     seg = next;
   }
+#endif
   ctrl_blk_ptr->segments.head->next = nullptr;
   ctrl_blk_ptr->segments.tail       = ctrl_blk_ptr->segments.head;
   return true;

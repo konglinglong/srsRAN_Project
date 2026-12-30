@@ -25,6 +25,9 @@
 #include "srsran/srslog/detail/support/error_string.h"
 #include "srsran/srslog/detail/support/memory_buffer.h"
 #include "fmt/format.h"
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+#include "srsran/zig/srslog.h"
+#endif
 
 namespace srslog {
 
@@ -42,6 +45,12 @@ inline std::string format_error(const std::string& error, int error_code)
 /// Splits the specified path into a filename and its extension (if present).
 inline std::pair<std::string, std::string> split_filename_extension(const std::string& filename)
 {
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  size_t    base_len = filename.size();
+  size_t    ext_off  = filename.size();
+  const int has_ext  = srslog_zig_split_filename_extension(filename.data(), filename.size(), &base_len, &ext_off);
+  return {filename.substr(0, base_len), has_ext ? filename.substr(ext_off) : std::string()};
+#else
   // Search for the last dot.
   auto dot_pos = filename.find_last_of('.');
 
@@ -65,17 +74,28 @@ inline std::pair<std::string, std::string> split_filename_extension(const std::s
   }
 
   return {filename.substr(0, dot_pos), filename.substr(dot_pos)};
+#endif
 }
 
 /// Builds a file name formatting the input base name and file index.
 inline std::string build_filename_with_index(const std::string& basename, size_t index)
 {
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  std::string result;
+  result.reserve(basename.size() + 16);
+  auto append = [](void* ctx, const char* data, size_t len) {
+    static_cast<std::string*>(ctx)->append(data, len);
+  };
+  srslog_zig_build_filename_with_index(append, &result, basename.data(), basename.size(), index);
+  return result;
+#else
   if (index == 0) {
     return basename;
   }
 
   auto result = split_filename_extension(basename);
   return fmt::format("{}.{}{}", result.first, index, result.second);
+#endif
 }
 
 /// This class provides basic file operations and disables itself when it

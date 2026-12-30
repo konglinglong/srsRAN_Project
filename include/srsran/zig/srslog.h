@@ -78,6 +78,53 @@ int srslog_zig_file_update_size(uint64_t max_size, uint64_t* current_size, uint6
 int srslog_zig_convert_c_level(int c_level);
 
 
+
+/// \\brief Formats text formatter context/metric/list state transitions.
+void srslog_zig_format_text_ctx_begin(srslog_zig_append_fn append, void* ctx, int one_line, const char* ctx_name, size_t len);
+void srslog_zig_format_text_ctx_end_prefix(srslog_zig_append_fn append, void* ctx, int one_line);
+void srslog_zig_format_text_set_begin(srslog_zig_append_fn append, void* ctx, int one_line, unsigned level, const char* name, size_t len);
+void srslog_zig_format_text_set_end(srslog_zig_append_fn append, void* ctx, int one_line);
+void srslog_zig_format_text_list_begin(srslog_zig_append_fn append, void* ctx, int one_line, unsigned level, const char* name, size_t len);
+void srslog_zig_format_text_metric(srslog_zig_append_fn append,
+                                   void* ctx,
+                                   int one_line,
+                                   unsigned level,
+                                   const char* set_name,
+                                   size_t set_name_len,
+                                   const char* name,
+                                   size_t name_len,
+                                   const char* value,
+                                   size_t value_len,
+                                   const char* units,
+                                   size_t units_len,
+                                   unsigned needs_comma);
+
+/// \\brief Formats JSON formatter context/scope/metric structure.
+void srslog_zig_format_json_ctx_begin(srslog_zig_append_fn append, void* ctx);
+void srslog_zig_format_json_ctx_end(srslog_zig_append_fn append, void* ctx);
+void srslog_zig_format_json_set_begin(srslog_zig_append_fn append, void* ctx, unsigned indent, const char* name, size_t len);
+void srslog_zig_format_json_list_open_object(srslog_zig_append_fn append, void* ctx, unsigned indent);
+void srslog_zig_format_json_list_begin(srslog_zig_append_fn append, void* ctx, unsigned indent, const char* name, size_t len);
+void srslog_zig_format_json_close_scope(srslog_zig_append_fn append, void* ctx, unsigned indent, int comma);
+void srslog_zig_format_json_list_end(srslog_zig_append_fn append, void* ctx, unsigned indent, int comma);
+void srslog_zig_format_json_metric(srslog_zig_append_fn append,
+                                   void* ctx,
+                                   unsigned indent,
+                                   const char* name,
+                                   size_t name_len,
+                                   const char* value,
+                                   size_t value_len,
+                                   int is_string,
+                                   int comma);
+
+/// \\brief Splits a filename into base and optional extension offsets.
+/// \\return 1 if an extension is present, 0 otherwise.
+int srslog_zig_split_filename_extension(const char* filename, size_t len, size_t* base_len, size_t* ext_offset);
+
+/// \\brief Appends basename with an optional .index suffix before the extension.
+void srslog_zig_build_filename_with_index(srslog_zig_append_fn append, void* ctx, const char* basename, size_t len, size_t index);
+
+
 #ifdef __cplusplus
 }
 #endif

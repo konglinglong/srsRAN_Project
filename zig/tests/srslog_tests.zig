@@ -100,3 +100,46 @@ test "srslog sink/c helpers" {
     try std.testing.expectEqual(@as(c_int, 3), srslog.srslog_zig_convert_c_level(3));
     try std.testing.expectEqual(@as(c_int, -1), srslog.srslog_zig_convert_c_level(9));
 }
+
+test "filename split and indexed build helpers" {
+    const Case = struct { in: []const u8, base: []const u8, ext: []const u8, has: bool };
+    const cases = [_]Case{
+        .{ .in = "filename", .base = "filename", .ext = "", .has = false },
+        .{ .in = ".filename", .base = ".filename", .ext = "", .has = false },
+        .{ .in = "filename.", .base = "filename.", .ext = "", .has = false },
+        .{ .in = "filename.txt", .base = "filename", .ext = ".txt", .has = true },
+        .{ .in = "/a/b/filename.txt", .base = "/a/b/filename", .ext = ".txt", .has = true },
+    };
+    for (cases) |c| {
+        var base_len: usize = 0;
+        var ext_off: usize = 0;
+        const has = srslog.srslog_zig_split_filename_extension(c.in.ptr, c.in.len, &base_len, &ext_off);
+        try std.testing.expectEqual(@as(c_int, if (c.has) 1 else 0), has);
+        try std.testing.expectEqualStrings(c.base, c.in[0..base_len]);
+        if (c.has) try std.testing.expectEqualStrings(c.ext, c.in[ext_off..]);
+    }
+}
+
+test "text and json formatting helpers emit exact syntax" {
+    const Out = struct {
+        buf: [512]u8 = undefined,
+        len: usize = 0,
+        fn append(raw: ?*anyopaque, data: [*]const u8, n: usize) callconv(.c) void {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            @memcpy(self.buf[self.len..][0..n], data[0..n]);
+            self.len += n;
+        }
+    };
+    var out = Out{};
+    srslog.srslog_zig_format_text_metric(Out.append, &out, 0, 2, "s", 1, "snr", 3, "5.1", 3, "dB", 2, 0);
+    try std.testing.expectEqualStrings("    snr: 5.1 dB\n", out.buf[0..out.len]);
+    out.len = 0;
+    srslog.srslog_zig_format_text_metric(Out.append, &out, 1, 0, "RF", 2, "SNR", 3, "5.1", 3, "dB", 2, 1);
+    try std.testing.expectEqualStrings("RF_SNR: 5.1 dB, ", out.buf[0..out.len]);
+    out.len = 0;
+    srslog.srslog_zig_format_json_metric(Out.append, &out, 4, "name", 4, "value", 5, 1, 1);
+    try std.testing.expectEqualStrings("    \"name\": \"value\",\n", out.buf[0..out.len]);
+    out.len = 0;
+    srslog.srslog_zig_build_filename_with_index(Out.append, &out, "file.txt", 8, 12);
+    try std.testing.expectEqualStrings("file.12.txt", out.buf[0..out.len]);
+}

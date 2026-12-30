@@ -925,3 +925,83 @@ pub export fn srsran_support_zig_exec_manager_add_context(api: ?*const ExecManag
     }
     return 0;
 }
+
+pub const BbNextFn = ?*const fn (?*anyopaque, ?*const anyopaque) callconv(.c) ?*const anyopaque;
+pub const BbLenFn = ?*const fn (?*anyopaque, ?*const anyopaque) callconv(.c) usize;
+pub const BbTrimFn = ?*const fn (?*anyopaque, ?*const anyopaque, usize) callconv(.c) void;
+pub const BbPopHeadFn = ?*const fn (?*anyopaque, ?*const anyopaque) callconv(.c) ?*const anyopaque;
+pub const BbAppendSegmentFn = ?*const fn (?*anyopaque, ?*const anyopaque, ?*const anyopaque) callconv(.c) c_int;
+pub const BbDestroyNodeFn = ?*const fn (?*anyopaque, ?*const anyopaque) callconv(.c) void;
+
+pub export fn srsran_support_zig_bb_trim_head(
+    ctx: ?*anyopaque,
+    head_in: ?*const anyopaque,
+    nof_bytes: usize,
+    len_fn: BbLenFn,
+    trim_fn: BbTrimFn,
+    pop_head_fn: BbPopHeadFn,
+) callconv(.c) void {
+    const get_len = len_fn orelse return;
+    const trim = trim_fn orelse return;
+    const pop_head = pop_head_fn orelse return;
+    var head = head_in;
+    var trimmed: usize = 0;
+    while (trimmed != nof_bytes) {
+        const h = head orelse return;
+        const seg_len = get_len(ctx, h);
+        if (seg_len == 0) {
+            head = pop_head(ctx, h);
+            continue;
+        }
+        const to_trim = @min(nof_bytes - trimmed, seg_len);
+        trim(ctx, h, to_trim);
+        trimmed += to_trim;
+        if (to_trim == seg_len) {
+            head = pop_head(ctx, h);
+        }
+    }
+}
+
+pub export fn srsran_support_zig_bb_linearize(
+    ctx: ?*anyopaque,
+    head_in: ?*const anyopaque,
+    next_fn: BbNextFn,
+    append_fn: BbAppendSegmentFn,
+    destroy_fn: BbDestroyNodeFn,
+) callconv(.c) c_int {
+    const head = head_in orelse return 0;
+    const next = next_fn orelse return -1;
+    const append = append_fn orelse return -1;
+    const destroy = destroy_fn orelse return -1;
+    var seg = next(ctx, head);
+    while (seg) |node| {
+        const after = next(ctx, node);
+        if (append(ctx, head, node) == 0) return -1;
+        destroy(ctx, node);
+        seg = after;
+    }
+    return 0;
+}
+
+pub export fn srsran_support_zig_chain_layout(
+    mem: ?*anyopaque,
+    alignment: usize,
+    slice_size: usize,
+    mem_block_size: usize,
+    slices_ptr: ?*?*anyopaque,
+    max_slices: ?*usize,
+) callconv(.c) void {
+    const out_ptr = slices_ptr orelse return;
+    const out_max = max_slices orelse return;
+    out_max.* = if (slice_size == 0) 0 else mem_block_size / slice_size;
+    if (mem) |ptr| {
+        var addr = @intFromPtr(ptr);
+        if (alignment > 1) {
+            const rem = addr % alignment;
+            if (rem != 0) addr +%= alignment - rem;
+        }
+        out_ptr.* = @ptrFromInt(addr);
+    } else {
+        out_ptr.* = null;
+    }
+}

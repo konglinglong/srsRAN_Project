@@ -323,3 +323,194 @@ pub export fn srslog_zig_convert_c_level(c_level: c_int) callconv(.c) c_int {
         else => -1,
     };
 }
+
+fn appendSpaces(cb: AppendFn, ctx: ?*anyopaque, count: usize) void {
+    var i: usize = 0;
+    while (i < count) : (i += 1) append(cb, ctx, " ");
+}
+
+pub export fn srslog_zig_format_text_ctx_begin(append_cb: AppendFn, ctx: ?*anyopaque, one_line: c_int, ctx_name: ?[*]const u8, len: usize) callconv(.c) void {
+    if (one_line != 0) {
+        append(append_cb, ctx, "[");
+        return;
+    }
+    append(append_cb, ctx, "Context dump for \"");
+    if (ctx_name) |p| append(append_cb, ctx, p[0..len]);
+    append(append_cb, ctx, "\"\n");
+}
+
+pub export fn srslog_zig_format_text_ctx_end_prefix(append_cb: AppendFn, ctx: ?*anyopaque, one_line: c_int) callconv(.c) void {
+    if (one_line != 0) append(append_cb, ctx, "]: ");
+}
+
+pub export fn srslog_zig_format_text_set_begin(append_cb: AppendFn, ctx: ?*anyopaque, one_line: c_int, level: c_uint, name: ?[*]const u8, len: usize) callconv(.c) void {
+    if (one_line != 0) {
+        append(append_cb, ctx, "[");
+        return;
+    }
+    appendSpaces(append_cb, ctx, @as(usize, level) * 2);
+    append(append_cb, ctx, "> Set: ");
+    if (name) |p| append(append_cb, ctx, p[0..len]);
+    append(append_cb, ctx, "\n");
+}
+
+pub export fn srslog_zig_format_text_set_end(append_cb: AppendFn, ctx: ?*anyopaque, one_line: c_int) callconv(.c) void {
+    if (one_line != 0) append(append_cb, ctx, "]");
+}
+
+pub export fn srslog_zig_format_text_list_begin(append_cb: AppendFn, ctx: ?*anyopaque, one_line: c_int, level: c_uint, name: ?[*]const u8, len: usize) callconv(.c) void {
+    if (one_line != 0) return;
+    appendSpaces(append_cb, ctx, @as(usize, level) * 2);
+    append(append_cb, ctx, "> List: ");
+    if (name) |p| append(append_cb, ctx, p[0..len]);
+    append(append_cb, ctx, "\n");
+}
+
+pub export fn srslog_zig_format_text_metric(
+    append_cb: AppendFn,
+    ctx: ?*anyopaque,
+    one_line: c_int,
+    level: c_uint,
+    set_name: ?[*]const u8,
+    set_name_len: usize,
+    name: ?[*]const u8,
+    name_len: usize,
+    value: ?[*]const u8,
+    value_len: usize,
+    units: ?[*]const u8,
+    units_len: usize,
+    needs_comma: c_uint,
+) callconv(.c) void {
+    if (one_line != 0) {
+        if (set_name) |p| append(append_cb, ctx, p[0..set_name_len]);
+        append(append_cb, ctx, "_");
+        if (name) |p| append(append_cb, ctx, p[0..name_len]);
+        append(append_cb, ctx, ": ");
+        if (value) |p| append(append_cb, ctx, p[0..value_len]);
+        if (units_len != 0) {
+            append(append_cb, ctx, " ");
+            if (units) |p| append(append_cb, ctx, p[0..units_len]);
+        }
+        if (needs_comma != 0) append(append_cb, ctx, ", ");
+        return;
+    }
+    appendSpaces(append_cb, ctx, @as(usize, level) * 2);
+    if (name) |p| append(append_cb, ctx, p[0..name_len]);
+    append(append_cb, ctx, ": ");
+    if (value) |p| append(append_cb, ctx, p[0..value_len]);
+    if (units_len != 0) {
+        append(append_cb, ctx, " ");
+        if (units) |p| append(append_cb, ctx, p[0..units_len]);
+    }
+    append(append_cb, ctx, "\n");
+}
+
+pub export fn srslog_zig_format_json_ctx_begin(append_cb: AppendFn, ctx: ?*anyopaque) callconv(.c) void {
+    append(append_cb, ctx, "{\n");
+}
+
+pub export fn srslog_zig_format_json_ctx_end(append_cb: AppendFn, ctx: ?*anyopaque) callconv(.c) void {
+    append(append_cb, ctx, "}\n");
+}
+
+pub export fn srslog_zig_format_json_set_begin(append_cb: AppendFn, ctx: ?*anyopaque, indent: c_uint, name: ?[*]const u8, len: usize) callconv(.c) void {
+    appendSpaces(append_cb, ctx, indent);
+    append(append_cb, ctx, "\"");
+    if (name) |p| append(append_cb, ctx, p[0..len]);
+    append(append_cb, ctx, "\": {\n");
+}
+
+pub export fn srslog_zig_format_json_list_open_object(append_cb: AppendFn, ctx: ?*anyopaque, indent: c_uint) callconv(.c) void {
+    appendSpaces(append_cb, ctx, indent);
+    append(append_cb, ctx, "{\n");
+}
+
+pub export fn srslog_zig_format_json_list_begin(append_cb: AppendFn, ctx: ?*anyopaque, indent: c_uint, name: ?[*]const u8, len: usize) callconv(.c) void {
+    appendSpaces(append_cb, ctx, indent);
+    append(append_cb, ctx, "\"");
+    if (name) |p| append(append_cb, ctx, p[0..len]);
+    append(append_cb, ctx, "\": [\n");
+}
+
+pub export fn srslog_zig_format_json_close_scope(append_cb: AppendFn, ctx: ?*anyopaque, indent: c_uint, comma: c_int) callconv(.c) void {
+    appendSpaces(append_cb, ctx, indent);
+    append(append_cb, ctx, "}");
+    if (comma != 0) append(append_cb, ctx, ",");
+    append(append_cb, ctx, "\n");
+}
+
+pub export fn srslog_zig_format_json_list_end(append_cb: AppendFn, ctx: ?*anyopaque, indent: c_uint, comma: c_int) callconv(.c) void {
+    appendSpaces(append_cb, ctx, indent);
+    append(append_cb, ctx, "]");
+    if (comma != 0) append(append_cb, ctx, ",");
+    append(append_cb, ctx, "\n");
+}
+
+pub export fn srslog_zig_format_json_metric(
+    append_cb: AppendFn,
+    ctx: ?*anyopaque,
+    indent: c_uint,
+    name: ?[*]const u8,
+    name_len: usize,
+    value: ?[*]const u8,
+    value_len: usize,
+    is_string: c_int,
+    comma: c_int,
+) callconv(.c) void {
+    appendSpaces(append_cb, ctx, indent);
+    append(append_cb, ctx, "\"");
+    if (name) |p| append(append_cb, ctx, p[0..name_len]);
+    append(append_cb, ctx, "\": ");
+    if (is_string != 0) append(append_cb, ctx, "\"");
+    if (value) |p| append(append_cb, ctx, p[0..value_len]);
+    if (is_string != 0) append(append_cb, ctx, "\"");
+    if (comma != 0) append(append_cb, ctx, ",");
+    append(append_cb, ctx, "\n");
+}
+
+pub fn splitFilenameExtension(filename: []const u8) struct { base_len: usize, ext_offset: usize, has_ext: bool } {
+    const dot = std.mem.lastIndexOfScalar(u8, filename, '.') orelse
+        return .{ .base_len = filename.len, .ext_offset = filename.len, .has_ext = false };
+    if (dot == 0 or dot == filename.len - 1) {
+        return .{ .base_len = filename.len, .ext_offset = filename.len, .has_ext = false };
+    }
+    if (std.mem.lastIndexOfScalar(u8, filename, '/')) |sep| {
+        if (sep >= dot - 1) {
+            return .{ .base_len = filename.len, .ext_offset = filename.len, .has_ext = false };
+        }
+    }
+    return .{ .base_len = dot, .ext_offset = dot, .has_ext = true };
+}
+
+pub export fn srslog_zig_split_filename_extension(
+    filename: ?[*]const u8,
+    len: usize,
+    base_len: ?*usize,
+    ext_offset: ?*usize,
+) callconv(.c) c_int {
+    const data = filename orelse return 0;
+    const r = splitFilenameExtension(data[0..len]);
+    if (base_len) |p| p.* = r.base_len;
+    if (ext_offset) |p| p.* = r.ext_offset;
+    return if (r.has_ext) 1 else 0;
+}
+
+pub export fn srslog_zig_build_filename_with_index(
+    append_cb: AppendFn,
+    ctx: ?*anyopaque,
+    basename: ?[*]const u8,
+    len: usize,
+    index: usize,
+) callconv(.c) void {
+    const data = basename orelse return;
+    const name = data[0..len];
+    if (index == 0) {
+        append(append_cb, ctx, name);
+        return;
+    }
+    const r = splitFilenameExtension(name);
+    append(append_cb, ctx, name[0..r.base_len]);
+    append(append_cb, ctx, ".");
+    appendFmt(append_cb, ctx, "{d}", .{index});
+    if (r.has_ext) append(append_cb, ctx, name[r.ext_offset..]);
+}
