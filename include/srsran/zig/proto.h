@@ -578,6 +578,15 @@ uint32_t srsran_proto_zig_ngap_ng_reset_conn_flags(int ue_exists, int amf_id_val
 /* RRC Q-OffsetRange value in dB to ASN.1 enum index; 0xffffffff if unsupported. */
 uint32_t srsran_proto_zig_rrc_q_offset_to_asn1(int32_t offset_db);
 
+
+/* E1AP CU-CP BearerContextReleaseCommand precheck.
+   Returns 0 proceed, 1 bearer context missing, 2 E1 release in progress. */
+uint32_t srsran_proto_zig_e1ap_cu_cp_release_cmd_precheck(int ue_context_exists, int e1_release_in_progress);
+
+/* RRC codec enum selections. Return 0xffffffff on unsupported input. */
+uint32_t srsran_proto_zig_rrc_s_measure_cfg_type(uint32_t measure_type);
+uint32_t srsran_proto_zig_rrc_rohc_type(uint32_t rohc_type);
+
 #ifdef __cplusplus
 }
 #endif

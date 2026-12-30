@@ -1216,6 +1216,17 @@ asn1::rrc_nr::meas_cfg_s srsran::srs_cu_cp::meas_config_to_rrc_asn1(const rrc_me
   // s measure cfg
   if (meas_cfg.s_measure_cfg.has_value()) {
     asn1_meas_cfg.s_measure_cfg_present = true;
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const uint32_t s_measure_type =
+        srsran_proto_zig_rrc_s_measure_cfg_type(static_cast<uint32_t>(meas_cfg.s_measure_cfg.value().type));
+    if (s_measure_type == 0) {
+      asn1_meas_cfg.s_measure_cfg.set_ssb_rsrp() = meas_cfg.s_measure_cfg.value().measure_config;
+    } else if (s_measure_type == 1) {
+      asn1_meas_cfg.s_measure_cfg.set_csi_rsrp() = meas_cfg.s_measure_cfg.value().measure_config;
+    } else {
+      report_fatal_error("Invalid s-MeasureConfig type");
+    }
+#else
     if (meas_cfg.s_measure_cfg.value().type == rrc_s_measure_cfg::measure_type_t::ssb_rsrp) {
       asn1_meas_cfg.s_measure_cfg.set_ssb_rsrp() = meas_cfg.s_measure_cfg.value().measure_config;
     }
@@ -1223,6 +1234,7 @@ asn1::rrc_nr::meas_cfg_s srsran::srs_cu_cp::meas_config_to_rrc_asn1(const rrc_me
     if (meas_cfg.s_measure_cfg.value().type == rrc_s_measure_cfg::measure_type_t::csi_rsrp) {
       asn1_meas_cfg.s_measure_cfg.set_csi_rsrp() = meas_cfg.s_measure_cfg.value().measure_config;
     }
+#endif
   }
 
   // quant cfg

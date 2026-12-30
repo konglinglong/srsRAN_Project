@@ -35,6 +35,9 @@
 #include "srsran/ran/cause/e1ap_cause.h"
 #include "srsran/ran/cause/e1ap_cause_converters.h"
 #include <variant>
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace asn1::e1ap;
@@ -200,7 +203,13 @@ e1ap_cu_cp_impl::handle_bearer_context_modification_request(const e1ap_bearer_co
 async_task<void>
 e1ap_cu_cp_impl::handle_bearer_context_release_command(const e1ap_bearer_context_release_command& command)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t release_precheck = srsran_proto_zig_e1ap_cu_cp_release_cmd_precheck(
+      ue_ctxt_list.contains(command.ue_index) ? 1 : 0, e1_release_in_progress ? 1 : 0);
+  if (release_precheck == 1) {
+#else
   if (!ue_ctxt_list.contains(command.ue_index)) {
+#endif
     logger.info("ue={}: Dropping BearerContextReleaseCommand. Cause: Bearer context does not exist", command.ue_index);
     return launch_async([](coro_context<async_task<void>>& ctx) mutable {
       CORO_BEGIN(ctx);
@@ -208,7 +217,13 @@ e1ap_cu_cp_impl::handle_bearer_context_release_command(const e1ap_bearer_context
     });
   }
 
-  if (e1_release_in_progress) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      release_precheck == 2
+#else
+      e1_release_in_progress
+#endif
+  ) {
     logger.debug("ue={}: Dropping BearerContextReleaseCommand. Cause: E1 Release in progress", command.ue_index);
     return launch_async([](coro_context<async_task<void>>& ctx) mutable {
       CORO_BEGIN(ctx);

@@ -659,3 +659,16 @@ test "M6 NGAP reset connection flags and RRC Q-OffsetRange codec" {
     try std.testing.expectEqual(@as(u32, 30), proto.srsran_proto_zig_rrc_q_offset_to_asn1(24));
     try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_rrc_q_offset_to_asn1(7));
 }
+
+test "M6 E1AP release precheck and RRC s-Measure/ROHC selections" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_cu_cp_release_cmd_precheck(1, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_cu_cp_release_cmd_precheck(0, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e1ap_cu_cp_release_cmd_precheck(1, 1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_s_measure_cfg_type(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_s_measure_cfg_type(1));
+    try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_rrc_s_measure_cfg_type(2));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_rohc_type(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_rohc_type(1));
+    try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_rrc_rohc_type(2));
+}

@@ -1901,3 +1901,20 @@ pub export fn srsran_proto_zig_rrc_q_offset_to_asn1(offset_db: i32) callconv(.c)
         else => 0xffffffff,
     };
 }
+
+pub export fn srsran_proto_zig_e1ap_cu_cp_release_cmd_precheck(
+    ue_context_exists: c_int,
+    e1_release_in_progress: c_int,
+) callconv(.c) u32 {
+    if (ue_context_exists == 0) return 1;
+    if (e1_release_in_progress != 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_rrc_s_measure_cfg_type(measure_type: u32) callconv(.c) u32 {
+    return if (measure_type <= 1) measure_type else 0xffffffff;
+}
+
+pub export fn srsran_proto_zig_rrc_rohc_type(rohc_type: u32) callconv(.c) u32 {
+    return if (rohc_type <= 1) rohc_type else 0xffffffff;
+}
