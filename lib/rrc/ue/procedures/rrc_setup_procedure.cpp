@@ -180,6 +180,26 @@ void rrc_setup_procedure::send_initial_ue_msg()
   init_ue_msg.user_location_info.tai.plmn_id = context.plmn_id;
   init_ue_msg.user_location_info.tai.tac     = context.cell.tac;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  {
+    const bool is_full_tmsi =
+        rrc_setup_complete.ng_5_g_s_tmsi_value.type() ==
+        asn1::rrc_nr::rrc_setup_complete_ies_s::ng_5_g_s_tmsi_value_c_::types_opts::options::ng_5_g_s_tmsi;
+    const bool has_part1 = std::holds_alternative<asn1::fixed_bitstring<39>>(context.setup_ue_id);
+    const uint32_t tmsi_decision = srsran_proto_zig_rrc_tmsi_value_decision(
+        rrc_setup_complete.ng_5_g_s_tmsi_value_present ? 1 : 0,
+        is_full_tmsi ? 1 : 0,
+        has_part1 ? 1 : 0);
+    if (tmsi_decision == 1) {
+      context.five_g_s_tmsi = asn1_to_five_g_s_tmsi(rrc_setup_complete.ng_5_g_s_tmsi_value.ng_5_g_s_tmsi());
+    } else if (tmsi_decision == 2) {
+      context.five_g_s_tmsi = asn1_to_five_g_s_tmsi(std::get<asn1::fixed_bitstring<39>>(context.setup_ue_id),
+                                                    rrc_setup_complete.ng_5_g_s_tmsi_value.ng_5_g_s_tmsi_part2());
+    } else if (tmsi_decision == 3) {
+      logger.log_warning("5G-S-TMSI part 1 is missing");
+    }
+  }
+#else
   if (rrc_setup_complete.ng_5_g_s_tmsi_value_present) {
     if (rrc_setup_complete.ng_5_g_s_tmsi_value.type() ==
         asn1::rrc_nr::rrc_setup_complete_ies_s::ng_5_g_s_tmsi_value_c_::types_opts::options::ng_5_g_s_tmsi) {
@@ -193,6 +213,7 @@ void rrc_setup_procedure::send_initial_ue_msg()
       }
     }
   }
+#endif
 
   if (context.five_g_s_tmsi.has_value()) {
     init_ue_msg.five_g_s_tmsi = context.five_g_s_tmsi.value();

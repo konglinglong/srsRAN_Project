@@ -279,6 +279,18 @@ size_t srsran_proto_zig_cu_cp_plan_drb_ids(uint32_t        existing_drb_count,
                                            size_t          flow_count,
                                            uint32_t*       out_ids);
 
+
+/* Protocol transaction outcome classification.
+   Returns 0 aborted/no-response, 1 expected success, 2 expected failure, 3 unexpected type. */
+uint32_t srsran_proto_zig_classify_outcome(int      aborted,
+                                           int      has_value,
+                                           uint32_t type_value,
+                                           uint32_t expected_success,
+                                           uint32_t expected_fail);
+
+/* RRC setup 5G-S-TMSI decision: 0 none, 1 full TMSI, 2 combine 39+9 bits, 3 missing part1. */
+uint32_t srsran_proto_zig_rrc_tmsi_value_decision(int has_tmsi_value, int is_full_tmsi, int has_setup_part1);
+
 #ifdef __cplusplus
 }
 #endif

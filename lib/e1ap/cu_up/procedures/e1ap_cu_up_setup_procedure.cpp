@@ -190,6 +190,42 @@ bool e1ap_cu_up_setup_procedure::retry_required()
 
 cu_up_e1_setup_response e1ap_cu_up_setup_procedure::create_e1_setup_result()
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  cu_up_e1_setup_response res{};
+  if (transaction.aborted()) {
+    logger.warning("\"{}\" failed (timeout reached)");
+    res.success = false;
+    return res;
+  }
+  const e1ap_transaction_response& cu_cp_pdu_response = transaction.response();
+  const bool has_value = cu_cp_pdu_response.has_value();
+  const uint32_t type_value = has_value
+                                  ? static_cast<uint32_t>(cu_cp_pdu_response.value().value.type().value)
+                                  : static_cast<uint32_t>(cu_cp_pdu_response.error().value.type().value);
+  const uint32_t expected_success = static_cast<uint32_t>(
+      e1ap_elem_procs_o::successful_outcome_c::types_opts::gnb_cu_up_e1_setup_resp);
+  const uint32_t expected_fail = static_cast<uint32_t>(
+      e1ap_elem_procs_o::unsuccessful_outcome_c::types_opts::gnb_cu_up_e1_setup_fail);
+  const uint32_t kind = srsran_proto_zig_classify_outcome(
+      0, has_value ? 1 : 0, type_value, expected_success, expected_fail);
+  if (kind == 1) {
+    res.success = true;
+    if (cu_cp_pdu_response.value().value.gnb_cu_up_e1_setup_resp()->gnb_cu_cp_name_present) {
+      res.gnb_cu_cp_name = cu_cp_pdu_response.value().value.gnb_cu_up_e1_setup_resp()->gnb_cu_cp_name.to_string();
+    }
+    logger.info("\"{}\" finalized", name());
+  } else if (kind == 2) {
+    logger.error("\"{}\" failed with cause={}",
+                 name(),
+                 get_cause_str(cu_cp_pdu_response.error().value.gnb_cu_up_e1_setup_fail()->cause));
+    res.success = false;
+  } else {
+    logger.error("\"{}\" failed with cause={}", name(), cu_cp_pdu_response.error().value.type().to_string());
+    res.success = false;
+  }
+  return res;
+#else
+
   cu_up_e1_setup_response res{};
 
   if (transaction.aborted()) {
@@ -223,4 +259,6 @@ cu_up_e1_setup_response e1ap_cu_up_setup_procedure::create_e1_setup_result()
     res.success = false;
   }
   return res;
+#endif
 }
+

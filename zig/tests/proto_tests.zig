@@ -296,3 +296,14 @@ test "M6 CU-CP batch DRB allocation plan" {
     try std.testing.expectEqual(@as(usize, 1), proto.srsran_proto_zig_cu_cp_plan_drb_ids(8, 8, &context, context.len, &config, config.len, &new_s, 0, 0, 1, &ids));
     try std.testing.expectEqual(@as(u32, 0), ids[0]);
 }
+
+test "M6 transaction outcome classification and RRC TMSI decision" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_classify_outcome(0, 1, 5, 5, 6));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_classify_outcome(0, 0, 6, 5, 6));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_classify_outcome(0, 1, 7, 5, 6));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_classify_outcome(1, 0, 6, 5, 6));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_tmsi_value_decision(0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_tmsi_value_decision(1, 1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_rrc_tmsi_value_decision(1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_rrc_tmsi_value_decision(1, 0, 0));
+}

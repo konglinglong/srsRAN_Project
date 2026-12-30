@@ -1090,3 +1090,26 @@ pub export fn srsran_proto_zig_cu_cp_plan_drb_ids(
     }
     return flow_count;
 }
+
+pub export fn srsran_proto_zig_classify_outcome(
+    aborted: c_int,
+    has_value: c_int,
+    type_value: u32,
+    expected_success: u32,
+    expected_fail: u32,
+) callconv(.c) u32 {
+    if (aborted != 0) return 0;
+    if (has_value != 0) return if (type_value == expected_success) 1 else 3;
+    return if (type_value == expected_fail) 2 else 3;
+}
+
+pub export fn srsran_proto_zig_rrc_tmsi_value_decision(
+    has_tmsi_value: c_int,
+    is_full_tmsi: c_int,
+    has_setup_part1: c_int,
+) callconv(.c) u32 {
+    if (has_tmsi_value == 0) return 0;
+    if (is_full_tmsi != 0) return 1;
+    if (has_setup_part1 != 0) return 2;
+    return 3;
+}
