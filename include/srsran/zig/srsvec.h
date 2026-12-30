@@ -81,6 +81,21 @@ int srsvec_zig_clip_magnitude_f32(float* y,
 /// \brief Sums float samples into result; empty input produces 0.
 int srsvec_zig_accumulate_f32(const float* x, size_t len, float* result);
 
+/// \brief Sums interleaved complex float samples into out_re/out_im.
+int srsvec_zig_accumulate_cf32(const float* x,
+                               size_t len,
+                               float* out_re,
+                               float* out_im);
+
+/// \brief Bitwise XOR of byte buffers.
+int srsvec_zig_binary_xor_bytes(uint8_t* z, const uint8_t* x, const uint8_t* y, size_t len);
+
+/// \brief Bitwise AND of byte buffers.
+int srsvec_zig_binary_and_bytes(uint8_t* z, const uint8_t* x, const uint8_t* y, size_t len);
+
+/// \brief Bitwise OR of byte buffers.
+int srsvec_zig_binary_or_bytes(uint8_t* z, const uint8_t* x, const uint8_t* y, size_t len);
+
 /// \brief Unpacks the lowest nof_bits of value, MSB first, into byte-per-bit output.
 int srsvec_zig_bit_unpack_u32(uint8_t* bits, size_t bits_len, uint32_t value, unsigned nof_bits);
 

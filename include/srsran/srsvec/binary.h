@@ -27,9 +27,18 @@
 
 #include "srsran/srsvec/type_traits.h"
 #include "srsran/srsvec/types.h"
+#include <cstddef>
 
 namespace srsran {
 namespace srsvec {
+
+namespace detail {
+
+void binary_xor_bytes(void* z, const void* x, const void* y, std::size_t nof_bytes);
+void binary_and_bytes(void* z, const void* x, const void* y, std::size_t nof_bytes);
+void binary_or_bytes(void* z, const void* x, const void* y, std::size_t nof_bytes);
+
+} // namespace detail
 
 /// \brief Binary XOR.
 ///
@@ -51,8 +60,14 @@ void binary_xor(T&& z, const U& x, const V& y)
   srsran_srsvec_assert_size(x, y);
   srsran_srsvec_assert_size(x, z);
 
-  for (std::size_t i = 0, len = x.size(); i != len; ++i) {
-    z[i] = x[i] ^ y[i];
+  using value_type = detail::value_type_of_t<U>;
+  if constexpr (sizeof(detail::value_type_of_t<T>) == sizeof(value_type) &&
+                sizeof(detail::value_type_of_t<V>) == sizeof(value_type)) {
+    detail::binary_xor_bytes(z.data(), x.data(), y.data(), x.size() * sizeof(value_type));
+  } else {
+    for (std::size_t i = 0, len = x.size(); i != len; ++i) {
+      z[i] = x[i] ^ y[i];
+    }
   }
 }
 
@@ -76,8 +91,14 @@ void binary_and(T&& z, const U& x, const V& y)
   srsran_srsvec_assert_size(x, y);
   srsran_srsvec_assert_size(x, z);
 
-  for (std::size_t i = 0, len = x.size(); i != len; ++i) {
-    z[i] = x[i] & y[i];
+  using value_type = detail::value_type_of_t<U>;
+  if constexpr (sizeof(detail::value_type_of_t<T>) == sizeof(value_type) &&
+                sizeof(detail::value_type_of_t<V>) == sizeof(value_type)) {
+    detail::binary_and_bytes(z.data(), x.data(), y.data(), x.size() * sizeof(value_type));
+  } else {
+    for (std::size_t i = 0, len = x.size(); i != len; ++i) {
+      z[i] = x[i] & y[i];
+    }
   }
 }
 
@@ -101,8 +122,14 @@ void binary_or(T&& z, const U& x, const V& y)
   srsran_srsvec_assert_size(x, y);
   srsran_srsvec_assert_size(x, z);
 
-  for (std::size_t i = 0, len = x.size(); i != len; ++i) {
-    z[i] = x[i] | y[i];
+  using value_type = detail::value_type_of_t<U>;
+  if constexpr (sizeof(detail::value_type_of_t<T>) == sizeof(value_type) &&
+                sizeof(detail::value_type_of_t<V>) == sizeof(value_type)) {
+    detail::binary_or_bytes(z.data(), x.data(), y.data(), x.size() * sizeof(value_type));
+  } else {
+    for (std::size_t i = 0, len = x.size(); i != len; ++i) {
+      z[i] = x[i] | y[i];
+    }
   }
 }
 

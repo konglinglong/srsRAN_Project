@@ -1327,6 +1327,95 @@ fn accumulateF32Raw(x: ?[*]const f32, len: usize, result: ?*f32) c_int {
     return 0;
 }
 
+/// Sums interleaved complex float samples.
+pub fn accumulateCf32(x: []const f32) ComplexF32 {
+    std.debug.assert(x.len % 2 == 0);
+
+    var re: f32 = 0.0;
+    var im: f32 = 0.0;
+    const nof_samples = x.len / 2;
+    for (0..nof_samples) |i| {
+        re += x[2 * i];
+        im += x[2 * i + 1];
+    }
+    return .{ .re = re, .im = im };
+}
+
+fn accumulateCf32Raw(
+    x: ?[*]const f32,
+    len: usize,
+    out_re: ?*f32,
+    out_im: ?*f32,
+) c_int {
+    if (len == 0) {
+        if (out_re) |out| out.* = 0.0;
+        if (out_im) |out| out.* = 0.0;
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const x_ptr = x orelse return -1;
+    const re = out_re orelse return -1;
+    const im = out_im orelse return -1;
+    const result = accumulateCf32(x_ptr[0 .. len * 2]);
+    re.* = result.re;
+    im.* = result.im;
+    return 0;
+}
+
+pub fn binaryXorBytes(z: []u8, x: []const u8, y: []const u8) void {
+    std.debug.assert(x.len == y.len);
+    std.debug.assert(x.len == z.len);
+    for (z, x, y) |*out, xi, yi| {
+        out.* = xi ^ yi;
+    }
+}
+
+pub fn binaryAndBytes(z: []u8, x: []const u8, y: []const u8) void {
+    std.debug.assert(x.len == y.len);
+    std.debug.assert(x.len == z.len);
+    for (z, x, y) |*out, xi, yi| {
+        out.* = xi & yi;
+    }
+}
+
+pub fn binaryOrBytes(z: []u8, x: []const u8, y: []const u8) void {
+    std.debug.assert(x.len == y.len);
+    std.debug.assert(x.len == z.len);
+    for (z, x, y) |*out, xi, yi| {
+        out.* = xi | yi;
+    }
+}
+
+fn binaryXorBytesRaw(z: ?[*]u8, x: ?[*]const u8, y: ?[*]const u8, len: usize) c_int {
+    if (len == 0) return 0;
+    const out = z orelse return -1;
+    const xp = x orelse return -1;
+    const yp = y orelse return -1;
+    binaryXorBytes(out[0..len], xp[0..len], yp[0..len]);
+    return 0;
+}
+
+fn binaryAndBytesRaw(z: ?[*]u8, x: ?[*]const u8, y: ?[*]const u8, len: usize) c_int {
+    if (len == 0) return 0;
+    const out = z orelse return -1;
+    const xp = x orelse return -1;
+    const yp = y orelse return -1;
+    binaryAndBytes(out[0..len], xp[0..len], yp[0..len]);
+    return 0;
+}
+
+fn binaryOrBytesRaw(z: ?[*]u8, x: ?[*]const u8, y: ?[*]const u8, len: usize) c_int {
+    if (len == 0) return 0;
+    const out = z orelse return -1;
+    const xp = x orelse return -1;
+    const yp = y orelse return -1;
+    binaryOrBytes(out[0..len], xp[0..len], yp[0..len]);
+    return 0;
+}
+
 fn findU8Raw(input: ?[*]const u8, len: usize, value: u8, index: ?*usize) c_int {
     if (len == 0) {
         if (index) |out| {
@@ -1646,6 +1735,42 @@ pub export fn srsvec_zig_accumulate_f32(
     result: ?*f32,
 ) callconv(.c) c_int {
     return accumulateF32Raw(x, len, result);
+}
+
+pub export fn srsvec_zig_accumulate_cf32(
+    x: ?[*]const f32,
+    len: usize,
+    out_re: ?*f32,
+    out_im: ?*f32,
+) callconv(.c) c_int {
+    return accumulateCf32Raw(x, len, out_re, out_im);
+}
+
+pub export fn srsvec_zig_binary_xor_bytes(
+    z: ?[*]u8,
+    x: ?[*]const u8,
+    y: ?[*]const u8,
+    len: usize,
+) callconv(.c) c_int {
+    return binaryXorBytesRaw(z, x, y, len);
+}
+
+pub export fn srsvec_zig_binary_and_bytes(
+    z: ?[*]u8,
+    x: ?[*]const u8,
+    y: ?[*]const u8,
+    len: usize,
+) callconv(.c) c_int {
+    return binaryAndBytesRaw(z, x, y, len);
+}
+
+pub export fn srsvec_zig_binary_or_bytes(
+    z: ?[*]u8,
+    x: ?[*]const u8,
+    y: ?[*]const u8,
+    len: usize,
+) callconv(.c) c_int {
+    return binaryOrBytesRaw(z, x, y, len);
 }
 
 pub export fn srsvec_zig_bit_unpack_u32(

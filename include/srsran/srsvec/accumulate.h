@@ -37,11 +37,7 @@ namespace srsvec {
 /// \param[in] x  Input sequence.
 /// \return The sum of all elements of the input sequence.
 float accumulate(span<const float> x);
-
-inline cf_t accumulate(span<const cf_t> x)
-{
-  return std::accumulate(x.begin(), x.end(), cf_t());
-}
+cf_t  accumulate(span<const cf_t> x);
 ///@}
 
 } // namespace srsvec

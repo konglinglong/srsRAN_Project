@@ -613,3 +613,25 @@ test "bit pack/unpack byte buffers and bit copies" {
     srsvec.bitCopyFromBytes(&from_bytes, 16, &source, 16, 0);
     try std.testing.expectEqualSlices(u8, &source, &from_bytes);
 }
+
+test "accumulateCf32 and binary byte operations" {
+    const x = [_]f32{ 1.0, 2.0, 3.0, 4.0 };
+    const sum = srsvec.accumulateCf32(&x);
+    try expectApprox(sum.re, 4.0, 1e-6);
+    try expectApprox(sum.im, 6.0, 1e-6);
+
+    const empty = [_]f32{};
+    const empty_sum = srsvec.accumulateCf32(&empty);
+    try expectApprox(empty_sum.re, 0.0, 1e-6);
+    try expectApprox(empty_sum.im, 0.0, 1e-6);
+
+    const a = [_]u8{ 0b11001100, 0b10101010 };
+    const b = [_]u8{ 0b10101010, 0b11110000 };
+    var z = [_]u8{ 0, 0 };
+    srsvec.binaryXorBytes(&z, &a, &b);
+    try std.testing.expectEqualSlices(u8, &.{ 0b01100110, 0b01011010 }, &z);
+    srsvec.binaryAndBytes(&z, &a, &b);
+    try std.testing.expectEqualSlices(u8, &.{ 0b10001000, 0b10100000 }, &z);
+    srsvec.binaryOrBytes(&z, &a, &b);
+    try std.testing.expectEqualSlices(u8, &.{ 0b11101110, 0b11111010 }, &z);
+}

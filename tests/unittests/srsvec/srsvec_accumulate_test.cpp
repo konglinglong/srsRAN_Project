@@ -42,11 +42,25 @@ static void test_accumulate(std::size_t N)
   TESTASSERT(std::abs(result - expected) < 1e-4, "accumulate mismatch: {} vs {}", result, expected);
 }
 
+static void test_accumulate_cf(std::size_t N)
+{
+  std::vector<cf_t> x(N);
+  cf_t              expected(0.0F, 0.0F);
+  for (std::size_t i = 0; i != N; ++i) {
+    x[i] = cf_t(static_cast<float>(i % 7) * 0.5F - 1.0F, static_cast<float>(i % 5) * 0.25F - 0.5F);
+    expected += x[i];
+  }
+
+  cf_t result = srsvec::accumulate(x);
+  TESTASSERT(std::abs(result - expected) < 1e-4, "complex accumulate mismatch: {} vs {}", result, expected);
+}
+
 int main()
 {
   std::vector<std::size_t> sizes = {0, 1, 5, 7, 19, 23, 257};
 
   for (std::size_t N : sizes) {
     test_accumulate(N);
+    test_accumulate_cf(N);
   }
 }

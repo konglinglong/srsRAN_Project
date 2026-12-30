@@ -73,3 +73,16 @@ float srsran::srsvec::accumulate(span<const float> x)
   return accumulate_f_simd(x.data(), x.size());
 #endif
 }
+
+cf_t srsran::srsvec::accumulate(span<const cf_t> x)
+{
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  float re     = 0.0F;
+  float im     = 0.0F;
+  int   status = srsvec_zig_accumulate_cf32(reinterpret_cast<const float*>(x.data()), x.size(), &re, &im);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec accumulate_cf32 failed with status {}", status);
+  return cf_t(re, im);
+#else
+  return std::accumulate(x.begin(), x.end(), cf_t());
+#endif
+}

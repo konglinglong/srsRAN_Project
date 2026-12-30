@@ -21,6 +21,7 @@
 set(SOURCES
         accumulate.cpp
         add.cpp
+        binary.cpp
         bit.cpp
         clip.cpp
         compare.cpp
