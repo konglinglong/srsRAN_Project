@@ -22,6 +22,9 @@
 
 #include "cell_meas_manager_helpers.h"
 #include "srsran/srslog/srslog.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_cp;
@@ -40,6 +43,16 @@ void srsran::srs_cu_cp::log_cells(const srslog::basic_logger& logger, const cell
 
 bool srsran::srs_cu_cp::is_complete(const serving_cell_meas_config& cfg)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_serving_cell_meas_complete(cfg.pci.has_value() ? 1 : 0,
+                                                  cfg.band.has_value() ? 1 : 0,
+                                                  cfg.ssb_mtc.has_value() ? 1 : 0,
+                                                  cfg.ssb_arfcn.has_value() ? 1 : 0,
+                                                  cfg.ssb_scs.has_value() ? 1 : 0,
+                                                  cfg.ssb_scs.has_value() ? static_cast<uint32_t>(cfg.ssb_scs.value()) : 0) == 0) {
+    return false;
+  }
+#else
   // All mandatory values must be present.
   if (!cfg.pci.has_value() || !cfg.band.has_value() || !cfg.ssb_mtc.has_value() || !cfg.ssb_arfcn.has_value() ||
       !cfg.ssb_scs.has_value()) {
@@ -49,6 +62,7 @@ bool srsran::srs_cu_cp::is_complete(const serving_cell_meas_config& cfg)
   if (!is_scs_valid(cfg.ssb_scs.value())) {
     return false;
   }
+#endif
 
   // TODO: validate ssb arfcn
 #ifdef SSB_ARFC_VALIDATOR

@@ -21,11 +21,18 @@
  */
 
 #include "e2sm_kpm_utils.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 
 std::string srsran::e2sm_kpm_label_2_str(e2sm_kpm_label_enum label)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  return std::string(srsran_proto_zig_e2sm_kpm_label_str(static_cast<uint32_t>(label)));
+#else
+
   switch (label) {
     case NO_LABEL:
       return "NO_LABEL";
@@ -84,10 +91,16 @@ std::string srsran::e2sm_kpm_label_2_str(e2sm_kpm_label_enum label)
     default:
       return "UNKNOWN_LABEL";
   }
+#endif
 }
+
 
 std::string srsran::e2sm_kpm_scope_2_str(e2sm_kpm_metric_level_enum level)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  return std::string(srsran_proto_zig_e2sm_kpm_scope_str(static_cast<uint32_t>(level)));
+#else
+
   switch (level) {
     case E2_NODE_LEVEL:
       return "E2_NODE_LEVEL";
@@ -100,10 +113,46 @@ std::string srsran::e2sm_kpm_scope_2_str(e2sm_kpm_metric_level_enum level)
     default:
       return "UNKNOWN_LEVEL";
   }
+#endif
 }
+
 
 e2sm_kpm_label_enum srsran::asn1_label_2_enum(const asn1::e2sm::meas_label_s& meas_label)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  uint32_t mask = 0;
+  const bool present[] = {meas_label.no_label_present,
+                          meas_label.sum_present,
+                          meas_label.min_present,
+                          meas_label.max_present,
+                          meas_label.avg_present,
+                          meas_label.plmn_id_present,
+                          meas_label.slice_id_present,
+                          meas_label.five_qi_present,
+                          meas_label.qfi_present,
+                          meas_label.qci_present,
+                          meas_label.qc_imax_present,
+                          meas_label.qc_imin_present,
+                          meas_label.ar_pmax_present,
+                          meas_label.ar_pmin_present,
+                          meas_label.bitrate_range_present,
+                          meas_label.layer_mu_mimo_present,
+                          meas_label.dist_bin_x_present,
+                          meas_label.dist_bin_y_present,
+                          meas_label.dist_bin_z_present,
+                          meas_label.pre_label_override_present,
+                          meas_label.start_end_ind_present,
+                          meas_label.ssb_idx_present,
+                          meas_label.non_go_b_b_fmode_idx_present,
+                          meas_label.mimo_mode_idx_present};
+  for (unsigned i = 0; i != sizeof(present) / sizeof(present[0]); ++i) {
+    if (present[i]) {
+      mask |= (1U << i);
+    }
+  }
+  return static_cast<e2sm_kpm_label_enum>(srsran_proto_zig_e2sm_kpm_label_from_presence(mask));
+#else
+
   if (meas_label.no_label_present) {
     return NO_LABEL;
   }
@@ -177,7 +226,9 @@ e2sm_kpm_label_enum srsran::asn1_label_2_enum(const asn1::e2sm::meas_label_s& me
     return MIMO_MODE_IDX_LABEL;
   }
   return UNKNOWN_LABEL;
+#endif
 }
+
 
 bool srsran::operator==(const asn1::e2sm::ue_id_c& lhs, asn1::e2sm::ue_id_c const& rhs)
 {

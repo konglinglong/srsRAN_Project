@@ -21,10 +21,15 @@
  */
 
 #include "up_resource_manager_helpers.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
+#include <vector>
 
 using namespace srsran;
 using namespace srs_cu_cp;
 
+#ifndef SRSRAN_USE_ZIG_PROTO
 /// Verifies if any of the PDU sessions to be setup/modified already contains a DRB with the given ID.
 static bool contains_drb(const up_config_update& config_update, drb_id_t drb_id)
 {
@@ -60,6 +65,7 @@ static bool contains_drb(const up_pdu_session_context_update& new_session_contex
 {
   return (new_session_context.drb_to_add.find(new_drb_id) != new_session_context.drb_to_add.end());
 }
+#endif
 
 drb_id_t srsran::srs_cu_cp::allocate_drb_id(const up_pdu_session_context_update& new_session_context,
                                             const up_context&                    context,
@@ -74,6 +80,42 @@ drb_id_t srsran::srs_cu_cp::allocate_drb_id(const up_pdu_session_context_update&
     return drb_id_t::invalid;
   }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  std::vector<uint32_t> context_drbs;
+  for (const auto& drb : context.drb_map) {
+    context_drbs.push_back(drb_id_to_uint(drb.first));
+  }
+  std::vector<uint32_t> config_drbs;
+  for (const auto& setup_item : config_update.pdu_sessions_to_setup_list) {
+    for (const auto& drb_item : setup_item.second.drb_to_add) {
+      config_drbs.push_back(drb_id_to_uint(drb_item.first));
+    }
+  }
+  for (const auto& modify_item : config_update.pdu_sessions_to_modify_list) {
+    for (const auto& drb_item : modify_item.second.drb_to_add) {
+      config_drbs.push_back(drb_id_to_uint(drb_item.first));
+    }
+  }
+  std::vector<uint32_t> new_session_drbs;
+  for (const auto& drb : new_session_context.drb_to_add) {
+    new_session_drbs.push_back(drb_id_to_uint(drb.first));
+  }
+  uint32_t dirty_mask = 0;
+  for (unsigned i = 0; i != context.drb_dirty.size() && i < 32; ++i) {
+    if (context.drb_dirty[i]) {
+      dirty_mask |= (1U << i);
+    }
+  }
+  uint32_t allocated = srsran_proto_zig_allocate_drb_id(max_nof_drbs_per_ue,
+                                                        context_drbs.empty() ? nullptr : context_drbs.data(),
+                                                        context_drbs.size(),
+                                                        config_drbs.empty() ? nullptr : config_drbs.data(),
+                                                        config_drbs.size(),
+                                                        new_session_drbs.empty() ? nullptr : new_session_drbs.data(),
+                                                        new_session_drbs.size(),
+                                                        dirty_mask);
+  return allocated == 0 ? drb_id_t::invalid : uint_to_drb_id(static_cast<uint8_t>(allocated));
+#else
   drb_id_t new_drb_id = drb_id_t::drb1;
   // The new DRB ID must not be allocated already.
   while (contains_drb(context, new_drb_id) || contains_drb(config_update, new_drb_id) ||
@@ -88,6 +130,7 @@ drb_id_t srsran::srs_cu_cp::allocate_drb_id(const up_pdu_session_context_update&
   }
 
   return new_drb_id;
+#endif
 }
 
 bool srsran::srs_cu_cp::is_valid(five_qi_t                      five_qi,
@@ -484,7 +527,14 @@ up_config_update srsran::srs_cu_cp::to_config_update(const up_context& old_conte
 
 unsigned srsran::srs_cu_cp::get_dirty_drb_index(drb_id_t drb_id)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  uint32_t index = 0;
+  int      status = srsran_proto_zig_get_dirty_drb_index(drb_id_to_uint(drb_id), &index);
+  srsran_assert(status == 0 && index < MAX_NOF_DRBS, "Invalid DRB ID when checking for DRB dirtyness");
+  return index;
+#else
   unsigned index = drb_id_to_uint(drb_id) - 1;
   srsran_assert(index < MAX_NOF_DRBS, "Invalid DRB ID when checking for DRB dirtyness");
   return index;
+#endif
 }

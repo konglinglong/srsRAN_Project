@@ -50,3 +50,8 @@ add_library(srsran_o_cu_up STATIC
         o_cu_up_factory.cpp
         o_cu_up_impl.cpp)
 target_link_libraries(srsran_o_cu_up PRIVATE srsran_cu_up srsran_e2)
+
+if (ENABLE_ZIG_PROTO)
+    target_compile_definitions(srsran_cu_up PRIVATE SRSRAN_USE_ZIG_PROTO)
+    target_link_libraries(srsran_cu_up srsran_proto_zig)
+endif()

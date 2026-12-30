@@ -27,3 +27,8 @@ add_library(srsran_cu_cp_cell_meas_manager STATIC ${SOURCES})
 target_link_libraries(srsran_cu_cp_cell_meas_manager srsran_ran)
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+
+if (ENABLE_ZIG_PROTO)
+    target_compile_definitions(srsran_cu_cp_cell_meas_manager PRIVATE SRSRAN_USE_ZIG_PROTO)
+    target_link_libraries(srsran_cu_cp_cell_meas_manager srsran_proto_zig)
+endif()

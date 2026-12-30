@@ -41,3 +41,8 @@ add_library(srsran_rrc STATIC ${SOURCES})
 target_link_libraries(srsran_rrc srsran_up_resource_manager srsran_ue_security_manager srsran_security srsran_pdcp rrc_nr_asn1)
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+
+if (ENABLE_ZIG_PROTO)
+    target_compile_definitions(srsran_rrc PRIVATE SRSRAN_USE_ZIG_PROTO)
+    target_link_libraries(srsran_rrc srsran_proto_zig)
+endif()

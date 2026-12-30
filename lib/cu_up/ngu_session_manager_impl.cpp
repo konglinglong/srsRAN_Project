@@ -22,6 +22,9 @@
 
 #include "ngu_session_manager_impl.h"
 #include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_up;
@@ -34,7 +37,11 @@ ngu_session_manager_impl::ngu_session_manager_impl(const std::vector<std::unique
 
 gtpu_tnl_pdu_session& ngu_session_manager_impl::get_next_ngu_gateway()
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  uint32_t index = srsran_proto_zig_next_round_robin_index(&next_gw, static_cast<uint32_t>(ngu_gws.size()));
+#else
   uint32_t index = next_gw % ngu_gws.size();
   next_gw++;
+#endif
   return *ngu_gws[index];
 }

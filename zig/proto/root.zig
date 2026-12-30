@@ -233,3 +233,374 @@ pub export fn srsran_proto_zig_security_zero_tail_byte(
     const bits: u8 = @intCast((8 - (length_bits & 0x07)) & 0x07);
     tail.* &= @as(u8, 0xff) << @as(u3, @intCast(bits));
 }
+
+pub const NgapSetupItem = extern struct {
+    pdu_session_id: u32,
+    is_ipv4v6: u32,
+    has_non_gbr_qos_flow: u32,
+};
+comptime {
+    if (@sizeOf(NgapSetupItem) != 12) @compileError("unexpected NgapSetupItem size");
+}
+
+pub const NgapFailure = extern struct {
+    pdu_session_id: u32,
+    cause_code: u32,
+};
+comptime {
+    if (@sizeOf(NgapFailure) != 8) @compileError("unexpected NgapFailure size");
+}
+
+fn failureIndex(failures: []const NgapFailure, count: usize, psi: u32) ?usize {
+    for (failures[0..count], 0..) |f, i| {
+        if (f.pdu_session_id == psi) return i;
+    }
+    return null;
+}
+
+fn appendFailure(
+    failures_out: ?[*]NgapFailure,
+    max_failures: usize,
+    count: *usize,
+    psi: u32,
+    cause_code: u32,
+) void {
+    if (count.* >= max_failures) return;
+    if (failures_out) |ptr| {
+        ptr[count.*] = .{ .pdu_session_id = psi, .cause_code = cause_code };
+    }
+    count.* += 1;
+}
+
+pub export fn srsran_proto_zig_ngap_validate_setup_items(
+    asn1_psis_opt: ?[*]const u32,
+    asn1_count: usize,
+    items_opt: ?[*]const NgapSetupItem,
+    item_count: usize,
+    ue_aggr_max_bit_rate_present: c_int,
+    failures_opt: ?[*]NgapFailure,
+    max_failures: usize,
+) callconv(.c) usize {
+    // The working storage is bounded to match the maximum number of NGAP PDU sessions (256).
+    const max_items: usize = 256;
+    var psis_buf: [max_items]u32 = undefined;
+    var causes_buf: [max_items]u32 = undefined;
+    var failed_count: usize = 0;
+
+    // 1. Duplicate PDU Session IDs from the ASN.1 setup list.
+    if (asn1_psis_opt) |asn1_psis| {
+        const n = @min(asn1_count, max_items);
+        for (0..n) |i| {
+            const psi = asn1_psis[i];
+            var seen_before = false;
+            for (0..i) |j| {
+                if (asn1_psis[j] == psi) {
+                    seen_before = true;
+                    break;
+                }
+            }
+            if (seen_before) {
+                var already_failed = false;
+                for (0..failed_count) |k| {
+                    if (psis_buf[k] == psi) {
+                        already_failed = true;
+                        break;
+                    }
+                }
+                if (!already_failed and failed_count < max_items) {
+                    psis_buf[failed_count] = psi;
+                    causes_buf[failed_count] = 1;
+                    failed_count += 1;
+                }
+            }
+        }
+    }
+
+    // 2. Unsupported PDU session types.
+    if (items_opt) |items| {
+        const n = @min(item_count, max_items);
+        for (0..n) |i| {
+            if (items[i].is_ipv4v6 != 0) {
+                const psi = items[i].pdu_session_id;
+                if (!containsPsi(psis_buf[0..failed_count], psi) and failed_count < max_items) {
+                    psis_buf[failed_count] = psi;
+                    causes_buf[failed_count] = 2;
+                    failed_count += 1;
+                }
+            }
+        }
+
+        // 3. Non-GBR QoS flow requires aggregate maximum bit rate.
+        if (ue_aggr_max_bit_rate_present == 0) {
+            for (0..n) |i| {
+                const psi = items[i].pdu_session_id;
+                if (containsPsi(psis_buf[0..failed_count], psi)) continue;
+                if (items[i].has_non_gbr_qos_flow != 0) {
+                    if (failed_count < max_items) {
+                        psis_buf[failed_count] = psi;
+                        causes_buf[failed_count] = 3;
+                        failed_count += 1;
+                    }
+                }
+            }
+        }
+    }
+
+    const out_n = @min(failed_count, max_failures);
+    if (failures_opt) |out| {
+        for (0..out_n) |i| {
+            out[i] = .{ .pdu_session_id = psis_buf[i], .cause_code = causes_buf[i] };
+        }
+    }
+    return failed_count;
+}
+
+fn containsPsi(psis: []const u32, psi: u32) bool {
+    for (psis) |p| {
+        if (p == psi) return true;
+    }
+    return false;
+}
+
+pub export fn srsran_proto_zig_ngap_find_duplicate_psis(
+    psis_opt: ?[*]const u32,
+    count: usize,
+    out_duplicates_opt: ?[*]u32,
+    max_duplicates: usize,
+) callconv(.c) usize {
+    const psis = psis_opt orelse return 0;
+    const out = out_duplicates_opt orelse return 0;
+    var out_count: usize = 0;
+    var i: usize = 0;
+    while (i < count) : (i += 1) {
+        const psi = psis[i];
+        var seen_before = false;
+        var j: usize = 0;
+        while (j < i) : (j += 1) {
+            if (psis[j] == psi) {
+                seen_before = true;
+                break;
+            }
+        }
+        if (!seen_before) continue;
+        var already = false;
+        for (out[0..out_count]) |x| {
+            if (x == psi) {
+                already = true;
+                break;
+            }
+        }
+        if (!already) {
+            if (out_count >= max_duplicates) break;
+            out[out_count] = psi;
+            out_count += 1;
+        }
+    }
+    return out_count;
+}
+
+pub const ErrorIndicationIds = extern struct {
+    transaction_id: u32,
+    has_peer_id: u32,
+    peer_id: u32,
+    has_local_id: u32,
+    local_id: u32,
+};
+comptime {
+    if (@sizeOf(ErrorIndicationIds) != 20) @compileError("unexpected ErrorIndicationIds size");
+}
+
+pub export fn srsran_proto_zig_normalize_error_indication_ids(
+    transaction_id: u32,
+    peer_present: c_int,
+    peer_id: u32,
+    local_present: c_int,
+    local_id: u32,
+    out_opt: ?*ErrorIndicationIds,
+) callconv(.c) void {
+    const out = out_opt orelse return;
+    out.* = .{
+        .transaction_id = transaction_id & 0xff,
+        .has_peer_id = if (peer_present != 0) 1 else 0,
+        .peer_id = if (peer_present != 0) peer_id else 0,
+        .has_local_id = if (local_present != 0) 1 else 0,
+        .local_id = if (local_present != 0) local_id else 0,
+    };
+}
+
+pub export fn srsran_proto_zig_e2sm_kpm_label_str(label: u32) callconv(.c) [*:0]const u8 {
+    return switch (label) {
+        0x00000001 => "NO_LABEL",
+        0x00000002 => "PLMN_ID_LABEL",
+        0x00000004 => "SLICE_ID_LABEL",
+        0x00000008 => "FIVE_QI_LABEL",
+        0x00000010 => "QFI_LABEL",
+        0x00000020 => "QCI_LABEL",
+        0x00000040 => "QCI_MAX_LABEL",
+        0x00000080 => "QCI_MIN_LABEL",
+        0x00000100 => "ARP_MAX_LABEL",
+        0x00000200 => "ARP_MIN_LABEL",
+        0x00000400 => "BITRATE_RANGE_LABEL",
+        0x00000800 => "LAYER_MU_MIMO_LABEL",
+        0x00001000 => "SUM_LABEL",
+        0x00002000 => "DIST_BIN_X_LABEL",
+        0x00004000 => "DIST_BIN_Y_LABEL",
+        0x00008000 => "DIST_BIN_Z_LABEL",
+        0x00010000 => "PRE_LABEL_OVERRIDE_LABEL",
+        0x00020000 => "START_END_IND_LABEL",
+        0x00040000 => "MIN_LABEL",
+        0x00080000 => "MAX_LABEL",
+        0x00100000 => "AVG_LABEL",
+        0x00200000 => "SSB_IDX_LABEL",
+        0x00400000 => "NON_GO_B_BFMODE_IDX_LABEL",
+        0x00800000 => "MIMO_MODE_IDX_LABEL",
+        0x001c1000 => "ALL_VALUE_TYPE_LABELS",
+        0x00e3effe => "ALL_SUBCOUNTER_LABELS",
+        0x00ffffff => "ALL_LABELS",
+        else => "UNKNOWN_LABEL",
+    };
+}
+
+pub export fn srsran_proto_zig_e2sm_kpm_scope_str(level: u32) callconv(.c) [*:0]const u8 {
+    return switch (level) {
+        0x01 => "E2_NODE_LEVEL",
+        0x02 => "UE_LEVEL",
+        0x04 => "QOS_FLOW_LEVEL",
+        0x07 => "ALL_LEVELS",
+        else => "UNKNOWN_LEVEL",
+    };
+}
+
+pub export fn srsran_proto_zig_e2sm_kpm_label_from_presence(presence_mask: u32) callconv(.c) u32 {
+    const priority_labels = [_]u32{
+        0x00000001, // no_label
+        0x00001000, // sum
+        0x00040000, // min
+        0x00080000, // max
+        0x00100000, // avg
+        0x00000002, // plmn_id
+        0x00000004, // slice_id
+        0x00000008, // five_qi
+        0x00000010, // qfi
+        0x00000020, // qci
+        0x00000040, // qci_max
+        0x00000080, // qci_min
+        0x00000100, // arp_max
+        0x00000200, // arp_min
+        0x00000400, // bitrate_range
+        0x00000800, // layer_mu_mimo
+        0x00002000, // dist_bin_x
+        0x00004000, // dist_bin_y
+        0x00008000, // dist_bin_z
+        0x00010000, // pre_label_override
+        0x00020000, // start_end_ind
+        0x00200000, // ssb_idx
+        0x00400000, // non_go_b_bfmode_idx
+        0x00800000, // mimo_mode_idx
+    };
+    for (priority_labels, 0..) |label, i| {
+        if ((presence_mask & (@as(u32, 1) << @as(u5, @intCast(i)))) != 0) return label;
+    }
+    return 0x10000000; // UNKNOWN_LABEL
+}
+
+pub export fn srsran_proto_zig_rrc_validate_meas_quant_offset(
+    has_rsrp: c_int,
+    has_rsrq: c_int,
+    has_sinr: c_int,
+) callconv(.c) c_int {
+    return if (has_rsrp != 0 or has_rsrq != 0 or has_sinr != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_rrc_amf_identifier_from_uint24(
+    value: u32,
+    amf_region_id: ?*u32,
+    amf_set_id: ?*u32,
+    amf_pointer: ?*u32,
+) callconv(.c) void {
+    const v = value & 0x00ffffff;
+    if (amf_region_id) |p| p.* = (v >> 16) & 0xff;
+    if (amf_set_id) |p| p.* = (v >> 6) & 0x3ff;
+    if (amf_pointer) |p| p.* = v & 0x3f;
+}
+
+pub export fn srsran_proto_zig_rrc_combine_tmsi_parts(part1_39: u64, part2_9: u32) callconv(.c) u64 {
+    return ((@as(u64, part2_9 & 0x1ff) << 39) | (part1_39 & 0x7fffffffff));
+}
+
+pub export fn srsran_proto_zig_allocate_drb_id(
+    max_nof_drbs: u32,
+    context_drbs_opt: ?[*]const u32,
+    context_n: usize,
+    config_drbs_opt: ?[*]const u32,
+    config_n: usize,
+    new_session_drbs_opt: ?[*]const u32,
+    new_session_n: usize,
+    dirty_mask: u32,
+) callconv(.c) u32 {
+    _ = max_nof_drbs;
+    var id: u32 = 1;
+    while (id <= 29) : (id += 1) {
+        if (((dirty_mask >> @as(u5, @intCast(id - 1))) & 1) != 0) continue;
+        var used = false;
+        if (context_drbs_opt) |arr| {
+            for (arr[0..context_n]) |x| {
+                if (x == id) {
+                    used = true;
+                    break;
+                }
+            }
+        }
+        if (!used) if (config_drbs_opt) |arr| {
+            for (arr[0..config_n]) |x| {
+                if (x == id) {
+                    used = true;
+                    break;
+                }
+            }
+        };
+        if (!used) if (new_session_drbs_opt) |arr| {
+            for (arr[0..new_session_n]) |x| {
+                if (x == id) {
+                    used = true;
+                    break;
+                }
+            }
+        };
+        if (!used) return id;
+    }
+    return 0;
+}
+
+pub export fn srsran_proto_zig_get_dirty_drb_index(drb_id: u32, out_index: ?*u32) callconv(.c) c_int {
+    if (drb_id == 0 or drb_id > 29) return -1;
+    if (out_index) |p| p.* = drb_id - 1;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_serving_cell_meas_complete(
+    has_pci: c_int,
+    has_band: c_int,
+    has_ssb_mtc: c_int,
+    has_ssb_arfcn: c_int,
+    has_ssb_scs: c_int,
+    ssb_scs: u32,
+) callconv(.c) c_int {
+    if (has_pci == 0 or has_band == 0 or has_ssb_mtc == 0 or has_ssb_arfcn == 0 or has_ssb_scs == 0) return 0;
+    return if (ssb_scs <= 4) 1 else 0; // kHz15..kHz240
+}
+
+pub export fn srsran_proto_zig_next_round_robin_index(next: ?*u32, gateway_count: u32) callconv(.c) u32 {
+    const next_ptr = next orelse return 0;
+    if (gateway_count == 0) return 0;
+    const index = next_ptr.* % gateway_count;
+    next_ptr.* +%= 1;
+    return index;
+}
+
+pub export fn srsran_proto_zig_security_result_required(
+    integrity_ind: u32,
+    confidentiality_ind: u32,
+) callconv(.c) c_int {
+    return if (integrity_ind == 1 or confidentiality_ind == 1) 1 else 0;
+}

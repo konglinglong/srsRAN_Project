@@ -21,6 +21,9 @@
  */
 
 #include "rrc_asn1_converters.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_cp;
@@ -264,7 +267,12 @@ cu_cp_five_g_s_tmsi srsran::srs_cu_cp::asn1_to_five_g_s_tmsi(const asn1::fixed_b
                                                              const asn1::fixed_bitstring<9>&  asn1_five_g_s_tmsi_part2)
 {
   bounded_bitset<48> five_g_s_tmsi(48);
+#ifdef SRSRAN_USE_ZIG_PROTO
+  five_g_s_tmsi.from_uint64(srsran_proto_zig_rrc_combine_tmsi_parts(asn1_five_g_s_tmsi_part1.to_number(),
+                                                                   static_cast<uint32_t>(asn1_five_g_s_tmsi_part2.to_number())));
+#else
   five_g_s_tmsi.from_uint64((asn1_five_g_s_tmsi_part2.to_number() << 39) + asn1_five_g_s_tmsi_part1.to_number());
+#endif
 
   return cu_cp_five_g_s_tmsi{five_g_s_tmsi};
 }
@@ -273,12 +281,21 @@ cu_cp_amf_identifier_t srsran::srs_cu_cp::asn1_to_amf_identifier(const asn1::fix
 {
   cu_cp_amf_identifier_t amf_id;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  uint32_t region = 0, set_id = 0, pointer = 0;
+  srsran_proto_zig_rrc_amf_identifier_from_uint24(
+      static_cast<uint32_t>(asn1_amf_id.to_number()), &region, &set_id, &pointer);
+  amf_id.amf_region_id = region;
+  amf_id.amf_set_id    = set_id;
+  amf_id.amf_pointer   = pointer;
+#else
   uint32_t amf_identifier = 0;
   amf_identifier          = (uint32_t)asn1_amf_id.to_number();
 
   amf_id.amf_region_id = amf_identifier >> 16U;
   amf_id.amf_set_id    = (amf_identifier - (amf_id.amf_region_id << 16U)) >> 6U;
   amf_id.amf_pointer   = (amf_identifier << 26U) >> 26U;
+#endif
 
   return amf_id;
 }

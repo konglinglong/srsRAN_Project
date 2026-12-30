@@ -29,6 +29,9 @@
 #include "srsran/sdap/sdap_factory.h"
 #include "srsran/support/rate_limiting/token_bucket_config.h"
 #include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include <utility>
 
 using namespace srsran;
@@ -167,7 +170,14 @@ pdu_session_setup_result pdu_session_manager_impl::setup_pdu_session(const e1ap_
   // performed the user plane integrity protection or ciphering by including the Integrity Protection Result IE or
   // Confidentiality Protection Result IE, respectively, in the PDU Session Resource Setup List IE of the BEARER
   // CONTEXT SETUP RESPONSE message.
-  if (security_result_required(session.security_ind)) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  bool sec_result_req = srsran_proto_zig_security_result_required(
+      static_cast<uint32_t>(session.security_ind.integrity_protection_ind),
+      static_cast<uint32_t>(session.security_ind.confidentiality_protection_ind)) != 0;
+#else
+  bool sec_result_req = security_result_required(session.security_ind);
+#endif
+  if (sec_result_req) {
     pdu_session_result.security_result = security_result_t{};
     auto& sec_res                      = pdu_session_result.security_result.value();
     sec_res.integrity_protection_result =

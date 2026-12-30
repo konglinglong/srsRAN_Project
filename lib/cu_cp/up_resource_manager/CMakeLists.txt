@@ -26,3 +26,8 @@ set(SOURCES
 add_library(srsran_up_resource_manager STATIC ${SOURCES})
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+
+if (ENABLE_ZIG_PROTO)
+    target_compile_definitions(srsran_up_resource_manager PRIVATE SRSRAN_USE_ZIG_PROTO)
+    target_link_libraries(srsran_up_resource_manager srsran_proto_zig)
+endif()

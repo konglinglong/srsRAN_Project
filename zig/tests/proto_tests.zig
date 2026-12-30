@@ -67,3 +67,74 @@ test "M6 security nonce, preamble and tail byte helpers" {
     proto.srsran_proto_zig_security_zero_tail_byte(&tail, 5);
     try std.testing.expectEqual(@as(u8, 0xf8), tail);
 }
+
+test "M6 NGAP PDU session validation rules" {
+    const asn1_psis = [_]u32{ 1, 1, 2 };
+    const items = [_]proto.NgapSetupItem{
+        .{ .pdu_session_id = 1, .is_ipv4v6 = 0, .has_non_gbr_qos_flow = 0 },
+        .{ .pdu_session_id = 2, .is_ipv4v6 = 1, .has_non_gbr_qos_flow = 0 },
+        .{ .pdu_session_id = 3, .is_ipv4v6 = 0, .has_non_gbr_qos_flow = 1 },
+    };
+    var failures: [8]proto.NgapFailure = undefined;
+    const n = proto.srsran_proto_zig_ngap_validate_setup_items(&asn1_psis, asn1_psis.len, &items, items.len, 0, &failures, failures.len);
+    try std.testing.expectEqual(@as(usize, 3), n);
+    try std.testing.expectEqual(@as(u32, 1), failures[0].pdu_session_id);
+    try std.testing.expectEqual(@as(u32, 1), failures[0].cause_code);
+    try std.testing.expectEqual(@as(u32, 2), failures[1].pdu_session_id);
+    try std.testing.expectEqual(@as(u32, 2), failures[1].cause_code);
+    try std.testing.expectEqual(@as(u32, 3), failures[2].pdu_session_id);
+    try std.testing.expectEqual(@as(u32, 3), failures[2].cause_code);
+
+    const dup_psis = [_]u32{ 5, 6, 5, 5, 6 };
+    var dups: [4]u32 = undefined;
+    try std.testing.expectEqual(@as(usize, 2), proto.srsran_proto_zig_ngap_find_duplicate_psis(&dup_psis, dup_psis.len, &dups, dups.len));
+    try std.testing.expectEqual(@as(u32, 5), dups[0]);
+    try std.testing.expectEqual(@as(u32, 6), dups[1]);
+}
+
+test "M6 protocol/control-plane core helpers" {
+    var ids: proto.ErrorIndicationIds = undefined;
+    proto.srsran_proto_zig_normalize_error_indication_ids(7, 1, 42, 0, 99, &ids);
+    try std.testing.expectEqual(@as(u32, 7), ids.transaction_id);
+    try std.testing.expectEqual(@as(u32, 1), ids.has_peer_id);
+    try std.testing.expectEqual(@as(u32, 42), ids.peer_id);
+    try std.testing.expectEqual(@as(u32, 0), ids.has_local_id);
+    try std.testing.expectEqual(@as(u32, 0), ids.local_id);
+
+    try std.testing.expectEqualStrings("SUM_LABEL", std.mem.span(proto.srsran_proto_zig_e2sm_kpm_label_str(0x1000)));
+    try std.testing.expectEqualStrings("UE_LEVEL", std.mem.span(proto.srsran_proto_zig_e2sm_kpm_scope_str(0x02)));
+    try std.testing.expectEqual(@as(u32, 0x10000000), proto.srsran_proto_zig_e2sm_kpm_label_from_presence(0));
+    try std.testing.expectEqual(@as(u32, 0x00001000), proto.srsran_proto_zig_e2sm_kpm_label_from_presence(0b10));
+
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_rrc_validate_meas_quant_offset(0, 1, 0));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_rrc_validate_meas_quant_offset(0, 0, 0));
+    var region: u32 = 0;
+    var set_id: u32 = 0;
+    var ptr: u32 = 0;
+    proto.srsran_proto_zig_rrc_amf_identifier_from_uint24(0xab1234, &region, &set_id, &ptr);
+    try std.testing.expectEqual(@as(u32, 0xab), region);
+    try std.testing.expectEqual(@as(u32, 0x48), set_id);
+    try std.testing.expectEqual(@as(u32, 0x34), ptr);
+    try std.testing.expectEqual(@as(u64, (0x155 << 39) | 0x123456789), proto.srsran_proto_zig_rrc_combine_tmsi_parts(0x123456789, 0x155));
+
+    const ctx_drbs = [_]u32{ 1, 2 };
+    const cfg_drbs = [_]u32{3};
+    const new_drbs = [_]u32{4};
+    try std.testing.expectEqual(@as(u32, 5), proto.srsran_proto_zig_allocate_drb_id(29, &ctx_drbs, ctx_drbs.len, &cfg_drbs, cfg_drbs.len, &new_drbs, new_drbs.len, 0));
+    try std.testing.expectEqual(@as(u32, 6), proto.srsran_proto_zig_allocate_drb_id(29, &ctx_drbs, ctx_drbs.len, &cfg_drbs, cfg_drbs.len, &new_drbs, new_drbs.len, 1 << 4));
+    try std.testing.expectEqual(@as(u32, 5), proto.srsran_proto_zig_allocate_drb_id(4, &ctx_drbs, ctx_drbs.len, &cfg_drbs, cfg_drbs.len, &new_drbs, new_drbs.len, 0));
+    var dirty_idx: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_get_dirty_drb_index(5, &dirty_idx));
+    try std.testing.expectEqual(@as(u32, 4), dirty_idx);
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_get_dirty_drb_index(0, &dirty_idx));
+
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_serving_cell_meas_complete(1, 1, 1, 1, 1, 0));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_serving_cell_meas_complete(1, 0, 1, 1, 1, 0));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_serving_cell_meas_complete(1, 1, 1, 1, 1, 5));
+    var rr: u32 = 0;
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_next_round_robin_index(&rr, 2));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_next_round_robin_index(&rr, 2));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_next_round_robin_index(&rr, 2));
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_security_result_required(0, 1));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_security_result_required(2, 2));
+}

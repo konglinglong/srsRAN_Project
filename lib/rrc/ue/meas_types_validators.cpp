@@ -22,6 +22,9 @@
 
 #include "srsran/rrc/meas_types_validators.h"
 #include "srsran/srslog/srslog.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_cp;
@@ -30,7 +33,12 @@ using namespace srs_cu_cp;
 
 bool srsran::srs_cu_cp::validate_config(const rrc_meas_trigger_quant_offset& config)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_rrc_validate_meas_quant_offset(
+          config.rsrp.has_value() ? 1 : 0, config.rsrq.has_value() ? 1 : 0, config.sinr.has_value() ? 1 : 0) == 0) {
+#else
   if (not config.rsrp.has_value() and not config.rsrq.has_value() and not config.sinr.has_value()) {
+#endif
     srslog::fetch_basic_logger(LOG_CHAN).error("Either RSRP/RSRQ or SINR need to be configured.");
     return false;
   }
