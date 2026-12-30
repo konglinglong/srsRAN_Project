@@ -89,3 +89,37 @@ test "FAPI generic field range and equality checks" {
     try std.testing.expectEqual(@as(c_int, 1), fapi.srsran_fapi_zig_equal_i64(7, 7));
     try std.testing.expectEqual(@as(c_int, 0), fapi.srsran_fapi_zig_equal_i64(7, 8));
 }
+
+test "FAPI adaptor PRACH conversion structs and occasions" {
+    const in = fapi.PrachPhyContext{
+        .sfn = 1,
+        .slot = 2,
+        .sector = 0,
+        .format = 3,
+        .nof_td_occasions = 4,
+        .nof_fd_occasions = 2,
+        .start_symbol = 5,
+        .start_preamble_index = 1,
+        .nof_preamble_indices = 7,
+        .pusch_scs = 0,
+        .restricted_set = 0,
+        .nof_prb_ul_grid = 25,
+        .rb_offset = 9,
+        .root_sequence_index = 430,
+        .zero_correlation_zone = 3,
+    };
+    var out: fapi.PrachPhyContext = undefined;
+    fapi.srsran_fapi_zig_convert_prach_fapi_to_phy(&in, &out);
+    try std.testing.expectEqual(@as(u32, 25), out.nof_prb_ul_grid);
+    var occ: u32 = 0;
+    var fmt: u32 = 0;
+    var fdra: u32 = 0;
+    var sym: u32 = 0;
+    var ncs: u32 = 0;
+    var nfd: u32 = 0;
+    var pre: u32 = 0;
+    var npre: u32 = 0;
+    fapi.srsran_fapi_zig_convert_prach_mac_to_fapi(1, 3, 1, 8, 0, 5, 4, 2, 1, 7, &occ, &fmt, &fdra, &sym, &ncs, &nfd, &pre, &npre);
+    try std.testing.expectEqual(@as(u32, 1), occ);
+    try std.testing.expectEqual(@as(u32, 7), npre);
+}

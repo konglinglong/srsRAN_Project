@@ -43,6 +43,7 @@
   - DL SSB / DL PRS 全字段校验位掩码；
   - 通用 SFN/slot 范围校验；
   - 所有 FAPI validator 共用的 `validate_field` / `validate_field_eq` 判定统一走 Zig。
+- **fapi_adaptor 转换**：PRACH FAPI↔PHY/MAC 字段转换与 occasion 规则迁入 Zig。
 - **fapi_adaptor 辅助**：
   - SSB beta PSS profile ↔ float/dB 转换；
   - MAC→FAPI SSB 路径调用 Zig `pbch_mib_pack`；

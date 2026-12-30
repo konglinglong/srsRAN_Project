@@ -22,6 +22,9 @@
 
 #include "prach.h"
 #include "srsran/scheduler/result/prach_info.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 using namespace srsran;
 using namespace fapi_adaptor;
@@ -38,10 +41,40 @@ void srsran::fapi_adaptor::convert_prach_mac_to_fapi(fapi::ul_prach_pdu_builder&
 {
   // NOTE: For long preambles the number of time-domain PRACH occasions parameter does not apply, so set it to 1 to be
   // compliant with the FAPI specification.
+#ifdef SRSRAN_USE_ZIG_FAPI
+  unsigned nof_prach_occasions = 0;
+  unsigned format = 0, index_fd_ra = 0, start_symbol = 0, nof_cs = 0, nof_fd_ra = 0, start_preamble_index = 0,
+           nof_preamble_indices = 0;
+  srsran_fapi_zig_convert_prach_mac_to_fapi(mac_pdu.pci,
+                                            static_cast<uint32_t>(mac_pdu.format),
+                                            is_long_preamble(mac_pdu.format) ? 1 : 0,
+                                            mac_pdu.nof_prach_occasions,
+                                            mac_pdu.index_fd_ra,
+                                            mac_pdu.start_symbol,
+                                            mac_pdu.nof_cs,
+                                            mac_pdu.nof_fd_ra,
+                                            mac_pdu.start_preamble_index,
+                                            mac_pdu.nof_preamble_indexes,
+                                            &nof_prach_occasions,
+                                            &format,
+                                            &index_fd_ra,
+                                            &start_symbol,
+                                            &nof_cs,
+                                            &nof_fd_ra,
+                                            &start_preamble_index,
+                                            &nof_preamble_indices);
+  builder.set_basic_parameters(mac_pdu.pci,
+                               nof_prach_occasions,
+                               static_cast<decltype(mac_pdu.format)>(format),
+                               index_fd_ra,
+                               start_symbol,
+                               nof_cs);
+#else
   unsigned nof_prach_occasions = is_long_preamble(mac_pdu.format) ? 1U : mac_pdu.nof_prach_occasions;
 
   builder.set_basic_parameters(
       mac_pdu.pci, nof_prach_occasions, mac_pdu.format, mac_pdu.index_fd_ra, mac_pdu.start_symbol, mac_pdu.nof_cs);
+#endif
 
   // NOTE: Parameter not used for now, setting value to 0.
   static constexpr unsigned handle = 0;
@@ -49,10 +82,19 @@ void srsran::fapi_adaptor::convert_prach_mac_to_fapi(fapi::ul_prach_pdu_builder&
   static constexpr unsigned prach_res_config_index = 0;
   // NOTE: Only supporting PHY context.
   static constexpr fapi::prach_config_scope_type context = fapi::prach_config_scope_type::phy_context;
+#ifdef SRSRAN_USE_ZIG_FAPI
+  builder.set_maintenance_v3_basic_parameters(handle,
+                                              context,
+                                              prach_res_config_index,
+                                              nof_fd_ra,
+                                              start_preamble_index,
+                                              nof_preamble_indices);
+#else
   builder.set_maintenance_v3_basic_parameters(handle,
                                               context,
                                               prach_res_config_index,
                                               mac_pdu.nof_fd_ra,
                                               mac_pdu.start_preamble_index,
                                               mac_pdu.nof_preamble_indexes);
+#endif
 }

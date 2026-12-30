@@ -102,6 +102,37 @@ int srsran_fapi_zig_in_range_i64(int64_t value, int64_t min, int64_t max);
 int srsran_fapi_zig_equal_i64(int64_t expected, int64_t value);
 
 
+
+/// \\brief Zig PRACH FAPI->PHY context conversion result.
+struct srsran_fapi_zig_prach_phy_context {
+  uint32_t sfn;
+  uint32_t slot;
+  uint32_t sector;
+  uint32_t format;
+  uint32_t nof_td_occasions;
+  uint32_t nof_fd_occasions;
+  uint32_t start_symbol;
+  uint32_t start_preamble_index;
+  uint32_t nof_preamble_indices;
+  uint32_t pusch_scs;
+  uint32_t restricted_set;
+  uint32_t nof_prb_ul_grid;
+  uint32_t rb_offset;
+  uint32_t root_sequence_index;
+  uint32_t zero_correlation_zone;
+};
+void srsran_fapi_zig_convert_prach_fapi_to_phy(const struct srsran_fapi_zig_prach_phy_context* in,
+                                               struct srsran_fapi_zig_prach_phy_context* out);
+void srsran_fapi_zig_convert_prach_mac_to_fapi(uint32_t pci, uint32_t format, int is_long_preamble,
+                                               uint32_t nof_prach_occasions, uint32_t index_fd_ra,
+                                               uint32_t start_symbol, uint32_t nof_cs, uint32_t nof_fd_ra,
+                                               uint32_t start_preamble_index, uint32_t nof_preamble_indices,
+                                               uint32_t* out_nof_occasions, uint32_t* out_format,
+                                               uint32_t* out_index_fd_ra, uint32_t* out_start_symbol,
+                                               uint32_t* out_nof_cs, uint32_t* out_nof_fd_ra,
+                                               uint32_t* out_start_preamble_index, uint32_t* out_nof_preamble_indices);
+
+
 #ifdef __cplusplus
 }
 #endif

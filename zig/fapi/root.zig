@@ -165,3 +165,64 @@ pub export fn srsran_fapi_zig_in_range_i64(value: i64, min: i64, max: i64) callc
 pub export fn srsran_fapi_zig_equal_i64(expected: i64, value: i64) callconv(.c) c_int {
     return if (expected == value) 1 else 0;
 }
+
+pub const PrachPhyContext = extern struct {
+    sfn: u32,
+    slot: u32,
+    sector: u32,
+    format: u32,
+    nof_td_occasions: u32,
+    nof_fd_occasions: u32,
+    start_symbol: u32,
+    start_preamble_index: u32,
+    nof_preamble_indices: u32,
+    pusch_scs: u32,
+    restricted_set: u32,
+    nof_prb_ul_grid: u32,
+    rb_offset: u32,
+    root_sequence_index: u32,
+    zero_correlation_zone: u32,
+};
+comptime {
+    if (@sizeOf(PrachPhyContext) != 60) @compileError("unexpected PrachPhyContext size");
+}
+
+pub export fn srsran_fapi_zig_convert_prach_fapi_to_phy(
+    in_opt: ?*const PrachPhyContext,
+    out_opt: ?*PrachPhyContext,
+) callconv(.c) void {
+    const in = in_opt orelse return;
+    const out = out_opt orelse return;
+    out.* = in.*;
+}
+
+pub export fn srsran_fapi_zig_convert_prach_mac_to_fapi(
+    pci: u32,
+    format: u32,
+    is_long_preamble: c_int,
+    nof_prach_occasions: u32,
+    index_fd_ra: u32,
+    start_symbol: u32,
+    nof_cs: u32,
+    nof_fd_ra: u32,
+    start_preamble_index: u32,
+    nof_preamble_indices: u32,
+    out_nof_occasions: ?*u32,
+    out_format: ?*u32,
+    out_index_fd_ra: ?*u32,
+    out_start_symbol: ?*u32,
+    out_nof_cs: ?*u32,
+    out_nof_fd_ra: ?*u32,
+    out_start_preamble_index: ?*u32,
+    out_nof_preamble_indices: ?*u32,
+) callconv(.c) void {
+    _ = pci;
+    if (out_nof_occasions) |p| p.* = if (is_long_preamble != 0) 1 else nof_prach_occasions;
+    if (out_format) |p| p.* = format;
+    if (out_index_fd_ra) |p| p.* = index_fd_ra;
+    if (out_start_symbol) |p| p.* = start_symbol;
+    if (out_nof_cs) |p| p.* = nof_cs;
+    if (out_nof_fd_ra) |p| p.* = nof_fd_ra;
+    if (out_start_preamble_index) |p| p.* = start_preamble_index;
+    if (out_nof_preamble_indices) |p| p.* = nof_preamble_indices;
+}

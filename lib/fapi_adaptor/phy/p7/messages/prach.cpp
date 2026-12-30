@@ -23,6 +23,9 @@
 #include "prach.h"
 #include "srsran/phy/support/prach_buffer_context.h"
 #include <numeric>
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 using namespace srsran;
 using namespace fapi_adaptor;
@@ -42,6 +45,43 @@ void srsran::fapi_adaptor::convert_prach_fapi_to_phy(prach_buffer_context&      
                 "Only PRACH resource configuration index 0 supported.");
   srsran_assert(fapi_pdu.index_fd_ra == 0, "Only one FD occasion supported.");
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  srsran_assert(fapi_pdu.index_fd_ra < prach_cfg.fd_occasions.size(), "Index FD RA out of bounds");
+  const fapi::prach_fd_occasion_config& fd_occas = prach_cfg.fd_occasions[fapi_pdu.index_fd_ra];
+  srsran_fapi_zig_prach_phy_context zig_ctx{
+      sfn,
+      slot,
+      sector_id,
+      static_cast<uint32_t>(fapi_pdu.prach_format),
+      static_cast<uint32_t>(fapi_pdu.num_prach_ocas),
+      static_cast<uint32_t>(fapi_pdu.maintenance_v3.num_fd_ra),
+      fapi_pdu.prach_start_symbol,
+      fapi_pdu.maintenance_v3.start_preamble_index,
+      fapi_pdu.maintenance_v3.num_preamble_indices,
+      static_cast<uint32_t>(prach_cfg.prach_ul_bwp_pusch_scs),
+      static_cast<uint32_t>(prach_cfg.restricted_set),
+      carrier_cfg.ul_grid_size[to_numerology_value(prach_cfg.prach_ul_bwp_pusch_scs)],
+      static_cast<uint32_t>(fd_occas.prach_freq_offset),
+      fd_occas.prach_root_sequence_index,
+      fd_occas.prach_zero_corr_conf};
+  srsran_fapi_zig_prach_phy_context out{};
+  srsran_fapi_zig_convert_prach_fapi_to_phy(&zig_ctx, &out);
+  context.slot                 = slot_point(static_cast<subcarrier_spacing>(out.pusch_scs), out.sfn, out.slot);
+  context.sector               = out.sector;
+  context.format               = static_cast<prach_format_type>(out.format);
+  context.nof_td_occasions     = out.nof_td_occasions;
+  context.nof_fd_occasions     = out.nof_fd_occasions;
+  context.start_symbol         = out.start_symbol;
+  context.start_preamble_index = out.start_preamble_index;
+  context.nof_preamble_indices = out.nof_preamble_indices;
+  context.pusch_scs            = static_cast<subcarrier_spacing>(out.pusch_scs);
+  context.restricted_set       = static_cast<restricted_set_config>(out.restricted_set);
+  context.nof_prb_ul_grid      = out.nof_prb_ul_grid;
+  context.rb_offset            = out.rb_offset;
+  context.root_sequence_index  = out.root_sequence_index;
+  context.zero_correlation_zone = out.zero_correlation_zone;
+  context.ports.assign(ports.begin(), ports.end());
+#else
   context.slot                 = slot_point(prach_cfg.prach_ul_bwp_pusch_scs, sfn, slot);
   context.sector               = sector_id;
   context.format               = fapi_pdu.prach_format;
@@ -62,4 +102,5 @@ void srsran::fapi_adaptor::convert_prach_fapi_to_phy(prach_buffer_context&      
   context.zero_correlation_zone                  = fd_occas.prach_zero_corr_conf;
 
   context.ports.assign(ports.begin(), ports.end());
+#endif
 }
