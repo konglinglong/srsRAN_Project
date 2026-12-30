@@ -139,13 +139,21 @@ pub fn build(b: *std.Build) void {
             "build-zig/cmake-test",
             "--target",
             "srsvec_add_test",
+            "srsvec_subtract_test",
             "--parallel",
             "8",
         });
         cmake_test_build.setCwd(b.path("."));
         cmake_test_build.step.dependOn(&cmake_test_configure.step);
 
-        const cpp_srsvec_test_run = b.addSystemCommand(&.{"build-zig/cmake-test/tests/unittests/srsvec/srsvec_add_test"});
+        const cpp_srsvec_test_run = b.addSystemCommand(&.{
+            "ctest",
+            "--test-dir",
+            "build-zig/cmake-test",
+            "-R",
+            "^srsvec_(add|subtract)_test$",
+            "--output-on-failure",
+        });
         cpp_srsvec_test_run.setCwd(b.path("."));
         cpp_srsvec_test_run.step.dependOn(&cmake_test_build.step);
 

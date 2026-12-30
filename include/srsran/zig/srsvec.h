@@ -50,6 +50,20 @@ int srsvec_zig_add_i8(int8_t* z, const int8_t* x, const int8_t* y, size_t len);
 /// len is the number of complex samples (2 * len floats per buffer).
 int srsvec_zig_add_cf32(float* z, const float* x, const float* y, size_t len);
 
+/// \brief Subtracts two float vectors: z[i] = x[i] - y[i].
+int srsvec_zig_sub_f32(float* z, const float* x, const float* y, size_t len);
+
+/// \brief Subtracts two signed 16-bit integer vectors using two's-complement wrapping arithmetic.
+int srsvec_zig_sub_i16(int16_t* z, const int16_t* x, const int16_t* y, size_t len);
+
+/// \brief Subtracts two signed 8-bit integer vectors using two's-complement wrapping arithmetic.
+int srsvec_zig_sub_i8(int8_t* z, const int8_t* x, const int8_t* y, size_t len);
+
+/// \brief Subtracts two complex float vectors stored as interleaved (real, imag) float pairs.
+///
+/// len is the number of complex samples (2 * len floats per buffer).
+int srsvec_zig_sub_cf32(float* z, const float* x, const float* y, size_t len);
+
 #ifdef __cplusplus
 }
 #endif
