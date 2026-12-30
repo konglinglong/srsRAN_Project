@@ -428,6 +428,623 @@ pub fn scProdCf32ToBf16F32(z: []u16, x: []const f32, h: f32) void {
     }
 }
 
+fn readBit(buf: []const u8, pos: usize) u8 {
+    const shift: u3 = @intCast(7 - (pos % 8));
+    return (buf[pos / 8] >> shift) & 1;
+}
+
+fn writeBit(buf: []u8, pos: usize, value: u8) void {
+    const shift: u3 = @intCast(7 - (pos % 8));
+    const mask: u8 = @as(u8, 1) << shift;
+    if ((value & 1) != 0) {
+        buf[pos / 8] |= mask;
+    } else {
+        buf[pos / 8] &= ~mask;
+    }
+}
+
+/// Unpacks the lowest nof_bits of value, most-significant bit first, into byte-per-bit output.
+pub fn bitUnpackU32(bits: []u8, value: u32, nof_bits: u32) void {
+    std.debug.assert(nof_bits <= 32);
+    std.debug.assert(bits.len >= nof_bits);
+    for (0..nof_bits) |i| {
+        const shift: u5 = @intCast(nof_bits - i - 1);
+        bits[i] = @intCast((value >> shift) & 1);
+    }
+}
+
+/// Packs byte-per-bit input into the lowest nof_bits of value, most-significant bit first.
+pub fn bitPackU32(bits: []const u8, nof_bits: u32, out: *u32) void {
+    std.debug.assert(nof_bits <= 32);
+    std.debug.assert(bits.len >= nof_bits);
+    var value: u32 = 0;
+    for (0..nof_bits) |i| {
+        const shift: u5 = @intCast(nof_bits - i - 1);
+        value |= @as(u32, bits[i] & 1) << shift;
+    }
+    out.* = value;
+}
+
+/// Unpacks packed_bits from a packed_buf byte buffer into byte-per-bit output.
+pub fn bitUnpackBytes(unpacked: []u8, packed_buf: []const u8, packed_bits: usize, offset: usize) void {
+    std.debug.assert(offset <= packed_bits and unpacked.len <= packed_bits - offset);
+    std.debug.assert(packed_buf.len >= (packed_bits + 7) / 8);
+    for (0..unpacked.len) |i| {
+        unpacked[i] = readBit(packed_buf, offset + i);
+    }
+}
+
+/// Packs byte-per-bit input into a packed_buf byte buffer at the given bit offset, preserving other bits.
+pub fn bitPackBytes(packed_buf: []u8, packed_bits: usize, offset: usize, unpacked: []const u8) void {
+    std.debug.assert(offset <= packed_bits and unpacked.len <= packed_bits - offset);
+    std.debug.assert(packed_buf.len >= (packed_bits + 7) / 8);
+    for (unpacked, 0..) |bit, i| {
+        writeBit(packed_buf, offset + i, bit);
+    }
+}
+
+/// Copies output_bits bits from input byte buffer starting at startpos into output starting at bit zero.
+pub fn bitCopyFromBytes(
+    output: []u8,
+    output_bits: usize,
+    input: []const u8,
+    input_bits: usize,
+    startpos: usize,
+) void {
+    std.debug.assert(startpos <= input_bits and output_bits <= input_bits - startpos);
+    std.debug.assert(output.len >= (output_bits + 7) / 8);
+    std.debug.assert(input.len >= (input_bits + 7) / 8);
+
+    const nof_output_bytes = (output_bits + 7) / 8;
+    for (0..nof_output_bytes) |i| {
+        output[i] = 0;
+    }
+    for (0..output_bits) |i| {
+        writeBit(output, i, readBit(input, startpos + i));
+    }
+}
+
+/// Copies nof_bits between bit buffers at arbitrary offsets, preserving bits outside the destination range.
+pub fn bitCopyBuffers(
+    output: []u8,
+    output_bits: usize,
+    out_offset: usize,
+    input: []const u8,
+    input_bits: usize,
+    in_offset: usize,
+    nof_bits: usize,
+) void {
+    std.debug.assert(in_offset <= input_bits and nof_bits <= input_bits - in_offset);
+    std.debug.assert(out_offset <= output_bits and nof_bits <= output_bits - out_offset);
+    std.debug.assert(output.len >= (output_bits + 7) / 8);
+    std.debug.assert(input.len >= (input_bits + 7) / 8);
+
+    for (0..nof_bits) |i| {
+        writeBit(output, out_offset + i, readBit(input, in_offset + i));
+    }
+}
+
+fn bitUnpackU32Raw(bits: ?[*]u8, bits_len: usize, value: u32, nof_bits: u32) c_int {
+    if (nof_bits > 32 or bits_len < nof_bits) return -1;
+    if (nof_bits == 0) return 0;
+    const out = bits orelse return -1;
+    bitUnpackU32(out[0..bits_len], value, nof_bits);
+    return 0;
+}
+
+fn bitPackU32Raw(bits: ?[*]const u8, bits_len: usize, nof_bits: u32, out: ?*u32) c_int {
+    if (nof_bits > 32 or bits_len < nof_bits) return -1;
+    const result = out orelse return -1;
+    if (nof_bits == 0) {
+        result.* = 0;
+        return 0;
+    }
+    const in = bits orelse return -1;
+    bitPackU32(in[0..bits_len], nof_bits, result);
+    return 0;
+}
+
+fn bitUnpackBytesRaw(
+    unpacked: ?[*]u8,
+    unpacked_len: usize,
+    packed_buf: ?[*]const u8,
+    packed_bits: usize,
+    offset: usize,
+) c_int {
+    if (offset > packed_bits or unpacked_len > packed_bits - offset) return -1;
+    if (unpacked_len == 0) return 0;
+    const out = unpacked orelse return -1;
+    const in = packed_buf orelse return -1;
+    const packed_len = (packed_bits + 7) / 8;
+    bitUnpackBytes(out[0..unpacked_len], in[0..packed_len], packed_bits, offset);
+    return 0;
+}
+
+fn bitPackBytesRaw(
+    packed_buf: ?[*]u8,
+    packed_bits: usize,
+    offset: usize,
+    unpacked: ?[*]const u8,
+    unpacked_len: usize,
+) c_int {
+    if (offset > packed_bits or unpacked_len > packed_bits - offset) return -1;
+    if (unpacked_len == 0) return 0;
+    const out = packed_buf orelse return -1;
+    const in = unpacked orelse return -1;
+    const packed_len = (packed_bits + 7) / 8;
+    bitPackBytes(out[0..packed_len], packed_bits, offset, in[0..unpacked_len]);
+    return 0;
+}
+
+fn bitCopyFromBytesRaw(
+    output: ?[*]u8,
+    output_bits: usize,
+    input: ?[*]const u8,
+    input_bits: usize,
+    startpos: usize,
+) c_int {
+    if (startpos > input_bits or output_bits > input_bits - startpos) return -1;
+    if (output_bits == 0) return 0;
+    const out = output orelse return -1;
+    const in = input orelse return -1;
+    bitCopyFromBytes(
+        out[0 .. (output_bits + 7) / 8],
+        output_bits,
+        in[0 .. (input_bits + 7) / 8],
+        input_bits,
+        startpos,
+    );
+    return 0;
+}
+
+fn bitCopyBuffersRaw(
+    output: ?[*]u8,
+    output_bits: usize,
+    out_offset: usize,
+    input: ?[*]const u8,
+    input_bits: usize,
+    in_offset: usize,
+    nof_bits: usize,
+) c_int {
+    if (in_offset > input_bits or nof_bits > input_bits - in_offset) return -1;
+    if (out_offset > output_bits or nof_bits > output_bits - out_offset) return -1;
+    if (nof_bits == 0) return 0;
+    const out = output orelse return -1;
+    const in = input orelse return -1;
+    bitCopyBuffers(
+        out[0 .. (output_bits + 7) / 8],
+        output_bits,
+        out_offset,
+        in[0 .. (input_bits + 7) / 8],
+        input_bits,
+        in_offset,
+        nof_bits,
+    );
+    return 0;
+}
+
+fn roundClampI16(value: f32) i16 {
+    const rounded = @round(value);
+    if (rounded >= 32767.0) {
+        return std.math.maxInt(i16);
+    }
+    if (rounded <= -32768.0) {
+        return std.math.minInt(i16);
+    }
+    return @intFromFloat(rounded);
+}
+
+/// Converts scaled float samples to i16 using rounding.
+pub fn convertF32ToI16(z: []i16, x: []const f32, scale: f32) void {
+    std.debug.assert(x.len == z.len);
+    for (z, x) |*out, xi| {
+        out.* = roundClampI16(xi * scale);
+    }
+}
+
+/// Converts i16 samples to scaled float using reciprocal gain.
+pub fn convertI16ToF32(z: []f32, x: []const i16, scale: f32) void {
+    std.debug.assert(x.len == z.len);
+    const gain: f32 = 1.0 / scale;
+    for (z, x) |*out, xi| {
+        out.* = @as(f32, @floatFromInt(xi)) * gain;
+    }
+}
+
+/// Converts float samples to bf16 bit patterns.
+pub fn convertF32ToBf16(z: []u16, x: []const f32) void {
+    std.debug.assert(x.len == z.len);
+    for (z, x) |*out, xi| {
+        out.* = f32ToBf16Bits(xi);
+    }
+}
+
+/// Converts bf16 bit patterns to float samples.
+pub fn convertBf16ToF32(z: []f32, x: []const u16) void {
+    std.debug.assert(x.len == z.len);
+    for (z, x) |*out, xi| {
+        out.* = bf16ToF32(xi);
+    }
+}
+
+/// Converts scaled bf16 samples to i16 using rounding.
+pub fn convertBf16ToI16(z: []i16, x: []const u16, scale: f32) void {
+    std.debug.assert(x.len == z.len);
+    for (z, x) |*out, xi| {
+        out.* = roundClampI16(bf16ToF32(xi) * scale);
+    }
+}
+
+/// Converts i16 samples to bf16 using reciprocal scale.
+pub fn convertI16ToBf16(z: []u16, x: []const i16, scale: f32) void {
+    std.debug.assert(x.len == z.len);
+    const gain: f32 = 1.0 / scale;
+    for (z, x) |*out, xi| {
+        out.* = f32ToBf16Bits(@as(f32, @floatFromInt(xi)) * gain);
+    }
+}
+
+/// Converts i16 samples to bf16 using a per-element scale.
+pub fn convertI16ToBf16Scaled(z: []u16, x: []const i16, scale: []const f32) void {
+    std.debug.assert(x.len == z.len);
+    std.debug.assert(x.len == scale.len);
+    for (z, x, scale) |*out, xi, si| {
+        out.* = f32ToBf16Bits(@as(f32, @floatFromInt(xi)) * si);
+    }
+}
+
+fn convertF32ToI16Raw(z: ?[*]i16, x: ?[*]const f32, len: usize, scale: f32) c_int {
+    if (len == 0) return 0;
+    const out = z orelse return -1;
+    const in = x orelse return -1;
+    convertF32ToI16(out[0..len], in[0..len], scale);
+    return 0;
+}
+
+fn convertI16ToF32Raw(z: ?[*]f32, x: ?[*]const i16, len: usize, scale: f32) c_int {
+    if (len == 0) return 0;
+    const out = z orelse return -1;
+    const in = x orelse return -1;
+    convertI16ToF32(out[0..len], in[0..len], scale);
+    return 0;
+}
+
+fn convertF32ToBf16Raw(z: ?[*]u16, x: ?[*]const f32, len: usize) c_int {
+    if (len == 0) return 0;
+    const out = z orelse return -1;
+    const in = x orelse return -1;
+    convertF32ToBf16(out[0..len], in[0..len]);
+    return 0;
+}
+
+fn convertBf16ToF32Raw(z: ?[*]f32, x: ?[*]const u16, len: usize) c_int {
+    if (len == 0) return 0;
+    const out = z orelse return -1;
+    const in = x orelse return -1;
+    convertBf16ToF32(out[0..len], in[0..len]);
+    return 0;
+}
+
+fn convertBf16ToI16Raw(z: ?[*]i16, x: ?[*]const u16, len: usize, scale: f32) c_int {
+    if (len == 0) return 0;
+    const out = z orelse return -1;
+    const in = x orelse return -1;
+    convertBf16ToI16(out[0..len], in[0..len], scale);
+    return 0;
+}
+
+fn convertI16ToBf16Raw(z: ?[*]u16, x: ?[*]const i16, len: usize, scale: f32) c_int {
+    if (len == 0) return 0;
+    const out = z orelse return -1;
+    const in = x orelse return -1;
+    convertI16ToBf16(out[0..len], in[0..len], scale);
+    return 0;
+}
+
+fn convertI16ToBf16ScaledRaw(
+    z: ?[*]u16,
+    x: ?[*]const i16,
+    scale: ?[*]const f32,
+    len: usize,
+) c_int {
+    if (len == 0) return 0;
+    const out = z orelse return -1;
+    const in = x orelse return -1;
+    const sc = scale orelse return -1;
+    convertI16ToBf16Scaled(out[0..len], in[0..len], sc[0..len]);
+    return 0;
+}
+
+/// Accumulates x * y into out using the central/valid convolution alignment.
+pub fn multiplyAndAccumulateF32(out: []f32, x: []const f32, y: []const f32) void {
+    std.debug.assert(out.len == x.len);
+    std.debug.assert(y.len <= x.len);
+    if (y.len == 0) {
+        return;
+    }
+
+    const y_mid = y.len / 2;
+    const out_start = y_mid - (if (y.len % 2 == 0) @as(usize, 1) else 0);
+    for (0..y.len) |m| {
+        const y_index = y.len - 1 - m;
+        const x_end = @min(x.len, x.len - y.len + m + 1);
+        const x_chunk = x[m..x_end];
+        for (x_chunk, 0..) |xv, i| {
+            out[i + out_start] += xv * y[y_index];
+        }
+    }
+}
+
+/// Accumulates complex x * real y into complex out.
+pub fn multiplyAndAccumulateCf32F32(out: []f32, x: []const f32, y: []const f32) void {
+    std.debug.assert(out.len == x.len);
+    std.debug.assert(x.len % 2 == 0);
+    std.debug.assert(y.len <= x.len / 2);
+    if (y.len == 0) {
+        return;
+    }
+
+    const nof_x = x.len / 2;
+    const y_mid = y.len / 2;
+    const out_start = y_mid - (if (y.len % 2 == 0) @as(usize, 1) else 0);
+    for (0..y.len) |m| {
+        const y_index = y.len - 1 - m;
+        const x_end = @min(nof_x, nof_x - y.len + m + 1);
+        const x_chunk = x[2 * m .. 2 * x_end];
+        for (0..x_chunk.len / 2) |i| {
+            const out_index = out_start + i;
+            out[2 * out_index] += x_chunk[2 * i] * y[y_index];
+            out[2 * out_index + 1] += x_chunk[2 * i + 1] * y[y_index];
+        }
+    }
+}
+
+/// Accumulates real x * complex y into complex out.
+pub fn multiplyAndAccumulateF32Cf32(out: []f32, x: []const f32, y: []const f32) void {
+    std.debug.assert(out.len == 2 * x.len);
+    std.debug.assert(y.len % 2 == 0);
+    std.debug.assert(y.len / 2 <= x.len);
+    if (y.len == 0) {
+        return;
+    }
+
+    const nof_y = y.len / 2;
+    const y_mid = nof_y / 2;
+    const out_start = y_mid - (if (nof_y % 2 == 0) @as(usize, 1) else 0);
+    for (0..nof_y) |m| {
+        const y_index = nof_y - 1 - m;
+        const x_end = @min(x.len, x.len - nof_y + m + 1);
+        const x_chunk = x[m..x_end];
+        for (x_chunk, 0..) |xv, i| {
+            const out_index = out_start + i;
+            out[2 * out_index] += xv * y[2 * y_index];
+            out[2 * out_index + 1] += xv * y[2 * y_index + 1];
+        }
+    }
+}
+
+fn macF32Raw(
+    out: ?[*]f32,
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    x_len: usize,
+    y_len: usize,
+) c_int {
+    if (y_len > x_len) {
+        return -1;
+    }
+    if (x_len == 0) {
+        return 0;
+    }
+
+    const out_ptr = out orelse return -1;
+    const x_ptr = x orelse return -1;
+    const y_ptr = y orelse if (y_len == 0) null else return -1;
+    multiplyAndAccumulateF32(out_ptr[0..x_len], x_ptr[0..x_len], if (y_ptr) |p| p[0..y_len] else &.{});
+    return 0;
+}
+
+fn macCf32F32Raw(
+    out: ?[*]f32,
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    x_len: usize,
+    y_len: usize,
+) c_int {
+    if (y_len > x_len or x_len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+    if (x_len == 0) {
+        return 0;
+    }
+
+    const out_ptr = out orelse return -1;
+    const x_ptr = x orelse return -1;
+    const y_ptr = y orelse if (y_len == 0) null else return -1;
+    multiplyAndAccumulateCf32F32(out_ptr[0 .. x_len * 2], x_ptr[0 .. x_len * 2], if (y_ptr) |p| p[0..y_len] else &.{});
+    return 0;
+}
+
+fn macF32Cf32Raw(
+    out: ?[*]f32,
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    x_len: usize,
+    y_len: usize,
+) c_int {
+    if (y_len > x_len or x_len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+    if (x_len == 0) {
+        return 0;
+    }
+
+    const out_ptr = out orelse return -1;
+    const x_ptr = x orelse return -1;
+    const y_ptr = y orelse if (y_len == 0) null else return -1;
+    multiplyAndAccumulateF32Cf32(out_ptr[0 .. x_len * 2], x_ptr[0..x_len], if (y_ptr) |p| p[0 .. y_len * 2] else &.{});
+    return 0;
+}
+
+pub const ComplexF32 = struct {
+    re: f32,
+    im: f32,
+};
+
+/// Computes sum(x[i] * conj(y[i])) for interleaved complex float vectors.
+pub fn dotProdCf32(x: []const f32, y: []const f32) ComplexF32 {
+    std.debug.assert(x.len == y.len);
+    std.debug.assert(x.len % 2 == 0);
+
+    var re: f32 = 0.0;
+    var im: f32 = 0.0;
+    const nof_samples = x.len / 2;
+    for (0..nof_samples) |i| {
+        const xr = x[2 * i];
+        const xi = x[2 * i + 1];
+        const yr = y[2 * i];
+        const yi = y[2 * i + 1];
+        re += xr * yr + xi * yi;
+        im += xi * yr - xr * yi;
+    }
+    return .{ .re = re, .im = im };
+}
+
+/// Computes sum(x[i] * conj(y[i])) where x is complex float and y is complex bf16.
+pub fn dotProdCf32Bf16(x: []const f32, y: []const u16) ComplexF32 {
+    std.debug.assert(x.len == y.len);
+    std.debug.assert(x.len % 2 == 0);
+
+    var re: f32 = 0.0;
+    var im: f32 = 0.0;
+    const nof_samples = x.len / 2;
+    for (0..nof_samples) |i| {
+        const xr = x[2 * i];
+        const xi = x[2 * i + 1];
+        const yr = bf16ToF32(y[2 * i]);
+        const yi = bf16ToF32(y[2 * i + 1]);
+        re += xr * yr + xi * yi;
+        im += xi * yr - xr * yi;
+    }
+    return .{ .re = re, .im = im };
+}
+
+/// Computes average complex sample power.
+pub fn averagePowerCf32(x: []const f32) f32 {
+    std.debug.assert(x.len % 2 == 0);
+    const nof_samples = x.len / 2;
+    if (nof_samples == 0) {
+        return 0.0;
+    }
+
+    var result: f32 = 0.0;
+    for (0..nof_samples) |i| {
+        const re = x[2 * i];
+        const im = x[2 * i + 1];
+        result += re * re + im * im;
+    }
+    return result / @as(f32, @floatFromInt(nof_samples));
+}
+
+/// Computes average complex sample power for bf16 input.
+pub fn averagePowerCbf16(x: []const u16) f32 {
+    std.debug.assert(x.len % 2 == 0);
+    const nof_samples = x.len / 2;
+    if (nof_samples == 0) {
+        return 0.0;
+    }
+
+    var result: f32 = 0.0;
+    for (0..nof_samples) |i| {
+        const re = bf16ToF32(x[2 * i]);
+        const im = bf16ToF32(x[2 * i + 1]);
+        result += re * re + im * im;
+    }
+    return result / @as(f32, @floatFromInt(nof_samples));
+}
+
+fn dotProdCf32Raw(
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    len: usize,
+    out_re: ?*f32,
+    out_im: ?*f32,
+) c_int {
+    if (len == 0) {
+        if (out_re) |out| out.* = 0.0;
+        if (out_im) |out| out.* = 0.0;
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const x_ptr = x orelse return -1;
+    const y_ptr = y orelse return -1;
+    const re = out_re orelse return -1;
+    const im = out_im orelse return -1;
+    const result = dotProdCf32(x_ptr[0 .. len * 2], y_ptr[0 .. len * 2]);
+    re.* = result.re;
+    im.* = result.im;
+    return 0;
+}
+
+fn dotProdCf32Bf16Raw(
+    x: ?[*]const f32,
+    y: ?[*]const u16,
+    len: usize,
+    out_re: ?*f32,
+    out_im: ?*f32,
+) c_int {
+    if (len == 0) {
+        if (out_re) |out| out.* = 0.0;
+        if (out_im) |out| out.* = 0.0;
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const x_ptr = x orelse return -1;
+    const y_ptr = y orelse return -1;
+    const re = out_re orelse return -1;
+    const im = out_im orelse return -1;
+    const result = dotProdCf32Bf16(x_ptr[0 .. len * 2], y_ptr[0 .. len * 2]);
+    re.* = result.re;
+    im.* = result.im;
+    return 0;
+}
+
+fn averagePowerCf32Raw(x: ?[*]const f32, len: usize, out: ?*f32) c_int {
+    if (len == 0) {
+        if (out) |result| result.* = 0.0;
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const x_ptr = x orelse return -1;
+    const result = out orelse return -1;
+    result.* = averagePowerCf32(x_ptr[0 .. len * 2]);
+    return 0;
+}
+
+fn averagePowerCbf16Raw(x: ?[*]const u16, len: usize, out: ?*f32) c_int {
+    if (len == 0) {
+        if (out) |result| result.* = 0.0;
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const x_ptr = x orelse return -1;
+    const result = out orelse return -1;
+    result.* = averagePowerCbf16(x_ptr[0 .. len * 2]);
+    return 0;
+}
+
 fn scProdF32Raw(z: ?[*]f32, x: ?[*]const f32, h: f32, len: usize) c_int {
     if (len == 0) {
         return 0;
@@ -1029,6 +1646,193 @@ pub export fn srsvec_zig_accumulate_f32(
     result: ?*f32,
 ) callconv(.c) c_int {
     return accumulateF32Raw(x, len, result);
+}
+
+pub export fn srsvec_zig_bit_unpack_u32(
+    bits: ?[*]u8,
+    bits_len: usize,
+    value: u32,
+    nof_bits: u32,
+) callconv(.c) c_int {
+    return bitUnpackU32Raw(bits, bits_len, value, nof_bits);
+}
+
+pub export fn srsvec_zig_bit_pack_u32(
+    bits: ?[*]const u8,
+    bits_len: usize,
+    nof_bits: u32,
+    value: ?*u32,
+) callconv(.c) c_int {
+    return bitPackU32Raw(bits, bits_len, nof_bits, value);
+}
+
+pub export fn srsvec_zig_bit_unpack_bytes(
+    unpacked: ?[*]u8,
+    unpacked_len: usize,
+    packed_buf: ?[*]const u8,
+    packed_bits: usize,
+    offset: usize,
+) callconv(.c) c_int {
+    return bitUnpackBytesRaw(unpacked, unpacked_len, packed_buf, packed_bits, offset);
+}
+
+pub export fn srsvec_zig_bit_pack_bytes(
+    packed_buf: ?[*]u8,
+    packed_bits: usize,
+    offset: usize,
+    unpacked: ?[*]const u8,
+    unpacked_len: usize,
+) callconv(.c) c_int {
+    return bitPackBytesRaw(packed_buf, packed_bits, offset, unpacked, unpacked_len);
+}
+
+pub export fn srsvec_zig_bit_copy_from_bytes(
+    output: ?[*]u8,
+    output_bits: usize,
+    input: ?[*]const u8,
+    input_bits: usize,
+    startpos: usize,
+) callconv(.c) c_int {
+    return bitCopyFromBytesRaw(output, output_bits, input, input_bits, startpos);
+}
+
+pub export fn srsvec_zig_bit_copy_buffers(
+    output: ?[*]u8,
+    output_bits: usize,
+    out_offset: usize,
+    input: ?[*]const u8,
+    input_bits: usize,
+    in_offset: usize,
+    nof_bits: usize,
+) callconv(.c) c_int {
+    return bitCopyBuffersRaw(output, output_bits, out_offset, input, input_bits, in_offset, nof_bits);
+}
+
+pub export fn srsvec_zig_convert_f32_to_i16(
+    z: ?[*]i16,
+    x: ?[*]const f32,
+    len: usize,
+    scale: f32,
+) callconv(.c) c_int {
+    return convertF32ToI16Raw(z, x, len, scale);
+}
+
+pub export fn srsvec_zig_convert_i16_to_f32(
+    z: ?[*]f32,
+    x: ?[*]const i16,
+    len: usize,
+    scale: f32,
+) callconv(.c) c_int {
+    return convertI16ToF32Raw(z, x, len, scale);
+}
+
+pub export fn srsvec_zig_convert_f32_to_bf16(
+    z: ?[*]u16,
+    x: ?[*]const f32,
+    len: usize,
+) callconv(.c) c_int {
+    return convertF32ToBf16Raw(z, x, len);
+}
+
+pub export fn srsvec_zig_convert_bf16_to_f32(
+    z: ?[*]f32,
+    x: ?[*]const u16,
+    len: usize,
+) callconv(.c) c_int {
+    return convertBf16ToF32Raw(z, x, len);
+}
+
+pub export fn srsvec_zig_convert_bf16_to_i16(
+    z: ?[*]i16,
+    x: ?[*]const u16,
+    len: usize,
+    scale: f32,
+) callconv(.c) c_int {
+    return convertBf16ToI16Raw(z, x, len, scale);
+}
+
+pub export fn srsvec_zig_convert_i16_to_bf16(
+    z: ?[*]u16,
+    x: ?[*]const i16,
+    len: usize,
+    scale: f32,
+) callconv(.c) c_int {
+    return convertI16ToBf16Raw(z, x, len, scale);
+}
+
+pub export fn srsvec_zig_convert_i16_to_bf16_scaled(
+    z: ?[*]u16,
+    x: ?[*]const i16,
+    scale: ?[*]const f32,
+    len: usize,
+) callconv(.c) c_int {
+    return convertI16ToBf16ScaledRaw(z, x, scale, len);
+}
+
+pub export fn srsvec_zig_mac_f32(
+    out: ?[*]f32,
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    x_len: usize,
+    y_len: usize,
+) callconv(.c) c_int {
+    return macF32Raw(out, x, y, x_len, y_len);
+}
+
+pub export fn srsvec_zig_mac_cf32_f32(
+    out: ?[*]f32,
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    x_len: usize,
+    y_len: usize,
+) callconv(.c) c_int {
+    return macCf32F32Raw(out, x, y, x_len, y_len);
+}
+
+pub export fn srsvec_zig_mac_f32_cf32(
+    out: ?[*]f32,
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    x_len: usize,
+    y_len: usize,
+) callconv(.c) c_int {
+    return macF32Cf32Raw(out, x, y, x_len, y_len);
+}
+
+pub export fn srsvec_zig_dot_prod_cf32(
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    len: usize,
+    out_re: ?*f32,
+    out_im: ?*f32,
+) callconv(.c) c_int {
+    return dotProdCf32Raw(x, y, len, out_re, out_im);
+}
+
+pub export fn srsvec_zig_dot_prod_cf32_bf16(
+    x: ?[*]const f32,
+    y: ?[*]const u16,
+    len: usize,
+    out_re: ?*f32,
+    out_im: ?*f32,
+) callconv(.c) c_int {
+    return dotProdCf32Bf16Raw(x, y, len, out_re, out_im);
+}
+
+pub export fn srsvec_zig_average_power_cf32(
+    x: ?[*]const f32,
+    len: usize,
+    out: ?*f32,
+) callconv(.c) c_int {
+    return averagePowerCf32Raw(x, len, out);
+}
+
+pub export fn srsvec_zig_average_power_cbf16(
+    x: ?[*]const u16,
+    len: usize,
+    out: ?*f32,
+) callconv(.c) c_int {
+    return averagePowerCbf16Raw(x, len, out);
 }
 
 pub export fn srsvec_zig_sc_prod_f32(

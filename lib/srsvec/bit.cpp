@@ -25,6 +25,9 @@
 #include "srsran/srsvec/zero.h"
 #include "srsran/support/math/math_utils.h"
 #include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+#include "srsran/zig/srsvec.h"
+#endif
 
 #ifdef __x86_64__
 #include <immintrin.h>
@@ -32,6 +35,144 @@
 
 using namespace srsran;
 using namespace srsvec;
+
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+
+span<uint8_t> srsran::srsvec::bit_unpack(span<uint8_t> bits, unsigned value, unsigned nof_bits)
+{
+  srsran_assert(bits.size() >= nof_bits, "Input span size is too small");
+
+  int status = srsvec_zig_bit_unpack_u32(bits.data(), bits.size(), value, nof_bits);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec bit_unpack_u32 failed with status {}", status);
+  return bits.last(bits.size() - nof_bits);
+}
+
+void srsran::srsvec::bit_unpack(span<uint8_t> unpacked, const bit_buffer& packed)
+{
+  srsran_assert(packed.size() == unpacked.size(),
+                "The packed number of bits (i.e.{}) must be equal to the number of unpacked bits (i.e., {}).",
+                packed.size(),
+                unpacked.size());
+
+  int status = srsvec_zig_bit_unpack_bytes(unpacked.data(),
+                                           unpacked.size(),
+                                           reinterpret_cast<const uint8_t*>(packed.get_buffer().data()),
+                                           packed.size(),
+                                           0);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec bit_unpack_bytes failed with status {}", status);
+}
+
+void srsran::srsvec::bit_unpack(span<uint8_t> unpacked, const bit_buffer& packed, unsigned offset)
+{
+  srsran_assert(offset <= packed.size() && unpacked.size() <= packed.size() - offset,
+                "The unpacked number of bits (i.e.{}) must be equal or lower to the number of packed bits - offset "
+                "(i.e., {}-{}).",
+                unpacked.size(),
+                packed.size(),
+                offset);
+
+  int status = srsvec_zig_bit_unpack_bytes(unpacked.data(),
+                                           unpacked.size(),
+                                           reinterpret_cast<const uint8_t*>(packed.get_buffer().data()),
+                                           packed.size(),
+                                           offset);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec bit_unpack_bytes failed with status {}", status);
+}
+
+unsigned srsran::srsvec::bit_pack(span<const uint8_t>& bits, unsigned nof_bits)
+{
+  srsran_assert(nof_bits <= 32U, "Number of bits ({}) exceeds maximum (32).", nof_bits);
+  srsran_assert(bits.size() >= nof_bits, "Input span size is too small");
+
+  uint32_t value  = 0;
+  int      status = srsvec_zig_bit_pack_u32(bits.data(), bits.size(), nof_bits, &value);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec bit_pack_u32 failed with status {}", status);
+
+  bits = bits.last(bits.size() - nof_bits);
+  return value;
+}
+
+unsigned srsran::srsvec::bit_pack(span<const uint8_t> bits)
+{
+  srsran_assert(bits.size() <= 32U, "Number of bits ({}) exceeds maximum (32).", bits.size());
+
+  uint32_t value  = 0;
+  int      status = srsvec_zig_bit_pack_u32(bits.data(), bits.size(), static_cast<unsigned>(bits.size()), &value);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec bit_pack_u32 failed with status {}", status);
+  return value;
+}
+
+void srsran::srsvec::bit_pack(bit_buffer& packed, span<const uint8_t> unpacked)
+{
+  srsran_assert(packed.size() == unpacked.size(),
+                "The packed number of bits (i.e.{}) must be equal to the number of unpacked bits (i.e., {}).",
+                packed.size(),
+                unpacked.size());
+
+  int status = srsvec_zig_bit_pack_bytes(reinterpret_cast<uint8_t*>(packed.get_buffer().data()),
+                                         packed.size(),
+                                         0,
+                                         unpacked.data(),
+                                         unpacked.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec bit_pack_bytes failed with status {}", status);
+}
+
+void srsran::srsvec::bit_pack(srsran::bit_buffer& packed, unsigned offset, span<const uint8_t> unpacked)
+{
+  srsran_assert(
+      packed.size() >= unpacked.size() + offset,
+      "The packed number of bits (i.e.{}) must be equal or higher to the number of packed bits + offset (i.e., {}+{}).",
+      packed.size(),
+      unpacked.size(),
+      offset);
+
+  int status = srsvec_zig_bit_pack_bytes(reinterpret_cast<uint8_t*>(packed.get_buffer().data()),
+                                         packed.size(),
+                                         offset,
+                                         unpacked.data(),
+                                         unpacked.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec bit_pack_bytes failed with status {}", status);
+}
+
+void srsran::srsvec::copy_offset(srsran::bit_buffer& output, span<const uint8_t> input, unsigned startpos)
+{
+  int status = srsvec_zig_bit_copy_from_bytes(reinterpret_cast<uint8_t*>(output.get_buffer().data()),
+                                              output.size(),
+                                              input.data(),
+                                              input.size() * 8,
+                                              startpos);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec bit_copy_from_bytes failed with status {}", status);
+}
+
+void srsran::srsvec::copy_offset(srsran::bit_buffer&       output,
+                                 unsigned                  out_offset,
+                                 const srsran::bit_buffer& input,
+                                 unsigned                  in_offset,
+                                 unsigned                  nof_bits)
+{
+  srsran_assert(input.size() - in_offset >= nof_bits,
+                "Input buffer size (i.e., {}) and reading offset (i.e., {}) cannot accomodate copy size of {} bits.",
+                input.size(),
+                in_offset,
+                nof_bits);
+
+  srsran_assert(output.size() - out_offset >= nof_bits,
+                "Output buffer size (i.e., {}) and writing offset (i.e., {}) cannot accomodate copy size of {} bits.",
+                output.size(),
+                out_offset,
+                nof_bits);
+
+  int status = srsvec_zig_bit_copy_buffers(reinterpret_cast<uint8_t*>(output.get_buffer().data()),
+                                           output.size(),
+                                           out_offset,
+                                           reinterpret_cast<const uint8_t*>(input.get_buffer().data()),
+                                           input.size(),
+                                           in_offset,
+                                           nof_bits);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec bit_copy_buffers failed with status {}", status);
+}
+
+#else
 
 template <typename InType = uint8_t>
 static void unpack_8bit(span<uint8_t> unpacked, InType value)
@@ -423,3 +564,5 @@ void srsran::srsvec::copy_offset(srsran::bit_buffer&       output,
     i_bit += bits_to_extract;
   }
 }
+
+#endif

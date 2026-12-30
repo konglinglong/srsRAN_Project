@@ -22,10 +22,14 @@
 
 #include "srsran/srsvec/conversion.h"
 #include "srsran/srsvec/simd.h"
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+#include "srsran/zig/srsvec.h"
+#endif
 
 using namespace srsran;
 using namespace srsvec;
 
+#ifndef SRSRAN_USE_ZIG_SRSVEC
 static void convert_fi_simd(const float* x, int16_t* z, float scale, unsigned len)
 {
   unsigned i = 0;
@@ -454,6 +458,160 @@ static void convert_scaled_int16_to_bf16_simd(bf16_t* out, const int16_t* in, co
   }
 }
 
+#endif
+
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+
+void srsran::srsvec::convert(span<int16_t> z, span<const cf_t> x, float scale)
+{
+  srsran_assert(2 * x.size() == z.size(), "Invalid input or output span sizes");
+
+  int status = srsvec_zig_convert_f32_to_i16(
+      z.data(), reinterpret_cast<const float*>(x.data()), z.size(), scale);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convert_f32_to_i16 failed with status {}", status);
+}
+
+void srsran::srsvec::convert(span<ci16_t> z, span<const cbf16_t> x, float scale)
+{
+  srsran_assert(x.size() == z.size(), "Invalid input or output span sizes");
+
+  int status = srsvec_zig_convert_bf16_to_i16(
+      reinterpret_cast<int16_t*>(z.data()), reinterpret_cast<const uint16_t*>(x.data()), z.size(), scale);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convert_bf16_to_i16 failed with status {}", status);
+}
+
+void srsran::srsvec::convert(span<cf_t> z, span<const int16_t> x, float scale)
+{
+  srsran_assert(x.size() == 2 * z.size(), "Invalid input or output span sizes");
+
+  int status = srsvec_zig_convert_i16_to_f32(
+      reinterpret_cast<float*>(z.data()), x.data(), x.size(), scale);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convert_i16_to_f32 failed with status {}", status);
+}
+
+void srsran::srsvec::convert(span<float> z, span<const int16_t> x, float scale)
+{
+  srsran_assert(x.size() == z.size(), "Invalid input or output span sizes");
+
+  int status = srsvec_zig_convert_i16_to_f32(z.data(), x.data(), x.size(), scale);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convert_i16_to_f32 failed with status {}", status);
+}
+
+void srsran::srsvec::convert(span<int16_t> z, span<const float> x, float scale)
+{
+  srsran_assert(x.size() == z.size(), "Invalid input or output span sizes");
+
+  int status = srsvec_zig_convert_f32_to_i16(z.data(), x.data(), x.size(), scale);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convert_f32_to_i16 failed with status {}", status);
+}
+
+void srsran::srsvec::convert(span<cf_t> out, span<const cbf16_t> in)
+{
+  srsran_assert(in.size() == out.size(), "Invalid input or output span sizes");
+
+  int status = srsvec_zig_convert_bf16_to_f32(
+      reinterpret_cast<float*>(out.data()), reinterpret_cast<const uint16_t*>(in.data()), 2 * in.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convert_bf16_to_f32 failed with status {}", status);
+}
+
+void srsran::srsvec::convert(span<float> out, span<const bf16_t> in)
+{
+  srsran_assert(in.size() == out.size(), "Invalid input or output span sizes");
+
+  int status = srsvec_zig_convert_bf16_to_f32(
+      out.data(), reinterpret_cast<const uint16_t*>(in.data()), in.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convert_bf16_to_f32 failed with status {}", status);
+}
+
+void srsran::srsvec::convert(span<cbf16_t> out, span<const cf_t> in)
+{
+  srsran_assert(in.size() == out.size(), "Invalid input or output span sizes");
+
+  int status = srsvec_zig_convert_f32_to_bf16(reinterpret_cast<uint16_t*>(out.data()),
+                                              reinterpret_cast<const float*>(in.data()),
+                                              2 * in.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convert_f32_to_bf16 failed with status {}", status);
+}
+
+void srsran::srsvec::convert(span<bf16_t> out, span<const float> in)
+{
+  srsran_assert(in.size() == out.size(), "Invalid input or output span sizes");
+
+  int status = srsvec_zig_convert_f32_to_bf16(
+      reinterpret_cast<uint16_t*>(out.data()), in.data(), in.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convert_f32_to_bf16 failed with status {}", status);
+}
+
+void srsran::srsvec::convert(span<int16_t> z, span<const srsran::cbf16_t> x, float scale)
+{
+  srsran_assert(2 * x.size() == z.size(), "Invalid input or output span sizes");
+
+  int status = srsvec_zig_convert_bf16_to_i16(
+      z.data(), reinterpret_cast<const uint16_t*>(x.data()), z.size(), scale);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convert_bf16_to_i16 failed with status {}", status);
+}
+
+void srsran::srsvec::convert(span<cbf16_t> z, span<const int16_t> x, float scale)
+{
+  srsran_assert(x.size() == 2 * z.size(), "Invalid input or output span sizes");
+
+  int status = srsvec_zig_convert_i16_to_bf16(
+      reinterpret_cast<uint16_t*>(z.data()), x.data(), x.size(), scale);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convert_i16_to_bf16 failed with status {}", status);
+}
+
+void srsran::srsvec::convert(span<cbf16_t> z, span<const int16_t> x, span<const float> scale)
+{
+  srsran_assert(x.size() == 2 * z.size(), "Invalid input or output span sizes");
+  srsran_assert(x.size() == scale.size(), "Invalid input data or input scaling span sizes");
+
+  int status = srsvec_zig_convert_i16_to_bf16_scaled(
+      reinterpret_cast<uint16_t*>(z.data()), x.data(), scale.data(), x.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convert_i16_to_bf16_scaled failed with status {}", status);
+}
+
+void srsran::srsvec::convert(span<int16_t> z, span<const bf16_t> x, float scale)
+{
+  srsran_assert(x.size() == z.size(), "Invalid input or output span sizes");
+
+  int status = srsvec_zig_convert_bf16_to_i16(
+      z.data(), reinterpret_cast<const uint16_t*>(x.data()), z.size(), scale);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convert_bf16_to_i16 failed with status {}", status);
+}
+
+void srsran::srsvec::convert(span<bf16_t> z, span<const int16_t> x, float scale)
+{
+  srsran_assert(x.size() == z.size(), "Invalid input or output span sizes");
+
+  int status = srsvec_zig_convert_i16_to_bf16(
+      reinterpret_cast<uint16_t*>(z.data()), x.data(), x.size(), scale);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convert_i16_to_bf16 failed with status {}", status);
+}
+
+void srsran::srsvec::convert(span<ci16_t> z, span<const cf_t> x, float scale)
+{
+  srsran_assert(x.size() == z.size(), "Invalid input or output span sizes");
+
+  int status = srsvec_zig_convert_f32_to_i16(reinterpret_cast<int16_t*>(z.data()),
+                                             reinterpret_cast<const float*>(x.data()),
+                                             z.size() * 2,
+                                             scale);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convert_f32_to_i16 failed with status {}", status);
+}
+
+void srsran::srsvec::convert(span<cf_t> z, span<const ci16_t> x, float scale)
+{
+  srsran_assert(x.size() == z.size(), "Invalid input or output span sizes");
+
+  int status = srsvec_zig_convert_i16_to_f32(reinterpret_cast<float*>(z.data()),
+                                             reinterpret_cast<const int16_t*>(x.data()),
+                                             z.size() * 2,
+                                             scale);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convert_i16_to_f32 failed with status {}", status);
+}
+
+#else
+
 void srsran::srsvec::convert(span<int16_t> z, span<const cf_t> x, float scale)
 {
   srsran_assert(2 * x.size() == z.size(), "Invalid input or output span sizes");
@@ -564,3 +722,5 @@ void srsran::srsvec::convert(span<cf_t> z, span<const ci16_t> x, float scale)
 
   convert_if_simd(reinterpret_cast<float*>(z.data()), reinterpret_cast<const int16_t*>(x.data()), scale, z.size() * 2);
 }
+
+#endif

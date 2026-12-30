@@ -81,6 +81,91 @@ int srsvec_zig_clip_magnitude_f32(float* y,
 /// \brief Sums float samples into result; empty input produces 0.
 int srsvec_zig_accumulate_f32(const float* x, size_t len, float* result);
 
+/// \brief Unpacks the lowest nof_bits of value, MSB first, into byte-per-bit output.
+int srsvec_zig_bit_unpack_u32(uint8_t* bits, size_t bits_len, uint32_t value, unsigned nof_bits);
+
+/// \brief Packs byte-per-bit input into the lowest nof_bits of value, MSB first.
+int srsvec_zig_bit_pack_u32(const uint8_t* bits, size_t bits_len, unsigned nof_bits, uint32_t* value);
+
+/// \brief Unpacks packed_bits from a packed byte buffer into byte-per-bit output.
+int srsvec_zig_bit_unpack_bytes(uint8_t* unpacked,
+                                size_t unpacked_len,
+                                const uint8_t* packed,
+                                size_t packed_bits,
+                                size_t offset);
+
+/// \brief Packs byte-per-bit input into a packed byte buffer at a bit offset.
+int srsvec_zig_bit_pack_bytes(uint8_t* packed,
+                              size_t packed_bits,
+                              size_t offset,
+                              const uint8_t* unpacked,
+                              size_t unpacked_len);
+
+/// \brief Copies bits from a packed byte buffer at startpos into output starting at bit zero.
+int srsvec_zig_bit_copy_from_bytes(uint8_t* output,
+                                   size_t output_bits,
+                                   const uint8_t* input,
+                                   size_t input_bits,
+                                   size_t startpos);
+
+/// \brief Copies nof_bits between bit buffers at arbitrary offsets.
+int srsvec_zig_bit_copy_buffers(uint8_t* output,
+                                size_t output_bits,
+                                size_t out_offset,
+                                const uint8_t* input,
+                                size_t input_bits,
+                                size_t in_offset,
+                                size_t nof_bits);
+
+/// \brief Converts scaled float samples to i16 with rounding.
+int srsvec_zig_convert_f32_to_i16(int16_t* z, const float* x, size_t len, float scale);
+
+/// \brief Converts i16 samples to scaled float.
+int srsvec_zig_convert_i16_to_f32(float* z, const int16_t* x, size_t len, float scale);
+
+/// \brief Converts float samples to bf16 bit patterns.
+int srsvec_zig_convert_f32_to_bf16(uint16_t* z, const float* x, size_t len);
+
+/// \brief Converts bf16 bit patterns to float samples.
+int srsvec_zig_convert_bf16_to_f32(float* z, const uint16_t* x, size_t len);
+
+/// \brief Converts scaled bf16 samples to i16 with rounding.
+int srsvec_zig_convert_bf16_to_i16(int16_t* z, const uint16_t* x, size_t len, float scale);
+
+/// \brief Converts i16 samples to bf16 using reciprocal scale.
+int srsvec_zig_convert_i16_to_bf16(uint16_t* z, const int16_t* x, size_t len, float scale);
+
+/// \brief Converts i16 samples to bf16 using a per-element scale.
+int srsvec_zig_convert_i16_to_bf16_scaled(uint16_t* z,
+                                          const int16_t* x,
+                                          const float* scale,
+                                          size_t len);
+
+/// \brief Accumulates valid/central convolution product of real vectors into out.
+int srsvec_zig_mac_f32(float* out, const float* x, const float* y, size_t x_len, size_t y_len);
+
+/// \brief Accumulates valid/central convolution product of complex x and real y into complex out.
+int srsvec_zig_mac_cf32_f32(float* out, const float* x, const float* y, size_t x_len, size_t y_len);
+
+/// \brief Accumulates valid/central convolution product of real x and complex y into complex out.
+int srsvec_zig_mac_f32_cf32(float* out, const float* x, const float* y, size_t x_len, size_t y_len);
+
+/// \brief Computes complex dot product x * conj(y) for interleaved complex float samples.
+int srsvec_zig_dot_prod_cf32(const float* x, const float* y, size_t len, float* out_re, float* out_im);
+
+/// \brief Computes complex dot product x * conj(y) for complex float x and complex bf16 y.
+int srsvec_zig_dot_prod_cf32_bf16(const float* x,
+                                  const uint16_t* y,
+                                  size_t len,
+                                  float* out_re,
+                                  float* out_im);
+
+/// \brief Computes average power of interleaved complex float samples.
+int srsvec_zig_average_power_cf32(const float* x, size_t len, float* out);
+
+/// \brief Computes average power of interleaved complex bf16 samples.
+int srsvec_zig_average_power_cbf16(const uint16_t* x, size_t len, float* out);
+
 /// \brief Multiplies a float vector by a scalar.
 int srsvec_zig_sc_prod_f32(float* z, const float* x, float h, size_t len);
 

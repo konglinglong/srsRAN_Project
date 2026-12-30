@@ -506,3 +506,110 @@ test "scProdCf32 and bf16 variants" {
     try expectApprox(srsvec.bf16ToF32(bf_out[2]), 0.0, 1e-6);
     try expectApprox(srsvec.bf16ToF32(bf_out[3]), 2.0, 1e-6);
 }
+
+test "dotProdCf32, dotProdCf32Bf16, and average power" {
+    const x = [_]f32{ 1.0, 2.0, 3.0, 4.0 };
+    const y = [_]f32{ 5.0, 6.0, 7.0, 8.0 };
+    const d = srsvec.dotProdCf32(&x, &y);
+    try expectApprox(d.re, 70.0, 1e-6);
+    try expectApprox(d.im, 8.0, 1e-6);
+
+    const y_bf = [_]u16{ 0x3f80, 0x4000 };
+    const d_bf = srsvec.dotProdCf32Bf16(x[0..2], &y_bf);
+    try expectApprox(d_bf.re, 5.0, 1e-6);
+    try expectApprox(d_bf.im, 0.0, 1e-6);
+
+    try expectApprox(srsvec.averagePowerCf32(&x), 15.0, 1e-6);
+    try expectApprox(srsvec.averagePowerCbf16(&y_bf), 5.0, 1e-6);
+    const empty = [_]f32{};
+    try expectApprox(srsvec.averagePowerCf32(&empty), 0.0, 1e-6);
+}
+
+test "multiplyAndAccumulate: float and complex variants" {
+    const xf = [_]f32{ 1.0, 2.0, 3.0 };
+    const yf = [_]f32{2.0};
+    var out_f = [_]f32{ 0.0, 0.0, 0.0 };
+    srsvec.multiplyAndAccumulateF32(&out_f, &xf, &yf);
+    try std.testing.expectEqualSlices(f32, &.{ 2.0, 4.0, 6.0 }, &out_f);
+
+    const xc = [_]f32{ 1.0, 2.0, 3.0, 4.0, 5.0, 6.0 };
+    var out_c = [_]f32{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+    srsvec.multiplyAndAccumulateCf32F32(&out_c, &xc, &yf);
+    try std.testing.expectEqualSlices(f32, &.{ 2.0, 4.0, 6.0, 8.0, 10.0, 12.0 }, &out_c);
+
+    const yc = [_]f32{ 1.0, 2.0 };
+    var out_fc = [_]f32{ 0.0, 0.0, 0.0, 0.0 };
+    srsvec.multiplyAndAccumulateF32Cf32(&out_fc, xf[0..2], &yc);
+    try std.testing.expectEqualSlices(f32, &.{ 1.0, 2.0, 2.0, 4.0 }, &out_fc);
+}
+
+test "convertF32ToI16 and convertI16ToF32" {
+    const xf = [_]f32{ 1.4, -1.6, 0.4, 3.5 };
+    var zi = [_]i16{ 0, 0, 0, 0 };
+    srsvec.convertF32ToI16(&zi, &xf, 1.0);
+    try std.testing.expectEqualSlices(i16, &.{ 1, -2, 0, 4 }, &zi);
+
+    const xi = [_]i16{ 1000, -2000 };
+    var zf = [_]f32{ 0.0, 0.0 };
+    srsvec.convertI16ToF32(&zf, &xi, 1000.0);
+    try expectApprox(zf[0], 1.0, 1e-6);
+    try expectApprox(zf[1], -2.0, 1e-6);
+}
+
+test "bf16 conversion helpers" {
+    const xf = [_]f32{ 1.0, 2.0, 0.5, -3.0 };
+    var bits = [_]u16{ 0, 0, 0, 0 };
+    srsvec.convertF32ToBf16(&bits, &xf);
+    try std.testing.expectEqualSlices(u16, &.{ 0x3f80, 0x4000, 0x3f00, 0xc040 }, &bits);
+
+    var out_f = [_]f32{ 0.0, 0.0, 0.0, 0.0 };
+    srsvec.convertBf16ToF32(&out_f, &bits);
+    try std.testing.expectEqualSlices(f32, &xf, &out_f);
+
+    var out_i16 = [_]i16{ 0, 0 };
+    const small_bits = [_]u16{ 0x3f80, 0xc000 };
+    srsvec.convertBf16ToI16(&out_i16, &small_bits, 1000.0);
+    try std.testing.expectEqualSlices(i16, &.{ 1000, -2000 }, &out_i16);
+
+    var out_bits = [_]u16{ 0, 0 };
+    srsvec.convertI16ToBf16(&out_bits, &out_i16, 1000.0);
+    try std.testing.expectEqualSlices(u16, &.{ 0x3f80, 0xc000 }, &out_bits);
+
+    const x_i16 = [_]i16{ 1000, -2000 };
+    const scales = [_]f32{ 0.001, 0.002 };
+    var scaled_bits = [_]u16{ 0, 0 };
+    srsvec.convertI16ToBf16Scaled(&scaled_bits, &x_i16, &scales);
+    try expectApprox(srsvec.bf16ToF32(scaled_bits[0]), 1.0, 1e-6);
+    try expectApprox(srsvec.bf16ToF32(scaled_bits[1]), -4.0, 1e-6);
+}
+
+test "bit unpack and pack u32" {
+    var bits = [_]u8{ 0, 0, 0, 0, 0, 0, 0 };
+    srsvec.bitUnpackU32(&bits, 0b1011001, 7);
+    try std.testing.expectEqualSlices(u8, &.{ 1, 0, 1, 1, 0, 0, 1 }, &bits);
+
+    var packed_value: u32 = 0;
+    srsvec.bitPackU32(&bits, 7, &packed_value);
+    try std.testing.expectEqual(@as(u32, 0b1011001), packed_value);
+}
+
+test "bit pack/unpack byte buffers and bit copies" {
+    var packed_buf = [_]u8{ 0, 0 };
+    const unpacked = [_]u8{ 1, 0, 1, 1, 0 };
+    srsvec.bitPackBytes(&packed_buf, 16, 3, &unpacked);
+
+    var out = [_]u8{ 0, 0, 0, 0, 0 };
+    srsvec.bitUnpackBytes(&out, &packed_buf, 16, 3);
+    try std.testing.expectEqualSlices(u8, &unpacked, &out);
+
+    var dst = [_]u8{ 0, 0 };
+    srsvec.bitCopyBuffers(&dst, 16, 2, &packed_buf, 16, 3, 5);
+    var dst_unpacked = [_]u8{ 0, 0, 0, 0, 0 };
+    srsvec.bitUnpackBytes(&dst_unpacked, &dst, 16, 2);
+    try std.testing.expectEqualSlices(u8, &unpacked, &dst_unpacked);
+
+    var from_bytes = [_]u8{ 0, 0 };
+    const source = [_]u8{ 0b10101100, 0b11110000 };
+    srsvec.bitCopyFromBytes(&from_bytes, 16, &source, 16, 0);
+    try std.testing.expectEqualSlices(u8, &source, &from_bytes);
+}

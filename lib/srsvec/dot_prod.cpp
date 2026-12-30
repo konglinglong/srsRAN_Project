@@ -22,9 +22,66 @@
 
 #include "srsran/srsvec/dot_prod.h"
 #include "srsran/srsvec/simd.h"
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+#include "srsran/zig/srsvec.h"
+#endif
 
 using namespace srsran;
 using namespace srsvec;
+
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+
+cf_t srsran::srsvec::dot_prod(span<const cf_t> x, span<const cf_t> y)
+{
+  srsran_srsvec_assert_size(x, y);
+
+  float re     = 0.0F;
+  float im     = 0.0F;
+  int   status = srsvec_zig_dot_prod_cf32(
+      reinterpret_cast<const float*>(x.data()), reinterpret_cast<const float*>(y.data()), x.size(), &re, &im);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec dot_prod_cf32 failed with status {}", status);
+  return cf_t(re, im);
+}
+
+cf_t srsran::srsvec::dot_prod(span<const cbf16_t> x, span<const cf_t> y)
+{
+  return std::conj(dot_prod(y, x));
+}
+
+cf_t srsran::srsvec::dot_prod(span<const cf_t> x, span<const cbf16_t> y)
+{
+  srsran_srsvec_assert_size(x, y);
+
+  float re     = 0.0F;
+  float im     = 0.0F;
+  int   status = srsvec_zig_dot_prod_cf32_bf16(reinterpret_cast<const float*>(x.data()),
+                                               reinterpret_cast<const uint16_t*>(y.data()),
+                                               x.size(),
+                                               &re,
+                                               &im);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec dot_prod_cf32_bf16 failed with status {}", status);
+  return cf_t(re, im);
+}
+
+float srsran::srsvec::average_power(span<const cf_t> x)
+{
+  float result = 0.0F;
+  int   status =
+      srsvec_zig_average_power_cf32(reinterpret_cast<const float*>(x.data()), x.size(), &result);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec average_power_cf32 failed with status {}", status);
+  return result;
+}
+
+float srsran::srsvec::average_power(span<const cbf16_t> x)
+{
+  float result = 0.0F;
+  int   status =
+      srsvec_zig_average_power_cbf16(reinterpret_cast<const uint16_t*>(x.data()), x.size(), &result);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec average_power_cbf16 failed with status {}", status);
+  return result;
+}
+
+#else
 
 cf_t srsran::srsvec::dot_prod(span<const cf_t> x, span<const cf_t> y)
 {
@@ -160,3 +217,5 @@ float srsran::srsvec::average_power(span<const cbf16_t> x)
 
   return result / static_cast<float>(len);
 }
+
+#endif
