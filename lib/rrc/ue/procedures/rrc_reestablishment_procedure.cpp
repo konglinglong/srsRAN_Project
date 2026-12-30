@@ -305,7 +305,14 @@ bool rrc_reestablishment_procedure::verify_security_context()
 void rrc_reestablishment_procedure::transfer_reestablishment_context_and_update_keys()
 {
   // Store capabilities if available.
-  if (old_ue_reest_context.capabilities_list.has_value()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_rrc_capability_present_action(
+          old_ue_reest_context.capabilities_list.has_value() ? 1 : 0) != 0
+#else
+      old_ue_reest_context.capabilities_list.has_value()
+#endif
+  ) {
     context.capabilities_list = old_ue_reest_context.capabilities_list.value();
   }
 

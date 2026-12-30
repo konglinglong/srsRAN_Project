@@ -1015,3 +1015,16 @@ test "M6 F1AP DU UE context setup failure and modification response decisions" {
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_ue_context_mod_response_action(1));
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_ue_context_mod_response_action(0));
 }
+
+test "M6 CU-UP DL UP/PDCP reest and F1AP DU RRC delivery status decisions" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_dl_up_params_present(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_dl_up_params_present(1));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_pdcp_reest_action(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_pdcp_reest_action(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_pdcp_reest_action(0, 1));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_rrc_delivery_status_action(0, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_rrc_delivery_status_action(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_rrc_delivery_status_action(0, 0));
+}

@@ -2416,3 +2416,18 @@ pub export fn srsran_proto_zig_f1ap_du_ue_context_mod_rrc_action(
 pub export fn srsran_proto_zig_f1ap_du_ue_context_mod_response_action(du_result: c_int) callconv(.c) u32 {
     return if (du_result != 0) 1 else 0;
 }
+
+pub export fn srsran_proto_zig_cu_up_dl_up_params_present(param_count: u32) callconv(.c) u32 {
+    return if (param_count != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_cu_up_pdcp_reest_action(pdcp_cfg_present: c_int, reest_present: c_int) callconv(.c) u32 {
+    return if (pdcp_cfg_present != 0 and reest_present != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_rrc_delivery_status_action(
+    delivery_ok: c_int,
+    status_requested: c_int,
+) callconv(.c) u32 {
+    return if (delivery_ok == 0 and status_requested != 0) 1 else 0;
+}

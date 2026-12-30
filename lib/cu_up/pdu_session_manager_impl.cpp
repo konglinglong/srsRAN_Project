@@ -601,7 +601,13 @@ pdu_session_manager_impl::modify_pdu_session(const e1ap_pdu_session_res_to_modif
     }
 
     // F1-U apply modification
-    if (!drb_to_mod.dl_up_params.empty()) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_cu_up_dl_up_params_present(static_cast<uint32_t>(drb_to_mod.dl_up_params.size())) != 0
+#else
+        !drb_to_mod.dl_up_params.empty()
+#endif
+    ) {
       logger.log_info("Attaching dl_teid={} to F1-U tunnel with ul_teid={}",
                       drb_to_mod.dl_up_params[0].up_tnl_info,
                       drb_iter->second->f1u_ul_teid);
@@ -660,7 +666,15 @@ pdu_session_manager_impl::modify_pdu_session(const e1ap_pdu_session_res_to_modif
     }
 
     // Apply re-establishment at PDCP
-    if (drb_to_mod.pdcp_cfg.has_value() && drb_to_mod.pdcp_cfg->pdcp_reest.has_value()) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_cu_up_pdcp_reest_action(
+            drb_to_mod.pdcp_cfg.has_value() ? 1 : 0,
+            (drb_to_mod.pdcp_cfg.has_value() && drb_to_mod.pdcp_cfg->pdcp_reest.has_value()) ? 1 : 0) != 0
+#else
+        drb_to_mod.pdcp_cfg.has_value() && drb_to_mod.pdcp_cfg->pdcp_reest.has_value()
+#endif
+    ) {
       security::sec_128_as_config sec_128 = security::truncate_config(security_info);
 
       // reestablish tx and configure tx security

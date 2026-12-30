@@ -65,7 +65,14 @@ void f1ap_du_ue_context_modification_procedure::operator()(coro_context<async_ta
 #endif
   ) {
     CORO_AWAIT_VALUE(bool result, handle_rrc_container());
-    if (not result and req->rrc_delivery_status_request_present) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_f1ap_du_rrc_delivery_status_action(
+            result ? 1 : 0, req->rrc_delivery_status_request_present ? 1 : 0) != 0
+#else
+        not result and req->rrc_delivery_status_request_present
+#endif
+    ) {
       // Note: Even if lower layers do not notify RRC container delivery, the procedure moves forward. We can rely on
       // RLC RLF in case something goes wrong.
       logger.warning(

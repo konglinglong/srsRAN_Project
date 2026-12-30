@@ -846,6 +846,16 @@ uint32_t srsran_proto_zig_f1ap_du_ue_context_mod_rrc_action(int du_result, int r
 /* F1AP DU UE context modification response action: 1 response, 0 failure. */
 uint32_t srsran_proto_zig_f1ap_du_ue_context_mod_response_action(int du_result);
 
+
+/* CU-UP DRB DL UP params action: 1 if DL UP params must be attached. */
+uint32_t srsran_proto_zig_cu_up_dl_up_params_present(uint32_t param_count);
+
+/* CU-UP PDCP reestablishment action: 1 if PDCP config present and reestablishment requested. */
+uint32_t srsran_proto_zig_cu_up_pdcp_reest_action(int pdcp_cfg_present, int reest_present);
+
+/* F1AP DU RRC delivery status warning action: 1 if delivery failed and status reporting was requested. */
+uint32_t srsran_proto_zig_f1ap_du_rrc_delivery_status_action(int delivery_ok, int status_requested);
+
 #ifdef __cplusplus
 }
 #endif
