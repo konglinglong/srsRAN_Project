@@ -3,7 +3,7 @@
 - 状态：Completed（实现与全部可运行门禁通过；双 B210 本轮受实验环境 underflow/late 阻塞，见第 4 节）
 - 日期：2026-12-30
 - 分支：`zig-migration`
-- 代码提交：`0669620`、`329487a`、`4d96f5f`、`d203949`、`0f262ba`、`79ee1fe`、`3c87298`、`9c773b8`、`8bfc9aa`、`87dc8f5`
+- 代码提交：`0669620`、`329487a`、`4d96f5f`、`d203949`、`0f262ba`、`79ee1fe`、`3c87298`、`9c773b8`、`8bfc9aa`、`87dc8f5`、`8510a90`
 - 范围：`security`、`ngap`、`f1ap`、`e1ap`、`e2`、`rrc`、`cu_cp`、`cu_up` 的协议/控制面纯逻辑与转换；ASN.1 生成代码保留
 
 ## 1. ASN.1 边界结论
@@ -34,7 +34,7 @@ CMake 新增 `ENABLE_ZIG_PROTO` / `SRSRAN_ZIG_PROTO_LIB`；关闭时保留原始
 - **F1AP / E1AP**：Error Indication 可选 UE ID 归一化逻辑统一走 Zig。
 - **E2SM KPM**：label/scope 字符串映射和 `asn1_label_2_enum` 优先级判定迁入 Zig。
 - **RRC**：测量触发量配置校验、AMF identifier 位域拆分、39+9 bit 5G-S-TMSI 拼接迁入 Zig。
-- **协议 procedure 决策与状态转换**：NG Setup、F1 Setup、E1 Setup、E2 Setup 的 outcome/retry/timeout/最大重试/TimeToWait 决策；F1AP UE Context Setup 的 RAN 配置更新判定与 DRB setup 项检查；F1AP gNB-DU Configuration Update 响应类型校验；E1AP E1 Release 响应类型校验；RRC Setup Complete 消息/PLMN 校验、RRC Reconfiguration connected 状态检查、RRC Reestablishment 接收条件判定；F1AP ASN.1 RLC mode/PDCP SN length/cause 转换；RRC ASN.1 安全算法/SDAP header/establishment cause/subcarrier spacing 枚举转换；E1AP CU-UP modification request 类型校验、E2 RIC control ack/failure 响应决策、CU-UP PDU session setup 重复/容量预检查；E1AP CU-CP、CU-CP UE manager、CU-UP UE manager 的 wrapped control-plane ID 分配与 hole 搜索迁入 Zig。
+- **协议 procedure 决策与状态转换**：NG Setup、F1 Setup、E1 Setup、E2 Setup 的 outcome/retry/timeout/最大重试/TimeToWait 决策；F1AP UE Context Setup 的 RAN 配置更新判定与 DRB setup 项检查；F1AP gNB-DU Configuration Update 响应类型校验；E1AP E1 Release 响应类型校验；RRC Setup Complete 消息/PLMN 校验、RRC Reconfiguration connected 状态检查、RRC Reestablishment 接收条件判定；F1AP ASN.1 RLC mode/PDCP SN length/cause 转换；RRC ASN.1 安全算法/SDAP header/establishment cause/subcarrier spacing 枚举转换；E1AP CU-UP modification request 类型校验、E2 RIC control ack/failure 响应决策、CU-UP PDU session setup 重复/容量预检查；E1AP CU-CP、CU-CP UE manager、CU-UP UE manager 的 wrapped control-plane ID 分配与 hole 搜索、CU-CP 多 QoS flow DRB ID 批量规划迁入 Zig。
 - **CU-CP**：UP resource manager 的 DRB ID 分配/排除集合/dirty mask 扫描、dirty index 计算；serving cell 测量配置完整性校验；PDU Session Setup/Modify/Release 请求有效性、重复 session/5QI/release-all 校验描述符；PDU Session Resource Setup 的请求有效性/初始上下文与修改分支决策；handover UE Context Setup Response 的 UE/SRB/DRB/C-RNTI 完整性检查。
 - **CU-UP**：NG-U round-robin gateway 索引计算、PDU Session 安全结果是否需要生成判定、DRB setup 预检查与 QoS flow mapping 结果/原因决策。
 
@@ -50,7 +50,7 @@ CMake 新增 `ENABLE_ZIG_PROTO` / `SRSRAN_ZIG_PROTO_LIB`；关闭时保留原始
 ### Zig 与 C++ 单测
 
 - `./scripts/zig-fast.sh build test-fast`：exit 0
-  - Zig 测试声明：**121/121**（`srsvec` 44 + `support` 17 + `srslog` 8 + `pcap` 4 + `config` 4 + `ran` 17 + `fapi` 13 + `proto` 14）
+  - Zig 测试声明：**122/122**（`srsvec` 44 + `support` 17 + `srslog` 8 + `pcap` 4 + `config` 4 + `ran` 17 + `fapi` 13 + `proto` 15）
 - `./scripts/zig-fast.sh build test`：**196/196** 通过
 
 ### M6 相关 CTest / 目标
@@ -74,10 +74,10 @@ ctest --test-dir build-zig/cmake-test \
 
 ### 系统验证
 
-- ZeroMQ（`/data/workspace/srs/results_zmq/m6_final6/`，记录提交 `87dc8f5`）：
+- ZeroMQ（`/data/workspace/srs/results_zmq/m6_final7/`，记录提交 `8510a90`）：
   - RACH、RRC Connected、PDU Session `10.45.1.2`、RRC reconfiguration 成功；
   - UE→网关、VM→UE ping 均 **5/5、0% 丢包**；
-  - PUSCH **`crc=OK 44`、`crc=KO 0`**。
+  - PUSCH **`crc=OK 46`、`crc=KO 0`**。
 - 双 B210 尝试：
   - 结果目录：`/data/workspace/srs/results_b210_m6/`、`results_b210_m6_retry/`、`results_b210_m6_final/`、`results_b210_m6_attempt4/`；
   - 四次尝试均检测到 B210，并完成 RACH/RRC Connected，但实验室主机出现连续 `Real-time failure in RF: underflow` / `late`，后续 `Scheduling request failed`、未建立 PDU Session；同环境 M4 也出现相同 underflow（`results_b210_m4/gnb_b210.log`），M3 曾成功（`results_b210_m3`）。判定为外部 B210/QEMU USB 实时环境退化，而非 M6 迁移逻辑差异，需实验室 RF 环境恢复后补跑正式 M6 B210 门禁。
@@ -88,8 +88,8 @@ ctest --test-dir build-zig/cmake-test \
 |---|---|
 | ASN.1 生成代码和 shim 明确标记为第三方/生成代码 | 通过：`M6_ASN1_BOUNDARY.md`，生成代码零修改 |
 | 协议/控制面单测、golden vector 通过 | 通过：487/487 CTest；36 个 M6 测试目标全部 exit 0 |
-| Zig 单测、`zig build test` | 通过：121/121 与 196/196 |
+| Zig 单测、`zig build test` | 通过：122/122 与 196/196 |
 | C++ 回退路径 | 通过：全部受影响目标 `ENABLE_ZIG_*=OFF` 构建成功 |
 | aarch64 交叉构建 | 通过：exit 0 |
-| ZeroMQ Open5GS 接入/PDU/ping/CRC | 通过：m6_final6，crc=OK 44、KO 0 |
+| ZeroMQ Open5GS 接入/PDU/ping/CRC | 通过：m6_final7，crc=OK 46、KO 0 |
 | 首次双 B210 验证 | 阻塞：实验室 B210 underflow/late 环境问题，已保留日志与复现证据；待环境恢复补跑 |
