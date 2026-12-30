@@ -26,6 +26,9 @@
 #include "srsran/ran/cause/f1ap_cause_converters.h"
 #include "srsran/ran/cause/ngap_cause.h"
 #include "srsran/rrc/rrc_ue.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include <optional>
 
 using namespace srsran;
@@ -88,8 +91,15 @@ void initial_context_setup_routine::operator()(
     CORO_AWAIT_VALUE(ue_context_setup_response,
                      f1ap_ue_ctxt_mng.handle_ue_context_setup_request(ue_context_setup_request, std::nullopt));
     // Handle UE Context Setup Response.
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const uint32_t setup_failure_action = srsran_proto_zig_cu_cp_initial_context_setup_failure_action(
+        ue_context_setup_response.success ? 1 : 0, ue_context_setup_response.cause.has_value() ? 1 : 0);
+    if (setup_failure_action != 0) {
+      if (setup_failure_action == 1) {
+#else
     if (!ue_context_setup_response.success) {
       if (ue_context_setup_response.cause.has_value()) {
+#endif
         handle_failure(f1ap_to_ngap_cause(ue_context_setup_response.cause.value()));
       } else {
         handle_failure(ngap_cause_radio_network_t::unspecified);

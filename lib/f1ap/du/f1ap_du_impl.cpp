@@ -660,13 +660,25 @@ void f1ap_du_impl::handle_paging_request(const asn1::f1ap::paging_s& msg)
   }
   for (const auto& asn_nr_cgi : msg->paging_cell_list) {
     const auto ret = cgi_from_asn1(asn_nr_cgi->paging_cell_item().nr_cgi);
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const f1ap_du_cell_context* cell_same_cgi =
+        ret.has_value() ? ctxt.find_cell(ret.value()) : nullptr;
+    const uint32_t paging_cell_action = srsran_proto_zig_f1ap_du_paging_cell_action(
+        ret.has_value() ? 1 : 0, cell_same_cgi != nullptr ? 1 : 0);
+    if (paging_cell_action == 0) {
+#else
     if (not ret.has_value()) {
+#endif
       logger.error("Invalid CGI in paging cell list");
       continue;
     }
     auto                        paging_cell_cgi = ret.value();
+#ifdef SRSRAN_USE_ZIG_PROTO
+    if (paging_cell_action == 1) {
+#else
     const f1ap_du_cell_context* cell_same_cgi   = ctxt.find_cell(paging_cell_cgi);
     if (cell_same_cgi == nullptr) {
+#endif
       // Cell not served by this DU.
       logger.error("Cell with PLMN={} and NCI={} not handled by DU", paging_cell_cgi.plmn_id, paging_cell_cgi.nci);
       continue;

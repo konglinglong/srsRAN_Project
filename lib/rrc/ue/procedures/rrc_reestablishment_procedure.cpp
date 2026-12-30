@@ -121,7 +121,11 @@ void rrc_reestablishment_procedure::operator()(coro_context<async_task<void>>& c
                      cu_cp_notifier.on_rrc_reestablishment_context_modification_required());
 
     // Trigger UE context release at AMF in case of failure.
+#ifdef SRSRAN_USE_ZIG_PROTO
+    if (srsran_proto_zig_rrc_reest_context_mod_action(context_modification_success ? 1 : 0) == 2) {
+#else
     if (not context_modification_success) {
+#endif
       logger.log_info(
           "\"{}\" for old_ue={} failed. Requesting UE context release", name(), old_ue_reest_context.ue_index);
       // Release the old UE.

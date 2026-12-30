@@ -663,6 +663,19 @@ uint32_t srsran_proto_zig_cu_cp_cell_deactivation_action(uint32_t remaining_plmn
 /* CU-UP DRB lookup precheck: 0 proceed, 1 missing. */
 uint32_t srsran_proto_zig_cu_up_drb_lookup_precheck(int drb_exists);
 
+
+/* F1AP DU paging cell action: 0 invalid CGI, 1 cell not served, 2 add cell. */
+uint32_t srsran_proto_zig_f1ap_du_paging_cell_action(int cgi_valid, int cell_found);
+
+/* E1AP UE context lookup precheck: 0 proceed, 1 missing. */
+uint32_t srsran_proto_zig_e1ap_ue_context_lookup_precheck(int ue_context_exists);
+
+/* CU-CP initial context setup failure action: 0 proceed, 1 mapped F1AP cause, 2 unspecified cause. */
+uint32_t srsran_proto_zig_cu_cp_initial_context_setup_failure_action(int response_success, int cause_present);
+
+/* RRC reestablishment context modification action: 1 success, 2 request release. */
+uint32_t srsran_proto_zig_rrc_reest_context_mod_action(int context_modification_success);
+
 #ifdef __cplusplus
 }
 #endif

@@ -783,3 +783,19 @@ test "M6 RRC transaction, E1AP activity, E2 setup, CU-CP deactivation and CU-UP 
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_drb_lookup_precheck(1));
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_drb_lookup_precheck(0));
 }
+
+test "M6 F1AP paging cell, E1AP context lookup, CU-CP initial setup failure and RRC reest mod action" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_paging_cell_action(0, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_paging_cell_action(1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_du_paging_cell_action(1, 1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_ue_context_lookup_precheck(1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_ue_context_lookup_precheck(0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_initial_context_setup_failure_action(1, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_initial_context_setup_failure_action(0, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_initial_context_setup_failure_action(0, 0));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_reest_context_mod_action(1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_rrc_reest_context_mod_action(0));
+}

@@ -2079,3 +2079,25 @@ pub export fn srsran_proto_zig_cu_cp_cell_deactivation_action(
 pub export fn srsran_proto_zig_cu_up_drb_lookup_precheck(drb_exists: c_int) callconv(.c) u32 {
     return if (drb_exists != 0) 0 else 1;
 }
+
+pub export fn srsran_proto_zig_f1ap_du_paging_cell_action(cgi_valid: c_int, cell_found: c_int) callconv(.c) u32 {
+    if (cgi_valid == 0) return 0;
+    if (cell_found == 0) return 1;
+    return 2;
+}
+
+pub export fn srsran_proto_zig_e1ap_ue_context_lookup_precheck(ue_context_exists: c_int) callconv(.c) u32 {
+    return if (ue_context_exists != 0) 0 else 1;
+}
+
+pub export fn srsran_proto_zig_cu_cp_initial_context_setup_failure_action(
+    response_success: c_int,
+    cause_present: c_int,
+) callconv(.c) u32 {
+    if (response_success != 0) return 0;
+    return if (cause_present != 0) 1 else 2;
+}
+
+pub export fn srsran_proto_zig_rrc_reest_context_mod_action(context_modification_success: c_int) callconv(.c) u32 {
+    return if (context_modification_success != 0) 1 else 2;
+}

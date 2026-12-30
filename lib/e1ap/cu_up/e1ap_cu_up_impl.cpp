@@ -115,7 +115,13 @@ async_task<void> e1ap_cu_up_impl::handle_cu_up_e1ap_release_request()
 void e1ap_cu_up_impl::handle_bearer_context_inactivity_notification(
     const e1ap_bearer_context_inactivity_notification& msg)
 {
-  if (!ue_ctxt_list.contains(msg.ue_index)) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_ue_context_lookup_precheck(ue_ctxt_list.contains(msg.ue_index) ? 1 : 0) != 0
+#else
+      !ue_ctxt_list.contains(msg.ue_index)
+#endif
+  ) {
     logger.error("ue={}: Dropping BearerContextInactivityNotification. UE does not exist",
                  fmt::underlying(msg.ue_index));
     return;
@@ -164,7 +170,13 @@ void e1ap_cu_up_impl::handle_bearer_context_inactivity_notification(
 
 void e1ap_cu_up_impl::handle_bearer_context_release_request_required(ue_index_t ue_index)
 {
-  if (!ue_ctxt_list.contains(ue_index)) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_ue_context_lookup_precheck(ue_ctxt_list.contains(ue_index) ? 1 : 0) != 0
+#else
+      !ue_ctxt_list.contains(ue_index)
+#endif
+  ) {
     logger.error("ue={}: Dropping PDCP max count reached. UE does not exist.", fmt::underlying(ue_index));
     return;
   }
@@ -328,7 +340,14 @@ void e1ap_cu_up_impl::handle_bearer_context_modification_request(const asn1::e1a
   e1ap_msg.pdu.unsuccessful_outcome().value.bearer_context_mod_fail()->gnb_cu_up_ue_e1ap_id = msg->gnb_cu_up_ue_e1ap_id;
   e1ap_msg.pdu.unsuccessful_outcome().value.bearer_context_mod_fail()->cause.set_protocol();
 
-  if (!ue_ctxt_list.contains(int_to_gnb_cu_up_ue_e1ap_id(msg->gnb_cu_up_ue_e1ap_id))) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_ue_context_lookup_precheck(
+          ue_ctxt_list.contains(int_to_gnb_cu_up_ue_e1ap_id(msg->gnb_cu_up_ue_e1ap_id)) ? 1 : 0) != 0
+#else
+      !ue_ctxt_list.contains(int_to_gnb_cu_up_ue_e1ap_id(msg->gnb_cu_up_ue_e1ap_id))
+#endif
+  ) {
     logger.warning("Sending BearerContextModificationFailure. UE context not available");
     pdu_notifier->on_new_message(e1ap_msg);
     return;
@@ -343,7 +362,14 @@ void e1ap_cu_up_impl::handle_bearer_context_modification_request(const asn1::e1a
 
 void e1ap_cu_up_impl::handle_bearer_context_release_command(const asn1::e1ap::bearer_context_release_cmd_s& msg)
 {
-  if (!ue_ctxt_list.contains(int_to_gnb_cu_up_ue_e1ap_id(msg->gnb_cu_up_ue_e1ap_id))) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_ue_context_lookup_precheck(
+          ue_ctxt_list.contains(int_to_gnb_cu_up_ue_e1ap_id(msg->gnb_cu_up_ue_e1ap_id)) ? 1 : 0) != 0
+#else
+      !ue_ctxt_list.contains(int_to_gnb_cu_up_ue_e1ap_id(msg->gnb_cu_up_ue_e1ap_id))
+#endif
+  ) {
     // Create failure message for early returns.
     e1ap_message e1ap_msg;
     e1ap_msg.pdu.set_unsuccessful_outcome();

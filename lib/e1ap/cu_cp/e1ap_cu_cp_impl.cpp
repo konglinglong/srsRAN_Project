@@ -302,7 +302,14 @@ void e1ap_cu_cp_impl::handle_initiating_message(const asn1::e1ap::init_msg_s& ms
 
 void e1ap_cu_cp_impl::handle_bearer_context_release_request(const asn1::e1ap::bearer_context_release_request_s& msg)
 {
-  if (!ue_ctxt_list.contains(int_to_gnb_cu_cp_ue_e1ap_id(msg->gnb_cu_cp_ue_e1ap_id))) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_ue_context_lookup_precheck(
+          ue_ctxt_list.contains(int_to_gnb_cu_cp_ue_e1ap_id(msg->gnb_cu_cp_ue_e1ap_id)) ? 1 : 0) != 0
+#else
+      !ue_ctxt_list.contains(int_to_gnb_cu_cp_ue_e1ap_id(msg->gnb_cu_cp_ue_e1ap_id))
+#endif
+  ) {
     logger.warning(
         "cu_cp_ue_e1ap_id={} cu_up_ue_e1ap_id={}: Dropping BearerContextReleaseRequest. UE context does not exist",
         msg->gnb_cu_cp_ue_e1ap_id,
@@ -331,7 +338,14 @@ void e1ap_cu_cp_impl::handle_bearer_context_release_request(const asn1::e1ap::be
 void e1ap_cu_cp_impl::handle_bearer_context_inactivity_notification(
     const asn1::e1ap::bearer_context_inactivity_notif_s& msg)
 {
-  if (!ue_ctxt_list.contains(int_to_gnb_cu_cp_ue_e1ap_id(msg->gnb_cu_cp_ue_e1ap_id))) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_ue_context_lookup_precheck(
+          ue_ctxt_list.contains(int_to_gnb_cu_cp_ue_e1ap_id(msg->gnb_cu_cp_ue_e1ap_id)) ? 1 : 0) != 0
+#else
+      !ue_ctxt_list.contains(int_to_gnb_cu_cp_ue_e1ap_id(msg->gnb_cu_cp_ue_e1ap_id))
+#endif
+  ) {
     logger.warning(
         "cu_cp_ue_e1ap_id={} cu_up_ue_e1ap_id={}: Dropping InactivityNotification. UE context does not exist",
         msg->gnb_cu_cp_ue_e1ap_id,
