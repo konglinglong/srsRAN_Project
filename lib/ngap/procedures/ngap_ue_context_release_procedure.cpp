@@ -24,6 +24,9 @@
 #include "../ngap_asn1_helpers.h"
 #include "srsran/asn1/ngap/common.h"
 #include "srsran/ngap/ngap_message.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -55,6 +58,31 @@ void ngap_ue_context_release_procedure::operator()(coro_context<async_task<void>
   CORO_AWAIT_VALUE(ue_context_release_complete, cu_cp_notifier.on_new_ue_context_release_command(command));
 
   // Verify response from DU processor.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  {
+    const bool ue_match = ue_context_release_complete.ue_index == command.ue_index;
+    const bool complete_sent = ue_match ? send_ue_context_release_complete() : false;
+    const bool has_stored_error =
+        ue_match and stored_error_indications.find(ue_ids.ue_index) != stored_error_indications.end();
+    const uint32_t action = srsran_proto_zig_ngap_ue_context_release_decision(
+        ue_match ? 1 : 0, complete_sent ? 1 : 0, has_stored_error ? 1 : 0);
+    if (action == 0) {
+      logger.log_debug("\"{}\" aborted. UE does not exist anymore", name());
+      CORO_EARLY_RETURN();
+    }
+    if (action == 2) {
+      const auto& req = stored_error_indications.at(ue_ids.ue_index);
+      send_error_indication(amf_notifier, logger.get_basic_logger(), req.ran_ue_id, req.amf_ue_id, req.cause);
+      stored_error_indications.erase(ue_ids.ue_index);
+    }
+    if (action == 1 || action == 2) {
+      logger.log_debug("\"{}\" finished successfully", name());
+    } else {
+      logger.log_debug("\"{}\" failed", name());
+    }
+    CORO_RETURN();
+  }
+#else
   if (ue_context_release_complete.ue_index != command.ue_index) {
     logger.log_debug("\"{}\" aborted. UE does not exist anymore", name());
     CORO_EARLY_RETURN();
@@ -76,6 +104,7 @@ void ngap_ue_context_release_procedure::operator()(coro_context<async_task<void>
     logger.log_debug("\"{}\" failed", name());
   }
   CORO_RETURN();
+#endif
 }
 
 bool ngap_ue_context_release_procedure::send_ue_context_release_complete()

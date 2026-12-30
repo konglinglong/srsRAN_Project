@@ -451,6 +451,29 @@ uint32_t srsran_proto_zig_e1ap_validate_reset_item(int item_type_valid,
                                                    int cu_up_id_present,
                                                    int cu_up_id_invalid);
 
+
+/* NGAP UE Context Release decision.
+   Returns 0 abort (UE mismatch), 1 complete sent, 2 complete sent with stored ErrorIndication,
+   3 complete send failed. */
+uint32_t srsran_proto_zig_ngap_ue_context_release_decision(int ue_match,
+                                                           int complete_sent,
+                                                           int has_stored_error_indication);
+
+/* F1AP DU setup result action.
+   Returns 1 transaction allocation failure, 2 timeout/abort, 3 invalid response type,
+   4 F1 Setup Failure, 5 F1 Setup success. */
+uint32_t srsran_proto_zig_f1ap_du_setup_result_action(int transaction_valid,
+                                                      int aborted,
+                                                      int response_valid,
+                                                      int response_has_value);
+
+/* F1AP CU gNB-CU configuration update result action.
+   Returns 0 cancelled/timeout, 1 acknowledge success, 2 failure. */
+uint32_t srsran_proto_zig_f1ap_cu_cfg_update_result_action(int transaction_valid,
+                                                            int aborted,
+                                                            int has_response,
+                                                            int response_has_value);
+
 #ifdef __cplusplus
 }
 #endif

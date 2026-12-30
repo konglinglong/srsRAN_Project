@@ -1593,3 +1593,35 @@ pub export fn srsran_proto_zig_e1ap_validate_reset_item(
     if (cu_up_id_invalid != 0) return 3;
     return 0;
 }
+
+pub export fn srsran_proto_zig_ngap_ue_context_release_decision(
+    ue_match: c_int,
+    complete_sent: c_int,
+    has_stored_error_indication: c_int,
+) callconv(.c) u32 {
+    if (ue_match == 0) return 0;
+    if (complete_sent == 0) return 3;
+    return if (has_stored_error_indication != 0) 2 else 1;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_setup_result_action(
+    transaction_valid: c_int,
+    aborted: c_int,
+    response_valid: c_int,
+    response_has_value: c_int,
+) callconv(.c) u32 {
+    if (transaction_valid == 0) return 1;
+    if (aborted != 0) return 2;
+    if (response_valid == 0) return 3;
+    return if (response_has_value != 0) 5 else 4;
+}
+
+pub export fn srsran_proto_zig_f1ap_cu_cfg_update_result_action(
+    transaction_valid: c_int,
+    aborted: c_int,
+    has_response: c_int,
+    response_has_value: c_int,
+) callconv(.c) u32 {
+    if (transaction_valid == 0 or aborted != 0 or has_response == 0) return 0;
+    return if (response_has_value != 0) 1 else 2;
+}

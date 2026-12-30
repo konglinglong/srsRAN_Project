@@ -26,6 +26,9 @@
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/asn1/f1ap/f1ap_pdu_contents.h"
 #include "srsran/f1ap/f1ap_message.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -102,6 +105,32 @@ f1ap_gnb_cu_configuration_update_response gnb_cu_configuration_update_procedure:
 {
   response.success = false;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool tx_valid = transaction.valid();
+  const bool tx_aborted = tx_valid and transaction.aborted();
+  const bool has_response = tx_valid and not tx_aborted and transaction.has_response();
+  const bool response_has_value = has_response and transaction.response().has_value();
+  const uint32_t action = srsran_proto_zig_f1ap_cu_cfg_update_result_action(
+      tx_valid ? 1 : 0, tx_aborted ? 1 : 0, has_response ? 1 : 0, response_has_value ? 1 : 0);
+  if (action == 0) {
+    if (not tx_valid) {
+      logger.debug("\"{}\" cancelled. Cause: Failed to allocate transaction", name());
+    } else if (tx_aborted) {
+      logger.debug("\"{}\" cancelled. Cause: Timeout reached", name());
+    }
+    return response;
+  }
+  if (action == 1) {
+    const auto& asn1_resp = transaction.response().value().value.gnb_cu_cfg_upd_ack();
+    fill_f1ap_gnb_cu_configuration_update_response(response, asn1_resp);
+    logger.debug("\"{}\": finished successfully", name());
+  } else {
+    const auto& asn1_fail = transaction.response().error().value.gnb_cu_cfg_upd_fail();
+    fill_f1ap_gnb_cu_configuration_update_response(response, asn1_fail);
+    logger.debug("\"{}\": failed. Cause: {}", name(), get_cause_str(asn1_fail->cause));
+  }
+  return response;
+#else
   if (not transaction.valid()) {
     // Transaction could not be allocated.
     logger.debug("\"{}\" cancelled. Cause: Failed to allocate transaction", name());
@@ -131,6 +160,7 @@ f1ap_gnb_cu_configuration_update_response gnb_cu_configuration_update_procedure:
   }
 
   return response;
+#endif
 }
 
 static void fill_asn1_gnb_cu_configuration_update(asn1::f1ap::gnb_cu_cfg_upd_s&           asn1_cfg_update,
