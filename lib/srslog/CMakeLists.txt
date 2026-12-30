@@ -35,5 +35,17 @@ set(SOURCES
 
 add_library(srslog STATIC ${SOURCES})
 target_link_libraries(srslog fmt ${CMAKE_THREAD_LIBS_INIT})
+if (ENABLE_ZIG_SRSLOG)
+    if (NOT SRSRAN_ZIG_SRSLOG_LIB)
+        message(FATAL_ERROR "ENABLE_ZIG_SRSLOG requires SRSRAN_ZIG_SRSLOG_LIB to point to libsrslog_zig.a")
+    endif()
+    if (NOT EXISTS "${SRSRAN_ZIG_SRSLOG_LIB}")
+        message(FATAL_ERROR "SRSRAN_ZIG_SRSLOG_LIB does not exist: ${SRSRAN_ZIG_SRSLOG_LIB}")
+    endif()
+    add_library(srslog_zig STATIC IMPORTED)
+    set_target_properties(srslog_zig PROPERTIES IMPORTED_LOCATION "${SRSRAN_ZIG_SRSLOG_LIB}")
+    target_compile_definitions(srslog PRIVATE SRSRAN_USE_ZIG_SRSLOG)
+    target_link_libraries(srslog srslog_zig)
+endif()
 
 add_to_exported_libs(srslog)

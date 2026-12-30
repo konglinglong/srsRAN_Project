@@ -91,6 +91,42 @@ pub fn build(b: *std.Build) void {
     });
     const run_support_tests = b.addRunArtifact(support_tests);
 
+    const srslog_mod = b.addModule("srslog", .{
+        .root_source_file = b.path("zig/srslog/root.zig"),
+        .target = target,
+        .optimize = optimize,
+        .pic = true,
+    });
+
+    const srslog_lib = b.addLibrary(.{
+        .name = "srslog_zig",
+        .linkage = .static,
+        .root_module = srslog_mod,
+        .use_llvm = true,
+    });
+    b.installArtifact(srslog_lib);
+
+    const srslog_test_impl_mod = b.createModule(.{
+        .root_source_file = b.path("zig/srslog/root.zig"),
+        .target = target,
+        .optimize = test_optimize,
+        .pic = true,
+    });
+    const srslog_test_mod = b.createModule(.{
+        .root_source_file = b.path("zig/tests/srslog_tests.zig"),
+        .target = target,
+        .optimize = test_optimize,
+        .imports = &.{
+            .{ .name = "srslog", .module = srslog_test_impl_mod },
+        },
+    });
+    const srslog_tests = b.addTest(.{
+        .name = "srslog_zig_tests",
+        .root_module = srslog_test_mod,
+        .use_llvm = true,
+    });
+    const run_srslog_tests = b.addRunArtifact(srslog_tests);
+
     const fmt_cmd = b.addSystemCommand(&.{ "zig", "fmt", "--check", "build.zig", "zig" });
     fmt_cmd.setCwd(b.path("."));
 
@@ -121,12 +157,14 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&fmt_cmd.step);
     test_step.dependOn(&run_srsvec_tests.step);
     test_step.dependOn(&run_support_tests.step);
+    test_step.dependOn(&run_srslog_tests.step);
     test_step.dependOn(&cpp_smoke_run.step);
 
     const test_fast_step = b.step("test-fast", "Run Zig tests and C++ ABI smoke without CMake reconfiguration");
     test_fast_step.dependOn(&fmt_cmd.step);
     test_fast_step.dependOn(&run_srsvec_tests.step);
     test_fast_step.dependOn(&run_support_tests.step);
+    test_fast_step.dependOn(&run_srslog_tests.step);
     test_fast_step.dependOn(&cpp_smoke_run.step);
 
     const test_cpp_step = b.step("test-cpp", "Run the existing C++ srsvec test against the Zig implementation");
@@ -150,7 +188,11 @@ pub fn build(b: *std.Build) void {
             .prefix = "-DSRSRAN_ZIG_SUPPORT_LIB=",
             .make_absolute = true,
         });
-        cmake_configure.addArgs(&.{"-DENABLE_ZIG_SUPPORT=ON"});
+        cmake_configure.addArtifactArg2(srslog_lib, .{
+            .prefix = "-DSRSRAN_ZIG_SRSLOG_LIB=",
+            .make_absolute = true,
+        });
+        cmake_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON" });
         cmake_configure.setCwd(b.path("."));
 
         const cmake_build = b.addSystemCommand(&.{
@@ -187,7 +229,11 @@ pub fn build(b: *std.Build) void {
             .prefix = "-DSRSRAN_ZIG_SUPPORT_LIB=",
             .make_absolute = true,
         });
-        cmake_test_configure.addArgs(&.{"-DENABLE_ZIG_SUPPORT=ON"});
+        cmake_test_configure.addArtifactArg2(srslog_lib, .{
+            .prefix = "-DSRSRAN_ZIG_SRSLOG_LIB=",
+            .make_absolute = true,
+        });
+        cmake_test_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON" });
         cmake_test_configure.setCwd(b.path("."));
 
         const cmake_test_build = b.addSystemCommand(&.{
@@ -216,6 +262,17 @@ pub fn build(b: *std.Build) void {
             "math_test",
             "network_test",
             "rate_limiting_test",
+            "srslog_test",
+            "log_channel_test",
+            "log_backend_test",
+            "logger_test",
+            "any_test",
+            "file_sink_test",
+            "file_utils_test",
+            "tracer_test",
+            "text_formatter_test",
+            "json_formatter_test",
+            "context_test",
             "--parallel",
             "8",
         });
@@ -227,7 +284,7 @@ pub fn build(b: *std.Build) void {
             "--test-dir",
             "build-zig/cmake-test",
             "-R",
-            "^(srsvec_(add|subtract|accumulate|clipping|compare|division|modulus_square|unwrap|prod|sc_prod|dot_prod|convolution|convert|bit|binary|fill_mean|circ_equal)_test|bit_encoding_test|math_test|network_test|rate_limiting_test)$",
+            "^(srsvec_(add|subtract|accumulate|clipping|compare|division|modulus_square|unwrap|prod|sc_prod|dot_prod|convolution|convert|bit|binary|fill_mean|circ_equal)_test|bit_encoding_test|math_test|network_test|rate_limiting_test|srslog_test|log_channel_test|log_backend_test|logger_test|any_test|file_sink_test|file_utils_test|tracer_test|text_formatter_test|json_formatter_test|context_test)$",
             "--output-on-failure",
         });
         cpp_srsvec_test_run.setCwd(b.path("."));

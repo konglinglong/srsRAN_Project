@@ -23,8 +23,19 @@
 #include "json_formatter.h"
 #include "srsran/srslog/detail/log_entry_metadata.h"
 #include "fmt/ranges.h"
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+#include "srsran/zig/srslog.h"
+#endif
 
 using namespace srslog;
+
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+static void append_to_memory_buffer(void* ctx, const char* data, size_t len)
+{
+  auto* buffer = static_cast<fmt::memory_buffer*>(ctx);
+  buffer->append(data, data + len);
+}
+#endif
 
 std::unique_ptr<log_formatter> json_formatter::clone() const
 {
@@ -56,9 +67,13 @@ void json_formatter::format(detail::log_entry_metadata&& metadata, fmt::memory_b
   }
 
   if (!metadata.hex_dump.empty()) {
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+    srslog_zig_format_json_hex_dump(append_to_memory_buffer, &buffer, metadata.hex_dump.data(), metadata.hex_dump.size());
+#else
     fmt::format_to(std::back_inserter(buffer),
                    ",\n  \"hex_dump\": \"{:02x}\"",
                    fmt::join(metadata.hex_dump.cbegin(), metadata.hex_dump.cend(), " "));
+#endif
   }
 
   fmt::format_to(std::back_inserter(buffer), "\n}}\n");

@@ -26,6 +26,9 @@
 #include "sinks/syslog_sink.h"
 #include "sinks/udp_sink.h"
 #include "srslog_instance.h"
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+#include "srsran/zig/srslog.h"
+#endif
 
 using namespace srslog;
 
@@ -33,9 +36,16 @@ using namespace srslog;
 /// removed.
 static std::string remove_sharp_chars(const std::string& s)
 {
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  std::string result(s.size(), '\0');
+  const size_t n = srslog_zig_remove_sharp_chars(s.data(), s.size(), result.data(), result.size());
+  result.resize(n);
+  return result;
+#else
   std::string result(s);
   result.erase(std::remove(result.begin(), result.end(), '#'), result.end());
   return result;
+#endif
 }
 
 /// Generic argument function that fetches a log channel from the repository.

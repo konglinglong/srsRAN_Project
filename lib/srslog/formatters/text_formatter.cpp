@@ -24,8 +24,19 @@
 #include "srsran/srslog/detail/log_entry_metadata.h"
 #include "fmt/chrono.h"
 #include "fmt/ranges.h"
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+#include "srsran/zig/srslog.h"
+#endif
 
 using namespace srslog;
+
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+static void append_to_memory_buffer(void* ctx, const char* data, size_t len)
+{
+  auto* buffer = static_cast<fmt::memory_buffer*>(ctx);
+  buffer->append(data, data + len);
+}
+#endif
 
 std::unique_ptr<log_formatter> text_formatter::clone() const
 {
@@ -41,6 +52,9 @@ void text_formatter::format_full_queue_error(fmt::memory_buffer& buffer)
 /// buffer.
 static void format_hex_dump(const std::vector<uint8_t>& v, fmt::memory_buffer& buffer)
 {
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  srslog_zig_format_hex_dump(append_to_memory_buffer, &buffer, v.data(), v.size());
+#else
   const size_t elements_per_line = 16;
 
   for (auto i = v.cbegin(), e = v.cend(); i != e;) {
@@ -53,6 +67,7 @@ static void format_hex_dump(const std::vector<uint8_t>& v, fmt::memory_buffer& b
 
     std::advance(i, num_elements);
   }
+#endif
 }
 
 void text_formatter::format(detail::log_entry_metadata&& metadata, fmt::memory_buffer& buffer)
@@ -202,6 +217,30 @@ std::unique_ptr<log_formatter> contextual_text_formatter::clone() const
 /// Format the log metadata into the input buffer.
 void contextual_text_formatter::format_metadata(const detail::log_entry_metadata& metadata, fmt::memory_buffer& buffer)
 {
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  const int64_t total_us =
+      std::chrono::duration_cast<std::chrono::microseconds>(metadata.tp.time_since_epoch()).count();
+  int64_t  usec = total_us % 1000000;
+  if (usec < 0) {
+    usec += 1000000;
+  }
+  const int64_t     time_sec      = std::chrono::high_resolution_clock::to_time_t(metadata.tp);
+  const bool        has_label     = metadata.log_label != nullptr && !metadata.log_label->empty();
+  const char*       label_data    = has_label ? metadata.log_label->data() : nullptr;
+  const size_t      label_len     = has_label ? metadata.log_label->size() : 0;
+  srslog_zig_format_metadata(append_to_memory_buffer,
+                             &buffer,
+                             time_sec,
+                             static_cast<uint32_t>(usec),
+                             metadata.log_name.data(),
+                             metadata.log_name.size(),
+                             metadata.log_tag,
+                             metadata.context.enabled ? 1 : 0,
+                             metadata.context.value64,
+                             label_data,
+                             label_len);
+  return;
+#else
   // Time stamp data preparation.
   std::tm current_time = fmt::gmtime(std::chrono::high_resolution_clock::to_time_t(metadata.tp));
   auto    us_fraction =
@@ -227,4 +266,5 @@ void contextual_text_formatter::format_metadata(const detail::log_entry_metadata
   if (metadata.log_label != nullptr && !metadata.log_label->empty()) {
     fmt::format_to(std::back_inserter(buffer), "{}", *metadata.log_label);
   }
+#endif
 }

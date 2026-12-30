@@ -1,0 +1,48 @@
+/*
+ * Copyright 2021-2026 Software Radio Systems Limited
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+#pragma once
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef void (*srslog_zig_append_fn)(void* ctx, const char* data, size_t len);
+
+/// \brief Copies input skipping all '#' characters into out.
+/// \return number of bytes written.
+size_t srslog_zig_remove_sharp_chars(const char* in, size_t len, char* out, size_t out_cap);
+
+/// \brief Formats the contextual text formatter metadata prefix.
+void srslog_zig_format_metadata(srslog_zig_append_fn append,
+                                void*                ctx,
+                                int64_t              time_sec,
+                                uint32_t             time_usec,
+                                const char*          log_name,
+                                size_t               log_name_len,
+                                char                 log_tag,
+                                uint8_t              context_enabled,
+                                uint64_t             context_value,
+                                const char*          label,
+                                size_t               label_len);
+
+/// \brief Formats the classic text formatter hex dump.
+void srslog_zig_format_hex_dump(srslog_zig_append_fn append,
+                                void*                ctx,
+                                const uint8_t*       data,
+                                size_t               len);
+
+/// \brief Formats the JSON formatter hex dump field (without surrounding braces/newline).
+void srslog_zig_format_json_hex_dump(srslog_zig_append_fn append,
+                                     void*                ctx,
+                                     const uint8_t*       data,
+                                     size_t               len);
+
+#ifdef __cplusplus
+}
+#endif
