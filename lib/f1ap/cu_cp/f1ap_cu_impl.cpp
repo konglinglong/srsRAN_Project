@@ -92,7 +92,13 @@ f1ap_cu_impl::handle_ue_context_setup_request(const f1ap_ue_context_setup_reques
 
 async_task<ue_index_t> f1ap_cu_impl::handle_ue_context_release_command(const f1ap_ue_context_release_command& msg)
 {
-  if (!ue_ctxt_list.contains(msg.ue_index)) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_f1ap_cu_ue_lookup_precheck(ue_ctxt_list.contains(msg.ue_index) ? 1 : 0) != 0
+#else
+      !ue_ctxt_list.contains(msg.ue_index)
+#endif
+  ) {
     logger.warning("ue={}: Dropping \"UEContextReleaseCommand\". Cause: UE context does not exist", msg.ue_index);
 
     return launch_async([](coro_context<async_task<ue_index_t>>& ctx) mutable {
@@ -107,7 +113,13 @@ async_task<ue_index_t> f1ap_cu_impl::handle_ue_context_release_command(const f1a
 async_task<f1ap_ue_context_modification_response>
 f1ap_cu_impl::handle_ue_context_modification_request(const f1ap_ue_context_modification_request& request)
 {
-  if (!ue_ctxt_list.contains(request.ue_index)) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_f1ap_cu_ue_lookup_precheck(ue_ctxt_list.contains(request.ue_index) ? 1 : 0) != 0
+#else
+      !ue_ctxt_list.contains(request.ue_index)
+#endif
+  ) {
     logger.warning("ue={}: Dropping \"UEContextModificationRequest\". UE context does not exist", request.ue_index);
 
     return launch_async([](coro_context<async_task<f1ap_ue_context_modification_response>>& ctx) mutable {
@@ -121,7 +133,14 @@ f1ap_cu_impl::handle_ue_context_modification_request(const f1ap_ue_context_modif
 
 bool f1ap_cu_impl::handle_ue_id_update(ue_index_t ue_index, ue_index_t old_ue_index)
 {
-  if (!ue_ctxt_list.contains(ue_index) or !ue_ctxt_list.contains(old_ue_index)) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_f1ap_cu_ue_lookup_precheck(
+          (ue_ctxt_list.contains(ue_index) and ue_ctxt_list.contains(old_ue_index)) ? 1 : 0) != 0
+#else
+      !ue_ctxt_list.contains(ue_index) or !ue_ctxt_list.contains(old_ue_index)
+#endif
+  ) {
     return false;
   }
 

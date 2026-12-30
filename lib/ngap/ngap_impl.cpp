@@ -936,7 +936,16 @@ void ngap_impl::handle_handover_request(const asn1::ngap::ho_request_s& msg)
 
 void ngap_impl::handle_dl_ran_status_transfer(const asn1::ngap::dl_ran_status_transfer_s& msg)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool dl_ran_ue_exists = ue_ctxt_list.contains(uint_to_ran_ue_id(msg->ran_ue_ngap_id));
+  const bool dl_ran_release_sched =
+      dl_ran_ue_exists and ue_ctxt_list[uint_to_ran_ue_id(msg->ran_ue_ngap_id)].release_scheduled;
+  const uint32_t dl_ran_precheck = srsran_proto_zig_ngap_ran_status_transfer_precheck(
+      dl_ran_ue_exists ? 1 : 0, dl_ran_release_sched ? 1 : 0);
+  if (dl_ran_precheck == 1) {
+#else
   if (!ue_ctxt_list.contains(uint_to_ran_ue_id(msg->ran_ue_ngap_id))) {
+#endif
     logger.warning("ran_ue={} amf_ue={}: Dropping DLRANStatusTransfer. UE context does not exist",
                    msg->ran_ue_ngap_id,
                    msg->amf_ue_ngap_id);
@@ -946,7 +955,13 @@ void ngap_impl::handle_dl_ran_status_transfer(const asn1::ngap::dl_ran_status_tr
 
   ngap_ue_context& ue_ctxt = ue_ctxt_list[uint_to_ran_ue_id(msg->ran_ue_ngap_id)];
 
-  if (ue_ctxt.release_scheduled) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      dl_ran_precheck == 2
+#else
+      ue_ctxt.release_scheduled
+#endif
+  ) {
     ue_ctxt.logger.log_info("Dropping DLRANStatusTransfer. UE is already scheduled for release");
     stored_error_indications.emplace(ue_ctxt.ue_ids.ue_index,
                                      error_indication_request_t{ngap_cause_radio_network_t::interaction_with_other_proc,
@@ -961,7 +976,14 @@ void ngap_impl::handle_dl_ran_status_transfer(const asn1::ngap::dl_ran_status_tr
 void ngap_impl::handle_ul_ran_status_transfer(const ngap_ul_ran_status_transfer& ul_ran_status_transfer)
 {
   const ue_index_t ue_index = ul_ran_status_transfer.ue_index;
-  if (!ue_ctxt_list.contains(ue_index)) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_ngap_ran_status_transfer_precheck(
+          ue_ctxt_list.contains(ue_index) ? 1 : 0, 0) != 0
+#else
+      !ue_ctxt_list.contains(ue_index)
+#endif
+  ) {
     logger.warning("ue={}: Dropping ULRANStatusTransfer. UE context does not exist", ue_index);
     return;
   }

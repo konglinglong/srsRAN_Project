@@ -806,6 +806,16 @@ uint32_t srsran_proto_zig_e2_report_service_precheck(int report_service_present)
 /* E1AP CU-UP BearerContextSetup result action: 0 failure, 1 success. */
 uint32_t srsran_proto_zig_e1ap_cu_up_setup_result_action(int success);
 
+
+/* NGAP RAN status transfer precheck: 0 proceed, 1 UE missing, 2 release scheduled. */
+uint32_t srsran_proto_zig_ngap_ran_status_transfer_precheck(int ue_exists, int release_scheduled);
+
+/* F1AP CU UE lookup precheck: 0 proceed, 1 missing. */
+uint32_t srsran_proto_zig_f1ap_cu_ue_lookup_precheck(int ue_exists);
+
+/* E2SM-KPM metric lookup action: 0 proceed, 1 metric unsupported. */
+uint32_t srsran_proto_zig_e2sm_kpm_metric_lookup_action(int metric_found);
+
 #ifdef __cplusplus
 }
 #endif

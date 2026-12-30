@@ -181,7 +181,13 @@ bool e2sm_kpm_cu_meas_provider_impl::get_meas_data(const asn1::e2sm::meas_type_c
 {
   metric_meas_getter_func_ptr metric_meas_getter_func;
   auto                        it = supported_metrics.find(meas_type.meas_name().to_string().c_str());
-  if (it == supported_metrics.end()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e2sm_kpm_metric_lookup_action(it != supported_metrics.end() ? 1 : 0) != 0
+#else
+      it == supported_metrics.end()
+#endif
+  ) {
     logger.debug("Metric {} not supported.", meas_type.meas_name().to_string());
     return false;
   }

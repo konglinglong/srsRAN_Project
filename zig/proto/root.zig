@@ -2335,3 +2335,20 @@ pub export fn srsran_proto_zig_e2_report_service_precheck(report_service_present
 pub export fn srsran_proto_zig_e1ap_cu_up_setup_result_action(success: c_int) callconv(.c) u32 {
     return if (success != 0) 1 else 0;
 }
+
+pub export fn srsran_proto_zig_ngap_ran_status_transfer_precheck(
+    ue_exists: c_int,
+    release_scheduled: c_int,
+) callconv(.c) u32 {
+    if (ue_exists == 0) return 1;
+    if (release_scheduled != 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_cu_ue_lookup_precheck(ue_exists: c_int) callconv(.c) u32 {
+    return if (ue_exists != 0) 0 else 1;
+}
+
+pub export fn srsran_proto_zig_e2sm_kpm_metric_lookup_action(metric_found: c_int) callconv(.c) u32 {
+    return if (metric_found != 0) 0 else 1;
+}

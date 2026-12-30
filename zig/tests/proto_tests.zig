@@ -960,3 +960,15 @@ test "M6 RRC SRB/inter-CU security, E2 report service and E1AP CU-UP setup resul
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_cu_up_setup_result_action(0));
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_cu_up_setup_result_action(1));
 }
+
+test "M6 NGAP RAN status transfer, F1AP CU UE lookup and E2SM metric lookup decisions" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_ran_status_transfer_precheck(0, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_ngap_ran_status_transfer_precheck(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_ran_status_transfer_precheck(1, 0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_cu_ue_lookup_precheck(1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_cu_ue_lookup_precheck(0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_metric_lookup_action(1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_kpm_metric_lookup_action(0));
+}
