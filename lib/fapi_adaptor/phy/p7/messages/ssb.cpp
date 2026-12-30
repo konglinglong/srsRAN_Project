@@ -37,12 +37,10 @@ static void unpack_bch_payload(span<uint8_t> dest, const fapi::dl_ssb_pdu& fapi_
   srsvec::bit_unpack(dest, fapi_pdu.bch_payload.bch_payload, dest.size());
 }
 
+#ifndef SRSRAN_USE_ZIG_FAPI
 /// Returns the coefficient \f$\beta_{PSS}\f$ from the given SSB PDU (see TS38.213, Section 4.1).
 static float convert_to_beta_pss(const fapi::dl_ssb_pdu& fapi_pdu)
 {
-#ifdef SRSRAN_USE_ZIG_FAPI
-  return srsran_fapi_zig_beta_pss_to_float(static_cast<uint8_t>(fapi_pdu.beta_pss_profile_nr));
-#else
   switch (fapi_pdu.beta_pss_profile_nr) {
     case fapi::beta_pss_profile_type::dB_0:
       return 0.F;
@@ -53,8 +51,8 @@ static float convert_to_beta_pss(const fapi::dl_ssb_pdu& fapi_pdu)
       srsran_assert(0, "Invalid beta PSS profile");
       return 0;
   }
-#endif
 }
+#endif
 
 void srsran::fapi_adaptor::convert_ssb_fapi_to_phy(ssb_processor::pdu_t&   proc_pdu,
                                                    const fapi::dl_ssb_pdu& fapi_pdu,
@@ -66,6 +64,28 @@ void srsran::fapi_adaptor::convert_ssb_fapi_to_phy(ssb_processor::pdu_t&   proc_
   srsran_assert(fapi_pdu.ssb_maintenance_v3.scs != subcarrier_spacing::kHz60,
                 "Invalid value for SSB subcarrier spacing");
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  srsran_fapi_zig_ssb_phy_config in{};
+  in.sfn = sfn; in.slot = slot; in.scs = static_cast<uint32_t>(fapi_pdu.ssb_maintenance_v3.scs);
+  in.phys_cell_id = fapi_pdu.phys_cell_id; in.ssb_idx = fapi_pdu.ssb_block_index;
+  in.l_max = fapi_pdu.ssb_maintenance_v3.L_max;
+  in.subcarrier_offset = fapi_pdu.ssb_subcarrier_offset;
+  in.offset_pointA = fapi_pdu.ssb_offset_pointA.to_uint();
+  in.pattern_case = static_cast<uint32_t>(fapi_pdu.ssb_maintenance_v3.case_type);
+  in.common_scs = static_cast<uint32_t>(scs_common);
+  in.beta_pss = static_cast<float>(static_cast<unsigned>(fapi_pdu.beta_pss_profile_nr));
+  srsran_fapi_zig_ssb_phy_config out{};
+  srsran_fapi_zig_convert_ssb_fapi_to_phy(&in, &out);
+  proc_pdu.slot = slot_point(static_cast<subcarrier_spacing>(out.scs), out.sfn, out.slot);
+  proc_pdu.phys_cell_id = out.phys_cell_id;
+  proc_pdu.beta_pss = out.beta_pss;
+  proc_pdu.ssb_idx = out.ssb_idx;
+  proc_pdu.L_max = out.l_max;
+  proc_pdu.subcarrier_offset = out.subcarrier_offset;
+  proc_pdu.offset_to_pointA = out.offset_pointA;
+  proc_pdu.pattern_case = static_cast<ssb_pattern_case>(out.pattern_case);
+  proc_pdu.common_scs = static_cast<subcarrier_spacing>(out.common_scs);
+#else
   proc_pdu.slot              = slot_point(fapi_pdu.ssb_maintenance_v3.scs, sfn, slot);
   proc_pdu.phys_cell_id      = fapi_pdu.phys_cell_id;
   proc_pdu.beta_pss          = convert_to_beta_pss(fapi_pdu);
@@ -75,6 +95,7 @@ void srsran::fapi_adaptor::convert_ssb_fapi_to_phy(ssb_processor::pdu_t&   proc_
   proc_pdu.offset_to_pointA  = fapi_pdu.ssb_offset_pointA;
   proc_pdu.pattern_case      = fapi_pdu.ssb_maintenance_v3.case_type;
   proc_pdu.common_scs        = scs_common;
+#endif
 
   unpack_bch_payload(proc_pdu.mib_payload, fapi_pdu);
 

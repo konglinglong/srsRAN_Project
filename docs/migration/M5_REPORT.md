@@ -44,7 +44,7 @@
   - 通用 SFN/slot 范围校验；
   - 所有 FAPI validator 共用的 `validate_field` / `validate_field_eq` 判定统一走 Zig。
 - **DCI size alignment**：TS38.212 §7.3.1.0 完整步骤迁入 Zig。
-- **fapi_adaptor 转换**：PRACH FAPI↔PHY/MAC 字段转换与 occasion 规则迁入 Zig。
+- **fapi_adaptor 转换**：PRACH FAPI↔PHY/MAC 字段转换与 occasion 规则、CSI-RS FAPI→PHY 字段与频率分配索引、SSB FAPI→PHY 字段与 beta-PSS profile 转换迁入 Zig。
 - **fapi_adaptor 辅助**：
   - SSB beta PSS profile ↔ float/dB 转换；
   - MAC→FAPI SSB 路径调用 Zig `pbch_mib_pack`；

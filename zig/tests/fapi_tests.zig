@@ -123,3 +123,53 @@ test "FAPI adaptor PRACH conversion structs and occasions" {
     try std.testing.expectEqual(@as(u32, 1), occ);
     try std.testing.expectEqual(@as(u32, 7), npre);
 }
+
+test "FAPI adaptor CSI-RS and SSB conversions" {
+    const csi_in = fapi.CsiRsPhyConfig{
+        .sfn = 1,
+        .slot = 2,
+        .scs = 1,
+        .cp = 0,
+        .start_rb = 10,
+        .nof_rb = 52,
+        .cell_bandwidth_prb = 100,
+        .row = 4,
+        .freq_mask = 0b1011,
+        .k_ref_count = 0,
+        .k_ref = .{ 0, 0, 0, 0, 0, 0, 0, 0 },
+        .symbol_l0 = 4,
+        .symbol_l1 = 0,
+        .cdm = 1,
+        .freq_density = 2,
+        .scrambling_id = 7,
+        .power_control_offset_ss = 1,
+        .amplitude_db = 0,
+        .nof_ports = 0,
+    };
+    var csi_out: fapi.CsiRsPhyConfig = undefined;
+    fapi.srsran_fapi_zig_convert_csi_rs_fapi_to_phy(&csi_in, &csi_out);
+    try std.testing.expectEqual(@as(u32, 4), csi_out.nof_ports);
+    try std.testing.expectEqual(@as(u32, 52), csi_out.nof_rb);
+    try std.testing.expectEqual(@as(i32, 0), csi_out.amplitude_db);
+    try std.testing.expectEqual(@as(u32, 3), csi_out.k_ref_count);
+    try std.testing.expectEqual(@as(u32, 0), csi_out.k_ref[0]);
+    try std.testing.expectEqual(@as(u32, 4), csi_out.k_ref[1]);
+    try std.testing.expectEqual(@as(u32, 12), csi_out.k_ref[2]);
+
+    const ssb_in = fapi.SsbPhyConfig{
+        .sfn = 1,
+        .slot = 2,
+        .scs = 1,
+        .phys_cell_id = 3,
+        .ssb_idx = 4,
+        .l_max = 8,
+        .subcarrier_offset = 5,
+        .offset_pointA = 6,
+        .pattern_case = 2,
+        .common_scs = 1,
+        .beta_pss = 1.0,
+    };
+    var ssb_out: fapi.SsbPhyConfig = undefined;
+    fapi.srsran_fapi_zig_convert_ssb_fapi_to_phy(&ssb_in, &ssb_out);
+    try std.testing.expectEqual(@as(f32, 3.0), ssb_out.beta_pss);
+}

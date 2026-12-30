@@ -226,3 +226,105 @@ pub export fn srsran_fapi_zig_convert_prach_mac_to_fapi(
     if (out_start_preamble_index) |p| p.* = start_preamble_index;
     if (out_nof_preamble_indices) |p| p.* = nof_preamble_indices;
 }
+
+pub const CsiRsPhyConfig = extern struct {
+    sfn: u32,
+    slot: u32,
+    scs: u32,
+    cp: u32,
+    start_rb: u32,
+    nof_rb: u32,
+    cell_bandwidth_prb: u32,
+    row: u32,
+    freq_mask: u32,
+    k_ref_count: u32,
+    k_ref: [8]u32,
+    symbol_l0: u32,
+    symbol_l1: u32,
+    cdm: u32,
+    freq_density: u32,
+    scrambling_id: u32,
+    power_control_offset_ss: u32,
+    amplitude_db: i32,
+    nof_ports: u32,
+};
+comptime {
+    if (@sizeOf(CsiRsPhyConfig) != 104) @compileError("unexpected CsiRsPhyConfig size");
+}
+
+pub export fn srsran_fapi_zig_convert_csi_rs_fapi_to_phy(
+    in_opt: ?*const CsiRsPhyConfig,
+    out_opt: ?*CsiRsPhyConfig,
+) callconv(.c) void {
+    const in = in_opt orelse return;
+    const out = out_opt orelse return;
+    out.* = in.*;
+    if (in.start_rb >= in.cell_bandwidth_prb) {
+        out.nof_rb = 0;
+    } else {
+        const remaining = in.cell_bandwidth_prb - in.start_rb;
+        out.nof_rb = @min(in.nof_rb, remaining);
+    }
+    out.nof_ports = switch (in.row) {
+        1, 2 => 1,
+        3 => 2,
+        4, 5 => 4,
+        6, 7, 8 => 8,
+        9, 10 => 12,
+        11, 12 => 16,
+        13, 14, 15 => 24,
+        16, 17, 18 => 32,
+        else => 0,
+    };
+    out.amplitude_db = switch (in.power_control_offset_ss) {
+        0 => -3,
+        1 => 0,
+        2 => 3,
+        else => 6,
+    };
+    out.k_ref_count = 0;
+    for (&out.k_ref) |*k| k.* = 0;
+    const scale: u32 = if (in.row == 1 or in.row == 2) 1 else if (in.row == 4) 4 else 2;
+    var bit: u32 = 0;
+    while (bit < 12) : (bit += 1) {
+        if ((in.freq_mask & (@as(u32, 1) << @as(u5, @intCast(bit)))) != 0) {
+            if (out.k_ref_count < 8) {
+                out.k_ref[out.k_ref_count] = scale * bit;
+                out.k_ref_count += 1;
+            }
+        }
+    }
+}
+
+pub const SsbPhyConfig = extern struct {
+    sfn: u32,
+    slot: u32,
+    scs: u32,
+    phys_cell_id: u32,
+    ssb_idx: u32,
+    l_max: u32,
+    subcarrier_offset: u32,
+    offset_pointA: u32,
+    pattern_case: u32,
+    common_scs: u32,
+    beta_pss: f32,
+};
+comptime {
+    if (@sizeOf(SsbPhyConfig) != 44) @compileError("unexpected SsbPhyConfig size");
+}
+
+pub export fn srsran_fapi_zig_convert_ssb_fapi_to_phy(
+    in_opt: ?*const SsbPhyConfig,
+    out_opt: ?*SsbPhyConfig,
+) callconv(.c) void {
+    const in = in_opt orelse return;
+    const out = out_opt orelse return;
+    out.* = in.*;
+    if (in.beta_pss == 1.0) {
+        out.beta_pss = 3.0;
+    } else if (in.beta_pss == 0.0) {
+        out.beta_pss = 0.0;
+    } else {
+        out.beta_pss = 0.0;
+    }
+}

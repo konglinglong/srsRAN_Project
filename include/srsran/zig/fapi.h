@@ -133,6 +133,48 @@ void srsran_fapi_zig_convert_prach_mac_to_fapi(uint32_t pci, uint32_t format, in
                                                uint32_t* out_start_preamble_index, uint32_t* out_nof_preamble_indices);
 
 
+
+struct srsran_fapi_zig_csi_rs_phy_config {
+  uint32_t sfn;
+  uint32_t slot;
+  uint32_t scs;
+  uint32_t cp;
+  uint32_t start_rb;
+  uint32_t nof_rb;
+  uint32_t cell_bandwidth_prb;
+  uint32_t row;
+  uint32_t freq_mask;
+  uint32_t k_ref_count;
+  uint32_t k_ref[8];
+  uint32_t symbol_l0;
+  uint32_t symbol_l1;
+  uint32_t cdm;
+  uint32_t freq_density;
+  uint32_t scrambling_id;
+  uint32_t power_control_offset_ss;
+  int32_t  amplitude_db;
+  uint32_t nof_ports;
+};
+void srsran_fapi_zig_convert_csi_rs_fapi_to_phy(const struct srsran_fapi_zig_csi_rs_phy_config* in,
+                                                struct srsran_fapi_zig_csi_rs_phy_config* out);
+
+struct srsran_fapi_zig_ssb_phy_config {
+  uint32_t sfn;
+  uint32_t slot;
+  uint32_t scs;
+  uint32_t phys_cell_id;
+  uint32_t ssb_idx;
+  uint32_t l_max;
+  uint32_t subcarrier_offset;
+  uint32_t offset_pointA;
+  uint32_t pattern_case;
+  uint32_t common_scs;
+  float    beta_pss;
+};
+void srsran_fapi_zig_convert_ssb_fapi_to_phy(const struct srsran_fapi_zig_ssb_phy_config* in,
+                                             struct srsran_fapi_zig_ssb_phy_config* out);
+
+
 #ifdef __cplusplus
 }
 #endif
