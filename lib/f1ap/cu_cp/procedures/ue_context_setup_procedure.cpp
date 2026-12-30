@@ -191,12 +191,26 @@ f1ap_ue_context_setup_response ue_context_setup_procedure::handle_procedure_resu
   resp.ue_index = request.ue_index;
   resp.success  = false;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t result_action = srsran_proto_zig_f1ap_cu_ue_context_setup_result(
+      ue_ctxt != nullptr ? 1 : 0,
+      transaction_sink.successful() ? 1 : 0,
+      transaction_sink.failed() ? 1 : 0);
+  if (result_action == 0) {
+#else
   if (ue_ctxt == nullptr) {
+#endif
     logger.warning("ue={} proc=\"{}\" failed", request.ue_index, name());
     return resp;
   }
 
-  if (transaction_sink.successful()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      result_action == 1
+#else
+      transaction_sink.successful()
+#endif
+  ) {
     const auto& asn1_resp = transaction_sink.response();
 
     // Update gNB DU F1AP ID in F1AP UE context.
@@ -216,7 +230,13 @@ f1ap_ue_context_setup_response ue_context_setup_procedure::handle_procedure_resu
 
   // Procedure failed.
 
-  if (transaction_sink.failed()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      result_action == 2
+#else
+      transaction_sink.failed()
+#endif
+  ) {
     logger.warning("{}: Procedure failed. Cause: {}",
                    f1ap_ue_log_prefix{ue_ctxt->ue_ids, name()},
                    get_cause_str(transaction_sink.failure()->cause));

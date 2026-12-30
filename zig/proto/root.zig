@@ -1671,3 +1671,22 @@ pub export fn srsran_proto_zig_e2_indication_action_decision(action_type: u32, r
         else => 0, // unknown
     };
 }
+
+pub export fn srsran_proto_zig_transaction_result_action(successful: c_int, failed: c_int) callconv(.c) u32 {
+    if (successful != 0) return 1;
+    if (failed != 0) return 2;
+    return 3;
+}
+
+pub export fn srsran_proto_zig_f1ap_cu_ue_context_setup_result(
+    ue_ctxt_present: c_int,
+    successful: c_int,
+    failed: c_int,
+) callconv(.c) u32 {
+    if (ue_ctxt_present == 0) return 0;
+    return srsran_proto_zig_transaction_result_action(successful, failed);
+}
+
+pub export fn srsran_proto_zig_f1ap_cu_ue_context_mod_result(successful: c_int, failed: c_int) callconv(.c) u32 {
+    return srsran_proto_zig_transaction_result_action(successful, failed);
+}

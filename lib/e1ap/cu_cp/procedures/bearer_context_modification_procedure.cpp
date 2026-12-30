@@ -23,6 +23,9 @@
 #include "bearer_context_modification_procedure.h"
 #include "../e1ap_cu_cp_asn1_helpers.h"
 #include "cu_cp/ue_context/e1ap_bearer_transaction_manager.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -68,12 +71,24 @@ bearer_context_modification_procedure::create_bearer_context_modification_result
 {
   e1ap_bearer_context_modification_response res{};
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t result_action = srsran_proto_zig_transaction_result_action(
+      transaction_sink.successful() ? 1 : 0, transaction_sink.failed() ? 1 : 0);
+  if (result_action == 1) {
+#else
   if (transaction_sink.successful()) {
+#endif
     const asn1::e1ap::bearer_context_mod_resp_s& resp = transaction_sink.response();
     fill_e1ap_bearer_context_modification_response(res, resp);
 
     logger.log_debug("\"{}\" finalized", name());
-  } else if (transaction_sink.failed()) {
+  } else if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      result_action == 2
+#else
+      transaction_sink.failed()
+#endif
+  ) {
     const asn1::e1ap::bearer_context_mod_fail_s& fail = transaction_sink.failure();
     fill_e1ap_bearer_context_modification_response(res, fail);
 

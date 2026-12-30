@@ -493,6 +493,15 @@ uint32_t srsran_proto_zig_e2_subscription_setup_precheck(int ran_function_suppor
 uint32_t srsran_proto_zig_e2_subscription_delete_found(int subscription_exists);
 uint32_t srsran_proto_zig_e2_indication_action_decision(uint32_t action_type, int report_ready);
 
+
+/* F1AP/E1AP procedure result classification.
+   transaction_result_action: 1 successful, 2 failed, 3 timeout/cancelled.
+   f1ap_cu_ue_context_setup_result: 0 missing UE context, 1 successful, 2 failed, 3 timeout.
+   f1ap_cu_ue_context_mod_result: 1 successful, 2 failed, 3 timeout. */
+uint32_t srsran_proto_zig_transaction_result_action(int successful, int failed);
+uint32_t srsran_proto_zig_f1ap_cu_ue_context_setup_result(int ue_ctxt_present, int successful, int failed);
+uint32_t srsran_proto_zig_f1ap_cu_ue_context_mod_result(int successful, int failed);
+
 #ifdef __cplusplus
 }
 #endif

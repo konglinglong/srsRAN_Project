@@ -25,6 +25,9 @@
 #include "asn1_helpers.h"
 #include "srsran/f1ap/f1ap_message.h"
 #include "srsran/ran/cause/ngap_cause.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -104,14 +107,26 @@ f1ap_ue_context_modification_response ue_context_modification_procedure::create_
 
   auto logger_prefix = f1ap_ue_log_prefix{ue_ctxt.ue_ids, name()};
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t result_action = srsran_proto_zig_f1ap_cu_ue_context_mod_result(
+      transaction_sink.successful() ? 1 : 0, transaction_sink.failed() ? 1 : 0);
+  if (result_action == 1) {
+#else
   if (transaction_sink.successful()) {
+#endif
     const asn1::f1ap::ue_context_mod_resp_s& resp = transaction_sink.response();
 
     logger.info("{}: Procedure finished successfully", logger_prefix);
 
     fill_f1ap_ue_context_modification_response(res, resp);
 
-  } else if (transaction_sink.failed()) {
+  } else if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      result_action == 2
+#else
+      transaction_sink.failed()
+#endif
+  ) {
     const asn1::f1ap::ue_context_mod_fail_s& fail = transaction_sink.failure();
 
     logger.warning("{}: Procedure failed. Cause: {}", logger_prefix, get_cause_str(fail->cause));

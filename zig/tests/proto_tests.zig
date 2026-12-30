@@ -549,3 +549,15 @@ test "M6 E2 subscription and indication decisions" {
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e2_indication_action_decision(1, 0));
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2_indication_action_decision(2, 1));
 }
+
+test "M6 F1AP/E1AP procedure result classification" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_transaction_result_action(1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_transaction_result_action(0, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_transaction_result_action(0, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_cu_ue_context_setup_result(0, 1, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_cu_ue_context_setup_result(1, 1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_cu_ue_context_setup_result(1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_f1ap_cu_ue_context_setup_result(1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_cu_ue_context_mod_result(1, 0));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_f1ap_cu_ue_context_mod_result(0, 0));
+}
