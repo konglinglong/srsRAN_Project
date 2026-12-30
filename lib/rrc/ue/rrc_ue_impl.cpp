@@ -25,6 +25,9 @@
 #include "srsran/asn1/rrc_nr/rrc_nr.h"
 #include "srsran/support/cpu_architecture_info.h"
 #include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_cp;
@@ -81,10 +84,21 @@ void rrc_ue_impl::create_srb(const srb_creation_message& msg)
   logger.log_debug("Creating {}", msg.srb_id);
 
   // create adapter objects and PDCP bearer as needed
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t srb_action = srsran_proto_zig_rrc_srb_create_action(static_cast<uint32_t>(msg.srb_id));
+  if (srb_action == 0) {
+#else
   if (msg.srb_id == srb_id_t::srb0) {
+#endif
     // SRB0 is already set up
     return;
-  } else if (msg.srb_id <= srb_id_t::srb2) {
+  } else if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srb_action == 1
+#else
+      msg.srb_id <= srb_id_t::srb2
+#endif
+  ) {
     auto&    cpu_desc  = cpu_architecture_info::get();
     uint32_t nof_cores = cpu_desc.get_host_nof_available_cpus();
 

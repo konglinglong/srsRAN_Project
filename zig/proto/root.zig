@@ -1958,3 +1958,17 @@ pub export fn srsran_proto_zig_f1ap_du_release_request_cause(is_rlf_mac: c_int, 
     if (is_rlf_mac != 0) return 1;
     return 0;
 }
+
+pub export fn srsran_proto_zig_rrc_srb_create_action(srb_id: u32) callconv(.c) u32 {
+    if (srb_id == 0) return 0;
+    if (srb_id <= 2) return 1;
+    return 2;
+}
+
+pub export fn srsran_proto_zig_ngap_should_update_amf_id(current_valid: c_int, current_matches: c_int) callconv(.c) u32 {
+    return if (current_valid == 0 or current_matches == 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_ue_context_setup_dispatch(du_id_present: c_int, ue_found: c_int) callconv(.c) u32 {
+    return if (du_id_present != 0 and ue_found != 0) 1 else 2;
+}

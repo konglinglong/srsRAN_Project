@@ -604,6 +604,16 @@ uint32_t srsran_proto_zig_f1ap_du_dl_rrc_state_pending(int no_config, int old_id
 uint32_t srsran_proto_zig_f1ap_du_release_request_precheck(int ue_found, int gnb_cu_id_valid, int marked_for_release);
 uint32_t srsran_proto_zig_f1ap_du_release_request_cause(int is_rlf_mac, int is_rlf_rlc);
 
+
+/* RRC SRB creation action: 0 skip (SRB0), 1 create SRB1/2, 2 invalid SRB. */
+uint32_t srsran_proto_zig_rrc_srb_create_action(uint32_t srb_id);
+
+/* NGAP AMF UE NGAP ID update decision: 1 if current ID is invalid or differs, 0 if equal. */
+uint32_t srsran_proto_zig_ngap_should_update_amf_id(int current_valid, int current_matches);
+
+/* F1AP DU UE context setup dispatch: 1 reuse existing DU UE index, 2 allocate free index. */
+uint32_t srsran_proto_zig_f1ap_du_ue_context_setup_dispatch(int du_id_present, int ue_found);
+
 #ifdef __cplusplus
 }
 #endif

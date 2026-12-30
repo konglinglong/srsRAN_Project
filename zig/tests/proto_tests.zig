@@ -698,3 +698,18 @@ test "M6 F1AP DU DL RRC state and release request decisions" {
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_release_request_cause(1, 0));
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_release_request_cause(0, 0));
 }
+
+test "M6 RRC SRB creation, NGAP AMF ID update and F1AP DU setup dispatch" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_srb_create_action(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_srb_create_action(1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_srb_create_action(2));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_rrc_srb_create_action(3));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_should_update_amf_id(0, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_should_update_amf_id(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_should_update_amf_id(1, 1));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_ue_context_setup_dispatch(1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_du_ue_context_setup_dispatch(1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_du_ue_context_setup_dispatch(0, 1));
+}

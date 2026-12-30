@@ -170,6 +170,20 @@ void f1ap_du_impl::handle_ue_context_setup_request(const asn1::f1ap::ue_context_
 {
   du_ue_index_t du_ue_index = INVALID_DU_UE_INDEX;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const f1ap_du_ue* existing_ue = nullptr;
+  if (msg->gnb_du_ue_f1ap_id_present) {
+    existing_ue = ues.find(int_to_gnb_du_ue_f1ap_id(msg->gnb_du_ue_f1ap_id));
+  }
+  const uint32_t dispatch_action = srsran_proto_zig_f1ap_du_ue_context_setup_dispatch(
+      msg->gnb_du_ue_f1ap_id_present ? 1 : 0, existing_ue != nullptr ? 1 : 0);
+  if (dispatch_action == 1) {
+    du_ue_index = existing_ue->context.ue_index;
+  } else {
+    // UE does not exist. Request free du ue index to schedule procedure.
+    du_ue_index = du_mng.find_free_ue_index();
+  }
+#else
   if (msg->gnb_du_ue_f1ap_id_present) {
     const gnb_du_ue_f1ap_id_t gnb_du_ue_f1ap_id = int_to_gnb_du_ue_f1ap_id(msg->gnb_du_ue_f1ap_id);
     const f1ap_du_ue*         u                 = ues.find(gnb_du_ue_f1ap_id);
@@ -181,6 +195,7 @@ void f1ap_du_impl::handle_ue_context_setup_request(const asn1::f1ap::ue_context_
     // UE does not exist. Request free du ue index to schedule procedure.
     du_ue_index = du_mng.find_free_ue_index();
   }
+#endif
 
   // Schedule UE Context Setup Procedure.
   du_mng.get_ue_handler(du_ue_index)

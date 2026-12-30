@@ -759,8 +759,14 @@ void ngap_impl::handle_ue_context_release_command(const asn1::ngap::ue_context_r
     }
 
     // Update AMF UE ID.
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const amf_ue_id_t current_amf_id = ue_ctxt_list[ran_ue_id].ue_ids.amf_ue_id;
+    if (srsran_proto_zig_ngap_should_update_amf_id(current_amf_id != amf_ue_id_t::invalid ? 1 : 0,
+                                                    current_amf_id == amf_ue_id ? 1 : 0) != 0) {
+#else
     if (ue_ctxt_list[ran_ue_id].ue_ids.amf_ue_id == amf_ue_id_t::invalid or
         ue_ctxt_list[ran_ue_id].ue_ids.amf_ue_id != amf_ue_id) {
+#endif
       ue_ctxt_list.update_amf_ue_id(ran_ue_id, amf_ue_id);
     }
   }
@@ -783,7 +789,11 @@ void ngap_impl::handle_ue_context_release_command(const asn1::ngap::ue_context_r
   }
 
   // Add AMF UE ID to UE, if its not set.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_ngap_should_update_amf_id(ue_ctxt.ue_ids.amf_ue_id != amf_ue_id_t::invalid ? 1 : 0, 1) != 0) {
+#else
   if (ue_ctxt.ue_ids.amf_ue_id == amf_ue_id_t::invalid) {
+#endif
     ue_ctxt_list.update_amf_ue_id(ran_ue_id, amf_ue_id);
   }
 
