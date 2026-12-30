@@ -25,7 +25,7 @@
 | M10 | 射频/RU/OFH/HAL | `tests/unittests/{radio,ru,ofh,hal}/*`、`tests/integrationtests/ofh/*` | 插件/工厂 ABI、ZMQ/UHD 路径、RF failure 计数、OFH 时序/窗口、DPDK 可选构建、30 分钟长稳 | 先 ZMQ 后双 B210 | 双 B210 RF failure=0；长稳通过 |
 | M11 | apps 装配 | `tests/unittests/apps/*`、全量测试 | 进程生命周期/信号/配置/日志/指标、黑盒启动、全量回归 | ZMQ + 双 B210 长稳 | 无自研 C++；全量门禁通过 |
 
-## 3. 当前迭代（M0/M1/M2/M3 完成）
+## 3. 当前迭代（M0/M1/M2/M3/M4 完成）
 
 - M0：建立基线报告、测试矩阵和 ADR；归档已有 B210 结果。
 - M1：`build.zig` 编排、`zig fmt --check`、Zig 单测、C++ ABI 烟雾测试。
@@ -33,4 +33,4 @@
 - M3：`support`/`srslog` Zig C ABI 与核心算法迁移（含 YAML 展平、priority queue 调度、execution manager 事务、byte_buffer trim/linearize/chain 布局、text/JSON formatter 结构化排版、sink 文件/流/syslog helper 与 srslog_c 级别转换）；Zig 单测 67/67；support 标签测试 541/541；srslog 11/11；`zig build test` 53/53；ZeroMQ 冒烟通过（crc=OK 45）；覆盖率人工评审完成；双 B210 抽检通过（双向 ping 0% 丢包，RF failure=0）。
 - M2 证据：`docs/migration/M2_REPORT.md`、`docs/migration/M2_BENCH_RESULTS.txt`、`docs/migration/M2_COVERAGE_REVIEW.md`、`docs/migration/M2_ZMQ_SMOKE.md`。
 - M3 证据：`docs/migration/M3_REPORT.md`、`docs/migration/M3_COVERAGE_REVIEW.md`、`docs/migration/M3_ZMQ_SMOKE.md`。
-- M4（进行中）：完成 `config_yaml` `to_config` Zig 遍历、`pcap` 基础模块与首批 appconfig validator（security NEA/NIA、F1U S-NSSAI/5QI、PLMN/TAC）迁移；Zig 单测 74/74；`zig build test` 64/64（含 pcap 11/11）；配置序列化输出与 M3 基线逐字节一致；非法安全算法配置诊断通过；ZeroMQ 冒烟通过（crc=OK 46、双向 ping 0% 丢包）。证据：`docs/migration/M4_PROGRESS.md`。
+- M4：完成 `config_yaml` 双向 Zig 遍历、appconfig 校验/自动推导（security、F1U、PLMN/TAC、logger、expert execution、du 地址、supported TA autoderive）、`pcap` 格式与 header 写入迁移；Zig 单测 77/77；`zig build test` 64/64（含 pcap 11/11）；34/34 配置解析退出码与基线一致；非法配置诊断/退出码一致；ZeroMQ 冒烟通过（crc=OK 46、双向 ping 0% 丢包）；B210 配置解析一致。证据：`docs/migration/M4_REPORT.md`、`docs/migration/M4_CONFIG_MATRIX.txt`、`docs/migration/M4_INVALID_CONFIG_DIAGNOSTICS.txt`。

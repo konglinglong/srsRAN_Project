@@ -1,0 +1,13 @@
+M4 非法配置诊断基线对比（旧 C++ gNB vs 当前 Zig 配置路径 gNB，均不带 --dryrun）
+
+配置 gnb_invalid_nea.yaml: cu_cp.security.nea_pref_list = "NEA0, NEA9"
+旧实现 exit=1: Invalid ciphering algorithm. Valid values are "nea0", "nia1", "nia2" and "nia3". algo=nea9
+新实现 exit=1: Invalid ciphering algorithm. Valid values are "nea0", "nia1", "nia2" and "nia3". algo=nea9
+诊断文本与退出码一致: MATCH=True
+
+配置 gnb_invalid_nia.yaml: cu_cp.security.nia_pref_list = "NIA1, NIA0"
+旧实现 exit=1: NIA0 cannot be selected in the algorithm preferences.
+新实现 exit=1: NIA0 cannot be selected in the algorithm preferences.
+诊断文本与退出码一致: MATCH=True
+
+配置样例全量解析/退出码矩阵见 M4_CONFIG_MATRIX.txt：PARSE_EXIT_MATCH 34/34

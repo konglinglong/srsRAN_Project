@@ -270,9 +270,9 @@ TDD 不要求机械地为已有代码补写形式化测试；对无法直接 TDD
 - 日志格式、级别、sink 行为与基线一致；
 - ZeroMQ 端到端快速回归通过；若本阶段修改实时执行器/线程路径，增加一次双 USRP B210 抽检且 gNB RF failure 仍为 0。
 
-### M4 应用配置、工具与 `pcap`（6–10 人周）——进行中
+### M4 应用配置、工具与 `pcap`（6–10 人周）——已完成
 
-> 已完成首批切片（`config_yaml` 双向适配、`pcap` 基础模块）与验证记录见 `docs/migration/M4_PROGRESS.md`。
+> 完成证据、配置矩阵与退出条件核对见 `docs/migration/M4_REPORT.md`、`docs/migration/M4_CONFIG_MATRIX.txt` 与 `docs/migration/M4_INVALID_CONFIG_DIAGNOSTICS.txt`。
 
 工作：
 

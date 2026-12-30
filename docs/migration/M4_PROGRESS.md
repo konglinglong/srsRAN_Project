@@ -1,3 +1,5 @@
+> 本文件为 M4 过程记录；最终完成报告与退出核对见 `docs/migration/M4_REPORT.md`。
+
 # M4 进展记录：应用配置、工具与 pcap
 
 - 状态：In Progress（首批切片已完成）
