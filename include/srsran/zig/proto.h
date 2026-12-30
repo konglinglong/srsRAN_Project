@@ -409,6 +409,20 @@ void srsran_proto_zig_cu_cp_compute_security_setup_decision(
     uint32_t                                     e1ap_confidentiality_result,
     struct srsran_proto_zig_cu_cp_security_setup_decision* out);
 
+
+/* CU-CP cell measurement helpers. */
+int srsran_proto_zig_cu_cp_validate_meas_neighbor(int neighbor_exists, int neighbor_complete);
+int srsran_proto_zig_cu_cp_find_strongest_neighbor(int             has_serving_rsrp,
+                                                   uint32_t        serving_rsrp,
+                                                   const uint32_t* neighbor_has_rsrp,
+                                                   const uint32_t* neighbor_rsrp,
+                                                   const uint32_t* neighbor_has_pci,
+                                                   const uint32_t* neighbor_pci,
+                                                   size_t          neighbor_count,
+                                                   uint32_t        rsrp_offset,
+                                                   uint32_t*       out_pci,
+                                                   uint32_t*       out_max_rsrp);
+
 #ifdef __cplusplus
 }
 #endif

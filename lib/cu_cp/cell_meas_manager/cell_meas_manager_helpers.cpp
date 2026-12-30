@@ -130,6 +130,20 @@ bool srsran::srs_cu_cp::is_complete(const cell_meas_manager_cfg& cfg)
   // Verify each neighbor cell has a valid config.
   for (const auto& cell : cfg.cells) {
     for (const auto& ncell : cell.second.ncells) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+      const auto ncell_it = cfg.cells.find(ncell.nci);
+      const int  exists   = ncell_it != cfg.cells.end() ? 1 : 0;
+      const int  complete = exists != 0 and is_complete(ncell_it->second.serving_cell_cfg) ? 1 : 0;
+      const int  reason   = srsran_proto_zig_cu_cp_validate_meas_neighbor(exists, complete);
+      if (reason == 1) {
+        srslog::fetch_basic_logger(LOG_CHAN).error("No config for cell id {} found", ncell.nci);
+        return false;
+      }
+      if (reason == 2) {
+        srslog::fetch_basic_logger(LOG_CHAN).error("Measurement config for cell id {} is not complete", ncell.nci);
+        return false;
+      }
+#else
       // Verify NCI is present.
       if (cfg.cells.find(ncell.nci) == cfg.cells.end()) {
         srslog::fetch_basic_logger(LOG_CHAN).error("No config for cell id {} found", ncell.nci);
@@ -141,6 +155,7 @@ bool srsran::srs_cu_cp::is_complete(const cell_meas_manager_cfg& cfg)
         srslog::fetch_basic_logger(LOG_CHAN).error("Measurement config for cell id {} is not complete", ncell.nci);
         return false;
       }
+#endif
     }
   }
 

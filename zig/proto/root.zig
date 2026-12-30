@@ -1498,3 +1498,52 @@ pub export fn srsran_proto_zig_cu_cp_compute_security_setup_decision(
         out.ciphering_enabled = if (confidentiality_ind == 0) 1 else 0;
     }
 }
+
+pub export fn srsran_proto_zig_cu_cp_validate_meas_neighbor(neighbor_exists: c_int, neighbor_complete: c_int) callconv(.c) c_int {
+    if (neighbor_exists == 0) return 1;
+    if (neighbor_complete == 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_find_strongest_neighbor(
+    has_serving_rsrp: c_int,
+    serving_rsrp: u32,
+    neighbor_has_rsrp_opt: ?[*]const u32,
+    neighbor_rsrp_opt: ?[*]const u32,
+    neighbor_has_pci_opt: ?[*]const u32,
+    neighbor_pci_opt: ?[*]const u32,
+    neighbor_count: usize,
+    rsrp_offset: u32,
+    out_pci_opt: ?*u32,
+    out_max_rsrp_opt: ?*u32,
+) callconv(.c) c_int {
+    const out_pci = out_pci_opt orelse return 0;
+    const out_max = out_max_rsrp_opt orelse return 0;
+    if (has_serving_rsrp == 0) return 0;
+    if (neighbor_count == 0) return 0;
+    const has_rsrp = neighbor_has_rsrp_opt orelse return 0;
+    const rsrp = neighbor_rsrp_opt orelse return 0;
+    const has_pci = neighbor_has_pci_opt orelse return 0;
+    const pci = neighbor_pci_opt orelse return 0;
+    var max_rsrp = serving_rsrp;
+    var found: c_int = 0;
+    var strongest_pci: u32 = 0;
+    for (0..neighbor_count) |i| {
+        if (has_rsrp[i] == 0) continue;
+        if (rsrp[i] > max_rsrp +| rsrp_offset) {
+            max_rsrp = rsrp[i];
+            if (has_pci[i] != 0) {
+                strongest_pci = pci[i];
+                found = 1;
+            } else {
+                strongest_pci = 0;
+                found = 0;
+            }
+        }
+    }
+    if (found != 0) {
+        out_pci.* = strongest_pci;
+        out_max.* = max_rsrp;
+    }
+    return found;
+}

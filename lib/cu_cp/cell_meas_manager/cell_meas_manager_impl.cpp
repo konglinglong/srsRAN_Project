@@ -26,6 +26,9 @@
 #include "srsran/rrc/meas_types.h"
 #include "srsran/support/compiler.h"
 #include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include <utility>
 
 using namespace srsran;
@@ -213,6 +216,46 @@ static std::optional<pci_t> find_strongest_neighbor(ue_index_t              ue_i
       serv_cell_rsrp = get_ssb_rsrp(meas_results.meas_result_serving_mo_list[0].meas_result_serving_cell);
     }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+    if (serv_cell_rsrp.has_value()) {
+      const auto& reports = meas_results.meas_result_neigh_cells.value().meas_result_list_nr;
+      std::vector<uint32_t> has_rsrp;
+      std::vector<uint32_t> rsrp;
+      std::vector<uint32_t> has_pci;
+      std::vector<uint32_t> pci;
+      has_rsrp.reserve(reports.size());
+      rsrp.reserve(reports.size());
+      has_pci.reserve(reports.size());
+      pci.reserve(reports.size());
+      for (const auto& report : reports) {
+        const auto neighbor_rsrp = get_ssb_rsrp(report);
+        has_rsrp.push_back(neighbor_rsrp.has_value() ? 1U : 0U);
+        rsrp.push_back(neighbor_rsrp.has_value() ? static_cast<uint32_t>(neighbor_rsrp.value()) : 0U);
+        has_pci.push_back(report.pci.has_value() ? 1U : 0U);
+        pci.push_back(report.pci.has_value() ? static_cast<uint32_t>(report.pci.value()) : 0U);
+      }
+      uint32_t out_pci      = 0;
+      uint32_t out_max_rsrp = 0;
+      if (srsran_proto_zig_cu_cp_find_strongest_neighbor(
+              serv_cell_rsrp.has_value() ? 1 : 0,
+              static_cast<uint32_t>(serv_cell_rsrp.value()),
+              has_rsrp.empty() ? nullptr : has_rsrp.data(),
+              rsrp.empty() ? nullptr : rsrp.data(),
+              has_pci.empty() ? nullptr : has_pci.data(),
+              pci.empty() ? nullptr : pci.data(),
+              pci.size(),
+              static_cast<uint32_t>(periodic_ho_rsrp_offset.value_or(0)),
+              &out_pci,
+              &out_max_rsrp) != 0) {
+        strongest_neighbor = static_cast<pci_t>(out_pci);
+        logger.info("ue={}: Neighbor PCI={} (ssb_rsrp={}) stronger than current serving cell (ssb_rsrp={})",
+                    ue_index,
+                    strongest_neighbor.value(),
+                    out_max_rsrp,
+                    serv_cell_rsrp.value());
+      }
+    }
+#else
     if (serv_cell_rsrp.has_value()) {
       uint8_t max_rsrp = serv_cell_rsrp.value();
 
@@ -235,6 +278,7 @@ static std::optional<pci_t> find_strongest_neighbor(ue_index_t              ue_i
                     serv_cell_rsrp.value());
       }
     }
+#endif
   }
   return strongest_neighbor;
 }

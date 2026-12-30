@@ -465,3 +465,21 @@ test "M6 CU-CP PDU session setup security decision" {
     try std.testing.expectEqual(@as(u32, 0), decision.ciphering_enabled);
     try std.testing.expectEqual(@as(u32, 0), decision.missing_security_result);
 }
+
+test "M6 CU-CP measurement neighbor validation and strongest neighbor selection" {
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_cu_cp_validate_meas_neighbor(1, 1));
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_cu_cp_validate_meas_neighbor(0, 1));
+    try std.testing.expectEqual(@as(c_int, 2), proto.srsran_proto_zig_cu_cp_validate_meas_neighbor(1, 0));
+
+    const has = [_]u32{ 1, 1, 0, 1 };
+    const rsrp = [_]u32{ 40, 55, 90, 60 };
+    const has_pci = [_]u32{ 1, 1, 1, 1 };
+    const pci = [_]u32{ 10, 11, 12, 13 };
+    var out_pci: u32 = 0;
+    var out_max: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_cu_cp_find_strongest_neighbor(1, 50, &has, &rsrp, &has_pci, &pci, has.len, 3, &out_pci, &out_max));
+    try std.testing.expectEqual(@as(u32, 13), out_pci);
+    try std.testing.expectEqual(@as(u32, 60), out_max);
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_cu_cp_find_strongest_neighbor(0, 50, &has, &rsrp, &has_pci, &pci, has.len, 0, &out_pci, &out_max));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_cu_cp_find_strongest_neighbor(1, 100, &has, &rsrp, &has_pci, &pci, has.len, 0, &out_pci, &out_max));
+}
