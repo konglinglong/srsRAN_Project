@@ -21,6 +21,10 @@
  */
 
 #include "ue_manager_impl.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
+#include <vector>
 #include "srsran/cu_cp/cu_cp_configuration.h"
 #include "srsran/cu_cp/security_manager_config.h"
 
@@ -333,6 +337,30 @@ std::vector<cu_cp_metrics_report::ue_info> ue_manager::handle_ue_metrics_report_
 
 ue_index_t ue_manager::allocate_ue_index()
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (ues.size() == max_nof_ues) {
+    return ue_index_t::invalid;
+  }
+  std::vector<uint32_t> used;
+  used.reserve(ues.size());
+  for (const auto& item : ues) {
+    used.push_back(static_cast<uint32_t>(ue_index_to_uint(item.first)));
+  }
+  uint32_t out_id = 0;
+  uint32_t out_next = 0;
+  if (srsran_proto_zig_allocate_wrapped_id(static_cast<uint32_t>(ue_index_to_uint(next_ue_index)),
+                                           static_cast<uint32_t>(ue_index_t::min),
+                                           static_cast<uint32_t>(ue_index_t::max),
+                                           used.empty() ? nullptr : used.data(),
+                                           used.size(),
+                                           &out_id,
+                                           &out_next) == 0) {
+    return ue_index_t::invalid;
+  }
+  next_ue_index = uint_to_ue_index(out_next);
+  return uint_to_ue_index(out_id);
+#else
+
   // return invalid when no UE index is available
   if (ues.size() == max_nof_ues) {
     return ue_index_t::invalid;
@@ -362,4 +390,6 @@ ue_index_t ue_manager::allocate_ue_index()
   }
 
   return ue_index_t::invalid;
+#endif
 }
+

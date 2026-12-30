@@ -21,6 +21,10 @@
  */
 
 #include "ue_manager.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
+#include <vector>
 #include "srsran/support/async/execute_on_blocking.h"
 
 using namespace srsran;
@@ -149,6 +153,25 @@ async_task<void> ue_manager::remove_ue(ue_index_t ue_index)
 
 ue_index_t ue_manager::get_next_ue_index()
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  std::vector<uint32_t> used;
+  used.reserve(ue_db.size());
+  for (const auto& item : ue_db) {
+    used.push_back(static_cast<uint32_t>(item.first));
+  }
+  uint32_t out_id = 0;
+  uint32_t out_next = 0;
+  if (srsran_proto_zig_allocate_wrapped_id(0,
+                                           static_cast<uint32_t>(MIN_UE_INDEX),
+                                           static_cast<uint32_t>(MAX_UE_INDEX),
+                                           used.empty() ? nullptr : used.data(),
+                                           used.size(),
+                                           &out_id,
+                                           &out_next) == 0) {
+    return INVALID_UE_INDEX;
+  }
+  return int_to_ue_index(out_id);
+#else
   // Search unallocated UE index
   for (int i = 0; i < MAX_NOF_UES; i++) {
     if (ue_db.find(static_cast<ue_index_t>(i)) == ue_db.end()) {
@@ -157,6 +180,7 @@ ue_index_t ue_manager::get_next_ue_index()
     }
   }
   return INVALID_UE_INDEX;
+#endif
 }
 
 void ue_manager::schedule_ue_async_task(ue_index_t ue_index, async_task<void> task)

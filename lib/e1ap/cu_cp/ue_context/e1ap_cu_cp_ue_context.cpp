@@ -21,6 +21,10 @@
  */
 
 #include "e1ap_cu_cp_ue_context.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
+#include <vector>
 #include "srsran/support/srsran_assert.h"
 
 using namespace srsran;
@@ -78,6 +82,30 @@ void e1ap_ue_context_list::remove_ue(ue_index_t ue_index)
 
 gnb_cu_cp_ue_e1ap_id_t e1ap_ue_context_list::allocate_gnb_cu_cp_ue_e1ap_id()
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (ue_index_to_ue_e1ap_id.size() >= max_nof_supported_ues) {
+    return gnb_cu_cp_ue_e1ap_id_t::invalid;
+  }
+  std::vector<uint32_t> used;
+  used.reserve(ue_index_to_ue_e1ap_id.size());
+  for (const auto& item : ue_index_to_ue_e1ap_id) {
+    used.push_back(static_cast<uint32_t>(gnb_cu_cp_ue_e1ap_id_to_uint(item.second)));
+  }
+  uint32_t out_id = 0;
+  uint32_t out_next = 0;
+  if (srsran_proto_zig_allocate_wrapped_id(static_cast<uint32_t>(next_cu_cp_ue_e1ap_id),
+                                           static_cast<uint32_t>(gnb_cu_cp_ue_e1ap_id_t::min),
+                                           static_cast<uint32_t>(gnb_cu_cp_ue_e1ap_id_t::max),
+                                           used.empty() ? nullptr : used.data(),
+                                           used.size(),
+                                           &out_id,
+                                           &out_next) == 0) {
+    return gnb_cu_cp_ue_e1ap_id_t::invalid;
+  }
+  next_cu_cp_ue_e1ap_id = int_to_gnb_cu_cp_ue_e1ap_id(out_next);
+  return int_to_gnb_cu_cp_ue_e1ap_id(out_id);
+#else
+
   if (ue_index_to_ue_e1ap_id.size() >= max_nof_supported_ues) {
     return gnb_cu_cp_ue_e1ap_id_t::invalid;
   }
@@ -112,6 +140,7 @@ gnb_cu_cp_ue_e1ap_id_t e1ap_ue_context_list::allocate_gnb_cu_cp_ue_e1ap_id()
   }
 
   return gnb_cu_cp_ue_e1ap_id_t::invalid;
+#endif
 }
 
 void e1ap_ue_context_list::update_ue_index(ue_index_t new_ue_index, ue_index_t old_ue_index)

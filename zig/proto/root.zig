@@ -993,3 +993,38 @@ pub export fn srsran_proto_zig_cu_up_pdu_session_setup_precheck(
     if (session_count >= max_sessions) return 2;
     return 0;
 }
+
+pub export fn srsran_proto_zig_allocate_wrapped_id(
+    next: u32,
+    min_id: u32,
+    max_id: u32,
+    used_ids_opt: ?[*]const u32,
+    used_count: usize,
+    out_id_opt: ?*u32,
+    out_next_opt: ?*u32,
+) callconv(.c) c_int {
+    if (min_id > max_id) return 0;
+    const out_id = out_id_opt orelse return 0;
+    const out_next = out_next_opt orelse return 0;
+    const used: []const u32 = if (used_count == 0) &[_]u32{} else (used_ids_opt orelse return 0)[0..used_count];
+    const range: u64 = @as(u64, max_id) - @as(u64, min_id) + 1;
+    var candidate: u32 = if (next < min_id or next > max_id) min_id else next;
+    const max_attempts: u64 = @min(range, @as(u64, used_count) + 1);
+    var attempt: u64 = 0;
+    while (attempt < max_attempts) : (attempt += 1) {
+        var in_use = false;
+        for (used) |x| {
+            if (x == candidate) {
+                in_use = true;
+                break;
+            }
+        }
+        if (!in_use) {
+            out_id.* = candidate;
+            out_next.* = if (candidate == max_id) min_id else candidate + 1;
+            return 1;
+        }
+        candidate = if (candidate == max_id) min_id else candidate + 1;
+    }
+    return 0;
+}

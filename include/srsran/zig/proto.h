@@ -254,6 +254,17 @@ uint32_t srsran_proto_zig_e2_ric_control_response_action(int ack_request_present
 /* CU-UP PDU session setup precheck: 1 already exists, 2 max sessions reached, 0 ok. */
 uint32_t srsran_proto_zig_cu_up_pdu_session_setup_precheck(uint32_t already_exists, uint32_t session_count, uint32_t max_sessions);
 
+
+/* Wrapped ID allocator used by NGAP/F1AP/E1AP/CU-CP/CU-UP contexts.
+   Returns 1 and out_id/out_next on success, 0 if no ID is available. */
+int srsran_proto_zig_allocate_wrapped_id(uint32_t        next,
+                                         uint32_t        min_id,
+                                         uint32_t        max_id,
+                                         const uint32_t* used_ids,
+                                         size_t          used_count,
+                                         uint32_t*       out_id,
+                                         uint32_t*       out_next);
+
 #ifdef __cplusplus
 }
 #endif

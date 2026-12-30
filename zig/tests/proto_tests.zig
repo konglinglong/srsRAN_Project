@@ -268,3 +268,18 @@ test "M6 E1AP/E2/CU-UP request and response decisions" {
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_up_pdu_session_setup_precheck(0, 8, 8));
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_pdu_session_setup_precheck(0, 7, 8));
 }
+
+test "M6 wrapped control-plane ID allocation" {
+    const used = [_]u32{ 0, 1, 3 };
+    var id: u32 = 0;
+    var next: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_allocate_wrapped_id(0, 0, 5, &used, used.len, &id, &next));
+    try std.testing.expectEqual(@as(u32, 2), id);
+    try std.testing.expectEqual(@as(u32, 3), next);
+    const used2 = [_]u32{ 4, 5, 0 };
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_allocate_wrapped_id(5, 0, 5, &used2, used2.len, &id, &next));
+    try std.testing.expectEqual(@as(u32, 1), id);
+    try std.testing.expectEqual(@as(u32, 2), next);
+    const all = [_]u32{ 0, 1, 2 };
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_allocate_wrapped_id(0, 0, 2, &all, all.len, &id, &next));
+}

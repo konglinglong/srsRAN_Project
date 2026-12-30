@@ -31,3 +31,8 @@ add_library(srsran_e1ap_cu_cp
         ue_context/e1ap_cu_cp_ue_context.cpp)
 target_include_directories(srsran_e1ap_cu_cp PRIVATE ..)
 target_link_libraries(srsran_e1ap_cu_cp e1ap_asn1 srsran_e1ap_common srsran_cu_cp)
+
+if (ENABLE_ZIG_PROTO)
+    target_compile_definitions(srsran_e1ap_cu_cp PRIVATE SRSRAN_USE_ZIG_PROTO)
+    target_link_libraries(srsran_e1ap_cu_cp srsran_proto_zig)
+endif()
