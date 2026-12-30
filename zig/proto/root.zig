@@ -2431,3 +2431,27 @@ pub export fn srsran_proto_zig_f1ap_du_rrc_delivery_status_action(
 ) callconv(.c) u32 {
     return if (delivery_ok == 0 and status_requested != 0) 1 else 0;
 }
+
+pub export fn srsran_proto_zig_f1ap_du_release_rrc_delivery_action(success: c_int) callconv(.c) u32 {
+    return if (success != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_rrc_reconfig_flags(
+    selected_algos_present: c_int,
+    ncc_present: c_int,
+    meas_gap_present: c_int,
+    sib1_present: c_int,
+    radio_bearer_has_values: c_int,
+) callconv(.c) u32 {
+    var flags: u32 = 0;
+    if (selected_algos_present != 0) flags |= 1;
+    if (ncc_present != 0) flags |= 2;
+    if (meas_gap_present != 0) flags |= 4;
+    if (sib1_present != 0) flags |= 8;
+    if (radio_bearer_has_values != 0) flags |= 16;
+    return flags;
+}
+
+pub export fn srsran_proto_zig_rrc_transaction_cancel_action(cancelled: c_int) callconv(.c) u32 {
+    return if (cancelled != 0) 1 else 0;
+}

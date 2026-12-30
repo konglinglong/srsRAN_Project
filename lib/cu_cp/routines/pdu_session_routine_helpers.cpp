@@ -188,8 +188,23 @@ bool srsran::srs_cu_cp::fill_rrc_reconfig_args(
     radio_bearer_config.drb_to_release_list.push_back(drb_id);
   }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t reconfig_flags = srsran_proto_zig_cu_cp_rrc_reconfig_flags(
+      selected_algos.has_value() ? 1 : 0,
+      ncc.has_value() ? 1 : 0,
+      du_to_cu_rrc_info.meas_gap_cfg.empty() ? 0 : 1,
+      sib1.empty() ? 0 : 1,
+      radio_bearer_config.contains_values() ? 1 : 0);
+#endif
+
   // If selected security algos, fill securityConfig
-  if (selected_algos) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      (reconfig_flags & 1U) != 0
+#else
+      selected_algos
+#endif
+  ) {
     radio_bearer_config.security_cfg.emplace();
     radio_bearer_config.security_cfg->security_algorithm_cfg.emplace();
     radio_bearer_config.security_cfg->security_algorithm_cfg->ciphering_algorithm      = selected_algos->cipher_algo;
@@ -201,7 +216,13 @@ bool srsran::srs_cu_cp::fill_rrc_reconfig_args(
     rrc_recfg_v1530_ies.ded_nas_msg_list.push_back(nas_pdu.copy());
   }
 
-  if (ncc.has_value()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      (reconfig_flags & 2U) != 0
+#else
+      ncc.has_value()
+#endif
+  ) {
     rrc_recfg_v1530_ies.master_key_upd.emplace();
     rrc_recfg_v1530_ies.master_key_upd.value().key_set_change_ind      = false;
     rrc_recfg_v1530_ies.master_key_upd.value().next_hop_chaining_count = ncc.value(); // TODO: remove hard-coded value
@@ -209,7 +230,13 @@ bool srsran::srs_cu_cp::fill_rrc_reconfig_args(
 
   rrc_reconfig_args.non_crit_ext = rrc_recfg_v1530_ies;
 
-  if (radio_bearer_config.contains_values()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      (reconfig_flags & 16U) != 0
+#else
+      radio_bearer_config.contains_values()
+#endif
+  ) {
     // Fill radio bearer config.
     rrc_reconfig_args.radio_bearer_cfg = radio_bearer_config;
   }
@@ -217,11 +244,23 @@ bool srsran::srs_cu_cp::fill_rrc_reconfig_args(
   rrc_reconfig_args.meas_cfg = rrc_meas_cfg;
 
   // Fill meas gap config.
-  if (!du_to_cu_rrc_info.meas_gap_cfg.empty()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      (reconfig_flags & 4U) != 0
+#else
+      !du_to_cu_rrc_info.meas_gap_cfg.empty()
+#endif
+  ) {
     rrc_reconfig_args.meas_gap_cfg = du_to_cu_rrc_info.meas_gap_cfg.copy();
   }
 
-  if (!sib1.empty()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      (reconfig_flags & 8U) != 0
+#else
+      !sib1.empty()
+#endif
+  ) {
     rrc_reconfig_args.non_crit_ext.value().ded_sib1_delivery = std::move(sib1);
   }
 

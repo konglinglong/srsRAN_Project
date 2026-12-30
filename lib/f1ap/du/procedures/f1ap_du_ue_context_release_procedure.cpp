@@ -70,7 +70,13 @@ void f1ap_du_ue_context_release_procedure::operator()(coro_context<async_task<vo
     // Stop activity in the DRBs before sending the UE's RRC release and performing the UE context removal.
     CORO_AWAIT(ue.du_handler.request_ue_drb_deactivation(ue.context.ue_index));
     CORO_AWAIT_VALUE(success, handle_rrc_container());
-    if (success) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_f1ap_du_release_rrc_delivery_action(success ? 1 : 0) != 0
+#else
+        success
+#endif
+    ) {
       logger.debug("{}: RRC container delivered successfully.", f1ap_log_prefix{ue.context, name()});
 
       // We will apply a guard period between the UE deactivation and removal, to ensure we don't remove the UE RAN

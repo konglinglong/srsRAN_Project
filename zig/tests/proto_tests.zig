@@ -1028,3 +1028,15 @@ test "M6 CU-UP DL UP/PDCP reest and F1AP DU RRC delivery status decisions" {
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_rrc_delivery_status_action(1, 1));
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_rrc_delivery_status_action(0, 0));
 }
+
+test "M6 F1AP release delivery, CU-CP RRC reconfig flags and RRC cancel decisions" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_release_rrc_delivery_action(1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_release_rrc_delivery_action(0));
+
+    try std.testing.expectEqual(@as(u32, 31), proto.srsran_proto_zig_cu_cp_rrc_reconfig_flags(1, 1, 1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_rrc_reconfig_flags(0, 0, 0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 21), proto.srsran_proto_zig_cu_cp_rrc_reconfig_flags(1, 0, 1, 0, 1));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_transaction_cancel_action(1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_transaction_cancel_action(0));
+}

@@ -856,6 +856,16 @@ uint32_t srsran_proto_zig_cu_up_pdcp_reest_action(int pdcp_cfg_present, int rees
 /* F1AP DU RRC delivery status warning action: 1 if delivery failed and status reporting was requested. */
 uint32_t srsran_proto_zig_f1ap_du_rrc_delivery_status_action(int delivery_ok, int status_requested);
 
+
+/* F1AP DU release RRC delivery action: 1 delivered (apply release guard timer), 0 not delivered. */
+uint32_t srsran_proto_zig_f1ap_du_release_rrc_delivery_action(int success);
+
+/* CU-CP RRC reconfiguration flags: bit0 security cfg, bit1 NCC/master key update, bit2 meas gap, bit3 SIB1, bit4 radio bearer cfg. */
+uint32_t srsran_proto_zig_cu_cp_rrc_reconfig_flags(int selected_algos_present, int ncc_present, int meas_gap_present, int sib1_present, int radio_bearer_has_values);
+
+/* RRC transaction cancel action: 1 if transaction was cancelled, 0 if unexpected ID. */
+uint32_t srsran_proto_zig_rrc_transaction_cancel_action(int cancelled);
+
 #ifdef __cplusplus
 }
 #endif
