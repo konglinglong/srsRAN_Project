@@ -452,7 +452,12 @@ static bool update_modify_list_with_ue_ctxt_mod_response(
     const srslog::basic_logger&                  logger)
 {
   // Fail procedure if (single) DRB couldn't be setup.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_cu_cp_f1ap_drb_failure_reason(
+          static_cast<uint32_t>(ue_context_modification_response.drbs_failed_to_be_setup_list.size()), 0) != 0) {
+#else
   if (!ue_context_modification_response.drbs_failed_to_be_setup_list.empty()) {
+#endif
     logger.warning("Couldn't setup {} DRBs at DU",
                    ue_context_modification_response.drbs_failed_to_be_setup_list.size());
     return false;

@@ -22,6 +22,9 @@
 
 #include "ue_context_release_routine.h"
 #include "srsran/ran/cause/ngap_cause_converters.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -63,8 +66,15 @@ void ue_context_release_routine::operator()(coro_context<async_task<cu_cp_ue_con
     release_complete.user_location_info = release_context.user_location_info;
   }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_cu_cp_should_release_bearer_context(
+          e1ap_bearer_ctxt_mng != nullptr ? 1 : 0,
+          static_cast<uint32_t>(
+              ue_mng.find_du_ue(command.ue_index)->get_up_resource_manager().get_pdu_sessions().size())) != 0) {
+#else
   if (e1ap_bearer_ctxt_mng != nullptr and
       not ue_mng.find_du_ue(command.ue_index)->get_up_resource_manager().get_pdu_sessions().empty()) {
+#endif
     // If there is an active E1AP context,
     // prepare Bearer Context Release Command and call E1AP notifier
     bearer_context_release_command.ue_index = command.ue_index;

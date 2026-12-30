@@ -633,3 +633,17 @@ test "M6 E1AP UE add precheck, F1AP full config and CU-UP DRB finalize" {
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_up_drb_setup_finalize(2, 0));
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_drb_setup_finalize(0, 0));
 }
+
+test "M6 CU-CP bearer release, local release and F1AP DRB failure decisions" {
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_cu_cp_should_release_bearer_context(1, 1));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_cu_cp_should_release_bearer_context(0, 1));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_cu_cp_should_release_bearer_context(1, 0));
+
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_cu_cp_should_release_locally(0, 1));
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_cu_cp_should_release_locally(1, 0));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_cu_cp_should_release_locally(1, 1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_f1ap_drb_failure_reason(0, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_f1ap_drb_failure_reason(2, 3));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_f1ap_drb_failure_reason(0, 3));
+}

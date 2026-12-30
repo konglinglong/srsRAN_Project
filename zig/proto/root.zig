@@ -1829,3 +1829,26 @@ pub export fn srsran_proto_zig_cu_up_drb_setup_finalize(
     if (five_qi_configured == 0) return 2;
     return 0;
 }
+
+pub export fn srsran_proto_zig_cu_cp_should_release_bearer_context(
+    e1ap_handler_present: c_int,
+    pdu_session_count: u32,
+) callconv(.c) c_int {
+    return if (e1ap_handler_present != 0 and pdu_session_count != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_should_release_locally(
+    ngap_handler_present: c_int,
+    amf_release_requested: c_int,
+) callconv(.c) c_int {
+    return if (ngap_handler_present == 0 or amf_release_requested == 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_f1ap_drb_failure_reason(
+    failed_setup_count: u32,
+    failed_mod_count: u32,
+) callconv(.c) u32 {
+    if (failed_setup_count != 0) return 1;
+    if (failed_mod_count != 0) return 2;
+    return 0;
+}

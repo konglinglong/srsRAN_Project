@@ -561,6 +561,15 @@ uint32_t srsran_proto_zig_e1ap_ue_context_add_precheck(int ue_index_exists, int 
 uint32_t srsran_proto_zig_f1ap_du_full_config_required(int cu_to_du_ie_exts_present, int cell_group_cfg_present);
 uint32_t srsran_proto_zig_cu_up_drb_setup_finalize(uint32_t nof_flow_success, int five_qi_configured);
 
+
+/* CU-CP control-plane flow decisions.
+   should_release_bearer_context: 1 when E1AP handler exists and PDU sessions are active.
+   should_release_locally: 1 when NGAP handler is absent or AMF release request was not sent.
+   f1ap_drb_failure_reason: 0 ok, 1 failed setup, 2 failed modification. */
+uint32_t srsran_proto_zig_cu_cp_should_release_bearer_context(int e1ap_handler_present, uint32_t pdu_session_count);
+uint32_t srsran_proto_zig_cu_cp_should_release_locally(int ngap_handler_present, int amf_release_requested);
+uint32_t srsran_proto_zig_cu_cp_f1ap_drb_failure_reason(uint32_t failed_setup_count, uint32_t failed_mod_count);
+
 #ifdef __cplusplus
 }
 #endif

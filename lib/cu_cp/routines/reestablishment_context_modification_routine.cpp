@@ -275,14 +275,27 @@ bool reestablishment_context_modification_routine::generate_bearer_context_modif
     up_resource_manager&                             up_resource_manager,
     bool                                             reestablish_pdcp)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t drb_failure = srsran_proto_zig_cu_cp_f1ap_drb_failure_reason(
+      static_cast<uint32_t>(ue_context_modification_resp.drbs_failed_to_be_setup_list.size()),
+      static_cast<uint32_t>(ue_context_modification_resp.drbs_failed_to_be_modified_list.size()));
+  if (drb_failure == 1) {
+#else
   // Fail procedure if (single) DRB couldn't be setup
   if (!ue_context_modification_resp.drbs_failed_to_be_setup_list.empty()) {
+#endif
     logger.warning("Couldn't setup {} DRBs at DU", ue_context_modification_resp.drbs_failed_to_be_setup_list.size());
     return false;
   }
 
   // Fail procedure if (single) DRB couldn't be modified.
-  if (!ue_context_modification_resp.drbs_failed_to_be_modified_list.empty()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      drb_failure == 2
+#else
+      !ue_context_modification_resp.drbs_failed_to_be_modified_list.empty()
+#endif
+  ) {
     logger.warning("Couldn't modify {} DRBs at DU",
                    ue_context_modification_resp.drbs_failed_to_be_modified_list.size());
     return false;

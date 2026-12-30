@@ -22,6 +22,9 @@
 
 #include "ue_amf_context_release_request_routine.h"
 #include "ue_context_release_routine.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_cp;
@@ -47,7 +50,12 @@ void ue_amf_context_release_request_routine::operator()(coro_context<async_task<
     CORO_AWAIT_VALUE(amf_ue_release_requested, ng_release_handler->handle_ue_context_release_request(request));
   }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_cu_cp_should_release_locally(ng_release_handler != nullptr ? 1 : 0,
+                                                   amf_ue_release_requested ? 1 : 0) != 0) {
+#else
   if (not ng_release_handler or not amf_ue_release_requested) {
+#endif
     logger.debug("ue={}: Skipping NG UE Context Release Request. Cause: {}",
                  request.ue_index,
                  ng_release_handler ? "UE does not have an NG UE context" : "NGAP for UE not found");
