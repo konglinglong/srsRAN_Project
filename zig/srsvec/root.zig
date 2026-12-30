@@ -275,6 +275,160 @@ pub fn unwrapArgumentsF32(arguments: []f32, cplx_numbers: []const f32) void {
     arguments[arguments.len - 1] += 2.0 * k * width;
 }
 
+/// Multiplies two float vectors entry-wise.
+pub fn prodF32(z: []f32, x: []const f32, y: []const f32) void {
+    std.debug.assert(x.len == y.len);
+    std.debug.assert(x.len == z.len);
+
+    for (z, x, y) |*out, xi, yi| {
+        out.* = xi * yi;
+    }
+}
+
+/// Multiplies two signed 16-bit integer vectors using wrapping two's-complement arithmetic.
+pub fn prodI16(z: []i16, x: []const i16, y: []const i16) void {
+    std.debug.assert(x.len == y.len);
+    std.debug.assert(x.len == z.len);
+
+    for (z, x, y) |*out, xi, yi| {
+        out.* = xi *% yi;
+    }
+}
+
+/// Multiplies two interleaved complex float vectors.
+pub fn prodCf32(z: []f32, x: []const f32, y: []const f32) void {
+    std.debug.assert(x.len == y.len);
+    std.debug.assert(x.len == z.len);
+    std.debug.assert(x.len % 2 == 0);
+
+    const nof_samples = x.len / 2;
+    for (0..nof_samples) |i| {
+        const xr = x[2 * i];
+        const xi = x[2 * i + 1];
+        const yr = y[2 * i];
+        const yi = y[2 * i + 1];
+        z[2 * i] = xr * yr - xi * yi;
+        z[2 * i + 1] = xr * yi + xi * yr;
+    }
+}
+
+/// Multiplies two interleaved complex float vectors, conjugating the second operand.
+pub fn prodConjCf32(z: []f32, x: []const f32, y: []const f32) void {
+    std.debug.assert(x.len == y.len);
+    std.debug.assert(x.len == z.len);
+    std.debug.assert(x.len % 2 == 0);
+
+    const nof_samples = x.len / 2;
+    for (0..nof_samples) |i| {
+        const xr = x[2 * i];
+        const xi = x[2 * i + 1];
+        const yr = y[2 * i];
+        const yi = -y[2 * i + 1];
+        z[2 * i] = xr * yr - xi * yi;
+        z[2 * i + 1] = xr * yi + xi * yr;
+    }
+}
+
+/// Multiplies complex samples by a complex exponential.
+pub fn prodCexpF32(out: []f32, input: []const f32, norm_freq: f32, initial_phase: f32) void {
+    std.debug.assert(out.len == input.len);
+    std.debug.assert(input.len % 2 == 0);
+
+    const two_pi: f32 = 2.0 * std.math.pi;
+    const osc_angle = two_pi * norm_freq;
+    const osc_re = std.math.cos(osc_angle);
+    const osc_im = std.math.sin(osc_angle);
+    var phase_re = std.math.cos(initial_phase);
+    var phase_im = std.math.sin(initial_phase);
+
+    const nof_samples = input.len / 2;
+    for (0..nof_samples) |i| {
+        const xr = input[2 * i];
+        const xi = input[2 * i + 1];
+        out[2 * i] = xr * phase_re - xi * phase_im;
+        out[2 * i + 1] = xr * phase_im + xi * phase_re;
+
+        const next_re = phase_re * osc_re - phase_im * osc_im;
+        const next_im = phase_re * osc_im + phase_im * osc_re;
+        phase_re = next_re;
+        phase_im = next_im;
+    }
+}
+
+fn prodF32Raw(z: ?[*]f32, x: ?[*]const f32, y: ?[*]const f32, len: usize) c_int {
+    if (len == 0) {
+        return 0;
+    }
+
+    const out = z orelse return -1;
+    const x_ptr = x orelse return -1;
+    const y_ptr = y orelse return -1;
+    prodF32(out[0..len], x_ptr[0..len], y_ptr[0..len]);
+    return 0;
+}
+
+fn prodI16Raw(z: ?[*]i16, x: ?[*]const i16, y: ?[*]const i16, len: usize) c_int {
+    if (len == 0) {
+        return 0;
+    }
+
+    const out = z orelse return -1;
+    const x_ptr = x orelse return -1;
+    const y_ptr = y orelse return -1;
+    prodI16(out[0..len], x_ptr[0..len], y_ptr[0..len]);
+    return 0;
+}
+
+fn prodCf32Raw(z: ?[*]f32, x: ?[*]const f32, y: ?[*]const f32, len: usize) c_int {
+    if (len == 0) {
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const out = z orelse return -1;
+    const x_ptr = x orelse return -1;
+    const y_ptr = y orelse return -1;
+    prodCf32(out[0 .. len * 2], x_ptr[0 .. len * 2], y_ptr[0 .. len * 2]);
+    return 0;
+}
+
+fn prodConjCf32Raw(z: ?[*]f32, x: ?[*]const f32, y: ?[*]const f32, len: usize) c_int {
+    if (len == 0) {
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const out = z orelse return -1;
+    const x_ptr = x orelse return -1;
+    const y_ptr = y orelse return -1;
+    prodConjCf32(out[0 .. len * 2], x_ptr[0 .. len * 2], y_ptr[0 .. len * 2]);
+    return 0;
+}
+
+fn prodCexpF32Raw(
+    out: ?[*]f32,
+    input: ?[*]const f32,
+    len: usize,
+    norm_freq: f32,
+    initial_phase: f32,
+) c_int {
+    if (len == 0) {
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const out_ptr = out orelse return -1;
+    const in_ptr = input orelse return -1;
+    prodCexpF32(out_ptr[0 .. len * 2], in_ptr[0 .. len * 2], norm_freq, initial_phase);
+    return 0;
+}
+
 fn divideF32Raw(
     result: ?[*]f32,
     numerator: ?[*]const f32,
@@ -712,6 +866,52 @@ pub export fn srsvec_zig_accumulate_f32(
     result: ?*f32,
 ) callconv(.c) c_int {
     return accumulateF32Raw(x, len, result);
+}
+
+pub export fn srsvec_zig_prod_f32(
+    z: ?[*]f32,
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    len: usize,
+) callconv(.c) c_int {
+    return prodF32Raw(z, x, y, len);
+}
+
+pub export fn srsvec_zig_prod_i16(
+    z: ?[*]i16,
+    x: ?[*]const i16,
+    y: ?[*]const i16,
+    len: usize,
+) callconv(.c) c_int {
+    return prodI16Raw(z, x, y, len);
+}
+
+pub export fn srsvec_zig_prod_cf32(
+    z: ?[*]f32,
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    len: usize,
+) callconv(.c) c_int {
+    return prodCf32Raw(z, x, y, len);
+}
+
+pub export fn srsvec_zig_prod_conj_cf32(
+    z: ?[*]f32,
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    len: usize,
+) callconv(.c) c_int {
+    return prodConjCf32Raw(z, x, y, len);
+}
+
+pub export fn srsvec_zig_prod_cexp_cf32(
+    out: ?[*]f32,
+    input: ?[*]const f32,
+    len: usize,
+    norm_freq: f32,
+    initial_phase: f32,
+) callconv(.c) c_int {
+    return prodCexpF32Raw(out, input, len, norm_freq, initial_phase);
 }
 
 pub export fn srsvec_zig_divide_f32(

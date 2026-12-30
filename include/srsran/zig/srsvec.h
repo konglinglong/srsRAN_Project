@@ -81,6 +81,25 @@ int srsvec_zig_clip_magnitude_f32(float* y,
 /// \brief Sums float samples into result; empty input produces 0.
 int srsvec_zig_accumulate_f32(const float* x, size_t len, float* result);
 
+/// \brief Multiplies two float vectors entry-wise.
+int srsvec_zig_prod_f32(float* z, const float* x, const float* y, size_t len);
+
+/// \brief Multiplies two i16 vectors using two's-complement wrapping arithmetic.
+int srsvec_zig_prod_i16(int16_t* z, const int16_t* x, const int16_t* y, size_t len);
+
+/// \brief Multiplies two interleaved complex float vectors.
+int srsvec_zig_prod_cf32(float* z, const float* x, const float* y, size_t len);
+
+/// \brief Multiplies two interleaved complex float vectors, conjugating the second operand.
+int srsvec_zig_prod_conj_cf32(float* z, const float* x, const float* y, size_t len);
+
+/// \brief Multiplies complex samples by a complex exponential defined by normalized frequency and initial phase.
+int srsvec_zig_prod_cexp_cf32(float* out,
+                              const float* input,
+                              size_t len,
+                              float norm_freq,
+                              float initial_phase);
+
 /// \brief Divides two float vectors entry-wise, writing zero for abnormal inputs.
 int srsvec_zig_divide_f32(float* result, const float* numerator, const float* denominator, size_t len);
 

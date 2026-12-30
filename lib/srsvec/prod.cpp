@@ -24,10 +24,14 @@
 #include "srsran/srsvec/simd.h"
 #include "srsran/support/math/math_utils.h"
 #include <cmath>
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+#include "srsran/zig/srsvec.h"
+#endif
 
 using namespace srsran;
 using namespace srsvec;
 
+#ifndef SRSRAN_USE_ZIG_SRSVEC
 static void prod_fff_simd(const float* x, const float* y, float* z, std::size_t len)
 {
   std::size_t i = 0;
@@ -202,13 +206,22 @@ static void prod_cexp_simd(cf_t* out, const cf_t* in, float cfo, float initial_p
     phase *= osc;
   }
 }
+#endif
 
 void srsran::srsvec::prod(span<cf_t> z, span<const cf_t> x, span<const cf_t> y)
 {
   srsran_srsvec_assert_size(x, y);
   srsran_srsvec_assert_size(x, z);
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_prod_cf32(reinterpret_cast<float*>(z.data()),
+                                    reinterpret_cast<const float*>(x.data()),
+                                    reinterpret_cast<const float*>(y.data()),
+                                    x.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec prod_cf32 failed with status {}", status);
+#else
   prod_ccc_simd(x.data(), y.data(), z.data(), x.size());
+#endif
 }
 
 void srsran::srsvec::prod(span<float> z, span<const float> x, span<const float> y)
@@ -216,7 +229,12 @@ void srsran::srsvec::prod(span<float> z, span<const float> x, span<const float> 
   srsran_srsvec_assert_size(x, y);
   srsran_srsvec_assert_size(x, z);
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_prod_f32(z.data(), x.data(), y.data(), x.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec prod_f32 failed with status {}", status);
+#else
   prod_fff_simd(x.data(), y.data(), z.data(), x.size());
+#endif
 }
 
 void srsran::srsvec::prod(span<int16_t> z, span<const int16_t> x, span<const int16_t> y)
@@ -224,7 +242,12 @@ void srsran::srsvec::prod(span<int16_t> z, span<const int16_t> x, span<const int
   srsran_srsvec_assert_size(x, y);
   srsran_srsvec_assert_size(x, z);
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_prod_i16(z.data(), x.data(), y.data(), x.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec prod_i16 failed with status {}", status);
+#else
   prod_sss_simd(x.data(), y.data(), z.data(), x.size());
+#endif
 }
 
 void srsran::srsvec::prod_conj(span<cf_t> z, span<const cf_t> x, span<const cf_t> y)
@@ -232,12 +255,29 @@ void srsran::srsvec::prod_conj(span<cf_t> z, span<const cf_t> x, span<const cf_t
   srsran_srsvec_assert_size(x, y);
   srsran_srsvec_assert_size(x, z);
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_prod_conj_cf32(reinterpret_cast<float*>(z.data()),
+                                         reinterpret_cast<const float*>(x.data()),
+                                         reinterpret_cast<const float*>(y.data()),
+                                         x.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec prod_conj_cf32 failed with status {}", status);
+#else
   prod_conj_ccc_simd(x.data(), y.data(), z.data(), x.size());
+#endif
 }
 
 void srsran::srsvec::prod_cexp(span<cf_t> out, span<const cf_t> in, float norm_cfo, float initial_phase)
 {
   srsran_srsvec_assert_size(out, in);
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_prod_cexp_cf32(reinterpret_cast<float*>(out.data()),
+                                         reinterpret_cast<const float*>(in.data()),
+                                         in.size(),
+                                         norm_cfo,
+                                         initial_phase);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec prod_cexp_cf32 failed with status {}", status);
+#else
   prod_cexp_simd(out.data(), in.data(), norm_cfo, initial_phase, in.size());
+#endif
 }

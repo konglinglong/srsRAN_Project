@@ -417,3 +417,50 @@ test "unwrapArguments: empty input" {
     const cplx: [0]f32 = .{};
     srsvec.unwrapArgumentsF32(&arguments, &cplx);
 }
+
+test "prodF32 and prodI16: normal and wrapping values" {
+    const xf = [_]f32{ 1.0, 2.0, -3.0 };
+    const yf = [_]f32{ 4.0, -1.0, 0.5 };
+    var zf = [_]f32{ 0.0, 0.0, 0.0 };
+    srsvec.prodF32(&zf, &xf, &yf);
+    try std.testing.expectEqualSlices(f32, &.{ 4.0, -2.0, -1.5 }, &zf);
+
+    const xi = [_]i16{ 3, -4, std.math.maxInt(i16) };
+    const yi = [_]i16{ -5, 7, 2 };
+    var zi = [_]i16{ 0, 0, 0 };
+    srsvec.prodI16(&zi, &xi, &yi);
+    try std.testing.expectEqualSlices(i16, &.{ -15, -28, -2 }, &zi);
+}
+
+test "prodCf32 and prodConjCf32" {
+    const x = [_]f32{ 1.0, 2.0, 0.0, 1.0 };
+    const y = [_]f32{ 3.0, 4.0, 1.0, 0.0 };
+    var z = [_]f32{ 0.0, 0.0, 0.0, 0.0 };
+    srsvec.prodCf32(&z, &x, &y);
+    try expectApprox(z[0], -5.0, 1e-6);
+    try expectApprox(z[1], 10.0, 1e-6);
+    try expectApprox(z[2], 0.0, 1e-6);
+    try expectApprox(z[3], 1.0, 1e-6);
+
+    srsvec.prodConjCf32(&z, &x, &y);
+    try expectApprox(z[0], 11.0, 1e-6);
+    try expectApprox(z[1], 2.0, 1e-6);
+    try expectApprox(z[2], 0.0, 1e-6);
+    try expectApprox(z[3], 1.0, 1e-6);
+}
+
+test "prodCexpF32: oscillator phase progression" {
+    const input = [_]f32{ 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0 };
+    var output = [_]f32{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+
+    srsvec.prodCexpF32(&output, &input, 0.25, 0.0);
+
+    try expectApprox(output[0], 1.0, 1e-6);
+    try expectApprox(output[1], 0.0, 1e-6);
+    try expectApprox(output[2], 0.0, 1e-6);
+    try expectApprox(output[3], 1.0, 1e-6);
+    try expectApprox(output[4], -1.0, 1e-6);
+    try expectApprox(output[5], 0.0, 1e-6);
+    try expectApprox(output[6], 0.0, 1e-6);
+    try expectApprox(output[7], -1.0, 1e-6);
+}
