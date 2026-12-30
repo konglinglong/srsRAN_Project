@@ -1804,3 +1804,28 @@ pub export fn srsran_proto_zig_ngap_ng_setup_result_action(successful: c_int, fa
     if (failed != 0) return 2;
     return 3;
 }
+
+pub export fn srsran_proto_zig_e1ap_ue_context_add_precheck(
+    ue_index_exists: c_int,
+    cu_cp_id_exists: c_int,
+) callconv(.c) u32 {
+    if (ue_index_exists != 0) return 1;
+    if (cu_cp_id_exists != 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_full_config_required(
+    cu_to_du_ie_exts_present: c_int,
+    cell_group_cfg_present: c_int,
+) callconv(.c) u32 {
+    return if (cu_to_du_ie_exts_present == 0 or cell_group_cfg_present == 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_cu_up_drb_setup_finalize(
+    nof_flow_success: u32,
+    five_qi_configured: c_int,
+) callconv(.c) u32 {
+    if (nof_flow_success == 0) return 1;
+    if (five_qi_configured == 0) return 2;
+    return 0;
+}

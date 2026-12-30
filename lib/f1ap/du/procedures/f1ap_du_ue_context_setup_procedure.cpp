@@ -225,8 +225,14 @@ async_task<f1ap_ue_context_update_response> f1ap_du_ue_context_setup_procedure::
   // [TS 38.473, section 8.3.1.1] If the received CU to DU RRC Information IE does not include source cell group
   // configuration, the gNB-DU shall generate the cell group configuration using full configuration. Otherwise,
   // delta configuration is allowed.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  du_request.full_config_required =
+      srsran_proto_zig_f1ap_du_full_config_required(msg->cu_to_du_rrc_info.ie_exts_present ? 1 : 0,
+                                                    msg->cu_to_du_rrc_info.ie_exts.cell_group_cfg_present ? 1 : 0) != 0;
+#else
   du_request.full_config_required =
       not msg->cu_to_du_rrc_info.ie_exts_present or not msg->cu_to_du_rrc_info.ie_exts.cell_group_cfg_present;
+#endif
 
   // > Pass SRBs to setup.
   for (const auto& srb : msg->srbs_to_be_setup_list) {

@@ -618,3 +618,18 @@ test "M6 F1AP DU reset/tx-action and NGAP setup result actions" {
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_ngap_ng_setup_result_action(0, 1));
     try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_ngap_ng_setup_result_action(0, 0));
 }
+
+test "M6 E1AP UE add precheck, F1AP full config and CU-UP DRB finalize" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_ue_context_add_precheck(0, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_ue_context_add_precheck(1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e1ap_ue_context_add_precheck(0, 1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_full_config_required(1, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_full_config_required(0, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_full_config_required(1, 0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_drb_setup_finalize(2, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_drb_setup_finalize(0, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_up_drb_setup_finalize(2, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_drb_setup_finalize(0, 0));
+}

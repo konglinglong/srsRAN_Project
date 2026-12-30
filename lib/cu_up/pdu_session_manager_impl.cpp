@@ -299,7 +299,13 @@ drb_setup_result pdu_session_manager_impl::handle_drb_to_setup_item(pdu_session&
   }
 
   // If no flow could be created, we remove the rest of the dangling DRB again
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t finalize = srsran_proto_zig_cu_up_drb_setup_finalize(
+      nof_flow_success, qos_cfg.find(five_qi) != qos_cfg.end() ? 1 : 0);
+  if (finalize == 1) {
+#else
   if (nof_flow_success == 0) {
+#endif
     logger.log_error(
         "Failed to create {} for {}: Could not map any QoS flow", drb_to_setup.drb_id, new_session.pdu_session_id);
     new_session.drbs.erase(drb_to_setup.drb_id);
@@ -309,7 +315,13 @@ drb_setup_result pdu_session_manager_impl::handle_drb_to_setup_item(pdu_session&
   }
 
   // If 5QI is not configured in CU-UP, we remove the rest of the dangling DRB again
-  if (qos_cfg.find(five_qi) == qos_cfg.end()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      finalize == 2
+#else
+      qos_cfg.find(five_qi) == qos_cfg.end()
+#endif
+  ) {
     logger.log_error(
         "Failed to create {} for {}: Could not find 5QI. {}", drb_to_setup.drb_id, new_session.pdu_session_id, five_qi);
     new_session.drbs.erase(drb_to_setup.drb_id);

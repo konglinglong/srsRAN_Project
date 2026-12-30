@@ -37,6 +37,22 @@ e1ap_ue_context* e1ap_ue_context_list::add_ue(ue_index_t ue_index, gnb_cu_cp_ue_
                 "Invalid cu_cp_ue_e1ap_id={}",
                 fmt::underlying(cu_cp_ue_e1ap_id));
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t add_precheck = srsran_proto_zig_e1ap_ue_context_add_precheck(
+      ue_index_to_ue_e1ap_id.find(ue_index) != ue_index_to_ue_e1ap_id.end() ? 1 : 0,
+      ues.find(cu_cp_ue_e1ap_id) != ues.end() ? 1 : 0);
+  if (add_precheck == 1) {
+    logger.error("ue={}: UE already exists", ue_index);
+    return nullptr;
+  }
+  if (add_precheck == 2) {
+    logger.error("{}: Failed to create E1AP UE context", e1ap_ue_ids{ue_index, cu_cp_ue_e1ap_id});
+    return nullptr;
+  }
+  auto ret = ues.emplace(std::piecewise_construct,
+                         std::forward_as_tuple(cu_cp_ue_e1ap_id),
+                         std::forward_as_tuple(ue_index, cu_cp_ue_e1ap_id, timers));
+#else
   if (ue_index_to_ue_e1ap_id.find(ue_index) != ue_index_to_ue_e1ap_id.end()) {
     logger.error("ue={}: UE already exists", ue_index);
     return nullptr;
@@ -49,6 +65,7 @@ e1ap_ue_context* e1ap_ue_context_list::add_ue(ue_index_t ue_index, gnb_cu_cp_ue_
     logger.error("{}: Failed to create E1AP UE context", e1ap_ue_ids{ue_index, cu_cp_ue_e1ap_id});
     return nullptr;
   }
+#endif
   ue_index_to_ue_e1ap_id.emplace(ue_index, cu_cp_ue_e1ap_id);
 
   logger.info("{}: Created new E1AP UE context", ret.first->second.ue_ids);

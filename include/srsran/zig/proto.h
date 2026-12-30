@@ -552,6 +552,15 @@ uint32_t srsran_proto_zig_f1ap_du_initiated_reset_result(int transaction_valid,
 uint32_t srsran_proto_zig_f1ap_du_tx_action_decision(int tx_action_present, int is_stop);
 uint32_t srsran_proto_zig_ngap_ng_setup_result_action(int successful, int failed);
 
+
+/* Control-plane object/DRB precheck helpers.
+   e1ap_ue_context_add_precheck: 0 ok, 1 duplicate UE index, 2 duplicate CU-CP UE E1AP ID.
+   f1ap_du_full_config_required: 1 full config required, 0 delta allowed.
+   cu_up_drb_setup_finalize: 0 ok, 1 no QoS flow mapped, 2 5QI not configured. */
+uint32_t srsran_proto_zig_e1ap_ue_context_add_precheck(int ue_index_exists, int cu_cp_id_exists);
+uint32_t srsran_proto_zig_f1ap_du_full_config_required(int cu_to_du_ie_exts_present, int cell_group_cfg_present);
+uint32_t srsran_proto_zig_cu_up_drb_setup_finalize(uint32_t nof_flow_success, int five_qi_configured);
+
 #ifdef __cplusplus
 }
 #endif
