@@ -93,6 +93,23 @@ int srsvec_zig_copy_bytes(uint8_t* dst, const uint8_t* src, size_t len);
 /// \brief Fills len bytes by repeating value_size bytes from value.
 int srsvec_zig_fill_bytes(uint8_t* dst, size_t len, const void* value, size_t value_size);
 
+/// \brief Circularly shifts elements forward by shift positions.
+int srsvec_zig_circ_shift_forward_bytes(uint8_t* out,
+                                        const uint8_t* in,
+                                        size_t nof_bytes,
+                                        size_t elem_size,
+                                        size_t shift);
+
+/// \brief Circularly shifts elements backward by shift positions.
+int srsvec_zig_circ_shift_backward_bytes(uint8_t* out,
+                                         const uint8_t* in,
+                                         size_t nof_bytes,
+                                         size_t elem_size,
+                                         size_t shift);
+
+/// \brief Compares two byte buffers for equality.
+int srsvec_zig_equal_bytes(const uint8_t* x, const uint8_t* y, size_t len, uint8_t* result);
+
 /// \brief Computes the mean of non-empty float samples; empty input returns 0.
 int srsvec_zig_mean_f32(const float* x, size_t len, float* out);
 

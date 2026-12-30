@@ -1374,6 +1374,90 @@ pub fn zeroBytes(buf: []u8) void {
     @memset(buf, 0);
 }
 
+/// Circularly shifts elements forward by shift positions (element size given in bytes).
+pub fn circShiftForwardBytes(out: []u8, in: []const u8, elem_size: usize, shift: usize) void {
+    std.debug.assert(out.len == in.len);
+    std.debug.assert(elem_size > 0);
+    std.debug.assert(out.len % elem_size == 0);
+    const nof_elements = out.len / elem_size;
+    std.debug.assert(shift <= nof_elements);
+
+    const head_bytes = shift * elem_size;
+    copyBytes(out[0..head_bytes], in[in.len - head_bytes ..]);
+    copyBytes(out[head_bytes..], in[0 .. in.len - head_bytes]);
+}
+
+/// Circularly shifts elements backward by shift positions (element size given in bytes).
+pub fn circShiftBackwardBytes(out: []u8, in: []const u8, elem_size: usize, shift: usize) void {
+    std.debug.assert(out.len == in.len);
+    std.debug.assert(elem_size > 0);
+    std.debug.assert(out.len % elem_size == 0);
+    const nof_elements = out.len / elem_size;
+    std.debug.assert(shift <= nof_elements);
+
+    const first_bytes = (nof_elements - shift) * elem_size;
+    copyBytes(out[0..first_bytes], in[shift * elem_size ..]);
+    copyBytes(out[first_bytes..], in[0 .. shift * elem_size]);
+}
+
+/// Returns true when two byte buffers have identical contents.
+pub fn equalBytes(x: []const u8, y: []const u8) bool {
+    if (x.len != y.len) return false;
+    for (x, y) |xv, yv| {
+        if (xv != yv) return false;
+    }
+    return true;
+}
+
+fn circShiftForwardBytesRaw(
+    out: ?[*]u8,
+    in: ?[*]const u8,
+    nof_bytes: usize,
+    elem_size: usize,
+    shift: usize,
+) c_int {
+    if (elem_size == 0 or nof_bytes % elem_size != 0) return -1;
+    if (shift > nof_bytes / elem_size) return -1;
+    if (nof_bytes == 0) return 0;
+    const out_ptr = out orelse return -1;
+    const in_ptr = in orelse return -1;
+    circShiftForwardBytes(out_ptr[0..nof_bytes], in_ptr[0..nof_bytes], elem_size, shift);
+    return 0;
+}
+
+fn circShiftBackwardBytesRaw(
+    out: ?[*]u8,
+    in: ?[*]const u8,
+    nof_bytes: usize,
+    elem_size: usize,
+    shift: usize,
+) c_int {
+    if (elem_size == 0 or nof_bytes % elem_size != 0) return -1;
+    if (shift > nof_bytes / elem_size) return -1;
+    if (nof_bytes == 0) return 0;
+    const out_ptr = out orelse return -1;
+    const in_ptr = in orelse return -1;
+    circShiftBackwardBytes(out_ptr[0..nof_bytes], in_ptr[0..nof_bytes], elem_size, shift);
+    return 0;
+}
+
+fn equalBytesRaw(
+    x: ?[*]const u8,
+    y: ?[*]const u8,
+    len: usize,
+    result: ?*u8,
+) c_int {
+    const out = result orelse return -1;
+    if (len == 0) {
+        out.* = 1;
+        return 0;
+    }
+    const xp = x orelse return -1;
+    const yp = y orelse return -1;
+    out.* = @intFromBool(equalBytes(xp[0..len], yp[0..len]));
+    return 0;
+}
+
 /// Fills dst by repeating the bytes of pattern.
 pub fn fillPattern(dst: []u8, pattern: []const u8) void {
     std.debug.assert(pattern.len > 0);
@@ -1869,6 +1953,35 @@ pub export fn srsvec_zig_mean_cf32(
 
 pub export fn srsvec_zig_zero_bytes(buf: ?[*]u8, len: usize) callconv(.c) c_int {
     return zeroBytesRaw(buf, len);
+}
+
+pub export fn srsvec_zig_circ_shift_forward_bytes(
+    out: ?[*]u8,
+    in: ?[*]const u8,
+    nof_bytes: usize,
+    elem_size: usize,
+    shift: usize,
+) callconv(.c) c_int {
+    return circShiftForwardBytesRaw(out, in, nof_bytes, elem_size, shift);
+}
+
+pub export fn srsvec_zig_circ_shift_backward_bytes(
+    out: ?[*]u8,
+    in: ?[*]const u8,
+    nof_bytes: usize,
+    elem_size: usize,
+    shift: usize,
+) callconv(.c) c_int {
+    return circShiftBackwardBytesRaw(out, in, nof_bytes, elem_size, shift);
+}
+
+pub export fn srsvec_zig_equal_bytes(
+    x: ?[*]const u8,
+    y: ?[*]const u8,
+    len: usize,
+    result: ?*u8,
+) callconv(.c) c_int {
+    return equalBytesRaw(x, y, len, result);
 }
 
 pub export fn srsvec_zig_binary_xor_bytes(

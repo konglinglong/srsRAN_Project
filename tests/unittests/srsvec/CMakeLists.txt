@@ -34,6 +34,10 @@ add_executable(srsvec_fill_mean_test srsvec_fill_mean_test.cpp)
 target_link_libraries(srsvec_fill_mean_test srsvec srslog)
 add_test(srsvec_fill_mean_test srsvec_fill_mean_test)
 
+add_executable(srsvec_circ_equal_test srsvec_circ_equal_test.cpp)
+target_link_libraries(srsvec_circ_equal_test srsvec srslog)
+add_test(srsvec_circ_equal_test srsvec_circ_equal_test)
+
 add_executable(srsvec_bit_test srsvec_bit_test.cpp)
 target_link_libraries(srsvec_bit_test srsvec srslog gtest gtest_main)
 add_test(srsvec_bit_test srsvec_bit_test)

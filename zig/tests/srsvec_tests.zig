@@ -644,6 +644,23 @@ test "fillPattern and mean helpers" {
     try expectApprox(m.im, 3.0, 1e-6);
 }
 
+test "circular shift and byte equality" {
+    const src = [_]u8{ 0, 1, 2, 3, 4, 5, 6, 7 };
+    var out = [_]u8{ 0, 0, 0, 0, 0, 0, 0, 0 };
+    srsvec.circShiftForwardBytes(&out, &src, 2, 1);
+    try std.testing.expectEqualSlices(u8, &.{ 6, 7, 0, 1, 2, 3, 4, 5 }, &out);
+    srsvec.circShiftBackwardBytes(&out, &src, 2, 1);
+    try std.testing.expectEqualSlices(u8, &.{ 2, 3, 4, 5, 6, 7, 0, 1 }, &out);
+
+    try std.testing.expect(srsvec.equalBytes(&src, &src));
+    var diff = src;
+    diff[3] = 99;
+    try std.testing.expect(!srsvec.equalBytes(&src, &diff));
+    const empty_a = [_]u8{};
+    const empty_b = [_]u8{};
+    try std.testing.expect(srsvec.equalBytes(&empty_a, &empty_b));
+}
+
 test "accumulateCf32 and binary byte operations" {
     const x = [_]f32{ 1.0, 2.0, 3.0, 4.0 };
     const sum = srsvec.accumulateCf32(&x);

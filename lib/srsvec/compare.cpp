@@ -23,6 +23,7 @@
 #include "srsran/srsvec/compare.h"
 #include "srsran/srsvec/simd.h"
 #include "srsran/support/math/math_utils.h"
+#include <cstring>
 #include <numeric>
 #ifdef SRSRAN_USE_ZIG_SRSVEC
 #include "srsran/zig/srsvec.h"
@@ -306,3 +307,16 @@ unsigned srsran::srsvec::count_if_part_abs_greater_than(span<const srsran::cf_t>
 }
 
 #endif
+
+bool srsran::srsvec::detail::equal_bytes(const void* x, const void* y, std::size_t nof_bytes)
+{
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  uint8_t result = 0;
+  int     status = srsvec_zig_equal_bytes(
+      reinterpret_cast<const uint8_t*>(x), reinterpret_cast<const uint8_t*>(y), nof_bytes, &result);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec equal_bytes failed with status {}", status);
+  return result != 0;
+#else
+  return std::memcmp(x, y, nof_bytes) == 0;
+#endif
+}

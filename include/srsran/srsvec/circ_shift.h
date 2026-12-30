@@ -27,9 +27,27 @@
 
 #include "srsran/adt/span.h"
 #include "srsran/srsvec/copy.h"
+#include <cstddef>
+#include <iterator>
+#include <type_traits>
 
 namespace srsran {
 namespace srsvec {
+
+namespace detail {
+
+void circ_shift_forward_bytes(void* out,
+                              const void* in,
+                              std::size_t nof_bytes,
+                              std::size_t elem_size,
+                              unsigned    shift);
+void circ_shift_backward_bytes(void* out,
+                               const void* in,
+                               std::size_t nof_bytes,
+                               std::size_t elem_size,
+                               unsigned    shift);
+
+} // namespace detail
 
 /// \brief Circularly shifts a sequence in the forward direction.
 ///
@@ -52,8 +70,15 @@ void circ_shift_forward(T&& out, const U& in, unsigned shift)
   unsigned length = out.size();
   srsran_assert(std::abs(in.data() - out.data()) >= length, "Input and output memory overlap.");
 
-  copy(out.first(shift), in.last(shift));
-  copy(out.subspan(shift, length - shift), in.first(length - shift));
+  using out_value = std::remove_cv_t<detail::value_type_of_t<T>>;
+  using in_value  = std::remove_cv_t<detail::value_type_of_t<U>>;
+  if constexpr (sizeof(out_value) == sizeof(in_value) && std::is_trivially_copyable_v<out_value> &&
+                std::is_trivially_copyable_v<in_value>) {
+    detail::circ_shift_forward_bytes(std::data(out), std::data(in), out.size() * sizeof(out_value), sizeof(out_value), shift);
+  } else {
+    copy(out.first(shift), in.last(shift));
+    copy(out.subspan(shift, length - shift), in.first(length - shift));
+  }
 }
 
 /// \brief Circularly shifts a sequence in the backward direction.
@@ -77,8 +102,15 @@ void circ_shift_backward(T&& out, const U& in, unsigned shift)
   unsigned length = out.size();
   srsran_assert(std::abs(in.data() - out.data()) >= length, "Input and output memory overlap.");
 
-  copy(out.first(length - shift), in.last(length - shift));
-  copy(out.subspan(length - shift, shift), in.first(shift));
+  using out_value = std::remove_cv_t<detail::value_type_of_t<T>>;
+  using in_value  = std::remove_cv_t<detail::value_type_of_t<U>>;
+  if constexpr (sizeof(out_value) == sizeof(in_value) && std::is_trivially_copyable_v<out_value> &&
+                std::is_trivially_copyable_v<in_value>) {
+    detail::circ_shift_backward_bytes(std::data(out), std::data(in), out.size() * sizeof(out_value), sizeof(out_value), shift);
+  } else {
+    copy(out.first(length - shift), in.last(length - shift));
+    copy(out.subspan(length - shift, shift), in.first(shift));
+  }
 }
 
 } // namespace srsvec

@@ -23,6 +23,7 @@ set(SOURCES
         add.cpp
         binary.cpp
         bit.cpp
+        circ_shift.cpp
         clip.cpp
         compare.cpp
         conversion.cpp

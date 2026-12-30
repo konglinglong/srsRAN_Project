@@ -24,12 +24,16 @@
 
 #include "srsran/srsvec/type_traits.h"
 #include "srsran/srsvec/types.h"
+#include <cstddef>
+#include <iterator>
+#include <type_traits>
 
 namespace srsran {
 namespace srsvec {
 
 namespace detail {
 const char* find(span<const char> input, const char* value);
+bool        equal_bytes(const void* x, const void* y, std::size_t nof_bytes);
 }
 
 template <typename T1, typename T2>
@@ -39,7 +43,14 @@ bool equal(const T1& s1, const T2& s2)
   static_assert(is_span_compatible<T2>::value, "Template type is not compatible with a span");
   srsran_srsvec_assert_size(s1, s2);
 
-  return std::equal(s1.begin(), s1.end(), s2.begin(), s2.end());
+  using value_type1 = std::remove_cv_t<detail::value_type_of_t<T1>>;
+  using value_type2 = std::remove_cv_t<detail::value_type_of_t<T2>>;
+  if constexpr (std::is_integral_v<value_type1> && std::is_integral_v<value_type2> &&
+                sizeof(value_type1) == sizeof(value_type2)) {
+    return detail::equal_bytes(std::data(s1), std::data(s2), s1.size() * sizeof(value_type1));
+  } else {
+    return std::equal(s1.begin(), s1.end(), s2.begin(), s2.end());
+  }
 }
 
 /// \brief Finds the first value in \c input that is equal to \c value.
