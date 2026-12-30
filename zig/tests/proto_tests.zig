@@ -591,3 +591,14 @@ test "M6 F1AP DU setup response presence and release RRC SRB decision" {
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_release_rrc_srb_decision(1, 0));
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_du_release_rrc_srb_decision(1, 1));
 }
+
+test "M6 CU-CP E1AP response validation and CU-UP reset scope" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_validate_e1ap_response_item(1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_validate_e1ap_response_item(0, 1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_validate_e1ap_response_item(1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_cu_cp_validate_e1ap_response_item(1, 1, 0));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_e1_reset_scope(1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_up_e1_reset_scope(0, 2));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_cu_up_e1_reset_scope(0, 0));
+}

@@ -26,6 +26,9 @@
 #include "routines/cu_up_e1_connection_loss_routine.h"
 #include "routines/cu_up_test_mode_routines.h"
 #include "srsran/support/async/execute_on_blocking.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_up;
@@ -177,12 +180,21 @@ void cu_up_manager_impl::handle_e1ap_connection_drop()
 async_task<void> cu_up_manager_impl::handle_e1_reset(const e1ap_reset& msg)
 {
   // Full E1 reset, release all bearer contexts.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t reset_scope = srsran_proto_zig_cu_up_e1_reset_scope(
+      msg.type == e1ap_reset::full ? 1 : 0, static_cast<uint32_t>(msg.ues.size()));
+  if (reset_scope == 1) {
+    return ue_mng->remove_all_ues();
+  }
+  if (reset_scope == 3) {
+#else
   if (msg.type == e1ap_reset::full) {
     return ue_mng->remove_all_ues();
   }
 
   // Partial E1 reset, release the indicated bearer contexts.
   if (msg.ues.empty()) {
+#endif
     logger.error("Received partial E1 reset, but no UEs to release");
     return launch_async([](coro_context<async_task<void>>& ctx) {
       CORO_BEGIN(ctx);

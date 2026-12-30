@@ -1761,3 +1761,20 @@ pub export fn srsran_proto_zig_f1ap_du_release_rrc_srb_decision(
     if (srb_found == 0) return 1;
     return 2;
 }
+
+pub export fn srsran_proto_zig_cu_cp_validate_e1ap_response_item(
+    session_in_request: c_int,
+    session_in_next_config: c_int,
+    drb_in_next_config: c_int,
+) callconv(.c) u32 {
+    if (session_in_request == 0) return 1;
+    if (session_in_next_config == 0) return 2;
+    if (drb_in_next_config == 0) return 3;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_up_e1_reset_scope(is_full: c_int, ue_count: u32) callconv(.c) u32 {
+    if (is_full != 0) return 1;
+    if (ue_count == 0) return 3;
+    return 2;
+}

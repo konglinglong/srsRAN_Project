@@ -24,6 +24,9 @@
 #include "pdu_session_routine_helpers.h"
 #include "srsran/cu_cp/ue_task_scheduler.h"
 #include "srsran/ran/cause/e1ap_cause_converters.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -279,6 +282,24 @@ static bool update_modify_list_with_bearer_ctxt_mod_response(
   for (const auto& e1ap_item : bearer_context_modification_response.pdu_session_resource_modified_list) {
     const auto& psi = e1ap_item.pdu_session_id;
     // Sanity check - make sure this session ID is present in the original modify message.
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const bool session_in_request =
+        ngap_modify_list.contains(psi);
+    const bool session_in_next_config =
+        next_config.pdu_sessions_to_modify_list.find(psi) != next_config.pdu_sessions_to_modify_list.end();
+    const uint32_t session_check =
+        srsran_proto_zig_cu_cp_validate_e1ap_response_item(session_in_request ? 1 : 0,
+                                                          session_in_next_config ? 1 : 0,
+                                                          1);
+    if (session_check == 1) {
+      logger.warning("PduSessionResourceSetupRequest doesn't include setup for {}", psi);
+      return false;
+    }
+    if (session_check == 2) {
+      logger.warning("Didn't expect modification for {}", psi);
+      return false;
+    }
+#else
     if (!ngap_modify_list.contains(psi)) {
       logger.warning("PduSessionResourceSetupRequest doesn't include setup for {}", psi);
       return false;
@@ -288,6 +309,7 @@ static bool update_modify_list_with_bearer_ctxt_mod_response(
       logger.warning("Didn't expect modification for {}", psi);
       return false;
     }
+#endif
 
     if (ngap_response_list.contains(psi)) {
       // Load existing response item from previous call.
@@ -304,8 +326,14 @@ static bool update_modify_list_with_bearer_ctxt_mod_response(
     cu_cp_pdu_session_resource_modify_response_item& ngap_item = ngap_response_list[psi];
     for (const auto& e1ap_drb_item : e1ap_item.drb_setup_list_ng_ran) {
       const auto& drb_id = e1ap_drb_item.drb_id;
+#ifdef SRSRAN_USE_ZIG_PROTO
+      const bool drb_in_next_config = next_config.pdu_sessions_to_modify_list.at(psi).drb_to_add.find(drb_id) !=
+                                      next_config.pdu_sessions_to_modify_list.at(psi).drb_to_add.end();
+      if (srsran_proto_zig_cu_cp_validate_e1ap_response_item(1, 1, drb_in_next_config ? 1 : 0) != 0) {
+#else
       if (next_config.pdu_sessions_to_modify_list.at(psi).drb_to_add.find(drb_id) ==
           next_config.pdu_sessions_to_modify_list.at(psi).drb_to_add.end()) {
+#endif
         logger.warning("{} not part of next configuration", drb_id);
         return false;
       }

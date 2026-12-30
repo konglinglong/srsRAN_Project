@@ -530,6 +530,16 @@ uint32_t srsran_proto_zig_f1ap_du_ue_context_setup_response_presence(int      sr
    Returns 0 missing SRB-ID IE, 1 SRB not found, 2 deliver via SRB. */
 uint32_t srsran_proto_zig_f1ap_du_release_rrc_srb_decision(int srb_id_present, int srb_found);
 
+
+/* CU-CP validation of E1AP response session/DRB against request and next config.
+   Returns 0 valid, 1 session not in request, 2 session not in next config, 3 DRB not in next config. */
+uint32_t srsran_proto_zig_cu_cp_validate_e1ap_response_item(int session_in_request,
+                                                            int session_in_next_config,
+                                                            int drb_in_next_config);
+
+/* CU-UP E1 reset scope: 1 full reset, 2 partial reset, 3 partial reset with no UEs. */
+uint32_t srsran_proto_zig_cu_up_e1_reset_scope(int is_full, uint32_t ue_count);
+
 #ifdef __cplusplus
 }
 #endif

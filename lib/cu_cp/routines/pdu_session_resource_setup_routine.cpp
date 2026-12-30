@@ -336,6 +336,24 @@ static bool update_setup_list_with_bearer_ctxt_setup_mod_response(
     const auto& psi = e1ap_item.pdu_session_id;
 
     // Sanity check - make sure this session ID is present in the original setup message.
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const bool session_in_request =
+        ngap_setup_list.contains(psi);
+    const bool session_in_next_config =
+        next_config.pdu_sessions_to_setup_list.find(psi) != next_config.pdu_sessions_to_setup_list.end();
+    const uint32_t session_check =
+        srsran_proto_zig_cu_cp_validate_e1ap_response_item(session_in_request ? 1 : 0,
+                                                          session_in_next_config ? 1 : 0,
+                                                          1);
+    if (session_check == 1) {
+      logger.warning("PduSessionResourceSetupRequest doesn't include setup for {}", psi);
+      return false;
+    }
+    if (session_check == 2) {
+      logger.warning("Didn't expect setup for {}", psi);
+      return false;
+    }
+#else
     if (!ngap_setup_list.contains(psi)) {
       logger.warning("PduSessionResourceSetupRequest doesn't include setup for {}", psi);
       return false;
@@ -345,6 +363,7 @@ static bool update_setup_list_with_bearer_ctxt_setup_mod_response(
       logger.warning("Didn't expect setup for {}", psi);
       return false;
     }
+#endif
 
     cu_cp_pdu_session_res_setup_response_item item;
     item.pdu_session_id = psi;
@@ -441,8 +460,14 @@ static bool update_setup_list_with_bearer_ctxt_setup_mod_response(
 
     for (const auto& e1ap_drb_item : e1ap_item.drb_setup_list_ng_ran) {
       const auto& drb_id = e1ap_drb_item.drb_id;
+#ifdef SRSRAN_USE_ZIG_PROTO
+      const bool drb_in_next_config = next_config.pdu_sessions_to_setup_list.at(psi).drb_to_add.find(drb_id) !=
+                                      next_config.pdu_sessions_to_setup_list.at(psi).drb_to_add.end();
+      if (srsran_proto_zig_cu_cp_validate_e1ap_response_item(1, 1, drb_in_next_config ? 1 : 0) != 0) {
+#else
       if (next_config.pdu_sessions_to_setup_list.at(psi).drb_to_add.find(drb_id) ==
           next_config.pdu_sessions_to_setup_list.at(psi).drb_to_add.end()) {
+#endif
         logger.warning("DRB id {} not part of next configuration", drb_id);
         return false;
       }
@@ -520,6 +545,24 @@ static bool validate_next_config_with_bearer_ctxt_mod_response(
     const auto& psi = e1ap_item.pdu_session_id;
 
     // Sanity check - make sure this session ID is present in the original setup message.
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const bool session_in_request =
+        ngap_setup_list.contains(psi);
+    const bool session_in_next_config =
+        next_config.pdu_sessions_to_setup_list.find(psi) != next_config.pdu_sessions_to_setup_list.end();
+    const uint32_t session_check =
+        srsran_proto_zig_cu_cp_validate_e1ap_response_item(session_in_request ? 1 : 0,
+                                                          session_in_next_config ? 1 : 0,
+                                                          1);
+    if (session_check == 1) {
+      logger.warning("PduSessionResourceSetupRequest doesn't include setup for {}", psi);
+      return false;
+    }
+    if (session_check == 2) {
+      logger.warning("Didn't expect setup for {}", psi);
+      return false;
+    }
+#else
     if (!ngap_setup_list.contains(psi)) {
       logger.warning("PduSessionResourceSetupRequest doesn't include setup for {}", psi);
       return false;
@@ -529,12 +572,18 @@ static bool validate_next_config_with_bearer_ctxt_mod_response(
       logger.warning("Didn't expect setup for {}", psi);
       return false;
     }
+#endif
 
     const auto& next_cfg_pdu_session = next_config.pdu_sessions_to_setup_list.at(psi);
 
     for (const auto& e1ap_drb_item : e1ap_item.drb_setup_list_ng_ran) {
       const auto& drb_id = e1ap_drb_item.drb_id;
+#ifdef SRSRAN_USE_ZIG_PROTO
+      const bool drb_in_next_config = next_cfg_pdu_session.drb_to_add.find(drb_id) != next_cfg_pdu_session.drb_to_add.end();
+      if (srsran_proto_zig_cu_cp_validate_e1ap_response_item(1, 1, drb_in_next_config ? 1 : 0) != 0) {
+#else
       if (next_cfg_pdu_session.drb_to_add.find(drb_id) == next_cfg_pdu_session.drb_to_add.end()) {
+#endif
         logger.warning("DRB id {} not part of next configuration", drb_id);
         return false;
       }
