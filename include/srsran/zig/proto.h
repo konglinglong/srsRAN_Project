@@ -728,6 +728,19 @@ uint32_t srsran_proto_zig_f1ap_du_cfg_update_result_action(int aborted, int has_
 /* E2SM-KPM RLC metrics clear action: 0 keep, 1 clear (older than 1000 ms). */
 uint32_t srsran_proto_zig_e2sm_kpm_clear_rlc_metrics_action(int64_t elapsed_ms);
 
+
+/* RRC UE capability transfer response action: 0 timeout/no response, 1 response without container list, 2 parse list. */
+uint32_t srsran_proto_zig_rrc_capability_transfer_response_action(int has_response, int container_list_present);
+
+/* E1AP CU-CP setup response action: 0 failure, 1 success. */
+uint32_t srsran_proto_zig_e1ap_cu_cp_setup_response_action(int success);
+
+/* E1AP CU-CP bearer context setup precheck: 0 proceed, 1 no CU-CP UE E1AP ID, 2 duplicate context. */
+uint32_t srsran_proto_zig_e1ap_cu_cp_bearer_setup_precheck(int id_allocated, int context_added);
+
+/* CU-CP SRB2 setup decision: 1 if no DRB exists yet, 0 otherwise. */
+uint32_t srsran_proto_zig_cu_cp_should_setup_srb2_before_drb(uint32_t nof_drbs);
+
 #ifdef __cplusplus
 }
 #endif

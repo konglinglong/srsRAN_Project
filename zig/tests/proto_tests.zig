@@ -868,3 +868,19 @@ test "M6 F1AP initial UL RRC, NGAP misconfig, F1AP cfg update result and E2SM cl
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_clear_rlc_metrics_action(1000));
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_kpm_clear_rlc_metrics_action(1001));
 }
+
+test "M6 RRC capability, E1AP setup and CU-CP SRB2 decisions" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_capability_transfer_response_action(0, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_capability_transfer_response_action(1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_rrc_capability_transfer_response_action(1, 1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_cu_cp_setup_response_action(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_cu_cp_setup_response_action(1));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_cu_cp_bearer_setup_precheck(0, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e1ap_cu_cp_bearer_setup_precheck(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_cu_cp_bearer_setup_precheck(1, 1));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_should_setup_srb2_before_drb(0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_should_setup_srb2_before_drb(1));
+}

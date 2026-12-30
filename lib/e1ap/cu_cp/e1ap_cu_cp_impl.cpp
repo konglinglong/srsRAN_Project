@@ -100,7 +100,13 @@ void e1ap_cu_cp_impl::handle_cu_up_e1_setup_response(const cu_up_e1_setup_respon
 {
   // Pack message into PDU.
   e1ap_message e1ap_msg;
-  if (msg.success) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_cu_cp_setup_response_action(msg.success ? 1 : 0) != 0
+#else
+      msg.success
+#endif
+  ) {
     e1ap_msg.pdu.set_successful_outcome();
     e1ap_msg.pdu.successful_outcome().load_info_obj(ASN1_E1AP_ID_GNB_CU_UP_E1_SETUP);
     auto& setup_resp = e1ap_msg.pdu.successful_outcome().value.gnb_cu_up_e1_setup_resp();
@@ -135,7 +141,18 @@ async_task<e1ap_bearer_context_setup_response>
 e1ap_cu_cp_impl::handle_bearer_context_setup_request(const e1ap_bearer_context_setup_request& request)
 {
   gnb_cu_cp_ue_e1ap_id_t cu_cp_ue_e1ap_id = ue_ctxt_list.allocate_gnb_cu_cp_ue_e1ap_id();
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool id_allocated = cu_cp_ue_e1ap_id != gnb_cu_cp_ue_e1ap_id_t::invalid;
+  bool       context_added = false;
+  if (id_allocated) {
+    context_added = ue_ctxt_list.add_ue(request.ue_index, cu_cp_ue_e1ap_id) != nullptr;
+  }
+  const uint32_t bearer_setup_precheck =
+      srsran_proto_zig_e1ap_cu_cp_bearer_setup_precheck(id_allocated ? 1 : 0, context_added ? 1 : 0);
+  if (bearer_setup_precheck == 1) {
+#else
   if (cu_cp_ue_e1ap_id == gnb_cu_cp_ue_e1ap_id_t::invalid) {
+#endif
     logger.warning("No CU-CP-UE-E1AP-ID available");
     return launch_async([](coro_context<async_task<e1ap_bearer_context_setup_response>>& ctx) mutable {
       CORO_BEGIN(ctx);
@@ -146,7 +163,13 @@ e1ap_cu_cp_impl::handle_bearer_context_setup_request(const e1ap_bearer_context_s
   }
 
   // Add new e1ap_ue_context.
-  if (ue_ctxt_list.add_ue(request.ue_index, cu_cp_ue_e1ap_id) == nullptr) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      bearer_setup_precheck == 2
+#else
+      ue_ctxt_list.add_ue(request.ue_index, cu_cp_ue_e1ap_id) == nullptr
+#endif
+  ) {
     logger.warning("Bearer Context Setup failed. Cause: bearer context already exists");
     return launch_async([](coro_context<async_task<e1ap_bearer_context_setup_response>>& ctx) mutable {
       CORO_BEGIN(ctx);

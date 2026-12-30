@@ -2202,3 +2202,28 @@ pub export fn srsran_proto_zig_f1ap_du_cfg_update_result_action(
 pub export fn srsran_proto_zig_e2sm_kpm_clear_rlc_metrics_action(elapsed_ms: i64) callconv(.c) u32 {
     return if (elapsed_ms > 1000) 1 else 0;
 }
+
+pub export fn srsran_proto_zig_rrc_capability_transfer_response_action(
+    has_response: c_int,
+    container_list_present: c_int,
+) callconv(.c) u32 {
+    if (has_response == 0) return 0;
+    return if (container_list_present != 0) 2 else 1;
+}
+
+pub export fn srsran_proto_zig_e1ap_cu_cp_setup_response_action(success: c_int) callconv(.c) u32 {
+    return if (success != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_e1ap_cu_cp_bearer_setup_precheck(
+    id_allocated: c_int,
+    context_added: c_int,
+) callconv(.c) u32 {
+    if (id_allocated == 0) return 1;
+    if (context_added == 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_should_setup_srb2_before_drb(nof_drbs: u32) callconv(.c) u32 {
+    return if (nof_drbs == 0) 1 else 0;
+}

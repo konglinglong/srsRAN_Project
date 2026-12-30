@@ -326,7 +326,13 @@ static bool update_setup_list_with_bearer_ctxt_setup_mod_response(
     const srslog::basic_logger&  logger)
 {
   // Set up SRB2 if this is the first DRB to be setup.
-  if (up_resource_mng.get_nof_drbs() == 0) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_cu_cp_should_setup_srb2_before_drb(static_cast<uint32_t>(up_resource_mng.get_nof_drbs())) != 0
+#else
+      up_resource_mng.get_nof_drbs() == 0
+#endif
+  ) {
     f1ap_srb_to_setup srb2;
     srb2.srb_id = srb_id_t::srb2;
     srb_setup_mod_list.push_back(srb2);
