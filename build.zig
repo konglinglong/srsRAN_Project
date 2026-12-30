@@ -129,6 +129,42 @@ pub fn build(b: *std.Build) void {
     });
     const run_srslog_tests = b.addRunArtifact(srslog_tests);
 
+    const pcap_mod = b.addModule("pcap", .{
+        .root_source_file = b.path("zig/pcap/root.zig"),
+        .target = target,
+        .optimize = optimize,
+        .pic = true,
+    });
+
+    const pcap_lib = b.addLibrary(.{
+        .name = "srsran_pcap_zig",
+        .linkage = .static,
+        .root_module = pcap_mod,
+        .use_llvm = true,
+    });
+    b.installArtifact(pcap_lib);
+
+    const pcap_test_impl_mod = b.createModule(.{
+        .root_source_file = b.path("zig/pcap/root.zig"),
+        .target = target,
+        .optimize = test_optimize,
+        .pic = true,
+    });
+    const pcap_test_mod = b.createModule(.{
+        .root_source_file = b.path("zig/tests/pcap_tests.zig"),
+        .target = target,
+        .optimize = test_optimize,
+        .imports = &.{
+            .{ .name = "pcap", .module = pcap_test_impl_mod },
+        },
+    });
+    const pcap_tests = b.addTest(.{
+        .name = "pcap_zig_tests",
+        .root_module = pcap_test_mod,
+        .use_llvm = true,
+    });
+    const run_pcap_tests = b.addRunArtifact(pcap_tests);
+
     const fmt_cmd = b.addSystemCommand(&.{ "zig", "fmt", "--check", "build.zig", "zig" });
     fmt_cmd.setCwd(b.path("."));
 
@@ -160,6 +196,7 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&run_srsvec_tests.step);
     test_step.dependOn(&run_support_tests.step);
     test_step.dependOn(&run_srslog_tests.step);
+    test_step.dependOn(&run_pcap_tests.step);
     test_step.dependOn(&cpp_smoke_run.step);
 
     const test_fast_step = b.step("test-fast", "Run Zig tests and C++ ABI smoke without CMake reconfiguration");
@@ -167,6 +204,7 @@ pub fn build(b: *std.Build) void {
     test_fast_step.dependOn(&run_srsvec_tests.step);
     test_fast_step.dependOn(&run_support_tests.step);
     test_fast_step.dependOn(&run_srslog_tests.step);
+    test_fast_step.dependOn(&run_pcap_tests.step);
     test_fast_step.dependOn(&cpp_smoke_run.step);
 
     const test_cpp_step = b.step("test-cpp", "Run the existing C++ srsvec test against the Zig implementation");
@@ -194,7 +232,11 @@ pub fn build(b: *std.Build) void {
             .prefix = "-DSRSRAN_ZIG_SRSLOG_LIB=",
             .make_absolute = true,
         });
-        cmake_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON" });
+        cmake_configure.addArtifactArg2(pcap_lib, .{
+            .prefix = "-DSRSRAN_ZIG_PCAP_LIB=",
+            .make_absolute = true,
+        });
+        cmake_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON", "-DENABLE_ZIG_PCAP=ON" });
         cmake_configure.setCwd(b.path("."));
 
         const cmake_build = b.addSystemCommand(&.{
@@ -235,7 +277,11 @@ pub fn build(b: *std.Build) void {
             .prefix = "-DSRSRAN_ZIG_SRSLOG_LIB=",
             .make_absolute = true,
         });
-        cmake_test_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON" });
+        cmake_test_configure.addArtifactArg2(pcap_lib, .{
+            .prefix = "-DSRSRAN_ZIG_PCAP_LIB=",
+            .make_absolute = true,
+        });
+        cmake_test_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON", "-DENABLE_ZIG_PCAP=ON" });
         cmake_test_configure.setCwd(b.path("."));
 
         const cmake_test_build = b.addSystemCommand(&.{
@@ -300,6 +346,9 @@ pub fn build(b: *std.Build) void {
             "text_formatter_test",
             "json_formatter_test",
             "context_test",
+            "pcap_mac_test",
+            "pcap_rlc_test",
+            "pcap_ngap_test",
             "--parallel",
             "8",
         });
@@ -311,7 +360,7 @@ pub fn build(b: *std.Build) void {
             "--test-dir",
             "build-zig/cmake-test",
             "-R",
-            "^(srsvec_(add|subtract|accumulate|clipping|compare|division|modulus_square|unwrap|prod|sc_prod|dot_prod|convolution|convert|bit|binary|fill_mean|circ_equal)_test|timer_test|function_signature_test|async_event_test|async_task_test|async_exec_test|async_queue_test|fifo_async_task_scheduler_test|unique_thread_test|stats_test|bit_encoding_test|async_event_observer_test|memory_block_list_test|ring_buffer_pool_test|object_pool_test|fixed_size_memory_pool_test|units_test|backtrace_test|validator_helpers_test|event_tracer_test|complex_normal_random_test|transform_optional_test|resource_usage_test|math_test|task_worker_test|format_optional_test|network_test|rate_limiting_test|synchronization_test|srslog_test|log_channel_test|log_backend_test|logger_test|any_test|file_sink_test|file_utils_test|tracer_test|text_formatter_test|json_formatter_test|context_test)$",
+            "^(srsvec_(add|subtract|accumulate|clipping|compare|division|modulus_square|unwrap|prod|sc_prod|dot_prod|convolution|convert|bit|binary|fill_mean|circ_equal)_test|timer_test|function_signature_test|async_event_test|async_task_test|async_exec_test|async_queue_test|fifo_async_task_scheduler_test|unique_thread_test|stats_test|bit_encoding_test|async_event_observer_test|memory_block_list_test|ring_buffer_pool_test|object_pool_test|fixed_size_memory_pool_test|units_test|backtrace_test|validator_helpers_test|event_tracer_test|complex_normal_random_test|transform_optional_test|resource_usage_test|math_test|task_worker_test|format_optional_test|network_test|rate_limiting_test|synchronization_test|srslog_test|log_channel_test|log_backend_test|logger_test|any_test|file_sink_test|file_utils_test|tracer_test|text_formatter_test|json_formatter_test|context_test|pcap_(mac|rlc|ngap)_test\\..*)$",
             "--output-on-failure",
         });
         cpp_srsvec_test_run.setCwd(b.path("."));

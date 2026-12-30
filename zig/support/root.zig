@@ -1005,3 +1005,160 @@ pub export fn srsran_support_zig_chain_layout(
         out_ptr.* = null;
     }
 }
+
+pub const CliApi = extern struct {
+    ctx: ?*anyopaque,
+    option_count: ?*const fn (?*anyopaque, ?*const anyopaque) callconv(.c) usize,
+    option_info: ?*const fn (
+        ?*anyopaque,
+        ?*const anyopaque,
+        usize,
+        *?[*]const u8,
+        *usize,
+        *c_int,
+        *c_uint,
+        *c_uint,
+        *usize,
+        *?[*]const u8,
+        *usize,
+    ) callconv(.c) c_int,
+    option_result: ?*const fn (?*anyopaque, ?*const anyopaque, usize, usize, *?[*]const u8, *usize) callconv(.c) c_int,
+    subcommand_count: ?*const fn (?*anyopaque, ?*const anyopaque) callconv(.c) usize,
+    subcommand_info: ?*const fn (
+        ?*anyopaque,
+        ?*const anyopaque,
+        usize,
+        *?*const anyopaque,
+        *?[*]const u8,
+        *usize,
+        *c_int,
+        *c_uint,
+    ) callconv(.c) c_int,
+};
+
+pub const YamlBuilderApi = extern struct {
+    ctx: ?*anyopaque,
+    create_map: ?*const fn (?*anyopaque) callconv(.c) ?*const anyopaque,
+    set_scalar_string: ?*const fn (?*anyopaque, ?*const anyopaque, ?[*]const u8, usize, ?[*]const u8, usize) callconv(.c) c_int,
+    append_loaded_result: ?*const fn (?*anyopaque, ?*const anyopaque, ?[*]const u8, usize, ?[*]const u8, usize) callconv(.c) c_int,
+    set_default_loaded: ?*const fn (?*anyopaque, ?*const anyopaque, ?[*]const u8, usize, ?[*]const u8, usize) callconv(.c) c_int,
+    set_bool: ?*const fn (?*anyopaque, ?*const anyopaque, ?[*]const u8, usize, c_int) callconv(.c) c_int,
+    set_count: ?*const fn (?*anyopaque, ?*const anyopaque, ?[*]const u8, usize, usize) callconv(.c) c_int,
+    attach_subcommand: ?*const fn (?*anyopaque, ?*const anyopaque, ?[*]const u8, usize, ?*const anyopaque) callconv(.c) c_int,
+    emit_dump: ?*const fn (?*anyopaque, ?*const anyopaque) callconv(.c) void,
+};
+
+fn buildCliConfig(
+    cli: *const CliApi,
+    builder: *const YamlBuilderApi,
+    app: ?*const anyopaque,
+    default_also: bool,
+) ?*const anyopaque {
+    const create_map = builder.create_map orelse return null;
+    const root = create_map(builder.ctx) orelse return null;
+
+    if (cli.option_count) |option_count| {
+        if (cli.option_info) |option_info| {
+            if (cli.option_result) |option_result| {
+                const count_opts = option_count(cli.ctx, app);
+                for (0..count_opts) |opt_idx| {
+                    var name_ptr: ?[*]const u8 = null;
+                    var name_len: usize = 0;
+                    var configurable: c_int = 0;
+                    var type_size: c_uint = 0;
+                    var opt_count: c_uint = 0;
+                    var results_count: usize = 0;
+                    var default_ptr: ?[*]const u8 = null;
+                    var default_len: usize = 0;
+                    if (option_info(
+                        cli.ctx,
+                        app,
+                        opt_idx,
+                        &name_ptr,
+                        &name_len,
+                        &configurable,
+                        &type_size,
+                        &opt_count,
+                        &results_count,
+                        &default_ptr,
+                        &default_len,
+                    ) == 0) continue;
+                    if (name_len == 0 or configurable == 0) continue;
+                    const name = if (name_ptr) |p| p[0..name_len] else "";
+
+                    if (type_size != 0) {
+                        if (opt_count == 1) {
+                            var res_ptr: ?[*]const u8 = null;
+                            var res_len: usize = 0;
+                            if (option_result(cli.ctx, app, opt_idx, 0, &res_ptr, &res_len) == 0) return null;
+                            const res = if (res_ptr) |p| p[0..res_len] else "";
+                            if ((builder.set_scalar_string orelse return null)(builder.ctx, root, name.ptr, name.len, res.ptr, res.len) == 0) return null;
+                        } else if (opt_count > 1) {
+                            for (0..results_count) |res_idx| {
+                                var res_ptr: ?[*]const u8 = null;
+                                var res_len: usize = 0;
+                                if (option_result(cli.ctx, app, opt_idx, res_idx, &res_ptr, &res_len) == 0) return null;
+                                const res = if (res_ptr) |p| p[0..res_len] else "";
+                                if ((builder.append_loaded_result orelse return null)(builder.ctx, root, name.ptr, name.len, res.ptr, res.len) == 0) return null;
+                            }
+                        } else if (default_also and default_len != 0) {
+                            const def = if (default_ptr) |p| p[0..default_len] else "";
+                            if ((builder.set_default_loaded orelse return null)(builder.ctx, root, name.ptr, name.len, def.ptr, def.len) == 0) return null;
+                        }
+                        continue;
+                    }
+
+                    if (opt_count == 1) {
+                        if ((builder.set_bool orelse return null)(builder.ctx, root, name.ptr, name.len, 1) == 0) return null;
+                    } else if (opt_count > 1) {
+                        if ((builder.set_count orelse return null)(builder.ctx, root, name.ptr, name.len, opt_count) == 0) return null;
+                    } else if (default_also) {
+                        if ((builder.set_bool orelse return null)(builder.ctx, root, name.ptr, name.len, 0) == 0) return null;
+                    }
+                }
+            }
+        }
+    }
+
+    if (cli.subcommand_count) |subcommand_count| {
+        if (cli.subcommand_info) |subcommand_info| {
+            const count_subs = subcommand_count(cli.ctx, app);
+            for (0..count_subs) |sub_idx| {
+                var child_app: ?*const anyopaque = null;
+                var sub_name_ptr: ?[*]const u8 = null;
+                var sub_name_len: usize = 0;
+                var disabled: c_int = 0;
+                var sub_count: c_uint = 0;
+                if (subcommand_info(
+                    cli.ctx,
+                    app,
+                    sub_idx,
+                    &child_app,
+                    &sub_name_ptr,
+                    &sub_name_len,
+                    &disabled,
+                    &sub_count,
+                ) == 0) continue;
+                if ((!default_also and sub_count == 0) or disabled != 0) continue;
+                const child_root = buildCliConfig(cli, builder, child_app, default_also) orelse return null;
+                const sub_name = if (sub_name_ptr) |p| p[0..sub_name_len] else "";
+                if ((builder.attach_subcommand orelse return null)(builder.ctx, root, sub_name.ptr, sub_name.len, child_root) == 0) return null;
+            }
+        }
+    }
+
+    return root;
+}
+
+pub export fn srsran_support_zig_yaml_to_config(
+    cli_api: ?*const CliApi,
+    builder_api: ?*const YamlBuilderApi,
+    app: ?*const anyopaque,
+    default_also: c_int,
+) callconv(.c) c_int {
+    const cli = cli_api orelse return -1;
+    const builder = builder_api orelse return -1;
+    const root = buildCliConfig(cli, builder, app, default_also != 0) orelse return -1;
+    (builder.emit_dump orelse return -1)(builder.ctx, root);
+    return 0;
+}

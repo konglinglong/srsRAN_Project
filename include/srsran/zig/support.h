@@ -274,6 +274,59 @@ void srsran_support_zig_chain_layout(void*   mem,
                                      void**  slices_ptr,
                                      size_t* max_slices);
 
+
+/// \\brief CLI11 app/option inspection callbacks used by Zig to_config traversal.
+struct srsran_support_zig_cli_api {
+  void* ctx;
+  size_t (*option_count)(void* ctx, const void* app);
+  int (*option_info)(void*                                   ctx,
+                     const void*                             app,
+                     size_t                                  index,
+                     const char**                            name,
+                     size_t*                                 name_len,
+                     int*                                    configurable,
+                     unsigned*                               type_size,
+                     unsigned*                               count,
+                     size_t*                                 results_count,
+                     const char**                            default_str,
+                     size_t*                                 default_len);
+  int (*option_result)(void*       ctx,
+                       const void* app,
+                       size_t      option_index,
+                       size_t      result_index,
+                       const char** data,
+                       size_t*      len);
+  size_t (*subcommand_count)(void* ctx, const void* app);
+  int (*subcommand_info)(void*       ctx,
+                         const void* app,
+                         size_t      index,
+                         const void** child_app,
+                         const char** name,
+                         size_t*      name_len,
+                         int*         disabled,
+                         unsigned*    count);
+};
+
+/// \\brief YAML map building callbacks for Zig to_config traversal.
+struct srsran_support_zig_yaml_builder_api {
+  void* ctx;
+  const void* (*create_map)(void* ctx);
+  int (*set_scalar_string)(void* ctx, const void* map, const char* key, size_t key_len, const char* val, size_t val_len);
+  int (*append_loaded_result)(void* ctx, const void* map, const char* key, size_t key_len, const char* val, size_t val_len);
+  int (*set_default_loaded)(void* ctx, const void* map, const char* key, size_t key_len, const char* val, size_t val_len);
+  int (*set_bool)(void* ctx, const void* map, const char* key, size_t key_len, int value);
+  int (*set_count)(void* ctx, const void* map, const char* key, size_t key_len, size_t value);
+  int (*attach_subcommand)(void* ctx, const void* parent, const char* key, size_t key_len, const void* child);
+  void (*emit_dump)(void* ctx, const void* root);
+};
+
+/// \\brief Serializes a CLI11 app tree to YAML via the provided callbacks.
+int srsran_support_zig_yaml_to_config(const struct srsran_support_zig_cli_api*          cli,
+                                      const struct srsran_support_zig_yaml_builder_api* builder,
+                                      const void*                                       app,
+                                      int                                               default_also);
+
+
 #ifdef __cplusplus
 }
 #endif

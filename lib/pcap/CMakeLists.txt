@@ -28,3 +28,16 @@ set(SOURCES
 )
 
 add_library(srsran_pcap STATIC ${SOURCES})
+
+if (ENABLE_ZIG_PCAP)
+    if (NOT SRSRAN_ZIG_PCAP_LIB)
+        message(FATAL_ERROR "ENABLE_ZIG_PCAP requires SRSRAN_ZIG_PCAP_LIB to point to libsrsran_pcap_zig.a")
+    endif()
+    if (NOT EXISTS "${SRSRAN_ZIG_PCAP_LIB}")
+        message(FATAL_ERROR "SRSRAN_ZIG_PCAP_LIB does not exist: ${SRSRAN_ZIG_PCAP_LIB}")
+    endif()
+    add_library(srsran_pcap_zig STATIC IMPORTED)
+    set_target_properties(srsran_pcap_zig PROPERTIES IMPORTED_LOCATION "${SRSRAN_ZIG_PCAP_LIB}")
+    target_compile_definitions(srsran_pcap PRIVATE SRSRAN_USE_ZIG_PCAP)
+    target_link_libraries(srsran_pcap PRIVATE srsran_pcap_zig)
+endif()

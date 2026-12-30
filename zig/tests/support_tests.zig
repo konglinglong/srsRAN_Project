@@ -462,3 +462,154 @@ test "chain layout aligns slice array and computes capacity" {
     try std.testing.expectEqual(@as(usize, 0), @intFromPtr(slices.?) % 64);
     try std.testing.expect(@intFromPtr(slices.?) > base);
 }
+
+test "yaml to_config traverses options, flags, defaults and subcommands" {
+    const Opt = struct {
+        name: []const u8,
+        configurable: bool = true,
+        type_size: u32 = 1,
+        count: u32 = 0,
+        results: []const []const u8 = &.{},
+        default_str: []const u8 = "",
+    };
+    const App = struct {
+        opts: []const Opt = &.{},
+        subs: []const *const @This() = &.{},
+        name: []const u8 = "",
+        count: u32 = 1,
+        disabled: bool = false,
+    };
+    const child = App{ .name = "sub", .opts = &.{
+        .{ .name = "flag", .type_size = 0, .count = 1 },
+    } };
+    const root = App{ .opts = &.{
+        .{ .name = "scalar", .count = 1, .results = &.{"hello"} },
+        .{ .name = "many", .count = 2, .results = &.{ "1", "2" } },
+        .{ .name = "def", .count = 0, .default_str = "7" },
+        .{ .name = "flag", .type_size = 0, .count = 0 },
+        .{ .name = "hidden", .configurable = false, .count = 1, .results = &.{"x"} },
+    }, .subs = &.{&child} };
+    const Ctx = struct {
+        out: std.ArrayList(u8) = .empty,
+        fn append(self: *@This(), s: []const u8) !void {
+            try self.out.appendSlice(std.testing.allocator, s);
+        }
+        fn optionCount(_: ?*anyopaque, raw: ?*const anyopaque) callconv(.c) usize {
+            const a: *const App = @ptrCast(@alignCast(raw.?));
+            return a.opts.len;
+        }
+        fn optionInfo(_: ?*anyopaque, raw: ?*const anyopaque, idx: usize, name: *?[*]const u8, name_len: *usize, configurable: *c_int, type_size: *c_uint, count: *c_uint, results_count: *usize, default_str: *?[*]const u8, default_len: *usize) callconv(.c) c_int {
+            const a: *const App = @ptrCast(@alignCast(raw.?));
+            const o = a.opts[idx];
+            name.* = o.name.ptr;
+            name_len.* = o.name.len;
+            configurable.* = if (o.configurable) 1 else 0;
+            type_size.* = o.type_size;
+            count.* = o.count;
+            results_count.* = o.results.len;
+            default_str.* = if (o.default_str.len == 0) null else o.default_str.ptr;
+            default_len.* = o.default_str.len;
+            return 1;
+        }
+        fn optionResult(_: ?*anyopaque, raw: ?*const anyopaque, opt_idx: usize, res_idx: usize, data: *?[*]const u8, len: *usize) callconv(.c) c_int {
+            const a: *const App = @ptrCast(@alignCast(raw.?));
+            const r = a.opts[opt_idx].results[res_idx];
+            data.* = r.ptr;
+            len.* = r.len;
+            return 1;
+        }
+        fn subCount(_: ?*anyopaque, raw: ?*const anyopaque) callconv(.c) usize {
+            const a: *const App = @ptrCast(@alignCast(raw.?));
+            return a.subs.len;
+        }
+        fn subInfo(_: ?*anyopaque, raw: ?*const anyopaque, idx: usize, child_app: *?*const anyopaque, name: *?[*]const u8, name_len: *usize, disabled: *c_int, count: *c_uint) callconv(.c) c_int {
+            const a: *const App = @ptrCast(@alignCast(raw.?));
+            const s = a.subs[idx];
+            child_app.* = s;
+            name.* = s.name.ptr;
+            name_len.* = s.name.len;
+            disabled.* = if (s.disabled) 1 else 0;
+            count.* = s.count;
+            return 1;
+        }
+        fn createMap(raw: ?*anyopaque) callconv(.c) ?*const anyopaque {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            self.out.appendSlice(std.testing.allocator, "{") catch return null;
+            return self;
+        }
+        fn setScalar(raw: ?*anyopaque, map: ?*const anyopaque, key: ?[*]const u8, key_len: usize, val: ?[*]const u8, val_len: usize) callconv(.c) c_int {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            const m: *@This() = @ptrCast(@alignCast(@constCast(map.?)));
+            self.out.appendSlice(std.testing.allocator, key.?[0..key_len]) catch return 0;
+            self.out.appendSlice(std.testing.allocator, "=") catch return 0;
+            self.out.appendSlice(std.testing.allocator, val.?[0..val_len]) catch return 0;
+            self.out.appendSlice(std.testing.allocator, ";") catch return 0;
+            _ = m;
+            return 1;
+        }
+        fn appendLoaded(raw: ?*anyopaque, map: ?*const anyopaque, key: ?[*]const u8, key_len: usize, val: ?[*]const u8, val_len: usize) callconv(.c) c_int {
+            _ = map;
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            self.out.appendSlice(std.testing.allocator, key.?[0..key_len]) catch return 0;
+            self.out.appendSlice(std.testing.allocator, "+=") catch return 0;
+            self.out.appendSlice(std.testing.allocator, val.?[0..val_len]) catch return 0;
+            self.out.appendSlice(std.testing.allocator, ";") catch return 0;
+            return 1;
+        }
+        fn setDefault(raw: ?*anyopaque, map: ?*const anyopaque, key: ?[*]const u8, key_len: usize, val: ?[*]const u8, val_len: usize) callconv(.c) c_int {
+            return setScalar(raw, map, key, key_len, val, val_len);
+        }
+        fn setBool(raw: ?*anyopaque, map: ?*const anyopaque, key: ?[*]const u8, key_len: usize, value: c_int) callconv(.c) c_int {
+            _ = map;
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            self.out.appendSlice(std.testing.allocator, key.?[0..key_len]) catch return 0;
+            self.out.appendSlice(std.testing.allocator, if (value != 0) "=true;" else "=false;") catch return 0;
+            return 1;
+        }
+        fn setCount(raw: ?*anyopaque, map: ?*const anyopaque, key: ?[*]const u8, key_len: usize, value: usize) callconv(.c) c_int {
+            _ = map;
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            self.out.appendSlice(std.testing.allocator, key.?[0..key_len]) catch return 0;
+            var buf: [32]u8 = undefined;
+            const text = std.fmt.bufPrint(&buf, "={d};", .{value}) catch return 0;
+            self.out.appendSlice(std.testing.allocator, text) catch return 0;
+            return 1;
+        }
+        fn attachSub(raw: ?*anyopaque, parent: ?*const anyopaque, key: ?[*]const u8, key_len: usize, child_map: ?*const anyopaque) callconv(.c) c_int {
+            _ = parent;
+            _ = child_map;
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            self.out.appendSlice(std.testing.allocator, "}sub:") catch return 0;
+            self.out.appendSlice(std.testing.allocator, key.?[0..key_len]) catch return 0;
+            self.out.appendSlice(std.testing.allocator, ";") catch return 0;
+            return 1;
+        }
+        fn emit(raw: ?*anyopaque, _: ?*const anyopaque) callconv(.c) void {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            self.out.appendSlice(std.testing.allocator, "}") catch {};
+        }
+    };
+    var ctx = Ctx{};
+    defer ctx.out.deinit(std.testing.allocator);
+    const cli = support.CliApi{
+        .ctx = &ctx,
+        .option_count = Ctx.optionCount,
+        .option_info = Ctx.optionInfo,
+        .option_result = Ctx.optionResult,
+        .subcommand_count = Ctx.subCount,
+        .subcommand_info = Ctx.subInfo,
+    };
+    const builder = support.YamlBuilderApi{
+        .ctx = &ctx,
+        .create_map = Ctx.createMap,
+        .set_scalar_string = Ctx.setScalar,
+        .append_loaded_result = Ctx.appendLoaded,
+        .set_default_loaded = Ctx.setDefault,
+        .set_bool = Ctx.setBool,
+        .set_count = Ctx.setCount,
+        .attach_subcommand = Ctx.attachSub,
+        .emit_dump = Ctx.emit,
+    };
+    try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_yaml_to_config(&cli, &builder, &root, 1));
+    try std.testing.expectEqualStrings("{scalar=hello;many+=1;many+=2;def=7;flag=false;{flag=true;}sub:sub;}", ctx.out.items);
+}

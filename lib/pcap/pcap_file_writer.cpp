@@ -21,6 +21,9 @@
  */
 
 #include "pcap_file_writer.h"
+#ifdef SRSRAN_USE_ZIG_PCAP
+#include "srsran/zig/pcap.h"
+#endif
 #include <sys/time.h>
 
 using namespace srsran;
@@ -45,6 +48,10 @@ bool pcap_file_writer::open(uint32_t dlt_, const std::string& filename_)
   dlt      = dlt_;
   filename = filename_;
 
+#ifdef SRSRAN_USE_ZIG_PCAP
+  uint8_t file_header[24];
+  srsran_pcap_zig_fill_file_header(file_header, sizeof(file_header), dlt);
+#else
   pcap_hdr_t file_header = {
       0xa1b2c3d4,                           // magic number
       2,                                    // version_major is 2
@@ -54,6 +61,7 @@ bool pcap_file_writer::open(uint32_t dlt_, const std::string& filename_)
       std::numeric_limits<uint32_t>::max(), // snaplen - this should be long enough
       dlt                                   // Data Link Type (DLT). Set as unused value 147 for now
   };
+#endif
 
   pcap_fstream.open(filename.c_str(), std::ios::out | std::ios::binary);
   if (pcap_fstream.fail()) {
@@ -62,7 +70,7 @@ bool pcap_file_writer::open(uint32_t dlt_, const std::string& filename_)
   }
   logger.debug("Opened file {} for writing. DLT={}", filename, dlt);
 
-  pcap_fstream.write((char*)&file_header, sizeof(file_header));
+  pcap_fstream.write((char*)file_header, sizeof(file_header));
   if (pcap_fstream.fail()) {
     logger.error("Failed to write to PCAP: {}", ::strerror(errno));
     return false;
@@ -94,18 +102,24 @@ void pcap_file_writer::close()
 
 void pcap_file_writer::write_pdu_header(uint32_t length, const std::string& dissector)
 {
-  pcaprec_hdr_t packet_header = {};
-  uint16_t      exp_pdu_sz    = get_export_pdu_metadata_length(dissector);
+  uint16_t exp_pdu_sz = get_export_pdu_metadata_length(dissector);
 
   // PCAP header
   struct timeval t = {};
   gettimeofday(&t, nullptr);
-  packet_header.ts_sec   = t.tv_sec;
-  packet_header.ts_usec  = t.tv_usec;
-  packet_header.incl_len = length + exp_pdu_sz;
-  packet_header.orig_len = length + exp_pdu_sz;
+#ifdef SRSRAN_USE_ZIG_PCAP
+  uint8_t packet_header[16];
+  srsran_pcap_zig_fill_packet_header(
+      packet_header, sizeof(packet_header), t.tv_sec, t.tv_usec, length, exp_pdu_sz);
+#else
+  pcaprec_hdr_t packet_header = {};
+  packet_header.ts_sec        = t.tv_sec;
+  packet_header.ts_usec       = t.tv_usec;
+  packet_header.incl_len      = length + exp_pdu_sz;
+  packet_header.orig_len      = length + exp_pdu_sz;
+#endif
 
-  pcap_fstream.write((char*)&packet_header, sizeof(packet_header));
+  pcap_fstream.write((char*)packet_header, sizeof(packet_header));
   if (pcap_fstream.fail()) {
     logger.error("Failed to write to PCAP: {}", ::strerror(errno));
     return;
@@ -188,6 +202,9 @@ void pcap_file_writer::write_pdu(const byte_buffer& pdu)
 static uint16_t get_dissector_name_size(const std::string& dissector)
 {
   uint16_t dissector_size = dissector.size();
+#ifdef SRSRAN_USE_ZIG_PCAP
+  return srsran_pcap_zig_dissector_name_size(dissector_size);
+#else
   if (dissector_size == 0) {
     return 0;
   }
@@ -195,11 +212,15 @@ static uint16_t get_dissector_name_size(const std::string& dissector)
   // Size of dissector name option.
   uint16_t size_remainder = dissector_size % 4;
   return size_remainder == 0 ? dissector_size : dissector_size - size_remainder + 4; // round to multiple of 4.
+#endif
 }
 
 static uint16_t get_export_pdu_metadata_length(const std::string& dissector)
 {
   uint16_t dissector_size = dissector.size();
+#ifdef SRSRAN_USE_ZIG_PCAP
+  return srsran_pcap_zig_export_pdu_metadata_length(dissector_size);
+#else
   if (dissector_size == 0) {
     return 0;
   }
@@ -208,4 +229,5 @@ static uint16_t get_export_pdu_metadata_length(const std::string& dissector)
   uint16_t dissector_name_opts_size = dissector_name_size + 4;
 
   return dissector_name_opts_size + EXP_PDU_LENGTH_END_OF_OPT;
+#endif
 }

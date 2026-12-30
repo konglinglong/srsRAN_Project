@@ -97,6 +97,8 @@ option(ENABLE_ZIG_SUPPORT    "Use the Zig implementation of support modules" OFF
 set(SRSRAN_ZIG_SUPPORT_LIB "" CACHE FILEPATH "Path to libsrsran_support_zig.a when ENABLE_ZIG_SUPPORT is ON")
 option(ENABLE_ZIG_SRSLOG     "Use the Zig implementation of srslog modules" OFF)
 set(SRSRAN_ZIG_SRSLOG_LIB "" CACHE FILEPATH "Path to libsrslog_zig.a when ENABLE_ZIG_SRSLOG is ON")
+option(ENABLE_ZIG_PCAP       "Use the Zig implementation of PCAP helpers" OFF)
+set(SRSRAN_ZIG_PCAP_LIB "" CACHE FILEPATH "Path to libsrsran_pcap_zig.a when ENABLE_ZIG_PCAP is ON")
 if (BUILD_TESTING)
 option(USE_PHY_TESTVECTORS   "Enable testvector PHY tests"                OFF)
     if (${CMAKE_BUILD_TYPE} STREQUAL "Debug")
