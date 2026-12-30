@@ -57,6 +57,50 @@ ue_index_t ue_manager::add_ue(du_index_t                     du_index,
                               std::optional<rnti_t>          rnti,
                               std::optional<du_cell_index_t> pcell_index)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t validation = srsran_proto_zig_cu_cp_validate_add_ue(
+      du_index != du_index_t::invalid ? 1 : 0,
+      du_id.has_value() ? 1 : 0,
+      du_id.has_value() && du_id.value() != gnb_du_id_t::invalid ? 1 : 0,
+      pci.has_value() ? 1 : 0,
+      pci.has_value() && pci.value() != INVALID_PCI ? 1 : 0,
+      rnti.has_value() ? 1 : 0,
+      rnti.has_value() && rnti.value() != rnti_t::INVALID_RNTI ? 1 : 0,
+      pcell_index.has_value() ? 1 : 0,
+      pcell_index.has_value() && pcell_index.value() != du_cell_index_t::invalid ? 1 : 0,
+      static_cast<uint32_t>(ues.size()),
+      static_cast<uint32_t>(max_nof_ues));
+  switch (validation) {
+    case 0:
+      break;
+    case 1:
+      logger.warning("CU-CP UE creation Failed. Cause: Invalid DU index={}", du_index);
+      return ue_index_t::invalid;
+    case 2:
+      logger.warning("CU-CP UE creation Failed. Cause: Invalid gNB-DU ID={}", fmt::underlying(du_id.value()));
+      return ue_index_t::invalid;
+    case 3:
+      logger.warning("CU-CP UE creation Failed. Cause: Invalid pci={}", pci.value());
+      return ue_index_t::invalid;
+    case 4:
+      logger.warning("CU-CP UE creation Failed. Cause: Invalid rnti={}", rnti.value());
+      return ue_index_t::invalid;
+    case 5:
+      logger.warning("CU-CP UE creation Failed. Cause: Invalid pcell_index={}", pcell_index.value());
+      return ue_index_t::invalid;
+    case 6:
+      logger.warning(
+          "CU-CP UE creation Failed. Cause: Maximum number of UEs supported by the CU-CP ({}) has been reached",
+          max_nof_ues);
+      fmt::print("CU-CP UE creation failed. Cause: Maximum number of UEs supported by the CU-CP ({}) has been reached. "
+                 "To increase the number of supported "
+                 "UEs change the \"--max_nof_ues\" in the CU-CP configuration\n",
+                 max_nof_ues);
+      return ue_index_t::invalid;
+    default:
+      return ue_index_t::invalid;
+  }
+#else
   if (du_index == du_index_t::invalid) {
     logger.warning("CU-CP UE creation Failed. Cause: Invalid DU index={}", du_index);
     return ue_index_t::invalid;
@@ -92,6 +136,7 @@ ue_index_t ue_manager::add_ue(du_index_t                     du_index,
                max_nof_ues);
     return ue_index_t::invalid;
   }
+#endif
 
   ue_index_t new_ue_index = allocate_ue_index();
   if (new_ue_index == ue_index_t::invalid) {

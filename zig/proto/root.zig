@@ -1547,3 +1547,49 @@ pub export fn srsran_proto_zig_cu_cp_find_strongest_neighbor(
     }
     return found;
 }
+
+pub export fn srsran_proto_zig_cu_cp_validate_du_cell_config(has_tac: c_int, has_sys_info: c_int) callconv(.c) u32 {
+    if (has_tac == 0) return 1;
+    if (has_sys_info == 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_validate_add_ue(
+    du_index_valid: c_int,
+    has_du_id: c_int,
+    du_id_valid: c_int,
+    has_pci: c_int,
+    pci_valid: c_int,
+    has_rnti: c_int,
+    rnti_valid: c_int,
+    has_pcell_index: c_int,
+    pcell_index_valid: c_int,
+    ue_count: u32,
+    max_nof_ues: u32,
+) callconv(.c) u32 {
+    if (du_index_valid == 0) return 1;
+    if (has_du_id != 0 and du_id_valid == 0) return 2;
+    if (has_pci != 0 and pci_valid == 0) return 3;
+    if (has_rnti != 0 and rnti_valid == 0) return 4;
+    if (has_pcell_index != 0 and pcell_index_valid == 0) return 5;
+    if (ue_count == max_nof_ues) return 6;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_release_bearer_scope(
+    current_session_count: u32,
+    sessions_to_remove: u32,
+) callconv(.c) u32 {
+    return if (current_session_count == sessions_to_remove) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_e1ap_validate_reset_item(
+    item_type_valid: c_int,
+    cu_up_id_present: c_int,
+    cu_up_id_invalid: c_int,
+) callconv(.c) u32 {
+    if (item_type_valid == 0) return 1;
+    if (cu_up_id_present == 0) return 2;
+    if (cu_up_id_invalid != 0) return 3;
+    return 0;
+}

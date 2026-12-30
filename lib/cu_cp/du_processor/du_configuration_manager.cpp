@@ -22,12 +22,29 @@
 
 #include "du_configuration_manager.h"
 #include "srsran/ran/plmn_identity.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_cp;
 
 static error_type<du_setup_result::rejected> validate_cell_config(const cu_cp_du_served_cells_item& served_cell)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t reason = srsran_proto_zig_cu_cp_validate_du_cell_config(
+      served_cell.served_cell_info.five_gs_tac.has_value() ? 1 : 0,
+      served_cell.gnb_du_sys_info.has_value() ? 1 : 0);
+  if (reason == 1) {
+    return make_unexpected(du_setup_result::rejected{cause_protocol_t::msg_not_compatible_with_receiver_state,
+                                                     fmt::format("Missing TAC for cell")});
+  }
+  if (reason == 2) {
+    return make_unexpected(du_setup_result::rejected{cause_protocol_t::semantic_error,
+                                                     fmt::format("Missing system information for cell")});
+  }
+  return {};
+#else
   if (not served_cell.served_cell_info.five_gs_tac.has_value()) {
     return make_unexpected(du_setup_result::rejected{cause_protocol_t::msg_not_compatible_with_receiver_state,
                                                      fmt::format("Missing TAC for cell")});
@@ -39,6 +56,7 @@ static error_type<du_setup_result::rejected> validate_cell_config(const cu_cp_du
   }
 
   return {};
+#endif
 }
 
 class du_configuration_manager::du_configuration_handler_impl : public du_configuration_handler

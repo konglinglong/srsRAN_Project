@@ -423,6 +423,34 @@ int srsran_proto_zig_cu_cp_find_strongest_neighbor(int             has_serving_r
                                                    uint32_t*       out_pci,
                                                    uint32_t*       out_max_rsrp);
 
+
+/* CU-CP DU cell config and UE creation validation helpers.
+   validate_du_cell_config: 0 valid, 1 missing TAC, 2 missing system information.
+   validate_add_ue: 0 valid, 1 invalid DU index, 2 invalid DU ID, 3 invalid PCI,
+   4 invalid RNTI, 5 invalid pcell index, 6 max UEs reached. */
+uint32_t srsran_proto_zig_cu_cp_validate_du_cell_config(int has_tac, int has_sys_info);
+uint32_t srsran_proto_zig_cu_cp_validate_add_ue(int      du_index_valid,
+                                                int      has_du_id,
+                                                int      du_id_valid,
+                                                int      has_pci,
+                                                int      pci_valid,
+                                                int      has_rnti,
+                                                int      rnti_valid,
+                                                int      has_pcell_index,
+                                                int      pcell_index_valid,
+                                                uint32_t ue_count,
+                                                uint32_t max_nof_ues);
+
+/* CU-CP PDU session release scope: returns 1 for full bearer context release, 0 for bearer modification. */
+uint32_t srsran_proto_zig_cu_cp_release_bearer_scope(uint32_t current_session_count,
+                                                    uint32_t sessions_to_remove);
+
+/* E1AP reset item validation: returns 0 valid, 1 unsupported item type,
+   2 missing gNB-CU-UP-UE-E1AP-ID, 3 invalid gNB-CU-UP-UE-E1AP-ID. */
+uint32_t srsran_proto_zig_e1ap_validate_reset_item(int item_type_valid,
+                                                   int cu_up_id_present,
+                                                   int cu_up_id_invalid);
+
 #ifdef __cplusplus
 }
 #endif

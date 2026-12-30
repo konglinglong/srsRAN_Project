@@ -22,6 +22,9 @@
 
 #include "pdu_session_resource_release_routine.h"
 #include "pdu_session_routine_helpers.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -80,7 +83,13 @@ void pdu_session_resource_release_routine::operator()(
   }
 
   // Inform the CU-UP about the release of the bearer context.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_cu_cp_release_bearer_scope(
+          static_cast<uint32_t>(up_resource_mng.get_nof_pdu_sessions()),
+          static_cast<uint32_t>(next_config.pdu_sessions_to_remove_list.size())) != 0) {
+#else
   if (next_config.pdu_sessions_to_remove_list.size() == up_resource_mng.get_nof_pdu_sessions()) {
+#endif
     bearer_context_release_command.ue_index = release_cmd.ue_index;
     bearer_context_release_command.cause    = e1ap_cause_radio_network_t::unspecified;
 

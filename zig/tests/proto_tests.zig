@@ -483,3 +483,25 @@ test "M6 CU-CP measurement neighbor validation and strongest neighbor selection"
     try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_cu_cp_find_strongest_neighbor(0, 50, &has, &rsrp, &has_pci, &pci, has.len, 0, &out_pci, &out_max));
     try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_cu_cp_find_strongest_neighbor(1, 100, &has, &rsrp, &has_pci, &pci, has.len, 0, &out_pci, &out_max));
 }
+
+test "M6 CU-CP DU/UE validation, release scope and E1AP reset item" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_validate_du_cell_config(1, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_validate_du_cell_config(0, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_validate_du_cell_config(1, 0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_validate_add_ue(1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 16));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_validate_add_ue(0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 16));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_validate_add_ue(1, 1, 0, 0, 1, 0, 1, 0, 1, 0, 16));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_cu_cp_validate_add_ue(1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 16));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_cu_cp_validate_add_ue(1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 16));
+    try std.testing.expectEqual(@as(u32, 5), proto.srsran_proto_zig_cu_cp_validate_add_ue(1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 16));
+    try std.testing.expectEqual(@as(u32, 6), proto.srsran_proto_zig_cu_cp_validate_add_ue(1, 0, 1, 0, 1, 0, 1, 0, 1, 16, 16));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_release_bearer_scope(2, 2));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_release_bearer_scope(2, 1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_validate_reset_item(1, 1, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_validate_reset_item(0, 1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e1ap_validate_reset_item(1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e1ap_validate_reset_item(1, 1, 1));
+}

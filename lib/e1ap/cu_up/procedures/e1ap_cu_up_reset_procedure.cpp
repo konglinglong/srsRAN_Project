@@ -23,6 +23,9 @@
 #include "e1ap_cu_up_reset_procedure.h"
 #include "srsran/e1ap/common/e1ap_message.h"
 #include <utility>
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_up;
@@ -70,6 +73,30 @@ async_task<void> e1ap_cu_up_reset_procedure::handle_part_of_e1_interface_reset(
 {
   std::vector<ue_index_t> ues;
   for (const auto& ue : ue_reset_list) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const bool item_type_valid =
+        ue->type() ==
+        asn1::e1ap::ue_associated_lc_e1_conn_item_res_o::value_c::types_opts::ue_associated_lc_e1_conn_item;
+    if (srsran_proto_zig_e1ap_validate_reset_item(item_type_valid ? 1 : 0, 0, 0) == 1) {
+      logger.error("\"{}\": Unsupported UE associated logical connection", name());
+      continue;
+    }
+    asn1::e1ap::ue_associated_lc_e1_conn_item_s lc = ue->ue_associated_lc_e1_conn_item();
+    const bool cu_up_id_invalid =
+        lc.gnb_cu_up_ue_e1ap_id_present and
+        int_to_gnb_cu_up_ue_e1ap_id(lc.gnb_cu_up_ue_e1ap_id) == gnb_cu_up_ue_e1ap_id_t::invalid;
+    const uint32_t item_reason = srsran_proto_zig_e1ap_validate_reset_item(
+        1, lc.gnb_cu_up_ue_e1ap_id_present ? 1 : 0, cu_up_id_invalid ? 1 : 0);
+    if (item_reason == 2) {
+      logger.error("\"{}\": Unsupported UE associated logical connection", name());
+      continue;
+    }
+    if (item_reason == 3) {
+      logger.error("\"{}\": Invalid gNB-CU-UP-UE-E1AP-ID", name());
+      continue;
+    }
+    gnb_cu_up_ue_e1ap_id_t cu_up_e1ap_id = int_to_gnb_cu_up_ue_e1ap_id(lc.gnb_cu_up_ue_e1ap_id);
+#else
     if (ue->type() !=
         asn1::e1ap::ue_associated_lc_e1_conn_item_res_o::value_c::types_opts::ue_associated_lc_e1_conn_item) {
       logger.error("\"{}\": Unsupported UE associated logical connection", name());
@@ -86,6 +113,7 @@ async_task<void> e1ap_cu_up_reset_procedure::handle_part_of_e1_interface_reset(
       logger.error("\"{}\": Invalid gNB-CU-UP-UE-E1AP-ID", name());
       continue;
     }
+#endif
 
     const e1ap_ue_context* ue_ctx = ue_ctxt_list.find_ue(cu_up_e1ap_id);
     if (ue_ctx == nullptr) {
