@@ -23,6 +23,9 @@
 #include "ngap_initial_context_setup_procedure.h"
 #include "../ngap_asn1_helpers.h"
 #include "srsran/asn1/ngap/common.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "srsran/ngap/ngap_message.h"
 #include "srsran/support/async/coroutine.h"
 
@@ -60,7 +63,12 @@ void ngap_initial_context_setup_procedure::operator()(coro_context<async_task<vo
 
   CORO_AWAIT_VALUE(init_ctxt_setup_routine_outcome, cu_cp_notifier.on_new_initial_context_setup_request(request));
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_ngap_init_context_setup_outcome_action(
+          init_ctxt_setup_routine_outcome.has_value() ? 1 : 0) == 0) {
+#else
   if (not init_ctxt_setup_routine_outcome.has_value()) {
+#endif
     send_initial_context_setup_failure(init_ctxt_setup_routine_outcome.error(), ue_ids.amf_ue_id, ue_ids.ran_ue_id);
     logger.log_debug("\"{}\" failed", name());
   } else {

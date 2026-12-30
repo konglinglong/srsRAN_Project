@@ -2294,3 +2294,28 @@ pub export fn srsran_proto_zig_rrc_pdcp_config_flags(
     if (is_srb == 0) flags |= 4;
     return flags;
 }
+
+pub export fn srsran_proto_zig_f1ap_du_ue_context_setup_cell_action(cell_found: c_int) callconv(.c) u32 {
+    return if (cell_found != 0) 0 else 1;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_ue_context_setup_ue_lookup_action(ue_found: c_int) callconv(.c) u32 {
+    return if (ue_found != 0) 0 else 1;
+}
+
+pub export fn srsran_proto_zig_ngap_init_context_setup_outcome_action(has_value: c_int) callconv(.c) u32 {
+    return if (has_value != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_e1ap_cu_up_setup_request_precheck(
+    valid: c_int,
+    id_valid: c_int,
+    fill_ok: c_int,
+    ue_index_valid: c_int,
+) callconv(.c) u32 {
+    if (valid == 0) return 1;
+    if (id_valid == 0) return 2;
+    if (fill_ok == 0) return 3;
+    if (ue_index_valid == 0) return 4;
+    return 0;
+}

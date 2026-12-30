@@ -780,6 +780,19 @@ uint32_t srsran_proto_zig_e1ap_partial_reset_items_action(uint32_t item_count);
 /* RRC PDCP config flags: bit0 t_reordering_present, bit1 ciphering_disabled_present, bit2 is_drb. */
 uint32_t srsran_proto_zig_rrc_pdcp_config_flags(int t_reordering_infinity, int ciphering_required, int is_srb);
 
+
+/* F1AP DU UE context setup cell action: 0 proceed, 1 reject (spCell missing). */
+uint32_t srsran_proto_zig_f1ap_du_ue_context_setup_cell_action(int cell_found);
+
+/* F1AP DU UE context setup UE lookup action: 0 proceed, 1 reject (unrecognized DU UE ID). */
+uint32_t srsran_proto_zig_f1ap_du_ue_context_setup_ue_lookup_action(int ue_found);
+
+/* NGAP InitialContextSetup outcome action: 0 failure, 1 success. */
+uint32_t srsran_proto_zig_ngap_init_context_setup_outcome_action(int has_value);
+
+/* E1AP CU-UP BearerContextSetup precheck: 0 proceed, 1 invalid request, 2 no ID, 3 fill failed, 4 invalid UE index. */
+uint32_t srsran_proto_zig_e1ap_cu_up_setup_request_precheck(int valid, int id_valid, int fill_ok, int ue_index_valid);
+
 #ifdef __cplusplus
 }
 #endif

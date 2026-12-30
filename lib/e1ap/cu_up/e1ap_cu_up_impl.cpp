@@ -254,7 +254,12 @@ void e1ap_cu_up_impl::handle_bearer_context_setup_request(const asn1::e1ap::bear
   e1ap_msg.pdu.unsuccessful_outcome().value.bearer_context_setup_fail()->cause.set_protocol();
 
   // Do basic syntax/semantic checks on the validity of the received message.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool setup_valid = check_e1ap_bearer_context_setup_request_valid(msg, logger);
+  if (srsran_proto_zig_e1ap_cu_up_setup_request_precheck(setup_valid ? 1 : 0, 1, 1, 1) == 1) {
+#else
   if (not check_e1ap_bearer_context_setup_request_valid(msg, logger)) {
+#endif
     logger.debug("Sending BearerContextSetupFailure. Cause: Received invalid BearerContextSetupRequest");
     pdu_notifier->on_new_message(e1ap_msg);
     return;
@@ -264,7 +269,14 @@ void e1ap_cu_up_impl::handle_bearer_context_setup_request(const asn1::e1ap::bear
                bcd_helper::plmn_bcd_to_string(msg->serving_plmn.to_number()));
 
   gnb_cu_up_ue_e1ap_id_t cu_up_ue_e1ap_id = ue_ctxt_list.next_gnb_cu_up_ue_e1ap_id();
-  if (cu_up_ue_e1ap_id == gnb_cu_up_ue_e1ap_id_t::invalid) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_cu_up_setup_request_precheck(
+          1, cu_up_ue_e1ap_id != gnb_cu_up_ue_e1ap_id_t::invalid ? 1 : 0, 1, 1) == 2
+#else
+      cu_up_ue_e1ap_id == gnb_cu_up_ue_e1ap_id_t::invalid
+#endif
+  ) {
     logger.error("Sending BearerContextSetupFailure. Cause: No CU-UP-UE-E1AP-ID available");
 
     // Send response.
@@ -278,7 +290,12 @@ void e1ap_cu_up_impl::handle_bearer_context_setup_request(const asn1::e1ap::bear
 
   // Forward message to CU-UP.
   e1ap_bearer_context_setup_request bearer_context_setup = {};
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool setup_filled = fill_e1ap_bearer_context_setup_request(bearer_context_setup, msg);
+  if (srsran_proto_zig_e1ap_cu_up_setup_request_precheck(1, 1, setup_filled ? 1 : 0, 1) == 3) {
+#else
   if (!fill_e1ap_bearer_context_setup_request(bearer_context_setup, msg)) {
+#endif
     logger.error("Sending BearerContextSetupFailure. Cause: Invalid BearerContextSetupRequest");
     // Send response.
     pdu_notifier->on_new_message(e1ap_msg);
@@ -288,7 +305,14 @@ void e1ap_cu_up_impl::handle_bearer_context_setup_request(const asn1::e1ap::bear
   e1ap_bearer_context_setup_response bearer_context_setup_response_msg =
       cu_up_notifier.on_bearer_context_setup_request_received(bearer_context_setup);
 
-  if (bearer_context_setup_response_msg.ue_index == INVALID_UE_INDEX) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_cu_up_setup_request_precheck(
+          1, 1, 1, bearer_context_setup_response_msg.ue_index != INVALID_UE_INDEX ? 1 : 0) == 4
+#else
+      bearer_context_setup_response_msg.ue_index == INVALID_UE_INDEX
+#endif
+  ) {
     logger.error("Sending BearerContextSetupFailure. Cause: Invalid UE index");
 
     // Send response.

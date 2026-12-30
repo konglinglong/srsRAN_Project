@@ -93,7 +93,13 @@ void f1ap_du_ue_context_setup_procedure::operator()(coro_context<async_task<void
   sp_cell_index =
       get_cell_index_from_nr_cgi({plmn_identity::from_bytes(msg->sp_cell_id.plmn_id.to_bytes()).value(),
                                   nr_cell_identity::create(msg->sp_cell_id.nr_cell_id.to_number()).value()});
-  if (not sp_cell_index.has_value()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_f1ap_du_ue_context_setup_cell_action(sp_cell_index.has_value() ? 1 : 0) != 0
+#else
+      not sp_cell_index.has_value()
+#endif
+  ) {
     // Failed to create UE context in the DU.
     logger.warning("{}: Failed to to find spCell with PLMN '{}' and NCI '{}' in DU.",
                    f1ap_log_prefix{int_to_gnb_cu_ue_f1ap_id(msg->gnb_cu_ue_f1ap_id), name()},
@@ -110,7 +116,13 @@ void f1ap_du_ue_context_setup_procedure::operator()(coro_context<async_task<void
     logger.debug("{}: Starting procedure...", f1ap_log_prefix{gnb_du_ue_f1ap_id, gnb_cu_ue_f1ap_id, name()});
 
     ue = ue_mng.find(gnb_du_ue_f1ap_id);
-    if (ue == nullptr) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_f1ap_du_ue_context_setup_ue_lookup_action(ue != nullptr ? 1 : 0) != 0
+#else
+        ue == nullptr
+#endif
+    ) {
       logger.warning("{}: Discarding UeContextSetupRequest. Cause: Unrecognized GNB-DU-UE-F1AP-ID.",
                      f1ap_log_prefix{gnb_du_ue_f1ap_id, gnb_cu_ue_f1ap_id, name()});
       send_ue_context_setup_failure();

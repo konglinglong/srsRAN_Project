@@ -929,3 +929,19 @@ test "M6 F1AP reset scope/cause, E1AP partial reset and RRC PDCP flags" {
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_pdcp_config_flags(1, 1, 1));
     try std.testing.expectEqual(@as(u32, 5), proto.srsran_proto_zig_rrc_pdcp_config_flags(0, 1, 0));
 }
+
+test "M6 F1AP DU setup cell/UE lookup, NGAP init context outcome and E1AP CU-UP setup precheck" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_ue_context_setup_cell_action(1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_ue_context_setup_cell_action(0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_ue_context_setup_ue_lookup_action(1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_ue_context_setup_ue_lookup_action(0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_init_context_setup_outcome_action(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_init_context_setup_outcome_action(1));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_cu_up_setup_request_precheck(0, 1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e1ap_cu_up_setup_request_precheck(1, 0, 1, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e1ap_cu_up_setup_request_precheck(1, 1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_e1ap_cu_up_setup_request_precheck(1, 1, 1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_cu_up_setup_request_precheck(1, 1, 1, 1));
+}
