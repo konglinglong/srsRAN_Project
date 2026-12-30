@@ -8,13 +8,73 @@
 
 const std = @import("std");
 
+const Vec8f = @Vector(8, f32);
+const Vec16f = @Vector(16, f32);
+const Vec4f = @Vector(4, f32);
+const Vec8i16 = @Vector(8, i16);
+const Vec16i16 = @Vector(16, i16);
+const c_even_mask = @Vector(8, i32){ 0, 0, 2, 2, 4, 4, 6, 6 };
+const c_odd_mask = @Vector(8, i32){ 1, 1, 3, 3, 5, 5, 7, 7 };
+const c_swap_mask = @Vector(8, i32){ 1, 0, 3, 2, 5, 4, 7, 6 };
+const c_conj_mask = @Vector(8, f32){ 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0 };
+const c_mul_sign = @Vector(8, f32){ -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0 };
+const c_compact_mask = @Vector(4, i32){ 0, 2, 4, 6 };
+const c_compact8_mask = @Vector(8, i32){ 0, 2, 4, 6, ~@as(i32, 0), ~@as(i32, 2), ~@as(i32, 4), ~@as(i32, 6) };
+
+fn loadVec8(p: [*]const f32) Vec8f {
+    const q: *align(1) const Vec8f = @ptrCast(p);
+    return q.*;
+}
+
+fn storeVec8(p: [*]f32, v: Vec8f) void {
+    const q: *align(1) Vec8f = @ptrCast(p);
+    q.* = v;
+}
+
+fn loadVec16(p: [*]const f32) Vec16f {
+    const q: *align(1) const Vec16f = @ptrCast(p);
+    return q.*;
+}
+
+fn storeVec16(p: [*]f32, v: Vec16f) void {
+    const q: *align(1) Vec16f = @ptrCast(p);
+    q.* = v;
+}
+
+fn loadVec4(p: [*]const f32) Vec4f {
+    const q: *align(1) const Vec4f = @ptrCast(p);
+    return q.*;
+}
+
+fn storeVec4(p: [*]f32, v: Vec4f) void {
+    const q: *align(1) Vec4f = @ptrCast(p);
+    q.* = v;
+}
+
+fn complexMulVec(x: Vec8f, y: Vec8f) Vec8f {
+    const xr = @shuffle(f32, x, undefined, c_even_mask);
+    const xi = @shuffle(f32, x, undefined, c_odd_mask);
+    const y_swap = @shuffle(f32, y, undefined, c_swap_mask);
+    const y_signed = y_swap * c_mul_sign;
+    return @mulAdd(Vec8f, xr, y, xi * y_signed);
+}
+
+fn complexConjMulVec(x: Vec8f, y: Vec8f) Vec8f {
+    return complexMulVec(x, y * c_conj_mask);
+}
+
 /// Adds two float vectors: z[i] = x[i] + y[i].
 pub fn addF32(z: []f32, x: []const f32, y: []const f32) void {
     std.debug.assert(x.len == y.len);
     std.debug.assert(x.len == z.len);
 
-    for (z, x, y) |*zi, xi, yi| {
-        zi.* = xi + yi;
+    var i: usize = 0;
+    const n_vec = z.len - (z.len % 16);
+    while (i < n_vec) : (i += 16) {
+        storeVec16(z.ptr + i, loadVec16(x.ptr + i) + loadVec16(y.ptr + i));
+    }
+    while (i < z.len) : (i += 1) {
+        z[i] = x[i] + y[i];
     }
 }
 
@@ -43,8 +103,13 @@ pub fn subtractF32(z: []f32, x: []const f32, y: []const f32) void {
     std.debug.assert(x.len == y.len);
     std.debug.assert(x.len == z.len);
 
-    for (z, x, y) |*zi, xi, yi| {
-        zi.* = xi - yi;
+    var i: usize = 0;
+    const n_vec = z.len - (z.len % 16);
+    while (i < n_vec) : (i += 16) {
+        storeVec16(z.ptr + i, loadVec16(x.ptr + i) - loadVec16(y.ptr + i));
+    }
+    while (i < z.len) : (i += 1) {
+        z[i] = x[i] - y[i];
     }
 }
 
@@ -94,6 +159,24 @@ pub fn clipMagnitudeF32(y: []f32, x: []const f32, threshold: f32) u32 {
 
     var nof_clipped: u32 = 0;
     var i: usize = 0;
+    const n_vec = x.len - (x.len % 8);
+    const threshold_vec: Vec8f = @splat(threshold);
+    const one_vec: Vec8f = @splat(1.0);
+    while (i < n_vec) : (i += 8) {
+        const xv = loadVec8(x.ptr + i);
+        const abs2 = xv * xv;
+        const re2 = @shuffle(f32, abs2, undefined, c_even_mask);
+        const im2 = @shuffle(f32, abs2, undefined, c_odd_mask);
+        const mag = @sqrt(re2 + im2);
+        const mask = mag > threshold_vec;
+        const scale = @select(f32, mask, threshold_vec / mag, one_vec);
+        storeVec8(y.ptr + i, xv * scale);
+        inline for (0..8) |k| {
+            if ((k % 2 == 0) and mask[k]) {
+                nof_clipped += 1;
+            }
+        }
+    }
     while (i < x.len) : (i += 2) {
         const re = x[i];
         const im = x[i + 1];
@@ -215,10 +298,40 @@ pub fn f32ToBf16Bits(value: f32) u16 {
 pub fn modulusSquareF32(result: []f32, input: []const f32) void {
     std.debug.assert(input.len == result.len * 2);
 
-    for (result, 0..) |*out, i| {
-        const re = input[2 * i];
-        const im = input[2 * i + 1];
-        out.* = re * re + im * im;
+    var i: usize = 0;
+    var oi: usize = 0;
+    const n_vec16 = input.len - (input.len % 16);
+    while (i < n_vec16) : ({
+        i += 16;
+        oi += 8;
+    }) {
+        const x0 = loadVec8(input.ptr + i);
+        const x1 = loadVec8(input.ptr + i + 8);
+        const s0 = x0 * x0;
+        const s1 = x1 * x1;
+        const sum0 = @shuffle(f32, s0, undefined, c_even_mask) + @shuffle(f32, s0, undefined, c_odd_mask);
+        const sum1 = @shuffle(f32, s1, undefined, c_even_mask) + @shuffle(f32, s1, undefined, c_odd_mask);
+        storeVec8(result.ptr + oi, @shuffle(f32, sum0, sum1, c_compact8_mask));
+    }
+    const n_vec8 = input.len - (input.len % 8);
+    while (i < n_vec8) : ({
+        i += 8;
+        oi += 4;
+    }) {
+        const x = loadVec8(input.ptr + i);
+        const x2 = x * x;
+        const even = @shuffle(f32, x2, undefined, c_even_mask);
+        const odd = @shuffle(f32, x2, undefined, c_odd_mask);
+        const sums = even + odd;
+        storeVec4(result.ptr + oi, @shuffle(f32, sums, undefined, c_compact_mask));
+    }
+    while (i < input.len) : ({
+        i += 2;
+        oi += 1;
+    }) {
+        const re = input[i];
+        const im = input[i + 1];
+        result[oi] = re * re + im * im;
     }
 }
 
@@ -227,10 +340,42 @@ pub fn modulusSquareAndAddF32(result: []f32, input: []const f32, offset: []const
     std.debug.assert(input.len == result.len * 2);
     std.debug.assert(offset.len == result.len);
 
-    for (result, offset, 0..) |*out, off, i| {
-        const re = input[2 * i];
-        const im = input[2 * i + 1];
-        out.* = re * re + im * im + off;
+    var i: usize = 0;
+    var oi: usize = 0;
+    const n_vec16 = input.len - (input.len % 16);
+    while (i < n_vec16) : ({
+        i += 16;
+        oi += 8;
+    }) {
+        const x0 = loadVec8(input.ptr + i);
+        const x1 = loadVec8(input.ptr + i + 8);
+        const s0 = x0 * x0;
+        const s1 = x1 * x1;
+        const sum0 = @shuffle(f32, s0, undefined, c_even_mask) + @shuffle(f32, s0, undefined, c_odd_mask);
+        const sum1 = @shuffle(f32, s1, undefined, c_even_mask) + @shuffle(f32, s1, undefined, c_odd_mask);
+        const compact = @shuffle(f32, sum0, sum1, c_compact8_mask);
+        storeVec8(result.ptr + oi, compact + loadVec8(offset.ptr + oi));
+    }
+    const n_vec8 = input.len - (input.len % 8);
+    while (i < n_vec8) : ({
+        i += 8;
+        oi += 4;
+    }) {
+        const x = loadVec8(input.ptr + i);
+        const x2 = x * x;
+        const even = @shuffle(f32, x2, undefined, c_even_mask);
+        const odd = @shuffle(f32, x2, undefined, c_odd_mask);
+        const sums = even + odd;
+        const compact = @shuffle(f32, sums, undefined, c_compact_mask);
+        storeVec4(result.ptr + oi, compact + loadVec4(offset.ptr + oi));
+    }
+    while (i < input.len) : ({
+        i += 2;
+        oi += 1;
+    }) {
+        const re = input[i];
+        const im = input[i + 1];
+        result[oi] = re * re + im * im + offset[oi];
     }
 }
 
@@ -287,8 +432,13 @@ pub fn prodF32(z: []f32, x: []const f32, y: []const f32) void {
     std.debug.assert(x.len == y.len);
     std.debug.assert(x.len == z.len);
 
-    for (z, x, y) |*out, xi, yi| {
-        out.* = xi * yi;
+    var i: usize = 0;
+    const n_vec = z.len - (z.len % 16);
+    while (i < n_vec) : (i += 16) {
+        storeVec16(z.ptr + i, loadVec16(x.ptr + i) * loadVec16(y.ptr + i));
+    }
+    while (i < z.len) : (i += 1) {
+        z[i] = x[i] * y[i];
     }
 }
 
@@ -308,14 +458,18 @@ pub fn prodCf32(z: []f32, x: []const f32, y: []const f32) void {
     std.debug.assert(x.len == z.len);
     std.debug.assert(x.len % 2 == 0);
 
-    const nof_samples = x.len / 2;
-    for (0..nof_samples) |i| {
-        const xr = x[2 * i];
-        const xi = x[2 * i + 1];
-        const yr = y[2 * i];
-        const yi = y[2 * i + 1];
-        z[2 * i] = xr * yr - xi * yi;
-        z[2 * i + 1] = xr * yi + xi * yr;
+    var i: usize = 0;
+    const n_vec = x.len - (x.len % 8);
+    while (i < n_vec) : (i += 8) {
+        storeVec8(z.ptr + i, complexMulVec(loadVec8(x.ptr + i), loadVec8(y.ptr + i)));
+    }
+    while (i < x.len) : (i += 2) {
+        const xr = x[i];
+        const xi = x[i + 1];
+        const yr = y[i];
+        const yi = y[i + 1];
+        z[i] = xr * yr - xi * yi;
+        z[i + 1] = xr * yi + xi * yr;
     }
 }
 
@@ -325,14 +479,18 @@ pub fn prodConjCf32(z: []f32, x: []const f32, y: []const f32) void {
     std.debug.assert(x.len == z.len);
     std.debug.assert(x.len % 2 == 0);
 
-    const nof_samples = x.len / 2;
-    for (0..nof_samples) |i| {
-        const xr = x[2 * i];
-        const xi = x[2 * i + 1];
-        const yr = y[2 * i];
-        const yi = -y[2 * i + 1];
-        z[2 * i] = xr * yr - xi * yi;
-        z[2 * i + 1] = xr * yi + xi * yr;
+    var i: usize = 0;
+    const n_vec = x.len - (x.len % 8);
+    while (i < n_vec) : (i += 8) {
+        storeVec8(z.ptr + i, complexConjMulVec(loadVec8(x.ptr + i), loadVec8(y.ptr + i)));
+    }
+    while (i < x.len) : (i += 2) {
+        const xr = x[i];
+        const xi = x[i + 1];
+        const yr = y[i];
+        const yi = -y[i + 1];
+        z[i] = xr * yr - xi * yi;
+        z[i + 1] = xr * yi + xi * yr;
     }
 }
 
@@ -365,8 +523,14 @@ pub fn prodCexpF32(out: []f32, input: []const f32, norm_freq: f32, initial_phase
 /// Multiplies a float vector by a scalar.
 pub fn scProdF32(z: []f32, x: []const f32, h: f32) void {
     std.debug.assert(x.len == z.len);
-    for (z, x) |*out, xi| {
-        out.* = xi * h;
+    var i: usize = 0;
+    const n_vec = z.len - (z.len % 16);
+    const hv: Vec16f = @splat(h);
+    while (i < n_vec) : (i += 16) {
+        storeVec16(z.ptr + i, loadVec16(x.ptr + i) * hv);
+    }
+    while (i < z.len) : (i += 1) {
+        z[i] = x[i] * h;
     }
 }
 
@@ -383,12 +547,17 @@ pub fn scProdCf32(z: []f32, x: []const f32, h_re: f32, h_im: f32) void {
     std.debug.assert(x.len == z.len);
     std.debug.assert(x.len % 2 == 0);
 
-    const nof_samples = x.len / 2;
-    for (0..nof_samples) |i| {
-        const xr = x[2 * i];
-        const xi = x[2 * i + 1];
-        z[2 * i] = xr * h_re - xi * h_im;
-        z[2 * i + 1] = xr * h_im + xi * h_re;
+    const hv: Vec8f = .{ h_re, h_im, h_re, h_im, h_re, h_im, h_re, h_im };
+    var i: usize = 0;
+    const n_vec = x.len - (x.len % 8);
+    while (i < n_vec) : (i += 8) {
+        storeVec8(z.ptr + i, complexMulVec(loadVec8(x.ptr + i), hv));
+    }
+    while (i < x.len) : (i += 2) {
+        const xr = x[i];
+        const xi = x[i + 1];
+        z[i] = xr * h_re - xi * h_im;
+        z[i + 1] = xr * h_im + xi * h_re;
     }
 }
 
@@ -634,11 +803,30 @@ fn roundClampI16(value: f32) i16 {
     return @intFromFloat(rounded);
 }
 
+fn convertVec16F32ToI16(v: Vec16f, scale: f32) Vec16i16 {
+    const scale_v: Vec16f = @splat(scale);
+    const as_i32: @Vector(16, i32) = @intFromFloat(v * scale_v);
+    return @truncate(as_i32);
+}
+
 /// Converts scaled float samples to i16 using rounding.
 pub fn convertF32ToI16(z: []i16, x: []const f32, scale: f32) void {
     std.debug.assert(x.len == z.len);
-    for (z, x) |*out, xi| {
-        out.* = roundClampI16(xi * scale);
+    var i: usize = 0;
+    const n_vec32 = x.len - (x.len % 32);
+    while (i < n_vec32) : (i += 32) {
+        const q0: *align(1) Vec16i16 = @ptrCast(z.ptr + i);
+        const q1: *align(1) Vec16i16 = @ptrCast(z.ptr + i + 16);
+        q0.* = convertVec16F32ToI16(loadVec16(x.ptr + i), scale);
+        q1.* = convertVec16F32ToI16(loadVec16(x.ptr + i + 16), scale);
+    }
+    const n_vec16 = x.len - (x.len % 16);
+    while (i < n_vec16) : (i += 16) {
+        const q: *align(1) Vec16i16 = @ptrCast(z.ptr + i);
+        q.* = convertVec16F32ToI16(loadVec16(x.ptr + i), scale);
+    }
+    while (i < x.len) : (i += 1) {
+        z[i] = roundClampI16(x[i] * scale);
     }
 }
 
@@ -646,8 +834,26 @@ pub fn convertF32ToI16(z: []i16, x: []const f32, scale: f32) void {
 pub fn convertI16ToF32(z: []f32, x: []const i16, scale: f32) void {
     std.debug.assert(x.len == z.len);
     const gain: f32 = 1.0 / scale;
-    for (z, x) |*out, xi| {
-        out.* = @as(f32, @floatFromInt(xi)) * gain;
+    const gain_v: Vec16f = @splat(gain);
+    var i: usize = 0;
+    const n_vec32 = x.len - (x.len % 32);
+    while (i < n_vec32) : (i += 32) {
+        const q0: *align(1) const Vec16i16 = @ptrCast(x.ptr + i);
+        const q1: *align(1) const Vec16i16 = @ptrCast(x.ptr + i + 16);
+        const f0: Vec16f = @floatFromInt(@as(@Vector(16, i32), @intCast(q0.*)));
+        const f1: Vec16f = @floatFromInt(@as(@Vector(16, i32), @intCast(q1.*)));
+        storeVec16(z.ptr + i, f0 * gain_v);
+        storeVec16(z.ptr + i + 16, f1 * gain_v);
+    }
+    const n_vec16 = x.len - (x.len % 16);
+    while (i < n_vec16) : (i += 16) {
+        const q: *align(1) const Vec16i16 = @ptrCast(x.ptr + i);
+        const as_i32: @Vector(16, i32) = @intCast(q.*);
+        const as_f: Vec16f = @floatFromInt(as_i32);
+        storeVec16(z.ptr + i, as_f * gain_v);
+    }
+    while (i < x.len) : (i += 1) {
+        z[i] = @as(f32, @floatFromInt(x[i])) * gain;
     }
 }
 
@@ -1086,14 +1292,23 @@ pub fn dotProdCf32(x: []const f32, y: []const f32) ComplexF32 {
     std.debug.assert(x.len == y.len);
     std.debug.assert(x.len % 2 == 0);
 
+    var acc: Vec8f = @splat(0.0);
+    var i: usize = 0;
+    const n_vec = x.len - (x.len % 8);
+    while (i < n_vec) : (i += 8) {
+        acc += complexConjMulVec(loadVec8(x.ptr + i), loadVec8(y.ptr + i));
+    }
     var re: f32 = 0.0;
     var im: f32 = 0.0;
-    const nof_samples = x.len / 2;
-    for (0..nof_samples) |i| {
-        const xr = x[2 * i];
-        const xi = x[2 * i + 1];
-        const yr = y[2 * i];
-        const yi = y[2 * i + 1];
+    inline for (0..4) |k| {
+        re += acc[2 * k];
+        im += acc[2 * k + 1];
+    }
+    while (i < x.len) : (i += 2) {
+        const xr = x[i];
+        const xi = x[i + 1];
+        const yr = y[i];
+        const yi = y[i + 1];
         re += xr * yr + xi * yi;
         im += xi * yr - xr * yi;
     }
@@ -1127,10 +1342,21 @@ pub fn averagePowerCf32(x: []const f32) f32 {
         return 0.0;
     }
 
+    var acc: Vec8f = @splat(0.0);
+    var i: usize = 0;
+    const n_vec = x.len - (x.len % 8);
+    while (i < n_vec) : (i += 8) {
+        const xv = loadVec8(x.ptr + i);
+        const x2 = xv * xv;
+        acc += @shuffle(f32, x2, undefined, c_even_mask) + @shuffle(f32, x2, undefined, c_odd_mask);
+    }
     var result: f32 = 0.0;
-    for (0..nof_samples) |i| {
-        const re = x[2 * i];
-        const im = x[2 * i + 1];
+    inline for (0..4) |k| {
+        result += acc[2 * k];
+    }
+    while (i < x.len) : (i += 2) {
+        const re = x[i];
+        const im = x[i + 1];
         result += re * re + im * im;
     }
     return result / @as(f32, @floatFromInt(nof_samples));
