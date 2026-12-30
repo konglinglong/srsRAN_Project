@@ -24,6 +24,9 @@
 #include "ngap_asn1_converters.h"
 #include "srsran/asn1/ngap/common.h"
 #include "srsran/ngap/ngap_message.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -79,18 +82,37 @@ bool ng_reset_procedure::send_ng_reset()
     // Reset only specific UEs.
     ue_associated_lc_ng_conn_list_l& reset_part_of_ng_interface = ng_reset->reset_type.set_part_of_ng_interface();
     for (auto& ue : msg.ues_to_reset) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+      const bool ue_exists = ue_ctxt_list.contains(ue);
+      const bool amf_valid =
+          ue_exists and ue_ctxt_list[ue].ue_ids.amf_ue_id != amf_ue_id_t::invalid;
+      const bool ran_valid =
+          ue_exists and ue_ctxt_list[ue].ue_ids.ran_ue_id != ran_ue_id_t::invalid;
+      const uint32_t conn_flags = srsran_proto_zig_ngap_ng_reset_conn_flags(
+          ue_exists ? 1 : 0, amf_valid ? 1 : 0, ran_valid ? 1 : 0);
+      if ((conn_flags & 1U) != 0) {
+#else
       if (!ue_ctxt_list.contains(ue)) {
+#endif
         logger.warning("ue={}: Excluding UE from NG Reset. UE context does not exist", ue);
       } else {
         auto& ue_ctxt = ue_ctxt_list[ue];
 
         ue_associated_lc_ng_conn_item_s conn_item;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+        if ((conn_flags & (1U << 1)) != 0) {
+#else
         if (ue_ctxt.ue_ids.amf_ue_id != amf_ue_id_t::invalid) {
+#endif
           conn_item.amf_ue_ngap_id_present = true;
           conn_item.amf_ue_ngap_id         = amf_ue_id_to_uint(ue_ctxt.ue_ids.amf_ue_id);
         }
+#ifdef SRSRAN_USE_ZIG_PROTO
+        if ((conn_flags & (1U << 2)) != 0) {
+#else
         if (ue_ctxt.ue_ids.ran_ue_id != ran_ue_id_t::invalid) {
+#endif
           conn_item.ran_ue_ngap_id_present = true;
           conn_item.ran_ue_ngap_id         = ran_ue_id_to_uint(ue_ctxt.ue_ids.ran_ue_id);
         }

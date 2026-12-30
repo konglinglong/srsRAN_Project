@@ -1852,3 +1852,52 @@ pub export fn srsran_proto_zig_cu_cp_f1ap_drb_failure_reason(
     if (failed_mod_count != 0) return 2;
     return 0;
 }
+
+pub export fn srsran_proto_zig_ngap_ng_reset_conn_flags(
+    ue_exists: c_int,
+    amf_id_valid: c_int,
+    ran_id_valid: c_int,
+) callconv(.c) u32 {
+    if (ue_exists == 0) return 1;
+    var flags: u32 = 0;
+    if (amf_id_valid != 0) flags |= 1 << 1;
+    if (ran_id_valid != 0) flags |= 1 << 2;
+    return flags;
+}
+
+pub export fn srsran_proto_zig_rrc_q_offset_to_asn1(offset_db: i32) callconv(.c) u32 {
+    return switch (offset_db) {
+        -24 => 0,
+        -22 => 1,
+        -20 => 2,
+        -18 => 3,
+        -16 => 4,
+        -14 => 5,
+        -12 => 6,
+        -10 => 7,
+        -8 => 8,
+        -6 => 9,
+        -5 => 10,
+        -4 => 11,
+        -3 => 12,
+        -2 => 13,
+        -1 => 14,
+        0 => 15,
+        1 => 16,
+        2 => 17,
+        3 => 18,
+        4 => 19,
+        5 => 20,
+        6 => 21,
+        8 => 22,
+        10 => 23,
+        12 => 24,
+        14 => 25,
+        16 => 26,
+        18 => 27,
+        20 => 28,
+        22 => 29,
+        24 => 30,
+        else => 0xffffffff,
+    };
+}

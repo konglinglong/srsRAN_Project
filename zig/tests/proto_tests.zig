@@ -647,3 +647,15 @@ test "M6 CU-CP bearer release, local release and F1AP DRB failure decisions" {
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_f1ap_drb_failure_reason(2, 3));
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_f1ap_drb_failure_reason(0, 3));
 }
+
+test "M6 NGAP reset connection flags and RRC Q-OffsetRange codec" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_ng_reset_conn_flags(0, 1, 1));
+    try std.testing.expectEqual(@as(u32, 0b110), proto.srsran_proto_zig_ngap_ng_reset_conn_flags(1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 0b100), proto.srsran_proto_zig_ngap_ng_reset_conn_flags(1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_ng_reset_conn_flags(1, 0, 0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_q_offset_to_asn1(-24));
+    try std.testing.expectEqual(@as(u32, 15), proto.srsran_proto_zig_rrc_q_offset_to_asn1(0));
+    try std.testing.expectEqual(@as(u32, 30), proto.srsran_proto_zig_rrc_q_offset_to_asn1(24));
+    try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_rrc_q_offset_to_asn1(7));
+}

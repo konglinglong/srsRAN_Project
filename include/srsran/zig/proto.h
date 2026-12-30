@@ -570,6 +570,14 @@ uint32_t srsran_proto_zig_cu_cp_should_release_bearer_context(int e1ap_handler_p
 uint32_t srsran_proto_zig_cu_cp_should_release_locally(int ngap_handler_present, int amf_release_requested);
 uint32_t srsran_proto_zig_cu_cp_f1ap_drb_failure_reason(uint32_t failed_setup_count, uint32_t failed_mod_count);
 
+
+/* NGAP NG Reset UE-associated logical connection item flags.
+   bit 0 = exclude UE (not found), bit 1 = AMF UE NGAP ID present, bit 2 = RAN UE NGAP ID present. */
+uint32_t srsran_proto_zig_ngap_ng_reset_conn_flags(int ue_exists, int amf_id_valid, int ran_id_valid);
+
+/* RRC Q-OffsetRange value in dB to ASN.1 enum index; 0xffffffff if unsupported. */
+uint32_t srsran_proto_zig_rrc_q_offset_to_asn1(int32_t offset_db);
+
 #ifdef __cplusplus
 }
 #endif

@@ -423,6 +423,20 @@ asn1::rrc_nr::thres_nr_s srsran::srs_cu_cp::thres_nr_to_rrc_asn1(const rrc_thres
   return asn1_thres_nr;
 }
 
+static asn1::rrc_nr::q_offset_range_e q_offset_to_rrc_asn1(int8_t offset)
+{
+  asn1::rrc_nr::q_offset_range_e enum_offset;
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped = srsran_proto_zig_rrc_q_offset_to_asn1(static_cast<int32_t>(offset));
+  if (mapped != 0xffffffff) {
+    return static_cast<asn1::rrc_nr::q_offset_range_e>(
+        static_cast<asn1::rrc_nr::q_offset_range_opts::options>(mapped));
+  }
+#endif
+  asn1::number_to_enum(enum_offset, offset);
+  return enum_offset;
+}
+
 asn1::rrc_nr::q_offset_range_list_s
 srsran::srs_cu_cp::q_offset_range_list_to_rrc_asn1(const rrc_q_offset_range_list& q_offset_range_list)
 {
@@ -431,32 +445,32 @@ srsran::srs_cu_cp::q_offset_range_list_to_rrc_asn1(const rrc_q_offset_range_list
   // rsrp offset ssb
   if (q_offset_range_list.rsrp_offset_ssb.has_value()) {
     asn1_q_offset_range_list.rsrp_offset_ssb_present = true;
-    asn1::number_to_enum(asn1_q_offset_range_list.rsrp_offset_ssb, q_offset_range_list.rsrp_offset_ssb.value());
+    asn1_q_offset_range_list.rsrp_offset_ssb = q_offset_to_rrc_asn1(q_offset_range_list.rsrp_offset_ssb.value());
   }
   // rsrq offset ssb
   if (q_offset_range_list.rsrq_offset_ssb.has_value()) {
     asn1_q_offset_range_list.rsrq_offset_ssb_present = true;
-    asn1::number_to_enum(asn1_q_offset_range_list.rsrq_offset_ssb, q_offset_range_list.rsrq_offset_ssb.value());
+    asn1_q_offset_range_list.rsrq_offset_ssb = q_offset_to_rrc_asn1(q_offset_range_list.rsrq_offset_ssb.value());
   }
   // sinr offset ssb
   if (q_offset_range_list.sinr_offset_ssb.has_value()) {
     asn1_q_offset_range_list.sinr_offset_ssb_present = true;
-    asn1::number_to_enum(asn1_q_offset_range_list.sinr_offset_ssb, q_offset_range_list.sinr_offset_ssb.value());
+    asn1_q_offset_range_list.sinr_offset_ssb = q_offset_to_rrc_asn1(q_offset_range_list.sinr_offset_ssb.value());
   }
   // rsrp offset csi_rs
   if (q_offset_range_list.rsrp_offset_csi_rs.has_value()) {
     asn1_q_offset_range_list.rsrp_offset_csi_rs_present = true;
-    asn1::number_to_enum(asn1_q_offset_range_list.rsrp_offset_csi_rs, q_offset_range_list.rsrp_offset_csi_rs.value());
+    asn1_q_offset_range_list.rsrp_offset_csi_rs = q_offset_to_rrc_asn1(q_offset_range_list.rsrp_offset_csi_rs.value());
   }
   // rsrq offset csi_rs
   if (q_offset_range_list.rsrq_offset_csi_rs.has_value()) {
     asn1_q_offset_range_list.rsrq_offset_csi_rs_present = true;
-    asn1::number_to_enum(asn1_q_offset_range_list.rsrq_offset_csi_rs, q_offset_range_list.rsrq_offset_csi_rs.value());
+    asn1_q_offset_range_list.rsrq_offset_csi_rs = q_offset_to_rrc_asn1(q_offset_range_list.rsrq_offset_csi_rs.value());
   }
   // sinr offset csi_rs
   if (q_offset_range_list.sinr_offset_csi_rs.has_value()) {
     asn1_q_offset_range_list.sinr_offset_csi_rs_present = true;
-    asn1::number_to_enum(asn1_q_offset_range_list.sinr_offset_csi_rs, q_offset_range_list.sinr_offset_csi_rs.value());
+    asn1_q_offset_range_list.sinr_offset_csi_rs = q_offset_to_rrc_asn1(q_offset_range_list.sinr_offset_csi_rs.value());
   }
 
   return asn1_q_offset_range_list;
