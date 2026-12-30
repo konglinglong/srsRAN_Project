@@ -7,6 +7,50 @@
 //! include/srsran/zig/srsvec.h and preserves the existing srsvec span semantics.
 
 const std = @import("std");
+const builtin = @import("builtin");
+
+const has_avx512_convert = builtin.os.tag == .linux and
+    builtin.cpu.arch == .x86_64 and
+    builtin.cpu.has(.x86, .avx512f) and
+    builtin.cpu.has(.x86, .avx512bw);
+
+comptime {
+    if (has_avx512_convert) {
+        asm (
+            \\.text
+            \\.globl srsvec_cvt_f32_i16_avx512
+            \\.type srsvec_cvt_f32_i16_avx512, @function
+            \\srsvec_cvt_f32_i16_avx512:
+            \\  vbroadcastss %xmm0, %zmm0
+            \\  movq %rdx, %r8
+            \\  xorl %eax, %eax
+            \\  xorl %ecx, %ecx
+            \\1:
+            \\  vmulps (%rsi,%rax), %zmm0, %zmm1
+            \\  vmulps 64(%rsi,%rax), %zmm0, %zmm2
+            \\  vmulps 128(%rsi,%rax), %zmm0, %zmm3
+            \\  vmulps 192(%rsi,%rax), %zmm0, %zmm4
+            \\  vcvtps2dq {rn-sae}, %zmm1, %zmm1
+            \\  vcvtps2dq {rn-sae}, %zmm2, %zmm2
+            \\  vcvtps2dq {rn-sae}, %zmm3, %zmm3
+            \\  vcvtps2dq {rn-sae}, %zmm4, %zmm4
+            \\  vpmovsdw %zmm1, (%rdi,%rcx)
+            \\  vpmovsdw %zmm2, 32(%rdi,%rcx)
+            \\  vpmovsdw %zmm3, 64(%rdi,%rcx)
+            \\  vpmovsdw %zmm4, 96(%rdi,%rcx)
+            \\  addq $256, %rax
+            \\  addq $128, %rcx
+            \\  decq %r8
+            \\  jnz 1b
+            \\  vzeroupper
+            \\  ret
+            \\.size srsvec_cvt_f32_i16_avx512, .-srsvec_cvt_f32_i16_avx512
+            \\.section .note.GNU-stack,"",@progbits
+        );
+    }
+}
+
+extern fn srsvec_cvt_f32_i16_avx512(z: [*]i16, x: [*]const f32, blocks: usize, scale: f32) void;
 
 const Vec8f = @Vector(8, f32);
 const Vec16f = @Vector(16, f32);
@@ -51,31 +95,124 @@ fn storeVec4(p: [*]f32, v: Vec4f) void {
     q.* = v;
 }
 
-fn complexMulVec(x: Vec8f, y: Vec8f) Vec8f {
-    const xr = @shuffle(f32, x, undefined, c_even_mask);
-    const xi = @shuffle(f32, x, undefined, c_odd_mask);
-    const y_swap = @shuffle(f32, y, undefined, c_swap_mask);
-    const y_signed = y_swap * c_mul_sign;
-    return @mulAdd(Vec8f, xr, y, xi * y_signed);
+const simd_f32_len: usize = std.simd.suggestVectorLength(f32) orelse 4;
+const FloatVec = if (simd_f32_len >= 16) Vec16f else if (simd_f32_len >= 8) Vec8f else Vec4f;
+const float_vec_len: usize = if (simd_f32_len >= 16) 16 else if (simd_f32_len >= 8) 8 else 4;
+const ComplexVec = if (simd_f32_len >= 8) Vec8f else Vec4f;
+const complex_vec_len: usize = if (simd_f32_len >= 8) 8 else 4;
+
+fn loadFloatVec(p: [*]const f32) FloatVec {
+    const q: *align(1) const FloatVec = @ptrCast(p);
+    return q.*;
 }
 
-fn complexConjMulVec(x: Vec8f, y: Vec8f) Vec8f {
-    return complexMulVec(x, y * c_conj_mask);
+fn storeFloatVec(p: [*]f32, v: FloatVec) void {
+    const q: *align(1) FloatVec = @ptrCast(p);
+    q.* = v;
 }
 
-/// Adds two float vectors: z[i] = x[i] + y[i].
-pub fn addF32(z: []f32, x: []const f32, y: []const f32) void {
+fn loadComplexVec(p: [*]const f32) ComplexVec {
+    const q: *align(1) const ComplexVec = @ptrCast(p);
+    return q.*;
+}
+
+fn storeComplexVec(p: [*]f32, v: ComplexVec) void {
+    const q: *align(1) ComplexVec = @ptrCast(p);
+    q.* = v;
+}
+
+fn complexEvenMask(comptime N: usize) @Vector(N, i32) {
+    var out: [N]i32 = undefined;
+    for (0..N) |i| out[i] = @intCast(i & ~@as(usize, 1));
+    return out;
+}
+
+fn complexOddMask(comptime N: usize) @Vector(N, i32) {
+    var out: [N]i32 = undefined;
+    for (0..N) |i| out[i] = @intCast((i & ~@as(usize, 1)) + 1);
+    return out;
+}
+
+fn complexSwapMask(comptime N: usize) @Vector(N, i32) {
+    var out: [N]i32 = undefined;
+    for (0..N) |i| out[i] = @intCast(i ^ 1);
+    return out;
+}
+
+fn complexSignMask(comptime N: usize) @Vector(N, f32) {
+    var out: [N]f32 = undefined;
+    for (0..N) |i| out[i] = if (i % 2 == 0) -1.0 else 1.0;
+    return out;
+}
+
+fn complexConjMask(comptime N: usize) @Vector(N, f32) {
+    var out: [N]f32 = undefined;
+    for (0..N) |i| out[i] = if (i % 2 == 0) 1.0 else -1.0;
+    return out;
+}
+
+const has_fast_fma = if (builtin.cpu.arch.isX86()) builtin.cpu.has(.x86, .fma) else false;
+
+fn complexMulGeneric(comptime N: usize, x: @Vector(N, f32), y: @Vector(N, f32)) @Vector(N, f32) {
+    const xr = @shuffle(f32, x, undefined, complexEvenMask(N));
+    const xi = @shuffle(f32, x, undefined, complexOddMask(N));
+    const y_swap = @shuffle(f32, y, undefined, complexSwapMask(N));
+    const y_signed = y_swap * complexSignMask(N);
+    if (comptime has_fast_fma) {
+        return @mulAdd(@Vector(N, f32), xr, y, xi * y_signed);
+    }
+    return xr * y + xi * y_signed;
+}
+
+fn complexMulVec(x: ComplexVec, y: ComplexVec) ComplexVec {
+    return complexMulGeneric(complex_vec_len, x, y);
+}
+
+fn complexConjMulVec(x: ComplexVec, y: ComplexVec) ComplexVec {
+    return complexMulGeneric(complex_vec_len, x, y * comptime complexConjMask(complex_vec_len));
+}
+
+const FloatBinaryOp = enum { add, sub, mul };
+
+inline fn applyFloatBinaryOp(comptime op: FloatBinaryOp, a: FloatVec, b: FloatVec) FloatVec {
+    return switch (op) {
+        .add => a + b,
+        .sub => a - b,
+        .mul => a * b,
+    };
+}
+
+fn floatBinaryOpF32(comptime op: FloatBinaryOp, z: []f32, x: []const f32, y: []const f32) void {
     std.debug.assert(x.len == y.len);
     std.debug.assert(x.len == z.len);
 
     var i: usize = 0;
-    const n_vec = z.len - (z.len % 16);
-    while (i < n_vec) : (i += 16) {
-        storeVec16(z.ptr + i, loadVec16(x.ptr + i) + loadVec16(y.ptr + i));
+    const chunk = 4 * float_vec_len;
+    while (i + chunk <= z.len) : (i += chunk) {
+        const x0 = loadFloatVec(x.ptr + i);
+        const y0 = loadFloatVec(y.ptr + i);
+        const x1 = loadFloatVec(x.ptr + i + float_vec_len);
+        const y1 = loadFloatVec(y.ptr + i + float_vec_len);
+        const x2 = loadFloatVec(x.ptr + i + 2 * float_vec_len);
+        const y2 = loadFloatVec(y.ptr + i + 2 * float_vec_len);
+        const x3 = loadFloatVec(x.ptr + i + 3 * float_vec_len);
+        const y3 = loadFloatVec(y.ptr + i + 3 * float_vec_len);
+        storeFloatVec(z.ptr + i, applyFloatBinaryOp(op, x0, y0));
+        storeFloatVec(z.ptr + i + float_vec_len, applyFloatBinaryOp(op, x1, y1));
+        storeFloatVec(z.ptr + i + 2 * float_vec_len, applyFloatBinaryOp(op, x2, y2));
+        storeFloatVec(z.ptr + i + 3 * float_vec_len, applyFloatBinaryOp(op, x3, y3));
+    }
+    while (i + float_vec_len <= z.len) : (i += float_vec_len) {
+        storeFloatVec(z.ptr + i, applyFloatBinaryOp(op, loadFloatVec(x.ptr + i), loadFloatVec(y.ptr + i)));
     }
     while (i < z.len) : (i += 1) {
-        z[i] = x[i] + y[i];
+        z[i] = applyFloatBinaryOp(op, @splat(x[i]), @splat(y[i]))[0];
     }
+}
+
+/// Adds two float vectors: z[i] = x[i] + y[i].
+pub fn addF32(z: []f32, x: []const f32, y: []const f32) void {
+    floatBinaryOpF32(.add, z, x, y);
 }
 
 /// Adds two signed 16-bit integer vectors using wrapping two's-complement arithmetic.
@@ -100,17 +237,7 @@ pub fn addI8(z: []i8, x: []const i8, y: []const i8) void {
 
 /// Subtracts two float vectors: z[i] = x[i] - y[i].
 pub fn subtractF32(z: []f32, x: []const f32, y: []const f32) void {
-    std.debug.assert(x.len == y.len);
-    std.debug.assert(x.len == z.len);
-
-    var i: usize = 0;
-    const n_vec = z.len - (z.len % 16);
-    while (i < n_vec) : (i += 16) {
-        storeVec16(z.ptr + i, loadVec16(x.ptr + i) - loadVec16(y.ptr + i));
-    }
-    while (i < z.len) : (i += 1) {
-        z[i] = x[i] - y[i];
-    }
+    floatBinaryOpF32(.sub, z, x, y);
 }
 
 /// Subtracts two signed 16-bit integer vectors using wrapping two's-complement arithmetic.
@@ -429,17 +556,7 @@ pub fn unwrapArgumentsF32(arguments: []f32, cplx_numbers: []const f32) void {
 
 /// Multiplies two float vectors entry-wise.
 pub fn prodF32(z: []f32, x: []const f32, y: []const f32) void {
-    std.debug.assert(x.len == y.len);
-    std.debug.assert(x.len == z.len);
-
-    var i: usize = 0;
-    const n_vec = z.len - (z.len % 16);
-    while (i < n_vec) : (i += 16) {
-        storeVec16(z.ptr + i, loadVec16(x.ptr + i) * loadVec16(y.ptr + i));
-    }
-    while (i < z.len) : (i += 1) {
-        z[i] = x[i] * y[i];
-    }
+    floatBinaryOpF32(.mul, z, x, y);
 }
 
 /// Multiplies two signed 16-bit integer vectors using wrapping two's-complement arithmetic.
@@ -452,46 +569,55 @@ pub fn prodI16(z: []i16, x: []const i16, y: []const i16) void {
     }
 }
 
-/// Multiplies two interleaved complex float vectors.
-pub fn prodCf32(z: []f32, x: []const f32, y: []const f32) void {
+fn complexBinaryOpF32(comptime conj: bool, z: []f32, x: []const f32, y: []const f32) void {
     std.debug.assert(x.len == y.len);
     std.debug.assert(x.len == z.len);
     std.debug.assert(x.len % 2 == 0);
 
     var i: usize = 0;
-    const n_vec = x.len - (x.len % 8);
-    while (i < n_vec) : (i += 8) {
-        storeVec8(z.ptr + i, complexMulVec(loadVec8(x.ptr + i), loadVec8(y.ptr + i)));
+    const chunk = 4 * complex_vec_len;
+    while (i + chunk <= x.len) : (i += chunk) {
+        const x0 = loadComplexVec(x.ptr + i);
+        const y0 = loadComplexVec(y.ptr + i);
+        const x1 = loadComplexVec(x.ptr + i + complex_vec_len);
+        const y1 = loadComplexVec(y.ptr + i + complex_vec_len);
+        const x2 = loadComplexVec(x.ptr + i + 2 * complex_vec_len);
+        const y2 = loadComplexVec(y.ptr + i + 2 * complex_vec_len);
+        const x3 = loadComplexVec(x.ptr + i + 3 * complex_vec_len);
+        const y3 = loadComplexVec(y.ptr + i + 3 * complex_vec_len);
+        const y0m = if (comptime conj) y0 * comptime complexConjMask(complex_vec_len) else y0;
+        const y1m = if (comptime conj) y1 * comptime complexConjMask(complex_vec_len) else y1;
+        const y2m = if (comptime conj) y2 * comptime complexConjMask(complex_vec_len) else y2;
+        const y3m = if (comptime conj) y3 * comptime complexConjMask(complex_vec_len) else y3;
+        storeComplexVec(z.ptr + i, complexMulVec(x0, y0m));
+        storeComplexVec(z.ptr + i + complex_vec_len, complexMulVec(x1, y1m));
+        storeComplexVec(z.ptr + i + 2 * complex_vec_len, complexMulVec(x2, y2m));
+        storeComplexVec(z.ptr + i + 3 * complex_vec_len, complexMulVec(x3, y3m));
+    }
+    while (i + complex_vec_len <= x.len) : (i += complex_vec_len) {
+        const xv = loadComplexVec(x.ptr + i);
+        const yv = loadComplexVec(y.ptr + i);
+        const yvm = if (comptime conj) yv * comptime complexConjMask(complex_vec_len) else yv;
+        storeComplexVec(z.ptr + i, complexMulVec(xv, yvm));
     }
     while (i < x.len) : (i += 2) {
         const xr = x[i];
         const xi = x[i + 1];
         const yr = y[i];
-        const yi = y[i + 1];
+        const yi = if (conj) -y[i + 1] else y[i + 1];
         z[i] = xr * yr - xi * yi;
         z[i + 1] = xr * yi + xi * yr;
     }
 }
 
+/// Multiplies two interleaved complex float vectors.
+pub fn prodCf32(z: []f32, x: []const f32, y: []const f32) void {
+    complexBinaryOpF32(false, z, x, y);
+}
+
 /// Multiplies two interleaved complex float vectors, conjugating the second operand.
 pub fn prodConjCf32(z: []f32, x: []const f32, y: []const f32) void {
-    std.debug.assert(x.len == y.len);
-    std.debug.assert(x.len == z.len);
-    std.debug.assert(x.len % 2 == 0);
-
-    var i: usize = 0;
-    const n_vec = x.len - (x.len % 8);
-    while (i < n_vec) : (i += 8) {
-        storeVec8(z.ptr + i, complexConjMulVec(loadVec8(x.ptr + i), loadVec8(y.ptr + i)));
-    }
-    while (i < x.len) : (i += 2) {
-        const xr = x[i];
-        const xi = x[i + 1];
-        const yr = y[i];
-        const yi = -y[i + 1];
-        z[i] = xr * yr - xi * yi;
-        z[i + 1] = xr * yi + xi * yr;
-    }
+    complexBinaryOpF32(true, z, x, y);
 }
 
 /// Multiplies complex samples by a complex exponential.
@@ -524,10 +650,20 @@ pub fn prodCexpF32(out: []f32, input: []const f32, norm_freq: f32, initial_phase
 pub fn scProdF32(z: []f32, x: []const f32, h: f32) void {
     std.debug.assert(x.len == z.len);
     var i: usize = 0;
-    const n_vec = z.len - (z.len % 16);
-    const hv: Vec16f = @splat(h);
-    while (i < n_vec) : (i += 16) {
-        storeVec16(z.ptr + i, loadVec16(x.ptr + i) * hv);
+    const hv: FloatVec = @splat(h);
+    const chunk = 4 * float_vec_len;
+    while (i + chunk <= z.len) : (i += chunk) {
+        const x0 = loadFloatVec(x.ptr + i);
+        const x1 = loadFloatVec(x.ptr + i + float_vec_len);
+        const x2 = loadFloatVec(x.ptr + i + 2 * float_vec_len);
+        const x3 = loadFloatVec(x.ptr + i + 3 * float_vec_len);
+        storeFloatVec(z.ptr + i, x0 * hv);
+        storeFloatVec(z.ptr + i + float_vec_len, x1 * hv);
+        storeFloatVec(z.ptr + i + 2 * float_vec_len, x2 * hv);
+        storeFloatVec(z.ptr + i + 3 * float_vec_len, x3 * hv);
+    }
+    while (i + float_vec_len <= z.len) : (i += float_vec_len) {
+        storeFloatVec(z.ptr + i, loadFloatVec(x.ptr + i) * hv);
     }
     while (i < z.len) : (i += 1) {
         z[i] = x[i] * h;
@@ -547,11 +683,24 @@ pub fn scProdCf32(z: []f32, x: []const f32, h_re: f32, h_im: f32) void {
     std.debug.assert(x.len == z.len);
     std.debug.assert(x.len % 2 == 0);
 
-    const hv: Vec8f = .{ h_re, h_im, h_re, h_im, h_re, h_im, h_re, h_im };
+    var hv: ComplexVec = undefined;
+    inline for (0..complex_vec_len) |k| {
+        hv[k] = if (k % 2 == 0) h_re else h_im;
+    }
     var i: usize = 0;
-    const n_vec = x.len - (x.len % 8);
-    while (i < n_vec) : (i += 8) {
-        storeVec8(z.ptr + i, complexMulVec(loadVec8(x.ptr + i), hv));
+    const chunk = 4 * complex_vec_len;
+    while (i + chunk <= x.len) : (i += chunk) {
+        const x0 = loadComplexVec(x.ptr + i);
+        const x1 = loadComplexVec(x.ptr + i + complex_vec_len);
+        const x2 = loadComplexVec(x.ptr + i + 2 * complex_vec_len);
+        const x3 = loadComplexVec(x.ptr + i + 3 * complex_vec_len);
+        storeComplexVec(z.ptr + i, complexMulVec(x0, hv));
+        storeComplexVec(z.ptr + i + complex_vec_len, complexMulVec(x1, hv));
+        storeComplexVec(z.ptr + i + 2 * complex_vec_len, complexMulVec(x2, hv));
+        storeComplexVec(z.ptr + i + 3 * complex_vec_len, complexMulVec(x3, hv));
+    }
+    while (i + complex_vec_len <= x.len) : (i += complex_vec_len) {
+        storeComplexVec(z.ptr + i, complexMulVec(loadComplexVec(x.ptr + i), hv));
     }
     while (i < x.len) : (i += 2) {
         const xr = x[i];
@@ -805,20 +954,28 @@ fn roundClampI16(value: f32) i16 {
 
 fn convertVec16F32ToI16(v: Vec16f, scale: f32) Vec16i16 {
     const scale_v: Vec16f = @splat(scale);
-    const as_i32: @Vector(16, i32) = @intFromFloat(v * scale_v);
-    return @truncate(as_i32);
+    const magic_v: Vec16f = @splat(12582912.0);
+    const min_v: Vec16f = @splat(12582912.0 - 32768.0);
+    const max_v: Vec16f = @splat(12582912.0 + 32767.0);
+    // Multiply and add 1.5 * 2^23 separately to match the C++ SIMD rounding
+    // (single-precision product followed by round-to-nearest-even), then
+    // saturate to the int16 range. The low 16 mantissa bits hold the result.
+    const scaled = v * scale_v;
+    const biased = @min(@max(scaled + magic_v, min_v), max_v);
+    const rounded_bits: @Vector(16, i32) = @bitCast(biased);
+    return @truncate(rounded_bits);
 }
 
 /// Converts scaled float samples to i16 using rounding.
 pub fn convertF32ToI16(z: []i16, x: []const f32, scale: f32) void {
     std.debug.assert(x.len == z.len);
     var i: usize = 0;
-    const n_vec32 = x.len - (x.len % 32);
-    while (i < n_vec32) : (i += 32) {
-        const q0: *align(1) Vec16i16 = @ptrCast(z.ptr + i);
-        const q1: *align(1) Vec16i16 = @ptrCast(z.ptr + i + 16);
-        q0.* = convertVec16F32ToI16(loadVec16(x.ptr + i), scale);
-        q1.* = convertVec16F32ToI16(loadVec16(x.ptr + i + 16), scale);
+    if (comptime has_avx512_convert) {
+        const blocks = x.len / 64;
+        if (blocks != 0) {
+            srsvec_cvt_f32_i16_avx512(z.ptr, x.ptr, blocks, scale);
+            i = blocks * 64;
+        }
     }
     const n_vec16 = x.len - (x.len % 16);
     while (i < n_vec16) : (i += 16) {
@@ -836,6 +993,22 @@ pub fn convertI16ToF32(z: []f32, x: []const i16, scale: f32) void {
     const gain: f32 = 1.0 / scale;
     const gain_v: Vec16f = @splat(gain);
     var i: usize = 0;
+    if (comptime simd_f32_len >= 16) {
+        while (i + 64 <= x.len) : (i += 64) {
+            const q0: *align(1) const Vec16i16 = @ptrCast(x.ptr + i);
+            const q1: *align(1) const Vec16i16 = @ptrCast(x.ptr + i + 16);
+            const q2: *align(1) const Vec16i16 = @ptrCast(x.ptr + i + 32);
+            const q3: *align(1) const Vec16i16 = @ptrCast(x.ptr + i + 48);
+            const f0: Vec16f = @floatFromInt(@as(@Vector(16, i32), @intCast(q0.*)));
+            const f1: Vec16f = @floatFromInt(@as(@Vector(16, i32), @intCast(q1.*)));
+            const f2: Vec16f = @floatFromInt(@as(@Vector(16, i32), @intCast(q2.*)));
+            const f3: Vec16f = @floatFromInt(@as(@Vector(16, i32), @intCast(q3.*)));
+            storeVec16(z.ptr + i, f0 * gain_v);
+            storeVec16(z.ptr + i + 16, f1 * gain_v);
+            storeVec16(z.ptr + i + 32, f2 * gain_v);
+            storeVec16(z.ptr + i + 48, f3 * gain_v);
+        }
+    }
     const n_vec32 = x.len - (x.len % 32);
     while (i < n_vec32) : (i += 32) {
         const q0: *align(1) const Vec16i16 = @ptrCast(x.ptr + i);
@@ -1292,15 +1465,15 @@ pub fn dotProdCf32(x: []const f32, y: []const f32) ComplexF32 {
     std.debug.assert(x.len == y.len);
     std.debug.assert(x.len % 2 == 0);
 
-    var acc: Vec8f = @splat(0.0);
+    var acc: ComplexVec = @splat(0.0);
     var i: usize = 0;
-    const n_vec = x.len - (x.len % 8);
-    while (i < n_vec) : (i += 8) {
-        acc += complexConjMulVec(loadVec8(x.ptr + i), loadVec8(y.ptr + i));
+    const n_vec = x.len - (x.len % complex_vec_len);
+    while (i < n_vec) : (i += complex_vec_len) {
+        acc += complexConjMulVec(loadComplexVec(x.ptr + i), loadComplexVec(y.ptr + i));
     }
     var re: f32 = 0.0;
     var im: f32 = 0.0;
-    inline for (0..4) |k| {
+    inline for (0..complex_vec_len / 2) |k| {
         re += acc[2 * k];
         im += acc[2 * k + 1];
     }

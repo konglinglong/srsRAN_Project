@@ -556,6 +556,40 @@ test "convertF32ToI16 and convertI16ToF32" {
     try expectApprox(zf[1], -2.0, 1e-6);
 }
 
+test "convertF32ToI16 vector rounding, saturation, and tails" {
+    var xf: [65]f32 = @splat(0.0);
+    xf[0] = 2.5;
+    xf[1] = -2.5;
+    xf[2] = 40000.0;
+    xf[3] = -40000.0;
+    xf[4] = 32767.75;
+    xf[5] = -32768.75;
+    xf[15] = 0.5;
+    xf[16] = 1.5;
+    xf[63] = -0.5;
+    xf[64] = 2.5;
+    var zi: [65]i16 = @splat(0);
+    srsvec.convertF32ToI16(&zi, &xf, 1.0);
+    try std.testing.expectEqual(@as(i16, 2), zi[0]);
+    try std.testing.expectEqual(@as(i16, -2), zi[1]);
+    try std.testing.expectEqual(@as(i16, 32767), zi[2]);
+    try std.testing.expectEqual(@as(i16, -32768), zi[3]);
+    try std.testing.expectEqual(@as(i16, 32767), zi[4]);
+    try std.testing.expectEqual(@as(i16, -32768), zi[5]);
+    try std.testing.expectEqual(@as(i16, 0), zi[15]);
+    try std.testing.expectEqual(@as(i16, 2), zi[16]);
+    try std.testing.expectEqual(@as(i16, 0), zi[63]);
+    // The scalar tail preserves std::round semantics (half away from zero).
+    try std.testing.expectEqual(@as(i16, 3), zi[64]);
+}
+
+test "convertF32ToI16 scalar tail rounding and saturation" {
+    const xf = [_]f32{ 40000.0, -40000.0, 32767.75, -32768.75, 2.5, -2.5, 1.4, -1.6 };
+    var zi: [8]i16 = @splat(0);
+    srsvec.convertF32ToI16(&zi, &xf, 1.0);
+    try std.testing.expectEqualSlices(i16, &.{ 32767, -32768, 32767, -32768, 3, -3, 1, -2 }, &zi);
+}
+
 test "bf16 conversion helpers" {
     const xf = [_]f32{ 1.0, 2.0, 0.5, -3.0 };
     var bits = [_]u16{ 0, 0, 0, 0 };

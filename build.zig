@@ -28,6 +28,7 @@ pub fn build(b: *std.Build) void {
         .name = "srsvec_zig",
         .linkage = .static,
         .root_module = srsvec_mod,
+        .use_llvm = true,
     });
     b.installArtifact(srsvec_lib);
 
@@ -48,6 +49,7 @@ pub fn build(b: *std.Build) void {
     const srsvec_tests = b.addTest(.{
         .name = "srsvec_zig_tests",
         .root_module = srsvec_test_mod,
+        .use_llvm = true,
     });
     const run_srsvec_tests = b.addRunArtifact(srsvec_tests);
 
