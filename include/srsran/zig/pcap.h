@@ -30,6 +30,31 @@ uint16_t srsran_pcap_zig_dissector_name_size(uint16_t dissector_len);
 /// \brief Total exported-PDU metadata length for a dissector name (zero for empty input).
 uint16_t srsran_pcap_zig_export_pdu_metadata_length(uint16_t dissector_len);
 
+
+/// \\brief Appends exported-PDU option bytes for a dissector name via callback.
+typedef int (*srsran_pcap_zig_write_fn)(void* ctx, const uint8_t* data, size_t len);
+int srsran_pcap_zig_write_exported_pdu_header(srsran_pcap_zig_write_fn write,
+                                              void*                  ctx,
+                                              const uint8_t*         dissector,
+                                              size_t                 dissector_len);
+
+/// \\brief Computes UDP header length for a pcap context PDU. Returns 1 on success, 0 if out of range.
+int srsran_pcap_zig_udp_length(uint16_t layer_len,
+                               size_t   context_len,
+                               size_t   payload_len,
+                               uint32_t* out_length);
+
+/// \\brief Builds an 8-byte UDP header in network byte order (checksum zero).
+/// \\return 1 on success, 0 on invalid arguments/out length.
+int srsran_pcap_zig_build_udp_header(uint8_t* out,
+                                     size_t   out_len,
+                                     uint16_t src_port,
+                                     uint16_t dst_port,
+                                     uint16_t layer_len,
+                                     size_t   context_len,
+                                     size_t   payload_len);
+
+
 #ifdef __cplusplus
 }
 #endif

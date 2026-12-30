@@ -613,3 +613,80 @@ test "yaml to_config traverses options, flags, defaults and subcommands" {
     try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_yaml_to_config(&cli, &builder, &root, 1));
     try std.testing.expectEqualStrings("{scalar=hello;many+=1;many+=2;def=7;flag=false;{flag=true;}sub:sub;}", ctx.out.items);
 }
+
+test "yaml flatten copies sequence dump strings before callback buffer changes" {
+    const Node = struct {
+        kind: u8,
+        children: []const @This() = &.{},
+    };
+    const nodes = [_]Node{.{ .kind = 2, .children = &.{
+        .{ .kind = 3, .children = &.{ .{ .kind = 1 }, .{ .kind = 1 } } },
+    } }};
+    const Ctx = struct {
+        scratch: [16]u8 = undefined,
+        iter: usize = 0,
+        out: std.ArrayList(u8) = .empty,
+        fn ty(_: ?*anyopaque, raw: ?*const anyopaque) callconv(.c) c_int {
+            const n: *const Node = @ptrCast(@alignCast(raw.?));
+            return n.kind;
+        }
+        fn count(_: ?*anyopaque, raw: ?*const anyopaque) callconv(.c) usize {
+            const n: *const Node = @ptrCast(@alignCast(raw.?));
+            return n.children.len;
+        }
+        fn mapKey(_: ?*anyopaque, _: ?*const anyopaque, _: usize, data: *?[*]const u8, len: *usize) callconv(.c) c_int {
+            data.* = "seq".ptr;
+            len.* = 3;
+            return 1;
+        }
+        fn mapValue(_: ?*anyopaque, raw: ?*const anyopaque, i: usize) callconv(.c) ?*const anyopaque {
+            const n: *const Node = @ptrCast(@alignCast(raw.?));
+            return &n.children[i];
+        }
+        fn seqItem(_: ?*anyopaque, raw: ?*const anyopaque, i: usize) callconv(.c) ?*const anyopaque {
+            const n: *const Node = @ptrCast(@alignCast(raw.?));
+            return &n.children[i];
+        }
+        fn scalar(_: ?*anyopaque, _: ?*const anyopaque, len: *usize) callconv(.c) ?[*]const u8 {
+            len.* = 0;
+            return null;
+        }
+        fn dump(raw: ?*anyopaque, _: ?*const anyopaque, len: *usize) callconv(.c) ?[*]const u8 {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            const text = if (self.iter == 0) "one" else "two";
+            self.iter += 1;
+            @memcpy(self.scratch[0..text.len], text);
+            len.* = text.len;
+            return &self.scratch;
+        }
+        fn emit(raw: ?*anyopaque, name: ?[*]const u8, name_len: usize, parents: ?[*]const ?[*]const u8, parent_lens: ?[*]const usize, n_parents: usize, inputs: ?[*]const ?[*]const u8, input_lens: ?[*]const usize, n_inputs: usize) callconv(.c) c_int {
+            _ = parents;
+            _ = parent_lens;
+            _ = n_parents;
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            self.out.appendSlice(std.testing.allocator, name.?[0..name_len]) catch return 0;
+            self.out.append(std.testing.allocator, ':') catch return 0;
+            for (0..n_inputs) |i| {
+                if (i != 0) self.out.append(std.testing.allocator, ',') catch return 0;
+                self.out.appendSlice(std.testing.allocator, inputs.?[i].?[0..input_lens.?[i]]) catch return 0;
+            }
+            self.out.append(std.testing.allocator, ';') catch return 0;
+            return 1;
+        }
+    };
+    var ctx = Ctx{};
+    defer ctx.out.deinit(std.testing.allocator);
+    const napi = support.YamlNodeApi{
+        .ctx = &ctx,
+        .node_type = Ctx.ty,
+        .map_key = Ctx.mapKey,
+        .child_count = Ctx.count,
+        .map_value = Ctx.mapValue,
+        .seq_item = Ctx.seqItem,
+        .scalar_data = Ctx.scalar,
+        .dump_data = Ctx.dump,
+    };
+    const eapi = support.YamlEmitApi{ .ctx = &ctx, .emit_item = Ctx.emit };
+    try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_yaml_flatten(&napi, &eapi, &nodes[0]));
+    try std.testing.expect(std.mem.indexOf(u8, ctx.out.items, "seq:one,two;") != null);
+}

@@ -44,6 +44,26 @@ struct srsran_config_zig_plmn_tac_api {
 /// \return 1 valid, 0 invalid.
 int srsran_config_zig_validate_plmn_and_tacs(const struct srsran_config_zig_plmn_tac_api* api);
 
+
+/// \\brief Returns 1 if a non-empty string is present.
+int srsran_config_zig_non_empty(const char* data, size_t len);
+
+/// \\brief Returns 1 if configured main_pool nof_threads does not exceed host CPU count.
+int srsran_config_zig_nof_threads_valid(int has_value, uint64_t nof_threads, uint32_t host_nof_cpus);
+
+/// \\brief Callbacks used by Zig to clear and repopulate CU-CP supported tracking areas from DU cells.
+struct srsran_config_zig_autoderive_tas_api {
+  void* ctx;
+  size_t (*cell_count)(void* ctx);
+  int (*cell_info)(void* ctx, size_t idx, uint32_t* tac, const char** plmn, size_t* plmn_len);
+  void (*clear_supported_tas)(void* ctx);
+  void (*add_supported_ta)(void* ctx, uint32_t tac, const char* plmn, size_t plmn_len);
+};
+
+/// \\brief Autoderives CU-CP supported TAs (PLMN + TAC, SST=1) from DU cell configuration.
+void srsran_config_zig_autoderive_supported_tas_from_cells(const struct srsran_config_zig_autoderive_tas_api* api);
+
+
 #ifdef __cplusplus
 }
 #endif

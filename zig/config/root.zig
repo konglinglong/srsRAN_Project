@@ -145,3 +145,39 @@ pub export fn srsran_config_zig_validate_plmn_and_tacs(api_in: ?*const PlmnTacAp
     }
     return if (ret_val) 1 else 0;
 }
+
+pub export fn srsran_config_zig_non_empty(data: ?[*]const u8, len: usize) callconv(.c) c_int {
+    const ptr = data orelse return 0;
+    return if (ptr[0..len].len != 0) 1 else 0;
+}
+
+pub export fn srsran_config_zig_nof_threads_valid(has_value: c_int, nof_threads: u64, host_nof_cpus: u32) callconv(.c) c_int {
+    if (has_value == 0) return 1;
+    return if (nof_threads <= host_nof_cpus) 1 else 0;
+}
+
+pub const AutoderiveTasApi = extern struct {
+    ctx: ?*anyopaque,
+    cell_count: ?*const fn (?*anyopaque) callconv(.c) usize,
+    cell_info: ?*const fn (?*anyopaque, usize, *u32, *?[*]const u8, *usize) callconv(.c) c_int,
+    clear_supported_tas: ?*const fn (?*anyopaque) callconv(.c) void,
+    add_supported_ta: ?*const fn (?*anyopaque, u32, ?[*]const u8, usize) callconv(.c) void,
+};
+
+pub export fn srsran_config_zig_autoderive_supported_tas_from_cells(api_in: ?*const AutoderiveTasApi) callconv(.c) void {
+    const api = api_in orelse return;
+    const ctx = api.ctx;
+    const count = (api.cell_count orelse return)(ctx);
+    if (count == 0) return;
+    (api.clear_supported_tas orelse return)(ctx);
+    const get_cell = api.cell_info orelse return;
+    const add_ta = api.add_supported_ta orelse return;
+    var idx: usize = 0;
+    while (idx < count) : (idx += 1) {
+        var tac: u32 = 0;
+        var plmn_ptr: ?[*]const u8 = null;
+        var plmn_len: usize = 0;
+        if (get_cell(ctx, idx, &tac, &plmn_ptr, &plmn_len) == 0) continue;
+        add_ta(ctx, tac, plmn_ptr, plmn_len);
+    }
+}

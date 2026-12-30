@@ -25,6 +25,9 @@
 #include <linux/udp.h>
 #include <netinet/in.h>
 #include <thread>
+#ifdef SRSRAN_USE_ZIG_PCAP
+#include "srsran/zig/pcap.h"
+#endif
 
 using namespace srsran;
 
@@ -37,19 +40,38 @@ pcap_pdu_data::pcap_pdu_data(uint16_t            src,
   const size_t layer_str_len = strlen(layer_str);
 
   // Add dummy UDP header, start with src and dest port
+#ifdef SRSRAN_USE_ZIG_PCAP
+  uint32_t udp_length = 0;
+  srsran_assert(srsran_pcap_zig_udp_length(
+                    static_cast<uint16_t>(layer_str_len), context_header.size(), payload_.length(), &udp_length) != 0,
+                "PDU length is too large");
+  uint8_t udp_header[8];
+  srsran_assert(srsran_pcap_zig_build_udp_header(udp_header,
+                                                 sizeof(udp_header),
+                                                 src,
+                                                 dest,
+                                                 static_cast<uint16_t>(layer_str_len),
+                                                 context_header.size(),
+                                                 payload_.length()) != 0,
+                "PDU length is too large");
+  if (not header_buf.append(span<const uint8_t>{udp_header, sizeof(udp_header)}) or
+      not header_buf.append(span<const uint8_t>{(const uint8_t*)layer_str, layer_str_len}) or
+      not header_buf.append(context_header)) {
+#else
   udphdr udp_header;
   udp_header.source = htons(src);
   udp_header.dest   = htons(dest);
   // length
   unsigned length = sizeof(udphdr) + layer_str_len + context_header.size() + payload_.length();
   srsran_assert(length < std::numeric_limits<uint16_t>::max(), "PDU length is too large");
-  udp_header.len = htons(length);
+  udp_header.len   = htons(length);
   // dummy CRC
   udp_header.check = 0x0;
 
   if (not header_buf.append(span<const uint8_t>{(const uint8_t*)&udp_header, sizeof(udphdr)}) or
       not header_buf.append(span<const uint8_t>{(const uint8_t*)layer_str, layer_str_len}) or
       not header_buf.append(context_header)) {
+#endif
     header_buf.clear();
     return;
   }

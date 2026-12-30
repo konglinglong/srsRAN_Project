@@ -71,3 +71,8 @@ foreach (NAME LIB IN ZIP_LISTS EXTENSIONS LIBRARIES)
             EXCLUDE_FROM_ALL 1)                                                # Do not build by default.
     notify_binary_target(${TARGET})
 endforeach ()
+
+if (ENABLE_ZIG_CONFIG)
+    target_compile_definitions(srsdu_base PRIVATE SRSRAN_USE_ZIG_CONFIG)
+    target_link_libraries(srsdu_base PRIVATE srsran_config_zig)
+endif()

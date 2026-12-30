@@ -815,7 +815,8 @@ const YamlFlatten = struct {
                         const item = seq_item(napi.ctx, val_ptr, j);
                         var dump_len: usize = 0;
                         const dump_ptr = dump_data(napi.ctx, item, &dump_len) orelse "";
-                        inputs.append(std.heap.c_allocator, dump_ptr[0..dump_len]) catch return false;
+                        const dump_copy = self.arena.allocator().dupe(u8, dump_ptr[0..dump_len]) catch return false;
+                        inputs.append(std.heap.c_allocator, dump_copy) catch return false;
                     }
                     if (!self.emit(key_slice, inputs.items)) return false;
                 } else if (vty == 4) {

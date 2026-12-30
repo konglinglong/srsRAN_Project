@@ -28,7 +28,9 @@
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_PCAP
 static uint16_t get_dissector_name_size(const std::string& dissector);
+#endif
 static uint16_t get_export_pdu_metadata_length(const std::string& dissector);
 
 pcap_file_writer::pcap_file_writer() : logger(srslog::fetch_basic_logger("ALL")) {}
@@ -136,6 +138,18 @@ void pcap_file_writer::write_exported_pdu_header(const std::string& dissector)
     return;
   }
 
+#ifdef SRSRAN_USE_ZIG_PCAP
+  auto write_cb = [](void* ctx, const uint8_t* data, size_t len) -> int {
+    auto* stream = static_cast<std::ofstream*>(ctx);
+    stream->write(reinterpret_cast<const char*>(data), static_cast<std::streamsize>(len));
+    return stream->fail() ? 0 : 1;
+  };
+  if (srsran_pcap_zig_write_exported_pdu_header(
+          write_cb, &pcap_fstream, reinterpret_cast<const uint8_t*>(dissector.data()), dissector.size()) == 0) {
+    logger.error("Failed to write packet header to pcap: {}", strerror(errno));
+    return;
+  }
+#else
   if (not pcap_fstream.write((char*)&EXP_PDU_TAG_DISSECTOR_NAME, sizeof(uint16_t))) {
     logger.error("Failed to write packet header to pcap: {}", strerror(errno));
     return;
@@ -166,6 +180,7 @@ void pcap_file_writer::write_exported_pdu_header(const std::string& dissector)
     logger.error("Failed to write packet header to pcap: {}", strerror(errno));
     return;
   }
+#endif
 }
 
 void pcap_file_writer::write_pdu(srsran::const_span<uint8_t> pdu)
@@ -199,12 +214,10 @@ void pcap_file_writer::write_pdu(const byte_buffer& pdu)
 ///
 /// Export PDU helper functions.
 ///
+#ifndef SRSRAN_USE_ZIG_PCAP
 static uint16_t get_dissector_name_size(const std::string& dissector)
 {
   uint16_t dissector_size = dissector.size();
-#ifdef SRSRAN_USE_ZIG_PCAP
-  return srsran_pcap_zig_dissector_name_size(dissector_size);
-#else
   if (dissector_size == 0) {
     return 0;
   }
@@ -212,8 +225,8 @@ static uint16_t get_dissector_name_size(const std::string& dissector)
   // Size of dissector name option.
   uint16_t size_remainder = dissector_size % 4;
   return size_remainder == 0 ? dissector_size : dissector_size - size_remainder + 4; // round to multiple of 4.
-#endif
 }
+#endif
 
 static uint16_t get_export_pdu_metadata_length(const std::string& dissector)
 {

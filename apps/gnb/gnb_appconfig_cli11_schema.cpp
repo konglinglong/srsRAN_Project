@@ -36,6 +36,9 @@
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/cli11_utils.h"
 #include "CLI/CLI11.hpp"
+#ifdef SRSRAN_USE_ZIG_CONFIG
+#include "srsran/zig/config.h"
+#endif
 
 using namespace srsran;
 
@@ -124,6 +127,50 @@ void srsran::autoderive_supported_tas_for_amf_from_du_cells(const du_high_unit_c
   srslog::fetch_basic_logger("CONFIG").debug(
       "{} supported TAs will be derived from DU cell config",
       cu_cp_cfg.amf_config.amf.is_default_supported_tas ? "No supported TAs configured," : "--no-core configured,");
+#ifdef SRSRAN_USE_ZIG_CONFIG
+  struct autoderive_adapter {
+    const du_high_unit_config* du;
+    cu_cp_unit_config*         cu;
+    static size_t cell_count(void* raw)
+    {
+      return static_cast<autoderive_adapter*>(raw)->du->cells_cfg.size();
+    }
+    static int cell_info(void* raw, size_t idx, uint32_t* tac, const char** plmn, size_t* plmn_len)
+    {
+      auto* self = static_cast<autoderive_adapter*>(raw);
+      if (idx >= self->du->cells_cfg.size()) {
+        return 0;
+      }
+      const auto& cell = self->du->cells_cfg[idx].cell;
+      *tac             = cell.tac;
+      *plmn            = cell.plmn.data();
+      *plmn_len        = cell.plmn.size();
+      return 1;
+    }
+    static void clear_tas(void* raw)
+    {
+      auto* self = static_cast<autoderive_adapter*>(raw);
+      self->cu->amf_config.amf.supported_tas.clear();
+      self->cu->amf_config.amf.is_default_supported_tas = false;
+    }
+    static void add_ta(void* raw, uint32_t tac, const char* plmn, size_t plmn_len)
+    {
+      auto* self = static_cast<autoderive_adapter*>(raw);
+      cu_cp_unit_supported_ta_item supported_ta;
+      supported_ta.tac = tac;
+      supported_ta.plmn_list.push_back({std::string(plmn, plmn_len), {cu_cp_unit_plmn_item::tai_slice_t{1}}});
+      self->cu->amf_config.amf.supported_tas.push_back(std::move(supported_ta));
+    }
+  };
+  autoderive_adapter adapter{&du_hi_cfg, &cu_cp_cfg};
+  const srsran_config_zig_autoderive_tas_api api{
+      &adapter,
+      autoderive_adapter::cell_count,
+      autoderive_adapter::cell_info,
+      autoderive_adapter::clear_tas,
+      autoderive_adapter::add_ta};
+  srsran_config_zig_autoderive_supported_tas_from_cells(&api);
+#else
   cu_cp_cfg.amf_config.amf.supported_tas.clear();
   cu_cp_cfg.amf_config.amf.is_default_supported_tas = false;
 
@@ -134,4 +181,5 @@ void srsran::autoderive_supported_tas_for_amf_from_du_cells(const du_high_unit_c
     supported_ta.plmn_list.push_back({cell.cell.plmn, {cu_cp_unit_plmn_item::tai_slice_t{1}}});
     cu_cp_cfg.amf_config.amf.supported_tas.push_back(supported_ta);
   }
+#endif
 }

@@ -22,6 +22,9 @@
 
 #include "worker_manager_appconfig_validator.h"
 #include "worker_manager_appconfig.h"
+#ifdef SRSRAN_USE_ZIG_CONFIG
+#include "srsran/zig/config.h"
+#endif
 
 using namespace srsran;
 
@@ -30,7 +33,13 @@ bool srsran::validate_expert_execution_appconfig(const expert_execution_appconfi
   // Ensure the number of non-real time threads does not exceed the number of CPU cores
   auto&    cpu_desc  = cpu_architecture_info::get();
   uint32_t nof_cores = cpu_desc.get_host_nof_available_cpus();
+#ifdef SRSRAN_USE_ZIG_CONFIG
+  const bool has_nof_threads = config.threads.main_pool.nof_threads.has_value();
+  const uint64_t nof_threads = has_nof_threads ? config.threads.main_pool.nof_threads.value() : 0;
+  if (srsran_config_zig_nof_threads_valid(has_nof_threads ? 1 : 0, nof_threads, nof_cores) == 0) {
+#else
   if (config.threads.main_pool.nof_threads and config.threads.main_pool.nof_threads.value() > nof_cores) {
+#endif
     fmt::print("Invalid expert execution config: main_pool.nof_threads={} must not exceed nof_cores={}\n",
                config.threads.main_pool.nof_threads.value(),
                nof_cores);

@@ -23,6 +23,9 @@
 #include "du_appconfig_validators.h"
 #include "apps/helpers/f1u/f1u_appconfig_validator.h"
 #include "apps/helpers/logger/logger_appconfig_validator.h"
+#ifdef SRSRAN_USE_ZIG_CONFIG
+#include "srsran/zig/config.h"
+#endif
 
 using namespace srsran;
 
@@ -32,7 +35,11 @@ bool srsran::validate_appconfig(const du_appconfig& config)
     return false;
   }
 
+#ifdef SRSRAN_USE_ZIG_CONFIG
+  if (srsran_config_zig_non_empty(config.f1ap_cfg.cu_cp_address.data(), config.f1ap_cfg.cu_cp_address.size()) == 0) {
+#else
   if (config.f1ap_cfg.cu_cp_address.empty()) {
+#endif
     fmt::print("CU-CP F1-C address is mandatory\n");
     return false;
   }

@@ -36,3 +36,8 @@ target_link_libraries(srsran_worker_manager_app_service
         srsran_ru_dummy   # TODO: Temp
         srsran_ru_sdr     # TODO: Temp
         srsran_ru_ofh)    # TODO: Temp
+
+if (ENABLE_ZIG_CONFIG)
+    target_compile_definitions(srsran_worker_manager_app_service PRIVATE SRSRAN_USE_ZIG_CONFIG)
+    target_link_libraries(srsran_worker_manager_app_service srsran_config_zig)
+endif()

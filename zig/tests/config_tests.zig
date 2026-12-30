@@ -93,3 +93,58 @@ test "plmn and tac validation callbacks" {
     ctx_bad.no_core = true;
     try std.testing.expectEqual(@as(c_int, 1), config.srsran_config_zig_validate_plmn_and_tacs(&api_bad));
 }
+
+test "simple config predicates and supported TA autoderivation callbacks" {
+    try std.testing.expectEqual(@as(c_int, 0), config.srsran_config_zig_non_empty("", 0));
+    try std.testing.expectEqual(@as(c_int, 1), config.srsran_config_zig_non_empty("x", 1));
+    try std.testing.expectEqual(@as(c_int, 1), config.srsran_config_zig_nof_threads_valid(0, 999, 8));
+    try std.testing.expectEqual(@as(c_int, 1), config.srsran_config_zig_nof_threads_valid(1, 8, 8));
+    try std.testing.expectEqual(@as(c_int, 0), config.srsran_config_zig_nof_threads_valid(1, 9, 8));
+
+    const Cell = struct { tac: u32, plmn: []const u8 };
+    const Out = struct {
+        cleared: bool = false,
+        count: usize = 0,
+        last_tac: u32 = 0,
+        last_plmn: [8]u8 = undefined,
+        last_plmn_len: usize = 0,
+        cells: []const Cell,
+        fn cellCount(raw: ?*anyopaque) callconv(.c) usize {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            return self.cells.len;
+        }
+        fn cellInfo(raw: ?*anyopaque, idx: usize, tac: *u32, data: *?[*]const u8, len: *usize) callconv(.c) c_int {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            tac.* = self.cells[idx].tac;
+            data.* = self.cells[idx].plmn.ptr;
+            len.* = self.cells[idx].plmn.len;
+            return 1;
+        }
+        fn clear(raw: ?*anyopaque) callconv(.c) void {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            self.cleared = true;
+            self.count = 0;
+        }
+        fn add(raw: ?*anyopaque, tac: u32, data: ?[*]const u8, len: usize) callconv(.c) void {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            self.count += 1;
+            self.last_tac = tac;
+            self.last_plmn_len = len;
+            if (data) |p| @memcpy(self.last_plmn[0..len], p[0..len]);
+        }
+    };
+    const cells = [_]Cell{ .{ .tac = 7, .plmn = "00101" }, .{ .tac = 8, .plmn = "00102" } };
+    var out = Out{ .cells = &cells };
+    const api = config.AutoderiveTasApi{
+        .ctx = &out,
+        .cell_count = Out.cellCount,
+        .cell_info = Out.cellInfo,
+        .clear_supported_tas = Out.clear,
+        .add_supported_ta = Out.add,
+    };
+    config.srsran_config_zig_autoderive_supported_tas_from_cells(&api);
+    try std.testing.expect(out.cleared);
+    try std.testing.expectEqual(@as(usize, 2), out.count);
+    try std.testing.expectEqual(@as(u32, 8), out.last_tac);
+    try std.testing.expectEqualStrings("00102", out.last_plmn[0..out.last_plmn_len]);
+}
