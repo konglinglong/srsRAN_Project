@@ -1,17 +1,15 @@
-M5 validation summary (commits 973fc58, ae11050, d8f71e7)
+M5 validation summary (commits 973fc58, ae11050, d8f71e7, 1328bcd)
 
-Zig test counts: 91 tests
-  srsvec 44 + support 17 + srslog 8 + pcap 4 + config 4 + ran 8 + fapi 6
+Zig test counts: 96 tests
+  srsvec 44 + support 17 + srslog 8 + pcap 4 + config 4 + ran 13 + fapi 6
 
 1. ./scripts/zig-fast.sh build test
-   191/191 CTest passed
-   Labels: fapi=117, pcap=11, ran=10, support=24, tsan=5, vectortest=4
+   196/196 CTest passed
+   Labels: fapi=117, pcap=11, ran=15, support=24, tsan=5, vectortest=4
 
 2. ctest --test-dir build-zig/cmake-test -L '^(ran|fapi)$' --output-on-failure -j 8
    2167/2167 passed
-   fapi = 1848 tests
-   ran  = 319 tests
-   vectortest = 5 tests
+   fapi = 1848 tests; ran = 319 tests; vectortest = 5 tests
 
 3. fapi_adaptor targeted executables
    precoding_matrix_table_generator_test: 7/7 passed
@@ -22,8 +20,8 @@ Zig test counts: 91 tests
 4. ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu
    exit 0 (all Zig static libraries cross-compiled)
 
-5. ZeroMQ smoke (results_zmq/m5_final2)
+5. ZeroMQ smoke (results_zmq/m5_final3)
    RACH/RRC/PDU Session 10.45.1.2/RRC reconfiguration OK
    UE->GW 5/5 received, 0% loss
    VM->UE 5/5 received, 0% loss
-   crc=OK 46, crc=KO 0
+   crc=OK 45, crc=KO 0
