@@ -236,6 +236,14 @@ uint32_t srsran_proto_zig_cu_cp_validate_release_items(const struct srsran_proto
 uint32_t srsran_proto_zig_rrc_subcarrier_spacing_from_asn1(uint32_t asn1_value);
 uint32_t srsran_proto_zig_rrc_subcarrier_spacing_to_asn1(uint32_t scs_value);
 
+
+/* F1AP ASN.1 codec enum conversions. */
+uint32_t srsran_proto_zig_f1ap_rlc_mode_from_asn1(uint32_t asn1_value);
+uint32_t srsran_proto_zig_f1ap_rlc_mode_to_asn1(uint32_t mode_value);
+uint32_t srsran_proto_zig_f1ap_pdcp_sn_from_asn1(uint32_t asn1_value);
+uint32_t srsran_proto_zig_f1ap_pdcp_sn_to_asn1(uint32_t sn_value);
+uint32_t srsran_proto_zig_f1ap_cause_normalize(uint32_t asn1_tag, uint32_t value, uint32_t* out_value);
+
 #ifdef __cplusplus
 }
 #endif

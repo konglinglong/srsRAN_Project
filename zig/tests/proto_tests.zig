@@ -239,3 +239,20 @@ test "M6 RRC subcarrier spacing ASN.1 conversions" {
     try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_rrc_subcarrier_spacing_to_asn1(4));
     try std.testing.expectEqual(@as(u32, 8), proto.srsran_proto_zig_rrc_subcarrier_spacing_to_asn1(5));
 }
+
+test "M6 F1AP ASN.1 enum and cause conversions" {
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_f1ap_rlc_mode_from_asn1(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_rlc_mode_from_asn1(1));
+    try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_f1ap_rlc_mode_from_asn1(4));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_rlc_mode_to_asn1(4));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_f1ap_rlc_mode_to_asn1(0));
+    try std.testing.expectEqual(@as(u32, 12), proto.srsran_proto_zig_f1ap_pdcp_sn_from_asn1(0));
+    try std.testing.expectEqual(@as(u32, 18), proto.srsran_proto_zig_f1ap_pdcp_sn_from_asn1(1));
+    try std.testing.expectEqual(@as(u32, 19), proto.srsran_proto_zig_f1ap_pdcp_sn_from_asn1(2));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_pdcp_sn_to_asn1(12));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_pdcp_sn_to_asn1(19));
+    var cause_value: u32 = 0;
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_f1ap_cause_normalize(3, 42, &cause_value));
+    try std.testing.expectEqual(@as(u32, 42), cause_value);
+    try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_f1ap_cause_normalize(5, 1, &cause_value));
+}

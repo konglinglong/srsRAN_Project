@@ -25,6 +25,9 @@
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/asn1/f1ap/f1ap_ies.h"
 #include "srsran/ran/qos/five_qi_qos_mapping.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace asn1::f1ap;
@@ -32,7 +35,39 @@ using namespace asn1::f1ap;
 f1ap_cause_t srsran::asn1_to_cause(asn1::f1ap::cause_c asn1_cause)
 {
   f1ap_cause_t cause;
-
+#ifdef SRSRAN_USE_ZIG_PROTO
+  uint32_t value = 0;
+  const uint32_t norm_tag = srsran_proto_zig_f1ap_cause_normalize(
+      static_cast<uint32_t>(asn1_cause.type().value),
+      asn1_cause.type() == asn1::f1ap::cause_c::types_opts::radio_network
+          ? static_cast<uint32_t>(asn1_cause.radio_network().value)
+          : asn1_cause.type() == asn1::f1ap::cause_c::types_opts::transport
+                ? static_cast<uint32_t>(asn1_cause.transport().value)
+                : asn1_cause.type() == asn1::f1ap::cause_c::types_opts::protocol
+                      ? static_cast<uint32_t>(asn1_cause.protocol().value)
+                      : asn1_cause.type() == asn1::f1ap::cause_c::types_opts::misc
+                            ? static_cast<uint32_t>(asn1_cause.misc().value)
+                            : 0,
+      &value);
+  if (norm_tag == 0xffffffff) {
+    report_fatal_error("Cannot convert F1AP ASN.1 cause {} to common type", fmt::underlying(asn1_cause.type().value));
+  }
+  switch (norm_tag) {
+    case 0:
+      cause = static_cast<f1ap_cause_radio_network_t>(value);
+      break;
+    case 1:
+      cause = static_cast<f1ap_cause_transport_t>(value);
+      break;
+    case 2:
+      cause = static_cast<cause_protocol_t>(value);
+      break;
+    default:
+      cause = static_cast<cause_misc_t>(value);
+      break;
+  }
+  return cause;
+#else
   switch (asn1_cause.type()) {
     case asn1::f1ap::cause_c::types_opts::radio_network:
       cause = static_cast<f1ap_cause_radio_network_t>(asn1_cause.radio_network().value);
@@ -51,6 +86,7 @@ f1ap_cause_t srsran::asn1_to_cause(asn1::f1ap::cause_c asn1_cause)
   }
 
   return cause;
+#endif
 }
 
 /// \brief Convert \c f1ap_cause_t type to F1AP cause.
@@ -109,6 +145,10 @@ expected<nr_cell_identity> srsran::nr_cell_id_from_asn1(asn1::f1ap::nr_cgi_s& f1
 
 static pdcp_sn_size pdcp_sn_size_from_f1ap_asn1(const pdcp_sn_len_e& asn1_pdcp_sn_size)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  return static_cast<pdcp_sn_size>(srsran_proto_zig_f1ap_pdcp_sn_from_asn1(
+      static_cast<uint32_t>(asn1_pdcp_sn_size.value)));
+#else
   switch (asn1_pdcp_sn_size) {
     case pdcp_sn_len_opts::twelve_bits:
       return pdcp_sn_size::size12bits;
@@ -117,10 +157,15 @@ static pdcp_sn_size pdcp_sn_size_from_f1ap_asn1(const pdcp_sn_len_e& asn1_pdcp_s
     default:
       return pdcp_sn_size::invalid;
   }
+#endif
 }
 
 static pdcp_sn_len_e pdcp_sn_size_to_f1ap_asn1(pdcp_sn_size sn_size)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  return static_cast<pdcp_sn_len_e>(static_cast<pdcp_sn_len_opts::options>(
+      srsran_proto_zig_f1ap_pdcp_sn_to_asn1(static_cast<uint32_t>(sn_size))));
+#else
   switch (sn_size) {
     case pdcp_sn_size::size12bits:
       return asn1::f1ap::pdcp_sn_len_opts::twelve_bits;
@@ -129,6 +174,7 @@ static pdcp_sn_len_e pdcp_sn_size_to_f1ap_asn1(pdcp_sn_size sn_size)
     default:
       return asn1::f1ap::pdcp_sn_len_opts::nulltype;
   }
+#endif
 }
 
 // Helper function to fill asn1 DRBs-SetupMod and DRBs-Modified types.
@@ -181,6 +227,13 @@ static ul_up_tnl_info_to_be_setup_list_l make_asn1_ul_up_tnl_info_list(span<cons
 
 static rlc_mode get_rlc_mode(const asn1::f1ap::rlc_mode_e& asn1type)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  uint32_t mapped = srsran_proto_zig_f1ap_rlc_mode_from_asn1(static_cast<uint32_t>(asn1type.value));
+  if (mapped == 0xffffffff) {
+    report_fatal_error("Invalid RLC mode");
+  }
+  return static_cast<rlc_mode>(mapped);
+#else
   switch (asn1type) {
     case asn1::f1ap::rlc_mode_opts::rlc_am:
       return rlc_mode::am;
@@ -194,6 +247,7 @@ static rlc_mode get_rlc_mode(const asn1::f1ap::rlc_mode_e& asn1type)
       break;
   }
   report_fatal_error("Invalid RLC mode");
+#endif
 }
 
 /// \brief Convert \c rlc_mode to F1AP ASN.1.
@@ -202,6 +256,13 @@ static rlc_mode get_rlc_mode(const asn1::f1ap::rlc_mode_e& asn1type)
 static rlc_mode_e rlc_mode_to_f1ap_asn1(const rlc_mode& mode)
 {
   rlc_mode_e asn1type;
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped = srsran_proto_zig_f1ap_rlc_mode_to_asn1(static_cast<uint32_t>(mode));
+  if (mapped > 3) {
+    report_fatal_error("Invalid RLC mode");
+  }
+  return static_cast<rlc_mode_e>(static_cast<rlc_mode_opts::options>(mapped));
+#else
   switch (mode) {
     case rlc_mode::am:
       return rlc_mode_opts::rlc_am;
@@ -215,6 +276,7 @@ static rlc_mode_e rlc_mode_to_f1ap_asn1(const rlc_mode& mode)
       break;
   }
   return asn1type;
+#endif
 }
 
 static f1ap_drb_info drb_info_from_f1ap_asn1(const asn1::f1ap::qos_info_c& asn1_qos)

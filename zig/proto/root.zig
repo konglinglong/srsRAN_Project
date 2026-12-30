@@ -920,3 +920,49 @@ pub export fn srsran_proto_zig_rrc_subcarrier_spacing_to_asn1(scs_value: u32) ca
     if (scs_value <= 4) return scs_value;
     return 8; // nulltype in ASN.1 subcarrier_spacing_opts
 }
+
+pub export fn srsran_proto_zig_f1ap_rlc_mode_from_asn1(asn1_value: u32) callconv(.c) u32 {
+    return switch (asn1_value) {
+        0 => 4, // rlc_am -> am
+        1 => 1, // rlc_um_bidirectional -> um_bidir
+        2 => 2, // rlc_um_unidirectional_ul -> um_unidir_ul
+        3 => 3, // rlc_um_unidirectional_dl -> um_unidir_dl
+        else => 0xffffffff,
+    };
+}
+
+pub export fn srsran_proto_zig_f1ap_rlc_mode_to_asn1(mode_value: u32) callconv(.c) u32 {
+    return switch (mode_value) {
+        4 => 0, // am -> rlc_am
+        1 => 1, // um_bidir -> rlc_um_bidirectional
+        2 => 2, // um_unidir_ul -> rlc_um_unidirectional_ul
+        3 => 3, // um_unidir_dl -> rlc_um_unidirectional_dl
+        else => 4, // nulltype
+    };
+}
+
+pub export fn srsran_proto_zig_f1ap_pdcp_sn_from_asn1(asn1_value: u32) callconv(.c) u32 {
+    return switch (asn1_value) {
+        0 => 12,
+        1 => 18,
+        else => 19, // pdcp_sn_size::invalid
+    };
+}
+
+pub export fn srsran_proto_zig_f1ap_pdcp_sn_to_asn1(sn_value: u32) callconv(.c) u32 {
+    return switch (sn_value) {
+        12 => 0,
+        18 => 1,
+        else => 2, // nulltype
+    };
+}
+
+pub export fn srsran_proto_zig_f1ap_cause_normalize(
+    asn1_tag: u32,
+    value: u32,
+    out_value_opt: ?*u32,
+) callconv(.c) u32 {
+    if (asn1_tag > 3) return 0xffffffff;
+    if (out_value_opt) |p| p.* = value;
+    return asn1_tag; // 0 radio_network, 1 transport, 2 protocol, 3 misc
+}
