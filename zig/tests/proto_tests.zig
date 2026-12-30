@@ -385,3 +385,16 @@ test "M6 E1AP common codec conversions" {
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_sdap_hdr_from_asn1(0));
     try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_e1ap_sdap_hdr_from_asn1(2));
 }
+
+test "M6 CU-CP handover request and E1AP DRB modification validation" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_validate_intra_cu_ho_request(1, 1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_validate_intra_cu_ho_request(0, 1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_validate_intra_cu_ho_request(1, 0, 1, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_cu_cp_validate_intra_cu_ho_request(1, 1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_cu_cp_validate_intra_cu_ho_request(1, 1, 1, 0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_validate_e1ap_drb_modification(0, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_validate_e1ap_drb_modification(2, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_validate_e1ap_drb_modification(0, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_validate_e1ap_drb_modification(0, 2));
+}

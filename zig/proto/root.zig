@@ -1370,3 +1370,25 @@ pub export fn srsran_proto_zig_e1ap_sdap_hdr_to_asn1(cfg_value: u32) callconv(.c
 pub export fn srsran_proto_zig_e1ap_sdap_hdr_from_asn1(asn1_value: u32) callconv(.c) u32 {
     return if (asn1_value <= 1) asn1_value else 0xffffffff;
 }
+
+pub export fn srsran_proto_zig_cu_cp_validate_intra_cu_ho_request(
+    target_pci_valid: c_int,
+    target_du_valid: c_int,
+    source_ue_valid: c_int,
+    source_ue_found: c_int,
+) callconv(.c) u32 {
+    if (target_pci_valid == 0) return 1;
+    if (target_du_valid == 0) return 2;
+    if (source_ue_valid == 0) return 3;
+    if (source_ue_found == 0) return 4;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_validate_e1ap_drb_modification(
+    flow_failed_count: u32,
+    ul_up_transport_count: u32,
+) callconv(.c) u32 {
+    if (flow_failed_count != 0) return 1;
+    if (ul_up_transport_count != 1) return 2;
+    return 0;
+}

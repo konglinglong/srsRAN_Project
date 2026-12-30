@@ -106,10 +106,10 @@ void pdu_session_resource_setup_routine::operator()(
 
   // Perform initial sanity checks on incoming message.
 #ifdef SRSRAN_USE_ZIG_PROTO
-  const bool request_valid = up_resource_mng.validate_request(setup_msg.pdu_session_res_setup_items);
-  const uint32_t request_decision = srsran_proto_zig_cu_cp_pdu_session_setup_decision(
-      request_valid ? 1U : 0U, setup_msg.pdu_session_res_setup_items.empty() ? 0U : 1U, 0U);
-  if (request_decision == 1) {
+  if (srsran_proto_zig_cu_cp_pdu_session_setup_decision(
+          up_resource_mng.validate_request(setup_msg.pdu_session_res_setup_items) ? 1U : 0U,
+          setup_msg.pdu_session_res_setup_items.empty() ? 0U : 1U,
+          0U) == 1) {
 #else
   if (!up_resource_mng.validate_request(setup_msg.pdu_session_res_setup_items)) {
 #endif
@@ -125,11 +125,10 @@ void pdu_session_resource_setup_routine::operator()(
 
   // Check next configuration.
 #ifdef SRSRAN_USE_ZIG_PROTO
-  const uint32_t next_decision = srsran_proto_zig_cu_cp_pdu_session_setup_decision(
-      1U,
-      next_config.pdu_sessions_to_setup_list.empty() ? 0U : 1U,
-      next_config.initial_context_creation ? 1U : 0U);
-  if (next_decision == 2) {
+  if (srsran_proto_zig_cu_cp_pdu_session_setup_decision(
+          1U,
+          next_config.pdu_sessions_to_setup_list.empty() ? 0U : 1U,
+          next_config.initial_context_creation ? 1U : 0U) == 2) {
 #else
   if (next_config.pdu_sessions_to_setup_list.empty()) {
 #endif
@@ -140,7 +139,10 @@ void pdu_session_resource_setup_routine::operator()(
 
   // Sanity check passed, decide whether we have to create a Bearer Context at the CU-UP or modify an existing one.
 #ifdef SRSRAN_USE_ZIG_PROTO
-  if (next_decision == 3) {
+  if (srsran_proto_zig_cu_cp_pdu_session_setup_decision(
+          1U,
+          next_config.pdu_sessions_to_setup_list.empty() ? 0U : 1U,
+          next_config.initial_context_creation ? 1U : 0U) == 3) {
 #else
   if (next_config.initial_context_creation) {
 #endif

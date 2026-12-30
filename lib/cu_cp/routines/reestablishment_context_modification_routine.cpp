@@ -24,6 +24,9 @@
 #include "pdu_session_routine_helpers.h"
 #include "srsran/e1ap/cu_cp/e1ap_cu_cp_bearer_context_update.h"
 #include "srsran/f1ap/ue_context_management_configs.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -205,6 +208,19 @@ bool reestablishment_context_modification_routine::generate_ue_context_modificat
 
     for (const auto& e1ap_drb_item : e1ap_item.drb_modified_list_ng_ran) {
       // Catch implementation limitations.
+#ifdef SRSRAN_USE_ZIG_PROTO
+      const uint32_t validation = srsran_proto_zig_cu_cp_validate_e1ap_drb_modification(
+          static_cast<uint32_t>(e1ap_drb_item.flow_failed_list.size()),
+          static_cast<uint32_t>(e1ap_drb_item.ul_up_transport_params.size()));
+      if (validation == 1) {
+        logger.warning("Non-empty QoS flow failed list not supported");
+        return false;
+      }
+      if (validation == 2) {
+        logger.warning("Multiple UL UP transport items not supported");
+        return false;
+      }
+#else
       if (!e1ap_drb_item.flow_failed_list.empty()) {
         logger.warning("Non-empty QoS flow failed list not supported");
         return false;
@@ -215,6 +231,7 @@ bool reestablishment_context_modification_routine::generate_ue_context_modificat
         logger.warning("Multiple UL UP transport items not supported");
         return false;
       }
+#endif
 
       item.transfer.qos_flow_add_or_modify_response_list.emplace();
 

@@ -25,6 +25,9 @@
 #include "handover_reconfiguration_routine.h"
 #include "mobility_helpers.h"
 #include "srsran/cu_cp/cu_cp_types.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -34,6 +37,31 @@ static bool verify_ho_request(const cu_cp_intra_cu_handover_request& request,
                               ue_manager&                            ue_mng,
                               const srslog::basic_logger&            logger)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t reason = srsran_proto_zig_cu_cp_validate_intra_cu_ho_request(
+      request.target_pci != INVALID_PCI ? 1 : 0,
+      request.target_du_index != du_index_t::invalid ? 1 : 0,
+      request.source_ue_index != ue_index_t::invalid ? 1 : 0,
+      ue_mng.find_du_ue(request.source_ue_index) != nullptr ? 1 : 0);
+  switch (reason) {
+    case 0:
+      return true;
+    case 1:
+      logger.warning("Target PCI must not be invalid");
+      return false;
+    case 2:
+      logger.warning("Target DU index must not be invalid");
+      return false;
+    case 3:
+      logger.warning("Source UE index must not be invalid");
+      return false;
+    case 4:
+      logger.warning("Can't find source ue={}");
+      return false;
+    default:
+      return false;
+  }
+#else
   if (request.target_pci == INVALID_PCI) {
     logger.warning("Target PCI must not be invalid");
     return false;
@@ -55,6 +83,7 @@ static bool verify_ho_request(const cu_cp_intra_cu_handover_request& request,
   }
 
   return true;
+#endif
 }
 
 intra_cu_handover_routine::intra_cu_handover_routine(const cu_cp_intra_cu_handover_request& request_,

@@ -333,6 +333,20 @@ uint32_t srsran_proto_zig_e1ap_pdu_session_type_from_asn1(uint32_t asn1_value);
 uint32_t srsran_proto_zig_e1ap_sdap_hdr_to_asn1(uint32_t cfg_value);
 uint32_t srsran_proto_zig_e1ap_sdap_hdr_from_asn1(uint32_t asn1_value);
 
+
+/* CU-CP intra-CU handover request validation.
+   Returns 0 valid, 1 invalid target PCI, 2 invalid target DU index,
+   3 invalid source UE index, 4 source UE not found. */
+uint32_t srsran_proto_zig_cu_cp_validate_intra_cu_ho_request(int target_pci_valid,
+                                                             int target_du_valid,
+                                                             int source_ue_valid,
+                                                             int source_ue_found);
+
+/* CU-CP E1AP DRB modification validation.
+   Returns 0 valid, 1 non-empty QoS flow failed list, 2 invalid UL UP transport count. */
+uint32_t srsran_proto_zig_cu_cp_validate_e1ap_drb_modification(uint32_t flow_failed_count,
+                                                               uint32_t ul_up_transport_count);
+
 #ifdef __cplusplus
 }
 #endif
