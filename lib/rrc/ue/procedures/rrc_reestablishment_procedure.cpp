@@ -285,13 +285,18 @@ bool rrc_reestablishment_procedure::verify_security_context()
                    to_rnti(var_short_mac_input.source_c_rnti));
 
   // Verify ShortMAC-I.
-  if (old_ue_reest_context.sec_context.sel_algos.algos_selected) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_rrc_reest_security_action(
+          old_ue_reest_context.sec_context.sel_algos.algos_selected ? 1 : 0) == 0) {
+#else
+  if (not old_ue_reest_context.sec_context.sel_algos.algos_selected) {
+#endif
+    log_rejected_reestablishment("Old UE does not have valid security context");
+  } else {
     security::sec_as_config source_as_config =
         old_ue_reest_context.sec_context.get_as_config(security::sec_domain::rrc);
     valid = security::verify_short_mac(short_mac, var_short_mac_input_packed, source_as_config);
     logger.log_debug("Received RRC re-establishment request. short_mac_valid={}", valid);
-  } else {
-    log_rejected_reestablishment("Old UE does not have valid security context");
   }
 
   return valid;

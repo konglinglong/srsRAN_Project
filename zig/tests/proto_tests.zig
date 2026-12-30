@@ -833,3 +833,19 @@ test "M6 F1AP cfg update, E2 RIC control, CU-UP UE lookup and capacity decisions
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ue_capacity_available(1, 1));
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ue_capacity_available(2, 1));
 }
+
+test "M6 NGAP DL NAS/init context, CU-CP DU context and RRC reest security decisions" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_dl_nas_or_init_context_precheck(0, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_ngap_dl_nas_or_init_context_precheck(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_dl_nas_or_init_context_precheck(1, 0));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_set_du_context_precheck(0, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_set_du_context_precheck(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_set_du_context_precheck(1, 0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_du_ue_lookup_precheck(1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_du_ue_lookup_precheck(0));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_reest_security_action(1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_reest_security_action(0));
+}

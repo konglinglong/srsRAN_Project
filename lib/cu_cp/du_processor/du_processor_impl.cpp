@@ -303,7 +303,13 @@ void du_processor_impl::handle_du_initiated_ue_context_release_request(const f1a
   srsran_assert(request.ue_index != ue_index_t::invalid, "Invalid UE index", request.ue_index);
 
   cu_cp_ue* ue = ue_mng.find_du_ue(request.ue_index);
-  if (ue == nullptr) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_cu_cp_du_ue_lookup_precheck(ue != nullptr ? 1 : 0) != 0
+#else
+      ue == nullptr
+#endif
+  ) {
     logger.warning("ue={}: Dropping DU initiated UE context release request. UE does not exist", request.ue_index);
     return;
   }

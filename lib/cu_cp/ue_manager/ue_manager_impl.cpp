@@ -302,14 +302,28 @@ cu_cp_ue* ue_manager::set_ue_du_context(ue_index_t      ue_index,
   srsran_assert(rnti != rnti_t::INVALID_RNTI, "Invalid rnti={}", rnti);
   srsran_assert(pcell_index != du_cell_index_t::invalid, "Invalid pcell_index={}", pcell_index);
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t set_du_context_action = srsran_proto_zig_cu_cp_set_du_context_precheck(
+      ues.find(ue_index) != ues.end() ? 1 : 0,
+      get_ue_index(pci, rnti) != ue_index_t::invalid ? 1 : 0);
+  // check if ue_index is in db
+  if (set_du_context_action == 1) {
+#else
   // check if ue_index is in db
   if (ues.find(ue_index) == ues.end()) {
+#endif
     logger.warning("ue={}: UE not found", ue_index);
     return nullptr;
   }
 
   // check if the UE is already present
-  if (get_ue_index(pci, rnti) != ue_index_t::invalid) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      set_du_context_action == 2
+#else
+      get_ue_index(pci, rnti) != ue_index_t::invalid
+#endif
+  ) {
     logger.warning("UE with pci={} and rnti={} already exists", pci, rnti);
     return nullptr;
   }

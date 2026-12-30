@@ -702,6 +702,19 @@ uint32_t srsran_proto_zig_cu_up_ue_lookup_precheck(int ue_exists);
 /* UE capacity check: 1 if current UE count is below max, 0 if full. */
 uint32_t srsran_proto_zig_ue_capacity_available(uint32_t current_ues, uint32_t max_ues);
 
+
+/* NGAP DL NAS / InitialContextSetup precheck: 0 proceed, 1 UE missing, 2 release scheduled. */
+uint32_t srsran_proto_zig_ngap_dl_nas_or_init_context_precheck(int ue_exists, int release_scheduled);
+
+/* CU-CP set UE DU context precheck: 0 proceed, 1 UE missing, 2 PCI/RNTI conflict. */
+uint32_t srsran_proto_zig_cu_cp_set_du_context_precheck(int ue_exists, int pci_rnti_exists);
+
+/* CU-CP DU UE lookup precheck: 0 proceed, 1 missing. */
+uint32_t srsran_proto_zig_cu_cp_du_ue_lookup_precheck(int ue_exists);
+
+/* RRC reestablishment security action: 1 verify short MAC, 0 reject missing security context. */
+uint32_t srsran_proto_zig_rrc_reest_security_action(int algos_selected);
+
 #ifdef __cplusplus
 }
 #endif

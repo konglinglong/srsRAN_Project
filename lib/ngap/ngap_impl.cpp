@@ -362,7 +362,16 @@ void ngap_impl::handle_initiating_message(const init_msg_s& msg)
 
 void ngap_impl::handle_dl_nas_transport_message(const asn1::ngap::dl_nas_transport_s& msg)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool    dl_nas_ue_exists    = ue_ctxt_list.contains(uint_to_ran_ue_id(msg->ran_ue_ngap_id));
+  const bool    dl_nas_release_sched =
+      dl_nas_ue_exists and ue_ctxt_list[uint_to_ran_ue_id(msg->ran_ue_ngap_id)].release_scheduled;
+  const uint32_t dl_nas_precheck =
+      srsran_proto_zig_ngap_dl_nas_or_init_context_precheck(dl_nas_ue_exists ? 1 : 0, dl_nas_release_sched ? 1 : 0);
+  if (dl_nas_precheck == 1) {
+#else
   if (!ue_ctxt_list.contains(uint_to_ran_ue_id(msg->ran_ue_ngap_id))) {
+#endif
     logger.warning("ran_ue={} amf_ue={}: Dropping DlNasTransportMessage. UE context does not exist",
                    msg->ran_ue_ngap_id,
                    msg->amf_ue_ngap_id);
@@ -384,7 +393,13 @@ void ngap_impl::handle_dl_nas_transport_message(const asn1::ngap::dl_nas_transpo
 
   ngap_ue_context& ue_ctxt = ue_ctxt_list[uint_to_ran_ue_id(msg->ran_ue_ngap_id)];
 
-  if (ue_ctxt.release_scheduled) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      dl_nas_precheck == 2
+#else
+      ue_ctxt.release_scheduled
+#endif
+  ) {
     ue_ctxt.logger.log_info("Dropping DlNasTransportMessage. UE is already scheduled for release");
     stored_error_indications.emplace(ue_ctxt.ue_ids.ue_index,
                                      error_indication_request_t{ngap_cause_radio_network_t::interaction_with_other_proc,
@@ -429,7 +444,16 @@ void ngap_impl::handle_initial_context_setup_request(const asn1::ngap::init_cont
     }
   }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool init_setup_ue_exists = ue_ctxt_list.contains(uint_to_ran_ue_id(request->ran_ue_ngap_id));
+  const bool init_setup_release_sched =
+      init_setup_ue_exists and ue_ctxt_list[uint_to_ran_ue_id(request->ran_ue_ngap_id)].release_scheduled;
+  const uint32_t init_setup_precheck = srsran_proto_zig_ngap_dl_nas_or_init_context_precheck(
+      init_setup_ue_exists ? 1 : 0, init_setup_release_sched ? 1 : 0);
+  if (init_setup_precheck == 1) {
+#else
   if (!ue_ctxt_list.contains(uint_to_ran_ue_id(request->ran_ue_ngap_id))) {
+#endif
     logger.warning("ran_ue={} amf_ue={}: Dropping InitialContextSetupRequest. UE context does not exist",
                    request->ran_ue_ngap_id,
                    request->amf_ue_ngap_id);
@@ -448,7 +472,13 @@ void ngap_impl::handle_initial_context_setup_request(const asn1::ngap::init_cont
 
   ngap_ue_context& ue_ctxt = ue_ctxt_list[uint_to_ran_ue_id(request->ran_ue_ngap_id)];
 
-  if (ue_ctxt.release_scheduled) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      init_setup_precheck == 2
+#else
+      ue_ctxt.release_scheduled
+#endif
+  ) {
     ue_ctxt.logger.log_info("Dropping InitialContextSetup. UE is already scheduled for release");
     stored_error_indications.emplace(ue_ctxt.ue_ids.ue_index,
                                      error_indication_request_t{ngap_cause_radio_network_t::interaction_with_other_proc,

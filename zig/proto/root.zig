@@ -2145,3 +2145,29 @@ pub export fn srsran_proto_zig_cu_up_ue_lookup_precheck(ue_exists: c_int) callco
 pub export fn srsran_proto_zig_ue_capacity_available(current_ues: u32, max_ues: u32) callconv(.c) u32 {
     return if (current_ues < max_ues) 1 else 0;
 }
+
+pub export fn srsran_proto_zig_ngap_dl_nas_or_init_context_precheck(
+    ue_exists: c_int,
+    release_scheduled: c_int,
+) callconv(.c) u32 {
+    if (ue_exists == 0) return 1;
+    if (release_scheduled != 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_set_du_context_precheck(
+    ue_exists: c_int,
+    pci_rnti_exists: c_int,
+) callconv(.c) u32 {
+    if (ue_exists == 0) return 1;
+    if (pci_rnti_exists != 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_du_ue_lookup_precheck(ue_exists: c_int) callconv(.c) u32 {
+    return if (ue_exists != 0) 0 else 1;
+}
+
+pub export fn srsran_proto_zig_rrc_reest_security_action(algos_selected: c_int) callconv(.c) u32 {
+    return if (algos_selected != 0) 1 else 0;
+}
