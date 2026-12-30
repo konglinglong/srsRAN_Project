@@ -137,7 +137,8 @@ static bool validate_otw_format(radio_configuration::over_the_wire_format otw_fo
   static const std::set<radio_configuration::over_the_wire_format> valid_otw_formats = {
       radio_configuration::over_the_wire_format::DEFAULT,
       radio_configuration::over_the_wire_format::SC12,
-      radio_configuration::over_the_wire_format::SC16};
+      radio_configuration::over_the_wire_format::SC16,
+      radio_configuration::over_the_wire_format::SC8};
 
   if (valid_otw_formats.count(otw_format) == 0) {
     fmt::print("The selected over the wire format is not supported.\n");
