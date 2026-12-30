@@ -520,11 +520,24 @@ void f1ap_cu_impl::handle_successful_outcome(const asn1::f1ap::successful_outcom
       break;
     case asn1::f1ap::f1ap_elem_procs_o::successful_outcome_c::types_opts::trp_info_resp:
       transaction_id = get_transaction_id(outcome);
-      if (not transaction_id.has_value()) {
+      if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+          srsran_proto_zig_f1ap_outcome_transaction_action(transaction_id.has_value() ? 1 : 0, 1) == 1
+#else
+          not transaction_id.has_value()
+#endif
+      ) {
         logger.error("Successful outcome of type {} is not supported", outcome.value.type().to_string());
         break;
       }
-      if (not ev_mng.transactions.set_response(transaction_id.value(), outcome)) {
+      if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+          srsran_proto_zig_f1ap_outcome_transaction_action(
+              1, ev_mng.transactions.set_response(transaction_id.value(), outcome) ? 1 : 0) == 2
+#else
+          not ev_mng.transactions.set_response(transaction_id.value(), outcome)
+#endif
+      ) {
         logger.warning("Unexpected transaction id={}", transaction_id.value());
       }
       break;
@@ -540,21 +553,47 @@ void f1ap_cu_impl::handle_successful_outcome(const asn1::f1ap::successful_outcom
       break;
     case asn1::f1ap::f1ap_elem_procs_o::successful_outcome_c::types_opts::positioning_meas_resp:
       transaction_id = get_transaction_id(outcome);
-      if (not transaction_id.has_value()) {
+      if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+          srsran_proto_zig_f1ap_outcome_transaction_action(transaction_id.has_value() ? 1 : 0, 1) == 1
+#else
+          not transaction_id.has_value()
+#endif
+      ) {
         logger.error("Successful outcome of type {} is not supported", outcome.value.type().to_string());
         break;
       }
-      if (not ev_mng.transactions.set_response(transaction_id.value(), outcome)) {
+      if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+          srsran_proto_zig_f1ap_outcome_transaction_action(
+              1, ev_mng.transactions.set_response(transaction_id.value(), outcome) ? 1 : 0) == 2
+#else
+          not ev_mng.transactions.set_response(transaction_id.value(), outcome)
+#endif
+      ) {
         logger.warning("Unexpected transaction id={}", transaction_id.value());
       }
       break;
     case asn1::f1ap::f1ap_elem_procs_o::successful_outcome_c::types_opts::gnb_cu_cfg_upd_ack:
       transaction_id = get_transaction_id(outcome);
-      if (not transaction_id.has_value()) {
+      if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+          srsran_proto_zig_f1ap_outcome_transaction_action(transaction_id.has_value() ? 1 : 0, 1) == 1
+#else
+          not transaction_id.has_value()
+#endif
+      ) {
         logger.error("Successful outcome of type {} is not supported", outcome.value.type().to_string());
         break;
       }
-      if (not ev_mng.transactions.set_response(transaction_id.value(), outcome)) {
+      if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+          srsran_proto_zig_f1ap_outcome_transaction_action(
+              1, ev_mng.transactions.set_response(transaction_id.value(), outcome) ? 1 : 0) == 2
+#else
+          not ev_mng.transactions.set_response(transaction_id.value(), outcome)
+#endif
+      ) {
         logger.warning("Unexpected transaction id={}", transaction_id.value());
       }
       break;
@@ -598,11 +637,24 @@ void f1ap_cu_impl::handle_unsuccessful_outcome(const asn1::f1ap::unsuccessful_ou
       break;
     case asn1::f1ap::f1ap_elem_procs_o::unsuccessful_outcome_c::types_opts::trp_info_fail:
       transaction_id = get_transaction_id(outcome);
-      if (not transaction_id.has_value()) {
+      if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+          srsran_proto_zig_f1ap_outcome_transaction_action(transaction_id.has_value() ? 1 : 0, 1) == 1
+#else
+          not transaction_id.has_value()
+#endif
+      ) {
         logger.error("Unsuccessful outcome of type {} is not supported", outcome.value.type().to_string());
         break;
       }
-      if (not ev_mng.transactions.set_response(transaction_id.value(), make_unexpected(outcome))) {
+      if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+          srsran_proto_zig_f1ap_outcome_transaction_action(
+              1, ev_mng.transactions.set_response(transaction_id.value(), make_unexpected(outcome)) ? 1 : 0) == 2
+#else
+          not ev_mng.transactions.set_response(transaction_id.value(), make_unexpected(outcome))
+#endif
+      ) {
         logger.warning("Unexpected transaction id={}", transaction_id.value());
       }
       break;
@@ -618,21 +670,47 @@ void f1ap_cu_impl::handle_unsuccessful_outcome(const asn1::f1ap::unsuccessful_ou
       break;
     case asn1::f1ap::f1ap_elem_procs_o::unsuccessful_outcome_c::types_opts::positioning_meas_fail:
       transaction_id = get_transaction_id(outcome);
-      if (not transaction_id.has_value()) {
+      if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+          srsran_proto_zig_f1ap_outcome_transaction_action(transaction_id.has_value() ? 1 : 0, 1) == 1
+#else
+          not transaction_id.has_value()
+#endif
+      ) {
         logger.error("Unsuccessful outcome of type {} is not supported", outcome.value.type().to_string());
         break;
       }
-      if (not ev_mng.transactions.set_response(transaction_id.value(), make_unexpected(outcome))) {
+      if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+          srsran_proto_zig_f1ap_outcome_transaction_action(
+              1, ev_mng.transactions.set_response(transaction_id.value(), make_unexpected(outcome)) ? 1 : 0) == 2
+#else
+          not ev_mng.transactions.set_response(transaction_id.value(), make_unexpected(outcome))
+#endif
+      ) {
         logger.warning("Unexpected transaction id={}", transaction_id.value());
       }
       break;
     case asn1::f1ap::f1ap_elem_procs_o::unsuccessful_outcome_c::types_opts::gnb_cu_cfg_upd_fail:
       transaction_id = get_transaction_id(outcome);
-      if (not transaction_id.has_value()) {
+      if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+          srsran_proto_zig_f1ap_outcome_transaction_action(transaction_id.has_value() ? 1 : 0, 1) == 1
+#else
+          not transaction_id.has_value()
+#endif
+      ) {
         logger.error("Unsuccessful outcome of type {} is not supported", outcome.value.type().to_string());
         break;
       }
-      if (not ev_mng.transactions.set_response(transaction_id.value(), make_unexpected(outcome))) {
+      if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+          srsran_proto_zig_f1ap_outcome_transaction_action(
+              1, ev_mng.transactions.set_response(transaction_id.value(), make_unexpected(outcome)) ? 1 : 0) == 2
+#else
+          not ev_mng.transactions.set_response(transaction_id.value(), make_unexpected(outcome))
+#endif
+      ) {
         logger.warning("Unexpected transaction id={}", transaction_id.value());
       }
       break;

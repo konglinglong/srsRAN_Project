@@ -876,6 +876,16 @@ uint32_t srsran_proto_zig_f1ap_cu_f1_setup_result_action(int accepted);
 /* CU-CP NG Setup result success action: 1 if result contains NGSetupResponse. */
 uint32_t srsran_proto_zig_cu_cp_ng_setup_result_success_action(int has_ng_setup_response);
 
+
+/* F1AP outcome transaction action: 0 response set, 1 missing transaction ID, 2 already completed. */
+uint32_t srsran_proto_zig_f1ap_outcome_transaction_action(int has_id, int set_ok);
+
+/* CU-CP PDU session release response action: 1 success, 0 failure. */
+uint32_t srsran_proto_zig_cu_cp_pdu_session_release_response_action(int success);
+
+/* NGAP paging identity support action: 0 supported 5G-S-TMSI, 1 unsupported type. */
+uint32_t srsran_proto_zig_ngap_paging_id_supported_action(int is_five_g_s_tmsi);
+
 #ifdef __cplusplus
 }
 #endif

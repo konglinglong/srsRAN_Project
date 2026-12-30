@@ -194,7 +194,13 @@ pdu_session_resource_release_routine::handle_pdu_session_resource_release_respon
   }
   up_resource_mng.apply_config_update(result);
 
-  if (success) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_cu_cp_pdu_session_release_response_action(success ? 1 : 0) != 0
+#else
+      success
+#endif
+  ) {
     logger.debug("ue={}: \"{}\" finalized", release_cmd.ue_index, name());
   } else {
     logger.info("ue={}: \"{}\" failed", release_cmd.ue_index, name());

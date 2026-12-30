@@ -855,7 +855,14 @@ void ngap_impl::handle_paging(const asn1::ngap::paging_s& msg)
   // Notify metrics handler about received paging request.
   metrics_handler.aggregate_cn_initiated_paging_request();
 
-  if (msg->ue_paging_id.type() != asn1::ngap::ue_paging_id_c::types::five_g_s_tmsi) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_ngap_paging_id_supported_action(
+          msg->ue_paging_id.type() == asn1::ngap::ue_paging_id_c::types::five_g_s_tmsi ? 1 : 0) != 0
+#else
+      msg->ue_paging_id.type() != asn1::ngap::ue_paging_id_c::types::five_g_s_tmsi
+#endif
+  ) {
     logger.warning("Dropping PDU. Unsupported UE Paging ID");
     send_error_indication(tx_pdu_notifier, logger);
     return;
