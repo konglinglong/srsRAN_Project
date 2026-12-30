@@ -79,6 +79,21 @@ pdu_session_setup_result pdu_session_manager_impl::setup_pdu_session(const e1ap_
   pdu_session_result.pdu_session_id           = session.pdu_session_id;
   pdu_session_result.cause                    = e1ap_cause_radio_network_t::unspecified;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t precheck = srsran_proto_zig_cu_up_pdu_session_setup_precheck(
+      pdu_sessions.find(session.pdu_session_id) != pdu_sessions.end() ? 1U : 0U,
+      static_cast<uint32_t>(pdu_sessions.size()),
+      MAX_NUM_PDU_SESSIONS_PER_UE);
+  if (precheck == 1) {
+    logger.log_error("PDU Session with {} already exists", session.pdu_session_id);
+    return pdu_session_result;
+  }
+  if (precheck == 2) {
+    logger.log_error("PDU Session for {} cannot be created. Max number of PDU sessions reached",
+                     session.pdu_session_id);
+    return pdu_session_result;
+  }
+#else
   if (pdu_sessions.find(session.pdu_session_id) != pdu_sessions.end()) {
     logger.log_error("PDU Session with {} already exists", session.pdu_session_id);
     return pdu_session_result;
@@ -89,6 +104,7 @@ pdu_session_setup_result pdu_session_manager_impl::setup_pdu_session(const e1ap_
                      session.pdu_session_id);
     return pdu_session_result;
   }
+#endif
 
   // Allocate local TEID
   expected<gtpu_teid_t> local_teid = n3_teid_allocator.request_teid();

@@ -25,6 +25,9 @@
 #include "cu_up/e1ap_cu_up_asn1_helpers.h"
 #include "srsran/e1ap/common/e1ap_message.h"
 #include "srsran/e1ap/cu_up/e1ap_cu_up_bearer_context_update.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_up;
@@ -116,9 +119,17 @@ void bearer_context_modification_procedure::prepare_failure_message()
 bool bearer_context_modification_procedure::validate_request()
 {
   // We only support NG-RAN bearers.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool is_ng_ran =
+      request->sys_bearer_context_mod_request.type() ==
+      asn1::e1ap::sys_bearer_context_mod_request_c::types::ng_ran_bearer_context_mod_request;
+  if (srsran_proto_zig_e1ap_validate_cu_up_modification_request(
+          request->sys_bearer_context_mod_request_present ? 1 : 0, is_ng_ran ? 1 : 0) == 0) {
+#else
   if (request->sys_bearer_context_mod_request_present &&
       request->sys_bearer_context_mod_request.type() !=
           asn1::e1ap::sys_bearer_context_mod_request_c::types::ng_ran_bearer_context_mod_request) {
+#endif
     ue_ctxt.logger.log_error("Sending BearerContextModificationFailure. Cause: Not handling E-UTRAN Bearers");
     return false;
   }

@@ -256,3 +256,15 @@ test "M6 F1AP ASN.1 enum and cause conversions" {
     try std.testing.expectEqual(@as(u32, 42), cause_value);
     try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_f1ap_cause_normalize(5, 1, &cause_value));
 }
+
+test "M6 E1AP/E2/CU-UP request and response decisions" {
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_e1ap_validate_cu_up_modification_request(0, 0));
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_e1ap_validate_cu_up_modification_request(1, 1));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_e1ap_validate_cu_up_modification_request(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2_ric_control_response_action(0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2_ric_control_response_action(1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e2_ric_control_response_action(1, 1, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_pdu_session_setup_precheck(1, 0, 8));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_up_pdu_session_setup_precheck(0, 8, 8));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_pdu_session_setup_precheck(0, 7, 8));
+}

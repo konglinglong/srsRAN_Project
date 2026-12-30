@@ -244,6 +244,16 @@ uint32_t srsran_proto_zig_f1ap_pdcp_sn_from_asn1(uint32_t asn1_value);
 uint32_t srsran_proto_zig_f1ap_pdcp_sn_to_asn1(uint32_t sn_value);
 uint32_t srsran_proto_zig_f1ap_cause_normalize(uint32_t asn1_tag, uint32_t value, uint32_t* out_value);
 
+
+/* E1AP CU-UP modification request validation. */
+int      srsran_proto_zig_e1ap_validate_cu_up_modification_request(int has_sys_mod_request, int type_is_ng_ran);
+
+/* E2 RIC control response action: 0 no ack requested, 1 send ack, 2 send failure. */
+uint32_t srsran_proto_zig_e2_ric_control_response_action(int ack_request_present, int ack_request, int e2_success);
+
+/* CU-UP PDU session setup precheck: 1 already exists, 2 max sessions reached, 0 ok. */
+uint32_t srsran_proto_zig_cu_up_pdu_session_setup_precheck(uint32_t already_exists, uint32_t session_count, uint32_t max_sessions);
+
 #ifdef __cplusplus
 }
 #endif

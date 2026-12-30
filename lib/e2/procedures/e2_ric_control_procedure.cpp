@@ -21,6 +21,9 @@
  */
 
 #include "e2_ric_control_procedure.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace asn1::e2ap;
@@ -58,6 +61,24 @@ void e2_ric_control_procedure::operator()(coro_context<async_task<void>>& ctx)
   }
 
   CORO_AWAIT_VALUE(e2sm_response, control_service->execute_control_request(ric_ctrl_req));
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t response_action = srsran_proto_zig_e2_ric_control_response_action(
+      ric_ctrl_req.ric_ctrl_ack_request_present ? 1 : 0,
+      ric_ctrl_req.ric_ctrl_ack_request ? 1 : 0,
+      1);
+  if (response_action != 0) {
+    e2_response = e2sm_iface->get_e2sm_packer().pack_ric_control_response(e2sm_response);
+    const uint32_t action = srsran_proto_zig_e2_ric_control_response_action(
+        ric_ctrl_req.ric_ctrl_ack_request_present ? 1 : 0,
+        ric_ctrl_req.ric_ctrl_ack_request ? 1 : 0,
+        e2_response.success ? 1 : 0);
+    if (action == 1) {
+      send_e2_ric_control_acknowledge(e2_request, e2_response);
+    } else {
+      send_e2_ric_control_failure(e2_request, e2_response);
+    }
+  }
+#else
   if (ric_ctrl_req.ric_ctrl_ack_request_present and ric_ctrl_req.ric_ctrl_ack_request) {
     e2_response = e2sm_iface->get_e2sm_packer().pack_ric_control_response(e2sm_response);
     if (e2_response.success) {
@@ -66,6 +87,7 @@ void e2_ric_control_procedure::operator()(coro_context<async_task<void>>& ctx)
       send_e2_ric_control_failure(e2_request, e2_response);
     }
   }
+#endif
   CORO_RETURN();
 }
 

@@ -966,3 +966,30 @@ pub export fn srsran_proto_zig_f1ap_cause_normalize(
     if (out_value_opt) |p| p.* = value;
     return asn1_tag; // 0 radio_network, 1 transport, 2 protocol, 3 misc
 }
+
+pub export fn srsran_proto_zig_e1ap_validate_cu_up_modification_request(
+    has_sys_mod_request: c_int,
+    type_is_ng_ran: c_int,
+) callconv(.c) c_int {
+    if (has_sys_mod_request != 0 and type_is_ng_ran == 0) return 0;
+    return 1;
+}
+
+pub export fn srsran_proto_zig_e2_ric_control_response_action(
+    ack_request_present: c_int,
+    ack_request: c_int,
+    e2_success: c_int,
+) callconv(.c) u32 {
+    if (ack_request_present == 0 or ack_request == 0) return 0;
+    return if (e2_success != 0) 1 else 2;
+}
+
+pub export fn srsran_proto_zig_cu_up_pdu_session_setup_precheck(
+    already_exists: u32,
+    session_count: u32,
+    max_sessions: u32,
+) callconv(.c) u32 {
+    if (already_exists != 0) return 1;
+    if (session_count >= max_sessions) return 2;
+    return 0;
+}
