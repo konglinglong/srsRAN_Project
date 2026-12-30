@@ -29,6 +29,9 @@
 #include <netinet/in.h>
 #include <netinet/sctp.h>
 #include <sys/socket.h>
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+#include "srsran/zig/support.h"
+#endif
 
 using namespace srsran;
 
@@ -224,9 +227,17 @@ static bool sctp_set_nodelay(const unique_fd& fd, std::optional<bool> nodelay)
     // no need to change anything
     return true;
   }
-
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  int err = 0;
+  if (srsran_support_zig_sctp_set_nodelay(fd.value(), nodelay.value() ? 1 : 0, &err) == 0) {
+    errno = err;
+    return false;
+  }
+  return true;
+#else
   int optval = nodelay.value() ? 1 : 0;
   return ::setsockopt(fd.value(), IPPROTO_SCTP, SCTP_NODELAY, &optval, sizeof(optval)) == 0;
+#endif
 }
 
 // sctp_socket class.

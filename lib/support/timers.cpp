@@ -28,6 +28,9 @@
 #include <deque>
 #include <utility>
 #include <variant>
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+#include "srsran/zig/support.h"
+#endif
 
 using namespace srsran;
 using namespace timer_detail;
@@ -359,9 +362,18 @@ public:
     srsran_assert(timer.backend.state != state_t::running, "Invalid timer state");
     srsran_assert(timer.frontend != nullptr, "Invalid timer state");
 
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+    timer.backend.timeout = srsran_support_zig_timer_next_timeout(
+        cur_time.load(std::memory_order_relaxed), duration.count());
+#else
     timer.backend.timeout = cur_time.load(std::memory_order_relaxed) + std::max((unsigned)duration.count(), 1U);
-    timer.backend.state   = state_t::running;
+#endif
+    timer.backend.state = state_t::running;
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+    time_wheel[srsran_support_zig_timer_wheel_index(timer.backend.timeout, WHEEL_MASK)].push_front(&timer);
+#else
     time_wheel[timer.backend.timeout & WHEEL_MASK].push_front(&timer);
+#endif
     ++nof_timers_running;
   }
 
@@ -487,7 +499,11 @@ bool timer_manager::manager_impl::try_stop_timer_backend(timer_handle& timer, bo
   }
 
   // Pop timer from the timer wheel.
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  time_wheel[srsran_support_zig_timer_wheel_index(timer.backend.timeout, WHEEL_MASK)].pop(&timer);
+#else
   time_wheel[timer.backend.timeout & WHEEL_MASK].pop(&timer);
+#endif
   --nof_timers_running;
 
   // Update timer state in the backend.
@@ -592,7 +608,11 @@ void timer_manager::tick()
   unsigned cur_time = impl->cur_time.fetch_add(1, std::memory_order_relaxed) + 1;
 
   // Process the timer runs which expire in this tick.
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  auto& wheel_list = impl->time_wheel[srsran_support_zig_timer_wheel_index(cur_time, WHEEL_MASK)];
+#else
   auto& wheel_list = impl->time_wheel[cur_time & WHEEL_MASK];
+#endif
 
   // Iterate intrusive linked list of running timers with same wheel index.
   for (auto it = wheel_list.begin(); it != wheel_list.end();) {

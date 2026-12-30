@@ -25,6 +25,9 @@
 #include <sys/epoll.h>
 #include <sys/eventfd.h>
 #include <unistd.h>
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+#include "srsran/zig/support.h"
+#endif
 
 using namespace srsran;
 
@@ -146,6 +149,23 @@ void io_broker_epoll::thread_loop()
       int      fd           = events[i].data.fd;
       uint32_t epoll_events = events[i].events;
 
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+      const int classify = srsran_support_zig_epoll_classify(epoll_events);
+      if (classify != 0) {
+        error_code code = io_broker::error_code::other;
+        if (classify == 1) {
+          logger.warning("fd={}: Hang up on file descriptor. Events: {:#x}", fd, epoll_events);
+          code = io_broker::error_code::hang_up;
+        } else if (classify == 2) {
+          logger.error("fd={}: Error on file descriptor. Events={:#x}", fd, epoll_events);
+          code = io_broker::error_code::error;
+        } else {
+          logger.error("fd={}: Unhandled epoll event. Events={:#x}", fd, epoll_events);
+        }
+        handle_fd_epoll_removal(fd, false, code, nullptr);
+        continue;
+      }
+#else
       if ((epoll_events & (EPOLLERR | EPOLLHUP | EPOLLRDHUP)) or not(epoll_events & EPOLLIN)) {
         error_code code = io_broker::error_code::other;
         // An error or hang up happened on this file descriptor, or the socket is not ready for reading
@@ -164,6 +184,7 @@ void io_broker_epoll::thread_loop()
         handle_fd_epoll_removal(fd, false, code, nullptr);
         continue;
       }
+#endif
 
       const auto it = event_handler.find(fd);
       if (it == event_handler.end() or not it->second.registed_in_epoll()) {

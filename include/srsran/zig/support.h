@@ -159,6 +159,18 @@ typedef int (*srsran_support_zig_pop_task_fn)(void* ctx);
 void srsran_support_zig_worker_loop(void* ctx, srsran_support_zig_pop_task_fn pop_fn);
 
 
+
+/// \brief Timer timeout/wheel helpers.
+uint32_t srsran_support_zig_timer_next_timeout(uint32_t now, int64_t duration_count);
+uint32_t srsran_support_zig_timer_wheel_index(uint32_t timeout, uint32_t mask);
+
+/// \brief Classifies epoll event flags: 0=readable, 1=hang-up, 2=error, 3=other/unhandled.
+int srsran_support_zig_epoll_classify(uint32_t events);
+
+/// \brief Sets SCTP_NODELAY on a socket. Returns non-zero on success.
+int srsran_support_zig_sctp_set_nodelay(int fd, int value, int* err);
+
+
 #ifdef __cplusplus
 }
 #endif

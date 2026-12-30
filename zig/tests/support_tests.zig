@@ -192,3 +192,14 @@ test "worker loop drains via callback until stop" {
     support.srsran_support_zig_worker_loop(&ctx, Ctx.pop);
     try std.testing.expectEqual(@as(u32, 5), ctx.count);
 }
+
+test "timer, epoll and sctp helpers" {
+    try std.testing.expectEqual(@as(u32, 11), support.srsran_support_zig_timer_next_timeout(10, 1));
+    try std.testing.expectEqual(@as(u32, 25), support.srsran_support_zig_timer_next_timeout(10, 15));
+    try std.testing.expectEqual(@as(u32, 11), support.srsran_support_zig_timer_next_timeout(10, 0));
+    try std.testing.expectEqual(@as(u32, 0x34), support.srsran_support_zig_timer_wheel_index(0x1234, 0x00FF));
+    try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_epoll_classify(0x001));
+    try std.testing.expectEqual(@as(c_int, 1), support.srsran_support_zig_epoll_classify(0x010));
+    try std.testing.expectEqual(@as(c_int, 2), support.srsran_support_zig_epoll_classify(0x008));
+    try std.testing.expectEqual(@as(c_int, 3), support.srsran_support_zig_epoll_classify(0x004));
+}

@@ -658,3 +658,36 @@ pub export fn srsran_support_zig_worker_loop(ctx: ?*anyopaque, pop_fn: PopTaskFn
     const f = pop_fn orelse return;
     while (f(ctx) != 0) {}
 }
+
+pub export fn srsran_support_zig_timer_next_timeout(now: u32, duration_count: i64) callconv(.c) u32 {
+    const dur: u32 = if (duration_count <= 1) 1 else @intCast(duration_count);
+    return now +% dur;
+}
+
+pub export fn srsran_support_zig_timer_wheel_index(timeout: u32, mask: u32) callconv(.c) u32 {
+    return timeout & mask;
+}
+
+pub export fn srsran_support_zig_epoll_classify(events: u32) callconv(.c) c_int {
+    const epollin: u32 = 0x001;
+    const epollerr: u32 = 0x008;
+    const epollhup: u32 = 0x010;
+    const epollrdhup: u32 = 0x2000;
+    if ((events & (epollerr | epollhup | epollrdhup)) != 0 or (events & epollin) == 0) {
+        if ((events & (epollhup | epollrdhup)) != 0) return 1;
+        if ((events & epollerr) != 0) return 2;
+        return 3;
+    }
+    return 0;
+}
+
+pub export fn srsran_support_zig_sctp_set_nodelay(fd: c_int, value: c_int, err_out: ?*c_int) callconv(.c) c_int {
+    const ipproto_sctp: c_int = 132;
+    const sctp_nodelay: u32 = 3;
+    var optval: c_int = if (value != 0) 1 else 0;
+    if (c.setsockopt(fd, ipproto_sctp, sctp_nodelay, &optval, @sizeOf(c_int)) != 0) {
+        if (err_out) |e| e.* = lastErrno();
+        return 0;
+    }
+    return 1;
+}

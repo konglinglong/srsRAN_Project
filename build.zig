@@ -277,6 +277,7 @@ pub fn build(b: *std.Build) void {
             "context_test",
             "task_worker_test",
             "byte_buffer_test",
+            "timer_test",
             "--parallel",
             "8",
         });
@@ -288,7 +289,7 @@ pub fn build(b: *std.Build) void {
             "--test-dir",
             "build-zig/cmake-test",
             "-R",
-            "^(srsvec_(add|subtract|accumulate|clipping|compare|division|modulus_square|unwrap|prod|sc_prod|dot_prod|convolution|convert|bit|binary|fill_mean|circ_equal)_test|bit_encoding_test|math_test|network_test|rate_limiting_test|srslog_test|log_channel_test|log_backend_test|logger_test|any_test|file_sink_test|file_utils_test|tracer_test|text_formatter_test|json_formatter_test|context_test|task_worker_test|byte_buffer_test)$",
+            "^(srsvec_(add|subtract|accumulate|clipping|compare|division|modulus_square|unwrap|prod|sc_prod|dot_prod|convolution|convert|bit|binary|fill_mean|circ_equal)_test|bit_encoding_test|math_test|network_test|rate_limiting_test|srslog_test|log_channel_test|log_backend_test|logger_test|any_test|file_sink_test|file_utils_test|tracer_test|text_formatter_test|json_formatter_test|context_test|task_worker_test|byte_buffer_test|timer_test)$",
             "--output-on-failure",
         });
         cpp_srsvec_test_run.setCwd(b.path("."));
