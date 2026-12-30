@@ -26,9 +26,13 @@
 #include "srsran/srsvec/unwrap.h"
 #include <algorithm>
 #include <cmath>
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+#include "srsran/zig/srsvec.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_SRSVEC
 /// \brief Unwraps a list of floats.
 ///
 /// The inputs are assumed to take values in the range \f$[-\alpha, \alpha)\f$. Whenever the jump between two
@@ -59,6 +63,7 @@ static void unwrap_list(span<float> list, float tol = static_cast<float>(M_PI))
 
   *a_last += 2.0F * k * width;
 }
+#endif
 
 void srsvec::unwrap_arguments(span<float> arguments, span<const cf_t> cplx_numbers)
 {
@@ -67,7 +72,13 @@ void srsvec::unwrap_arguments(span<float> arguments, span<const cf_t> cplx_numbe
                 arguments.size(),
                 cplx_numbers.size());
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_unwrap_arguments_f32(
+      arguments.data(), reinterpret_cast<const float*>(cplx_numbers.data()), cplx_numbers.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec unwrap_arguments_f32 failed with status {}", status);
+#else
   std::transform(cplx_numbers.begin(), cplx_numbers.end(), arguments.begin(), [](cf_t a) { return std::arg(a); });
 
   unwrap_list(arguments);
+#endif
 }

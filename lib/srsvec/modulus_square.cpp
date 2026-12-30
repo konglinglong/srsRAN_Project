@@ -22,10 +22,14 @@
 
 #include "srsran/srsvec/modulus_square.h"
 #include "srsran/srsvec/simd.h"
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+#include "srsran/zig/srsvec.h"
+#endif
 
 using namespace srsran;
 using namespace srsvec;
 
+#ifndef SRSRAN_USE_ZIG_SRSVEC
 static void modulus_square_simd(float* result, const cf_t* input, std::size_t len)
 {
   std::size_t i = 0;
@@ -143,19 +147,31 @@ static void modulus_square_and_add_simd(float* result, const cbf16_t* input, con
     result[i] = real * real + imag * imag + offset[i];
   }
 }
+#endif
 
 void srsran::srsvec::modulus_square(span<float> result, span<const cf_t> input)
 {
   srsran_srsvec_assert_size(result, input);
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_modulus_square_f32(result.data(), reinterpret_cast<const float*>(input.data()), input.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec modulus_square_f32 failed with status {}", status);
+#else
   modulus_square_simd(result.data(), input.data(), input.size());
+#endif
 }
 
 void srsran::srsvec::modulus_square(span<float> result, span<const cbf16_t> input)
 {
   srsran_srsvec_assert_size(result, input);
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status =
+      srsvec_zig_modulus_square_bf16(result.data(), reinterpret_cast<const uint16_t*>(input.data()), input.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec modulus_square_bf16 failed with status {}", status);
+#else
   modulus_square_simd(result.data(), input.data(), input.size());
+#endif
 }
 
 void srsran::srsvec::modulus_square_and_add(span<float> result, span<const cf_t> input, span<const float> offset)
@@ -163,7 +179,13 @@ void srsran::srsvec::modulus_square_and_add(span<float> result, span<const cf_t>
   srsran_srsvec_assert_size(result, input);
   srsran_srsvec_assert_size(result, offset);
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_modulus_square_and_add_f32(
+      result.data(), reinterpret_cast<const float*>(input.data()), offset.data(), input.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec modulus_square_and_add_f32 failed with status {}", status);
+#else
   modulus_square_and_add_simd(result.data(), input.data(), offset.data(), input.size());
+#endif
 }
 
 void srsran::srsvec::modulus_square_and_add(span<float> result, span<const cbf16_t> input, span<const float> offset)
@@ -171,5 +193,11 @@ void srsran::srsvec::modulus_square_and_add(span<float> result, span<const cbf16
   srsran_srsvec_assert_size(result, input);
   srsran_srsvec_assert_size(result, offset);
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_modulus_square_and_add_bf16(
+      result.data(), reinterpret_cast<const uint16_t*>(input.data()), offset.data(), input.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec modulus_square_and_add_bf16 failed with status {}", status);
+#else
   modulus_square_and_add_simd(result.data(), input.data(), offset.data(), input.size());
+#endif
 }

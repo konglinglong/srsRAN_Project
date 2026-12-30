@@ -81,6 +81,30 @@ int srsvec_zig_clip_magnitude_f32(float* y,
 /// \brief Sums float samples into result; empty input produces 0.
 int srsvec_zig_accumulate_f32(const float* x, size_t len, float* result);
 
+/// \brief Divides two float vectors entry-wise, writing zero for abnormal inputs.
+int srsvec_zig_divide_f32(float* result, const float* numerator, const float* denominator, size_t len);
+
+/// \brief Computes squared modulus of interleaved (real, imag) complex float samples.
+int srsvec_zig_modulus_square_f32(float* result, const float* input, size_t len);
+
+/// \brief Computes squared modulus of interleaved complex float samples plus offset.
+int srsvec_zig_modulus_square_and_add_f32(float* result,
+                                          const float* input,
+                                          const float* offset,
+                                          size_t len);
+
+/// \brief Computes squared modulus of interleaved (real, imag) bf16 bit-pattern samples.
+int srsvec_zig_modulus_square_bf16(float* result, const uint16_t* input, size_t len);
+
+/// \brief Computes squared modulus of interleaved complex bf16 samples plus offset.
+int srsvec_zig_modulus_square_and_add_bf16(float* result,
+                                           const uint16_t* input,
+                                           const float* offset,
+                                           size_t len);
+
+/// \brief Computes and unwraps arguments of interleaved complex float samples.
+int srsvec_zig_unwrap_arguments_f32(float* arguments, const float* cplx_numbers, size_t len);
+
 /// \brief Finds the first occurrence of value, writing its index or len when not found.
 int srsvec_zig_find_u8(const uint8_t* input, size_t len, uint8_t value, size_t* index);
 

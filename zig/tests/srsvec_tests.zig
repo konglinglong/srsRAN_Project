@@ -346,3 +346,74 @@ test "accumulateF32: longer sequence" {
 
     try expectApprox(srsvec.accumulateF32(values), @floatCast(expected), 1e-4);
 }
+
+test "divideF32: normal and abnormal values" {
+    const numerator = [_]f32{ 1.0, 2.0, 0.0, 1.0, std.math.inf(f32), std.math.nan(f32), 4.0 };
+    const denominator = [_]f32{ 2.0, 0.0, 1.0, std.math.inf(f32), 1.0, 1.0, 2.0 };
+    var result = [_]f32{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+
+    srsvec.divideF32(&result, &numerator, &denominator);
+
+    const expected = [_]f32{ 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0 };
+    try std.testing.expectEqualSlices(f32, &expected, &result);
+}
+
+test "modulusSquareF32: element-wise and offset" {
+    const input = [_]f32{ 3.0, 4.0, 0.0, 0.0, -1.0, 2.0 };
+    var result = [_]f32{ 0.0, 0.0, 0.0 };
+    srsvec.modulusSquareF32(&result, &input);
+    try std.testing.expectEqualSlices(f32, &.{ 25.0, 0.0, 5.0 }, &result);
+
+    const offset = [_]f32{ 1.0, -1.0, 2.0 };
+    srsvec.modulusSquareAndAddF32(&result, &input, &offset);
+    try std.testing.expectEqualSlices(f32, &.{ 26.0, -1.0, 7.0 }, &result);
+}
+
+test "modulusSquareBf16: conversion and offset" {
+    const input = [_]u16{ 0x3f80, 0x4000, 0xbf80, 0x4040, 0x0000, 0xbf80 };
+    var result = [_]f32{ 0.0, 0.0, 0.0 };
+    srsvec.modulusSquareBf16(&result, &input);
+    try std.testing.expectEqualSlices(f32, &.{ 5.0, 10.0, 1.0 }, &result);
+
+    const offset = [_]f32{ 1.0, 2.0, 3.0 };
+    srsvec.modulusSquareAndAddBf16(&result, &input, &offset);
+    try std.testing.expectEqualSlices(f32, &.{ 6.0, 12.0, 4.0 }, &result);
+}
+
+test "unwrapArguments: ramp up and ramp down" {
+    const length = 10;
+    const pi: f32 = std.math.pi;
+    var cplx_up = [_]f32{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+    var expected_up = [_]f32{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+    for (0..length) |i| {
+        const phase = @as(f32, @floatFromInt(i)) * (pi / 4.0);
+        cplx_up[2 * i] = std.math.cos(phase);
+        cplx_up[2 * i + 1] = std.math.sin(phase);
+        expected_up[i] = phase;
+    }
+    var out_up = [_]f32{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+    srsvec.unwrapArgumentsF32(&out_up, &cplx_up);
+    for (out_up, expected_up) |actual, expected| {
+        try expectApprox(actual, expected, 1e-5);
+    }
+
+    var cplx_down = [_]f32{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+    var expected_down = [_]f32{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+    for (0..length) |i| {
+        const phase = @as(f32, @floatFromInt(i)) * (-pi / 4.0);
+        cplx_down[2 * i] = std.math.cos(phase);
+        cplx_down[2 * i + 1] = std.math.sin(phase);
+        expected_down[i] = phase;
+    }
+    var out_down = [_]f32{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+    srsvec.unwrapArgumentsF32(&out_down, &cplx_down);
+    for (out_down, expected_down) |actual, expected| {
+        try expectApprox(actual, expected, 1e-5);
+    }
+}
+
+test "unwrapArguments: empty input" {
+    var arguments: [0]f32 = .{};
+    const cplx: [0]f32 = .{};
+    srsvec.unwrapArgumentsF32(&arguments, &cplx);
+}

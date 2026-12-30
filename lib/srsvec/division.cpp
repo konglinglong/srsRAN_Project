@@ -22,10 +22,14 @@
 
 #include "srsran/srsvec/division.h"
 #include "srsran/srsvec/simd.h"
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+#include "srsran/zig/srsvec.h"
+#endif
 
 using namespace srsran;
 using namespace srsvec;
 
+#ifndef SRSRAN_USE_ZIG_SRSVEC
 static void divide_fff_simd(float* result, const float* num, const float* den, std::size_t len)
 {
   std::size_t i = 0;
@@ -50,11 +54,17 @@ static void divide_fff_simd(float* result, const float* num, const float* den, s
     result[i] = num[i] / den[i];
   }
 }
+#endif
 
 void srsran::srsvec::divide(span<float> result, span<const float> numerator, span<const float> denominator)
 {
   srsran_srsvec_assert_size(result, numerator);
   srsran_srsvec_assert_size(result, denominator);
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_divide_f32(result.data(), numerator.data(), denominator.data(), result.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec divide_f32 failed with status {}", status);
+#else
   divide_fff_simd(result.data(), numerator.data(), denominator.data(), result.size());
+#endif
 }

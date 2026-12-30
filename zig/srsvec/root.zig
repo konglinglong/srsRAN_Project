@@ -185,6 +185,200 @@ pub fn accumulateF32(x: []const f32) f32 {
     return result;
 }
 
+/// Divides two float vectors entry-wise, producing zero for abnormal inputs.
+pub fn divideF32(result: []f32, numerator: []const f32, denominator: []const f32) void {
+    std.debug.assert(result.len == numerator.len);
+    std.debug.assert(result.len == denominator.len);
+
+    for (result, numerator, denominator) |*out, num, den| {
+        if (!std.math.isNormal(num) or !std.math.isNormal(den)) {
+            out.* = 0.0;
+            continue;
+        }
+        out.* = num / den;
+    }
+}
+
+fn bf16ToF32(bits: u16) f32 {
+    const raw: u32 = @as(u32, bits) << 16;
+    return @bitCast(raw);
+}
+
+/// Computes element-wise squared modulus of interleaved complex float input.
+pub fn modulusSquareF32(result: []f32, input: []const f32) void {
+    std.debug.assert(input.len == result.len * 2);
+
+    for (result, 0..) |*out, i| {
+        const re = input[2 * i];
+        const im = input[2 * i + 1];
+        out.* = re * re + im * im;
+    }
+}
+
+/// Computes element-wise squared modulus of interleaved complex float input plus offset.
+pub fn modulusSquareAndAddF32(result: []f32, input: []const f32, offset: []const f32) void {
+    std.debug.assert(input.len == result.len * 2);
+    std.debug.assert(offset.len == result.len);
+
+    for (result, offset, 0..) |*out, off, i| {
+        const re = input[2 * i];
+        const im = input[2 * i + 1];
+        out.* = re * re + im * im + off;
+    }
+}
+
+/// Computes element-wise squared modulus of interleaved complex bf16 input.
+pub fn modulusSquareBf16(result: []f32, input: []const u16) void {
+    std.debug.assert(input.len == result.len * 2);
+
+    for (result, 0..) |*out, i| {
+        const re = bf16ToF32(input[2 * i]);
+        const im = bf16ToF32(input[2 * i + 1]);
+        out.* = re * re + im * im;
+    }
+}
+
+/// Computes element-wise squared modulus of interleaved complex bf16 input plus offset.
+pub fn modulusSquareAndAddBf16(result: []f32, input: []const u16, offset: []const f32) void {
+    std.debug.assert(input.len == result.len * 2);
+    std.debug.assert(offset.len == result.len);
+
+    for (result, offset, 0..) |*out, off, i| {
+        const re = bf16ToF32(input[2 * i]);
+        const im = bf16ToF32(input[2 * i + 1]);
+        out.* = re * re + im * im + off;
+    }
+}
+
+/// Computes and unwraps the arguments of interleaved complex float samples.
+pub fn unwrapArgumentsF32(arguments: []f32, cplx_numbers: []const f32) void {
+    std.debug.assert(cplx_numbers.len == arguments.len * 2);
+    if (arguments.len == 0) {
+        return;
+    }
+
+    for (arguments, 0..) |*arg, i| {
+        arg.* = std.math.atan2(cplx_numbers[2 * i + 1], cplx_numbers[2 * i]);
+    }
+
+    const width: f32 = std.math.pi;
+    var k: f32 = 0.0;
+    for (arguments[0 .. arguments.len - 1], 1..) |*arg, i| {
+        const old_a = arg.*;
+        const next_a = arguments[i];
+        arg.* += 2.0 * k * width;
+        const jump = next_a - old_a;
+        if (@abs(jump) > width) {
+            k -= if (jump < 0.0) -1.0 else 1.0;
+        }
+    }
+    arguments[arguments.len - 1] += 2.0 * k * width;
+}
+
+fn divideF32Raw(
+    result: ?[*]f32,
+    numerator: ?[*]const f32,
+    denominator: ?[*]const f32,
+    len: usize,
+) c_int {
+    if (len == 0) {
+        return 0;
+    }
+
+    const out = result orelse return -1;
+    const num = numerator orelse return -1;
+    const den = denominator orelse return -1;
+
+    divideF32(out[0..len], num[0..len], den[0..len]);
+    return 0;
+}
+
+fn modulusSquareF32Raw(result: ?[*]f32, input: ?[*]const f32, len: usize) c_int {
+    if (len == 0) {
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const out = result orelse return -1;
+    const in = input orelse return -1;
+    modulusSquareF32(out[0..len], in[0 .. len * 2]);
+    return 0;
+}
+
+fn modulusSquareAndAddF32Raw(
+    result: ?[*]f32,
+    input: ?[*]const f32,
+    offset: ?[*]const f32,
+    len: usize,
+) c_int {
+    if (len == 0) {
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const out = result orelse return -1;
+    const in = input orelse return -1;
+    const off = offset orelse return -1;
+    modulusSquareAndAddF32(out[0..len], in[0 .. len * 2], off[0..len]);
+    return 0;
+}
+
+fn modulusSquareBf16Raw(result: ?[*]f32, input: ?[*]const u16, len: usize) c_int {
+    if (len == 0) {
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const out = result orelse return -1;
+    const in = input orelse return -1;
+    modulusSquareBf16(out[0..len], in[0 .. len * 2]);
+    return 0;
+}
+
+fn modulusSquareAndAddBf16Raw(
+    result: ?[*]f32,
+    input: ?[*]const u16,
+    offset: ?[*]const f32,
+    len: usize,
+) c_int {
+    if (len == 0) {
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const out = result orelse return -1;
+    const in = input orelse return -1;
+    const off = offset orelse return -1;
+    modulusSquareAndAddBf16(out[0..len], in[0 .. len * 2], off[0..len]);
+    return 0;
+}
+
+fn unwrapArgumentsF32Raw(
+    arguments: ?[*]f32,
+    cplx_numbers: ?[*]const f32,
+    len: usize,
+) c_int {
+    if (len == 0) {
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const args = arguments orelse return -1;
+    const cplx = cplx_numbers orelse return -1;
+    unwrapArgumentsF32(args[0..len], cplx[0 .. len * 2]);
+    return 0;
+}
+
 fn accumulateF32Raw(x: ?[*]const f32, len: usize, result: ?*f32) c_int {
     if (len == 0) {
         if (result) |out| {
@@ -518,6 +712,57 @@ pub export fn srsvec_zig_accumulate_f32(
     result: ?*f32,
 ) callconv(.c) c_int {
     return accumulateF32Raw(x, len, result);
+}
+
+pub export fn srsvec_zig_divide_f32(
+    result: ?[*]f32,
+    numerator: ?[*]const f32,
+    denominator: ?[*]const f32,
+    len: usize,
+) callconv(.c) c_int {
+    return divideF32Raw(result, numerator, denominator, len);
+}
+
+pub export fn srsvec_zig_modulus_square_f32(
+    result: ?[*]f32,
+    input: ?[*]const f32,
+    len: usize,
+) callconv(.c) c_int {
+    return modulusSquareF32Raw(result, input, len);
+}
+
+pub export fn srsvec_zig_modulus_square_and_add_f32(
+    result: ?[*]f32,
+    input: ?[*]const f32,
+    offset: ?[*]const f32,
+    len: usize,
+) callconv(.c) c_int {
+    return modulusSquareAndAddF32Raw(result, input, offset, len);
+}
+
+pub export fn srsvec_zig_modulus_square_bf16(
+    result: ?[*]f32,
+    input: ?[*]const u16,
+    len: usize,
+) callconv(.c) c_int {
+    return modulusSquareBf16Raw(result, input, len);
+}
+
+pub export fn srsvec_zig_modulus_square_and_add_bf16(
+    result: ?[*]f32,
+    input: ?[*]const u16,
+    offset: ?[*]const f32,
+    len: usize,
+) callconv(.c) c_int {
+    return modulusSquareAndAddBf16Raw(result, input, offset, len);
+}
+
+pub export fn srsvec_zig_unwrap_arguments_f32(
+    arguments: ?[*]f32,
+    cplx_numbers: ?[*]const f32,
+    len: usize,
+) callconv(.c) c_int {
+    return unwrapArgumentsF32Raw(arguments, cplx_numbers, len);
 }
 
 pub export fn srsvec_zig_find_u8(
