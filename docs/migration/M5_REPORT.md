@@ -18,7 +18,7 @@
 - **PUCCH/PUSCH**：PUCCH format2 max/nof PRB 与 max payload；PUSCH HARQ-ACK/CSI beta offset；PDSCH/PUSCH MCS 表。
 - **QoS**：标准 5QI → QoS 特性表。
 - **PDCCH candidates**：common/UE-specific 搜索空间 Y_p 递推和最低 CCE。
-- **PDCCH DCI 打包**：SI-RNTI、RA-RNTI、TC-RNTI、C-RNTI 1_0、P-RNTI、RAR、格式 0_0（C-RNTI/TC-RNTI）的 bit packing（MSB-first，最多 32 字节）。
+- **PDCCH DCI 打包**：SI-RNTI、RA-RNTI、TC-RNTI、C-RNTI 1_0、P-RNTI、RAR、格式 0_0（C-RNTI/TC-RNTI）及 0_1/1_1 通用字段 bit packing 的 Zig 位流写入（MSB-first，最多 32 字节）。
 - **SSB**：
   - `pbch_timing_pack` / `pbch_mib_pack` / `pbch_mib_and_timing_pack`；
   - `ssb_get_L_max`、`get_ssb_crbs` 起始计算；

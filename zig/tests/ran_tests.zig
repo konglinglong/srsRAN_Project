@@ -241,3 +241,16 @@ test "DCI packing helpers produce MSB-first bitstreams" {
     try std.testing.expectEqual(@as(usize, fb + 28), nbits);
     try std.testing.expectEqual(@as(usize, 9), fb);
 }
+
+test "DCI generic field list packing" {
+    var out: [32]u8 = undefined;
+    var nbits: usize = 0;
+    const fields = [_]ran.DciField{
+        .{ .value = 0b101, .width = 3, .present = 1 },
+        .{ .value = 0b11, .width = 2, .present = 0 },
+        .{ .value = 0b10, .width = 2, .present = 1 },
+    };
+    ran.srsran_ran_zig_dci_pack_fields(&fields, fields.len, &out, &nbits);
+    try std.testing.expectEqual(@as(usize, 5), nbits);
+    try std.testing.expectEqual(@as(u8, 0b10110000), out[0]);
+}

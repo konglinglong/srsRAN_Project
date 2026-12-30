@@ -2069,3 +2069,25 @@ pub export fn srsran_ran_zig_dci_0_0_tc_rnti_pack(
     if (padding_incl_ul_sul > 0) putBits(o, &pos, 0, padding_incl_ul_sul);
     if (out_bits) |p| p.* = pos;
 }
+
+pub const DciField = extern struct { value: u32, width: u32, present: u32 };
+comptime {
+    if (@sizeOf(DciField) != 12) @compileError("unexpected DciField size");
+}
+pub export fn srsran_ran_zig_dci_pack_fields(
+    fields_in: ?[*]const DciField,
+    count: usize,
+    out: ?[*]u8,
+    out_bits: ?*usize,
+) callconv(.c) void {
+    const o = out orelse return;
+    clearOut(o);
+    const fields = fields_in orelse return;
+    var pos: usize = 0;
+    for (0..count) |i| {
+        if (fields[i].present != 0 and fields[i].width != 0) {
+            putBits(o, &pos, fields[i].value, fields[i].width);
+        }
+    }
+    if (out_bits) |p| p.* = pos;
+}

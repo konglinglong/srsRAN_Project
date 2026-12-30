@@ -36,6 +36,30 @@ static srsran::dci_payload dci_payload_from_zig_bits(const uint8_t* bytes, size_
   }
   return payload;
 }
+struct zig_dci_field_builder {
+  srsran_ran_zig_dci_field fields[64] = {};
+  size_t                  count         = 0;
+  void add(unsigned value, unsigned width)
+  {
+    if (width != 0 && count < 64) {
+      fields[count++] = srsran_ran_zig_dci_field{value, width, 1};
+    }
+  }
+  template <typename T>
+  void add_opt(const T& opt, unsigned width)
+  {
+    if (opt.has_value()) {
+      add(static_cast<unsigned>(opt.value()), width);
+    }
+  }
+  srsran::dci_payload build() const
+  {
+    uint8_t out[SRSRAN_RAN_ZIG_DCI_MAX_BYTES];
+    size_t  nbits = 0;
+    srsran_ran_zig_dci_pack_fields(fields, count, out, &nbits);
+    return dci_payload_from_zig_bits(out, nbits);
+  }
+};
 #endif
 
 using namespace srsran;
@@ -1377,6 +1401,65 @@ dci_payload srsran::dci_1_0_tc_rnti_pack(const dci_1_0_tc_rnti_configuration& co
 
 dci_payload srsran::dci_0_1_pack(const dci_0_1_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_assert(config.payload_size.total.value() >= 12,
+                "DCI total payload size is {}, it must be at least 12 bit long for DCI Format 0_1.",
+                config.payload_size.total);
+  srsran_assert(!config.ul_sul_indicator.has_value(), "UL/SUL indicator field is not currently supported.");
+  srsran_assert(!config.ptrs_dmrs_association.has_value(), "PT-RS/DM-RS association field is not currently supported.");
+  zig_dci_field_builder b{};
+  b.add(0, 1);
+  b.add_opt(config.carrier_indicator, config.payload_size.carrier_indicator.value());
+  b.add_opt(config.ul_sul_indicator, config.payload_size.ul_sul_indicator.value());
+  b.add_opt(config.bwp_indicator, config.payload_size.bwp_indicator.value());
+  unsigned freq_bits = config.payload_size.frequency_resource.value();
+  if (config.dynamic_pusch_res_allocation_type.has_value()) {
+    b.add(config.dynamic_pusch_res_allocation_type == dynamic_resource_allocation::type_0 ? 0U : 1U, 1);
+    --freq_bits;
+  }
+  if (config.frequency_hopping_flag.has_value() && config.frequency_hopping_flag.value() == 1) {
+    srsran_assert((config.N_ul_hop.value() == 1) || (config.N_ul_hop.value() == 2),
+                  "DCI frequency offset number of bits must be either 1 or 2");
+    srsran_assert(config.N_ul_hop.value() < freq_bits,
+                  "The frequency resource field must have enough bits to hold the frequency hopping offset");
+    srsran_assert(config.hopping_offset.value() < (1U << config.N_ul_hop.value()),
+                  "DCI frequency offset value, i.e., {} cannot be packed with the allocated number of bits, i.e., {}",
+                  config.hopping_offset,
+                  config.N_ul_hop);
+    freq_bits -= config.N_ul_hop.value();
+    b.add(config.hopping_offset.value(), config.N_ul_hop.value());
+  }
+  b.add(config.frequency_resource, freq_bits);
+  b.add(config.time_resource, config.payload_size.time_resource.value());
+  if (config.frequency_hopping_flag.has_value()) {
+    b.add(config.frequency_hopping_flag.value(), config.payload_size.freq_hopping_flag.value());
+  }
+  b.add(config.modulation_coding_scheme, 5);
+  b.add(config.new_data_indicator, 1);
+  b.add(config.redundancy_version, 2);
+  b.add(config.harq_process_number, config.payload_size.harq_process_number.value());
+  b.add(config.first_dl_assignment_index, config.payload_size.first_dl_assignment_idx.value());
+  b.add_opt(config.second_dl_assignment_index, config.payload_size.second_dl_assignment_idx.value());
+  b.add(config.tpc_command, 2);
+  b.add(config.srs_resource_indicator, config.payload_size.srs_resource_indicator.value());
+  b.add(config.precoding_info_nof_layers, config.payload_size.precoding_info_nof_layers.value());
+  b.add(config.antenna_ports, config.payload_size.antenna_ports.value());
+  b.add(config.srs_request, config.payload_size.srs_request.value());
+  b.add_opt(config.csi_request, config.payload_size.csi_request.value());
+  b.add_opt(config.cbg_transmission_info, config.payload_size.cbg_transmission_info.value());
+  b.add_opt(config.ptrs_dmrs_association, config.payload_size.ptrs_dmrs_association.value());
+  b.add_opt(config.beta_offset_indicator, config.payload_size.beta_offset_indicator.value());
+  b.add_opt(config.dmrs_seq_initialization, config.payload_size.dmrs_seq_initialization.value());
+  b.add(config.ul_sch_indicator, 1);
+  b.add(0, config.payload_size.padding.value());
+  dci_payload payload = b.build();
+  srsran_assert(units::bits(payload.size()) == config.payload_size.total,
+                "Constructed payload size {} does not match expected payload size. Expected sizes:\n{}",
+                units::bits(payload.size()),
+                config.payload_size);
+  return payload;
+#else
+
   srsran_assert(config.payload_size.total.value() >= 12,
                 "DCI total payload size is {}, it must be at least 12 bit long for DCI Format 0_1.",
                 config.payload_size.total);
@@ -1530,10 +1613,57 @@ dci_payload srsran::dci_0_1_pack(const dci_0_1_configuration& config)
                 config.payload_size);
 
   return payload;
+
+#endif
 }
 
 dci_payload srsran::dci_1_1_pack(const dci_1_1_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_assert(config.payload_size.total.value() >= 12, "DCI payloads must be at least 12 bit long");
+  zig_dci_field_builder b{};
+  b.add(1, 1);
+  b.add_opt(config.carrier_indicator, config.payload_size.carrier_indicator.value());
+  b.add_opt(config.bwp_indicator, config.payload_size.bwp_indicator.value());
+  unsigned freq_bits = config.payload_size.frequency_resource.value();
+  if (config.dynamic_pdsch_res_allocation_type.has_value()) {
+    b.add(config.dynamic_pdsch_res_allocation_type == dynamic_resource_allocation::type_0 ? 0U : 1U, 1);
+    --freq_bits;
+  }
+  b.add(config.frequency_resource, freq_bits);
+  b.add(config.time_resource, config.payload_size.time_resource.value());
+  if (config.vrb_prb_mapping.has_value()) {
+    b.add(config.vrb_prb_mapping.value() ? 1U : 0U, config.payload_size.vrb_prb_mapping.value());
+  }
+  b.add_opt(config.prb_bundling_size_indicator, config.payload_size.prb_bundling_size_indicator.value());
+  b.add_opt(config.rate_matching_indicator, config.payload_size.rate_matching_indicator.value());
+  b.add_opt(config.zp_csi_rs_trigger, config.payload_size.zp_csi_rs_trigger.value());
+  b.add(config.tb1_modulation_coding_scheme, 5);
+  b.add(config.tb1_new_data_indicator, 1);
+  b.add(config.tb1_redundancy_version, 2);
+  b.add_opt(config.tb2_modulation_coding_scheme, config.payload_size.tb2_modulation_coding_scheme.value());
+  b.add_opt(config.tb2_new_data_indicator, config.payload_size.tb2_new_data_indicator.value());
+  b.add_opt(config.tb2_redundancy_version, config.payload_size.tb2_redundancy_version.value());
+  b.add(config.harq_process_number, config.payload_size.harq_process_number.value());
+  b.add_opt(config.downlink_assignment_index, config.payload_size.downlink_assignment_index.value());
+  b.add(config.tpc_command, 2);
+  b.add(config.pucch_resource_indicator, 3);
+  b.add_opt(config.pdsch_harq_fb_timing_indicator, config.payload_size.pdsch_harq_fb_timing_indicator.value());
+  b.add(config.antenna_ports, config.payload_size.antenna_ports.value());
+  b.add_opt(config.tx_config_indication, config.payload_size.tx_config_indication.value());
+  b.add(config.srs_request, config.payload_size.srs_request.value());
+  b.add_opt(config.cbg_transmission_info, config.payload_size.cbg_transmission_info.value());
+  b.add_opt(config.cbg_flushing_info, config.payload_size.cbg_flushing_info.value());
+  b.add(config.dmrs_seq_initialization, 1);
+  b.add(0, config.payload_size.padding.value());
+  dci_payload payload = b.build();
+  srsran_assert(units::bits(payload.size()) == config.payload_size.total,
+                "Constructed payload size {} does not match expected payload size. Expected sizes:\n{}",
+                units::bits(payload.size()),
+                config.payload_size);
+  return payload;
+#else
+
   srsran_assert(config.payload_size.total.value() >= 12, "DCI payloads must be at least 12 bit long");
 
   dci_payload payload;
@@ -1676,6 +1806,8 @@ dci_payload srsran::dci_1_1_pack(const dci_1_1_configuration& config)
                 config.payload_size);
 
   return payload;
+
+#endif
 }
 
 dci_payload srsran::dci_rar_pack(const dci_rar_configuration& config)

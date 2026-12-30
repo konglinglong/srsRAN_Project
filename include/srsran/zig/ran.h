@@ -322,6 +322,11 @@ void srsran_ran_zig_dci_0_0_tc_rnti_pack(uint8_t* out, size_t* out_bits,
                                          unsigned redundancy_version, unsigned tpc_command,
                                          unsigned padding_incl_ul_sul);
 
+
+struct srsran_ran_zig_dci_field { uint32_t value; uint32_t width; uint32_t present; };
+void srsran_ran_zig_dci_pack_fields(const struct srsran_ran_zig_dci_field* fields,
+                                    size_t count, uint8_t* out, size_t* out_bits);
+
 #ifdef __cplusplus
 }
 #endif
