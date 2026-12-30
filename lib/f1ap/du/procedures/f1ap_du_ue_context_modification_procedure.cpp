@@ -27,6 +27,9 @@
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/f1ap/f1ap_message.h"
 #include "srsran/support/async/async_no_op_task.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_du;
@@ -174,17 +177,33 @@ void f1ap_du_ue_context_modification_procedure::send_ue_context_modification_res
   resp->res_coordination_transfer_container_present = false;
 
   // DRBs-SetupMod-List
-  resp->drbs_setup_mod_list         = make_drbs_setup_mod_list(du_response.drbs_setup);
-  resp->drbs_setup_mod_list_present = resp->drbs_setup_mod_list.size() > 0;
+  resp->drbs_setup_mod_list = make_drbs_setup_mod_list(du_response.drbs_setup);
   // DRBs-FailedToBeSetupMod-List
   resp->drbs_failed_to_be_setup_mod_list = make_drbs_failed_to_be_setup_mod_list(du_response.failed_drbs_setups);
-  resp->drbs_failed_to_be_setup_mod_list_present = resp->drbs_failed_to_be_setup_mod_list.size() > 0;
   // DRBs-Modified-List
-  resp->drbs_modified_list         = make_drbs_modified_list(du_response.drbs_mod);
-  resp->drbs_modified_list_present = resp->drbs_modified_list.size() > 0;
+  resp->drbs_modified_list = make_drbs_modified_list(du_response.drbs_mod);
   // DRBs-FailedToBeModified-List
-  resp->drbs_failed_to_be_modified_list         = make_drbs_failed_to_be_modified_list(du_response.failed_drb_mods);
-  resp->drbs_failed_to_be_modified_list_present = resp->drbs_failed_to_be_modified_list.size() > 0;
+  resp->drbs_failed_to_be_modified_list = make_drbs_failed_to_be_modified_list(du_response.failed_drb_mods);
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t response_presence = srsran_proto_zig_f1ap_du_ue_context_mod_response_presence(
+      static_cast<uint32_t>(resp->drbs_setup_mod_list.size()),
+      static_cast<uint32_t>(resp->drbs_failed_to_be_setup_mod_list.size()),
+      static_cast<uint32_t>(resp->drbs_modified_list.size()),
+      static_cast<uint32_t>(resp->drbs_failed_to_be_modified_list.size()),
+      !du_response.cell_group_cfg.empty() ? 1 : 0,
+      !du_response.meas_gap_cfg.empty() ? 1 : 0,
+      du_response.full_config_present ? 1 : 0,
+      req->serving_cell_mo_list_present ? 1 : 0);
+  resp->drbs_setup_mod_list_present               = (response_presence & (1U << 0)) != 0;
+  resp->drbs_failed_to_be_setup_mod_list_present  = (response_presence & (1U << 1)) != 0;
+  resp->drbs_modified_list_present                = (response_presence & (1U << 2)) != 0;
+  resp->drbs_failed_to_be_modified_list_present   = (response_presence & (1U << 3)) != 0;
+#else
+  resp->drbs_setup_mod_list_present               = resp->drbs_setup_mod_list.size() > 0;
+  resp->drbs_failed_to_be_setup_mod_list_present  = resp->drbs_failed_to_be_setup_mod_list.size() > 0;
+  resp->drbs_modified_list_present                = resp->drbs_modified_list.size() > 0;
+  resp->drbs_failed_to_be_modified_list_present   = resp->drbs_failed_to_be_modified_list.size() > 0;
+#endif
 
   resp->scell_failedto_setup_mod_list_present = false;
   resp->inactivity_monitoring_resp_present    = false;
@@ -200,6 +219,31 @@ void f1ap_du_ue_context_modification_procedure::send_ue_context_modification_res
   resp->srbs_modified_list_present               = false;
   resp->full_cfg_present                         = false;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  // > cellGroupConfig and measGapConfig IEs.
+  if ((response_presence & (1U << 4)) != 0) {
+    resp->du_to_cu_rrc_info_present = true;
+    if (not du_response.cell_group_cfg.empty()) {
+      resp->du_to_cu_rrc_info.cell_group_cfg = du_response.cell_group_cfg.copy();
+    }
+    if (not du_response.meas_gap_cfg.empty()) {
+      resp->du_to_cu_rrc_info.meas_gap_cfg = du_response.meas_gap_cfg.copy();
+    }
+  }
+
+  // > Full Config IE.
+  if ((response_presence & (1U << 5)) != 0) {
+    resp->full_cfg_present = true;
+    resp->full_cfg.value   = asn1::f1ap::full_cfg_opts::full;
+  }
+
+  if ((response_presence & (1U << 6)) != 0) {
+    // > ServingCellMO-encoded-in-CGC List.
+    resp->serving_cell_mo_encoded_in_cgc_list_present = true;
+    resp->serving_cell_mo_encoded_in_cgc_list =
+        make_serving_cell_mo_encoded_in_cgc_list(du_response.serving_cell_mo_encoded_in_cgc_list);
+  }
+#else
   // > cellGroupConfig IE.
   if (not du_response.cell_group_cfg.empty()) {
     resp->du_to_cu_rrc_info_present        = true;
@@ -224,6 +268,7 @@ void f1ap_du_ue_context_modification_procedure::send_ue_context_modification_res
     resp->serving_cell_mo_encoded_in_cgc_list =
         make_serving_cell_mo_encoded_in_cgc_list(du_response.serving_cell_mo_encoded_in_cgc_list);
   }
+#endif
 
   ue.f1ap_msg_notifier.on_new_message(f1ap_msg);
 }

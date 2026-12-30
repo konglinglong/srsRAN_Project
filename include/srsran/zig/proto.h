@@ -347,6 +347,24 @@ uint32_t srsran_proto_zig_cu_cp_validate_intra_cu_ho_request(int target_pci_vali
 uint32_t srsran_proto_zig_cu_cp_validate_e1ap_drb_modification(uint32_t flow_failed_count,
                                                                uint32_t ul_up_transport_count);
 
+
+/* F1AP setup request validation. Returns 0 valid, 1 missing gNB-DU name, 2 no served cells. */
+uint32_t srsran_proto_zig_f1ap_validate_setup_request(int      has_gnb_du_name,
+                                                      int      served_cells_list_present,
+                                                      uint32_t served_cells_count);
+
+/* F1AP DU UE Context Modification Response presence bitmask.
+   bits: 0 drbs_setup, 1 drbs_failed_setup, 2 drbs_modified, 3 drbs_failed_mod,
+   4 du_to_cu_rrc_info, 5 full_cfg, 6 serving_cell_mo_encoded_in_cgc_list. */
+uint32_t srsran_proto_zig_f1ap_du_ue_context_mod_response_presence(uint32_t drbs_setup_count,
+                                                                   uint32_t drbs_failed_setup_count,
+                                                                   uint32_t drbs_modified_count,
+                                                                   uint32_t drbs_failed_mod_count,
+                                                                   int      cell_group_cfg_present,
+                                                                   int      meas_gap_cfg_present,
+                                                                   int      full_cfg_present,
+                                                                   int      serving_cell_mo_list_present);
+
 #ifdef __cplusplus
 }
 #endif

@@ -30,6 +30,9 @@
 #include "srsran/f1ap/f1ap_message.h"
 #include "srsran/ran/bcd_helper.h"
 #include "srsran/ran/cause/f1ap_cause.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_cp;
@@ -39,12 +42,25 @@ validate_f1_setup_request(const asn1::f1ap::f1_setup_request_s& request)
 {
   asn1::f1ap::cause_c cause;
   cause.set_protocol().value = asn1::f1ap::cause_protocol_opts::unspecified;
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t reason = srsran_proto_zig_f1ap_validate_setup_request(
+      request->gnb_du_name_present ? 1 : 0,
+      request->gnb_du_served_cells_list_present ? 1 : 0,
+      static_cast<uint32_t>(request->gnb_du_served_cells_list.size()));
+  if (reason == 1) {
+    return make_unexpected(std::make_pair(cause, "Missing gNB-DU name"));
+  }
+  if (reason == 2) {
+    return make_unexpected(std::make_pair(cause, "DU has no served cells"));
+  }
+#else
   if (not request->gnb_du_name_present) {
     return make_unexpected(std::make_pair(cause, "Missing gNB-DU name"));
   }
   if (not request->gnb_du_served_cells_list_present or request->gnb_du_served_cells_list.size() == 0) {
     return make_unexpected(std::make_pair(cause, "DU has no served cells"));
   }
+#endif
 
   return {};
 }

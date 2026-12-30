@@ -1392,3 +1392,34 @@ pub export fn srsran_proto_zig_cu_cp_validate_e1ap_drb_modification(
     if (ul_up_transport_count != 1) return 2;
     return 0;
 }
+
+pub export fn srsran_proto_zig_f1ap_validate_setup_request(
+    has_gnb_du_name: c_int,
+    served_cells_list_present: c_int,
+    served_cells_count: u32,
+) callconv(.c) u32 {
+    if (has_gnb_du_name == 0) return 1;
+    if (served_cells_list_present == 0 or served_cells_count == 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_ue_context_mod_response_presence(
+    drbs_setup_count: u32,
+    drbs_failed_setup_count: u32,
+    drbs_modified_count: u32,
+    drbs_failed_mod_count: u32,
+    cell_group_cfg_present: c_int,
+    meas_gap_cfg_present: c_int,
+    full_cfg_present: c_int,
+    serving_cell_mo_list_present: c_int,
+) callconv(.c) u32 {
+    var mask: u32 = 0;
+    if (drbs_setup_count != 0) mask |= 1 << 0;
+    if (drbs_failed_setup_count != 0) mask |= 1 << 1;
+    if (drbs_modified_count != 0) mask |= 1 << 2;
+    if (drbs_failed_mod_count != 0) mask |= 1 << 3;
+    if (cell_group_cfg_present != 0 or meas_gap_cfg_present != 0) mask |= 1 << 4;
+    if (full_cfg_present != 0) mask |= 1 << 5;
+    if (serving_cell_mo_list_present != 0) mask |= 1 << 6;
+    return mask;
+}

@@ -398,3 +398,17 @@ test "M6 CU-CP handover request and E1AP DRB modification validation" {
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_validate_e1ap_drb_modification(0, 0));
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_validate_e1ap_drb_modification(0, 2));
 }
+
+test "M6 F1AP setup validation and DU UE context modification response presence" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_validate_setup_request(1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_validate_setup_request(0, 1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_validate_setup_request(1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_validate_setup_request(1, 1, 0));
+
+    const mask = proto.srsran_proto_zig_f1ap_du_ue_context_mod_response_presence(1, 0, 2, 0, 0, 1, 1, 1);
+    try std.testing.expectEqual(@as(u32, 0b1110101), mask);
+    try std.testing.expectEqual(
+        @as(u32, 0),
+        proto.srsran_proto_zig_f1ap_du_ue_context_mod_response_presence(0, 0, 0, 0, 0, 0, 0, 0),
+    );
+}
