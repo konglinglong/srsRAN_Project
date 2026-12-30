@@ -35,3 +35,8 @@ set(SOURCES
 add_library(srsran_security STATIC ${SOURCES})
 target_include_directories(srsran_security PUBLIC ${SEC_INCLUDE_DIRS})
 target_link_libraries(srsran_security ${SEC_LIBRARIES})
+
+if (ENABLE_ZIG_PROTO)
+    target_compile_definitions(srsran_security PRIVATE SRSRAN_USE_ZIG_PROTO)
+    target_link_libraries(srsran_security srsran_proto_zig)
+endif()

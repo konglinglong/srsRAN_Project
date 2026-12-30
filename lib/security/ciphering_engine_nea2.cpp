@@ -21,6 +21,9 @@
  */
 
 #include "ciphering_engine_nea2.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace security;
@@ -51,11 +54,15 @@ security_result ciphering_engine_nea2::apply_ciphering(byte_buffer buf, size_t o
   size_t        nc_off         = 0;
 
   // Construct nonce
+#ifdef SRSRAN_USE_ZIG_PROTO
+  srsran_proto_zig_security_nea2_nonce(nonce_cnt, count, bearer_id, to_number(direction));
+#else
   nonce_cnt[0] = (count >> 24) & 0xff;
   nonce_cnt[1] = (count >> 16) & 0xff;
   nonce_cnt[2] = (count >> 8) & 0xff;
   nonce_cnt[3] = count & 0xff;
   nonce_cnt[4] = ((bearer_id & 0x1f) << 3) | ((to_number(direction) & 0x01) << 2);
+#endif
 
   // Encryption
   byte_buffer_segment_span_range segments = msg.modifiable_segments();

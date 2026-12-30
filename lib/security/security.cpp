@@ -25,6 +25,9 @@
 #include "srsran/security/ssl.h"
 #include "srsran/support/error_handling.h"
 #include <arpa/inet.h>
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::security;
@@ -32,6 +35,35 @@ using namespace srsran::security;
 bool security_context::select_algorithms(preferred_integrity_algorithms pref_inte_list,
                                          preferred_ciphering_algorithms pref_ciph_list)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  uint8_t supp_int[nof_supported_algos];
+  uint8_t supp_enc[nof_supported_algos];
+  uint8_t pref_int[nof_pref_algos];
+  uint8_t pref_ciph[nof_pref_algos];
+  for (unsigned i = 0; i != nof_supported_algos; ++i) {
+    supp_int[i] = supported_int_algos[i] ? 1 : 0;
+    supp_enc[i] = supported_enc_algos[i] ? 1 : 0;
+  }
+  for (unsigned i = 0; i != nof_pref_algos; ++i) {
+    pref_int[i]  = static_cast<uint8_t>(to_number(pref_inte_list[i]));
+    pref_ciph[i] = static_cast<uint8_t>(to_number(pref_ciph_list[i]));
+  }
+  uint32_t out_integ = 0;
+  uint32_t out_ciph  = 0;
+  int      status = srsran_proto_zig_security_select_algorithms(supp_int, supp_enc, pref_int, pref_ciph, &out_integ, &out_ciph);
+  if (status != 0) {
+    if (status == 1) {
+      logger.error("Could not select integrity protection algorithm");
+    } else {
+      logger.error("Could not select ciphering algorithm");
+    }
+    return false;
+  }
+  sel_algos.integ_algo  = security::integrity_algorithm_from_number(out_integ);
+  sel_algos.cipher_algo = security::ciphering_algorithm_from_number(out_ciph);
+  sel_algos.algos_selected = true;
+  return true;
+#else
   // Select preferred integrity algorithm.
   bool inte_algo_found = false;
   for (unsigned i = 0; i < nof_pref_algos; ++i) {
@@ -73,6 +105,7 @@ bool security_context::select_algorithms(preferred_integrity_algorithms pref_int
   }
   sel_algos.algos_selected = true;
   return true;
+#endif
 }
 
 void security_context::generate_as_keys()
@@ -141,6 +174,15 @@ void srsran::security::generate_k_rrc(sec_key&                  k_rrc_enc,
                                       const ciphering_algorithm enc_alg_id,
                                       const integrity_algorithm int_alg_id)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  int status = srsran_proto_zig_security_generate_k_rrc(k_rrc_enc.data(),
+                                                        k_rrc_int.data(),
+                                                        k_gnb.data(),
+                                                        to_number(enc_alg_id),
+                                                        to_number(int_alg_id));
+  srsran_assert(status == 0, "RRC key derivation failed");
+#else
+
   // Derive RRC ENC
   // algorithm type distinguisher
   std::array<uint8_t, 1> algo_distinguisher{to_number(security_algo_distinguisher::rrc_enc_alg)};
@@ -159,7 +201,9 @@ void srsran::security::generate_k_rrc(sec_key&                  k_rrc_enc,
 
   // Derive RRC int
   generic_kdf(k_rrc_int, k_gnb, fc_value::algorithm_key_derivation, algo_distinguisher, algorithm_identity);
+#endif
 }
+
 
 void srsran::security::generate_k_up(sec_key&                  k_up_enc,
                                      sec_key&                  k_up_int,
@@ -167,6 +211,15 @@ void srsran::security::generate_k_up(sec_key&                  k_up_enc,
                                      const ciphering_algorithm enc_alg_id,
                                      const integrity_algorithm int_alg_id)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  int status = srsran_proto_zig_security_generate_k_up(k_up_enc.data(),
+                                                       k_up_int.data(),
+                                                       k_gnb.data(),
+                                                       to_number(enc_alg_id),
+                                                       to_number(int_alg_id));
+  srsran_assert(status == 0, "UP key derivation failed");
+#else
+
   // Derive UP ENC
   // algorithm type distinguisher
   std::array<uint8_t, 1> algo_distinguisher{to_number(security_algo_distinguisher::up_enc_alg)};
@@ -185,13 +238,21 @@ void srsran::security::generate_k_up(sec_key&                  k_up_enc,
 
   // Derive UP int
   generic_kdf(k_up_int, k_gnb, fc_value::algorithm_key_derivation, algo_distinguisher, algorithm_identity);
+#endif
 }
+
 
 void srsran::security::generate_k_ng_ran_star(sec_key&       k_star,
                                               const sec_key& k,
                                               const pci_t&   target_pci_,
                                               const uint32_t target_ssb_arfcn_)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  int status = srsran_proto_zig_security_generate_k_ng_ran_star(
+      k_star.data(), k.data(), static_cast<uint32_t>(target_pci_), target_ssb_arfcn_);
+  srsran_assert(status == 0, "Invalid ARFCN in K_NG-RAN* derivation");
+#else
+
   // PCI
   std::vector<uint8_t> target_pci;
   target_pci.resize(2);
@@ -214,7 +275,9 @@ void srsran::security::generate_k_ng_ran_star(sec_key&       k_star,
   }
 
   generic_kdf(k_star, k, fc_value::k_ng_ran_star_derivation, target_pci, target_ssb_arfcn);
+#endif
 }
+
 
 void srsran::security::generic_kdf(sec_key&                   key_out,
                                    const sec_key&             key_in,
@@ -222,6 +285,17 @@ void srsran::security::generic_kdf(sec_key&                   key_out,
                                    const span<const uint8_t>& p0,
                                    const span<const uint8_t>& p1)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  int status = srsran_proto_zig_security_generic_kdf(key_out.data(),
+                                                     key_in.data(),
+                                                     to_number(fc),
+                                                     p0.data(),
+                                                     p0.size(),
+                                                     p1.data(),
+                                                     p1.size());
+  srsran_assert(status == 0, "Generic KDF failed");
+#else
+
   union p_len {
     uint16_t                                  length_value;
     std::array<uint8_t, sizeof(length_value)> bytes;
@@ -253,17 +327,27 @@ void srsran::security::generic_kdf(sec_key&                   key_out,
   s_it += sizeof(p1_len);
 
   sha256(key_in.data(), key_in.size(), s.data(), s.size(), key_out.data(), 0);
+#endif
 }
+
 
 sec_128_key srsran::security::truncate_key(const sec_key& key_in)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  sec_128_key key_out = {};
+  srsran_proto_zig_security_truncate_key(key_out.data(), key_in.data());
+  return key_out;
+#else
+
   sec_128_key key_out = {};
   static_assert(sec_key_len > 0, "sec_key_len too small");
   static_assert(sec_128_key_len > 0, "sec_128_key_len too small");
   static_assert(sec_128_key_len <= sec_key_len, "sec_128_key_len is larger than sec_key_len");
   std::copy(key_in.begin() + (sec_key_len - sec_128_key_len), key_in.end(), key_out.begin());
   return key_out;
+#endif
 }
+
 
 sec_128_as_config srsran::security::truncate_config(const sec_as_config& cfg_in)
 {

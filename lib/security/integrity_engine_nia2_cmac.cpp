@@ -23,6 +23,9 @@
 #include "integrity_engine_nia2_cmac.h"
 #include "mbedtls/cmac.h"
 #include "srsran/security/security.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace security;
@@ -74,11 +77,15 @@ expected<security::sec_mac, security_error> integrity_engine_nia2_cmac::compute_
 
   // process preamble
   std::array<uint8_t, 8> preamble = {};
+#ifdef SRSRAN_USE_ZIG_PROTO
+  srsran_proto_zig_security_nia2_preamble(preamble.data(), count, bearer_id, to_number(direction));
+#else
   preamble[0]                     = (count >> 24) & 0xff;
   preamble[1]                     = (count >> 16) & 0xff;
   preamble[2]                     = (count >> 8) & 0xff;
   preamble[3]                     = count & 0xff;
   preamble[4]                     = (bearer_id << 3) | (to_number(direction) << 2);
+#endif
   ret                             = mbedtls_cipher_cmac_update(&ctx, preamble.data(), preamble.size());
   if (ret != 0) {
     return make_unexpected(security_error::integrity_failure);
