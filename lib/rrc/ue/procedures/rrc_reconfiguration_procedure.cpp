@@ -76,6 +76,20 @@ void rrc_reconfiguration_procedure::operator()(coro_context<async_task<bool>>& c
   send_rrc_reconfiguration();
   CORO_AWAIT(transaction);
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool    reconfig_has_response = transaction.has_response();
+  const uint32_t reconfig_outcome     = srsran_proto_zig_rrc_transaction_outcome(
+      reconfig_has_response ? 1 : 0,
+      (!reconfig_has_response and transaction.failure_cause() == protocol_transaction_failure::timeout) ? 1 : 0);
+  if (reconfig_outcome == 0) {
+    logger.log_debug("\"{}\" finished successfully", name());
+    procedure_result = true;
+  } else if (reconfig_outcome == 1) {
+    logger.log_warning("\"{}\" timed out after {}ms", name(), procedure_timeout.count());
+  } else {
+    logger.log_info("\"{}\" cancelled", name());
+  }
+#else
   if (transaction.has_response()) {
     logger.log_debug("\"{}\" finished successfully", name());
     procedure_result = true;
@@ -86,6 +100,7 @@ void rrc_reconfiguration_procedure::operator()(coro_context<async_task<bool>>& c
       logger.log_info("\"{}\" cancelled", name());
     }
   }
+#endif
 
   CORO_RETURN(procedure_result);
 }

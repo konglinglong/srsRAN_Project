@@ -73,8 +73,17 @@ void rrc_setup_procedure::operator()(coro_context<async_task<void>>& ctx)
   // Await UE response
   CORO_AWAIT(transaction);
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool    setup_has_response = transaction.has_response();
+  const uint32_t setup_outcome     = srsran_proto_zig_rrc_transaction_outcome(
+      setup_has_response ? 1 : 0,
+      (!setup_has_response and transaction.failure_cause() == protocol_transaction_failure::timeout) ? 1 : 0);
+  if (setup_outcome != 0) {
+    if (setup_outcome == 1) {
+#else
   if (!transaction.has_response()) {
     if (transaction.failure_cause() == protocol_transaction_failure::timeout) {
+#endif
       logger.log_warning("\"{}\" timed out after {}ms", name(), procedure_timeout.count());
       rrc_ue.on_ue_release_required(cause_protocol_t::unspecified);
     } else {

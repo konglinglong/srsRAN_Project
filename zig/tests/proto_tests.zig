@@ -761,3 +761,25 @@ test "M6 E2 action, RRC reest fallback, CU-UP security and CU-CP context creatio
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_rrc_context_creation_action(1, 1));
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_rrc_context_creation_action(1, 0));
 }
+
+test "M6 RRC transaction, E1AP activity, E2 setup, CU-CP deactivation and CU-UP DRB lookup" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_transaction_outcome(1, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_transaction_outcome(0, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_rrc_transaction_outcome(0, 0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_activity_list_action(3, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_activity_list_action(3, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e1ap_activity_list_action(3, 3));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2_setup_result_action(1, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2_setup_result_action(0, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e2_setup_result_action(0, 0));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_cell_deactivation_action(0, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_cell_deactivation_action(0, 2));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_cell_deactivation_action(1, 2));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_cell_deactivation_action(2, 2));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_drb_lookup_precheck(1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_drb_lookup_precheck(0));
+}

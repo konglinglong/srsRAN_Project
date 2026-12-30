@@ -354,6 +354,19 @@ void e1ap_cu_cp_impl::handle_bearer_context_inactivity_notification(
           inactivity_notification.inactive_drbs.emplace_back(uint_to_drb_id(drb.drb_id));
         }
       }
+#ifdef SRSRAN_USE_ZIG_PROTO
+      const uint32_t activity_action = srsran_proto_zig_e1ap_activity_list_action(
+          static_cast<uint32_t>(msg->activity_info.drb_activity_list().size()),
+          static_cast<uint32_t>(inactivity_notification.inactive_drbs.size()));
+      // If no DRBs are inactive, return.
+      if (activity_action == 0) {
+        return;
+      }
+      // If all DRBs are inactive, release UE.
+      if (activity_action == 2) {
+        inactivity_notification.ue_inactive = true;
+      }
+#else
       // If no DRBs are inactive, return.
       if (inactivity_notification.inactive_drbs.empty()) {
         return;
@@ -363,6 +376,7 @@ void e1ap_cu_cp_impl::handle_bearer_context_inactivity_notification(
       if (inactivity_notification.inactive_drbs.size() == msg->activity_info.drb_activity_list().size()) {
         inactivity_notification.ue_inactive = true;
       }
+#endif
     } break;
     // PDU Session activity notification level.
     case asn1::e1ap::activity_info_c::types_opts::options::pdu_session_res_activity_list: {
@@ -373,6 +387,19 @@ void e1ap_cu_cp_impl::handle_bearer_context_inactivity_notification(
               uint_to_pdu_session_id(pdu_session.pdu_session_id));
         }
       }
+#ifdef SRSRAN_USE_ZIG_PROTO
+      const uint32_t activity_action = srsran_proto_zig_e1ap_activity_list_action(
+          static_cast<uint32_t>(msg->activity_info.pdu_session_res_activity_list().size()),
+          static_cast<uint32_t>(inactivity_notification.inactive_pdu_sessions.size()));
+      // If no PDU sessions are inactive, return.
+      if (activity_action == 0) {
+        return;
+      }
+      // If all PDU sessions are inactive, release UE.
+      if (activity_action == 2) {
+        inactivity_notification.ue_inactive = true;
+      }
+#else
       // If no PDU sessions are inactive, return.
       if (inactivity_notification.inactive_pdu_sessions.empty()) {
         return;
@@ -383,6 +410,7 @@ void e1ap_cu_cp_impl::handle_bearer_context_inactivity_notification(
           msg->activity_info.pdu_session_res_activity_list().size()) {
         inactivity_notification.ue_inactive = true;
       }
+#endif
     } break;
     // UE activity notification level.
     case asn1::e1ap::activity_info_c::types_opts::options::ue_activity: {

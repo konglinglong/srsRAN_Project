@@ -27,6 +27,9 @@
 #include "srsran/ran/plmn_identity.h"
 #include "srsran/support/async/async_timer.h"
 #include "srsran/support/async/coroutine.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -160,6 +163,15 @@ bool cell_deactivation_routine::generate_gnb_cu_configuration_update()
     // Check which of the cells of this DU serve the lost PLMNs.
     get_remaining_plmns(served_cell);
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+    if (srsran_proto_zig_cu_cp_cell_deactivation_action(
+            static_cast<uint32_t>(remaining_plmns.size()),
+            static_cast<uint32_t>(served_cell.served_plmns.size())) != 0) {
+      // All or some PLMNs are lost, so we can deactivate the cell.
+      f1ap_cu_cfg_update.cells_to_be_deactivated_list.push_back({served_cell.cgi});
+      // TODO: Deactivate only specific PLMNs
+    }
+#else
     if (remaining_plmns.empty()) {
       // All PLMNs are lost, so we can deactivate the cell.
       f1ap_cu_cfg_update.cells_to_be_deactivated_list.push_back({served_cell.cgi});
@@ -170,6 +182,7 @@ bool cell_deactivation_routine::generate_gnb_cu_configuration_update()
       f1ap_cu_cfg_update.cells_to_be_deactivated_list.push_back({served_cell.cgi});
       // TODO: Deactivate only specific PLMNs
     }
+#endif
   }
 
   f1ap_cu_cfg_update.gnb_cu_name = cu_cp_cfg.node.ran_node_name;

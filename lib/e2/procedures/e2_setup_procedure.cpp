@@ -141,14 +141,29 @@ e2_setup_response_message e2_setup_procedure::create_e2_setup_result()
 {
   e2_setup_response_message res{};
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool     setup_aborted = transaction.aborted();
+  const e2ap_outcome* setup_outcome_ptr =
+      setup_aborted ? nullptr : &transaction.response();
+  const uint32_t setup_result_action = srsran_proto_zig_e2_setup_result_action(
+      setup_aborted ? 1 : 0, (setup_outcome_ptr != nullptr and setup_outcome_ptr->has_value()) ? 1 : 0);
+  if (setup_result_action == 0) {
+#else
   if (transaction.aborted()) {
+#endif
     logger.error("E2 Setup procedure aborted.");
     res.success = false;
     return res;
   }
 
   const e2ap_outcome& e2_setup_outcome = transaction.response();
-  if (e2_setup_outcome.has_value()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      setup_result_action == 1
+#else
+      e2_setup_outcome.has_value()
+#endif
+  ) {
     res.success  = true;
     res.response = e2_setup_outcome.value().value.e2setup_resp();
     logger.info("E2 Setup procedure successful.");

@@ -494,7 +494,13 @@ pdu_session_manager_impl::modify_pdu_session(const e1ap_pdu_session_res_to_modif
 
     // find DRB in PDU session
     auto drb_iter = pdu_session->drbs.find(drb_to_mod.drb_id);
-    if (drb_iter == pdu_session->drbs.end()) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_cu_up_drb_lookup_precheck(drb_iter != pdu_session->drbs.end() ? 1 : 0) != 0
+#else
+        drb_iter == pdu_session->drbs.end()
+#endif
+    ) {
       logger.log_warning("Cannot modify {} not found in {}", drb_to_mod.drb_id, session.pdu_session_id);
       pdu_session_result.drb_modification_results.push_back(drb_result);
       continue;
@@ -649,7 +655,13 @@ pdu_session_manager_impl::modify_pdu_session(const e1ap_pdu_session_res_to_modif
 
     // find DRB in PDU session
     auto drb_iter = pdu_session->drbs.find(drb_to_rem);
-    if (drb_iter == pdu_session->drbs.end()) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_cu_up_drb_lookup_precheck(drb_iter != pdu_session->drbs.end() ? 1 : 0) != 0
+#else
+        drb_iter == pdu_session->drbs.end()
+#endif
+    ) {
       logger.log_warning("Cannot remove {}. DRB not found in {}", drb_to_rem, session.pdu_session_id);
       continue;
     }

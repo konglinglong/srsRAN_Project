@@ -647,6 +647,22 @@ uint32_t srsran_proto_zig_cu_up_pdu_session_lookup_precheck(int session_exists);
 /* CU-CP DU RRC context creation action: 0 reject cell missing, 1 add new UE, 2 update existing UE context. */
 uint32_t srsran_proto_zig_cu_cp_rrc_context_creation_action(int cell_found, int ue_index_invalid);
 
+
+/* RRC transaction outcome: 0 response, 1 timeout, 2 cancelled. */
+uint32_t srsran_proto_zig_rrc_transaction_outcome(int has_response, int timed_out);
+
+/* E1AP activity list action: 0 drop (no inactive), 1 forward, 2 mark UE inactive (all inactive). */
+uint32_t srsran_proto_zig_e1ap_activity_list_action(uint32_t total_count, uint32_t inactive_count);
+
+/* E2 Setup result action: 0 aborted, 1 success, 2 failure. */
+uint32_t srsran_proto_zig_e2_setup_result_action(int aborted, int has_value);
+
+/* CU-CP cell deactivation action: 1 if all or some served PLMNs are lost, 0 otherwise. */
+uint32_t srsran_proto_zig_cu_cp_cell_deactivation_action(uint32_t remaining_plmns, uint32_t served_plmns);
+
+/* CU-UP DRB lookup precheck: 0 proceed, 1 missing. */
+uint32_t srsran_proto_zig_cu_up_drb_lookup_precheck(int drb_exists);
+
 #ifdef __cplusplus
 }
 #endif

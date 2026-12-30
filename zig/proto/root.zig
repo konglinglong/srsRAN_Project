@@ -2050,3 +2050,32 @@ pub export fn srsran_proto_zig_cu_cp_rrc_context_creation_action(
     if (cell_found == 0) return 0;
     return if (ue_index_invalid != 0) 1 else 2;
 }
+
+pub export fn srsran_proto_zig_rrc_transaction_outcome(has_response: c_int, timed_out: c_int) callconv(.c) u32 {
+    if (has_response != 0) return 0;
+    if (timed_out != 0) return 1;
+    return 2;
+}
+
+pub export fn srsran_proto_zig_e1ap_activity_list_action(total_count: u32, inactive_count: u32) callconv(.c) u32 {
+    if (inactive_count == 0) return 0;
+    if (inactive_count == total_count) return 2;
+    return 1;
+}
+
+pub export fn srsran_proto_zig_e2_setup_result_action(aborted: c_int, has_value: c_int) callconv(.c) u32 {
+    if (aborted != 0) return 0;
+    return if (has_value != 0) 1 else 2;
+}
+
+pub export fn srsran_proto_zig_cu_cp_cell_deactivation_action(
+    remaining_plmns: u32,
+    served_plmns: u32,
+) callconv(.c) u32 {
+    if (remaining_plmns == 0 or remaining_plmns < served_plmns) return 1;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_up_drb_lookup_precheck(drb_exists: c_int) callconv(.c) u32 {
+    return if (drb_exists != 0) 0 else 1;
+}
