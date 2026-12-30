@@ -1365,6 +1365,30 @@ fn accumulateCf32Raw(
     return 0;
 }
 
+pub fn copyBytes(dst: []u8, src: []const u8) void {
+    std.debug.assert(dst.len == src.len);
+    @memcpy(dst, src);
+}
+
+pub fn zeroBytes(buf: []u8) void {
+    @memset(buf, 0);
+}
+
+fn copyBytesRaw(dst: ?[*]u8, src: ?[*]const u8, len: usize) c_int {
+    if (len == 0) return 0;
+    const out = dst orelse return -1;
+    const in = src orelse return -1;
+    copyBytes(out[0..len], in[0..len]);
+    return 0;
+}
+
+fn zeroBytesRaw(buf: ?[*]u8, len: usize) c_int {
+    if (len == 0) return 0;
+    const out = buf orelse return -1;
+    zeroBytes(out[0..len]);
+    return 0;
+}
+
 pub fn binaryXorBytes(z: []u8, x: []const u8, y: []const u8) void {
     std.debug.assert(x.len == y.len);
     std.debug.assert(x.len == z.len);
@@ -1744,6 +1768,18 @@ pub export fn srsvec_zig_accumulate_cf32(
     out_im: ?*f32,
 ) callconv(.c) c_int {
     return accumulateCf32Raw(x, len, out_re, out_im);
+}
+
+pub export fn srsvec_zig_copy_bytes(
+    dst: ?[*]u8,
+    src: ?[*]const u8,
+    len: usize,
+) callconv(.c) c_int {
+    return copyBytesRaw(dst, src, len);
+}
+
+pub export fn srsvec_zig_zero_bytes(buf: ?[*]u8, len: usize) callconv(.c) c_int {
+    return zeroBytesRaw(buf, len);
 }
 
 pub export fn srsvec_zig_binary_xor_bytes(

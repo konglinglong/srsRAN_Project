@@ -87,6 +87,12 @@ int srsvec_zig_accumulate_cf32(const float* x,
                                float* out_re,
                                float* out_im);
 
+/// \brief Copies len bytes from src to dst.
+int srsvec_zig_copy_bytes(uint8_t* dst, const uint8_t* src, size_t len);
+
+/// \brief Zeroes len bytes of buf.
+int srsvec_zig_zero_bytes(uint8_t* buf, size_t len);
+
 /// \brief Bitwise XOR of byte buffers.
 int srsvec_zig_binary_xor_bytes(uint8_t* z, const uint8_t* x, const uint8_t* y, size_t len);
 

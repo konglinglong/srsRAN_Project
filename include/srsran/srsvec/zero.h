@@ -24,9 +24,18 @@
 
 #include "srsran/srsvec/type_traits.h"
 #include "srsran/srsvec/types.h"
+#include <cstddef>
+#include <iterator>
+#include <type_traits>
 
 namespace srsran {
 namespace srsvec {
+
+namespace detail {
+
+void zero_bytes(void* dst, std::size_t nof_bytes);
+
+} // namespace detail
 
 /// \brief Sets all elements of a sequence to zero.
 ///
@@ -36,7 +45,12 @@ template <typename T>
 void zero(T&& x)
 {
   static_assert(is_span_compatible<T>::value, "Template type is not compatible with a span.");
-  std::fill(x.begin(), x.end(), 0);
+  using value_type = detail::value_type_of_t<T>;
+  if constexpr (std::is_trivially_copyable_v<value_type>) {
+    detail::zero_bytes(std::data(x), x.size() * sizeof(value_type));
+  } else {
+    std::fill(x.begin(), x.end(), 0);
+  }
 }
 
 } // namespace srsvec

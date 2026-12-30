@@ -27,9 +27,18 @@
 
 #include "srsran/srsvec/type_traits.h"
 #include "srsran/srsvec/types.h"
+#include <cstddef>
+#include <iterator>
+#include <type_traits>
 
 namespace srsran {
 namespace srsvec {
+
+namespace detail {
+
+void copy_bytes(void* dst, const void* src, std::size_t nof_bytes);
+
+} // namespace detail
 
 /// \brief Copies a sequence into a different object.
 ///
@@ -44,7 +53,14 @@ void copy(T&& dst, const U& src)
   static_assert(is_span_compatible<U>::value, "Template type is not compatible with a span");
   srsran_srsvec_assert_size(dst, src);
 
-  std::copy(src.begin(), src.end(), dst.begin());
+  using dst_value = detail::value_type_of_t<T>;
+  using src_value = detail::value_type_of_t<U>;
+  if constexpr (sizeof(dst_value) == sizeof(src_value) && std::is_trivially_copyable_v<dst_value> &&
+                std::is_trivially_copyable_v<src_value>) {
+    detail::copy_bytes(std::data(dst), std::data(src), dst.size() * sizeof(dst_value));
+  } else {
+    std::copy(src.begin(), src.end(), dst.begin());
+  }
 }
 
 } // namespace srsvec

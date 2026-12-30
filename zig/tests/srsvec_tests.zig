@@ -614,6 +614,21 @@ test "bit pack/unpack byte buffers and bit copies" {
     try std.testing.expectEqualSlices(u8, &source, &from_bytes);
 }
 
+test "copyBytes and zeroBytes" {
+    const src = [_]u8{ 1, 2, 3, 4, 5 };
+    var dst = [_]u8{ 0, 0, 0, 0, 0 };
+    srsvec.copyBytes(&dst, &src);
+    try std.testing.expectEqualSlices(u8, &src, &dst);
+
+    srsvec.zeroBytes(&dst);
+    try std.testing.expectEqualSlices(u8, &.{ 0, 0, 0, 0, 0 }, &dst);
+
+    var empty_dst: [0]u8 = .{};
+    const empty_src: [0]u8 = .{};
+    srsvec.copyBytes(&empty_dst, &empty_src);
+    srsvec.zeroBytes(&empty_dst);
+}
+
 test "accumulateCf32 and binary byte operations" {
     const x = [_]f32{ 1.0, 2.0, 3.0, 4.0 };
     const sum = srsvec.accumulateCf32(&x);
