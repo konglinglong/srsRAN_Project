@@ -24,6 +24,9 @@
 #include "srsran/adt/detail/byte_buffer_segment_pool.h"
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/memory_pool/memory_pool_utils.h"
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+#include "srsran/zig/support.h"
+#endif
 
 using namespace srsran;
 
@@ -32,7 +35,14 @@ byte_buffer_chain::byte_buffer_chain(void* mem) :
   // Number of slices that fit in the memory block.
   max_slices(detail::get_default_byte_buffer_segment_pool().memory_block_size() / sizeof(buffer_storage_type)),
   // Initialize slice array in the allocated memory block.
-  slices_ptr(static_cast<byte_buffer_slice*>(align_next(mem_block.get(), alignof(buffer_storage_type))))
+  slices_ptr(static_cast<byte_buffer_slice*>(
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+      reinterpret_cast<void*>(srsran_support_zig_align_next(
+          reinterpret_cast<uintptr_t>(mem_block.get()), alignof(buffer_storage_type)))
+#else
+      align_next(mem_block.get(), alignof(buffer_storage_type))
+#endif
+      ))
 {
   srsran_assert(mem, "Invalid memory block");
 }

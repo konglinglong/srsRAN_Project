@@ -23,6 +23,9 @@
 #include "srsran/support/executors/task_worker_pool.h"
 #include "execution_context_description_setup.h"
 #include "srsran/support/synchronization/sync_event.h"
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+#include "srsran/zig/support.h"
+#endif
 
 using namespace srsran;
 
@@ -38,6 +41,18 @@ std::function<void()> worker_task_factory(Queue& queue, unsigned nof_workers, un
 
     // start worker pop loop.
     auto consumer = queue.create_consumer();
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+    auto pop_fn = [](void* raw_ctx) -> int {
+      auto* consumer_ptr = static_cast<decltype(consumer)*>(raw_ctx);
+      unique_task job;
+      if (not consumer_ptr->pop_blocking(job)) {
+        return 0;
+      }
+      job();
+      return 1;
+    };
+    srsran_support_zig_worker_loop(&consumer, pop_fn);
+#else
     while (true) {
       unique_task job;
       if (not consumer.pop_blocking(job)) {
@@ -45,6 +60,7 @@ std::function<void()> worker_task_factory(Queue& queue, unsigned nof_workers, un
       }
       job();
     }
+#endif
   };
 }
 

@@ -23,6 +23,9 @@
 #include "backend_worker.h"
 #include "srsran/srslog/sink.h"
 #include "srsran/srslog/sink_repository.h"
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+#include "srsran/zig/srslog.h"
+#endif
 
 using namespace srslog;
 
@@ -96,6 +99,39 @@ void backend_worker::start(backend_priority priority)
 
 void backend_worker::do_work()
 {
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  struct loop_ctx_t {
+    backend_worker* self;
+  } ctx{this};
+
+  auto is_running = [](void* raw) -> int {
+    auto* c = static_cast<loop_ctx_t*>(raw);
+    return c->self->running_flag ? 1 : 0;
+  };
+  auto try_process = [](void* raw) -> int {
+    auto* c = static_cast<loop_ctx_t*>(raw);
+    backend_worker& self = *c->self;
+    auto item = self.queue.try_pop();
+    if (!item.first) {
+      return 0;
+    }
+    if (self.report_queue_on_full_once()) {
+      auto sinks = self.sink_repo.contents();
+      for (auto sink : sinks) {
+        self.fmt_buffer.clear();
+        sink->get_formatter().format_full_queue_error(self.fmt_buffer);
+        sink->write_error({self.fmt_buffer.data(), self.fmt_buffer.size()});
+      }
+    }
+    self.process_log_entry(std::move(item.second));
+    return 1;
+  };
+  auto finish = [](void* raw) {
+    auto* c = static_cast<loop_ctx_t*>(raw);
+    c->self->process_outstanding_entries();
+  };
+  srslog_zig_backend_run(is_running, try_process, finish, &ctx);
+#else
   /// This period defines the time the worker will sleep while waiting for new entries. This is required to check the
   /// termination variable periodically.
   constexpr std::chrono::microseconds sleep_period{100};
@@ -125,6 +161,7 @@ void backend_worker::do_work()
   // When we reach here, the thread is about to terminate, last chance to
   // process the last log entries.
   process_outstanding_entries();
+#endif
 }
 
 /// Executes the flush command over all registered sinks.

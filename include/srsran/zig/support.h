@@ -138,6 +138,27 @@ int srsran_support_zig_token_bucket_refill(uint32_t* tokens_in_bucket,
 int srsran_support_zig_token_bucket_stop(uint8_t* stopped);
 
 
+
+/// \brief Thread-local execution context description used by task worker pools.
+unsigned srsran_support_zig_exec_ctx_get_workers(void);
+unsigned srsran_support_zig_exec_ctx_get_worker_index(void);
+void     srsran_support_zig_exec_ctx_set(unsigned nof_workers, unsigned worker_index);
+
+
+
+/// \brief Decodes a hexadecimal string into bytes. Returns non-zero on success.
+int srsran_support_zig_hex_decode(const char* hex, size_t hex_len, uint8_t* out, size_t out_len);
+
+/// \brief Returns the first address >= ptr aligned to alignment (power of two).
+uintptr_t srsran_support_zig_align_next(uintptr_t ptr, size_t alignment);
+
+
+
+/// \brief Runs a blocking task-worker loop. pop_fn returns non-zero while the loop should continue.
+typedef int (*srsran_support_zig_pop_task_fn)(void* ctx);
+void srsran_support_zig_worker_loop(void* ctx, srsran_support_zig_pop_task_fn pop_fn);
+
+
 #ifdef __cplusplus
 }
 #endif

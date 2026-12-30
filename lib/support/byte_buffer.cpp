@@ -24,6 +24,9 @@
 #include "srsran/adt/detail/byte_buffer_segment_pool.h"
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/memory_pool/linear_memory_allocator.h"
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+#include "srsran/zig/support.h"
+#endif
 
 using namespace srsran;
 
@@ -741,6 +744,16 @@ bool byte_buffer::resize(size_t new_sz)
 
 expected<byte_buffer> srsran::make_byte_buffer(const std::string& hex_str)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  if (hex_str.size() % 2 != 0) {
+    return make_unexpected(default_error_t{});
+  }
+  std::vector<uint8_t> bytes(hex_str.size() / 2);
+  if (srsran_support_zig_hex_decode(hex_str.data(), hex_str.size(), bytes.data(), bytes.size()) == 0) {
+    return make_unexpected(default_error_t{});
+  }
+  return byte_buffer{byte_buffer::fallback_allocation_tag{}, span<const uint8_t>(bytes)};
+#else
   if (hex_str.size() % 2 != 0) {
     // Failed to parse hex string.
     return make_unexpected(default_error_t{});
@@ -760,6 +773,7 @@ expected<byte_buffer> srsran::make_byte_buffer(const std::string& hex_str)
     }
   }
   return ret;
+#endif
 }
 
 span<const uint8_t> srsran::to_span(const byte_buffer& src, span<uint8_t> tmp_mem)

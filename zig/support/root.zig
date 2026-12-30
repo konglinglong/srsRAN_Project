@@ -594,3 +594,67 @@ pub export fn srsran_support_zig_token_bucket_stop(stopped: ?*u8) callconv(.c) c
     st.* = 1;
     return 1;
 }
+
+threadlocal var exec_ctx_workers: u32 = 1;
+threadlocal var exec_ctx_worker_index: u32 = 0;
+
+pub export fn srsran_support_zig_exec_ctx_get_workers() callconv(.c) c_uint {
+    return @intCast(exec_ctx_workers);
+}
+
+pub export fn srsran_support_zig_exec_ctx_get_worker_index() callconv(.c) c_uint {
+    return @intCast(exec_ctx_worker_index);
+}
+
+pub export fn srsran_support_zig_exec_ctx_set(nof_workers: c_uint, worker_index: c_uint) callconv(.c) void {
+    if (nof_workers > 0) {
+        exec_ctx_workers = @intCast(nof_workers);
+        exec_ctx_worker_index = @intCast(worker_index);
+    }
+}
+
+fn hexNibble(ch: u8) ?u8 {
+    return switch (ch) {
+        '0'...'9' => ch - '0',
+        'a'...'f' => ch - 'a' + 10,
+        'A'...'F' => ch - 'A' + 10,
+        else => null,
+    };
+}
+
+pub fn hexDecode(input: []const u8, out: []u8) bool {
+    if (input.len % 2 != 0) return false;
+    if (input.len / 2 > out.len) return false;
+    var i: usize = 0;
+    while (i < input.len) : (i += 2) {
+        const hi = hexNibble(input[i]) orelse return false;
+        const lo = hexNibble(input[i + 1]) orelse return false;
+        out[i / 2] = (hi << 4) | lo;
+    }
+    return true;
+}
+
+pub export fn srsran_support_zig_hex_decode(
+    hex: ?[*]const u8,
+    hex_len: usize,
+    out: ?[*]u8,
+    out_len: usize,
+) callconv(.c) c_int {
+    if (hex_len == 0) return 1;
+    const src = hex orelse return 0;
+    const dst = out orelse return 0;
+    return if (hexDecode(src[0..hex_len], dst[0..out_len])) 1 else 0;
+}
+
+pub export fn srsran_support_zig_align_next(ptr: usize, alignment: usize) callconv(.c) usize {
+    if (alignment == 0) return ptr;
+    const mask = alignment - 1;
+    return (ptr + mask) & ~mask;
+}
+
+pub const PopTaskFn = ?*const fn (?*anyopaque) callconv(.c) c_int;
+
+pub export fn srsran_support_zig_worker_loop(ctx: ?*anyopaque, pop_fn: PopTaskFn) callconv(.c) void {
+    const f = pop_fn orelse return;
+    while (f(ctx) != 0) {}
+}

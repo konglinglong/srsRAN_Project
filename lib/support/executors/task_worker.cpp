@@ -21,6 +21,9 @@
  */
 
 #include "srsran/support/executors/task_worker.h"
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+#include "srsran/zig/support.h"
+#endif
 #include <future>
 
 using namespace srsran;
@@ -49,6 +52,18 @@ unique_function<void()> general_task_worker<QueuePolicy, WaitPolicy>::make_block
 
     auto consumer = pending_tasks.create_consumer();
 
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+    auto pop_fn = [](void* raw_ctx) -> int {
+      auto* consumer_ptr = static_cast<decltype(consumer)*>(raw_ctx);
+      unique_task t;
+      if (!consumer_ptr->pop_blocking(t)) {
+        return 0;
+      }
+      t();
+      return 1;
+    };
+    srsran_support_zig_worker_loop(&consumer, pop_fn);
+#else
     unique_task t;
     while (consumer.pop_blocking(t)) {
       // Call task.
@@ -57,6 +72,7 @@ unique_function<void()> general_task_worker<QueuePolicy, WaitPolicy>::make_block
       // Note: Important to delete the task before the next pop attempt, in case the capture has RAII objects.
       t = {};
     }
+#endif
     logger.info("Task worker \"{}\" finished.", this_thread_name());
   };
 }

@@ -157,3 +157,38 @@ test "token bucket state transitions" {
     try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_token_bucket_consume(&bucket, 5, stopped));
     try std.testing.expectEqual(@as(c_int, 2), support.srsran_support_zig_token_bucket_refill(&bucket, 50, 5, stopped));
 }
+
+test "execution context description thread-local accessors" {
+    try std.testing.expectEqual(@as(c_uint, 1), support.srsran_support_zig_exec_ctx_get_workers());
+    try std.testing.expectEqual(@as(c_uint, 0), support.srsran_support_zig_exec_ctx_get_worker_index());
+    support.srsran_support_zig_exec_ctx_set(4, 2);
+    try std.testing.expectEqual(@as(c_uint, 4), support.srsran_support_zig_exec_ctx_get_workers());
+    try std.testing.expectEqual(@as(c_uint, 2), support.srsran_support_zig_exec_ctx_get_worker_index());
+    support.srsran_support_zig_exec_ctx_set(1, 0);
+}
+
+test "hex decode and align_next" {
+    const hex = "0102030405FF";
+    var out: [8]u8 = undefined;
+    try std.testing.expectEqual(@as(c_int, 1), support.srsran_support_zig_hex_decode(hex.ptr, hex.len, &out, out.len));
+    try std.testing.expectEqualSlices(u8, &.{ 1, 2, 3, 4, 5, 0xff }, out[0..6]);
+    const bad = "0G";
+    try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_hex_decode(bad.ptr, bad.len, &out, out.len));
+    try std.testing.expectEqual(@as(usize, 32), support.srsran_support_zig_align_next(17, 16));
+    try std.testing.expectEqual(@as(usize, 16), support.srsran_support_zig_align_next(16, 16));
+}
+
+test "worker loop drains via callback until stop" {
+    const Ctx = struct {
+        count: u32 = 0,
+        fn pop(raw: ?*anyopaque) callconv(.c) c_int {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            if (self.count >= 5) return 0;
+            self.count += 1;
+            return 1;
+        }
+    };
+    var ctx = Ctx{};
+    support.srsran_support_zig_worker_loop(&ctx, Ctx.pop);
+    try std.testing.expectEqual(@as(u32, 5), ctx.count);
+}

@@ -56,3 +56,26 @@ test "format text and json hex dumps" {
         c.slice(),
     );
 }
+
+test "backend loop terminates and calls finish" {
+    const Ctx = struct {
+        remaining: u32 = 3,
+        finished: bool = false,
+        fn isRunning(raw: ?*anyopaque) callconv(.c) c_int {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            return if (self.remaining > 0) 1 else 0;
+        }
+        fn tryProcess(raw: ?*anyopaque) callconv(.c) c_int {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            self.remaining -= 1;
+            return 1;
+        }
+        fn finish(raw: ?*anyopaque) callconv(.c) void {
+            const self: *@This() = @ptrCast(@alignCast(raw.?));
+            self.finished = true;
+        }
+    };
+    var ctx = Ctx{};
+    srslog.srslog_zig_backend_run(Ctx.isRunning, Ctx.tryProcess, Ctx.finish, &ctx);
+    try std.testing.expect(ctx.finished);
+}

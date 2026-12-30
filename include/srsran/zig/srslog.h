@@ -43,6 +43,18 @@ void srslog_zig_format_json_hex_dump(srslog_zig_append_fn append,
                                      const uint8_t*       data,
                                      size_t               len);
 
+
+typedef int (*srslog_zig_backend_is_running_fn)(void* ctx);
+typedef int (*srslog_zig_backend_try_process_fn)(void* ctx);
+typedef void (*srslog_zig_backend_finish_fn)(void* ctx);
+
+/// \brief Runs the backend worker loop, sleeping 100us while try_process returns 0.
+void srslog_zig_backend_run(srslog_zig_backend_is_running_fn is_running,
+                            srslog_zig_backend_try_process_fn try_process,
+                            srslog_zig_backend_finish_fn finish,
+                            void* ctx);
+
+
 #ifdef __cplusplus
 }
 #endif

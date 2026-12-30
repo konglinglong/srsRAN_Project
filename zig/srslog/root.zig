@@ -4,6 +4,7 @@
 //! Zig implementation of srslog primitives migrated in M3.
 
 const std = @import("std");
+extern "c" fn usleep(usec: c_uint) c_int;
 
 pub const AppendFn = ?*const fn (?*anyopaque, [*]const u8, usize) callconv(.c) void;
 
@@ -230,4 +231,23 @@ pub export fn srslog_zig_format_json_hex_dump(
         appendHex2(append_cb, ctx, byte);
     }
     append(append_cb, ctx, "\"");
+}
+
+pub const BackendBoolFn = ?*const fn (?*anyopaque) callconv(.c) c_int;
+pub const BackendVoidFn = ?*const fn (?*anyopaque) callconv(.c) void;
+
+pub export fn srslog_zig_backend_run(
+    is_running: BackendBoolFn,
+    try_process: BackendBoolFn,
+    finish: BackendVoidFn,
+    ctx: ?*anyopaque,
+) callconv(.c) void {
+    const running_cb = is_running orelse return;
+    const process_cb = try_process orelse return;
+    while (running_cb(ctx) != 0) {
+        if (process_cb(ctx) == 0) {
+            _ = usleep(100);
+        }
+    }
+    if (finish) |f| f(ctx);
 }
