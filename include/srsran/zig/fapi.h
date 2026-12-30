@@ -51,6 +51,51 @@ uint32_t srsran_fapi_zig_validate_dl_ssb(const struct srsran_fapi_zig_dl_ssb_fie
 int srsran_fapi_zig_sfn_valid(uint32_t sfn);
 int srsran_fapi_zig_slot_valid(uint32_t slot);
 
+
+/// \\brief Cross-language ABI struct carrying scalar fields of a DL PRS PDU for validation.
+struct srsran_fapi_zig_dl_prs_fields {
+  uint32_t scs;
+  uint32_t cp;
+  uint32_t nid_prs;
+  uint32_t comb_size;
+  uint32_t comb_offset;
+  uint32_t num_symbols;
+  uint32_t first_symbol;
+  uint32_t num_rbs;
+  uint32_t start_rb;
+  int32_t  power_offset_div1000;
+  uint32_t has_power_offset;
+};
+
+enum {
+  SRSRAN_FAPI_ZIG_PRS_ERR_SCS        = 1u << 0,
+  SRSRAN_FAPI_ZIG_PRS_ERR_CP         = 1u << 1,
+  SRSRAN_FAPI_ZIG_PRS_ERR_NID        = 1u << 2,
+  SRSRAN_FAPI_ZIG_PRS_ERR_COMB_SIZE  = 1u << 3,
+  SRSRAN_FAPI_ZIG_PRS_ERR_COMB_OFF   = 1u << 4,
+  SRSRAN_FAPI_ZIG_PRS_ERR_NUM_SYMBOLS = 1u << 5,
+  SRSRAN_FAPI_ZIG_PRS_ERR_SYMBOL_OFF = 1u << 6,
+  SRSRAN_FAPI_ZIG_PRS_ERR_NUM_RBS    = 1u << 7,
+  SRSRAN_FAPI_ZIG_PRS_ERR_START_RB   = 1u << 8,
+  SRSRAN_FAPI_ZIG_PRS_ERR_POWER_OFF  = 1u << 9
+};
+
+uint32_t srsran_fapi_zig_validate_dl_prs(const struct srsran_fapi_zig_dl_prs_fields* fields);
+
+/// \\brief FAPI adaptor pure conversions for SSB beta PSS profile.
+float   srsran_fapi_zig_beta_pss_to_float(uint8_t beta_pss_profile_nr);
+uint8_t srsran_fapi_zig_epre_to_beta_pss_profile(uint8_t epre);
+
+
+
+/// \\brief FAPI adaptor index mapping helpers.
+unsigned srsran_fapi_zig_pdsch_four_port_precoding_matrix_index(unsigned i_1_1, unsigned i_1_3, unsigned i_2);
+unsigned srsran_fapi_zig_uci_part2_correspondence_index(unsigned nof_csi_resources,
+                                                        unsigned pmi_codebook,
+                                                        unsigned ri_restriction,
+                                                        unsigned quantities);
+
+
 #ifdef __cplusplus
 }
 #endif

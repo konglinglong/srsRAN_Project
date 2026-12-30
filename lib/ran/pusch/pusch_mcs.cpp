@@ -23,6 +23,9 @@
 #include "srsran/ran/pusch/pusch_mcs.h"
 #include "srsran/adt/span.h"
 #include "srsran/ran/pdsch/pdsch_mcs.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -31,6 +34,15 @@ sch_mcs_description srsran::pusch_mcs_get_config(pusch_mcs_table table,
                                                  bool            use_transform_precoder,
                                                  bool            tp_pi2bpsk_present)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_mcs_config out{};
+  srsran_ran_zig_pusch_mcs_config(static_cast<unsigned>(table),
+                                  index.to_uint(),
+                                  use_transform_precoder ? 1 : 0,
+                                  tp_pi2bpsk_present ? 1 : 0,
+                                  &out);
+  return sch_mcs_description{static_cast<modulation_scheme>(out.modulation), out.target_code_rate};
+#else
   // TS38.214 Table 6.1.4.1-1.
   static constexpr std::array<sch_mcs_description, 32> MCS_INDEX_TABLE_1_TP = {
       {{modulation_scheme::PI_2_BPSK, 240.0F}, {modulation_scheme::PI_2_BPSK, 314.0F},
@@ -93,4 +105,5 @@ sch_mcs_description srsran::pusch_mcs_get_config(pusch_mcs_table table,
   }
 
   return result;
+#endif
 }

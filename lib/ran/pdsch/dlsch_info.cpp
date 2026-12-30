@@ -22,6 +22,9 @@
 
 #include "srsran/ran/pdsch/dlsch_info.h"
 #include "srsran/phy/constants.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -63,6 +66,22 @@ dlsch_information srsran::get_dlsch_information(const dlsch_configuration& confi
                 config.dmrs_symbol_mask.size(),
                 config.start_symbol_index + config.nof_symbols);
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  const unsigned nof_symbols_dmrs   = config.dmrs_symbol_mask.count();
+  const unsigned modulation_order  = get_bits_per_symbol(config.mcs_descr.modulation);
+  srsran_ran_zig_dlsch_result zig_res{};
+  srsran_ran_zig_dlsch_calculate(config.nof_rb,
+                                 config.nof_symbols,
+                                 nof_symbols_dmrs,
+                                 config.nof_cdm_groups_without_data,
+                                 get_nof_re_per_prb(config.dmrs_type),
+                                 config.nof_layers,
+                                 modulation_order,
+                                 config.contains_dc ? 1 : 0,
+                                 &zig_res);
+  result.nof_dl_sch_bits    = units::bits(zig_res.nof_dl_sch_bits);
+  result.nof_dc_overlap_bits = units::bits(zig_res.nof_dc_overlap_bits);
+#else
   // Count number of OFDM symbols that contain DM-RS.
   unsigned nof_symbols_dmrs = config.dmrs_symbol_mask.count();
 
@@ -92,6 +111,7 @@ dlsch_information srsran::get_dlsch_information(const dlsch_configuration& confi
   } else {
     result.nof_dc_overlap_bits = 0_bits;
   }
+#endif
 
   return result;
 }

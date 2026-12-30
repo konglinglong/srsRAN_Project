@@ -38,3 +38,10 @@ target_link_libraries(srsran_fapi_precoding_matrix_tools srsran_ran srslog)
 
 add_library(srsran_fapi_uci_part2_tools STATIC ${UCI_SOURCES})
 target_link_libraries(srsran_fapi_uci_part2_tools srsran_ran srslog)
+
+if (ENABLE_ZIG_FAPI)
+    target_compile_definitions(srsran_fapi_precoding_matrix_tools PRIVATE SRSRAN_USE_ZIG_FAPI)
+    target_link_libraries(srsran_fapi_precoding_matrix_tools srsran_fapi_zig)
+    target_compile_definitions(srsran_fapi_uci_part2_tools PRIVATE SRSRAN_USE_ZIG_FAPI)
+    target_link_libraries(srsran_fapi_uci_part2_tools srsran_fapi_zig)
+endif()

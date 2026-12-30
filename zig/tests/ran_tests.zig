@@ -80,3 +80,42 @@ test "pdcch candidate search space helpers" {
     const ue_len = ran.srsran_ran_zig_pdcch_candidates_ue_ss(&ue_out, ue_out.len, 2, 4, 24, 0, 0x1234, 3);
     try std.testing.expectEqual(@as(usize, 4), ue_len);
 }
+
+test "MCS tables and PBCH MIB packing" {
+    var mcs: ran.McsConfig = undefined;
+    ran.srsran_ran_zig_pdsch_mcs_config(0, 0, &mcs);
+    try std.testing.expectEqual(@as(u8, 2), mcs.modulation);
+    try std.testing.expectEqual(@as(f32, 120.0), mcs.target_code_rate);
+    ran.srsran_ran_zig_pusch_mcs_config(0, 0, 1, 0, &mcs);
+    try std.testing.expectEqual(@as(u8, 2), mcs.modulation);
+    try std.testing.expectEqual(@as(f32, 120.0), mcs.target_code_rate);
+    ran.srsran_ran_zig_pusch_mcs_config(0, 0, 1, 1, &mcs);
+    try std.testing.expectEqual(@as(u8, 0), mcs.modulation);
+    try std.testing.expectEqual(@as(f32, 240.0), mcs.target_code_rate);
+
+    const timing = ran.srsran_ran_zig_pbch_timing_pack(0x2a, 1, 0x20, 0x15, 64);
+    try std.testing.expectEqual(@as(u8, 0xac), timing);
+    const mib = ran.srsran_ran_zig_pbch_mib_pack(0x2a, 1, 0x05, 1, 0xab, 0, 1);
+    try std.testing.expectEqual(@as(u32, 0x055d5c00), mib);
+    const both = ran.srsran_ran_zig_pbch_mib_and_timing_pack(0x2a, 1, 0x20, 0x15, 64, 1, 1, 0xab, 0, 1);
+    try std.testing.expectEqual(mib | timing, both);
+}
+
+test "CSI-RS mapping and DLSCH/ULSCH helpers" {
+    try std.testing.expectEqual(@as(c_uint, 4), ran.srsran_ran_zig_csi_rs_resource_mapping_row_number(4, 2, 1, 3, 4));
+    try std.testing.expectEqual(@as(c_uint, 6), ran.srsran_ran_zig_csi_rs_resource_mapping_row_number(8, 2, 1, 6, 4));
+    try std.testing.expectEqual(@as(c_uint, 7), ran.srsran_ran_zig_csi_rs_resource_mapping_row_number(8, 2, 1, 6, 2));
+    try std.testing.expectEqual(@as(c_uint, 32), ran.srsran_ran_zig_csi_rs_nof_ports(18));
+    try std.testing.expectEqual(@as(c_uint, 4), ran.srsran_ran_zig_csi_rs_bitpos_scale(4));
+
+    var dl: ran.DlschResult = undefined;
+    ran.srsran_ran_zig_dlsch_calculate(24, 14, 2, 1, 6, 2, 6, 1, &dl);
+    try std.testing.expectEqual(@as(u32, 24 * (14 * 12 - 2 * 1 * 6) * 2 * 6), dl.nof_dl_sch_bits);
+    try std.testing.expectEqual(@as(u32, 14 * 6), dl.nof_dc_overlap_bits);
+
+    var ul: ran.UlschResult = undefined;
+    ran.srsran_ran_zig_ulsch_calculate(0, 0, 0, 0, 0, 0.5, 1.0, 1.0, 1.0, 24, 0, 14, (1 << 2) | (1 << 11), 1, 6, 2, 6, 0.5, 0, &ul);
+    try std.testing.expectEqual(@as(u32, 0), ul.nof_ul_sch_bits);
+    try std.testing.expectEqual(@as(u32, 0), ul.nof_harq_ack_re);
+    try std.testing.expectEqual(@as(u32, 0), ul.nof_csi_part1_re);
+}

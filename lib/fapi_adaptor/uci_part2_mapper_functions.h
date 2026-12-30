@@ -23,6 +23,9 @@
 #pragma once
 
 #include "srsran/ran/csi_report/csi_report_configuration.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 namespace srsran {
 namespace fapi_adaptor {
@@ -38,9 +41,14 @@ inline unsigned get_uci_part2_correspondence_index(unsigned nof_csi_resources,
                                                    unsigned ri_restriction,
                                                    unsigned quantities)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_uci_part2_correspondence_index(
+      nof_csi_resources, pmi_codebook, ri_restriction, quantities);
+#else
   return (MAX_NUM_RI_RESTRICTIONS * MAX_NUM_CSI_RESOURCES * MAX_NUM_CODEBOOKS * quantities) +
          (MAX_NUM_CSI_RESOURCES * MAX_NUM_CODEBOOKS * ri_restriction) + (MAX_NUM_CSI_RESOURCES * pmi_codebook) +
          nof_csi_resources;
+#endif
 }
 
 } // namespace fapi_adaptor

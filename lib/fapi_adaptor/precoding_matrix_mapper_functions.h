@@ -21,6 +21,9 @@
  */
 
 #pragma once
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 namespace srsran {
 namespace fapi_adaptor {
@@ -65,10 +68,14 @@ inline unsigned get_pdsch_two_port_precoding_matrix_index(unsigned pmi)
 /// parameters.
 inline unsigned get_pdsch_four_port_precoding_matrix_index(unsigned i_1_1, unsigned i_1_3, unsigned i_2)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_pdsch_four_port_precoding_matrix_index(i_1_1, i_1_3, i_2);
+#else
   static constexpr unsigned MAX_NUM_I_1_3 = 2U;
   static constexpr unsigned MAX_NUM_I_2   = 4U;
 
   return MAX_NUM_I_2 * MAX_NUM_I_1_3 * i_1_1 + MAX_NUM_I_2 * i_1_3 + i_2;
+#endif
 }
 
 } // namespace fapi_adaptor

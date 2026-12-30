@@ -24,9 +24,13 @@
 #include "srsran/phy/constants.h"
 #include "srsran/ran/sch/sch_segmentation.h"
 #include "srsran/ran/uci/uci_info.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_RAN
 static constexpr unsigned calculate_nof_re_harq_ack(units::bits nof_harq_ack_bits,
                                                     float       beta_offset_pusch,
                                                     unsigned    nof_re_uci,
@@ -160,6 +164,8 @@ static constexpr unsigned calculate_nof_re_csi_part2_without_sch(units::bits nof
   return nof_re_uci - nof_re_harq_ack - nof_re_csi_part1;
 }
 
+#endif
+
 ulsch_information srsran::get_ulsch_information(const ulsch_configuration& config)
 {
   using namespace units::literals;
@@ -200,6 +206,48 @@ ulsch_information srsran::get_ulsch_information(const ulsch_configuration& confi
                 config.dmrs_symbol_mask.size(),
                 config.start_symbol_index + config.nof_symbols);
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint32_t dmrs_mask = 0;
+  for (unsigned i = 0, e = config.dmrs_symbol_mask.size(); i != e; ++i) {
+    if (config.dmrs_symbol_mask.test(i)) {
+      dmrs_mask |= (1U << i);
+    }
+  }
+  const unsigned sum_nof_cb_size =
+      result.sch.has_value() ? result.sch->nof_cb * result.sch->nof_bits_per_cb.value() : 0;
+  const bool has_sch = config.tbs > 0_bits;
+  srsran_ran_zig_ulsch_result zig_res{};
+  srsran_ran_zig_ulsch_calculate(has_sch ? 1 : 0,
+                                 sum_nof_cb_size,
+                                 config.nof_harq_ack_bits.value(),
+                                 config.nof_csi_part1_bits.value(),
+                                 config.nof_csi_part2_bits.value(),
+                                 config.alpha_scaling,
+                                 config.beta_offset_harq_ack,
+                                 config.beta_offset_csi_part1,
+                                 config.beta_offset_csi_part2,
+                                 config.nof_rb,
+                                 config.start_symbol_index,
+                                 config.nof_symbols,
+                                 dmrs_mask,
+                                 config.nof_cdm_groups_without_data,
+                                 get_nof_re_per_prb(config.dmrs_type),
+                                 config.nof_layers,
+                                 get_bits_per_symbol(config.mcs_descr.modulation),
+                                 config.mcs_descr.get_normalised_target_code_rate(),
+                                 config.contains_dc ? 1 : 0,
+                                 &zig_res);
+  result.nof_ul_sch_bits      = units::bits(zig_res.nof_ul_sch_bits);
+  result.nof_harq_ack_bits    = units::bits(zig_res.nof_harq_ack_bits);
+  result.nof_harq_ack_rvd     = units::bits(zig_res.nof_harq_ack_rvd);
+  result.nof_csi_part1_bits   = units::bits(zig_res.nof_csi_part1_bits);
+  result.nof_csi_part2_bits   = units::bits(zig_res.nof_csi_part2_bits);
+  result.nof_harq_ack_re      = zig_res.nof_harq_ack_re;
+  result.nof_csi_part1_re     = zig_res.nof_csi_part1_re;
+  result.nof_csi_part2_re     = zig_res.nof_csi_part2_re;
+  result.nof_dc_overlap_bits  = units::bits(zig_res.nof_dc_overlap_bits);
+  return result;
+#else
   // Count number of OFDM symbols that contain DM-RS.
   unsigned nof_symbols_dmrs = config.dmrs_symbol_mask.count();
 
@@ -357,4 +405,5 @@ ulsch_information srsran::get_ulsch_information(const ulsch_configuration& confi
   }
 
   return result;
+#endif
 }

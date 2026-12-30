@@ -21,6 +21,9 @@
  */
 
 #include "srsran/ran/csi_rs/csi_rs_config_helpers.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 using namespace csi_rs;
@@ -35,6 +38,7 @@ struct csi_rs_resource_mapping_info {
 };
 } // namespace
 
+#ifndef SRSRAN_USE_ZIG_RAN
 // The following entries are taken from Table 7.4.1.5.3-1, TS 38.211, which is spread out over all possible combinations
 // of nof_ports, density, cdm_type.
 static const uint32_t nof_csi_rs_resource_mappings = 38;
@@ -82,11 +86,24 @@ static constexpr std::array<csi_rs_resource_mapping_info, nof_csi_rs_resource_ma
         // clang-format on
     }};
 
+#endif
+
 unsigned srsran::csi_rs::get_csi_rs_resource_mapping_row_number(uint8_t                          nof_ports,
                                                                 csi_rs_freq_density_type         density,
                                                                 csi_rs_cdm_type                  cdm_type,
                                                                 const freq_allocation_mask_type& fd_alloc)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  unsigned row = srsran_ran_zig_csi_rs_resource_mapping_row_number(static_cast<uint8_t>(nof_ports),
+                                                                   static_cast<unsigned>(density),
+                                                                   static_cast<unsigned>(cdm_type),
+                                                                   static_cast<unsigned>(fd_alloc.size()),
+                                                                   static_cast<unsigned>(fd_alloc.count()));
+  if (row == 0) {
+    srsran_assertion_failure("The CSI-RS resource config does not match any row of Table 7.4.1.5.3-1, TS 38.211.");
+  }
+  return row;
+#else
   // The following mapping can be inferred from Section 7.4.1.5.3, TS 38.211.
   for (const csi_rs_resource_mapping_info& info : csi_rs_resource_mapping_within_slot) {
     if (info.nof_ports == nof_ports and info.cdm_type == cdm_type and info.density == density) {
@@ -119,10 +136,18 @@ unsigned srsran::csi_rs::get_csi_rs_resource_mapping_row_number(uint8_t         
   srsran_assertion_failure("The CSI-RS resource config does not match any row of Table 7.4.1.5.3-1, TS 38.211.");
   const unsigned invalid_row_index = 0;
   return invalid_row_index;
+#endif
 }
 
 unsigned srsran::csi_rs::get_nof_csi_rs_ports(unsigned csi_rs_row_id)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  unsigned ports = srsran_ran_zig_csi_rs_nof_ports(csi_rs_row_id);
+  if (ports == 0) {
+    srsran_assertion_failure("Invalid CSI-RS mapping table row, i.e., {}.", csi_rs_row_id);
+  }
+  return ports;
+#else
   switch (csi_rs_row_id) {
     case 1:
     case 2:
@@ -154,4 +179,5 @@ unsigned srsran::csi_rs::get_nof_csi_rs_ports(unsigned csi_rs_row_id)
       srsran_assertion_failure("Invalid CSI-RS mapping table row, i.e., {}.", csi_rs_row_id);
       return 0;
   }
+#endif
 }

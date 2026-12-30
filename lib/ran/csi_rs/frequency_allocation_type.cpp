@@ -21,12 +21,16 @@
  */
 
 #include "srsran/ran/csi_rs/frequency_allocation_type.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 using namespace csi_rs;
 
 // Returns the scaling value applied to the bit position in the frequency allocation bitmap as per TS38.211
 // Section 7.4.1.5.3.
+#ifndef SRSRAN_USE_ZIG_RAN
 static unsigned get_bitpos_scale(unsigned row)
 {
   if (row == 1) {
@@ -40,14 +44,22 @@ static unsigned get_bitpos_scale(unsigned row)
   }
   return 2;
 }
+#endif
 
 // Converts a frequency domain bitmap to the corresponding k_n values.
 void srsran::csi_rs::convert_freq_domain(freq_allocation_index_type&      dst,
                                          const freq_allocation_mask_type& src,
                                          unsigned                         row)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  const unsigned scale = srsran_ran_zig_csi_rs_bitpos_scale(row);
+  for (const auto pos : src.get_bit_positions()) {
+    dst.push_back(scale * pos);
+  }
+#else
   const unsigned scale = get_bitpos_scale(row);
   for (const auto pos : src.get_bit_positions()) {
     dst.push_back(scale * pos);
   }
+#endif
 }

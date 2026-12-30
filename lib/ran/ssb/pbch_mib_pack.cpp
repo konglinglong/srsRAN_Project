@@ -21,6 +21,9 @@
  */
 
 #include "srsran/ran/ssb/pbch_mib_pack.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -30,6 +33,9 @@ uint8_t srsran::pbch_timing_pack(uint32_t                      sfn,
                                  srsran::ssb_subcarrier_offset subcarrier_offset,
                                  unsigned                      L_max)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_pbch_timing_pack(sfn, hrf ? 1 : 0, ssb_block_index, subcarrier_offset.value(), L_max);
+#else
   uint8_t payload = 0;
 
   // Add the SFN. - 4 bit LSB.
@@ -47,10 +53,21 @@ uint8_t srsran::pbch_timing_pack(uint32_t                      sfn,
   }
 
   return payload;
+#endif
 }
 
 uint32_t srsran::pbch_mib_pack(const pbch_mib_message& msg)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  const bool scs_flag = (msg.scs_common == subcarrier_spacing::kHz30 || msg.scs_common == subcarrier_spacing::kHz120);
+  return srsran_ran_zig_pbch_mib_pack(msg.sfn,
+                                      scs_flag ? 1 : 0,
+                                      msg.subcarrier_offset.value(),
+                                      static_cast<uint8_t>(msg.dmrs_typeA_pos),
+                                      msg.pdcch_config_sib1,
+                                      msg.cell_barred ? 1 : 0,
+                                      msg.intrafreq_reselection ? 1 : 0);
+#else
   uint32_t payload = 0;
 
   // CHOICE in BCCH-BCH-MessageType - 1 bit.
@@ -84,9 +101,24 @@ uint32_t srsran::pbch_mib_pack(const pbch_mib_message& msg)
   // Leave to zero.
 
   return payload;
+#endif
 }
 
 uint32_t srsran::pbch_mib_and_timing_pack(const pbch_mib_message& msg, unsigned L_max)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  const bool scs_flag = (msg.scs_common == subcarrier_spacing::kHz30 || msg.scs_common == subcarrier_spacing::kHz120);
+  return srsran_ran_zig_pbch_mib_and_timing_pack(msg.sfn,
+                                                 msg.hrf ? 1 : 0,
+                                                 msg.ssb_block_index,
+                                                 msg.subcarrier_offset.value(),
+                                                 L_max,
+                                                 scs_flag ? 1 : 0,
+                                                 static_cast<uint8_t>(msg.dmrs_typeA_pos),
+                                                 msg.pdcch_config_sib1,
+                                                 msg.cell_barred ? 1 : 0,
+                                                 msg.intrafreq_reselection ? 1 : 0);
+#else
   return (pbch_mib_pack(msg) | pbch_timing_pack(msg.sfn, msg.hrf, msg.ssb_block_index, msg.subcarrier_offset, L_max));
+#endif
 }

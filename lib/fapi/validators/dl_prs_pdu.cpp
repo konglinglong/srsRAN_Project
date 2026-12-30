@@ -23,6 +23,11 @@
 #include "dl_prs_pdu.h"
 #include "field_checkers.h"
 #include "srsran/fapi/messages/dl_tti_request.h"
+#include "srsran/zig/fapi.h"
+#include <cstddef>
+static_assert(sizeof(srsran_fapi_zig_dl_prs_fields) == 44);
+static_assert(alignof(srsran_fapi_zig_dl_prs_fields) == 4);
+static_assert(offsetof(srsran_fapi_zig_dl_prs_fields, has_power_offset) == 40);
 
 using namespace srsran;
 using namespace fapi;
@@ -33,6 +38,7 @@ static constexpr message_type_id msg_type = message_type_id::dl_tti_request;
 /// This validator checks the PRS PDU.
 static constexpr unsigned pdu_type = static_cast<unsigned>(dl_pdu_type::PRS);
 
+#ifndef SRSRAN_USE_ZIG_FAPI
 /// Validates the subcarrier spacing property of the PRS PDU, as per SCF-222 v8.0 section 3.4.2.4a.
 static bool validate_scs(unsigned value, validator_report& report)
 {
@@ -132,8 +138,65 @@ static bool validate_power_offset(float value, validator_report& report)
   return validate_field(MIN_VALUE, MAX_VALUE, power, "PRS power offset", msg_type, pdu_type, report);
 }
 
+#endif
+
 bool srsran::fapi::validate_dl_prs_pdu(const dl_prs_pdu& pdu, validator_report& report)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  const int power_div = pdu.prs_power_offset ? static_cast<int>(pdu.prs_power_offset.value() / 1000.0F) : 0;
+  const srsran_fapi_zig_dl_prs_fields fields{
+      static_cast<uint32_t>(pdu.scs),
+      static_cast<uint32_t>(pdu.cp),
+      static_cast<uint32_t>(pdu.nid_prs),
+      static_cast<uint32_t>(pdu.comb_size),
+      static_cast<uint32_t>(pdu.comb_offset),
+      static_cast<uint32_t>(pdu.num_symbols),
+      static_cast<uint32_t>(pdu.first_symbol),
+      static_cast<uint32_t>(pdu.num_rbs),
+      static_cast<uint32_t>(pdu.start_rb),
+      power_div,
+      pdu.prs_power_offset.has_value() ? 1u : 0u};
+  const uint32_t mask = srsran_fapi_zig_validate_dl_prs(&fields);
+  if ((mask & SRSRAN_FAPI_ZIG_PRS_ERR_SCS) != 0) {
+    report.append(static_cast<int32_t>(pdu.scs), std::make_pair(0, 4), "Subcarrier spacing", msg_type, pdu_type);
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_PRS_ERR_CP) != 0) {
+    report.append(static_cast<int32_t>(pdu.cp), std::make_pair(0, 1), "Cyclic prefix", msg_type, pdu_type);
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_PRS_ERR_NID) != 0) {
+    report.append(pdu.nid_prs, std::make_pair(0, 4095), "n ID PRS", msg_type, pdu_type);
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_PRS_ERR_COMB_SIZE) != 0) {
+    report.append(static_cast<int32_t>(pdu.comb_size), "Comb size", msg_type, pdu_type);
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_PRS_ERR_COMB_OFF) != 0) {
+    report.append(pdu.comb_offset,
+                  std::make_pair(0, static_cast<int32_t>(static_cast<unsigned>(pdu.comb_size) - 1U)),
+                  "Comb offset",
+                  msg_type,
+                  pdu_type);
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_PRS_ERR_NUM_SYMBOLS) != 0) {
+    report.append(static_cast<int32_t>(pdu.num_symbols), "Number of symbols", msg_type, pdu_type);
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_PRS_ERR_SYMBOL_OFF) != 0) {
+    report.append(pdu.first_symbol, std::make_pair(0, 12), "Symbol offset", msg_type, pdu_type);
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_PRS_ERR_NUM_RBS) != 0) {
+    if (pdu.num_rbs == 0 || pdu.num_rbs % 4 != 0) {
+      report.append(pdu.num_rbs, "Number of RBs", msg_type, pdu_type);
+    } else {
+      report.append(pdu.num_rbs, std::make_pair(24, 272), "Number of RBs", msg_type, pdu_type);
+    }
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_PRS_ERR_START_RB) != 0) {
+    report.append(pdu.start_rb, std::make_pair(0, 2176), "PRB offset", msg_type, pdu_type);
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_PRS_ERR_POWER_OFF) != 0 && pdu.prs_power_offset.has_value()) {
+    report.append(power_div, std::make_pair(-32767, 32767), "PRS power offset", msg_type, pdu_type);
+  }
+  return mask == 0;
+#else
   bool result = true;
 
   result &= validate_scs(static_cast<unsigned>(pdu.scs), report);
@@ -151,4 +214,5 @@ bool srsran::fapi::validate_dl_prs_pdu(const dl_prs_pdu& pdu, validator_report& 
   // PDU index uses the whole range of the uint16_t, so it will not be validated.
 
   return result;
+#endif
 }

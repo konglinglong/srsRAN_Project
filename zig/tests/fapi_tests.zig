@@ -41,3 +41,44 @@ test "FAPI SFN and slot bounds" {
     try std.testing.expectEqual(@as(c_int, 1), fapi.srsran_fapi_zig_slot_valid(159));
     try std.testing.expectEqual(@as(c_int, 0), fapi.srsran_fapi_zig_slot_valid(160));
 }
+
+test "FAPI DL PRS validation and SSB adaptor conversions" {
+    const good = fapi.DlPrsFields{
+        .scs = 4,
+        .cp = 1,
+        .nid_prs = 4095,
+        .comb_size = 12,
+        .comb_offset = 11,
+        .num_symbols = 12,
+        .first_symbol = 12,
+        .num_rbs = 272,
+        .start_rb = 2176,
+        .power_offset_div1000 = 32767,
+        .has_power_offset = 1,
+    };
+    try std.testing.expectEqual(@as(u32, 0), fapi.srsran_fapi_zig_validate_dl_prs(&good));
+    var bad = good;
+    bad.scs = 5;
+    bad.comb_size = 5;
+    bad.comb_offset = 6;
+    bad.num_rbs = 25;
+    bad.has_power_offset = 1;
+    bad.power_offset_div1000 = 32768;
+    const mask = fapi.srsran_fapi_zig_validate_dl_prs(&bad);
+    try std.testing.expect((mask & (1 << 0)) != 0);
+    try std.testing.expect((mask & (1 << 3)) != 0);
+    try std.testing.expect((mask & (1 << 4)) != 0);
+    try std.testing.expect((mask & (1 << 7)) != 0);
+    try std.testing.expect((mask & (1 << 9)) != 0);
+
+    try std.testing.expectEqual(@as(f32, 0.0), fapi.srsran_fapi_zig_beta_pss_to_float(0));
+    try std.testing.expectEqual(@as(f32, 3.0), fapi.srsran_fapi_zig_beta_pss_to_float(1));
+    try std.testing.expectEqual(@as(u8, 0), fapi.srsran_fapi_zig_epre_to_beta_pss_profile(0));
+    try std.testing.expectEqual(@as(u8, 1), fapi.srsran_fapi_zig_epre_to_beta_pss_profile(1));
+}
+
+test "FAPI adaptor index mappings" {
+    try std.testing.expectEqual(@as(c_uint, 4 * 2 * 3 + 4 * 1 + 2), fapi.srsran_fapi_zig_pdsch_four_port_precoding_matrix_index(3, 1, 2));
+    try std.testing.expectEqual(@as(c_uint, 0), fapi.srsran_fapi_zig_uci_part2_correspondence_index(0, 0, 0, 0));
+    try std.testing.expectEqual(@as(c_uint, 16 * 6 * 2 + 6 * 3 + 4 + 1), fapi.srsran_fapi_zig_uci_part2_correspondence_index(1, 4, 3, 2));
+}

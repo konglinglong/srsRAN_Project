@@ -22,6 +22,9 @@
 
 #include "ssb.h"
 #include "srsran/ran/ssb/pbch_mib_pack.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 using namespace srsran;
 using namespace fapi_adaptor;
@@ -32,6 +35,10 @@ using namespace fapi_adaptor;
 /// \remark The MAC/Scheduler uses \c ssb_pss_to_sss_epre to prevent misusing 3GPP terminology.
 static fapi::beta_pss_profile_type convert_to_beta_pss_profile_nr(ssb_pss_to_sss_epre value)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return static_cast<fapi::beta_pss_profile_type>(
+      srsran_fapi_zig_epre_to_beta_pss_profile(static_cast<uint8_t>(value)));
+#else
   switch (value) {
     case ssb_pss_to_sss_epre::dB_0:
       return fapi::beta_pss_profile_type::dB_0;
@@ -41,6 +48,7 @@ static fapi::beta_pss_profile_type convert_to_beta_pss_profile_nr(ssb_pss_to_sss
       break;
   }
   return fapi::beta_pss_profile_type::dB_0;
+#endif
 }
 
 /// \brief Encodes the full BCH payload for the given \c fapi_pdu.

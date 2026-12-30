@@ -22,11 +22,19 @@
 
 #include "srsran/ran/pdsch/pdsch_mcs.h"
 #include <array>
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
 sch_mcs_description srsran::pdsch_mcs_get_config(pdsch_mcs_table table_, sch_mcs_index index)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_mcs_config out{};
+  srsran_ran_zig_pdsch_mcs_config(static_cast<unsigned>(table_), index.to_uint(), &out);
+  return sch_mcs_description{static_cast<modulation_scheme>(out.modulation), out.target_code_rate};
+#else
   // TS38.214 Table 5.1.3.1-1.
   static constexpr std::array<sch_mcs_description, 32> MCS_INDEX_TABLE_1 = {
       {{modulation_scheme::QPSK, 120.0F},  {modulation_scheme::QPSK, 157.0F},  {modulation_scheme::QPSK, 193.0F},
@@ -79,4 +87,5 @@ sch_mcs_description srsran::pdsch_mcs_get_config(pdsch_mcs_table table_, sch_mcs
     default:
       return MCS_INDEX_TABLE_3[index.to_uint()];
   }
+#endif
 }

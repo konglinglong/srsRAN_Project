@@ -22,6 +22,9 @@
 
 #include "ssb.h"
 #include "srsran/ran/ssb/pbch_mib_pack.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/srsvec/bit.h"
 
 using namespace srsran;
@@ -37,6 +40,9 @@ static void unpack_bch_payload(span<uint8_t> dest, const fapi::dl_ssb_pdu& fapi_
 /// Returns the coefficient \f$\beta_{PSS}\f$ from the given SSB PDU (see TS38.213, Section 4.1).
 static float convert_to_beta_pss(const fapi::dl_ssb_pdu& fapi_pdu)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_beta_pss_to_float(static_cast<uint8_t>(fapi_pdu.beta_pss_profile_nr));
+#else
   switch (fapi_pdu.beta_pss_profile_nr) {
     case fapi::beta_pss_profile_type::dB_0:
       return 0.F;
@@ -47,6 +53,7 @@ static float convert_to_beta_pss(const fapi::dl_ssb_pdu& fapi_pdu)
       srsran_assert(0, "Invalid beta PSS profile");
       return 0;
   }
+#endif
 }
 
 void srsran::fapi_adaptor::convert_ssb_fapi_to_phy(ssb_processor::pdu_t&   proc_pdu,

@@ -71,3 +71,89 @@ pub export fn srsran_fapi_zig_sfn_valid(sfn: u32) callconv(.c) c_int {
 pub export fn srsran_fapi_zig_slot_valid(slot: u32) callconv(.c) c_int {
     return if (slot <= 159) 1 else 0;
 }
+
+pub const DlPrsFields = extern struct {
+    scs: u32,
+    cp: u32,
+    nid_prs: u32,
+    comb_size: u32,
+    comb_offset: u32,
+    num_symbols: u32,
+    first_symbol: u32,
+    num_rbs: u32,
+    start_rb: u32,
+    power_offset_div1000: i32,
+    has_power_offset: u32,
+};
+
+comptime {
+    if (@sizeOf(DlPrsFields) != 44) @compileError("unexpected DlPrsFields size");
+    if (@alignOf(DlPrsFields) != 4) @compileError("unexpected DlPrsFields alignment");
+    if (@offsetOf(DlPrsFields, "has_power_offset") != 40) @compileError("bad DlPrsFields offset");
+}
+
+fn isPrsCombOrSym(v: u32) bool {
+    return v == 2 or v == 4 or v == 6 or v == 12;
+}
+
+pub export fn srsran_fapi_zig_validate_dl_prs(fields_in: ?*const DlPrsFields) callconv(.c) u32 {
+    const f = fields_in orelse return 0xffffffff;
+    var mask: u32 = 0;
+    if (rangeBad(f.scs, 0, 4)) mask |= 1 << 0;
+    if (rangeBad(f.cp, 0, 1)) mask |= 1 << 1;
+    if (rangeBad(f.nid_prs, 0, 4095)) mask |= 1 << 2;
+    if (!isPrsCombOrSym(f.comb_size)) mask |= 1 << 3;
+    if (f.comb_size == 0) {
+        // Original C++ unsigned comb_size - 1 wraps to UINT_MAX and accepts any offset; preserve behavior.
+    } else if (f.comb_offset > f.comb_size - 1) {
+        mask |= 1 << 4;
+    }
+    if (!isPrsCombOrSym(f.num_symbols)) mask |= 1 << 5;
+    if (rangeBad(f.first_symbol, 0, 12)) mask |= 1 << 6;
+    if (f.num_rbs == 0 or (f.num_rbs % 4) != 0 or rangeBad(f.num_rbs, 24, 272)) mask |= 1 << 7;
+    if (rangeBad(f.start_rb, 0, 2176)) mask |= 1 << 8;
+    if (f.has_power_offset != 0 and (f.power_offset_div1000 < -32767 or f.power_offset_div1000 > 32767)) {
+        mask |= 1 << 9;
+    }
+    return mask;
+}
+
+pub export fn srsran_fapi_zig_beta_pss_to_float(beta_pss_profile_nr: u8) callconv(.c) f32 {
+    return switch (beta_pss_profile_nr) {
+        0 => 0.0,
+        1 => 3.0,
+        else => 0.0,
+    };
+}
+
+pub export fn srsran_fapi_zig_epre_to_beta_pss_profile(epre: u8) callconv(.c) u8 {
+    return switch (epre) {
+        0 => 0,
+        1 => 1,
+        else => 0,
+    };
+}
+
+pub export fn srsran_fapi_zig_pdsch_four_port_precoding_matrix_index(
+    i_1_1: c_uint,
+    i_1_3: c_uint,
+    i_2: c_uint,
+) callconv(.c) c_uint {
+    const max_i_1_3: c_uint = 2;
+    const max_i_2: c_uint = 4;
+    return max_i_2 * max_i_1_3 * i_1_1 + max_i_2 * i_1_3 + i_2;
+}
+
+pub export fn srsran_fapi_zig_uci_part2_correspondence_index(
+    nof_csi_resources: c_uint,
+    pmi_codebook: c_uint,
+    ri_restriction: c_uint,
+    quantities: c_uint,
+) callconv(.c) c_uint {
+    const max_ri: c_uint = 16;
+    const max_csi_res: c_uint = 1;
+    const max_codebooks: c_uint = 6;
+    return (max_ri * max_csi_res * max_codebooks * quantities) +
+        (max_csi_res * max_codebooks * ri_restriction) +
+        (max_csi_res * pmi_codebook) + nof_csi_resources;
+}
