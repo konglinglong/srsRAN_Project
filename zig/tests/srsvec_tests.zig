@@ -464,3 +464,45 @@ test "prodCexpF32: oscillator phase progression" {
     try expectApprox(output[6], 0.0, 1e-6);
     try expectApprox(output[7], -1.0, 1e-6);
 }
+
+test "scProdF32 and scProdI16: scalar multiplication" {
+    const xf = [_]f32{ 1.0, -2.0, 3.0 };
+    var zf = [_]f32{ 0.0, 0.0, 0.0 };
+    srsvec.scProdF32(&zf, &xf, 2.5);
+    try std.testing.expectEqualSlices(f32, &.{ 2.5, -5.0, 7.5 }, &zf);
+
+    const xi = [_]i16{ 3, -4, std.math.maxInt(i16) };
+    var zi = [_]i16{ 0, 0, 0 };
+    srsvec.scProdI16(&zi, &xi, 2);
+    try std.testing.expectEqualSlices(i16, &.{ 6, -8, -2 }, &zi);
+}
+
+test "scProdCf32 and bf16 variants" {
+    const x = [_]f32{ 1.0, 2.0, 0.0, 1.0 };
+    var z = [_]f32{ 0.0, 0.0, 0.0, 0.0 };
+    srsvec.scProdCf32(&z, &x, 3.0, 4.0);
+    try expectApprox(z[0], -5.0, 1e-6);
+    try expectApprox(z[1], 10.0, 1e-6);
+    try expectApprox(z[2], -4.0, 1e-6);
+    try expectApprox(z[3], 3.0, 1e-6);
+
+    const bf_in = [_]u16{ 0x3f80, 0x4000, 0xbf80, 0x3f80 };
+    var bf_out = [_]u16{ 0, 0, 0, 0 };
+    srsvec.scProdBf16Cf32(&bf_out, &bf_in, 3.0, 4.0);
+    try expectApprox(srsvec.bf16ToF32(bf_out[0]), -5.0, 1e-6);
+    try expectApprox(srsvec.bf16ToF32(bf_out[1]), 10.0, 1e-6);
+    try expectApprox(srsvec.bf16ToF32(bf_out[2]), -7.0, 1e-6);
+    try expectApprox(srsvec.bf16ToF32(bf_out[3]), -1.0, 1e-6);
+
+    srsvec.scProdBf16F32(&bf_out, &bf_in, 2.0);
+    try expectApprox(srsvec.bf16ToF32(bf_out[0]), 2.0, 1e-6);
+    try expectApprox(srsvec.bf16ToF32(bf_out[1]), 4.0, 1e-6);
+    try expectApprox(srsvec.bf16ToF32(bf_out[2]), -2.0, 1e-6);
+    try expectApprox(srsvec.bf16ToF32(bf_out[3]), 2.0, 1e-6);
+
+    srsvec.scProdCf32ToBf16F32(&bf_out, &x, 2.0);
+    try expectApprox(srsvec.bf16ToF32(bf_out[0]), 2.0, 1e-6);
+    try expectApprox(srsvec.bf16ToF32(bf_out[1]), 4.0, 1e-6);
+    try expectApprox(srsvec.bf16ToF32(bf_out[2]), 0.0, 1e-6);
+    try expectApprox(srsvec.bf16ToF32(bf_out[3]), 2.0, 1e-6);
+}

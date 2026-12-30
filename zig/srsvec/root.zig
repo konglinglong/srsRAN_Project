@@ -199,9 +199,16 @@ pub fn divideF32(result: []f32, numerator: []const f32, denominator: []const f32
     }
 }
 
-fn bf16ToF32(bits: u16) f32 {
+pub fn bf16ToF32(bits: u16) f32 {
     const raw: u32 = @as(u32, bits) << 16;
     return @bitCast(raw);
+}
+
+/// Converts a float to bf16 using the same round-to-nearest-even rule as the C++ baseline.
+pub fn f32ToBf16Bits(value: f32) u16 {
+    var bits: u32 = @bitCast(value);
+    bits +%= 0x7fff + ((bits >> 16) & 1);
+    return @intCast(bits >> 16);
 }
 
 /// Computes element-wise squared modulus of interleaved complex float input.
@@ -353,6 +360,162 @@ pub fn prodCexpF32(out: []f32, input: []const f32, norm_freq: f32, initial_phase
         phase_re = next_re;
         phase_im = next_im;
     }
+}
+
+/// Multiplies a float vector by a scalar.
+pub fn scProdF32(z: []f32, x: []const f32, h: f32) void {
+    std.debug.assert(x.len == z.len);
+    for (z, x) |*out, xi| {
+        out.* = xi * h;
+    }
+}
+
+/// Multiplies an i16 vector by a scalar using wrapping arithmetic.
+pub fn scProdI16(z: []i16, x: []const i16, h: i16) void {
+    std.debug.assert(x.len == z.len);
+    for (z, x) |*out, xi| {
+        out.* = xi *% h;
+    }
+}
+
+/// Multiplies interleaved complex float samples by a complex scalar.
+pub fn scProdCf32(z: []f32, x: []const f32, h_re: f32, h_im: f32) void {
+    std.debug.assert(x.len == z.len);
+    std.debug.assert(x.len % 2 == 0);
+
+    const nof_samples = x.len / 2;
+    for (0..nof_samples) |i| {
+        const xr = x[2 * i];
+        const xi = x[2 * i + 1];
+        z[2 * i] = xr * h_re - xi * h_im;
+        z[2 * i + 1] = xr * h_im + xi * h_re;
+    }
+}
+
+/// Multiplies interleaved complex bf16 samples by a complex float scalar.
+pub fn scProdBf16Cf32(z: []u16, x: []const u16, h_re: f32, h_im: f32) void {
+    std.debug.assert(x.len == z.len);
+    std.debug.assert(x.len % 2 == 0);
+
+    const nof_samples = x.len / 2;
+    for (0..nof_samples) |i| {
+        const xr = bf16ToF32(x[2 * i]);
+        const xi = bf16ToF32(x[2 * i + 1]);
+        const zr = xr * h_re - xi * h_im;
+        const zi = xr * h_im + xi * h_re;
+        z[2 * i] = f32ToBf16Bits(zr);
+        z[2 * i + 1] = f32ToBf16Bits(zi);
+    }
+}
+
+/// Multiplies interleaved complex bf16 samples by a float scalar.
+pub fn scProdBf16F32(z: []u16, x: []const u16, h: f32) void {
+    std.debug.assert(x.len == z.len);
+    std.debug.assert(x.len % 2 == 0);
+
+    for (x, 0..) |sample, i| {
+        z[i] = f32ToBf16Bits(bf16ToF32(sample) * h);
+    }
+}
+
+/// Scales interleaved complex float samples and converts them to complex bf16.
+pub fn scProdCf32ToBf16F32(z: []u16, x: []const f32, h: f32) void {
+    std.debug.assert(x.len == z.len);
+    std.debug.assert(x.len % 2 == 0);
+
+    for (x, 0..) |sample, i| {
+        z[i] = f32ToBf16Bits(sample * h);
+    }
+}
+
+fn scProdF32Raw(z: ?[*]f32, x: ?[*]const f32, h: f32, len: usize) c_int {
+    if (len == 0) {
+        return 0;
+    }
+
+    const out = z orelse return -1;
+    const x_ptr = x orelse return -1;
+    scProdF32(out[0..len], x_ptr[0..len], h);
+    return 0;
+}
+
+fn scProdI16Raw(z: ?[*]i16, x: ?[*]const i16, h: i16, len: usize) c_int {
+    if (len == 0) {
+        return 0;
+    }
+
+    const out = z orelse return -1;
+    const x_ptr = x orelse return -1;
+    scProdI16(out[0..len], x_ptr[0..len], h);
+    return 0;
+}
+
+fn scProdCf32Raw(
+    z: ?[*]f32,
+    x: ?[*]const f32,
+    h_re: f32,
+    h_im: f32,
+    len: usize,
+) c_int {
+    if (len == 0) {
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const out = z orelse return -1;
+    const x_ptr = x orelse return -1;
+    scProdCf32(out[0 .. len * 2], x_ptr[0 .. len * 2], h_re, h_im);
+    return 0;
+}
+
+fn scProdBf16Cf32Raw(
+    z: ?[*]u16,
+    x: ?[*]const u16,
+    h_re: f32,
+    h_im: f32,
+    len: usize,
+) c_int {
+    if (len == 0) {
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const out = z orelse return -1;
+    const x_ptr = x orelse return -1;
+    scProdBf16Cf32(out[0 .. len * 2], x_ptr[0 .. len * 2], h_re, h_im);
+    return 0;
+}
+
+fn scProdBf16F32Raw(z: ?[*]u16, x: ?[*]const u16, h: f32, len: usize) c_int {
+    if (len == 0) {
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const out = z orelse return -1;
+    const x_ptr = x orelse return -1;
+    scProdBf16F32(out[0 .. len * 2], x_ptr[0 .. len * 2], h);
+    return 0;
+}
+
+fn scProdCf32ToBf16F32Raw(z: ?[*]u16, x: ?[*]const f32, h: f32, len: usize) c_int {
+    if (len == 0) {
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) {
+        return -1;
+    }
+
+    const out = z orelse return -1;
+    const x_ptr = x orelse return -1;
+    scProdCf32ToBf16F32(out[0 .. len * 2], x_ptr[0 .. len * 2], h);
+    return 0;
 }
 
 fn prodF32Raw(z: ?[*]f32, x: ?[*]const f32, y: ?[*]const f32, len: usize) c_int {
@@ -866,6 +1029,62 @@ pub export fn srsvec_zig_accumulate_f32(
     result: ?*f32,
 ) callconv(.c) c_int {
     return accumulateF32Raw(x, len, result);
+}
+
+pub export fn srsvec_zig_sc_prod_f32(
+    z: ?[*]f32,
+    x: ?[*]const f32,
+    h: f32,
+    len: usize,
+) callconv(.c) c_int {
+    return scProdF32Raw(z, x, h, len);
+}
+
+pub export fn srsvec_zig_sc_prod_i16(
+    z: ?[*]i16,
+    x: ?[*]const i16,
+    h: i16,
+    len: usize,
+) callconv(.c) c_int {
+    return scProdI16Raw(z, x, h, len);
+}
+
+pub export fn srsvec_zig_sc_prod_cf32(
+    z: ?[*]f32,
+    x: ?[*]const f32,
+    h_re: f32,
+    h_im: f32,
+    len: usize,
+) callconv(.c) c_int {
+    return scProdCf32Raw(z, x, h_re, h_im, len);
+}
+
+pub export fn srsvec_zig_sc_prod_bf16_cf32(
+    z: ?[*]u16,
+    x: ?[*]const u16,
+    h_re: f32,
+    h_im: f32,
+    len: usize,
+) callconv(.c) c_int {
+    return scProdBf16Cf32Raw(z, x, h_re, h_im, len);
+}
+
+pub export fn srsvec_zig_sc_prod_bf16_f32(
+    z: ?[*]u16,
+    x: ?[*]const u16,
+    h: f32,
+    len: usize,
+) callconv(.c) c_int {
+    return scProdBf16F32Raw(z, x, h, len);
+}
+
+pub export fn srsvec_zig_sc_prod_cf32_to_bf16_f32(
+    z: ?[*]u16,
+    x: ?[*]const f32,
+    h: f32,
+    len: usize,
+) callconv(.c) c_int {
+    return scProdCf32ToBf16F32Raw(z, x, h, len);
 }
 
 pub export fn srsvec_zig_prod_f32(

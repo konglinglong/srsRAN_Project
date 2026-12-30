@@ -81,6 +81,28 @@ int srsvec_zig_clip_magnitude_f32(float* y,
 /// \brief Sums float samples into result; empty input produces 0.
 int srsvec_zig_accumulate_f32(const float* x, size_t len, float* result);
 
+/// \brief Multiplies a float vector by a scalar.
+int srsvec_zig_sc_prod_f32(float* z, const float* x, float h, size_t len);
+
+/// \brief Multiplies an i16 vector by a scalar using two's-complement wrapping arithmetic.
+int srsvec_zig_sc_prod_i16(int16_t* z, const int16_t* x, int16_t h, size_t len);
+
+/// \brief Multiplies interleaved complex float samples by a complex scalar.
+int srsvec_zig_sc_prod_cf32(float* z, const float* x, float h_re, float h_im, size_t len);
+
+/// \brief Multiplies interleaved complex bf16 samples by a complex float scalar.
+int srsvec_zig_sc_prod_bf16_cf32(uint16_t* z,
+                                 const uint16_t* x,
+                                 float h_re,
+                                 float h_im,
+                                 size_t len);
+
+/// \brief Multiplies interleaved complex bf16 samples by a float scalar.
+int srsvec_zig_sc_prod_bf16_f32(uint16_t* z, const uint16_t* x, float h, size_t len);
+
+/// \brief Scales interleaved complex float samples and converts them to complex bf16.
+int srsvec_zig_sc_prod_cf32_to_bf16_f32(uint16_t* z, const float* x, float h, size_t len);
+
 /// \brief Multiplies two float vectors entry-wise.
 int srsvec_zig_prod_f32(float* z, const float* x, const float* y, size_t len);
 
