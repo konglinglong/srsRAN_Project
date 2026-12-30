@@ -26,6 +26,9 @@
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/asn1/f1ap/f1ap_pdu_contents.h"
 #include "srsran/f1ap/f1ap_message.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_du;
@@ -104,7 +107,16 @@ void f1ap_du_removal_procedure::handle_f1_removal_response()
         name());
   } else if (transaction.response().has_value()) {
     const asn1::f1ap::successful_outcome_s& success = transaction.response().value();
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const bool type_valid =
+        success.value.type().value == f1ap_elem_procs_o::successful_outcome_c::types_opts::f1_removal_resp;
+    const bool tx_match = type_valid and success.value.f1_removal_resp()->transaction_id == transaction.id();
+    const uint32_t success_action = srsran_proto_zig_f1ap_du_removal_success_action(
+        type_valid ? 1 : 0, tx_match ? 1 : 0);
+    if (success_action == 0) {
+#else
     if (success.value.type().value != f1ap_elem_procs_o::successful_outcome_c::types_opts::f1_removal_resp) {
+#endif
       logger.warning("{}: Received unexpected F1AP PDU type \"{}\"", name(), success.value.type().to_string());
 
       cause_c cause;
@@ -112,14 +124,26 @@ void f1ap_du_removal_procedure::handle_f1_removal_response()
       cu_notifier.on_new_message(generate_error_indication(transaction.id(), {}, {}, cause));
       return;
     }
-    if (success.value.f1_removal_resp()->transaction_id != transaction.id()) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        success_action == 1
+#else
+        success.value.f1_removal_resp()->transaction_id != transaction.id()
+#endif
+    ) {
       logger.warning("{}: Received F1 Removal Response with wrong transaction ID.", name());
       return;
     }
     logger.debug("{}: F1 session successfully removed", name());
   } else {
     const asn1::f1ap::unsuccessful_outcome_s& unsuccess = transaction.response().error();
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const bool fail_type_valid =
+        unsuccess.value.type().value == f1ap_elem_procs_o::unsuccessful_outcome_c::types_opts::f1_removal_fail;
+    if (srsran_proto_zig_f1ap_du_removal_failure_action(fail_type_valid ? 1 : 0) == 0) {
+#else
     if (unsuccess.value.type().value != f1ap_elem_procs_o::unsuccessful_outcome_c::types_opts::f1_removal_fail) {
+#endif
       logger.warning("{}: Received unexpected F1AP PDU type \"{}\"", name(), unsuccess.value.type().to_string());
 
       cause_c cause;

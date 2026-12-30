@@ -87,7 +87,13 @@ void ue_context_release_routine::operator()(coro_context<async_task<cu_cp_ue_con
     // prepare F1AP UE Context Release Command and call F1AP notifier
     f1ap_ue_context_release_cmd.ue_index = command.ue_index;
     f1ap_ue_context_release_cmd.cause    = ngap_to_f1ap_cause(command.cause);
-    if (command.requires_rrc_release) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_cu_cp_rrc_release_required_action(command.requires_rrc_release ? 1 : 0) != 0
+#else
+        command.requires_rrc_release
+#endif
+    ) {
       f1ap_ue_context_release_cmd.rrc_release_pdu = release_context.rrc_release_pdu.copy();
       f1ap_ue_context_release_cmd.srb_id          = release_context.srb_id;
     }

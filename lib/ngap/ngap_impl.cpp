@@ -1063,7 +1063,13 @@ void ngap_impl::handle_error_indication(const asn1::ngap::error_ind_s& msg)
 
   // If an Error Indication was received while waiting for a UE Context Release Command, we consider the request failed
   // and release the UE locally.
-  if (ue_ctxt.release_requested) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_ngap_error_ind_local_release_action(ue_ctxt.release_requested ? 1 : 0) != 0
+#else
+      ue_ctxt.release_requested
+#endif
+  ) {
     ue_ctxt.release_requested = false;
     ue_ctxt.release_scheduled = true;
 

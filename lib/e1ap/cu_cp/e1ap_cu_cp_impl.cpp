@@ -195,7 +195,13 @@ e1ap_cu_cp_impl::handle_bearer_context_setup_request(const e1ap_bearer_context_s
 async_task<e1ap_bearer_context_modification_response>
 e1ap_cu_cp_impl::handle_bearer_context_modification_request(const e1ap_bearer_context_modification_request& request)
 {
-  if (!ue_ctxt_list.contains(request.ue_index)) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_ue_context_lookup_precheck(ue_ctxt_list.contains(request.ue_index) ? 1 : 0) != 0
+#else
+      !ue_ctxt_list.contains(request.ue_index)
+#endif
+  ) {
     logger.warning("ue={}: Dropping BearerContextModificationRequest. Bearer context does not exist", request.ue_index);
     return launch_async([](coro_context<async_task<e1ap_bearer_context_modification_response>>& ctx) mutable {
       CORO_BEGIN(ctx);
@@ -551,7 +557,13 @@ void e1ap_cu_cp_impl::handle_unsuccessful_outcome(const asn1::e1ap::unsuccessful
 
 void e1ap_cu_cp_impl::cancel_ue_tasks(ue_index_t ue_index)
 {
-  if (!ue_ctxt_list.contains(ue_index)) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_ue_context_lookup_precheck(ue_ctxt_list.contains(ue_index) ? 1 : 0) != 0
+#else
+      !ue_ctxt_list.contains(ue_index)
+#endif
+  ) {
     logger.info("ue={}: UE does not exist in the CU-CP", ue_index);
     return;
   }
@@ -562,7 +574,13 @@ void e1ap_cu_cp_impl::cancel_ue_tasks(ue_index_t ue_index)
 
 void e1ap_cu_cp_impl::update_ue_context(ue_index_t ue_index, ue_index_t old_ue_index)
 {
-  if (!ue_ctxt_list.contains(old_ue_index)) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_ue_context_lookup_precheck(ue_ctxt_list.contains(old_ue_index) ? 1 : 0) != 0
+#else
+      !ue_ctxt_list.contains(old_ue_index)
+#endif
+  ) {
     logger.warning("Failed to transfer E1AP UE context from ue={} to ue={}. Old UE context does not exist",
                    old_ue_index,
                    ue_index);
@@ -576,7 +594,13 @@ void e1ap_cu_cp_impl::update_ue_context(ue_index_t ue_index, ue_index_t old_ue_i
 
 void e1ap_cu_cp_impl::remove_bearer_context(ue_index_t ue_index)
 {
-  if (!ue_ctxt_list.contains(ue_index)) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_ue_context_lookup_precheck(ue_ctxt_list.contains(ue_index) ? 1 : 0) != 0
+#else
+      !ue_ctxt_list.contains(ue_index)
+#endif
+  ) {
     logger.debug("ue={}: UE context not found", ue_index);
     return;
   }

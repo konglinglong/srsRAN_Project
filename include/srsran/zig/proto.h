@@ -754,6 +754,19 @@ uint32_t srsran_proto_zig_e2sm_kpm_metric_supported_action(int no_label_present,
 /* NGAP PDU session items presence: 1 non-empty items, 0 empty. */
 uint32_t srsran_proto_zig_ngap_pdu_session_items_present(uint32_t item_count);
 
+
+/* F1AP DU removal success response action: 0 unexpected type, 1 transaction mismatch, 2 success. */
+uint32_t srsran_proto_zig_f1ap_du_removal_success_action(int type_valid, int tx_match);
+
+/* F1AP DU removal failure response action: 0 unexpected type, 1 expected removal failure. */
+uint32_t srsran_proto_zig_f1ap_du_removal_failure_action(int type_valid);
+
+/* NGAP ErrorIndication local release action: 1 if a release request is pending and must be released locally. */
+uint32_t srsran_proto_zig_ngap_error_ind_local_release_action(int release_requested);
+
+/* CU-CP RRC release inclusion action: 1 if RRC release PDU must be included in F1AP release. */
+uint32_t srsran_proto_zig_cu_cp_rrc_release_required_action(int requires_rrc_release);
+
 #ifdef __cplusplus
 }
 #endif

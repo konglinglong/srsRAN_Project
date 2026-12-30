@@ -900,3 +900,17 @@ test "M6 F1AP UE context alloc, RRC capability skip, E2SM metric support and NGA
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_pdu_session_items_present(0));
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_pdu_session_items_present(2));
 }
+
+test "M6 F1AP removal response, NGAP error indication and CU-CP RRC release decisions" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_removal_success_action(0, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_removal_success_action(1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_du_removal_success_action(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_removal_failure_action(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_removal_failure_action(1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_error_ind_local_release_action(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_error_ind_local_release_action(1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_rrc_release_required_action(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_rrc_release_required_action(1));
+}

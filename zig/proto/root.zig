@@ -2252,3 +2252,21 @@ pub export fn srsran_proto_zig_e2sm_kpm_metric_supported_action(
 pub export fn srsran_proto_zig_ngap_pdu_session_items_present(item_count: u32) callconv(.c) u32 {
     return if (item_count != 0) 1 else 0;
 }
+
+pub export fn srsran_proto_zig_f1ap_du_removal_success_action(type_valid: c_int, tx_match: c_int) callconv(.c) u32 {
+    if (type_valid == 0) return 0;
+    if (tx_match == 0) return 1;
+    return 2;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_removal_failure_action(type_valid: c_int) callconv(.c) u32 {
+    return if (type_valid != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_ngap_error_ind_local_release_action(release_requested: c_int) callconv(.c) u32 {
+    return if (release_requested != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_rrc_release_required_action(requires_rrc_release: c_int) callconv(.c) u32 {
+    return if (requires_rrc_release != 0) 1 else 0;
+}
