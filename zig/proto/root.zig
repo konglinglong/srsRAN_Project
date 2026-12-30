@@ -1937,3 +1937,24 @@ pub export fn srsran_proto_zig_f1ap_du_cu_id_update_action(
     if (local_id_invalid != 0 and peer_conflict == 0) return 1;
     return if (peer_conflict != 0) 3 else 2;
 }
+
+pub export fn srsran_proto_zig_f1ap_du_dl_rrc_state_pending(no_config: c_int, old_id_present: c_int) callconv(.c) u32 {
+    return if (no_config != 0 and old_id_present == 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_release_request_precheck(
+    ue_found: c_int,
+    gnb_cu_id_valid: c_int,
+    marked_for_release: c_int,
+) callconv(.c) u32 {
+    if (ue_found == 0) return 1;
+    if (gnb_cu_id_valid == 0) return 2;
+    if (marked_for_release != 0) return 3;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_release_request_cause(is_rlf_mac: c_int, is_rlf_rlc: c_int) callconv(.c) u32 {
+    if (is_rlf_rlc != 0) return 2;
+    if (is_rlf_mac != 0) return 1;
+    return 0;
+}

@@ -282,7 +282,13 @@ void f1ap_du_impl::handle_dl_rrc_message_transfer(const asn1::f1ap::dl_rrc_msg_t
     ue->context.gnb_cu_ue_f1ap_id = int_to_gnb_cu_ue_f1ap_id(msg->new_gnb_cu_ue_f1ap_id);
   }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_f1ap_du_dl_rrc_state_pending(
+          ue->context.rrc_state == f1ap_ue_context::ue_rrc_state::no_config ? 1 : 0,
+          msg->old_gnb_du_ue_f1ap_id_present ? 1 : 0) != 0) {
+#else
   if (ue->context.rrc_state == f1ap_ue_context::ue_rrc_state::no_config and not msg->old_gnb_du_ue_f1ap_id_present) {
+#endif
     // If the UE has no dedicated configuration yet, we assume that this DL RRC Message Transfer contains it (e.g.
     // RRC Setup or RRC Reconfiguration). The only exception is when this DL RRC Message Transfer is an RRC
     // Reestablishment. In such case, we let the following DL RRC Message Transfer (with RRC Reconfiguration) to be the
@@ -307,12 +313,26 @@ void f1ap_du_impl::handle_dl_rrc_message_transfer(const asn1::f1ap::dl_rrc_msg_t
 void f1ap_du_impl::handle_ue_context_release_request(const f1ap_ue_context_release_request& request)
 {
   f1ap_du_ue* ue = ues.find(request.ue_index);
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t release_precheck = srsran_proto_zig_f1ap_du_release_request_precheck(
+      ue != nullptr ? 1 : 0,
+      ue != nullptr and ue->context.gnb_cu_ue_f1ap_id != gnb_cu_ue_f1ap_id_t::invalid ? 1 : 0,
+      ue != nullptr and ue->context.marked_for_release ? 1 : 0);
+  if (release_precheck == 1) {
+#else
   if (ue == nullptr) {
+#endif
     logger.error("ue={}: Skipping UEContextReleaseRequest transmission. Cause: UE not found",
                  fmt::underlying(request.ue_index));
     return;
   }
-  if (ue->context.gnb_cu_ue_f1ap_id == gnb_cu_ue_f1ap_id_t::invalid) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      release_precheck == 2
+#else
+      ue->context.gnb_cu_ue_f1ap_id == gnb_cu_ue_f1ap_id_t::invalid
+#endif
+  ) {
     // The DU never received a F1AP PDU from the CU-CP assigning a gNB-CU-UE-F1AP-ID to the UE.
     logger.warning(
         "ue={} du_ue_id={}: Skipping UEContextReleaseRequest transmission. Cause: gNB-CU-UE-F1AP-ID does not exist",
@@ -321,7 +341,13 @@ void f1ap_du_impl::handle_ue_context_release_request(const f1ap_ue_context_relea
     return;
   }
 
-  if (ue->context.marked_for_release) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      release_precheck == 3
+#else
+      ue->context.marked_for_release
+#endif
+  ) {
     // UE context is already being released. Ignore the request.
     logger.debug("ue={} du_ue_id={}: Ignoring UEContextReleaseRequest. Cause: An UE Context Release procedure has "
                  "already started.",
@@ -339,6 +365,17 @@ void f1ap_du_impl::handle_ue_context_release_request(const f1ap_ue_context_relea
 
   // Set F1AP cause.
   using cause_type = f1ap_ue_context_release_request::cause_type;
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t cause_code = srsran_proto_zig_f1ap_du_release_request_cause(
+      request.cause == cause_type::rlf_mac ? 1 : 0, request.cause == cause_type::rlf_rlc ? 1 : 0);
+  if (cause_code == 2) {
+    rel_req->cause.set_radio_network().value = cause_radio_network_opts::rl_fail_rlc;
+  } else if (cause_code == 1) {
+    rel_req->cause.set_radio_network().value = cause_radio_network_opts::rl_fail_others;
+  } else {
+    rel_req->cause.set_radio_network().value = cause_radio_network_opts::cell_not_available;
+  }
+#else
   if (request.cause == cause_type::rlf_mac or request.cause == cause_type::rlf_rlc) {
     rel_req->cause.set_radio_network().value =
         (request.cause == cause_type::rlf_rlc ? cause_radio_network_opts::rl_fail_rlc
@@ -346,6 +383,7 @@ void f1ap_du_impl::handle_ue_context_release_request(const f1ap_ue_context_relea
   } else {
     rel_req->cause.set_radio_network().value = cause_radio_network_opts::cell_not_available;
   }
+#endif
 
   ue->f1ap_msg_notifier.on_new_message(msg);
 }

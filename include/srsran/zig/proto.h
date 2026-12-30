@@ -595,6 +595,15 @@ uint32_t srsran_proto_zig_ngap_pdu_session_request_precheck(int ue_context_exist
    Returns 0 keep current ID, 1 accept first/update ID, 2 inconsistent-pair error, 3 already-allocated error. */
 uint32_t srsran_proto_zig_f1ap_du_cu_id_update_action(int id_same, int local_id_invalid, int peer_conflict);
 
+
+/* F1AP DU DL RRC transfer and UE context release request decisions.
+   dl_rrc_state_pending: 1 if UE has no config and no old DU UE ID (mark config pending).
+   release_request_precheck: 0 proceed, 1 UE not found, 2 missing gNB-CU-UE-F1AP-ID, 3 already marked for release.
+   release_request_cause: 0 cell_not_available, 1 rl_fail_others, 2 rl_fail_rlc. */
+uint32_t srsran_proto_zig_f1ap_du_dl_rrc_state_pending(int no_config, int old_id_present);
+uint32_t srsran_proto_zig_f1ap_du_release_request_precheck(int ue_found, int gnb_cu_id_valid, int marked_for_release);
+uint32_t srsran_proto_zig_f1ap_du_release_request_cause(int is_rlf_mac, int is_rlf_rlc);
+
 #ifdef __cplusplus
 }
 #endif

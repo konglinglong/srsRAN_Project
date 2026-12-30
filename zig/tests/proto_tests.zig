@@ -683,3 +683,18 @@ test "M6 NGAP PDU session precheck and F1AP DU CU ID update action" {
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_du_cu_id_update_action(0, 0, 0));
     try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_f1ap_du_cu_id_update_action(0, 0, 1));
 }
+
+test "M6 F1AP DU DL RRC state and release request decisions" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_dl_rrc_state_pending(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_dl_rrc_state_pending(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_dl_rrc_state_pending(0, 0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_release_request_precheck(1, 1, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_release_request_precheck(0, 1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_du_release_request_precheck(1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_f1ap_du_release_request_precheck(1, 1, 1));
+
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_du_release_request_cause(0, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_release_request_cause(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_release_request_cause(0, 0));
+}
