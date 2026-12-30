@@ -587,6 +587,14 @@ uint32_t srsran_proto_zig_e1ap_cu_cp_release_cmd_precheck(int ue_context_exists,
 uint32_t srsran_proto_zig_rrc_s_measure_cfg_type(uint32_t measure_type);
 uint32_t srsran_proto_zig_rrc_rohc_type(uint32_t rohc_type);
 
+
+/* NGAP PDU session request precheck: 0 proceed, 1 UE context missing, 2 release scheduled. */
+uint32_t srsran_proto_zig_ngap_pdu_session_request_precheck(int ue_context_exists, int release_scheduled);
+
+/* F1AP DU gNB-CU UE F1AP ID update action.
+   Returns 0 keep current ID, 1 accept first/update ID, 2 inconsistent-pair error, 3 already-allocated error. */
+uint32_t srsran_proto_zig_f1ap_du_cu_id_update_action(int id_same, int local_id_invalid, int peer_conflict);
+
 #ifdef __cplusplus
 }
 #endif

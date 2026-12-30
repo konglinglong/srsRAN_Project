@@ -21,6 +21,9 @@
  */
 
 #include "f1ap_du_impl.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "../f1ap_asn1_utils.h"
 #include "asn1_helpers.h"
 #include "f1ap_du_connection_handler.h"
@@ -475,6 +478,23 @@ void f1ap_du_impl::handle_unsuccessful_outcome(const asn1::f1ap::unsuccessful_ou
 
 bool f1ap_du_impl::handle_rx_message_gnb_cu_ue_f1ap_id(f1ap_du_ue& ue, gnb_cu_ue_f1ap_id_t gnb_cu_ue_f1ap_id)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool id_same = ue.context.gnb_cu_ue_f1ap_id == gnb_cu_ue_f1ap_id;
+  const f1ap_du_ue* ue_cu_id = id_same ? nullptr : ues.find(gnb_cu_ue_f1ap_id);
+  const uint32_t update_action = srsran_proto_zig_f1ap_du_cu_id_update_action(
+      id_same ? 1 : 0,
+      ue.context.gnb_cu_ue_f1ap_id == gnb_cu_ue_f1ap_id_t::invalid ? 1 : 0,
+      ue_cu_id != nullptr ? 1 : 0);
+  if (update_action == 0) {
+    return true;
+  }
+  if (update_action == 1) {
+    ue.context.gnb_cu_ue_f1ap_id = gnb_cu_ue_f1ap_id;
+    return true;
+  }
+  cause_c cause;
+  if (update_action == 2) {
+#else
   if (ue.context.gnb_cu_ue_f1ap_id == gnb_cu_ue_f1ap_id) {
     // No update in gNB-CU UE F1AP ID.
     return true;
@@ -488,6 +508,7 @@ bool f1ap_du_impl::handle_rx_message_gnb_cu_ue_f1ap_id(f1ap_du_ue& ue, gnb_cu_ue
   }
   cause_c cause;
   if (ue_cu_id == nullptr) {
+#endif
     cause.set_radio_network().value = cause_radio_network_opts::unknown_or_inconsistent_pair_of_ue_f1ap_id;
     logger.warning("Discarding message. Cause: gNB-CU UE F1AP ID={} does not match existing context",
                    fmt::underlying(gnb_cu_ue_f1ap_id));

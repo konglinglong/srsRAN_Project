@@ -1918,3 +1918,22 @@ pub export fn srsran_proto_zig_rrc_s_measure_cfg_type(measure_type: u32) callcon
 pub export fn srsran_proto_zig_rrc_rohc_type(rohc_type: u32) callconv(.c) u32 {
     return if (rohc_type <= 1) rohc_type else 0xffffffff;
 }
+
+pub export fn srsran_proto_zig_ngap_pdu_session_request_precheck(
+    ue_context_exists: c_int,
+    release_scheduled: c_int,
+) callconv(.c) u32 {
+    if (ue_context_exists == 0) return 1;
+    if (release_scheduled != 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_cu_id_update_action(
+    id_same: c_int,
+    local_id_invalid: c_int,
+    peer_conflict: c_int,
+) callconv(.c) u32 {
+    if (id_same != 0) return 0;
+    if (local_id_invalid != 0 and peer_conflict == 0) return 1;
+    return if (peer_conflict != 0) 3 else 2;
+}

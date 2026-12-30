@@ -672,3 +672,14 @@ test "M6 E1AP release precheck and RRC s-Measure/ROHC selections" {
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_rohc_type(1));
     try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_rrc_rohc_type(2));
 }
+
+test "M6 NGAP PDU session precheck and F1AP DU CU ID update action" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_pdu_session_request_precheck(1, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_pdu_session_request_precheck(0, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_ngap_pdu_session_request_precheck(1, 1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_cu_id_update_action(1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_cu_id_update_action(0, 1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_du_cu_id_update_action(0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_f1ap_du_cu_id_update_action(0, 0, 1));
+}

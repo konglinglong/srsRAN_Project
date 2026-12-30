@@ -40,6 +40,9 @@
 #include "srsran/ngap/ngap_setup.h"
 #include "srsran/ngap/ngap_types.h"
 #include "srsran/ran/cause/ngap_cause.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace asn1::ngap;
@@ -514,7 +517,16 @@ void ngap_impl::handle_pdu_session_resource_setup_request(const asn1::ngap::pdu_
     metrics_handler.aggregate_requested_pdu_session(ngap_asn1_to_s_nssai(pdu_session.s_nssai));
   }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool setup_ue_exists = ue_ctxt_list.contains(uint_to_ran_ue_id(request->ran_ue_ngap_id));
+  const bool setup_release_scheduled =
+      setup_ue_exists and ue_ctxt_list[uint_to_ran_ue_id(request->ran_ue_ngap_id)].release_scheduled;
+  const uint32_t setup_precheck = srsran_proto_zig_ngap_pdu_session_request_precheck(
+      setup_ue_exists ? 1 : 0, setup_release_scheduled ? 1 : 0);
+  if (setup_precheck == 1) {
+#else
   if (!ue_ctxt_list.contains(uint_to_ran_ue_id(request->ran_ue_ngap_id))) {
+#endif
     logger.warning("ran_ue={} amf_ue={}: Dropping PDUSessionResourceSetupRequest. UE context does not exist",
                    request->ran_ue_ngap_id,
                    request->amf_ue_ngap_id);
@@ -524,7 +536,13 @@ void ngap_impl::handle_pdu_session_resource_setup_request(const asn1::ngap::pdu_
 
   ngap_ue_context& ue_ctxt = ue_ctxt_list[uint_to_ran_ue_id(request->ran_ue_ngap_id)];
 
-  if (ue_ctxt.release_scheduled) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      setup_precheck == 2
+#else
+      ue_ctxt.release_scheduled
+#endif
+  ) {
     ue_ctxt.logger.log_info("Dropping PDUSessionResourceSetupRequest. UE is already scheduled for release");
     stored_error_indications.emplace(ue_ctxt.ue_ids.ue_index,
                                      error_indication_request_t{ngap_cause_radio_network_t::interaction_with_other_proc,
@@ -574,7 +592,16 @@ void ngap_impl::handle_pdu_session_resource_setup_request(const asn1::ngap::pdu_
 
 void ngap_impl::handle_pdu_session_resource_modify_request(const asn1::ngap::pdu_session_res_modify_request_s& request)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool modify_ue_exists = ue_ctxt_list.contains(uint_to_ran_ue_id(request->ran_ue_ngap_id));
+  const bool modify_release_scheduled =
+      modify_ue_exists and ue_ctxt_list[uint_to_ran_ue_id(request->ran_ue_ngap_id)].release_scheduled;
+  const uint32_t modify_precheck = srsran_proto_zig_ngap_pdu_session_request_precheck(
+      modify_ue_exists ? 1 : 0, modify_release_scheduled ? 1 : 0);
+  if (modify_precheck == 1) {
+#else
   if (!ue_ctxt_list.contains(uint_to_ran_ue_id(request->ran_ue_ngap_id))) {
+#endif
     logger.warning("ran_ue={} amf_ue={}: Dropping PDUSessionResourceModifyRequest. UE context does not exist",
                    request->ran_ue_ngap_id,
                    request->amf_ue_ngap_id);
@@ -583,7 +610,13 @@ void ngap_impl::handle_pdu_session_resource_modify_request(const asn1::ngap::pdu
   }
 
   ngap_ue_context& ue_ctxt = ue_ctxt_list[uint_to_ran_ue_id(request->ran_ue_ngap_id)];
-  if (ue_ctxt.release_scheduled) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      modify_precheck == 2
+#else
+      ue_ctxt.release_scheduled
+#endif
+  ) {
     ue_ctxt.logger.log_info("Dropping PDUSessionResourceModifyRequest. UE is already scheduled for release");
     stored_error_indications.emplace(ue_ctxt.ue_ids.ue_index,
                                      error_indication_request_t{ngap_cause_radio_network_t::interaction_with_other_proc,
@@ -635,7 +668,16 @@ void ngap_impl::handle_pdu_session_resource_modify_request(const asn1::ngap::pdu
 
 void ngap_impl::handle_pdu_session_resource_release_command(const asn1::ngap::pdu_session_res_release_cmd_s& command)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool release_ue_exists = ue_ctxt_list.contains(uint_to_ran_ue_id(command->ran_ue_ngap_id));
+  const bool release_scheduled =
+      release_ue_exists and ue_ctxt_list[uint_to_ran_ue_id(command->ran_ue_ngap_id)].release_scheduled;
+  const uint32_t release_precheck = srsran_proto_zig_ngap_pdu_session_request_precheck(
+      release_ue_exists ? 1 : 0, release_scheduled ? 1 : 0);
+  if (release_precheck == 1) {
+#else
   if (!ue_ctxt_list.contains(uint_to_ran_ue_id(command->ran_ue_ngap_id))) {
+#endif
     logger.warning("ran_ue={} amf_ue={}: Dropping PDUSessionResourceReleaseCommand. UE context does not exist",
                    command->ran_ue_ngap_id,
                    command->amf_ue_ngap_id);
@@ -645,7 +687,13 @@ void ngap_impl::handle_pdu_session_resource_release_command(const asn1::ngap::pd
 
   ngap_ue_context& ue_ctxt = ue_ctxt_list[uint_to_ran_ue_id(command->ran_ue_ngap_id)];
 
-  if (ue_ctxt.release_scheduled) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      release_precheck == 2
+#else
+      ue_ctxt.release_scheduled
+#endif
+  ) {
     ue_ctxt.logger.log_info("Dropping PDUSessionResourceReleaseCommand. UE is already scheduled for release");
     stored_error_indications.emplace(ue_ctxt.ue_ids.ue_index,
                                      error_indication_request_t{ngap_cause_radio_network_t::interaction_with_other_proc,
