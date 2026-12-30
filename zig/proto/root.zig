@@ -2118,3 +2118,30 @@ pub export fn srsran_proto_zig_ngap_release_cmd_precheck(release_scheduled: c_in
 pub export fn srsran_proto_zig_ngap_pdu_timer_release_action(amf_ue_id_valid: c_int) callconv(.c) u32 {
     return if (amf_ue_id_valid != 0) 1 else 0;
 }
+
+pub export fn srsran_proto_zig_f1ap_du_cfg_update_ack_decision(
+    failed_count: u32,
+    requested_count: u32,
+) callconv(.c) u32 {
+    if (failed_count != 0 and failed_count == requested_count) return 1;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_e2_ric_control_precheck(
+    e2sm_present: c_int,
+    service_present: c_int,
+    request_supported: c_int,
+) callconv(.c) u32 {
+    if (e2sm_present == 0) return 1;
+    if (service_present == 0) return 2;
+    if (request_supported == 0) return 3;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_up_ue_lookup_precheck(ue_exists: c_int) callconv(.c) u32 {
+    return if (ue_exists != 0) 0 else 1;
+}
+
+pub export fn srsran_proto_zig_ue_capacity_available(current_ues: u32, max_ues: u32) callconv(.c) u32 {
+    return if (current_ues < max_ues) 1 else 0;
+}

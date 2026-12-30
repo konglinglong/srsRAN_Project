@@ -42,7 +42,13 @@ void e2_ric_control_procedure::operator()(coro_context<async_task<void>>& ctx)
   CORO_BEGIN(ctx);
   e2sm_iface = e2sm_mng.get_e2sm_interface(e2_request.request->ran_function_id);
 
-  if (!e2sm_iface) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e2_ric_control_precheck(e2sm_iface != nullptr ? 1 : 0, 1, 1) != 0
+#else
+      !e2sm_iface
+#endif
+  ) {
     logger.error("RAN function ID not supported");
     CORO_EARLY_RETURN();
   }
@@ -50,12 +56,30 @@ void e2_ric_control_procedure::operator()(coro_context<async_task<void>>& ctx)
   ric_ctrl_req    = e2sm_iface->get_e2sm_packer().handle_packed_ric_control_request(e2_request.request);
   control_service = e2sm_iface->get_e2sm_control_service(ric_ctrl_req);
 
-  if (!control_service) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e2_ric_control_precheck(
+          1,
+          control_service != nullptr ? 1 : 0,
+          (control_service != nullptr and control_service->control_request_supported(ric_ctrl_req)) ? 1 : 0) == 2
+#else
+      !control_service
+#endif
+  ) {
     logger.error("RIC Control Service not supported");
     CORO_EARLY_RETURN();
   }
 
-  if (!control_service->control_request_supported(ric_ctrl_req)) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e2_ric_control_precheck(
+          1,
+          1,
+          (control_service != nullptr and control_service->control_request_supported(ric_ctrl_req)) ? 1 : 0) == 3
+#else
+      !control_service->control_request_supported(ric_ctrl_req)
+#endif
+  ) {
     logger.error("RIC Control Request not supported");
     CORO_EARLY_RETURN();
   }

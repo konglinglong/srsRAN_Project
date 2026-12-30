@@ -24,6 +24,9 @@
 #include "../../asn1_helpers.h"
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/f1ap/f1ap_message.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "srsran/f1ap/f1ap_message_notifier.h"
 
 using namespace srsran;
@@ -80,6 +83,11 @@ void gnb_cu_configuration_update_procedure::send_response()
 
   f1ap_message msg;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool is_ack = srsran_proto_zig_f1ap_du_cfg_update_ack_decision(
+                           static_cast<uint32_t>(du_resp.cells_failed_to_activate.size()),
+                           static_cast<uint32_t>(request->cells_to_be_activ_list.size())) == 0;
+#else
   bool is_ack = true;
 
   if (not du_resp.cells_failed_to_activate.empty()) {
@@ -87,6 +95,7 @@ void gnb_cu_configuration_update_procedure::send_response()
       is_ack = false;
     }
   }
+#endif
 
   if (is_ack) {
     msg.pdu.set_successful_outcome().load_info_obj(ASN1_F1AP_ID_GNB_CU_CFG_UPD);

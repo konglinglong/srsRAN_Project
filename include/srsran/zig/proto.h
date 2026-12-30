@@ -689,6 +689,19 @@ uint32_t srsran_proto_zig_ngap_release_cmd_precheck(int release_scheduled);
 /* NGAP PDU session timer expiry release action: 0 release locally from DU, 1 request UE release. */
 uint32_t srsran_proto_zig_ngap_pdu_timer_release_action(int amf_ue_id_valid);
 
+
+/* F1AP DU gNB-CU configuration update ack decision: 0 ACK, 1 failure (all requested cells failed). */
+uint32_t srsran_proto_zig_f1ap_du_cfg_update_ack_decision(uint32_t failed_count, uint32_t requested_count);
+
+/* E2 RIC control precheck: 0 proceed, 1 E2SM missing, 2 control service missing, 3 request unsupported. */
+uint32_t srsran_proto_zig_e2_ric_control_precheck(int e2sm_present, int service_present, int request_supported);
+
+/* CU-UP UE context lookup precheck: 0 proceed, 1 missing. */
+uint32_t srsran_proto_zig_cu_up_ue_lookup_precheck(int ue_exists);
+
+/* UE capacity check: 1 if current UE count is below max, 0 if full. */
+uint32_t srsran_proto_zig_ue_capacity_available(uint32_t current_ues, uint32_t max_ues);
+
 #ifdef __cplusplus
 }
 #endif

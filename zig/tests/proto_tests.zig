@@ -814,3 +814,22 @@ test "M6 E1AP CU-UP mod result, CU-CP activation and NGAP release decisions" {
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_pdu_timer_release_action(0));
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_pdu_timer_release_action(1));
 }
+
+test "M6 F1AP cfg update, E2 RIC control, CU-UP UE lookup and capacity decisions" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_cfg_update_ack_decision(0, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_cfg_update_ack_decision(1, 2));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_cfg_update_ack_decision(2, 2));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_cfg_update_ack_decision(1, 1));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2_ric_control_precheck(0, 1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e2_ric_control_precheck(1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e2_ric_control_precheck(1, 1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2_ric_control_precheck(1, 1, 1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_ue_lookup_precheck(1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_ue_lookup_precheck(0));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ue_capacity_available(0, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ue_capacity_available(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ue_capacity_available(2, 1));
+}

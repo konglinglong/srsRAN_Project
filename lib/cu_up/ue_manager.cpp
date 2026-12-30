@@ -85,7 +85,13 @@ ue_context* ue_manager::find_ue(ue_index_t ue_index)
 
 ue_context* ue_manager::add_ue(const ue_context_cfg& ue_cfg)
 {
-  if (ue_db.size() >= MAX_NOF_UES) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_ue_capacity_available(static_cast<uint32_t>(ue_db.size()), MAX_NOF_UES) == 0
+#else
+      ue_db.size() >= MAX_NOF_UES
+#endif
+  ) {
     logger.error("Can't add new UE. Max number of UEs reached.");
     return nullptr;
   }
@@ -186,7 +192,13 @@ ue_index_t ue_manager::get_next_ue_index()
 void ue_manager::schedule_ue_async_task(ue_index_t ue_index, async_task<void> task)
 {
   ue_context* ue_ctx = find_ue(ue_index);
-  if (ue_ctx == nullptr) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_cu_up_ue_lookup_precheck(ue_ctx != nullptr ? 1 : 0) != 0
+#else
+      ue_ctx == nullptr
+#endif
+  ) {
     logger.error("Cannot schedule UE task, could not find UE. ue_index={}", fmt::underlying(ue_index));
     return;
   }
@@ -196,7 +208,13 @@ void ue_manager::schedule_ue_async_task(ue_index_t ue_index, async_task<void> ta
 async_task<bool> ue_manager::schedule_and_wait_ue_removal(ue_index_t ue_index)
 {
   ue_context* ue_ctx = find_ue(ue_index);
-  if (ue_ctx == nullptr) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_cu_up_ue_lookup_precheck(ue_ctx != nullptr ? 1 : 0) != 0
+#else
+      ue_ctx == nullptr
+#endif
+  ) {
     logger.error("Cannot schedule UE removal, could not find UE. ue_index={}", fmt::underlying(ue_index));
     return launch_async([](coro_context<async_task<bool>>& ctx) mutable {
       CORO_BEGIN(ctx);

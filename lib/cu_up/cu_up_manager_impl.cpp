@@ -138,7 +138,13 @@ async_task<e1ap_bearer_context_modification_response>
 cu_up_manager_impl::handle_bearer_context_modification_request(const e1ap_bearer_context_modification_request& msg)
 {
   ue_context* ue_ctxt = ue_mng->find_ue(msg.ue_index);
-  if (ue_ctxt == nullptr) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_cu_up_ue_lookup_precheck(ue_ctxt != nullptr ? 1 : 0) != 0
+#else
+      ue_ctxt == nullptr
+#endif
+  ) {
     logger.error("Could not find UE context");
     return launch_async([](coro_context<async_task<e1ap_bearer_context_modification_response>>& ctx) {
       CORO_BEGIN(ctx);
@@ -157,7 +163,13 @@ async_task<void>
 cu_up_manager_impl::handle_bearer_context_release_command(const e1ap_bearer_context_release_command& msg)
 {
   ue_context* ue_ctxt = ue_mng->find_ue(msg.ue_index);
-  if (ue_ctxt == nullptr) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_cu_up_ue_lookup_precheck(ue_ctxt != nullptr ? 1 : 0) != 0
+#else
+      ue_ctxt == nullptr
+#endif
+  ) {
     logger.error("ue={}: Discarding E1 Bearer Context Release Command. UE context not found",
                  fmt::underlying(msg.ue_index));
     return launch_async([](coro_context<async_task<void>>& ctx) {
@@ -225,7 +237,13 @@ void cu_up_manager_impl::handle_pdcp_protocol_failure(ue_index_t ue_index)
 void cu_up_manager_impl::handle_pdcp_max_count_reached(ue_index_t ue_index)
 {
   ue_context* ue_ctxt = ue_mng->find_ue(ue_index);
-  if (ue_ctxt == nullptr) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_cu_up_ue_lookup_precheck(ue_ctxt != nullptr ? 1 : 0) != 0
+#else
+      ue_ctxt == nullptr
+#endif
+  ) {
     logger.error("ue={}: Reached PDCP MAX count, but could not find UE context", ue_index);
     return;
   }
