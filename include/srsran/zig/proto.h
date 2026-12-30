@@ -474,6 +474,16 @@ uint32_t srsran_proto_zig_f1ap_cu_cfg_update_result_action(int transaction_valid
                                                             int has_response,
                                                             int response_has_value);
 
+
+/* E2SM-KPM metric definition validation and level filtering. */
+uint32_t srsran_proto_zig_e2sm_kpm_validate_metric_definition(uint32_t supported_labels,
+                                                              uint32_t optional_labels,
+                                                              uint32_t supported_levels,
+                                                              uint32_t optional_levels,
+                                                              int      cell_id_required,
+                                                              int      cell_scope_supported);
+uint32_t srsran_proto_zig_e2sm_kpm_metric_in_level(uint32_t requested_level, uint32_t supported_levels);
+
 #ifdef __cplusplus
 }
 #endif

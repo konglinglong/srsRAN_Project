@@ -1625,3 +1625,28 @@ pub export fn srsran_proto_zig_f1ap_cu_cfg_update_result_action(
     if (transaction_valid == 0 or aborted != 0 or has_response == 0) return 0;
     return if (response_has_value != 0) 1 else 2;
 }
+
+pub export fn srsran_proto_zig_e2sm_kpm_validate_metric_definition(
+    supported_labels: u32,
+    optional_labels: u32,
+    supported_levels: u32,
+    optional_levels: u32,
+    cell_id_required: c_int,
+    cell_scope_supported: c_int,
+) callconv(.c) u32 {
+    var mask: u32 = 0;
+    const no_label: u32 = 1;
+    if ((supported_labels & ~(optional_labels | no_label)) != 0) mask |= 1;
+    if ((supported_levels & ~optional_levels) != 0) mask |= 2;
+    if (cell_id_required != 0 and cell_scope_supported == 0) mask |= 4;
+    return mask;
+}
+
+pub export fn srsran_proto_zig_e2sm_kpm_metric_in_level(
+    requested_level: u32,
+    supported_levels: u32,
+) callconv(.c) u32 {
+    const e2_node_match = (requested_level & 1) != 0 and (supported_levels & 1) != 0;
+    const ue_match = (requested_level & 2) != 0 and (supported_levels & 2) != 0;
+    return if (e2_node_match or ue_match) 1 else 0;
+}

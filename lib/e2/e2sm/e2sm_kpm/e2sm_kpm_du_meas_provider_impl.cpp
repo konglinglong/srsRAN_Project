@@ -21,6 +21,9 @@
  */
 
 #include "e2sm_kpm_du_meas_provider_impl.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace asn1::e2ap;
 using namespace asn1::e2sm;
@@ -132,6 +135,25 @@ bool e2sm_kpm_du_meas_provider_impl::check_e2sm_kpm_metrics_definitions(span<con
       continue;
     }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const uint32_t mismatch = srsran_proto_zig_e2sm_kpm_validate_metric_definition(
+        supported_metric.second.supported_labels,
+        it->optional_labels,
+        supported_metric.second.supported_levels,
+        it->optional_levels,
+        is_cell_id_required(*it) ? 1 : 0,
+        supported_metric.second.cell_scope_supported ? 1 : 0);
+    if ((mismatch & 1U) != 0) {
+      logger.debug("Wrong definition of the supported metric: \"{}\", labels cannot be supported.", metric_name);
+    }
+    if ((mismatch & 2U) != 0) {
+      logger.debug("Wrong definition of the supported metric: \"{}\", level cannot be supported.", metric_name);
+    }
+    if ((mismatch & 4U) != 0) {
+      logger.debug("Wrong definition of the supported metric: \"{}\", cell scope has to be supported.",
+                   metric_name.c_str());
+    }
+#else
     if (supported_metric.second.supported_labels & ~(it->optional_labels | e2sm_kpm_label_enum::NO_LABEL)) {
       logger.debug("Wrong definition of the supported metric: \"{}\", labels cannot be supported.", metric_name);
     }
@@ -144,6 +166,7 @@ bool e2sm_kpm_du_meas_provider_impl::check_e2sm_kpm_metrics_definitions(span<con
       logger.debug("Wrong definition of the supported metric: \"{}\", cell scope has to be supported.",
                    metric_name.c_str());
     }
+#endif
   }
   return true;
 }
@@ -199,11 +222,18 @@ std::vector<std::string> e2sm_kpm_du_meas_provider_impl::get_supported_metric_na
 {
   std::vector<std::string> metrics;
   for (auto& m : supported_metrics) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+    if (srsran_proto_zig_e2sm_kpm_metric_in_level(
+            static_cast<uint32_t>(level), static_cast<uint32_t>(m.second.supported_levels)) != 0) {
+      metrics.push_back(m.first);
+    }
+#else
     if ((level & E2_NODE_LEVEL) and (m.second.supported_levels & E2_NODE_LEVEL)) {
       metrics.push_back(m.first);
     } else if ((level & UE_LEVEL) and (m.second.supported_levels & UE_LEVEL)) {
       metrics.push_back(m.first);
     }
+#endif
   }
   return metrics;
 }

@@ -523,3 +523,15 @@ test "M6 NGAP release and F1AP DU/CU setup result decisions" {
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_cu_cfg_update_result_action(1, 0, 1, 1));
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_cu_cfg_update_result_action(1, 0, 1, 0));
 }
+
+test "M6 E2SM-KPM metric definition validation and level filter" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_validate_metric_definition(1, 1, 3, 3, 0, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_kpm_validate_metric_definition(4, 1, 3, 3, 0, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e2sm_kpm_validate_metric_definition(1, 1, 4, 3, 0, 0));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_e2sm_kpm_validate_metric_definition(1, 1, 3, 3, 1, 0));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_kpm_metric_in_level(1, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_kpm_metric_in_level(2, 2));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_metric_in_level(1, 2));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_metric_in_level(4, 4));
+}
