@@ -276,3 +276,38 @@ test "FAPI adaptor PUSCH FAPI-to-PHY conversion" {
     try std.testing.expectEqual(@as(u32, 1), out.out_csi_part2_present);
     try std.testing.expectApproxEqAbs(@as(f32, 19.3), out.out_target_code_rate, 0.001);
 }
+
+test "FAPI adaptor PUCCH conversions" {
+    var in = std.mem.zeroes(fapi.PucchPhyConfig);
+    in.format_type = 2;
+    in.nid_pucch_hopping = 11;
+    in.nid_pucch_scrambling = 22;
+    in.nid0_pucch_dmrs_scrambling = 33;
+    in.sr_bit_len = 1;
+    in.bit_len_harq = 7;
+    in.csi_part1_bit_length = 9;
+    in.intra_slot_frequency_hopping = 1;
+    in.second_hop_prb = 5;
+    var out: fapi.PucchPhyConfig = undefined;
+    fapi.srsran_fapi_zig_convert_pucch_fapi_to_phy(&in, &out);
+    try std.testing.expectEqual(@as(u32, 22), out.out_n_id);
+    try std.testing.expectEqual(@as(u32, 33), out.out_n_id_0);
+    try std.testing.expectEqual(@as(u32, 1), out.out_sr_opportunity);
+    try std.testing.expectEqual(@as(u32, 1), out.out_second_hop_present);
+    try std.testing.expectEqual(@as(u32, 5), out.out_second_hop_prb);
+    try std.testing.expectEqual(@as(u32, 7), out.out_nof_harq_ack);
+    try std.testing.expectEqual(@as(u32, 9), out.out_nof_csi_part1);
+
+    var min = std.mem.zeroes(fapi.PucchMacConfig);
+    min.format_type = 4;
+    min.sr_bits = 3;
+    min.second_hop_start = 12;
+    min.second_hop_length = 4;
+    min.f4_orthog_seq_idx = 2;
+    var mout: fapi.PucchMacConfig = undefined;
+    fapi.srsran_fapi_zig_convert_pucch_mac_to_fapi(&min, &mout);
+    try std.testing.expectEqual(@as(u32, 1), mout.out_intra_slot_frequency_hopping);
+    try std.testing.expectEqual(@as(u32, 12), mout.out_second_hop_prb);
+    try std.testing.expectEqual(@as(u32, 3), mout.out_sr_bits);
+    try std.testing.expectEqual(@as(u32, 3), mout.out_m0);
+}

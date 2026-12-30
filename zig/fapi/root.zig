@@ -677,3 +677,138 @@ pub export fn srsran_fapi_zig_convert_pusch_fapi_to_phy(
         out.out_csi_part2_present = 0;
     }
 }
+
+pub const PucchPhyConfig = extern struct {
+    sfn: u32,
+    slot: u32,
+    scs: u32,
+    rnti: u32,
+    bwp_size: u32,
+    bwp_start: u32,
+    cp: u32,
+    format_type: u32,
+    prb_start: u32,
+    prb_size: u32,
+    start_symbol_index: u32,
+    nr_of_symbols: u32,
+    intra_slot_frequency_hopping: u32,
+    second_hop_prb: u32,
+    nid_pucch_hopping: u32,
+    initial_cyclic_shift: u32,
+    nid_pucch_scrambling: u32,
+    time_domain_occ_index: u32,
+    nid0_pucch_dmrs_scrambling: u32,
+    sr_bit_len: u32,
+    bit_len_harq: u32,
+    csi_part1_bit_length: u32,
+    add_dmrs_flag: u32,
+    pi2_bpsk: u32,
+    pre_dft_occ_idx: u32,
+    pre_dft_occ_len: u32,
+    out_format: u32,
+    out_second_hop_present: u32,
+    out_second_hop_prb: u32,
+    out_sr_opportunity: u32,
+    out_context_has_f0_f1: u32,
+    out_n_id: u32,
+    out_n_id_0: u32,
+    out_n_id_hopping: u32,
+    out_n_id_scrambling: u32,
+    out_nof_harq_ack: u32,
+    out_nof_sr: u32,
+    out_nof_csi_part1: u32,
+    out_nof_csi_part2: u32,
+    out_initial_cyclic_shift: u32,
+    out_nof_symbols: u32,
+    out_start_symbol_index: u32,
+    out_time_domain_occ: u32,
+    out_additional_dmrs: u32,
+    out_pi2_bpsk: u32,
+    out_occ_index: u32,
+    out_occ_length: u32,
+};
+comptime {
+    if (@sizeOf(PucchPhyConfig) != 188) @compileError("unexpected PucchPhyConfig size");
+}
+
+pub export fn srsran_fapi_zig_convert_pucch_fapi_to_phy(
+    in_opt: ?*const PucchPhyConfig,
+    out_opt: ?*PucchPhyConfig,
+) callconv(.c) void {
+    const in = in_opt orelse return;
+    const out = out_opt orelse return;
+    out.* = in.*;
+    const fmt = in.format_type;
+    out.out_format = fmt;
+    out.out_second_hop_present = if (in.intra_slot_frequency_hopping != 0) 1 else 0;
+    out.out_second_hop_prb = in.second_hop_prb;
+    out.out_sr_opportunity = if (in.sr_bit_len == 1) 1 else 0;
+    out.out_context_has_f0_f1 = if (fmt == 0 or fmt == 1) 1 else 0;
+    out.out_n_id = switch (fmt) {
+        0, 1, 3, 4 => in.nid_pucch_hopping,
+        2 => in.nid_pucch_scrambling,
+        else => 0,
+    };
+    out.out_n_id_0 = if (fmt == 2) in.nid0_pucch_dmrs_scrambling else 0;
+    out.out_n_id_hopping = in.nid_pucch_hopping;
+    out.out_n_id_scrambling = in.nid_pucch_scrambling;
+    out.out_nof_harq_ack = in.bit_len_harq;
+    out.out_nof_sr = in.sr_bit_len;
+    out.out_nof_csi_part1 = if (fmt >= 2) in.csi_part1_bit_length else 0;
+    out.out_nof_csi_part2 = 0;
+    out.out_initial_cyclic_shift = in.initial_cyclic_shift;
+    out.out_nof_symbols = in.nr_of_symbols;
+    out.out_start_symbol_index = in.start_symbol_index;
+    out.out_time_domain_occ = in.time_domain_occ_index;
+    out.out_additional_dmrs = if (fmt == 3 or fmt == 4) (if (in.add_dmrs_flag != 0) @as(u32, 1) else 0) else 0;
+    out.out_pi2_bpsk = if (fmt == 3 or fmt == 4) (if (in.pi2_bpsk != 0) @as(u32, 1) else 0) else 0;
+    out.out_occ_index = if (fmt == 4) in.pre_dft_occ_idx else 0;
+    out.out_occ_length = if (fmt == 4) in.pre_dft_occ_len else 0;
+}
+
+pub const PucchMacConfig = extern struct {
+    format_type: u32,
+    sr_bits: u32,
+    harq_ack_nof_bits: u32,
+    csi_part1_nof_bits: u32,
+    second_hop_start: u32,
+    second_hop_length: u32,
+    f4_orthog_seq_idx: u32,
+    out_intra_slot_frequency_hopping: u32,
+    out_second_hop_prb: u32,
+    out_sr_bits: u32,
+    out_m0: u32,
+};
+comptime {
+    if (@sizeOf(PucchMacConfig) != 44) @compileError("unexpected PucchMacConfig size");
+}
+
+pub export fn srsran_fapi_zig_convert_pucch_mac_to_fapi(
+    in_opt: ?*const PucchMacConfig,
+    out_opt: ?*PucchMacConfig,
+) callconv(.c) void {
+    const in = in_opt orelse return;
+    const out = out_opt orelse return;
+    out.* = in.*;
+    out.out_intra_slot_frequency_hopping = if (in.second_hop_length != 0) 1 else 0;
+    out.out_second_hop_prb = in.second_hop_start;
+    out.out_sr_bits = switch (in.sr_bits) {
+        0 => 0,
+        1 => 1,
+        2 => 2,
+        3 => 3,
+        4 => 4,
+        else => 0,
+    };
+    if (in.format_type == 4) {
+        out.out_m0 = switch (in.f4_orthog_seq_idx) {
+            0 => 0,
+            1 => 6,
+            2 => 3,
+            3 => 9,
+            else => 0,
+        };
+    } else {
+        out.out_m0 = 0;
+    }
+}

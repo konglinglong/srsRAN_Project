@@ -247,6 +247,33 @@ void srsran_fapi_zig_convert_pusch_fapi_to_phy(const struct srsran_fapi_zig_pusc
 float srsran_fapi_zig_alpha_scaling_to_float(uint32_t alpha_scaling);
 uint32_t srsran_fapi_zig_uci_part2_map_scope(uint32_t scope);
 
+
+/// \\brief PUCCH FAPI->PHY field conversion input/output.
+struct srsran_fapi_zig_pucch_phy_config {
+  uint32_t sfn, slot, scs, rnti, bwp_size, bwp_start, cp, format_type;
+  uint32_t prb_start, prb_size, start_symbol_index, nr_of_symbols;
+  uint32_t intra_slot_frequency_hopping, second_hop_prb;
+  uint32_t nid_pucch_hopping, initial_cyclic_shift, nid_pucch_scrambling, time_domain_occ_index;
+  uint32_t nid0_pucch_dmrs_scrambling, sr_bit_len, bit_len_harq, csi_part1_bit_length;
+  uint32_t add_dmrs_flag, pi2_bpsk, pre_dft_occ_idx, pre_dft_occ_len;
+  uint32_t out_format, out_second_hop_present, out_second_hop_prb, out_sr_opportunity, out_context_has_f0_f1;
+  uint32_t out_n_id, out_n_id_0, out_n_id_hopping, out_n_id_scrambling;
+  uint32_t out_nof_harq_ack, out_nof_sr, out_nof_csi_part1, out_nof_csi_part2;
+  uint32_t out_initial_cyclic_shift, out_nof_symbols, out_start_symbol_index, out_time_domain_occ;
+  uint32_t out_additional_dmrs, out_pi2_bpsk, out_occ_index, out_occ_length;
+};
+void srsran_fapi_zig_convert_pucch_fapi_to_phy(const struct srsran_fapi_zig_pucch_phy_config* in,
+                                               struct srsran_fapi_zig_pucch_phy_config* out);
+
+/// \\brief PUCCH MAC->FAPI field conversion input/output.
+struct srsran_fapi_zig_pucch_mac_config {
+  uint32_t format_type, sr_bits, harq_ack_nof_bits, csi_part1_nof_bits;
+  uint32_t second_hop_start, second_hop_length, f4_orthog_seq_idx;
+  uint32_t out_intra_slot_frequency_hopping, out_second_hop_prb, out_sr_bits, out_m0;
+};
+void srsran_fapi_zig_convert_pucch_mac_to_fapi(const struct srsran_fapi_zig_pucch_mac_config* in,
+                                               struct srsran_fapi_zig_pucch_mac_config* out);
+
 #ifdef __cplusplus
 }
 #endif
