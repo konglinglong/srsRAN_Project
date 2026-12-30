@@ -22,12 +22,16 @@
 
 #include "srsran/ran/qos/five_qi_qos_mapping.h"
 #include <unordered_map>
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
 using qos_chars = standardized_qos_characteristics;
 using flow_type = qos_flow_resource_type;
 
+#ifndef SRSRAN_USE_ZIG_RAN
 /// \brief Standardized 5QI to QoS characteristics mapping as per TS 23.501, table 5.7.4-1.
 static const std::unordered_map<five_qi_t, qos_chars> five_qi_to_qos_mapping = {
     // clang-format off
@@ -80,8 +84,49 @@ static const std::unordered_map<five_qi_t, qos_chars> five_qi_to_qos_mapping = {
     // clang-format on
 };
 
+#else
+static qos_chars qos_from_zig(const srsran_ran_zig_qos_mapping& in)
+{
+  qos_chars out{};
+  out.res_type                = static_cast<flow_type>(in.res_type);
+  out.priority                = qos_prio_level_t{in.priority};
+  out.packet_delay_budget_ms  = in.packet_delay_budget_ms;
+  out.per                     = packet_error_rate_t{in.per_scalar, in.per_exponent};
+  if (in.has_average_window != 0) {
+    out.average_window_ms = in.average_window_ms;
+  }
+  if (in.has_max_data_burst_volume != 0) {
+    out.max_data_burst_volume = in.max_data_burst_volume;
+  }
+  return out;
+}
+
+static const std::unordered_map<five_qi_t, qos_chars>& get_zig_qos_mapping()
+{
+  static const auto mapping = []() {
+    std::unordered_map<five_qi_t, qos_chars> out;
+    const uint32_t                           count = srsran_ran_zig_five_qi_count();
+    for (uint32_t i = 0; i != count; ++i) {
+      uint16_t                      five_qi = 0;
+      srsran_ran_zig_qos_mapping    fields{};
+      if (srsran_ran_zig_five_qi_get(i, &five_qi, &fields) != 0) {
+        out.emplace(static_cast<five_qi_t>(five_qi), qos_from_zig(fields));
+      }
+    }
+    return out;
+  }();
+  return mapping;
+}
+#endif
+
 const qos_chars* srsran::get_5qi_to_qos_characteristics_mapping(five_qi_t five_qi)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  const auto& qos_mapping = get_zig_qos_mapping();
+  const auto  qos_char    = qos_mapping.find(five_qi);
+  return qos_char != qos_mapping.end() ? &qos_char->second : nullptr;
+#else
   const auto qos_char = five_qi_to_qos_mapping.find(five_qi);
   return qos_char != five_qi_to_qos_mapping.end() ? &qos_char->second : nullptr;
+#endif
 }

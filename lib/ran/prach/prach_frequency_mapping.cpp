@@ -21,6 +21,9 @@
  */
 
 #include "srsran/ran/prach/prach_frequency_mapping.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -28,6 +31,15 @@ prach_frequency_mapping_information srsran::prach_frequency_mapping_get(prach_su
                                                                         subcarrier_spacing       pusch_scs)
 {
   prach_frequency_mapping_information result = PRACH_FREQUENCY_MAPPING_INFORMATION_RESERVED;
+#ifdef SRSRAN_USE_ZIG_RAN
+  unsigned nof_rb_ra = 0;
+  unsigned k_bar     = 0;
+  srsran_ran_zig_prach_frequency_mapping(
+      static_cast<unsigned>(prach_scs), static_cast<unsigned>(pusch_scs), &nof_rb_ra, &k_bar);
+  result.nof_rb_ra = nof_rb_ra;
+  result.k_bar     = k_bar;
+  return result;
+#else
   switch (prach_scs) {
     case prach_subcarrier_spacing::kHz1_25:
       if (pusch_scs == subcarrier_spacing::kHz15) {
@@ -101,4 +113,5 @@ prach_frequency_mapping_information srsran::prach_frequency_mapping_get(prach_su
   }
 
   return result;
+#endif
 }

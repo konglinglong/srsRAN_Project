@@ -21,9 +21,13 @@
  */
 
 #include "srsran/ran/pdcch/pdcch_candidates.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_RAN
 static pdcch_candidate_list pdcch_candidates_get_lowest_cce(unsigned Y_p,
                                                             unsigned n_ci,
                                                             unsigned L,
@@ -55,18 +59,57 @@ static unsigned pdcch_candidates_ue_ss_get_Y_p(unsigned A_p, unsigned D, unsigne
   return (A_p * pdcch_candidates_ue_ss_get_Y_p(A_p, D, rnti, n - 1)) % D;
 }
 
+#endif
+
 pdcch_candidate_list
 srsran::pdcch_candidates_common_ss_get_lowest_cce(const pdcch_candidates_common_ss_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  unsigned L = to_nof_cces(config.al);
+  srsran_assert(config.nof_cce_coreset > 0, "Number of CORESET CCEs must be greater than zero.");
+  srsran_assert(L > 0, "The aggregation level must be greater than zero.");
+  srsran_assert(L <= config.nof_cce_coreset or config.nof_candidates == 0,
+                "The aggregation level must be less than or equal to the number of CORESET CCEs.");
+  pdcch_candidate_list candidates;
+  uint8_t              storage[PDCCH_MAX_NOF_CANDIDATES_SS];
+  size_t               count = srsran_ran_zig_pdcch_candidates_common_ss(
+      storage, sizeof(storage), L, config.nof_candidates, config.nof_cce_coreset);
+  for (size_t i = 0; i != count; ++i) {
+    candidates.push_back(storage[i]);
+  }
+  return candidates;
+#else
   unsigned Y_p  = 0;
   unsigned n_ci = 0;
 
   return pdcch_candidates_get_lowest_cce(
       Y_p, n_ci, to_nof_cces(config.al), config.nof_candidates, config.nof_cce_coreset);
+#endif
 }
 
 pdcch_candidate_list srsran::pdcch_candidates_ue_ss_get_lowest_cce(const pdcch_candidates_ue_ss_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  unsigned L = to_nof_cces(config.al);
+  srsran_assert(config.nof_cce_coreset > 0, "Number of CORESET CCEs must be greater than zero.");
+  srsran_assert(L > 0, "The aggregation level must be greater than zero.");
+  srsran_assert(L <= config.nof_cce_coreset or config.nof_candidates == 0,
+                "The aggregation level must be less than or equal to the number of CORESET CCEs.");
+  pdcch_candidate_list candidates;
+  uint8_t              storage[PDCCH_MAX_NOF_CANDIDATES_SS];
+  size_t               count = srsran_ran_zig_pdcch_candidates_ue_ss(storage,
+                                                       sizeof(storage),
+                                                       L,
+                                                       config.nof_candidates,
+                                                       config.nof_cce_coreset,
+                                                       static_cast<unsigned>(config.cs_id),
+                                                       to_value(config.rnti),
+                                                       config.slot_index);
+  for (size_t i = 0; i != count; ++i) {
+    candidates.push_back(storage[i]);
+  }
+  return candidates;
+#else
   static const std::array<unsigned, 3> A_p_values = {39827, 39829, 39839};
   const unsigned                       n_ci       = 0;
 
@@ -76,4 +119,6 @@ pdcch_candidate_list srsran::pdcch_candidates_ue_ss_get_lowest_cce(const pdcch_c
 
   return pdcch_candidates_get_lowest_cce(
       Y_p, n_ci, to_nof_cces(config.al), config.nof_candidates, config.nof_cce_coreset);
+
+#endif
 }

@@ -25,9 +25,13 @@
 #include "srsran/support/math/math_utils.h"
 #include "srsran/support/srsran_assert.h"
 #include <algorithm>
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_RAN
 static unsigned tbs_calculator_step3(float nof_info)
 {
   unsigned n = 3;
@@ -74,14 +78,28 @@ tbs_calculator_step2(float scaling, unsigned nof_re, float tcr, unsigned modulat
   return tbs_calculator_step4(nof_info, tcr);
 }
 
+#endif
+
 float srsran::tbs_calculator_pdsch_get_scaling_factor(unsigned scaling)
 {
   srsran_assert(scaling < 3, "Invalid scaling value ({}, max 2).", scaling);
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_tbs_scaling_factor(scaling);
+#else
   return 1.0F / static_cast<float>(pow2(scaling));
+#endif
 }
 
 unsigned srsran::tbs_calculator_table_find_smallest_not_less_than(unsigned nof_info_prime)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  unsigned tbs = srsran_ran_zig_tbs_table_find(nof_info_prime);
+  srsran_assert(tbs != 0,
+                "The number of information bits exceeds {} the maximum {}.",
+                nof_info_prime,
+                3824);
+  return tbs;
+#else
   // LUT indexed by nof_info_prime in bytes based on TS38.214 Table 5.1.3.2-1 where the contents are the smallest not
   // less than nof_info_prime.
   static const std::array<uint16_t, 479> table_valid_tbs = {
@@ -119,10 +137,24 @@ unsigned srsran::tbs_calculator_table_find_smallest_not_less_than(unsigned nof_i
                 3824);
 
   return table_valid_tbs[index];
+#endif
 }
 
 unsigned srsran::tbs_calculator_calculate(const tbs_calculator_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_assert(config.mcs_descr.modulation > modulation_scheme::BPSK,
+                "Modulation scheme should be QPSK or higher, provided {}.",
+                fmt::underlying(config.mcs_descr.modulation));
+  return srsran_ran_zig_tbs_calculate(config.nof_symb_sh,
+                                      config.nof_dmrs_prb,
+                                      config.nof_oh_prb,
+                                      get_bits_per_symbol(config.mcs_descr.modulation),
+                                      config.mcs_descr.target_code_rate,
+                                      config.nof_layers,
+                                      config.tb_scaling_field,
+                                      config.n_prb);
+#else
   static constexpr unsigned NOF_SC_RB = NOF_SUBCARRIERS_PER_RB;
 
   // Step 1. determine the number of REs within the slot.
@@ -141,4 +173,5 @@ unsigned srsran::tbs_calculator_calculate(const tbs_calculator_configuration& co
                               config.mcs_descr.get_normalised_target_code_rate(),
                               get_bits_per_symbol(config.mcs_descr.modulation),
                               config.nof_layers);
+#endif
 }

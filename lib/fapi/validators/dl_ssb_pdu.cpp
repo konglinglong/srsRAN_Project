@@ -24,6 +24,15 @@
 #include "field_checkers.h"
 #include "srsran/fapi/messages/dl_tti_request.h"
 #include "srsran/fapi/validator_report.h"
+#include "srsran/zig/fapi.h"
+#include <cstddef>
+static_assert(sizeof(srsran_fapi_zig_dl_ssb_fields) == 40);
+static_assert(alignof(srsran_fapi_zig_dl_ssb_fields) == 4);
+static_assert(offsetof(srsran_fapi_zig_dl_ssb_fields, phys_cell_id) == 0);
+static_assert(offsetof(srsran_fapi_zig_dl_ssb_fields, l_max) == 36);
+static_assert(sizeof(srsran_fapi_zig_slot_info) == 4);
+static_assert(alignof(srsran_fapi_zig_slot_info) == 2);
+static_assert(offsetof(srsran_fapi_zig_slot_info, slot) == 2);
 
 using namespace srsran;
 using namespace fapi;
@@ -34,6 +43,7 @@ static constexpr message_type_id msg_type = message_type_id::dl_tti_request;
 /// This validator checks the SSB PDU.
 static constexpr unsigned pdu_type = static_cast<unsigned>(dl_pdu_type::SSB);
 
+#ifndef SRSRAN_USE_ZIG_FAPI
 /// Validates the PCI property of the SSB PDU, as per SCF-222 v4.0 section 3.4.2.4.
 static bool validate_phy_cell_id(unsigned value, validator_report& report)
 {
@@ -121,8 +131,78 @@ static bool validate_L_max(unsigned value, validator_report& report)
   return false;
 }
 
+#endif
+
 bool srsran::fapi::validate_dl_ssb_pdu(const dl_ssb_pdu& pdu, validator_report& report)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  const srsran_fapi_zig_dl_ssb_fields fields{
+      static_cast<uint32_t>(pdu.phys_cell_id),
+      static_cast<uint32_t>(pdu.beta_pss_profile_nr),
+      static_cast<uint32_t>(pdu.ssb_block_index),
+      static_cast<uint32_t>(pdu.ssb_subcarrier_offset),
+      static_cast<uint32_t>(pdu.ssb_offset_pointA.to_uint()),
+      pdu.bch_payload_flag == bch_payload_type::phy_full ? 1u : 0u,
+      pdu.bch_payload_flag == bch_payload_type::phy_full
+          ? static_cast<uint32_t>(
+                static_cast<std::underlying_type_t<fapi::dmrs_typeA_pos>>(pdu.bch_payload.phy_mib_pdu.dmrs_typeA_position))
+          : 0u,
+      static_cast<uint32_t>(pdu.ssb_maintenance_v3.case_type),
+      static_cast<uint32_t>(pdu.ssb_maintenance_v3.scs),
+      static_cast<uint32_t>(pdu.ssb_maintenance_v3.L_max)};
+  const uint32_t mask = srsran_fapi_zig_validate_dl_ssb(&fields);
+  bool           result = mask == 0;
+  if ((mask & SRSRAN_FAPI_ZIG_SSB_ERR_PCI) != 0) {
+    report.append(pdu.phys_cell_id, std::make_pair(0, 1007), "Physical cell ID", msg_type, pdu_type);
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_SSB_ERR_BETA_PSS) != 0) {
+    report.append(static_cast<int32_t>(pdu.beta_pss_profile_nr),
+                  std::make_pair(0, 1),
+                  "Beta PSS profile NR",
+                  msg_type,
+                  pdu_type);
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_SSB_ERR_BLOCK_IDX) != 0) {
+    report.append(pdu.ssb_block_index, std::make_pair(0, 63), "SS/PBCH block index", msg_type, pdu_type);
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_SSB_ERR_K_SSB) != 0) {
+    report.append(pdu.ssb_subcarrier_offset, std::make_pair(0, 31), "Subcarrier offset", msg_type, pdu_type);
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_SSB_ERR_OFFSET_A) != 0) {
+    report.append(pdu.ssb_offset_pointA.to_uint(),
+                  std::make_pair(0, 2199),
+                  "Offset point A",
+                  msg_type,
+                  pdu_type);
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_SSB_ERR_DMRS_POS) != 0) {
+    report.append(
+        static_cast<std::underlying_type_t<fapi::dmrs_typeA_pos>>(pdu.bch_payload.phy_mib_pdu.dmrs_typeA_position),
+        std::make_pair(0, 1),
+        "DMRS type A position",
+        msg_type,
+        pdu_type);
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_SSB_ERR_CASE) != 0) {
+    report.append(static_cast<int32_t>(pdu.ssb_maintenance_v3.case_type),
+                  std::make_pair(0, 4),
+                  "SSB Case type",
+                  msg_type,
+                  pdu_type);
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_SSB_ERR_SCS) != 0) {
+    report.append(static_cast<int32_t>(pdu.ssb_maintenance_v3.scs),
+                  std::make_pair(0, 4),
+                  "Subcarrier spacing",
+                  msg_type,
+                  pdu_type);
+  }
+  if ((mask & SRSRAN_FAPI_ZIG_SSB_ERR_L_MAX) != 0) {
+    report.append(pdu.ssb_maintenance_v3.L_max, "L_max", msg_type, pdu_type);
+  }
+  return result;
+#else
+
   bool result = true;
 
   result &= validate_phy_cell_id(pdu.phys_cell_id, report);
@@ -146,4 +226,5 @@ bool srsran::fapi::validate_dl_ssb_pdu(const dl_ssb_pdu& pdu, validator_report& 
   result &= validate_L_max(pdu.ssb_maintenance_v3.L_max, report);
 
   return result;
+#endif
 }

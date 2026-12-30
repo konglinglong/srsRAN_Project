@@ -34,3 +34,8 @@ set(SOURCES
 
 add_library(srsran_fapi_validators STATIC ${SOURCES})
 target_link_libraries(srsran_fapi_validators srslog)
+
+if (ENABLE_ZIG_FAPI)
+    target_compile_definitions(srsran_fapi_validators PRIVATE SRSRAN_USE_ZIG_FAPI)
+    target_link_libraries(srsran_fapi_validators srsran_fapi_zig)
+endif()

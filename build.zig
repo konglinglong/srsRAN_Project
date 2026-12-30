@@ -201,6 +201,78 @@ pub fn build(b: *std.Build) void {
     });
     const run_config_tests = b.addRunArtifact(config_tests);
 
+    const ran_mod = b.addModule("ran", .{
+        .root_source_file = b.path("zig/ran/root.zig"),
+        .target = target,
+        .optimize = optimize,
+        .pic = true,
+    });
+
+    const ran_lib = b.addLibrary(.{
+        .name = "srsran_ran_zig",
+        .linkage = .static,
+        .root_module = ran_mod,
+        .use_llvm = true,
+    });
+    b.installArtifact(ran_lib);
+
+    const ran_test_impl_mod = b.createModule(.{
+        .root_source_file = b.path("zig/ran/root.zig"),
+        .target = target,
+        .optimize = test_optimize,
+        .pic = true,
+    });
+    const ran_test_mod = b.createModule(.{
+        .root_source_file = b.path("zig/tests/ran_tests.zig"),
+        .target = target,
+        .optimize = test_optimize,
+        .imports = &.{
+            .{ .name = "ran", .module = ran_test_impl_mod },
+        },
+    });
+    const ran_tests = b.addTest(.{
+        .name = "ran_zig_tests",
+        .root_module = ran_test_mod,
+        .use_llvm = true,
+    });
+    const run_ran_tests = b.addRunArtifact(ran_tests);
+
+    const fapi_mod = b.addModule("fapi", .{
+        .root_source_file = b.path("zig/fapi/root.zig"),
+        .target = target,
+        .optimize = optimize,
+        .pic = true,
+    });
+
+    const fapi_lib = b.addLibrary(.{
+        .name = "srsran_fapi_zig",
+        .linkage = .static,
+        .root_module = fapi_mod,
+        .use_llvm = true,
+    });
+    b.installArtifact(fapi_lib);
+
+    const fapi_test_impl_mod = b.createModule(.{
+        .root_source_file = b.path("zig/fapi/root.zig"),
+        .target = target,
+        .optimize = test_optimize,
+        .pic = true,
+    });
+    const fapi_test_mod = b.createModule(.{
+        .root_source_file = b.path("zig/tests/fapi_tests.zig"),
+        .target = target,
+        .optimize = test_optimize,
+        .imports = &.{
+            .{ .name = "fapi", .module = fapi_test_impl_mod },
+        },
+    });
+    const fapi_tests = b.addTest(.{
+        .name = "fapi_zig_tests",
+        .root_module = fapi_test_mod,
+        .use_llvm = true,
+    });
+    const run_fapi_tests = b.addRunArtifact(fapi_tests);
+
     const fmt_cmd = b.addSystemCommand(&.{ "zig", "fmt", "--check", "build.zig", "zig" });
     fmt_cmd.setCwd(b.path("."));
 
@@ -234,6 +306,8 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&run_srslog_tests.step);
     test_step.dependOn(&run_pcap_tests.step);
     test_step.dependOn(&run_config_tests.step);
+    test_step.dependOn(&run_ran_tests.step);
+    test_step.dependOn(&run_fapi_tests.step);
     test_step.dependOn(&cpp_smoke_run.step);
 
     const test_fast_step = b.step("test-fast", "Run Zig tests and C++ ABI smoke without CMake reconfiguration");
@@ -243,6 +317,8 @@ pub fn build(b: *std.Build) void {
     test_fast_step.dependOn(&run_srslog_tests.step);
     test_fast_step.dependOn(&run_pcap_tests.step);
     test_fast_step.dependOn(&run_config_tests.step);
+    test_fast_step.dependOn(&run_ran_tests.step);
+    test_fast_step.dependOn(&run_fapi_tests.step);
     test_fast_step.dependOn(&cpp_smoke_run.step);
 
     const test_cpp_step = b.step("test-cpp", "Run the existing C++ srsvec test against the Zig implementation");
@@ -278,7 +354,15 @@ pub fn build(b: *std.Build) void {
             .prefix = "-DSRSRAN_ZIG_CONFIG_LIB=",
             .make_absolute = true,
         });
-        cmake_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON", "-DENABLE_ZIG_PCAP=ON", "-DENABLE_ZIG_CONFIG=ON" });
+        cmake_configure.addArtifactArg2(ran_lib, .{
+            .prefix = "-DSRSRAN_ZIG_RAN_LIB=",
+            .make_absolute = true,
+        });
+        cmake_configure.addArtifactArg2(fapi_lib, .{
+            .prefix = "-DSRSRAN_ZIG_FAPI_LIB=",
+            .make_absolute = true,
+        });
+        cmake_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON", "-DENABLE_ZIG_PCAP=ON", "-DENABLE_ZIG_CONFIG=ON", "-DENABLE_ZIG_RAN=ON", "-DENABLE_ZIG_FAPI=ON" });
         cmake_configure.setCwd(b.path("."));
 
         const cmake_build = b.addSystemCommand(&.{
@@ -327,7 +411,15 @@ pub fn build(b: *std.Build) void {
             .prefix = "-DSRSRAN_ZIG_CONFIG_LIB=",
             .make_absolute = true,
         });
-        cmake_test_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON", "-DENABLE_ZIG_PCAP=ON", "-DENABLE_ZIG_CONFIG=ON" });
+        cmake_test_configure.addArtifactArg2(ran_lib, .{
+            .prefix = "-DSRSRAN_ZIG_RAN_LIB=",
+            .make_absolute = true,
+        });
+        cmake_test_configure.addArtifactArg2(fapi_lib, .{
+            .prefix = "-DSRSRAN_ZIG_FAPI_LIB=",
+            .make_absolute = true,
+        });
+        cmake_test_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON", "-DENABLE_ZIG_PCAP=ON", "-DENABLE_ZIG_CONFIG=ON", "-DENABLE_ZIG_RAN=ON", "-DENABLE_ZIG_FAPI=ON" });
         cmake_test_configure.setCwd(b.path("."));
 
         const cmake_test_build = b.addSystemCommand(&.{
@@ -395,6 +487,16 @@ pub fn build(b: *std.Build) void {
             "pcap_mac_test",
             "pcap_rlc_test",
             "pcap_ngap_test",
+            "tbs_calculator_test",
+            "resource_allocation_frequency_test",
+            "prach_frequency_mapping_test",
+            "prach_cyclic_shifts_test",
+            "pusch_mcs_table_test",
+            "pucch_info_test",
+            "pdcch_candidates_common",
+            "pdcch_candidates_ue",
+            "dl_ssb_pdu_validator_test",
+            "slot_indication_validator_test",
             "--parallel",
             "8",
         });
@@ -406,7 +508,7 @@ pub fn build(b: *std.Build) void {
             "--test-dir",
             "build-zig/cmake-test",
             "-R",
-            "^(srsvec_(add|subtract|accumulate|clipping|compare|division|modulus_square|unwrap|prod|sc_prod|dot_prod|convolution|convert|bit|binary|fill_mean|circ_equal)_test|timer_test|function_signature_test|async_event_test|async_task_test|async_exec_test|async_queue_test|fifo_async_task_scheduler_test|unique_thread_test|stats_test|bit_encoding_test|async_event_observer_test|memory_block_list_test|ring_buffer_pool_test|object_pool_test|fixed_size_memory_pool_test|units_test|backtrace_test|validator_helpers_test|event_tracer_test|complex_normal_random_test|transform_optional_test|resource_usage_test|math_test|task_worker_test|format_optional_test|network_test|rate_limiting_test|synchronization_test|srslog_test|log_channel_test|log_backend_test|logger_test|any_test|file_sink_test|file_utils_test|tracer_test|text_formatter_test|json_formatter_test|context_test|pcap_(mac|rlc|ngap)_test\\..*)$",
+            "^(srsvec_(add|subtract|accumulate|clipping|compare|division|modulus_square|unwrap|prod|sc_prod|dot_prod|convolution|convert|bit|binary|fill_mean|circ_equal)_test|timer_test|function_signature_test|async_event_test|async_task_test|async_exec_test|async_queue_test|fifo_async_task_scheduler_test|unique_thread_test|stats_test|bit_encoding_test|async_event_observer_test|memory_block_list_test|ring_buffer_pool_test|object_pool_test|fixed_size_memory_pool_test|units_test|backtrace_test|validator_helpers_test|event_tracer_test|complex_normal_random_test|transform_optional_test|resource_usage_test|math_test|task_worker_test|format_optional_test|network_test|rate_limiting_test|synchronization_test|srslog_test|log_channel_test|log_backend_test|logger_test|any_test|file_sink_test|file_utils_test|tracer_test|text_formatter_test|json_formatter_test|context_test|pcap_(mac|rlc|ngap)_test\\..*|tbs_calculator_test|resource_allocation_frequency_test|prach_frequency_mapping_test|prach_cyclic_shifts_test|pusch_mcs_table_test|pucch_info_test|pdcch_candidates_common|pdcch_candidates_ue|.*validate_ssb_pdu_field.*|.*validate_ssb_pdu\\..*|.*validate_slot_indication.*)$",
             "--output-on-failure",
         });
         cpp_srsvec_test_run.setCwd(b.path("."));

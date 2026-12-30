@@ -33,6 +33,11 @@
 #include "ul_pusch_pdu.h"
 #include "ul_srs_pdu.h"
 #include "srsran/support/format/fmt_to_c_str.h"
+#include "srsran/zig/fapi.h"
+#include <cstddef>
+static_assert(sizeof(srsran_fapi_zig_slot_info) == 4);
+static_assert(alignof(srsran_fapi_zig_slot_info) == 2);
+static_assert(offsetof(srsran_fapi_zig_slot_info, slot) == 2);
 
 using namespace srsran;
 using namespace fapi;
@@ -40,19 +45,35 @@ using namespace fapi;
 /// Validates the SFN property of a message.
 static bool validate_sfn(unsigned value, message_type_id msg_type, validator_report& report)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_sfn_valid(value) != 0) {
+    return true;
+  }
+  report.append(value, std::make_pair(0, 1023), "sfn", msg_type);
+  return false;
+#else
   static constexpr unsigned MIN_VALUE = 0;
   static constexpr unsigned MAX_VALUE = 1023;
 
   return validate_field(MIN_VALUE, MAX_VALUE, value, "sfn", msg_type, report);
+#endif
 }
 
 /// Validates the slot property of a message.
 static bool validate_slot(unsigned value, message_type_id msg_type, validator_report& report)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_slot_valid(value) != 0) {
+    return true;
+  }
+  report.append(value, std::make_pair(0, 159), "slot", msg_type);
+  return false;
+#else
   static constexpr unsigned MIN_VALUE = 0;
   static constexpr unsigned MAX_VALUE = 159;
 
   return validate_field(MIN_VALUE, MAX_VALUE, value, "slot", msg_type, report);
+#endif
 }
 
 /// Validates the number of PDU Groups property of a DL_TTI.request or UL_TTI.request, as per SCF-222 v4.0 section 3.4.2

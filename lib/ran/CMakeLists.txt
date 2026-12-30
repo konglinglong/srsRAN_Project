@@ -66,6 +66,11 @@ add_library(srsran_ran
         ssb/ssb_mapping.cpp
         tdd_ul_dl_config.cpp
         drx_config.cpp)
-target_link_libraries(srsran_ran srslog)
+target_link_libraries(srsran_ran srslog srsvec)
 
 add_to_exported_libs(srsran_ran)
+
+if (ENABLE_ZIG_RAN)
+    target_compile_definitions(srsran_ran PRIVATE SRSRAN_USE_ZIG_RAN)
+    target_link_libraries(srsran_ran srsran_ran_zig)
+endif()

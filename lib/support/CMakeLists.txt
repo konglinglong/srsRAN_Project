@@ -59,7 +59,7 @@ set(SOURCES
 
 add_library(srsran_support STATIC ${SOURCES})
 target_link_libraries(srsran_support PRIVATE ${CMAKE_THREAD_LIBS_INIT} ${YAML_CPP_LIBRARIES}
-	${NUMA_LIBRARIES} srslog)
+	${NUMA_LIBRARIES} srslog srsvec)
 if (ENABLE_ZIG_SUPPORT)
     if (NOT SRSRAN_ZIG_SUPPORT_LIB)
         message(FATAL_ERROR "ENABLE_ZIG_SUPPORT requires SRSRAN_ZIG_SUPPORT_LIB to point to libsrsran_support_zig.a")

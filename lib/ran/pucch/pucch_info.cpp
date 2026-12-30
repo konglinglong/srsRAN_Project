@@ -21,9 +21,15 @@
  */
 
 #include "srsran/ran/pucch/pucch_info.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 unsigned srsran::get_pucch_format2_max_nof_prbs(unsigned nof_payload_bits, unsigned nof_symbols, float max_code_rate)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_pucch_format2_max_nof_prbs(nof_payload_bits, nof_symbols, max_code_rate);
+#endif
   if (nof_payload_bits == 0 or nof_symbols == 0) {
     return 0;
   }
@@ -53,6 +59,9 @@ unsigned srsran::get_pucch_format2_nof_prbs(unsigned nof_payload_bits,
                                             unsigned nof_symbols,
                                             float    max_code_rate)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_pucch_format2_nof_prbs(nof_payload_bits, max_nof_prbs, nof_symbols, max_code_rate);
+#endif
   if (nof_payload_bits == 0 or nof_symbols == 0) {
     return 0;
   }
@@ -67,6 +76,9 @@ unsigned srsran::get_pucch_format2_nof_prbs(unsigned nof_payload_bits,
 
 unsigned srsran::get_pucch_format2_max_payload(unsigned max_nof_prbs, unsigned nof_symbols, float max_code_rate)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_pucch_format2_max_payload(max_nof_prbs, nof_symbols, max_code_rate);
+#endif
   constexpr unsigned nof_bits_qpsk_symbol = 2;
   // This is derived from the inequality (or constraint) on \f$M^{PUCCH}_{RB,min}\f$, in Section 9.2.5.2, TS 38.213; the
   // max payloads is obtained by using the floor operation from the maximum PHY capacity, given the PRBs, symbols and

@@ -24,9 +24,13 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_RAN
 // Implements Table 9.3-1, TS 38.213.
 static const std::array<float, 16> beta_offset_harq_ack_values = {
     // clang-format off
@@ -74,14 +78,24 @@ static const std::array<float, 19> beta_offset_csi_values = {
     // clang-format on
 };
 
+#endif
+
 float srsran::beta_harq_ack_to_float(unsigned beta_uint_val)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_beta_harq_ack(beta_uint_val);
+#else
   // NOTE: ensure \c beta_uint_val < beta_offset_harq_ack_values.size() before calling this method.
   return beta_offset_harq_ack_values[static_cast<size_t>(beta_uint_val)];
+#endif
 }
 
 float srsran::beta_csi_to_float(unsigned beta_uint_val)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_beta_csi(beta_uint_val);
+#else
   // NOTE: ensure \c beta_uint_val < beta_offset_csi_values.size() before calling this method.
   return beta_offset_csi_values[static_cast<size_t>(beta_uint_val)];
+#endif
 }

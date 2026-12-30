@@ -23,6 +23,9 @@
 #include "srsran/ran/prach/prach_cyclic_shifts.h"
 #include "srsran/adt/span.h"
 #include <array>
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -30,6 +33,10 @@ uint16_t srsran::prach_cyclic_shifts_get(prach_subcarrier_spacing prach_scs,
                                          restricted_set_config    restricted_set,
                                          unsigned                 zero_correlation_zone)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_prach_cyclic_shifts(
+      static_cast<unsigned>(prach_scs), static_cast<unsigned>(restricted_set), zero_correlation_zone);
+#else
   // TS38.211 Table 6.3.3.1-5 First column.
   static const std::array<uint16_t, 16> NOF_CYCLIC_SHIFTS_1_25_UNRESTRICTED = {
       0, 13, 15, 18, 22, 26, 32, 38, 46, 59, 76, 93, 119, 167, 279, 419};
@@ -117,4 +124,5 @@ uint16_t srsran::prach_cyclic_shifts_get(prach_subcarrier_spacing prach_scs,
   }
 
   return table[zero_correlation_zone];
+#endif
 }

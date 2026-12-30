@@ -23,6 +23,9 @@
 #include "srsran/ran/resource_allocation/resource_allocation_frequency.h"
 #include "srsran/ran/resource_allocation/sliv.h"
 #include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -34,14 +37,26 @@ unsigned srsran::ra_frequency_type1_get_riv(const ra_frequency_type1_configurati
                 "The number of contiguous allocated blocks exceeds the maximum ({}).",
                 config.N_bwp_size - config.start_vrb);
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_ra_frequency_type1_get_riv(config.N_bwp_size, config.start_vrb, config.length_vrb);
+#else
   return sliv_from_s_and_l(config.N_bwp_size, config.start_vrb, config.length_vrb);
+#endif
 }
 
 ra_frequency_type1_configuration srsran::ra_frequency_type1_from_riv(unsigned N_bwp_size, unsigned riv)
 {
   ra_frequency_type1_configuration out;
   out.N_bwp_size = N_bwp_size;
+#ifdef SRSRAN_USE_ZIG_RAN
+  unsigned start = 0;
+  unsigned length = 0;
+  srsran_ran_zig_ra_frequency_type1_from_riv(N_bwp_size, riv, &start, &length);
+  out.start_vrb = start;
+  out.length_vrb = length;
+#else
   sliv_to_s_and_l(N_bwp_size, riv, out.start_vrb, out.length_vrb);
+#endif
   return out;
 }
 
@@ -71,5 +86,10 @@ unsigned srsran::ra_frequency_type1_special_get_riv(const ra_frequency_type1_spe
                 config.N_bwp_initial,
                 config.N_bwp_active);
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_ra_frequency_type1_special_get_riv(
+      config.N_bwp_initial, config.N_bwp_active, config.start_vrb, config.length_vrb);
+#else
   return sliv_from_s_and_l(config.N_bwp_initial, start_vrb, length_vrb);
+#endif
 }
