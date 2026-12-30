@@ -287,7 +287,9 @@ TDD 不要求机械地为已有代码补写形式化测试；对无法直接 TDD
 - 非法配置的诊断信息与退出码通过基线对比；
 - B210 配置 `../configs/gnb_b210_n3.yaml` 在 Zig 配置路径下解析/校验结果与基线一致；使用对应 ZeroMQ 配置完成启动和接入验证。
 
-### M5 RAN 领域模型与 FAPI 消息（8–12 人周）
+### M5 RAN 领域模型与 FAPI 消息（8–12 人周）——已完成
+
+> 完成证据、覆盖率人工评审与验证记录见 `docs/migration/M5_REPORT.md`、`docs/migration/M5_COVERAGE_REVIEW.md` 与 `docs/migration/M5_VALIDATION.txt`。
 
 工作：
 
