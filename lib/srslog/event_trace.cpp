@@ -24,6 +24,9 @@
 #include "sinks/buffered_file_sink.h"
 #include "srsran/srslog/srslog.h"
 #include <ctime>
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+#include "srsran/zig/srslog.h"
+#endif
 
 #undef trace_duration_begin
 #undef trace_duration_end
@@ -89,6 +92,11 @@ bool srslog::event_trace_init(const std::string& filename, std::size_t capacity)
 /// Fills in the input buffer with the current time.
 static void format_time(char* buffer, size_t len)
 {
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  if (srslog_zig_format_trace_time(buffer, len) != 0) {
+    return;
+  }
+#endif
   std::time_t t = std::time(nullptr);
   std::tm     lt{};
   ::localtime_r(&t, &lt);
@@ -131,9 +139,15 @@ srslog::detail::scoped_complete_event::~scoped_complete_event()
   auto end  = std::chrono::steady_clock::now();
   auto diff = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
 
+#ifdef SRSRAN_USE_ZIG_SRSLOG
+  if (srslog_zig_duration_exceeds(diff.count(), threshold.count()) == 0) {
+    return;
+  }
+#else
   if (diff < threshold) {
     return;
   }
+#endif
 
   (*tracer)("{} {}, {}", category, name, (unsigned)diff.count());
 }

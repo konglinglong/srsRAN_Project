@@ -251,3 +251,33 @@ pub export fn srslog_zig_backend_run(
     }
     if (finish) |f| f(ctx);
 }
+
+const CTm = extern struct {
+    sec: c_int,
+    min: c_int,
+    hour: c_int,
+    mday: c_int,
+    mon: c_int,
+    year: c_int,
+    wday: c_int,
+    yday: c_int,
+    isdst: c_int,
+    gmtoff: c_long,
+    zone: ?[*:0]const u8,
+};
+extern "c" fn time(tloc: ?*i64) i64;
+extern "c" fn localtime_r(timer: *const i64, result: *CTm) ?*CTm;
+extern "c" fn strftime(s: [*]u8, max: usize, format: [*:0]const u8, tm: *const CTm) usize;
+
+pub export fn srslog_zig_format_trace_time(out: ?[*]u8, out_len: usize) callconv(.c) usize {
+    const dst = out orelse return 0;
+    if (out_len < 20) return 0;
+    var t: i64 = time(null);
+    var tm: CTm = undefined;
+    if (localtime_r(&t, &tm) == null) return 0;
+    return strftime(dst, out_len, "%FT%T", &tm);
+}
+
+pub export fn srslog_zig_duration_exceeds(elapsed_us: i64, threshold_us: i64) callconv(.c) c_int {
+    return if (elapsed_us >= threshold_us) 1 else 0;
+}

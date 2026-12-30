@@ -79,3 +79,12 @@ test "backend loop terminates and calls finish" {
     srslog.srslog_zig_backend_run(Ctx.isRunning, Ctx.tryProcess, Ctx.finish, &ctx);
     try std.testing.expect(ctx.finished);
 }
+
+test "trace time and threshold helpers" {
+    var buf: [32]u8 = undefined;
+    const n = srslog.srslog_zig_format_trace_time(&buf, buf.len);
+    try std.testing.expectEqual(@as(usize, 19), n);
+    try std.testing.expectEqual(@as(u8, 'T'), buf[10]);
+    try std.testing.expectEqual(@as(c_int, 1), srslog.srslog_zig_duration_exceeds(10, 10));
+    try std.testing.expectEqual(@as(c_int, 0), srslog.srslog_zig_duration_exceeds(9, 10));
+}

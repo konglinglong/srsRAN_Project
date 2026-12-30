@@ -55,6 +55,14 @@ void srslog_zig_backend_run(srslog_zig_backend_is_running_fn is_running,
                             void* ctx);
 
 
+
+/// \brief Formats the local time as YYYY-MM-DDTHH:MM:SS into out. Returns bytes written (excluding NUL).
+size_t srslog_zig_format_trace_time(char* out, size_t out_len);
+
+/// \brief Returns non-zero if elapsed_us >= threshold_us.
+int srslog_zig_duration_exceeds(int64_t elapsed_us, int64_t threshold_us);
+
+
 #ifdef __cplusplus
 }
 #endif
