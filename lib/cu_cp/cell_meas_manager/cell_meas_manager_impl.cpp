@@ -51,26 +51,50 @@ cell_meas_manager::get_measurement_config(ue_index_t                         ue_
 {
   std::optional<rrc_meas_cfg> meas_cfg;
 
-  // Find cell.
-  if (cfg.cells.find(serving_nci) == cfg.cells.end()) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const auto cell_it         = cfg.cells.find(serving_nci);
+  const bool cell_exists     = cell_it != cfg.cells.end();
+  const bool serving_complete = cell_exists ? is_complete(cell_it->second.serving_cell_cfg) : false;
+  const bool has_ncells      = cell_exists ? !cell_it->second.ncells.empty() : false;
+  const bool periodic_enabled = cell_exists ? cell_it->second.periodic_report_cfg_id.has_value() : false;
+  const uint32_t config_reason = srsran_proto_zig_cu_cp_meas_config_reason(
+      cell_exists ? 1 : 0, serving_complete ? 1 : 0, has_ncells ? 1 : 0, periodic_enabled ? 1 : 0);
+  if (config_reason == 1) {
     logger.debug("Couldn't find cell config for nci={:#x}", serving_nci);
     return meas_cfg;
   }
-  const auto& cell_config = cfg.cells.at(serving_nci);
-
-  // Measurement config is only generated if serving cell config is complete
-  if (!is_complete(cell_config.serving_cell_cfg)) {
+  if (config_reason == 2) {
     logger.debug("ue={}: Serving cell config is incomplete for nci={:#x}", ue_index, serving_nci);
     return meas_cfg;
   }
-
-  // Measurement config is only generated if neighbor cells are configured or serving cell measurements are enabled.
-  if (cell_config.ncells.empty() and !cell_config.periodic_report_cfg_id.has_value()) {
+  if (config_reason == 3) {
     logger.debug("ue={}: No neighbor cells configured and periodic serving cell reports disabled for nci={:#x}",
                  ue_index,
                  serving_nci);
     return meas_cfg;
   }
+#else
+  // Find cell.
+  if (cfg.cells.find(serving_nci) == cfg.cells.end()) {
+    logger.debug("Couldn't find cell config for nci={:#x}", serving_nci);
+    return meas_cfg;
+  }
+
+  // Measurement config is only generated if serving cell config is complete
+  if (!is_complete(cfg.cells.at(serving_nci).serving_cell_cfg)) {
+    logger.debug("ue={}: Serving cell config is incomplete for nci={:#x}", ue_index, serving_nci);
+    return meas_cfg;
+  }
+
+  // Measurement config is only generated if neighbor cells are configured or serving cell measurements are enabled.
+  if (cfg.cells.at(serving_nci).ncells.empty() and !cfg.cells.at(serving_nci).periodic_report_cfg_id.has_value()) {
+    logger.debug("ue={}: No neighbor cells configured and periodic serving cell reports disabled for nci={:#x}",
+                 ue_index,
+                 serving_nci);
+    return meas_cfg;
+  }
+#endif
+  const auto& cell_config = cfg.cells.at(serving_nci);
 
   auto& ue_meas_context = ue_mng.get_measurement_context(ue_index);
 

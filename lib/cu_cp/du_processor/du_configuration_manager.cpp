@@ -22,6 +22,7 @@
 
 #include "du_configuration_manager.h"
 #include "srsran/ran/plmn_identity.h"
+#include <vector>
 #ifdef SRSRAN_USE_ZIG_PROTO
 #include "srsran/zig/proto.h"
 #endif
@@ -332,10 +333,23 @@ void du_configuration_manager::rem_du(gnb_du_id_t du_id)
 error_type<du_setup_result::rejected>
 du_configuration_manager::validate_new_du_config(const du_setup_request& req) const
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_cu_cp_validate_du_cell_count(static_cast<uint32_t>(req.gnb_du_served_cells_list.size()),
+                                                     static_cast<uint32_t>(MAX_NOF_DU_CELLS)) != 0) {
+#else
   if (req.gnb_du_served_cells_list.size() > MAX_NOF_DU_CELLS) {
+#endif
     return make_unexpected(
         du_setup_result::rejected{cause_protocol_t::msg_not_compatible_with_receiver_state, "Too many served cells"});
   }
+
+#ifdef SRSRAN_USE_ZIG_PROTO
+  std::vector<uint32_t> cu_plmns_bcd;
+  cu_plmns_bcd.reserve(plmns.size());
+  for (const auto& plmn : plmns) {
+    cu_plmns_bcd.push_back(plmn.to_bcd());
+  }
+#endif
 
   // Validate served cell configurations provided in the configuration request.
   for (const auto& served_cell : req.gnb_du_served_cells_list) {
@@ -344,15 +358,33 @@ du_configuration_manager::validate_new_du_config(const du_setup_request& req) co
       return ret;
     }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+    if (srsran_proto_zig_cu_cp_plmn_supported(served_cell.served_cell_info.nr_cgi.plmn_id.to_bcd(),
+                                              cu_plmns_bcd.empty() ? nullptr : cu_plmns_bcd.data(),
+                                              cu_plmns_bcd.size()) == 0) {
+#else
     if (std::find(plmns.begin(), plmns.end(), served_cell.served_cell_info.nr_cgi.plmn_id) == plmns.end()) {
+#endif
       return make_unexpected(du_setup_result::rejected{f1ap_cause_radio_network_t::plmn_not_served_by_the_gnb_cu,
                                                        "Served Cell CGI PLMN is not supported by the CU-CP"});
     }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+    std::vector<uint32_t> cell_plmns_bcd;
+    cell_plmns_bcd.reserve(served_cell.served_cell_info.served_plmns.size());
+    for (const auto& plmn : served_cell.served_cell_info.served_plmns) {
+      cell_plmns_bcd.push_back(plmn.to_bcd());
+    }
+    if (srsran_proto_zig_cu_cp_any_plmn_supported(cell_plmns_bcd.empty() ? nullptr : cell_plmns_bcd.data(),
+                                                  cell_plmns_bcd.size(),
+                                                  cu_plmns_bcd.empty() ? nullptr : cu_plmns_bcd.data(),
+                                                  cu_plmns_bcd.size()) == 0) {
+#else
     if (std::none_of(
             served_cell.served_cell_info.served_plmns.begin(),
             served_cell.served_cell_info.served_plmns.end(),
             [this](const plmn_identity& plmn) { return std::find(plmns.begin(), plmns.end(), plmn) != plmns.end(); })) {
+#endif
       return make_unexpected(du_setup_result::rejected{f1ap_cause_radio_network_t::plmn_not_served_by_the_gnb_cu,
                                                        "None of the served cell PLMNs is available in the CU-CP"});
     }

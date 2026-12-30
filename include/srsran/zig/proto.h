@@ -502,6 +502,19 @@ uint32_t srsran_proto_zig_transaction_result_action(int successful, int failed);
 uint32_t srsran_proto_zig_f1ap_cu_ue_context_setup_result(int ue_ctxt_present, int successful, int failed);
 uint32_t srsran_proto_zig_f1ap_cu_ue_context_mod_result(int successful, int failed);
 
+
+/* CU-CP DU configuration and cell measurement config decisions. */
+uint32_t srsran_proto_zig_cu_cp_validate_du_cell_count(uint32_t cell_count, uint32_t max_cells);
+uint32_t srsran_proto_zig_cu_cp_plmn_supported(uint32_t bcd_plmn, const uint32_t* plmns, size_t count);
+uint32_t srsran_proto_zig_cu_cp_any_plmn_supported(const uint32_t* cell_plmns,
+                                                   size_t          cell_count,
+                                                   const uint32_t* cu_plmns,
+                                                   size_t          cu_count);
+uint32_t srsran_proto_zig_cu_cp_meas_config_reason(int cell_exists,
+                                                   int serving_complete,
+                                                   int has_ncells,
+                                                   int periodic_report_enabled);
+
 #ifdef __cplusplus
 }
 #endif

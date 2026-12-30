@@ -561,3 +561,21 @@ test "M6 F1AP/E1AP procedure result classification" {
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_cu_ue_context_mod_result(1, 0));
     try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_f1ap_cu_ue_context_mod_result(0, 0));
 }
+
+test "M6 CU-CP DU PLMN/cell-count and measurement config decisions" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_validate_du_cell_count(4, 4));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_validate_du_cell_count(5, 4));
+
+    const cu_plmns = [_]u32{ 0xf110, 0xf120 };
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_plmn_supported(0xf120, &cu_plmns, cu_plmns.len));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_plmn_supported(0xf130, &cu_plmns, cu_plmns.len));
+    const cell_plmns = [_]u32{ 0xf999, 0xf110 };
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_any_plmn_supported(&cell_plmns, cell_plmns.len, &cu_plmns, cu_plmns.len));
+    const cell_plmns_none = [_]u32{0xf999};
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_any_plmn_supported(&cell_plmns_none, cell_plmns_none.len, &cu_plmns, cu_plmns.len));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_meas_config_reason(1, 1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_meas_config_reason(0, 1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_meas_config_reason(1, 0, 1, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_cu_cp_meas_config_reason(1, 1, 0, 0));
+}

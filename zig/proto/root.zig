@@ -1690,3 +1690,47 @@ pub export fn srsran_proto_zig_f1ap_cu_ue_context_setup_result(
 pub export fn srsran_proto_zig_f1ap_cu_ue_context_mod_result(successful: c_int, failed: c_int) callconv(.c) u32 {
     return srsran_proto_zig_transaction_result_action(successful, failed);
 }
+
+pub export fn srsran_proto_zig_cu_cp_validate_du_cell_count(cell_count: u32, max_cells: u32) callconv(.c) u32 {
+    return if (cell_count > max_cells) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_plmn_supported(
+    bcd_plmn: u32,
+    plmns_opt: ?[*]const u32,
+    count: usize,
+) callconv(.c) u32 {
+    if (count == 0) return 0;
+    const plmns = plmns_opt orelse return 0;
+    for (0..count) |i| {
+        if (plmns[i] == bcd_plmn) return 1;
+    }
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_any_plmn_supported(
+    cell_plmns_opt: ?[*]const u32,
+    cell_count: usize,
+    cu_plmns_opt: ?[*]const u32,
+    cu_count: usize,
+) callconv(.c) u32 {
+    if (cell_count == 0 or cu_count == 0) return 0;
+    const cell_plmns = cell_plmns_opt orelse return 0;
+    const cu_plmns = cu_plmns_opt orelse return 0;
+    for (0..cell_count) |i| {
+        if (srsran_proto_zig_cu_cp_plmn_supported(cell_plmns[i], cu_plmns, cu_count) != 0) return 1;
+    }
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_meas_config_reason(
+    cell_exists: c_int,
+    serving_complete: c_int,
+    has_ncells: c_int,
+    periodic_report_enabled: c_int,
+) callconv(.c) u32 {
+    if (cell_exists == 0) return 1;
+    if (serving_complete == 0) return 2;
+    if (has_ncells == 0 and periodic_report_enabled == 0) return 3;
+    return 0;
+}
