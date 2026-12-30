@@ -22,6 +22,9 @@
 
 #include "srsran/srsvec/clip.h"
 #include "srsran/support/math/math_utils.h"
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+#include "srsran/zig/srsvec.h"
+#endif
 
 using namespace srsran;
 
@@ -29,6 +32,12 @@ unsigned srsvec::clip(span<float> y, span<const float> x, float threshold)
 {
   srsran_srsvec_assert_size(x, y);
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  unsigned nof_clipped_samples = 0;
+  int      status              = srsvec_zig_clip_f32(y.data(), x.data(), x.size(), threshold, &nof_clipped_samples);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec clip_f32 failed with status {}", status);
+  return nof_clipped_samples;
+#else
   unsigned nof_clipped_samples = 0;
   unsigned len                 = x.size();
 
@@ -46,6 +55,7 @@ unsigned srsvec::clip(span<float> y, span<const float> x, float threshold)
   }
 
   return nof_clipped_samples;
+#endif
 }
 
 unsigned srsvec::clip_iq(span<cf_t> y, span<const cf_t> x, float threshold)
@@ -59,6 +69,16 @@ unsigned srsvec::clip_magnitude(span<cf_t> y, span<const cf_t> x, float threshol
 {
   srsran_srsvec_assert_size(x, y);
 
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  unsigned nof_clipped_samples = 0;
+  int      status              = srsvec_zig_clip_magnitude_f32(reinterpret_cast<float*>(y.data()),
+                                                              reinterpret_cast<const float*>(x.data()),
+                                                              x.size(),
+                                                              threshold,
+                                                              &nof_clipped_samples);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec clip_magnitude_f32 failed with status {}", status);
+  return nof_clipped_samples;
+#else
   unsigned nof_clipped_samples = 0;
   unsigned len                 = x.size();
 
@@ -74,4 +94,5 @@ unsigned srsvec::clip_magnitude(span<cf_t> y, span<const cf_t> x, float threshol
   }
 
   return nof_clipped_samples;
+#endif
 }

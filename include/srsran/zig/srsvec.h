@@ -64,6 +64,20 @@ int srsvec_zig_sub_i8(int8_t* z, const int8_t* x, const int8_t* y, size_t len);
 /// len is the number of complex samples (2 * len floats per buffer).
 int srsvec_zig_sub_cf32(float* z, const float* x, const float* y, size_t len);
 
+/// \brief Clips float samples to [-threshold, threshold].
+///
+/// On success, nof_clipped receives the number of clipped samples. Empty input succeeds with nof_clipped == 0.
+int srsvec_zig_clip_f32(float* y, const float* x, size_t len, float threshold, unsigned* nof_clipped);
+
+/// \brief Clips complex sample magnitudes to threshold, with interleaved (real, imag) float pairs.
+///
+/// len is the number of complex samples (2 * len floats per buffer). nof_clipped counts clipped complex samples.
+int srsvec_zig_clip_magnitude_f32(float* y,
+                                  const float* x,
+                                  size_t len,
+                                  float threshold,
+                                  unsigned* nof_clipped);
+
 #ifdef __cplusplus
 }
 #endif
