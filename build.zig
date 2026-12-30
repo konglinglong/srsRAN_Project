@@ -53,6 +53,42 @@ pub fn build(b: *std.Build) void {
     });
     const run_srsvec_tests = b.addRunArtifact(srsvec_tests);
 
+    const support_mod = b.addModule("support", .{
+        .root_source_file = b.path("zig/support/root.zig"),
+        .target = target,
+        .optimize = optimize,
+        .pic = true,
+    });
+
+    const support_lib = b.addLibrary(.{
+        .name = "srsran_support_zig",
+        .linkage = .static,
+        .root_module = support_mod,
+        .use_llvm = true,
+    });
+    b.installArtifact(support_lib);
+
+    const support_test_impl_mod = b.createModule(.{
+        .root_source_file = b.path("zig/support/root.zig"),
+        .target = target,
+        .optimize = test_optimize,
+        .pic = true,
+    });
+    const support_test_mod = b.createModule(.{
+        .root_source_file = b.path("zig/tests/support_tests.zig"),
+        .target = target,
+        .optimize = test_optimize,
+        .imports = &.{
+            .{ .name = "support", .module = support_test_impl_mod },
+        },
+    });
+    const support_tests = b.addTest(.{
+        .name = "support_zig_tests",
+        .root_module = support_test_mod,
+        .use_llvm = true,
+    });
+    const run_support_tests = b.addRunArtifact(support_tests);
+
     const fmt_cmd = b.addSystemCommand(&.{ "zig", "fmt", "--check", "build.zig", "zig" });
     fmt_cmd.setCwd(b.path("."));
 
@@ -82,11 +118,13 @@ pub fn build(b: *std.Build) void {
     const test_step = b.step("test", "Run Zig, C++ ABI smoke, and CMake srsvec tests");
     test_step.dependOn(&fmt_cmd.step);
     test_step.dependOn(&run_srsvec_tests.step);
+    test_step.dependOn(&run_support_tests.step);
     test_step.dependOn(&cpp_smoke_run.step);
 
     const test_fast_step = b.step("test-fast", "Run Zig tests and C++ ABI smoke without CMake reconfiguration");
     test_fast_step.dependOn(&fmt_cmd.step);
     test_fast_step.dependOn(&run_srsvec_tests.step);
+    test_fast_step.dependOn(&run_support_tests.step);
     test_fast_step.dependOn(&cpp_smoke_run.step);
 
     const test_cpp_step = b.step("test-cpp", "Run the existing C++ srsvec test against the Zig implementation");
@@ -106,6 +144,11 @@ pub fn build(b: *std.Build) void {
             .prefix = "-DSRSRAN_ZIG_SRSVEC_LIB=",
             .make_absolute = true,
         });
+        cmake_configure.addArtifactArg2(support_lib, .{
+            .prefix = "-DSRSRAN_ZIG_SUPPORT_LIB=",
+            .make_absolute = true,
+        });
+        cmake_configure.addArgs(&.{"-DENABLE_ZIG_SUPPORT=ON"});
         cmake_configure.setCwd(b.path("."));
 
         const cmake_build = b.addSystemCommand(&.{
@@ -138,6 +181,11 @@ pub fn build(b: *std.Build) void {
             .prefix = "-DSRSRAN_ZIG_SRSVEC_LIB=",
             .make_absolute = true,
         });
+        cmake_test_configure.addArtifactArg2(support_lib, .{
+            .prefix = "-DSRSRAN_ZIG_SUPPORT_LIB=",
+            .make_absolute = true,
+        });
+        cmake_test_configure.addArgs(&.{"-DENABLE_ZIG_SUPPORT=ON"});
         cmake_test_configure.setCwd(b.path("."));
 
         const cmake_test_build = b.addSystemCommand(&.{
@@ -162,6 +210,8 @@ pub fn build(b: *std.Build) void {
             "srsvec_binary_test",
             "srsvec_fill_mean_test",
             "srsvec_circ_equal_test",
+            "bit_encoding_test",
+            "math_test",
             "--parallel",
             "8",
         });
@@ -173,7 +223,7 @@ pub fn build(b: *std.Build) void {
             "--test-dir",
             "build-zig/cmake-test",
             "-R",
-            "^srsvec_(add|subtract|accumulate|clipping|compare|division|modulus_square|unwrap|prod|sc_prod|dot_prod|convolution|convert|bit|binary|fill_mean|circ_equal)_test$",
+            "^(srsvec_(add|subtract|accumulate|clipping|compare|division|modulus_square|unwrap|prod|sc_prod|dot_prod|convolution|convert|bit|binary|fill_mean|circ_equal)_test|bit_encoding_test|math_test)$",
             "--output-on-failure",
         });
         cpp_srsvec_test_run.setCwd(b.path("."));

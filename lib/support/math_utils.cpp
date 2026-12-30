@@ -23,9 +23,13 @@
 #include "srsran/support/math/math_utils.h"
 #include "srsran/support/error_handling.h"
 #include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+#include "srsran/zig/support.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_SUPPORT
 /// Number of prime numbers between 2 and 3299 (both included).
 static constexpr unsigned NOF_PRIME_NUMBERS = 463;
 
@@ -55,9 +59,17 @@ static constexpr std::array<unsigned, NOF_PRIME_NUMBERS> prime_numbers = {
     2897, 2903, 2909, 2917, 2927, 2939, 2953, 2957, 2963, 2969, 2971, 2999, 3001, 3011, 3019, 3023, 3037, 3041, 3049,
     3061, 3067, 3079, 3083, 3089, 3109, 3119, 3121, 3137, 3163, 3167, 3169, 3181, 3187, 3191, 3203, 3209, 3217, 3221,
     3229, 3251, 3253, 3257, 3259, 3271, 3299};
+#endif // SRSRAN_USE_ZIG_SUPPORT
 
 unsigned srsran::prime_greater_than(unsigned n)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  unsigned result = 0;
+  if (srsran_support_zig_prime_greater_than(n, &result) == SRSRAN_SUPPORT_ZIG_OK) {
+    return result;
+  }
+  srsran_terminate("n={} exceeds the maximum prime.", n);
+#else
   for (unsigned prime : prime_numbers) {
     if (prime > n) {
       return prime;
@@ -65,10 +77,20 @@ unsigned srsran::prime_greater_than(unsigned n)
   }
 
   srsran_terminate("n={} exceeds the maximum prime.", n);
+#endif
 }
 
 unsigned srsran::prime_lower_than(unsigned n)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  unsigned result = 0;
+  const bool ok     = n < 3299;
+  srsran_assert(ok, "n={} exceeds the maximum prime.", n);
+  if (srsran_support_zig_prime_lower_than(n, &result) == SRSRAN_SUPPORT_ZIG_OK) {
+    return result;
+  }
+  return 2;
+#else
   srsran_assert(n < prime_numbers[NOF_PRIME_NUMBERS - 1], "n={} exceeds the maximum prime.", n);
 
   for (uint32_t i = NOF_PRIME_NUMBERS - 1; i > 0; i--) {
@@ -78,4 +100,5 @@ unsigned srsran::prime_lower_than(unsigned n)
   }
 
   return 2;
+#endif
 }

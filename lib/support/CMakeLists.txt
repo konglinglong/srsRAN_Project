@@ -60,6 +60,18 @@ set(SOURCES
 add_library(srsran_support STATIC ${SOURCES})
 target_link_libraries(srsran_support PRIVATE ${CMAKE_THREAD_LIBS_INIT} ${YAML_CPP_LIBRARIES}
 	${NUMA_LIBRARIES} srslog)
+if (ENABLE_ZIG_SUPPORT)
+    if (NOT SRSRAN_ZIG_SUPPORT_LIB)
+        message(FATAL_ERROR "ENABLE_ZIG_SUPPORT requires SRSRAN_ZIG_SUPPORT_LIB to point to libsrsran_support_zig.a")
+    endif()
+    if (NOT EXISTS "${SRSRAN_ZIG_SUPPORT_LIB}")
+        message(FATAL_ERROR "SRSRAN_ZIG_SUPPORT_LIB does not exist: ${SRSRAN_ZIG_SUPPORT_LIB}")
+    endif()
+    add_library(srsran_support_zig STATIC IMPORTED)
+    set_target_properties(srsran_support_zig PROPERTIES IMPORTED_LOCATION "${SRSRAN_ZIG_SUPPORT_LIB}")
+    target_compile_definitions(srsran_support PRIVATE SRSRAN_USE_ZIG_SUPPORT)
+    target_link_libraries(srsran_support PRIVATE srsran_support_zig)
+endif()
 add_backward(srsran_support)
 
 if (Backward_FOUND AND BACKWARD_HAS_EXTERNAL_LIBRARIES)

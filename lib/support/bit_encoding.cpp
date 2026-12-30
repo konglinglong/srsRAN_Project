@@ -22,11 +22,66 @@
 
 #include "srsran/support/bit_encoding.h"
 #include "srsran/support/math/math_utils.h"
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+#include "srsran/zig/support.h"
+#endif
 
 using namespace srsran;
 
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+namespace {
+struct zig_writer_ctx {
+  byte_buffer_writer* writer;
+};
+
+int zig_writer_append_zero(void* raw_ctx)
+{
+  auto* ctx = static_cast<zig_writer_ctx*>(raw_ctx);
+  return ctx->writer->append(static_cast<uint8_t>(0)) ? 1 : 0;
+}
+
+int zig_writer_add_last(void* raw_ctx, uint8_t value)
+{
+  auto* ctx        = static_cast<zig_writer_ctx*>(raw_ctx);
+  uint8_t& last    = ctx->writer->back();
+  last             = static_cast<uint8_t>(last + value);
+  return 1;
+}
+
+struct zig_reader_ctx {
+  const byte_buffer_view*                  buffer;
+  byte_buffer_view::const_iterator*        it;
+};
+
+int zig_reader_is_end(void* raw_ctx)
+{
+  auto* ctx = static_cast<zig_reader_ctx*>(raw_ctx);
+  return (*ctx->it == ctx->buffer->end()) ? 1 : 0;
+}
+
+uint8_t zig_reader_current_byte(void* raw_ctx)
+{
+  auto* ctx = static_cast<zig_reader_ctx*>(raw_ctx);
+  return **ctx->it;
+}
+
+void zig_reader_advance_byte(void* raw_ctx)
+{
+  auto* ctx = static_cast<zig_reader_ctx*>(raw_ctx);
+  ++(*ctx->it);
+}
+
+} // namespace
+#endif
+
 bool bit_encoder::pack(uint64_t val, uint32_t n_bits)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  srsran_assert(n_bits <= 64U, "Invalid number of bits={} passed to pack()", n_bits);
+  zig_writer_ctx                     ctx{&writer};
+  srsran_support_zig_bit_writer      vtable{&ctx, zig_writer_append_zero, zig_writer_add_last};
+  return srsran_support_zig_bit_encode_pack(&vtable, &offset, val, n_bits) != 0;
+#else
   srsran_assert(n_bits <= 64U, "Invalid number of bits={} passed to pack()", n_bits);
 
   while (n_bits > 0U) {
@@ -60,6 +115,7 @@ bool bit_encoder::pack(uint64_t val, uint32_t n_bits)
   }
 
   return true;
+#endif
 }
 
 bool bit_encoder::pack_bytes(span<const uint8_t> bytes)
@@ -92,6 +148,15 @@ bool bit_encoder::pack_bytes(byte_buffer_view bytes)
 
 bool bit_decoder::advance_bits(uint32_t n_bits)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  size_t bytes_to_advance = 0;
+  if (srsran_support_zig_bit_decode_advance(
+          &offset, static_cast<size_t>(buffer.end() - it), n_bits, &bytes_to_advance) == 0) {
+    return false;
+  }
+  it += static_cast<unsigned>(bytes_to_advance);
+  return true;
+#else
   uint32_t extra_bits     = (offset + n_bits) % 8U;
   uint32_t bytes_required = divide_ceil(offset + n_bits, 8U);
   uint32_t bytes_offset   = (offset + n_bits) / 8U;
@@ -104,13 +169,25 @@ bool bit_decoder::advance_bits(uint32_t n_bits)
   offset = extra_bits;
 
   return true;
+#endif
 }
 
 template <typename T>
 bool bit_decoder::unpack(T& val, uint32_t n_bits)
 {
   srsran_assert(n_bits <= sizeof(T) * 8U, "unpack_bits() only supports up to {} bits", sizeof(T) * 8U);
-
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  zig_reader_ctx                 ctx{&buffer, &it};
+  srsran_support_zig_bit_reader  vtable{&ctx, zig_reader_is_end, zig_reader_current_byte, zig_reader_advance_byte};
+  uint64_t                       decoded = 0;
+  const bool                     ok      = srsran_support_zig_bit_decode_bits(&vtable, &offset, n_bits, &decoded) != 0;
+  if constexpr (std::is_same_v<T, bool>) {
+    val = decoded != 0;
+  } else {
+    val = static_cast<T>(decoded);
+  }
+  return ok;
+#else
   val = 0;
   while (n_bits > 0U) {
     if (it == buffer.end()) {
@@ -133,6 +210,7 @@ bool bit_decoder::unpack(T& val, uint32_t n_bits)
   }
 
   return true;
+#endif
 }
 
 template bool bit_decoder::unpack<bool>(bool&, uint32_t n_bits);
@@ -150,7 +228,16 @@ bool bit_decoder::unpack_bytes(span<uint8_t> bytes)
   if (bytes.empty()) {
     return true;
   }
-
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  zig_reader_ctx                 ctx{&buffer, &it};
+  srsran_support_zig_bit_reader  vtable{&ctx, zig_reader_is_end, zig_reader_current_byte, zig_reader_advance_byte};
+  return srsran_support_zig_bit_decode_bytes(
+             &vtable,
+             &offset,
+             bytes.data(),
+             bytes.size(),
+             static_cast<size_t>(buffer.end() - it)) != 0;
+#else
   if (static_cast<std::ptrdiff_t>(bytes.size()) > buffer.end() - it) {
     return false;
   }
@@ -170,6 +257,7 @@ bool bit_decoder::unpack_bytes(span<uint8_t> bytes)
   }
 
   return true;
+#endif
 }
 
 byte_buffer_view bit_decoder::unpack_aligned_bytes(size_t n_bytes)
