@@ -62,6 +62,10 @@ void multiply_and_accumulate(span<cf_t> out, span<const float> x, span<const cf_
 void multiply_and_accumulate(span<cf_t> out, span<const cf_t> x, span<const float> y);
 ///@}
 
+void convolution_same_f32_f32(span<float> out, span<const float> x, span<const float> y);
+void convolution_same_f32_cf32(span<cf_t> out, span<const float> x, span<const cf_t> y);
+void convolution_same_cf32_f32(span<cf_t> out, span<const cf_t> x, span<const float> y);
+
 } // namespace detail
 
 /// \brief Convolution between two sequences.
@@ -100,32 +104,56 @@ void convolution_same(V&& out, const T& x_v, const U& y_v)
 
   srsran_assert(detail::check_different(out, x_v), "Cannot override input with output.");
 
-  srsvec::zero(out);
-  span<const Type_x> x(x_v);
-  span<const Type_y> y(y_v);
-  Type_out           init = 0;
+  using x_value   = std::remove_cv_t<Type_x>;
+  using y_value   = std::remove_cv_t<Type_y>;
+  using out_value = std::remove_cv_t<Type_out>;
 
-  // At the beginning, x and y do not fully overlap.
-  unsigned y_mid   = y_size / 2;
-  unsigned i_out   = 0;
-  unsigned out_end = x.size() - y_mid;
-  for (unsigned n_els = y_mid + 1; n_els != y_size; ++n_els) {
-    span<const Type_y> y_local = y.first(n_els);
-    span<const Type_x> x_local = x.first(n_els);
-    // Note that y_local is reversed.
-    out[i_out++] = std::inner_product(x_local.begin(), x_local.end(), y_local.rbegin(), init);
-  }
+  if constexpr (std::is_same_v<out_value, float> && std::is_same_v<x_value, float> &&
+                std::is_same_v<y_value, float>) {
+    span<out_value>       out_span(out);
+    span<const x_value>   x_span(x_v);
+    span<const y_value>   y_span(y_v);
+    detail::convolution_same_f32_f32(out_span, x_span, y_span);
+  } else if constexpr (std::is_same_v<out_value, cf_t> && std::is_same_v<x_value, float> &&
+                       std::is_same_v<y_value, cf_t>) {
+    span<out_value>       out_span(out);
+    span<const x_value>   x_span(x_v);
+    span<const y_value>   y_span(y_v);
+    detail::convolution_same_f32_cf32(out_span, x_span, y_span);
+  } else if constexpr (std::is_same_v<out_value, cf_t> && std::is_same_v<x_value, cf_t> &&
+                       std::is_same_v<y_value, float>) {
+    span<out_value>       out_span(out);
+    span<const x_value>   x_span(x_v);
+    span<const y_value>   y_span(y_v);
+    detail::convolution_same_cf32_f32(out_span, x_span, y_span);
+  } else {
+    srsvec::zero(out);
+    span<const Type_x> x(x_v);
+    span<const Type_y> y(y_v);
+    Type_out           init = 0;
 
-  // In the central part, y fully overlaps with x.
-  detail::multiply_and_accumulate(out, x, y);
+    // At the beginning, x and y do not fully overlap.
+    unsigned y_mid   = y_size / 2;
+    unsigned i_out   = 0;
+    unsigned out_end = x.size() - y_mid;
+    for (unsigned n_els = y_mid + 1; n_els != y_size; ++n_els) {
+      span<const Type_y> y_local = y.first(n_els);
+      span<const Type_x> x_local = x.first(n_els);
+      // Note that y_local is reversed.
+      out[i_out++] = std::inner_product(x_local.begin(), x_local.end(), y_local.rbegin(), init);
+    }
 
-  // For the final part, we again take into account the partial overlap.
-  unsigned start = i_out;
-  for (unsigned n_els = x_size - out_end + start; n_els != start; --n_els) {
-    span<const Type_y> y_local = y.last(n_els);
-    span<const Type_x> x_local = x.last(n_els);
-    // Note that y_local is reversed.
-    out[out_end++] = std::inner_product(x_local.begin(), x_local.end(), y_local.rbegin(), init);
+    // In the central part, y fully overlaps with x.
+    detail::multiply_and_accumulate(out, x, y);
+
+    // For the final part, we again take into account the partial overlap.
+    unsigned start = i_out;
+    for (unsigned n_els = x_size - out_end + start; n_els != start; --n_els) {
+      span<const Type_y> y_local = y.last(n_els);
+      span<const Type_x> x_local = x.last(n_els);
+      // Note that y_local is reversed.
+      out[out_end++] = std::inner_product(x_local.begin(), x_local.end(), y_local.rbegin(), init);
+    }
   }
 }
 

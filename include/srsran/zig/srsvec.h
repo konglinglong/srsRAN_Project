@@ -188,6 +188,27 @@ int srsvec_zig_convert_i16_to_bf16_scaled(uint16_t* z,
                                           const float* scale,
                                           size_t len);
 
+/// \brief Computes convolution same-section for real x and kernel.
+int srsvec_zig_convolution_same_f32(float* out,
+                                    const float* x,
+                                    const float* y,
+                                    size_t x_len,
+                                    size_t y_len);
+
+/// \brief Computes convolution same-section for real x and complex kernel.
+int srsvec_zig_convolution_same_f32_cf32(float* out,
+                                         const float* x,
+                                         const float* y,
+                                         size_t x_len,
+                                         size_t y_len);
+
+/// \brief Computes convolution same-section for complex x and real kernel.
+int srsvec_zig_convolution_same_cf32_f32(float* out,
+                                         const float* x,
+                                         const float* y,
+                                         size_t x_len,
+                                         size_t y_len);
+
 /// \brief Accumulates valid/central convolution product of real vectors into out.
 int srsvec_zig_mac_f32(float* out, const float* x, const float* y, size_t x_len, size_t y_len);
 

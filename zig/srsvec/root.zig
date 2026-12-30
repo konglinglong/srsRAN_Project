@@ -823,6 +823,196 @@ pub fn multiplyAndAccumulateF32Cf32(out: []f32, x: []const f32, y: []const f32) 
     }
 }
 
+/// Full convolution central/valid section for real input and kernel.
+pub fn convolutionSameF32(out: []f32, x: []const f32, y: []const f32) void {
+    std.debug.assert(out.len == x.len);
+    @memset(out, 0.0);
+    if (y.len == 0 or x.len == 0) return;
+    std.debug.assert(y.len <= x.len);
+
+    const y_mid = y.len / 2;
+    var out_end = x.len - y_mid;
+    var i_out: usize = 0;
+    var n_els = y_mid + 1;
+    while (n_els < y.len) : (n_els += 1) {
+        var acc: f32 = 0.0;
+        for (0..n_els) |i| {
+            acc += x[i] * y[n_els - 1 - i];
+        }
+        out[i_out] = acc;
+        i_out += 1;
+    }
+
+    multiplyAndAccumulateF32(out, x, y);
+
+    const start = i_out;
+    var k = x.len - out_end + start;
+    while (k > start) : (k -= 1) {
+        var acc: f32 = 0.0;
+        const x_off = x.len - k;
+        const y_off = y.len - k;
+        for (0..k) |i| {
+            acc += x[x_off + i] * y[y_off + (k - 1 - i)];
+        }
+        out[out_end] = acc;
+        out_end += 1;
+    }
+}
+
+/// Full convolution central/valid section for real input and complex kernel.
+pub fn convolutionSameF32Cf32(out: []f32, x: []const f32, y: []const f32) void {
+    std.debug.assert(out.len == 2 * x.len);
+    std.debug.assert(y.len % 2 == 0);
+    @memset(out, 0.0);
+    const y_len = y.len / 2;
+    if (y_len == 0 or x.len == 0) return;
+    std.debug.assert(y_len <= x.len);
+
+    const y_mid = y_len / 2;
+    var out_end = x.len - y_mid;
+    var i_out: usize = 0;
+    var n_els = y_mid + 1;
+    while (n_els < y_len) : (n_els += 1) {
+        var re: f32 = 0.0;
+        var im: f32 = 0.0;
+        for (0..n_els) |i| {
+            const xv = x[i];
+            const yi = n_els - 1 - i;
+            re += xv * y[2 * yi];
+            im += xv * y[2 * yi + 1];
+        }
+        out[2 * i_out] = re;
+        out[2 * i_out + 1] = im;
+        i_out += 1;
+    }
+
+    multiplyAndAccumulateF32Cf32(out, x, y);
+
+    const start = i_out;
+    var k = x.len - out_end + start;
+    while (k > start) : (k -= 1) {
+        var re: f32 = 0.0;
+        var im: f32 = 0.0;
+        const x_off = x.len - k;
+        const y_off = y_len - k;
+        for (0..k) |i| {
+            const xv = x[x_off + i];
+            const yi = y_off + (k - 1 - i);
+            re += xv * y[2 * yi];
+            im += xv * y[2 * yi + 1];
+        }
+        out[2 * out_end] = re;
+        out[2 * out_end + 1] = im;
+        out_end += 1;
+    }
+}
+
+/// Full convolution central/valid section for complex input and real kernel.
+pub fn convolutionSameCf32F32(out: []f32, x: []const f32, y: []const f32) void {
+    std.debug.assert(out.len == x.len);
+    std.debug.assert(x.len % 2 == 0);
+    @memset(out, 0.0);
+    const x_len = x.len / 2;
+    if (y.len == 0 or x_len == 0) return;
+    std.debug.assert(y.len <= x_len);
+
+    const y_mid = y.len / 2;
+    var out_end = x_len - y_mid;
+    var i_out: usize = 0;
+    var n_els = y_mid + 1;
+    while (n_els < y.len) : (n_els += 1) {
+        var re: f32 = 0.0;
+        var im: f32 = 0.0;
+        for (0..n_els) |i| {
+            const xr = x[2 * i];
+            const xi = x[2 * i + 1];
+            const yv = y[n_els - 1 - i];
+            re += xr * yv;
+            im += xi * yv;
+        }
+        out[2 * i_out] = re;
+        out[2 * i_out + 1] = im;
+        i_out += 1;
+    }
+
+    multiplyAndAccumulateCf32F32(out, x, y);
+
+    const start = i_out;
+    var k = x_len - out_end + start;
+    while (k > start) : (k -= 1) {
+        var re: f32 = 0.0;
+        var im: f32 = 0.0;
+        const x_off = x_len - k;
+        const y_off = y.len - k;
+        for (0..k) |i| {
+            const xr = x[2 * (x_off + i)];
+            const xi = x[2 * (x_off + i) + 1];
+            const yv = y[y_off + (k - 1 - i)];
+            re += xr * yv;
+            im += xi * yv;
+        }
+        out[2 * out_end] = re;
+        out[2 * out_end + 1] = im;
+        out_end += 1;
+    }
+}
+
+fn convolutionSameF32Raw(
+    out: ?[*]f32,
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    x_len: usize,
+    y_len: usize,
+) c_int {
+    if (y_len > x_len) return -1;
+    if (x_len == 0) return 0;
+    const out_ptr = out orelse return -1;
+    const x_ptr = if (x) |p| p else return -1;
+    const y_ptr = if (y_len == 0) null else (y orelse return -1);
+    convolutionSameF32(out_ptr[0..x_len], x_ptr[0..x_len], if (y_ptr) |p| p[0..y_len] else &.{});
+    return 0;
+}
+
+fn convolutionSameF32Cf32Raw(
+    out: ?[*]f32,
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    x_len: usize,
+    y_len: usize,
+) c_int {
+    if (y_len > x_len or x_len > std.math.maxInt(usize) / 2 or y_len > std.math.maxInt(usize) / 2) return -1;
+    if (x_len == 0) return 0;
+    const out_ptr = out orelse return -1;
+    const x_ptr = x orelse return -1;
+    const y_ptr = if (y_len == 0) null else (y orelse return -1);
+    convolutionSameF32Cf32(
+        out_ptr[0 .. x_len * 2],
+        x_ptr[0..x_len],
+        if (y_ptr) |p| p[0 .. y_len * 2] else &.{},
+    );
+    return 0;
+}
+
+fn convolutionSameCf32F32Raw(
+    out: ?[*]f32,
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    x_len: usize,
+    y_len: usize,
+) c_int {
+    if (y_len > x_len or x_len > std.math.maxInt(usize) / 2) return -1;
+    if (x_len == 0) return 0;
+    const out_ptr = out orelse return -1;
+    const x_ptr = x orelse return -1;
+    const y_ptr = if (y_len == 0) null else (y orelse return -1);
+    convolutionSameCf32F32(
+        out_ptr[0 .. x_len * 2],
+        x_ptr[0 .. x_len * 2],
+        if (y_ptr) |p| p[0..y_len] else &.{},
+    );
+    return 0;
+}
+
 fn macF32Raw(
     out: ?[*]f32,
     x: ?[*]const f32,
@@ -2130,6 +2320,36 @@ pub export fn srsvec_zig_convert_i16_to_bf16_scaled(
     len: usize,
 ) callconv(.c) c_int {
     return convertI16ToBf16ScaledRaw(z, x, scale, len);
+}
+
+pub export fn srsvec_zig_convolution_same_f32(
+    out: ?[*]f32,
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    x_len: usize,
+    y_len: usize,
+) callconv(.c) c_int {
+    return convolutionSameF32Raw(out, x, y, x_len, y_len);
+}
+
+pub export fn srsvec_zig_convolution_same_f32_cf32(
+    out: ?[*]f32,
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    x_len: usize,
+    y_len: usize,
+) callconv(.c) c_int {
+    return convolutionSameF32Cf32Raw(out, x, y, x_len, y_len);
+}
+
+pub export fn srsvec_zig_convolution_same_cf32_f32(
+    out: ?[*]f32,
+    x: ?[*]const f32,
+    y: ?[*]const f32,
+    x_len: usize,
+    y_len: usize,
+) callconv(.c) c_int {
+    return convolutionSameCf32F32Raw(out, x, y, x_len, y_len);
 }
 
 pub export fn srsvec_zig_mac_f32(

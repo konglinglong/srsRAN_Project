@@ -137,3 +137,82 @@ void srsran::srsvec::detail::multiply_and_accumulate(span<cf_t> out, span<const 
 }
 
 #endif
+
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+
+void srsran::srsvec::detail::convolution_same_f32_f32(span<float> out, span<const float> x, span<const float> y)
+{
+  int status = srsvec_zig_convolution_same_f32(out.data(), x.data(), y.data(), x.size(), y.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convolution_same_f32 failed with status {}", status);
+}
+
+void srsran::srsvec::detail::convolution_same_f32_cf32(span<cf_t> out, span<const float> x, span<const cf_t> y)
+{
+  int status = srsvec_zig_convolution_same_f32_cf32(reinterpret_cast<float*>(out.data()),
+                                                    x.data(),
+                                                    reinterpret_cast<const float*>(y.data()),
+                                                    x.size(),
+                                                    y.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convolution_same_f32_cf32 failed with status {}", status);
+}
+
+void srsran::srsvec::detail::convolution_same_cf32_f32(span<cf_t> out, span<const cf_t> x, span<const float> y)
+{
+  int status = srsvec_zig_convolution_same_cf32_f32(reinterpret_cast<float*>(out.data()),
+                                                    reinterpret_cast<const float*>(x.data()),
+                                                    y.data(),
+                                                    x.size(),
+                                                    y.size());
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec convolution_same_cf32_f32 failed with status {}", status);
+}
+
+#else
+
+namespace {
+
+template <typename Out, typename X, typename Y>
+void convolution_same_fallback(span<Out> out, span<const X> x, span<const Y> y)
+{
+  srsvec::zero(out);
+  Out init = 0;
+
+  unsigned y_size  = y.size();
+  unsigned x_size  = x.size();
+  unsigned y_mid   = y_size / 2;
+  unsigned i_out   = 0;
+  unsigned out_end = x_size - y_mid;
+
+  for (unsigned n_els = y_mid + 1; n_els != y_size; ++n_els) {
+    span<const Y> y_local = y.first(n_els);
+    span<const X> x_local = x.first(n_els);
+    out[i_out++]          = std::inner_product(x_local.begin(), x_local.end(), y_local.rbegin(), init);
+  }
+
+  srsvec::detail::multiply_and_accumulate(out, x, y);
+
+  unsigned start = i_out;
+  for (unsigned n_els = x_size - out_end + start; n_els != start; --n_els) {
+    span<const Y> y_local = y.last(n_els);
+    span<const X> x_local = x.last(n_els);
+    out[out_end++]        = std::inner_product(x_local.begin(), x_local.end(), y_local.rbegin(), init);
+  }
+}
+
+} // namespace
+
+void srsran::srsvec::detail::convolution_same_f32_f32(span<float> out, span<const float> x, span<const float> y)
+{
+  convolution_same_fallback(out, x, y);
+}
+
+void srsran::srsvec::detail::convolution_same_f32_cf32(span<cf_t> out, span<const float> x, span<const cf_t> y)
+{
+  convolution_same_fallback(out, x, y);
+}
+
+void srsran::srsvec::detail::convolution_same_cf32_f32(span<cf_t> out, span<const cf_t> x, span<const float> y)
+{
+  convolution_same_fallback(out, x, y);
+}
+
+#endif

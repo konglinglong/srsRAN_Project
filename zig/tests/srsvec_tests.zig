@@ -661,6 +661,18 @@ test "circular shift and byte equality" {
     try std.testing.expect(srsvec.equalBytes(&empty_a, &empty_b));
 }
 
+test "convolutionSameF32: identity and even-sized kernel" {
+    const x = [_]f32{ 1.0, 2.0, 3.0 };
+    const y_identity = [_]f32{1.0};
+    var out = [_]f32{ 0.0, 0.0, 0.0 };
+    srsvec.convolutionSameF32(&out, &x, &y_identity);
+    try std.testing.expectEqualSlices(f32, &.{ 1.0, 2.0, 3.0 }, &out);
+
+    const y_two = [_]f32{ 1.0, 1.0 };
+    srsvec.convolutionSameF32(&out, &x, &y_two);
+    try std.testing.expectEqualSlices(f32, &.{ 3.0, 5.0, 3.0 }, &out);
+}
+
 test "accumulateCf32 and binary byte operations" {
     const x = [_]f32{ 1.0, 2.0, 3.0, 4.0 };
     const sum = srsvec.accumulateCf32(&x);
