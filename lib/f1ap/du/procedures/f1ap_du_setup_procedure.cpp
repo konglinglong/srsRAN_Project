@@ -251,8 +251,8 @@ f1_setup_result f1ap_du_setup_procedure::create_f1_setup_result()
   const bool tx_aborted = tx_valid and transaction.aborted();
   const bool has_resp   = tx_valid and not tx_aborted;
   const bool resp_valid = has_resp ? validate_f1_response(transaction.response()) : false;
-  const bool resp_has_value = has_resp and resp_valid ? transaction.response().has_value() : false;
 #ifdef SRSRAN_USE_ZIG_PROTO
+  const bool resp_has_value = has_resp and resp_valid ? transaction.response().has_value() : false;
   const uint32_t action = srsran_proto_zig_f1ap_du_setup_result_action(
       tx_valid ? 1 : 0, tx_aborted ? 1 : 0, resp_valid ? 1 : 0, resp_has_value ? 1 : 0);
   switch (action) {
@@ -307,12 +307,11 @@ f1_setup_result f1ap_du_setup_procedure::create_f1_setup_result()
     du_ctxt.du_id = gnb_du_id_t::invalid;
     return make_unexpected(fail);
   }
-  const f1ap_transaction_response& cu_pdu_response = transaction.response();
-
+  const f1ap_transaction_response& cu_pdu_response_legacy = transaction.response();
   if (not resp_valid) {
     // Response content is invalid.
     logger.error(
-        "{}: Received PDU with unexpected PDU type {}", name(), cu_pdu_response.value().value.type().to_string());
+        "{}: Received PDU with unexpected PDU type {}", name(), cu_pdu_response_legacy.value().value.type().to_string());
     f1_setup_failure fail{};
     fail.result   = f1_setup_failure::result_code::invalid_response;
     du_ctxt.du_id = gnb_du_id_t::invalid;
