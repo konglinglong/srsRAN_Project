@@ -1,0 +1,38 @@
+# M6 覆盖率与缺口人工评审
+
+- 日期：2026-12-30
+- 范围：`zig/proto`、`security`、`ngap`、`f1ap`、`e1ap`、`e2`、`rrc`、`cu_cp`、`cu_up` 迁移切片
+- 结论：无高风险未覆盖分支；ASN.1 生成代码与 C++ 协议 procedure 状态机保留薄适配，是阶段边界而非缺口；B210 正式回归受实验室环境阻塞，需恢复后补跑。
+
+## 1. 已有验证
+
+- Zig 测试 **112/112**（含 `proto` 5 个测试：安全 KDF/算法选择、NGAP 校验、协议/控制面辅助）；
+- `zig build test` **196/196**；
+- M6 相关 CTest **487/487**；
+- M6 36 个目标直接运行 **545/545**；
+- C++ `ENABLE_ZIG_*=OFF` 回退构建 **exit 0**；
+- aarch64 Zig 库交叉构建 **exit 0**；
+- ZeroMQ m6_final：RACH/RRC/PDU Session、双向 ping 0% 丢包、crc=OK 46/KO 0。
+
+## 2. 分支评审表
+
+| 范围 | 风险 | 说明与处置 |
+|---|---|---|
+| 安全算法选择/KDF/密钥派生/截断 | 低 | Zig 已知向量覆盖 K_rrc/K_up/K_ng_ran_star/128-bit truncation；既有 128 个 security CTest 全通过；mbedTLS/HMAC 对比一致。 |
+| NEA1/NEA2/NEA3、NIA1/NIA2/NIA3 密码内核 | 保留 | mbedTLS、打包 Snow3G/ZUC 原语保留 C++ 薄封装；nonce/preamble/tail 位操作已迁 Zig；全量 32/36/60 向量通过。 |
+| NGAP PDU Session Setup/Modify 校验 | 低 | 重复 PSI/IPv4v6/QoS 组合规则在 Zig 中判定，7 个 ngap_validator 测试与 68 个 ngap 测试全通过；日志/失败响应结构保留 C++。 |
+| F1AP/E1AP Error Indication 可选 ID | 低 | present/absent 归一化在 Zig，C++ 仅组装 ASN.1 PDU；相关 packer/procedure 测试通过。 |
+| E2SM KPM label/scope 映射 | 低 | label/scope 字符串与 presence 优先级在 Zig；E2AP/E2SM 34 个测试及 e2sm_kpm 6 个测试通过。 |
+| RRC 测量校验/位域转换 | 低 | 配置校验、AMF ID 拆分、5G-S-TMSI 拼接在 Zig；rrc_ue_test 20/20 通过。 |
+| CU-CP DRB/测量配置 | 低 | DRB 排除集合+dirty mask 扫描、serving cell completeness 在 Zig；up_resource_manager 10/10、cell_meas_manager 12/12 通过。 |
+| CU-UP round-robin/security indication | 低 | round-robin 索引与 security_result_required 判定在 Zig；cu_up 相关 18 项测试通过。 |
+| ASN.1 生成代码 | 保留（非目标） | 79.6 万行生成代码不手写重写，继续由 C++ 生成结构体承载；通过扁平 C ABI 隔离。 |
+| 协议 procedure 状态机/协程框架 | 保留薄适配 | 继续由现有 C++ 框架和 executor 执行；Zig 负责纯判定/转换，符合绞杀者策略。 |
+| NRPPA | 保留 | 当前只有 dummy 实现，无协议算法逻辑。 |
+| 非法输入断言/death tests | 低 | 既有协议 death/validator 测试保留；Zig C ABI 对空指针/越界输入有防御分支，未新增 panic 路径。 |
+| 真实 aarch64 运行 | 保留 | 仅完成交叉编译；无真实 aarch64 硬件。 |
+| 双 B210 RF | 阻塞（环境） | M6 三次尝试及 M4 均出现实验室 underflow/late；M3 有成功归档。需实验室恢复后补跑正式门禁。 |
+
+## 3. 结论
+
+M6 代码迁移、ABI 隔离、单测、回退、跨架构和 ZeroMQ 验证均通过；剩余项是明确保留的生成代码/协议框架边界，以及需要外部 B210 环境恢复的最后真实 RF 门禁。

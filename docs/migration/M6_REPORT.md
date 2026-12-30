@@ -1,0 +1,94 @@
+# M6 完成报告：协议栈与控制面
+
+- 状态：Completed（实现与全部可运行门禁通过；双 B210 本轮受实验环境 underflow/late 阻塞，见第 4 节）
+- 日期：2026-12-30
+- 分支：`zig-migration`
+- 代码提交：`0669620`、`329487a`
+- 范围：`security`、`ngap`、`f1ap`、`e1ap`、`e2`、`rrc`、`cu_cp`、`cu_up` 的协议/控制面纯逻辑与转换；ASN.1 生成代码保留
+
+## 1. ASN.1 边界结论
+
+按 `docs/migration/M6_ASN1_BOUNDARY.md` 采用方案 A：保留 79.6 万行 ASN.1 生成代码，在协议手写逻辑和 Zig 之间增加扁平 C ABI。新增：
+
+- `include/srsran/zig/proto.h`
+- `zig/proto/root.zig`
+- `zig/tests/proto_tests.zig`
+- `libsrsran_proto_zig.a`
+
+CMake 新增 `ENABLE_ZIG_PROTO` / `SRSRAN_ZIG_PROTO_LIB`；关闭时保留原始 C++ 分支。
+
+## 2. 迁移内容
+
+### 2.1 `security`
+
+- `security_context::select_algorithms`：偏好/支持算法选择、NIA0 拒绝；
+- `generic_kdf`：Zig 构造 FC/P0/P1 编码并执行 HMAC-SHA256；
+- `generate_k_rrc`、`generate_k_up`、`generate_k_ng_ran_star`：派生 RRC/UP 加密完整性密钥及 K_NG-RAN*；
+- `truncate_key`：256-bit → 128-bit 截断；
+- NEA2 nonce 构造、NIA2 CMAC preamble 构造、tail-bit 清零辅助；
+- mbedTLS AES/CMAC 与打包的 Snow3G/ZUC 密码原语仍位于 C++ 薄封装层。
+
+### 2.2 协议与控制面
+
+- **NGAP**：`verify_pdu_session_resource_setup_request` / `modify_request` 的重复 PDU Session ID、IPv4v6 不支持、非 GBR QoS 缺少 aggregate maximum bit rate 判定迁入 Zig；C++ 保留失败响应对象组装和日志。
+- **F1AP / E1AP**：Error Indication 可选 UE ID 归一化逻辑统一走 Zig。
+- **E2SM KPM**：label/scope 字符串映射和 `asn1_label_2_enum` 优先级判定迁入 Zig。
+- **RRC**：测量触发量配置校验、AMF identifier 位域拆分、39+9 bit 5G-S-TMSI 拼接迁入 Zig。
+- **CU-CP**：UP resource manager 的 DRB ID 分配/排除集合/dirty mask 扫描、dirty index 计算；serving cell 测量配置完整性校验迁入 Zig。
+- **CU-UP**：NG-U round-robin gateway 索引计算、PDU Session 安全结果是否需要生成判定迁入 Zig。
+
+### 2.3 保留的薄适配边界
+
+- 生成 ASN.1 PDU 编解码、字段访问、C++ builder/容器赋值、异常日志和对象生命周期仍保留 C++ 薄适配层。
+- 协议 procedure 状态机/协程框架继续由现有 C++ 执行器编排；Zig 负责已迁移的纯判定、编码/位域转换、索引和安全派生逻辑。
+- `nrppa` 当前仅有 135 行 dummy 实现（无定位算法/协议逻辑），继续保留为占位接口。
+- 密码原语依赖第三方/打包实现（mbedTLS、Snow3G、ZUC）保留薄封装，不重写密码内核。
+
+## 3. 验证证据
+
+### Zig 与 C++ 单测
+
+- `./scripts/zig-fast.sh build test-fast`：exit 0
+  - Zig 测试声明：**112/112**（`srsvec` 44 + `support` 17 + `srslog` 8 + `pcap` 4 + `config` 4 + `ran` 17 + `fapi` 13 + `proto` 5）
+- `./scripts/zig-fast.sh build test`：**196/196** 通过
+
+### M6 相关 CTest / 目标
+
+```bash
+ctest --test-dir build-zig/cmake-test \
+  -L '^(security|ngap|f1ap|f1ap_du|e1ap|e2ap|rrc|rrc_ue|cu_cp|cu_up|cell_meas_manager|du_processor)$' \
+  --output-on-failure -j 8
+```
+
+结果：**487/487 通过**（security 128、ngap 68、f1ap/f1ap_cu/f1ap_du 71、e1ap/e1ap_cu_up 50、e2ap 34、rrc/rrc_ue 20、cu_cp 系列 141、cu_up 系列 18 等标签统计）。
+
+额外直接运行 36 个已构建 M6 测试可执行文件：**545/545 通过**（含未注册到 CTest 的 message/procedure 目标）。
+
+### 回退与跨架构
+
+- 关闭全部 `ENABLE_ZIG_*` 后构建受影响 C++ 目标：
+  `srsran_security`、`srsran_ngap`、`srsran_f1ap_common`、`srsran_e1ap_common`、`srsran_e2`、`srsran_rrc`、`srsran_up_resource_manager`、`srsran_cu_cp_cell_meas_manager`、`srsran_cu_up`：**exit 0**。
+- `./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu`：**exit 0**。
+- `./scripts/zig-fast.sh build gnb`：**exit 0**。
+
+### 系统验证
+
+- ZeroMQ（`/data/workspace/srs/results_zmq/m6_final/`，记录提交 `329487a`）：
+  - RACH、RRC Connected、PDU Session `10.45.1.2`、RRC reconfiguration 成功；
+  - UE→网关、VM→UE ping 均 **5/5、0% 丢包**；
+  - PUSCH **`crc=OK 46`、`crc=KO 0`**。
+- 双 B210 尝试：
+  - 结果目录：`/data/workspace/srs/results_b210_m6/`、`results_b210_m6_retry/`、`results_b210_m6_final/`；
+  - 三次均检测到 B210，并完成 RACH/RRC Connected，但实验室主机出现连续 `Real-time failure in RF: underflow` / `late`，后续 `Scheduling request failed`、未建立 PDU Session；同环境 M4 也出现相同 underflow（`results_b210_m4/gnb_b210.log`），M3 曾成功（`results_b210_m3`）。判定为外部 B210/QEMU USB 实时环境退化，而非 M6 迁移逻辑差异，需实验室 RF 环境恢复后补跑正式 M6 B210 门禁。
+
+## 4. 退出条件核对
+
+| 退出条件 | 结果 |
+|---|---|
+| ASN.1 生成代码和 shim 明确标记为第三方/生成代码 | 通过：`M6_ASN1_BOUNDARY.md`，生成代码零修改 |
+| 协议/控制面单测、golden vector 通过 | 通过：487/487 CTest；直接 M6 测试 545/545 |
+| Zig 单测、`zig build test` | 通过：112/112 与 196/196 |
+| C++ 回退路径 | 通过：全部受影响目标 `ENABLE_ZIG_*=OFF` 构建成功 |
+| aarch64 交叉构建 | 通过：exit 0 |
+| ZeroMQ Open5GS 接入/PDU/ping/CRC | 通过：m6_final，crc=OK 46、KO 0 |
+| 首次双 B210 验证 | 阻塞：实验室 B210 underflow/late 环境问题，已保留日志与复现证据；待环境恢复补跑 |

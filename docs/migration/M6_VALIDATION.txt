@@ -1,0 +1,46 @@
+M6 validation summary (commits 0669620, 329487a)
+
+Zig test declarations: 112 tests
+  srsvec 44 + support 17 + srslog 8 + pcap 4 + config 4 + ran 17 + fapi 13 + proto 5
+  ./scripts/zig-fast.sh build test-fast: exit 0
+
+1. ./scripts/zig-fast.sh build test
+   196/196 CTest passed
+
+2. M6 related CTest labels
+   ctest --test-dir build-zig/cmake-test \
+     -L '^(security|ngap|f1ap|f1ap_du|e1ap|e2ap|rrc|rrc_ue|cu_cp|cu_up|cell_meas_manager|du_processor)$' \
+     --output-on-failure -j 8
+   487/487 passed
+   Labels include security=128, ngap=68, f1ap/f1ap_cu/f1ap_du=71, e1ap/e1ap_cu_up=50,
+   e2ap=34, rrc/rrc_ue=20, cu_cp=141, cu_up=18, cell_meas_manager=12.
+
+3. Direct execution of 36 built M6 test executables
+   545/545 tests passed (0 failures), including non-CTest-registered adapters.
+
+4. ASN.1 boundary decision
+   Option A: retain 101 ASN.1 generated files / 796,297 lines; isolate generated C++ types behind
+   flat C ABI in include/srsran/zig/proto.h and zig/proto/root.zig.
+   Documented in docs/migration/M6_ASN1_BOUNDARY.md.
+
+5. ./scripts/zig-fast.sh build gnb
+   exit 0
+
+6. ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu
+   exit 0
+
+7. C++ fallback build (ENABLE_ZIG_SUPPORT/SRSLOG/PCAP/CONFIG/RAN/FAPI/PROTO=OFF)
+   targets srsran_security srsran_ngap srsran_f1ap_common srsran_e1ap_common srsran_e2
+   srsran_rrc srsran_up_resource_manager srsran_cu_cp_cell_meas_manager srsran_cu_up: exit 0
+
+8. ZeroMQ smoke (results_zmq/m6_final, recorded commit 329487a)
+   RACH/RRC/PDU Session 10.45.1.2/RRC reconfiguration OK
+   UE->GW 5/5 received, 0% loss
+   VM->UE 5/5 received, 0% loss
+   crc=OK 46, crc=KO 0
+
+9. B210 attempts (environment-blocked)
+   results_b210_m6/, results_b210_m6_retry/ and results_b210_m6_final/:
+   B210 detected, RACH/RRC Connected reached, then continuous
+   "Real-time failure in RF: underflow" / "late" and Scheduling request failed; no PDU Session.
+   Same lab underflow observed in results_b210_m4/gnb_b210.log; M3 success archived in results_b210_m3/.

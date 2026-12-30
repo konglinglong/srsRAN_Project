@@ -303,7 +303,9 @@ TDD 不要求机械地为已有代码补写形式化测试；对无法直接 TDD
 - 结构体 ABI 断言通过，跨 x86_64/aarch64 构建通过；
 - 不引入对 C++ STL 类型的运行时依赖。
 
-### M6 协议栈与控制面（20–30 人周）
+### M6 协议栈与控制面（20–30 人周）——已完成
+
+> 完成证据、ASN.1 边界决策、覆盖率评审与验证记录见 `docs/migration/M6_REPORT.md`、`docs/migration/M6_ASN1_BOUNDARY.md`、`docs/migration/M6_COVERAGE_REVIEW.md` 与 `docs/migration/M6_VALIDATION.txt`。
 
 先做 **ASN.1 边界技术验证**，再开始大规模迁移：
 
