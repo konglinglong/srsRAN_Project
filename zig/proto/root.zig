@@ -2380,3 +2380,17 @@ pub export fn srsran_proto_zig_cu_cp_du_config_update_precheck(
 pub export fn srsran_proto_zig_cu_cp_rrc_context_create_action(create_ok: c_int) callconv(.c) u32 {
     return if (create_ok != 0) 0 else 1;
 }
+
+pub export fn srsran_proto_zig_cu_up_ul_tunnel_action(teid_allocated: c_int, qos_configured: c_int) callconv(.c) u32 {
+    if (teid_allocated == 0) return 1;
+    if (qos_configured == 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_up_bind_address_action(has_bind_address: c_int) callconv(.c) u32 {
+    return if (has_bind_address != 0) 0 else 1;
+}
+
+pub export fn srsran_proto_zig_cu_up_pdcp_status_request_action(present: c_int, requested: c_int) callconv(.c) u32 {
+    return if (present != 0 and requested != 0) 1 else 0;
+}

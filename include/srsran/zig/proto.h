@@ -826,6 +826,16 @@ uint32_t srsran_proto_zig_cu_cp_du_config_update_precheck(int du_id_match, int d
 /* CU-CP RRC context creation result action: 0 success, 1 cleanup and reject. */
 uint32_t srsran_proto_zig_cu_cp_rrc_context_create_action(int create_ok);
 
+
+/* CU-UP UL tunnel modification action: 0 proceed, 1 TEID allocation failed, 2 5QI not configured. */
+uint32_t srsran_proto_zig_cu_up_ul_tunnel_action(int teid_allocated, int qos_configured);
+
+/* CU-UP F1-U bind address action: 0 proceed, 1 failure (no bind address). */
+uint32_t srsran_proto_zig_cu_up_bind_address_action(int has_bind_address);
+
+/* CU-UP PDCP status request action: 1 if SN status was present and requested, 0 otherwise. */
+uint32_t srsran_proto_zig_cu_up_pdcp_status_request_action(int present, int requested);
+
 #ifdef __cplusplus
 }
 #endif

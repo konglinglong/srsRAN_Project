@@ -988,3 +988,16 @@ test "M6 NGAP handover request, CU-CP DU config update and RRC context create de
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_rrc_context_create_action(1));
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_rrc_context_create_action(0));
 }
+
+test "M6 CU-UP UL tunnel, bind address and PDCP status request decisions" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_ul_tunnel_action(0, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_up_ul_tunnel_action(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_ul_tunnel_action(1, 1));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_bind_address_action(0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_bind_address_action(1));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_up_pdcp_status_request_action(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_pdcp_status_request_action(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_pdcp_status_request_action(0, 1));
+}

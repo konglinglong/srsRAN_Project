@@ -515,6 +515,22 @@ pdu_session_manager_impl::modify_pdu_session(const e1ap_pdu_session_res_to_modif
     if (new_ul_tnl_info_required) {
       // Allocate new UL TEID for DRB
       expected<gtpu_teid_t> ret = f1u_teid_allocator.request_teid();
+#ifdef SRSRAN_USE_ZIG_PROTO
+      five_qi_t five_qi = drb->qos_flows.begin()->second->five_qi;
+      const uint32_t ul_tunnel_action = srsran_proto_zig_cu_up_ul_tunnel_action(
+          ret.has_value() ? 1 : 0, qos_cfg.find(five_qi) != qos_cfg.end() ? 1 : 0);
+      if (ul_tunnel_action == 1) {
+        logger.log_error("Could not allocate ul_teid for F1-U tunnel");
+        continue;
+      }
+      if (ul_tunnel_action == 2) {
+        drb_result.cause = e1ap_cause_radio_network_t::not_supported_5qi_value;
+        continue;
+      }
+      gtpu_teid_t old_f1u_ul_teid = drb->f1u_ul_teid; // Release old UL TEID later after disconnected from F1-U gateway
+      drb->f1u_ul_teid            = ret.value();
+      logger.log_info("Replacing F1-U tunnel. old_ul_teid={} new_ul_teid={}", old_f1u_ul_teid, drb->f1u_ul_teid);
+#else
       if (not ret.has_value()) {
         logger.log_error("Could not allocate ul_teid for F1-U tunnel");
         continue;
@@ -529,6 +545,7 @@ pdu_session_manager_impl::modify_pdu_session(const e1ap_pdu_session_res_to_modif
         drb_result.cause = e1ap_cause_radio_network_t::not_supported_5qi_value;
         continue;
       }
+#endif
       // create new F1-U and connect it. This will automatically disconnect the old F1-U.
       drb->f1u_gw_bearer = f1u_gw.create_cu_bearer(ue_index,
                                                    pdu_session->snssai,
@@ -541,7 +558,13 @@ pdu_session_manager_impl::modify_pdu_session(const e1ap_pdu_session_res_to_modif
 
       // Create UL UP TNL address.
       expected<std::string> bind_addr = drb->f1u_gw_bearer->get_bind_address();
-      if (not bind_addr.has_value()) {
+      if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+          srsran_proto_zig_cu_up_bind_address_action(bind_addr.has_value() ? 1 : 0) != 0
+#else
+          not bind_addr.has_value()
+#endif
+      ) {
         logger.log_error("Could not get bind address for F1-U tunnel");
         continue;
       }
@@ -584,7 +607,13 @@ pdu_session_manager_impl::modify_pdu_session(const e1ap_pdu_session_res_to_modif
                       drb_iter->second->f1u_ul_teid);
 
       expected<std::string> bind_addr = drb_iter->second->f1u_gw_bearer->get_bind_address();
-      if (not bind_addr.has_value()) {
+      if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+          srsran_proto_zig_cu_up_bind_address_action(bind_addr.has_value() ? 1 : 0) != 0
+#else
+          not bind_addr.has_value()
+#endif
+      ) {
         logger.log_error("Could not get bind address for F1-U tunnel");
         continue;
       }
@@ -597,7 +626,15 @@ pdu_session_manager_impl::modify_pdu_session(const e1ap_pdu_session_res_to_modif
     }
 
     // Extract PDCP status and add it to the response
-    if (drb_to_mod.pdcp_sn_status_request.has_value() && drb_to_mod.pdcp_sn_status_request.value()) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_cu_up_pdcp_status_request_action(
+            drb_to_mod.pdcp_sn_status_request.has_value() ? 1 : 0,
+            (drb_to_mod.pdcp_sn_status_request.has_value() && drb_to_mod.pdcp_sn_status_request.value()) ? 1 : 0) != 0
+#else
+        drb_to_mod.pdcp_sn_status_request.has_value() && drb_to_mod.pdcp_sn_status_request.value()
+#endif
+    ) {
       drb_result.pdcp_sn_status.emplace();
 
       auto& pdcp_rx_ctrl                  = drb->pdcp->get_rx_upper_control_interface();
