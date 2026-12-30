@@ -148,12 +148,52 @@ bool srsran::srs_cu_cp::is_valid(five_qi_t                      five_qi,
   return true;
 }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+static srsran_proto_zig_cu_cp_session_validation_item make_validation_item(const up_context& context,
+                                                                         pdu_session_id_t psi)
+{
+  srsran_proto_zig_cu_cp_session_validation_item item{};
+  item.session_exists = context.pdu_sessions.find(psi) != context.pdu_sessions.end() ? 1U : 0U;
+  return item;
+}
+#endif
+
 bool srsran::srs_cu_cp::is_valid(
     const slotted_id_vector<pdu_session_id_t, cu_cp_pdu_session_res_setup_item>& setup_items,
     const up_context&                                                            context,
     const up_resource_manager_cfg&                                               cfg,
     const srslog::basic_logger&                                                  logger)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  std::vector<srsran_proto_zig_cu_cp_session_validation_item> items;
+  items.reserve(setup_items.size());
+  for (const auto& pdu_session : setup_items) {
+    auto item = make_validation_item(context, pdu_session.pdu_session_id);
+    item.add_flow_5qi_all_valid = 1;
+    for (const auto& qos_flow : pdu_session.qos_flow_setup_request_items) {
+      if (get_five_qi(qos_flow, cfg, logger) == five_qi_t::invalid) {
+        logger.warning("Configuration for {} can't be derived", qos_flow.qos_flow_id);
+        item.add_flow_5qi_all_valid = 0;
+        break;
+      }
+    }
+    items.push_back(item);
+  }
+  const uint32_t reason = srsran_proto_zig_cu_cp_validate_setup_items(
+      items.empty() ? nullptr : items.data(), items.size());
+  if (reason == 1) {
+    logger.warning("Received empty setup list");
+    return false;
+  }
+  if (reason == 2) {
+    logger.info("PDU session ID already exists");
+    return false;
+  }
+  if (reason == 3) {
+    return false;
+  }
+  return true;
+#else
   // Reject empty setup requests.
   if (setup_items.empty()) {
     logger.warning("Received empty setup list");
@@ -177,6 +217,7 @@ bool srsran::srs_cu_cp::is_valid(
   }
 
   return true;
+#endif
 }
 
 /// \brief Validates an incoming PDU session modify request.
@@ -185,6 +226,48 @@ bool srsran::srs_cu_cp::is_valid(const cu_cp_pdu_session_resource_modify_request
                                  const up_resource_manager_cfg&                   cfg,
                                  const srslog::basic_logger&                      logger)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  std::vector<srsran_proto_zig_cu_cp_session_validation_item> items;
+  items.reserve(pdu.pdu_session_res_modify_items.size());
+  for (const auto& pdu_session : pdu.pdu_session_res_modify_items) {
+    auto item = make_validation_item(context, pdu_session.pdu_session_id);
+    item.add_flow_5qi_all_valid = 1;
+    for (const auto& qos_flow : pdu_session.transfer.qos_flow_add_or_modify_request_list) {
+      if (get_five_qi(qos_flow, cfg, logger) == five_qi_t::invalid) {
+        logger.warning("QoS flow configuration for {} can't be derived", qos_flow.qos_flow_id);
+        item.add_flow_5qi_all_valid = 0;
+        break;
+      }
+    }
+    item.release_flow_missing = 0;
+    for (const auto& qos_flow : pdu_session.transfer.qos_flow_to_release_list) {
+      if (context.qos_flow_map.find(qos_flow.qos_flow_id) == context.qos_flow_map.end()) {
+        logger.warning("{} doesn't exist", qos_flow.qos_flow_id);
+        item.release_flow_missing = 1;
+        break;
+      }
+    }
+    item.release_flow_count = static_cast<uint32_t>(pdu_session.transfer.qos_flow_to_release_list.size());
+    items.push_back(item);
+  }
+  const uint32_t reason = srsran_proto_zig_cu_cp_validate_modify_items(
+      items.empty() ? nullptr : items.data(), items.size(), static_cast<uint32_t>(context.qos_flow_map.size()));
+  if (reason == 1) {
+    return false;
+  }
+  if (reason == 2) {
+    logger.warning("Can't modify PDU session - session doesn't exist");
+    return false;
+  }
+  if (reason == 3 || reason == 4) {
+    return false;
+  }
+  if (reason == 5) {
+    logger.warning("Modification request removes all existing QoS flows");
+    return false;
+  }
+  return true;
+#else
   // Reject empty modification requests.
   if (pdu.pdu_session_res_modify_items.empty()) {
     return false;
@@ -224,6 +307,7 @@ bool srsran::srs_cu_cp::is_valid(const cu_cp_pdu_session_resource_modify_request
   }
 
   return true;
+#endif
 }
 
 /// \brief Validates an incoming PDU session release command.
@@ -232,6 +316,24 @@ bool srsran::srs_cu_cp::is_valid(const cu_cp_pdu_session_resource_release_comman
                                  const up_resource_manager_cfg&                    cfg,
                                  const srslog::basic_logger&                       logger)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  std::vector<srsran_proto_zig_cu_cp_session_validation_item> items;
+  items.reserve(pdu.pdu_session_res_to_release_list_rel_cmd.size());
+  for (const auto& pdu_session : pdu.pdu_session_res_to_release_list_rel_cmd) {
+    items.push_back(make_validation_item(context, pdu_session.pdu_session_id));
+  }
+  const uint32_t reason = srsran_proto_zig_cu_cp_validate_release_items(
+      items.empty() ? nullptr : items.data(), items.size());
+  if (reason == 1) {
+    return false;
+  }
+  if (reason == 2) {
+    logger.warning("Can't release PDU session - session doesn't exist");
+    return false;
+  }
+  return true;
+#else
+
   // Reject empty release requests.
   if (pdu.pdu_session_res_to_release_list_rel_cmd.empty()) {
     return false;
@@ -247,6 +349,7 @@ bool srsran::srs_cu_cp::is_valid(const cu_cp_pdu_session_resource_release_comman
   }
 
   return true;
+#endif
 }
 
 /// \brief Allocates a QoS flow to a new DRB. Inserts it in PDU session object.

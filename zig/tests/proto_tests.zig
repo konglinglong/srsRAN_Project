@@ -208,3 +208,27 @@ test "M6 CU-CP handover context setup response sanity" {
     try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_cu_cp_handover_setup_response_reason(1, 1, 0, 1));
     try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_cu_cp_handover_setup_response_reason(1, 1, 1, 0));
 }
+
+test "M6 CU-CP PDU session request validation descriptors" {
+    const setup_bad = [_]proto.CuCpSessionValidationItem{
+        .{ .session_exists = 1, .add_flow_5qi_all_valid = 1, .release_flow_missing = 0, .release_flow_count = 0 },
+    };
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_validate_setup_items(&setup_bad, setup_bad.len));
+    const setup_bad_qi = [_]proto.CuCpSessionValidationItem{
+        .{ .session_exists = 0, .add_flow_5qi_all_valid = 0, .release_flow_missing = 0, .release_flow_count = 0 },
+    };
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_cu_cp_validate_setup_items(&setup_bad_qi, setup_bad_qi.len));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_validate_setup_items(null, 0));
+
+    const mod_ok = [_]proto.CuCpSessionValidationItem{
+        .{ .session_exists = 1, .add_flow_5qi_all_valid = 1, .release_flow_missing = 0, .release_flow_count = 1 },
+    };
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_validate_modify_items(&mod_ok, mod_ok.len, 2));
+    try std.testing.expectEqual(@as(u32, 5), proto.srsran_proto_zig_cu_cp_validate_modify_items(&mod_ok, mod_ok.len, 1));
+    const mod_missing = [_]proto.CuCpSessionValidationItem{
+        .{ .session_exists = 0, .add_flow_5qi_all_valid = 1, .release_flow_missing = 0, .release_flow_count = 0 },
+    };
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_validate_modify_items(&mod_missing, mod_missing.len, 2));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_validate_release_items(&mod_ok, mod_ok.len));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_validate_release_items(&mod_missing, mod_missing.len));
+}

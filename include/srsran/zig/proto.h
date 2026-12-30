@@ -213,6 +213,25 @@ uint32_t srsran_proto_zig_cu_cp_handover_setup_response_reason(uint32_t ue_valid
                                                               uint32_t drbs_failed_empty,
                                                               uint32_t has_crnti);
 
+
+/* CU-CP PDU session validation item descriptors. */
+struct srsran_proto_zig_cu_cp_session_validation_item {
+  uint32_t session_exists;
+  uint32_t add_flow_5qi_all_valid;
+  uint32_t release_flow_missing;
+  uint32_t release_flow_count;
+};
+/* 0 valid; 1 empty setup, 2 duplicate session, 3 invalid 5QI. */
+uint32_t srsran_proto_zig_cu_cp_validate_setup_items(const struct srsran_proto_zig_cu_cp_session_validation_item* items,
+                                                     size_t count);
+/* 0 valid; 1 empty modify, 2 missing session, 3 invalid add-flow 5QI, 4 missing release flow, 5 removes all flows. */
+uint32_t srsran_proto_zig_cu_cp_validate_modify_items(const struct srsran_proto_zig_cu_cp_session_validation_item* items,
+                                                      size_t count,
+                                                      uint32_t context_qos_flow_count);
+/* 0 valid; 1 empty release, 2 missing session. */
+uint32_t srsran_proto_zig_cu_cp_validate_release_items(const struct srsran_proto_zig_cu_cp_session_validation_item* items,
+                                                       size_t count);
+
 #ifdef __cplusplus
 }
 #endif

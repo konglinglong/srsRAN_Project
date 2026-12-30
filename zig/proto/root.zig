@@ -859,3 +859,54 @@ pub export fn srsran_proto_zig_cu_cp_handover_setup_response_reason(
     if (has_crnti == 0) return 4;
     return 0;
 }
+
+pub const CuCpSessionValidationItem = extern struct {
+    session_exists: u32,
+    add_flow_5qi_all_valid: u32,
+    release_flow_missing: u32,
+    release_flow_count: u32,
+};
+comptime {
+    if (@sizeOf(CuCpSessionValidationItem) != 16) @compileError("unexpected CuCpSessionValidationItem size");
+}
+
+pub export fn srsran_proto_zig_cu_cp_validate_setup_items(
+    items_opt: ?[*]const CuCpSessionValidationItem,
+    count: usize,
+) callconv(.c) u32 {
+    if (count == 0) return 1;
+    const items = items_opt orelse return 1;
+    for (items[0..count]) |item| {
+        if (item.session_exists != 0) return 2;
+        if (item.add_flow_5qi_all_valid == 0) return 3;
+    }
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_validate_modify_items(
+    items_opt: ?[*]const CuCpSessionValidationItem,
+    count: usize,
+    context_qos_flow_count: u32,
+) callconv(.c) u32 {
+    if (count == 0) return 1;
+    const items = items_opt orelse return 1;
+    for (items[0..count]) |item| {
+        if (item.session_exists == 0) return 2;
+        if (item.add_flow_5qi_all_valid == 0) return 3;
+        if (item.release_flow_missing != 0) return 4;
+        if (item.release_flow_count >= context_qos_flow_count) return 5;
+    }
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_validate_release_items(
+    items_opt: ?[*]const CuCpSessionValidationItem,
+    count: usize,
+) callconv(.c) u32 {
+    if (count == 0) return 1;
+    const items = items_opt orelse return 1;
+    for (items[0..count]) |item| {
+        if (item.session_exists == 0) return 2;
+    }
+    return 0;
+}
