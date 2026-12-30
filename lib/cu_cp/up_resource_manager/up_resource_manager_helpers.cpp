@@ -358,7 +358,8 @@ static drb_id_t allocate_qos_flow(up_pdu_session_context_update&     new_session
                                   const up_config_update&            config_update,
                                   const up_context&                  full_context,
                                   const up_resource_manager_cfg&     cfg,
-                                  const srslog::basic_logger&        logger)
+                                  const srslog::basic_logger&        logger,
+                                  std::optional<drb_id_t>            preallocated_drb = std::nullopt)
 {
   five_qi_t five_qi = get_five_qi(qos_flow, cfg, logger);
   srsran_assert(five_qi != five_qi_t::invalid, "5QI cannot be invalid.");
@@ -372,7 +373,13 @@ static drb_id_t allocate_qos_flow(up_pdu_session_context_update&     new_session
     return drb_id_t::invalid;
   }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  drb_id_t drb_id = preallocated_drb.has_value()
+                        ? preallocated_drb.value()
+                        : allocate_drb_id(new_session_context, full_context, config_update, cfg.max_nof_drbs_per_ue, logger);
+#else
   drb_id_t drb_id = allocate_drb_id(new_session_context, full_context, config_update, cfg.max_nof_drbs_per_ue, logger);
+#endif
   if (drb_id == drb_id_t::invalid) {
     logger.warning("No more DRBs available");
     return drb_id;
@@ -459,8 +466,56 @@ up_config_update srsran::srs_cu_cp::calculate_update(
                   "PDU session already exists");
     // Create new PDU session context.
     up_pdu_session_context_update new_ctxt(pdu_session.pdu_session_id);
+#ifdef SRSRAN_USE_ZIG_PROTO
+    std::vector<uint32_t> context_drbs;
+    context_drbs.reserve(context.drb_map.size());
+    for (const auto& drb : context.drb_map) {
+      context_drbs.push_back(drb_id_to_uint(drb.first));
+    }
+    std::vector<uint32_t> config_drbs;
+    for (const auto& setup_item : config.pdu_sessions_to_setup_list) {
+      for (const auto& drb : setup_item.second.drb_to_add) {
+        config_drbs.push_back(drb_id_to_uint(drb.first));
+      }
+    }
+    for (const auto& modify_item : config.pdu_sessions_to_modify_list) {
+      for (const auto& drb : modify_item.second.drb_to_add) {
+        config_drbs.push_back(drb_id_to_uint(drb.first));
+      }
+    }
+    std::vector<uint32_t> new_session_drbs;
+    for (const auto& drb : new_ctxt.drb_to_add) {
+      new_session_drbs.push_back(drb_id_to_uint(drb.first));
+    }
+    uint32_t dirty_mask = 0;
+    for (unsigned i = 0; i != context.drb_dirty.size() && i < 32; ++i) {
+      if (context.drb_dirty[i]) {
+        dirty_mask |= (1U << i);
+      }
+    }
+    const size_t nof_flows = pdu_session.qos_flow_setup_request_items.size();
+    std::vector<uint32_t> planned_ids(nof_flows, 0);
+    srsran_proto_zig_cu_cp_plan_drb_ids(static_cast<uint32_t>(context.drb_map.size()),
+                                        cfg.max_nof_drbs_per_ue,
+                                        context_drbs.empty() ? nullptr : context_drbs.data(),
+                                        context_drbs.size(),
+                                        config_drbs.empty() ? nullptr : config_drbs.data(),
+                                        config_drbs.size(),
+                                        new_session_drbs.empty() ? nullptr : new_session_drbs.data(),
+                                        new_session_drbs.size(),
+                                        dirty_mask,
+                                        nof_flows,
+                                        planned_ids.empty() ? nullptr : planned_ids.data());
+#endif
+    size_t flow_index = 0;
     for (const auto& flow_item : pdu_session.qos_flow_setup_request_items) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+      drb_id_t planned_drb = planned_ids[flow_index] == 0 ? drb_id_t::invalid : uint_to_drb_id(static_cast<uint8_t>(planned_ids[flow_index]));
+      auto     drb_id      = allocate_qos_flow(new_ctxt, flow_item, config, context, cfg, logger, planned_drb);
+#else
       auto drb_id = allocate_qos_flow(new_ctxt, flow_item, config, context, cfg, logger);
+#endif
+      ++flow_index;
       if (drb_id == drb_id_t::invalid) {
         logger.warning("Couldn't allocate {}", flow_item.qos_flow_id);
         continue;

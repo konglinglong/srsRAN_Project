@@ -1028,3 +1028,65 @@ pub export fn srsran_proto_zig_allocate_wrapped_id(
     }
     return 0;
 }
+
+pub export fn srsran_proto_zig_cu_cp_plan_drb_ids(
+    existing_drb_count: u32,
+    max_nof_drbs: u32,
+    context_drbs_opt: ?[*]const u32,
+    context_count: usize,
+    config_drbs_opt: ?[*]const u32,
+    config_count: usize,
+    new_session_drbs_opt: ?[*]const u32,
+    new_session_count: usize,
+    dirty_mask: u32,
+    flow_count: usize,
+    out_ids_opt: ?[*]u32,
+) callconv(.c) usize {
+    const out = out_ids_opt orelse return 0;
+    if (flow_count == 0) return 0;
+    if (existing_drb_count >= max_nof_drbs) {
+        for (0..flow_count) |i| out[i] = 0;
+        return flow_count;
+    }
+    const context_drbs: []const u32 = if (context_count == 0) &[_]u32{} else if (context_drbs_opt) |p| p[0..context_count] else return 0;
+    const config_drbs: []const u32 = if (config_count == 0) &[_]u32{} else if (config_drbs_opt) |p| p[0..config_count] else return 0;
+    const new_session_drbs: []const u32 = if (new_session_count == 0) &[_]u32{} else if (new_session_drbs_opt) |p| p[0..new_session_count] else return 0;
+    for (0..flow_count) |i| {
+        var assigned: u32 = 0;
+        var id: u32 = 1;
+        while (id <= 29) : (id += 1) {
+            if (((dirty_mask >> @as(u5, @intCast(id - 1))) & 1) != 0) continue;
+            var used = false;
+            for (context_drbs) |x| {
+                if (x == id) {
+                    used = true;
+                    break;
+                }
+            }
+            if (!used) for (config_drbs) |x| {
+                if (x == id) {
+                    used = true;
+                    break;
+                }
+            };
+            if (!used) for (new_session_drbs) |x| {
+                if (x == id) {
+                    used = true;
+                    break;
+                }
+            };
+            if (!used) for (out[0..i]) |x| {
+                if (x == id) {
+                    used = true;
+                    break;
+                }
+            };
+            if (!used) {
+                assigned = id;
+                break;
+            }
+        }
+        out[i] = assigned;
+    }
+    return flow_count;
+}

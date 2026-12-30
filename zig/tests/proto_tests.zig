@@ -283,3 +283,16 @@ test "M6 wrapped control-plane ID allocation" {
     const all = [_]u32{ 0, 1, 2 };
     try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_allocate_wrapped_id(0, 0, 2, &all, all.len, &id, &next));
 }
+
+test "M6 CU-CP batch DRB allocation plan" {
+    const context = [_]u32{1};
+    const config = [_]u32{2};
+    const new_s = [_]u32{};
+    var ids: [4]u32 = undefined;
+    try std.testing.expectEqual(@as(usize, 3), proto.srsran_proto_zig_cu_cp_plan_drb_ids(1, 8, &context, context.len, &config, config.len, &new_s, 0, 0, 3, &ids));
+    try std.testing.expectEqualSlices(u32, &[_]u32{ 3, 4, 5 }, ids[0..3]);
+    try std.testing.expectEqual(@as(usize, 2), proto.srsran_proto_zig_cu_cp_plan_drb_ids(1, 8, &context, context.len, &config, config.len, &new_s, 0, 1 << 2, 2, &ids));
+    try std.testing.expectEqualSlices(u32, &[_]u32{ 4, 5 }, ids[0..2]);
+    try std.testing.expectEqual(@as(usize, 1), proto.srsran_proto_zig_cu_cp_plan_drb_ids(8, 8, &context, context.len, &config, config.len, &new_s, 0, 0, 1, &ids));
+    try std.testing.expectEqual(@as(u32, 0), ids[0]);
+}

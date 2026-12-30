@@ -265,6 +265,20 @@ int srsran_proto_zig_allocate_wrapped_id(uint32_t        next,
                                          uint32_t*       out_id,
                                          uint32_t*       out_next);
 
+
+/* Batch DRB ID planning for a list of QoS flows in one PDU session update. */
+size_t srsran_proto_zig_cu_cp_plan_drb_ids(uint32_t        existing_drb_count,
+                                           uint32_t        max_nof_drbs,
+                                           const uint32_t* context_drbs,
+                                           size_t          context_count,
+                                           const uint32_t* config_drbs,
+                                           size_t          config_count,
+                                           const uint32_t* new_session_drbs,
+                                           size_t          new_session_count,
+                                           uint32_t        dirty_mask,
+                                           size_t          flow_count,
+                                           uint32_t*       out_ids);
+
 #ifdef __cplusplus
 }
 #endif
