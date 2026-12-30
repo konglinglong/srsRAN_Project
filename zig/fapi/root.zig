@@ -328,3 +328,221 @@ pub export fn srsran_fapi_zig_convert_ssb_fapi_to_phy(
         out.beta_pss = 0.0;
     }
 }
+
+pub const PdschPhyConfig = extern struct {
+    sfn: u32,
+    slot: u32,
+    scs: u32,
+    rnti: u32,
+    bwp_size: u32,
+    bwp_start: u32,
+    cp: u32,
+    nid_pdsch: u32,
+    nof_codewords: u32,
+    cw_mod_order: [2]u32,
+    cw_rv: [2]u32,
+    dl_dmrs_symb_pos: u32,
+    ref_point: u32,
+    dmrs_type: u32,
+    scrambling_id: u32,
+    nscid: u32,
+    nof_cdm_groups_without_data: u32,
+    start_symbol_index: u32,
+    nof_symbols: u32,
+    resource_alloc: u32,
+    rb_start: u32,
+    rb_size: u32,
+    vrb_to_prb_mapping: u32,
+    rb_bitmap: [36]u8,
+    coreset_start_point: u32,
+    initial_dl_bwp_size: u32,
+    trans_type: u32,
+    power_kind: u32,
+    power_control_offset_ss: u32,
+    power_control_offset_profile_nr: i32,
+    dmrs_power_offset_sss_db: f32,
+    data_power_offset_sss_db: f32,
+    ldpc_base_graph: u32,
+    tb_size_lbrm_bytes: u32,
+    out_n_scid: u32,
+    out_ref_point: u32,
+    out_dmrs_type: u32,
+    out_cw_modulation: [2]u32,
+    out_power_valid: u32,
+    out_ratio_pdsch_data_to_sss_db: f32,
+    out_ratio_pdsch_dmrs_to_sss_db: f32,
+    out_rb_bitmap_words: [9]u32,
+    out_vrb_kind: u32,
+    out_n_start_coreset: u32,
+    out_n_bwp_i_start: u32,
+    out_n_bwp_i_size: u32,
+    out_n_bwp_init_size: u32,
+    out_l_i: u32,
+};
+comptime {
+    if (@sizeOf(PdschPhyConfig) != 268) @compileError("unexpected PdschPhyConfig size");
+}
+
+fn schToDmrsRatioDb(nof_cdm_groups_without_data: u32) f32 {
+    return switch (nof_cdm_groups_without_data) {
+        1 => 0.0,
+        2 => -3.0,
+        3 => -4.77,
+        else => std.math.nan(f32),
+    };
+}
+
+fn powerControlOffsetSsDb(value: u32) f32 {
+    return switch (value) {
+        0 => -3.0,
+        1 => 0.0,
+        2 => 3.0,
+        else => 6.0,
+    };
+}
+
+pub export fn srsran_fapi_zig_convert_pdsch_fapi_to_phy(
+    in_opt: ?*const PdschPhyConfig,
+    out_opt: ?*PdschPhyConfig,
+) callconv(.c) void {
+    const in = in_opt orelse return;
+    const out = out_opt orelse return;
+    out.* = in.*;
+    out.out_n_scid = if (in.nscid == 1) 1 else 0;
+    out.out_ref_point = if (in.ref_point == 0) 0 else 1;
+    out.out_dmrs_type = if (in.dmrs_type == 0) 0 else 1;
+    for (0..2) |i| {
+        out.out_cw_modulation[i] = in.cw_mod_order[i];
+    }
+    if (in.power_kind == 0) {
+        const data = powerControlOffsetSsDb(in.power_control_offset_ss) +
+            @as(f32, @floatFromInt(in.power_control_offset_profile_nr));
+        out.out_power_valid = 1;
+        out.out_ratio_pdsch_data_to_sss_db = data;
+        out.out_ratio_pdsch_dmrs_to_sss_db = data + schToDmrsRatioDb(in.nof_cdm_groups_without_data);
+    } else if (in.power_kind == 1) {
+        out.out_power_valid = 1;
+        out.out_ratio_pdsch_dmrs_to_sss_db = in.dmrs_power_offset_sss_db;
+        out.out_ratio_pdsch_data_to_sss_db = in.data_power_offset_sss_db;
+    } else {
+        out.out_power_valid = 0;
+        out.out_ratio_pdsch_dmrs_to_sss_db = 0.0;
+        out.out_ratio_pdsch_data_to_sss_db = 0.0;
+    }
+
+    for (&out.out_rb_bitmap_words) |*w| w.* = 0;
+    const bwp_bits = @min(in.bwp_size, 288);
+    var vrb: u32 = 0;
+    while (vrb < bwp_bits) : (vrb += 1) {
+        const byte = in.rb_bitmap[vrb / 8];
+        if (((byte >> @as(u3, @intCast(vrb % 8))) & 1) != 0) {
+            out.out_rb_bitmap_words[vrb / 32] |= @as(u32, 1) << @as(u5, @intCast(vrb % 32));
+        }
+    }
+
+    out.out_n_bwp_i_start = in.bwp_start;
+    out.out_n_bwp_i_size = in.bwp_size;
+    out.out_n_start_coreset = in.coreset_start_point -% in.bwp_start;
+    out.out_n_bwp_init_size = in.initial_dl_bwp_size;
+    out.out_l_i = switch (in.vrb_to_prb_mapping) {
+        1 => 2,
+        2 => 4,
+        else => 0,
+    };
+    out.out_vrb_kind = switch (in.trans_type) {
+        0 => 0,
+        2 => 1,
+        3 => 2,
+        4 => 3,
+        5 => 4,
+        else => 5,
+    };
+}
+
+pub export fn srsran_fapi_zig_pdsch_mac_trans_type(
+    coreset_id_is_zero: u32,
+    ss_type: u32,
+    is_interleaved: u32,
+    is_dci_1_0: u32,
+    coreset0_configured: u32,
+) callconv(.c) u32 {
+    const is_common = ss_type != 5; // search_space_set_type::ue_specific == 5.
+    if (is_interleaved == 0) {
+        if (is_dci_1_0 != 0 and is_common) return 0; // non_interleaved_common_ss
+        return 1; // non_interleaved_other
+    }
+    if (coreset_id_is_zero != 0 and is_common and is_dci_1_0 != 0) {
+        if (ss_type == 0) return 2; // interleaved_common_type0_coreset0
+        return if (coreset0_configured != 0) 3 else 4;
+    }
+    return 5; // interleaved_other
+}
+
+pub export fn srsran_fapi_zig_pdsch_mac_coreset_params(
+    trans_type: u32,
+    coreset_start_crb: u32,
+    coreset0_len: u32,
+    bwp_len: u32,
+    is_coreset0_config: u32,
+    out_coreset_start: ?*u32,
+    out_initial_dl_bwp_size: ?*u32,
+) callconv(.c) void {
+    var coreset_start: u32 = 0;
+    var initial_dl_bwp_size: u32 = 0;
+    switch (trans_type) {
+        0, 3, 4 => coreset_start = coreset_start_crb,
+        else => {},
+    }
+    switch (trans_type) {
+        3, 4 => initial_dl_bwp_size = if (is_coreset0_config != 0) coreset0_len else bwp_len,
+        else => {},
+    }
+    if (out_coreset_start) |p| p.* = coreset_start;
+    if (out_initial_dl_bwp_size) |p| p.* = initial_dl_bwp_size;
+}
+
+pub export fn srsran_fapi_zig_vrb_mapping_mac_to_fapi(vrb_mapping: u32) callconv(.c) u32 {
+    return switch (vrb_mapping) {
+        2 => 1, // interleaved_n2 -> interleaved_rb_size2
+        4 => 2, // interleaved_n4 -> interleaved_rb_size4
+        else => 0, // non_interleaved
+    };
+}
+
+pub export fn srsran_fapi_zig_pack_rbg_bitmap(
+    rbg_bitmap: u64,
+    count: u32,
+    out_opt: ?[*]u8,
+    out_bytes: u32,
+) callconv(.c) void {
+    const out = out_opt orelse return;
+    var b: u32 = 0;
+    while (b < out_bytes) : (b += 1) out[b] = 0;
+    const max_bits = out_bytes * 8;
+    const n = @min(count, max_bits);
+    var i: u32 = 0;
+    while (i < n) : (i += 1) {
+        if (((rbg_bitmap >> @as(u6, @intCast(i))) & 1) != 0) {
+            out[i / 8] |= @as(u8, 1) << @as(u3, @intCast(i % 8));
+        }
+    }
+}
+
+pub export fn srsran_fapi_zig_bits_per_symbol(modulation: u32) callconv(.c) u32 {
+    return if (modulation == 0) 1 else modulation;
+}
+
+pub export fn srsran_fapi_zig_ldpc_base_graph(code_rate: f32, tb_bits: u64) callconv(.c) u32 {
+    if (tb_bits <= 292 or code_rate <= 0.25 or (tb_bits <= 3824 and code_rate <= 0.67)) return 2;
+    return 1;
+}
+
+pub export fn srsran_fapi_zig_power_offset_ss_from_db(db: i32) callconv(.c) u32 {
+    return switch (db) {
+        -3 => 0,
+        0 => 1,
+        3 => 2,
+        6 => 3,
+        else => 1,
+    };
+}

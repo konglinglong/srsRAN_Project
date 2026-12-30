@@ -175,6 +175,50 @@ void srsran_fapi_zig_convert_ssb_fapi_to_phy(const struct srsran_fapi_zig_ssb_ph
                                              struct srsran_fapi_zig_ssb_phy_config* out);
 
 
+
+/// \\brief PDSCH FAPI->PHY field conversion input/output.
+struct srsran_fapi_zig_pdsch_phy_config {
+  /* Inputs. */
+  uint32_t sfn, slot, scs, rnti, bwp_size, bwp_start, cp, nid_pdsch;
+  uint32_t nof_codewords;
+  uint32_t cw_mod_order[2];
+  uint32_t cw_rv[2];
+  uint32_t dl_dmrs_symb_pos, ref_point, dmrs_type, scrambling_id, nscid;
+  uint32_t nof_cdm_groups_without_data, start_symbol_index, nof_symbols;
+  uint32_t resource_alloc, rb_start, rb_size, vrb_to_prb_mapping;
+  uint8_t  rb_bitmap[36];
+  uint32_t coreset_start_point, initial_dl_bwp_size, trans_type;
+  uint32_t power_kind, power_control_offset_ss;
+  int32_t  power_control_offset_profile_nr;
+  float    dmrs_power_offset_sss_db, data_power_offset_sss_db;
+  uint32_t ldpc_base_graph, tb_size_lbrm_bytes;
+  /* Outputs. */
+  uint32_t out_n_scid, out_ref_point, out_dmrs_type;
+  uint32_t out_cw_modulation[2];
+  uint32_t out_power_valid;
+  float    out_ratio_pdsch_data_to_sss_db, out_ratio_pdsch_dmrs_to_sss_db;
+  uint32_t out_rb_bitmap_words[9];
+  uint32_t out_vrb_kind, out_n_start_coreset, out_n_bwp_i_start, out_n_bwp_i_size, out_n_bwp_init_size, out_l_i;
+};
+void srsran_fapi_zig_convert_pdsch_fapi_to_phy(const struct srsran_fapi_zig_pdsch_phy_config* in,
+                                               struct srsran_fapi_zig_pdsch_phy_config* out);
+
+
+
+/// \\brief PDSCH MAC->FAPI helper conversions.
+uint32_t srsran_fapi_zig_pdsch_mac_trans_type(uint32_t coreset_id_is_zero, uint32_t ss_type,
+                                               uint32_t is_interleaved, uint32_t is_dci_1_0,
+                                               uint32_t coreset0_configured);
+void srsran_fapi_zig_pdsch_mac_coreset_params(uint32_t trans_type, uint32_t coreset_start_crb,
+                                              uint32_t coreset0_len, uint32_t bwp_len,
+                                              uint32_t is_coreset0_config, uint32_t* out_coreset_start,
+                                              uint32_t* out_initial_dl_bwp_size);
+uint32_t srsran_fapi_zig_vrb_mapping_mac_to_fapi(uint32_t vrb_mapping);
+void srsran_fapi_zig_pack_rbg_bitmap(uint64_t rbg_bitmap, uint32_t count, uint8_t* out, uint32_t out_bytes);
+uint32_t srsran_fapi_zig_bits_per_symbol(uint32_t modulation);
+uint32_t srsran_fapi_zig_ldpc_base_graph(float code_rate, uint64_t tb_bits);
+uint32_t srsran_fapi_zig_power_offset_ss_from_db(int32_t db);
+
 #ifdef __cplusplus
 }
 #endif

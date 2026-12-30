@@ -24,6 +24,9 @@
 #include "srsran/fapi_adaptor/precoding_matrix_repository.h"
 #include "srsran/ran/resource_allocation/vrb_to_prb.h"
 #include "srsran/ran/sch/sch_dmrs_power.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 using namespace srsran;
 using namespace fapi_adaptor;
@@ -44,6 +47,7 @@ static void fill_reserved_re_pattern(pdsch_processor::pdu_t&     proc_pdu,
 }
 
 /// Fills the codewords.
+#ifndef SRSRAN_USE_ZIG_FAPI
 static void fill_codewords(pdsch_processor::pdu_t& proc_pdu, const fapi::dl_pdsch_pdu& fapi_pdu)
 {
   for (const auto& cw : fapi_pdu.cws) {
@@ -54,6 +58,9 @@ static void fill_codewords(pdsch_processor::pdu_t& proc_pdu, const fapi::dl_pdsc
   }
 }
 
+#endif
+
+#ifndef SRSRAN_USE_ZIG_FAPI
 static float get_power_control_offset_ss_dB(fapi::power_control_offset_ss power_control_offset_ss_profile_nr)
 {
   switch (power_control_offset_ss_profile_nr) {
@@ -89,6 +96,9 @@ static void fill_power_values(pdsch_processor::pdu_t& proc_pdu, const fapi::dl_p
   }
 }
 
+#endif
+
+#ifndef SRSRAN_USE_ZIG_FAPI
 static vrb_to_prb::mapping_type get_mapping_type(fapi::vrb_to_prb_mapping_type vrb_to_prb_mapping)
 {
   switch (vrb_to_prb_mapping) {
@@ -134,6 +144,9 @@ static vrb_to_prb::configuration make_vrb_to_prb_config(const fapi::dl_pdsch_pdu
   return vrb_to_prb::create_non_interleaved_other();
 }
 
+#endif
+
+#ifndef SRSRAN_USE_ZIG_FAPI
 /// Fills the rb_allocation parameter of the PDSCH PDU.
 static void fill_rb_allocation(pdsch_processor::pdu_t& proc_pdu, const fapi::dl_pdsch_pdu& fapi_pdu)
 {
@@ -157,6 +170,8 @@ static void fill_rb_allocation(pdsch_processor::pdu_t& proc_pdu, const fapi::dl_
   proc_pdu.freq_alloc = rb_allocation::make_type0(vrb_bitmap, vrb_to_prb_config);
 }
 
+#endif
+
 void srsran::fapi_adaptor::convert_pdsch_fapi_to_phy(pdsch_processor::pdu_t&            proc_pdu,
                                                      const fapi::dl_pdsch_pdu&          fapi_pdu,
                                                      uint16_t                           sfn,
@@ -164,6 +179,144 @@ void srsran::fapi_adaptor::convert_pdsch_fapi_to_phy(pdsch_processor::pdu_t&    
                                                      span<const re_pattern_list>        csi_re_pattern_list,
                                                      const precoding_matrix_repository& pm_repo)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  srsran_fapi_zig_pdsch_phy_config in{};
+  in.sfn = sfn;
+  in.slot = slot;
+  in.scs = static_cast<uint32_t>(fapi_pdu.scs);
+  in.rnti = to_value(fapi_pdu.rnti);
+  in.bwp_size = fapi_pdu.bwp_size;
+  in.bwp_start = fapi_pdu.bwp_start;
+  in.cp = static_cast<uint32_t>(fapi_pdu.cp);
+  in.nid_pdsch = fapi_pdu.nid_pdsch;
+  in.nof_codewords = static_cast<uint32_t>(fapi_pdu.cws.size());
+  for (unsigned i = 0, e = std::min<unsigned>(fapi_pdu.cws.size(), 2); i != e; ++i) {
+    in.cw_mod_order[i] = fapi_pdu.cws[i].qam_mod_order;
+    in.cw_rv[i] = fapi_pdu.cws[i].rv_index;
+  }
+  in.dl_dmrs_symb_pos = fapi_pdu.dl_dmrs_symb_pos;
+  in.ref_point = static_cast<uint32_t>(fapi_pdu.ref_point);
+  in.dmrs_type = static_cast<uint32_t>(fapi_pdu.dmrs_type);
+  in.scrambling_id = fapi_pdu.pdsch_dmrs_scrambling_id;
+  in.nscid = fapi_pdu.nscid;
+  in.nof_cdm_groups_without_data = fapi_pdu.num_dmrs_cdm_grps_no_data;
+  in.start_symbol_index = fapi_pdu.start_symbol_index;
+  in.nof_symbols = fapi_pdu.nr_of_symbols;
+  in.resource_alloc = static_cast<uint32_t>(fapi_pdu.resource_alloc);
+  in.rb_start = fapi_pdu.rb_start;
+  in.rb_size = fapi_pdu.rb_size;
+  in.vrb_to_prb_mapping = static_cast<uint32_t>(fapi_pdu.vrb_to_prb_mapping);
+  for (unsigned i = 0, e = fapi_pdu.rb_bitmap.size(); i != e; ++i) {
+    in.rb_bitmap[i] = fapi_pdu.rb_bitmap[i];
+  }
+  in.coreset_start_point = fapi_pdu.pdsch_maintenance_v3.coreset_start_point;
+  in.initial_dl_bwp_size = fapi_pdu.pdsch_maintenance_v3.initial_dl_bwp_size;
+  in.trans_type = static_cast<uint32_t>(fapi_pdu.pdsch_maintenance_v3.trans_type);
+  if (const auto* profile_nr = std::get_if<fapi::dl_pdsch_pdu::power_profile_nr>(&fapi_pdu.power_config)) {
+    in.power_kind = 0;
+    in.power_control_offset_ss = static_cast<uint32_t>(profile_nr->power_control_offset_ss_profile_nr);
+    in.power_control_offset_profile_nr = profile_nr->power_control_offset_profile_nr;
+  } else if (const auto* profile_sss = std::get_if<fapi::dl_pdsch_pdu::power_profile_sss>(&fapi_pdu.power_config)) {
+    in.power_kind = 1;
+    in.dmrs_power_offset_sss_db = profile_sss->dmrs_power_offset_sss_db;
+    in.data_power_offset_sss_db = profile_sss->data_power_offset_sss_db;
+  } else {
+    in.power_kind = 2;
+  }
+  in.ldpc_base_graph = static_cast<uint32_t>(fapi_pdu.pdsch_maintenance_v3.ldpc_base_graph);
+  in.tb_size_lbrm_bytes = fapi_pdu.pdsch_maintenance_v3.tb_size_lbrm_bytes.value();
+  srsran_fapi_zig_pdsch_phy_config out{};
+  srsran_fapi_zig_convert_pdsch_fapi_to_phy(&in, &out);
+
+  proc_pdu.slot = slot_point(fapi_pdu.scs, sfn, slot);
+  proc_pdu.rnti = to_value(fapi_pdu.rnti);
+  proc_pdu.bwp_size_rb = fapi_pdu.bwp_size;
+  proc_pdu.bwp_start_rb = fapi_pdu.bwp_start;
+  proc_pdu.cp = fapi_pdu.cp;
+
+  for (unsigned i = 0, e = std::min<unsigned>(in.nof_codewords, 2); i != e; ++i) {
+    pdsch_processor::codeword_description codeword_descr;
+    codeword_descr.modulation = static_cast<modulation_scheme>(out.out_cw_modulation[i]);
+    codeword_descr.rv = in.cw_rv[i];
+    proc_pdu.codewords.push_back(codeword_descr);
+  }
+
+  proc_pdu.n_id = fapi_pdu.nid_pdsch;
+
+  static constexpr unsigned DL_DMRS_SYMBOL_POS_SIZE = 14U;
+  proc_pdu.dmrs_symbol_mask.resize(DL_DMRS_SYMBOL_POS_SIZE);
+  proc_pdu.dmrs_symbol_mask.reset();
+  for (unsigned i = 0; i != DL_DMRS_SYMBOL_POS_SIZE; ++i) {
+    proc_pdu.dmrs_symbol_mask.set(i, (static_cast<unsigned>(fapi_pdu.dl_dmrs_symb_pos >> i) & 1U) == 1U);
+  }
+
+  proc_pdu.ref_point = (out.out_ref_point == 0) ? pdsch_processor::pdu_t::CRB0
+                                                : pdsch_processor::pdu_t::PRB0;
+  proc_pdu.dmrs = (out.out_dmrs_type == 0) ? dmrs_type::options::TYPE1 : dmrs_type::options::TYPE2;
+  proc_pdu.scrambling_id = fapi_pdu.pdsch_dmrs_scrambling_id;
+  proc_pdu.n_scid = (out.out_n_scid != 0);
+  proc_pdu.nof_cdm_groups_without_data = fapi_pdu.num_dmrs_cdm_grps_no_data;
+  proc_pdu.start_symbol_index = fapi_pdu.start_symbol_index;
+  proc_pdu.nof_symbols = fapi_pdu.nr_of_symbols;
+
+  vrb_to_prb::configuration vrb_to_prb_config;
+  switch (out.out_vrb_kind) {
+    case 0:
+      vrb_to_prb_config = vrb_to_prb::create_non_interleaved_common_ss(out.out_n_start_coreset);
+      break;
+    case 1:
+      vrb_to_prb_config = vrb_to_prb::create_interleaved_coreset0(out.out_n_start_coreset, out.out_n_bwp_init_size);
+      break;
+    case 2:
+      vrb_to_prb_config = vrb_to_prb::create_interleaved_common_ss(
+          out.out_n_start_coreset, out.out_n_bwp_i_start, out.out_n_bwp_init_size);
+      break;
+    case 3:
+      vrb_to_prb_config = vrb_to_prb::create_interleaved_common_ss(
+          out.out_n_start_coreset, out.out_n_bwp_i_start, out.out_n_bwp_i_size);
+      break;
+    case 4:
+      vrb_to_prb_config = vrb_to_prb::create_interleaved_other(
+          out.out_n_bwp_i_start, out.out_n_bwp_i_size, static_cast<vrb_to_prb::mapping_type>(out.out_l_i));
+      break;
+    default:
+      vrb_to_prb_config = vrb_to_prb::create_non_interleaved_other();
+      break;
+  }
+
+  if (fapi_pdu.resource_alloc == fapi::resource_allocation_type::type_1) {
+    proc_pdu.freq_alloc = rb_allocation::make_type1(fapi_pdu.rb_start, fapi_pdu.rb_size, vrb_to_prb_config);
+  } else {
+    vrb_bitmap vrb_bitmap(fapi_pdu.bwp_size);
+    for (unsigned vrb_index = 0, vrb_index_end = fapi_pdu.bwp_size; vrb_index != vrb_index_end; ++vrb_index) {
+      if (((out.out_rb_bitmap_words[vrb_index / 32] >> (vrb_index % 32)) & 1U) != 0) {
+        vrb_bitmap.set(vrb_index);
+      }
+    }
+    proc_pdu.freq_alloc = rb_allocation::make_type0(vrb_bitmap, vrb_to_prb_config);
+  }
+
+  if (out.out_power_valid != 0) {
+    proc_pdu.ratio_pdsch_data_to_sss_dB = out.out_ratio_pdsch_data_to_sss_db;
+    proc_pdu.ratio_pdsch_dmrs_to_sss_dB = out.out_ratio_pdsch_dmrs_to_sss_db;
+  } else {
+    report_error("PDCH PDU power values are not configured");
+  }
+
+  proc_pdu.ldpc_base_graph = fapi_pdu.pdsch_maintenance_v3.ldpc_base_graph;
+  proc_pdu.tbs_lbrm = fapi_pdu.pdsch_maintenance_v3.tb_size_lbrm_bytes;
+
+  fill_reserved_re_pattern(proc_pdu, fapi_pdu, csi_re_pattern_list);
+
+  srsran_assert(fapi_pdu.precoding_and_beamforming.prgs.size() == 1U,
+                "Unsupported number of PRGs={}",
+                fapi_pdu.precoding_and_beamforming.prgs.size());
+  proc_pdu.precoding = precoding_configuration::make_wideband(
+      pm_repo.get_precoding_matrix(fapi_pdu.precoding_and_beamforming.prgs.front().pm_index));
+
+  proc_pdu.context = fapi_pdu.context;
+#else
+
   proc_pdu.slot         = slot_point(fapi_pdu.scs, sfn, slot);
   proc_pdu.rnti         = to_value(fapi_pdu.rnti);
   proc_pdu.bwp_size_rb  = fapi_pdu.bwp_size;
@@ -211,4 +364,6 @@ void srsran::fapi_adaptor::convert_pdsch_fapi_to_phy(pdsch_processor::pdu_t&    
 
   // Fill PDSCH context for logging.
   proc_pdu.context = fapi_pdu.context;
+#endif
+
 }

@@ -173,3 +173,68 @@ test "FAPI adaptor CSI-RS and SSB conversions" {
     fapi.srsran_fapi_zig_convert_ssb_fapi_to_phy(&ssb_in, &ssb_out);
     try std.testing.expectEqual(@as(f32, 3.0), ssb_out.beta_pss);
 }
+
+test "FAPI adaptor PDSCH FAPI-to-PHY conversion" {
+    var in = std.mem.zeroes(fapi.PdschPhyConfig);
+    in.sfn = 1;
+    in.slot = 2;
+    in.scs = 1;
+    in.rnti = 0x1234;
+    in.bwp_size = 100;
+    in.bwp_start = 10;
+    in.nof_codewords = 1;
+    in.cw_mod_order[0] = 4;
+    in.cw_rv[0] = 2;
+    in.ref_point = 0;
+    in.dmrs_type = 0;
+    in.nscid = 1;
+    in.nof_cdm_groups_without_data = 2;
+    in.power_kind = 0;
+    in.power_control_offset_ss = 2;
+    in.power_control_offset_profile_nr = -1;
+    in.rb_bitmap[0] = 0b1010;
+    in.vrb_to_prb_mapping = 1;
+    in.trans_type = 5;
+    in.coreset_start_point = 12;
+    in.initial_dl_bwp_size = 24;
+    var out: fapi.PdschPhyConfig = undefined;
+    fapi.srsran_fapi_zig_convert_pdsch_fapi_to_phy(&in, &out);
+    try std.testing.expectEqual(@as(u32, 1), out.out_n_scid);
+    try std.testing.expectEqual(@as(u32, 0), out.out_ref_point);
+    try std.testing.expectEqual(@as(u32, 1), out.out_power_valid);
+    try std.testing.expectEqual(@as(f32, 2.0), out.out_ratio_pdsch_data_to_sss_db);
+    try std.testing.expectEqual(@as(f32, -1.0), out.out_ratio_pdsch_dmrs_to_sss_db);
+    try std.testing.expectEqual(@as(u32, 0b1010), out.out_rb_bitmap_words[0]);
+    try std.testing.expectEqual(@as(u32, 4), out.out_vrb_kind);
+    try std.testing.expectEqual(@as(u32, 2), out.out_n_start_coreset);
+    try std.testing.expectEqual(@as(u32, 2), out.out_l_i);
+}
+
+test "FAPI adaptor PDSCH MAC-to-FAPI conversion helpers" {
+    try std.testing.expectEqual(@as(u32, 0), fapi.srsran_fapi_zig_pdsch_mac_trans_type(0, 0, 0, 1, 1));
+    try std.testing.expectEqual(@as(u32, 2), fapi.srsran_fapi_zig_pdsch_mac_trans_type(1, 0, 1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 5), fapi.srsran_fapi_zig_pdsch_mac_trans_type(1, 5, 1, 1, 1));
+    var cs: u32 = 0;
+    var bw: u32 = 0;
+    fapi.srsran_fapi_zig_pdsch_mac_coreset_params(3, 7, 24, 100, 1, &cs, &bw);
+    try std.testing.expectEqual(@as(u32, 7), cs);
+    try std.testing.expectEqual(@as(u32, 24), bw);
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_vrb_mapping_mac_to_fapi(2));
+    try std.testing.expectEqual(@as(u32, 2), fapi.srsran_fapi_zig_vrb_mapping_mac_to_fapi(4));
+    var bytes: [4]u8 = undefined;
+    fapi.srsran_fapi_zig_pack_rbg_bitmap(0b1011, 4, &bytes, 4);
+    try std.testing.expectEqual(@as(u8, 0b1011), bytes[0]);
+    try std.testing.expectEqual(@as(u8, 0), bytes[1]);
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_bits_per_symbol(0));
+    try std.testing.expectEqual(@as(u32, 4), fapi.srsran_fapi_zig_bits_per_symbol(4));
+    try std.testing.expectEqual(@as(u32, 2), fapi.srsran_fapi_zig_ldpc_base_graph(0.5, 3000));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_ldpc_base_graph(0.7, 3000));
+}
+
+test "FAPI adaptor power offset SS conversion" {
+    try std.testing.expectEqual(@as(u32, 0), fapi.srsran_fapi_zig_power_offset_ss_from_db(-3));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_power_offset_ss_from_db(0));
+    try std.testing.expectEqual(@as(u32, 2), fapi.srsran_fapi_zig_power_offset_ss_from_db(3));
+    try std.testing.expectEqual(@as(u32, 3), fapi.srsran_fapi_zig_power_offset_ss_from_db(6));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_power_offset_ss_from_db(1));
+}

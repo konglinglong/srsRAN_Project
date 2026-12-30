@@ -30,6 +30,9 @@
 #include "srsran/ran/sch/tbs_calculator.h"
 #include "srsran/scheduler/result/pdsch_info.h"
 #include <numeric>
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 using namespace srsran;
 using namespace fapi_adaptor;
@@ -61,8 +64,13 @@ static void fill_codewords(fapi::dl_pdsch_pdu_builder& builder, span<const pdsch
   srsran_assert(codewords.size() == 1, "Current FAPI implementation only supports 1 transport block per PDU");
   for (const auto& cw : codewords) {
     fapi::dl_pdsch_codeword_builder cw_builder = builder.add_codeword();
+#ifdef SRSRAN_USE_ZIG_FAPI
+    unsigned bits_per_symbol = srsran_fapi_zig_bits_per_symbol(static_cast<uint32_t>(cw.mcs_descr.modulation));
+#else
+    unsigned bits_per_symbol = get_bits_per_symbol(cw.mcs_descr.modulation);
+#endif
     cw_builder.set_basic_parameters(cw.mcs_descr.target_code_rate,
-                                    get_bits_per_symbol(cw.mcs_descr.modulation),
+                                    bits_per_symbol,
                                     cw.mcs_index.to_uint(),
                                     static_cast<unsigned>(cw.mcs_table),
                                     cw.rv_index,
@@ -76,7 +84,13 @@ static void fill_codewords(fapi::dl_pdsch_pdu_builder& builder, span<const pdsch
 
   // NOTE: MAC uses the value of the target code rate x[1024], as per TS 38.214, Section 5.1.3.1, table 5.1.3.1-1.
   float R = cw.mcs_descr.get_normalised_target_code_rate();
-  builder.set_maintenance_v3_codeword_parameters(get_ldpc_base_graph(R, units::bytes{cw.tb_size_bytes}.to_bits()),
+#ifdef SRSRAN_USE_ZIG_FAPI
+  auto ldpc_bg = static_cast<ldpc_base_graph_type>(
+      srsran_fapi_zig_ldpc_base_graph(R, units::bytes{cw.tb_size_bytes}.to_bits().value()));
+#else
+  auto ldpc_bg = get_ldpc_base_graph(R, units::bytes{cw.tb_size_bytes}.to_bits());
+#endif
+  builder.set_maintenance_v3_codeword_parameters(ldpc_bg,
                                                  tb_size_lbrm_bytes,
                                                  is_tb_crc_first_tb_required,
                                                  is_tb_crc_second_tb_required);
@@ -112,9 +126,19 @@ static void fill_frequency_allocation(fapi::dl_pdsch_pdu_builder&   builder,
     static_vector<uint8_t, fapi::dl_pdsch_pdu::MAX_SIZE_RB_BITMAP> rb_map;
     rb_map.resize(fapi::dl_pdsch_pdu::MAX_SIZE_RB_BITMAP, 0U);
     const rbg_bitmap& mac_rbg_map = rbs.type0();
+#ifdef SRSRAN_USE_ZIG_FAPI
+    uint64_t rbg_mask = 0;
+    for (unsigned i = 0, e = mac_rbg_map.size(); i != e && i < 64; ++i) {
+      if (mac_rbg_map.test(i)) {
+        rbg_mask |= (uint64_t{1} << i);
+      }
+    }
+    srsran_fapi_zig_pack_rbg_bitmap(rbg_mask, mac_rbg_map.size(), rb_map.data(), rb_map.size());
+#else
     for (unsigned i = 0, e = mac_rbg_map.size(); i != e; ++i) {
       rb_map[i / 8] |= uint8_t(mac_rbg_map.test(i) ? 1U : 0U) << i % 8;
     }
+#endif
     builder.set_pdsch_allocation_in_frequency_type_0({rb_map}, mapping);
   } else {
     const vrb_interval& vrb_int = rbs.type1();
@@ -129,8 +153,13 @@ static void fill_time_allocation(fapi::dl_pdsch_pdu_builder& builder, const ofdm
 
 static void fill_power_parameters(fapi::dl_pdsch_pdu_builder& builder, const tx_power_pdsch_information& power_params)
 {
-  builder.set_profile_nr_tx_power_info_parameters(power_params.pwr_ctrl_offset,
-                                                  fapi::to_power_control_offset_ss(power_params.pwr_ctrl_offset_ss));
+#ifdef SRSRAN_USE_ZIG_FAPI
+  auto ss = static_cast<fapi::power_control_offset_ss>(
+      srsran_fapi_zig_power_offset_ss_from_db(static_cast<int32_t>(power_params.pwr_ctrl_offset_ss)));
+#else
+  auto ss = fapi::to_power_control_offset_ss(power_params.pwr_ctrl_offset_ss);
+#endif
+  builder.set_profile_nr_tx_power_info_parameters(power_params.pwr_ctrl_offset, ss);
 }
 
 static void fill_precoding_and_beamforming(fapi::dl_pdsch_pdu_builder&                builder,
@@ -193,6 +222,19 @@ static void fill_coreset(fapi::dl_pdsch_pdu_builder&  builder,
   unsigned coreset_start_point = 0;
   unsigned initial_dl_bwp_size = 0;
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  uint32_t zig_coreset_start = 0;
+  uint32_t zig_initial_dl_bwp_size = 0;
+  srsran_fapi_zig_pdsch_mac_coreset_params(static_cast<uint32_t>(trans_type),
+                                           coreset_cfg.get_coreset_start_crb(),
+                                           coreset_cfg.coreset0_crbs().length(),
+                                           bwp_cfg.crbs.length(),
+                                           is_coreset0_config_for_cell ? 1U : 0U,
+                                           &zig_coreset_start,
+                                           &zig_initial_dl_bwp_size);
+  coreset_start_point = zig_coreset_start;
+  initial_dl_bwp_size = zig_initial_dl_bwp_size;
+#else
   switch (trans_type) {
     case srsran::fapi::pdsch_trans_type::non_interleaved_common_ss:
     case srsran::fapi::pdsch_trans_type::interleaved_common_any_coreset0_present:
@@ -212,6 +254,7 @@ static void fill_coreset(fapi::dl_pdsch_pdu_builder&  builder,
     default:
       break;
   }
+#endif
 
   builder.set_maintenance_v3_bwp_parameters(trans_type, coreset_start_point, initial_dl_bwp_size);
 }
@@ -222,6 +265,14 @@ static fapi::pdsch_trans_type get_pdsch_trans_type(coreset_id            id,
                                                    bool                  is_dci_1_0,
                                                    bool                  is_coreset0_config_for_cell)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return static_cast<fapi::pdsch_trans_type>(srsran_fapi_zig_pdsch_mac_trans_type(
+      id == to_coreset_id(0) ? 1U : 0U,
+      static_cast<uint32_t>(ss),
+      is_interleaved ? 1U : 0U,
+      is_dci_1_0 ? 1U : 0U,
+      is_coreset0_config_for_cell ? 1U : 0U));
+#else
   // Non-interleaved cases.
   if (!is_interleaved) {
     if (is_dci_1_0 && is_common_search_space(ss)) {
@@ -241,10 +292,15 @@ static fapi::pdsch_trans_type get_pdsch_trans_type(coreset_id            id,
   }
 
   return fapi::pdsch_trans_type::interleaved_other;
+#endif
 }
 
 static fapi::vrb_to_prb_mapping_type get_vrb_to_prb_mapping_type(vrb_to_prb::mapping_type vrb_prb_mapping)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return static_cast<fapi::vrb_to_prb_mapping_type>(
+      srsran_fapi_zig_vrb_mapping_mac_to_fapi(static_cast<uint32_t>(vrb_prb_mapping)));
+#else
   switch (vrb_prb_mapping) {
     case vrb_to_prb::mapping_type::interleaved_n2:
       return fapi::vrb_to_prb_mapping_type::interleaved_rb_size2;
@@ -254,6 +310,7 @@ static fapi::vrb_to_prb_mapping_type get_vrb_to_prb_mapping_type(vrb_to_prb::map
     default:
       return fapi::vrb_to_prb_mapping_type::non_interleaved;
   }
+#endif
 }
 
 void srsran::fapi_adaptor::convert_pdsch_mac_to_fapi(fapi::dl_pdsch_pdu_builder&    builder,
