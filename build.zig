@@ -1,0 +1,98 @@
+// Copyright 2021-2026 Software Radio Systems Limited
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+const std = @import("std");
+
+pub fn build(b: *std.Build) void {
+    const target = b.standardTargetOptions(.{});
+    const optimize = b.standardOptimizeOption(.{});
+
+    const srsvec_mod = b.addModule("srsvec", .{
+        .root_source_file = b.path("zig/srsvec/root.zig"),
+        .target = target,
+        .optimize = optimize,
+        .pic = true,
+    });
+
+    const srsvec_lib = b.addLibrary(.{
+        .name = "srsvec_zig",
+        .linkage = .static,
+        .root_module = srsvec_mod,
+    });
+    b.installArtifact(srsvec_lib);
+
+    const srsvec_test_mod = b.createModule(.{
+        .root_source_file = b.path("zig/tests/srsvec_tests.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "srsvec", .module = srsvec_mod },
+        },
+    });
+    const srsvec_tests = b.addTest(.{
+        .name = "srsvec_zig_tests",
+        .root_module = srsvec_test_mod,
+    });
+    const run_srsvec_tests = b.addRunArtifact(srsvec_tests);
+
+    const fmt_cmd = b.addSystemCommand(&.{ "zig", "fmt", "--check", "build.zig", "zig" });
+    fmt_cmd.setCwd(b.path("."));
+
+    const mkdir_out = b.addSystemCommand(&.{ "mkdir", "-p", "zig-out/bin" });
+    mkdir_out.setCwd(b.path("."));
+
+    const cpp_smoke_compile = b.addSystemCommand(&.{
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wl,-z,noexecstack",
+        "-I",
+    });
+    cpp_smoke_compile.addDirectoryArg(b.path("include"));
+    cpp_smoke_compile.addFileArg(b.path("zig/tests/cpp_srsvec_zig_smoke.cpp"));
+    cpp_smoke_compile.addArtifactArg(srsvec_lib);
+    cpp_smoke_compile.addArgs(&.{ "-o", "zig-out/bin/srsvec_zig_smoke" });
+    cpp_smoke_compile.setCwd(b.path("."));
+    cpp_smoke_compile.step.dependOn(&mkdir_out.step);
+
+    const cpp_smoke_run = b.addSystemCommand(&.{"zig-out/bin/srsvec_zig_smoke"});
+    cpp_smoke_run.setCwd(b.path("."));
+    cpp_smoke_run.step.dependOn(&cpp_smoke_compile.step);
+
+    const test_step = b.step("test", "Run Zig and C++ ABI smoke tests");
+    test_step.dependOn(&fmt_cmd.step);
+    test_step.dependOn(&run_srsvec_tests.step);
+    test_step.dependOn(&cpp_smoke_run.step);
+
+    const enable_cmake = b.option(bool, "cmake", "Build the existing C++ gNB with CMake") orelse true;
+    if (enable_cmake) {
+        const cmake_configure = b.addSystemCommand(&.{
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build-zig/cmake",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DBUILD_TESTING=OFF",
+        });
+        cmake_configure.setCwd(b.path("."));
+
+        const cmake_build = b.addSystemCommand(&.{
+            "cmake",
+            "--build",
+            "build-zig/cmake",
+            "--target",
+            "gnb",
+            "--parallel",
+            "8",
+        });
+        cmake_build.setCwd(b.path("."));
+        cmake_build.step.dependOn(&cmake_configure.step);
+
+        const gnb_step = b.step("gnb", "Build the existing C++ gNB via CMake");
+        gnb_step.dependOn(&cmake_build.step);
+        b.getInstallStep().dependOn(&cmake_build.step);
+    }
+}
