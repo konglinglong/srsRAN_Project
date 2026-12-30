@@ -190,3 +190,13 @@ test "M6 F1AP/RRC/CU-CP/CU-UP control-plane decisions" {
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_up_drb_setup_precheck(1, 0));
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_up_drb_setup_precheck(1, 1));
 }
+
+test "M6 RRC ASN.1 enum conversion helpers" {
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_rrc_map_security_algorithm(2, 0));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_rrc_map_security_algorithm(3, 1));
+    try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_rrc_map_security_algorithm(5, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_map_sdap_hdr(1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_map_sdap_hdr(0));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_rrc_map_establishment_cause(4));
+    try std.testing.expectEqual(@as(u32, 10), proto.srsran_proto_zig_rrc_map_establishment_cause(12));
+}

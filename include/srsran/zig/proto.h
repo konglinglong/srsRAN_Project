@@ -199,6 +199,12 @@ uint32_t srsran_proto_zig_cu_cp_pdu_session_setup_decision(uint32_t request_vali
 uint32_t srsran_proto_zig_cu_up_qos_flow_setup_decision(uint32_t already_mapped, uint32_t same_five_qi);
 uint32_t srsran_proto_zig_cu_up_drb_setup_precheck(uint32_t flow_count, uint32_t has_five_qi_config);
 
+
+/* RRC ASN.1 enum conversion helpers. */
+uint32_t srsran_proto_zig_rrc_map_security_algorithm(uint32_t algo, uint32_t is_integrity);
+uint32_t srsran_proto_zig_rrc_map_sdap_hdr(uint32_t hdr_cfg);
+uint32_t srsran_proto_zig_rrc_map_establishment_cause(uint32_t asn1_cause);
+
 #ifdef __cplusplus
 }
 #endif

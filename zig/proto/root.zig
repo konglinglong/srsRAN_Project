@@ -832,3 +832,17 @@ pub export fn srsran_proto_zig_cu_up_drb_setup_precheck(
     if (has_five_qi_config == 0) return 2; // 5QI not supported
     return 0;
 }
+
+pub export fn srsran_proto_zig_rrc_map_security_algorithm(algo: u32, is_integrity: u32) callconv(.c) u32 {
+    _ = is_integrity;
+    if (algo > 3) return 0xffffffff;
+    return algo; // srsran NEA/NIA values match ASN.1 nea0..3 / nia0..3 values.
+}
+
+pub export fn srsran_proto_zig_rrc_map_sdap_hdr(hdr_cfg: u32) callconv(.c) u32 {
+    return if (hdr_cfg == 1) 1 else 0; // absent=1, present=0
+}
+
+pub export fn srsran_proto_zig_rrc_map_establishment_cause(asn1_cause: u32) callconv(.c) u32 {
+    return if (asn1_cause <= 9) asn1_cause else 10; // 10 = unknown
+}

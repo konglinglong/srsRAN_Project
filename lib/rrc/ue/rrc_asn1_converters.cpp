@@ -151,11 +151,16 @@ srsran::srs_cu_cp::sdap_hdr_ul_cfg_to_rrc_asn1(sdap_hdr_ul_cfg hdr_cfg)
 {
   asn1::rrc_nr::sdap_cfg_s::sdap_hdr_ul_opts::options asn1_hdr_ul_opts;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  asn1_hdr_ul_opts = static_cast<asn1::rrc_nr::sdap_cfg_s::sdap_hdr_ul_opts::options>(
+      srsran_proto_zig_rrc_map_sdap_hdr(static_cast<uint32_t>(hdr_cfg)));
+#else
   if (hdr_cfg == sdap_hdr_ul_cfg::absent) {
     asn1_hdr_ul_opts = asn1::rrc_nr::sdap_cfg_s::sdap_hdr_ul_opts::options::absent;
   } else {
     asn1_hdr_ul_opts = asn1::rrc_nr::sdap_cfg_s::sdap_hdr_ul_opts::options::present;
   }
+#endif
 
   return asn1_hdr_ul_opts;
 }
@@ -165,11 +170,16 @@ srsran::srs_cu_cp::sdap_hdr_dl_cfg_to_rrc_asn1(sdap_hdr_dl_cfg hdr_cfg)
 {
   asn1::rrc_nr::sdap_cfg_s::sdap_hdr_dl_opts::options asn1_hdr_dl_opts;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  asn1_hdr_dl_opts = static_cast<asn1::rrc_nr::sdap_cfg_s::sdap_hdr_dl_opts::options>(
+      srsran_proto_zig_rrc_map_sdap_hdr(static_cast<uint32_t>(hdr_cfg)));
+#else
   if (hdr_cfg == sdap_hdr_dl_cfg::absent) {
     asn1_hdr_dl_opts = asn1::rrc_nr::sdap_cfg_s::sdap_hdr_dl_opts::options::absent;
   } else {
     asn1_hdr_dl_opts = asn1::rrc_nr::sdap_cfg_s::sdap_hdr_dl_opts::options::present;
   }
+#endif
 
   return asn1_hdr_dl_opts;
 }
@@ -207,7 +217,15 @@ asn1::rrc_nr::ciphering_algorithm_e
 srsran::srs_cu_cp::ciphering_algorithm_to_rrc_asn1(const security::ciphering_algorithm& ciphering_algo)
 {
   asn1::rrc_nr::ciphering_algorithm_e asn1_ciphering_algo;
-
+#ifdef SRSRAN_USE_ZIG_PROTO
+  uint32_t mapped = srsran_proto_zig_rrc_map_security_algorithm(static_cast<uint32_t>(ciphering_algo), 0);
+  if (mapped == 0xffffffff) {
+    report_fatal_error("Cannot convert ciphering algorithm {} to ASN.1 type", ciphering_algo);
+  }
+  asn1_ciphering_algo = static_cast<asn1::rrc_nr::ciphering_algorithm_e>(
+      static_cast<asn1::rrc_nr::ciphering_algorithm_opts::options>(mapped));
+  return asn1_ciphering_algo;
+#else
   switch (ciphering_algo) {
     case srsran::security::ciphering_algorithm::nea0:
       asn1_ciphering_algo = asn1::rrc_nr::ciphering_algorithm_opts::options::nea0;
@@ -227,13 +245,22 @@ srsran::srs_cu_cp::ciphering_algorithm_to_rrc_asn1(const security::ciphering_alg
   }
 
   return asn1_ciphering_algo;
+#endif
 }
 
 asn1::rrc_nr::integrity_prot_algorithm_e
 srsran::srs_cu_cp::integrity_prot_algorithm_to_rrc_asn1(const security::integrity_algorithm& integrity_prot_algo)
 {
   asn1::rrc_nr::integrity_prot_algorithm_e asn1_integrity_prot_algo;
-
+#ifdef SRSRAN_USE_ZIG_PROTO
+  uint32_t mapped = srsran_proto_zig_rrc_map_security_algorithm(static_cast<uint32_t>(integrity_prot_algo), 1);
+  if (mapped == 0xffffffff) {
+    report_fatal_error("Cannot convert integrity_prot algorithm {} to ASN.1 type", integrity_prot_algo);
+  }
+  asn1_integrity_prot_algo = static_cast<asn1::rrc_nr::integrity_prot_algorithm_e>(
+      static_cast<asn1::rrc_nr::integrity_prot_algorithm_opts::options>(mapped));
+  return asn1_integrity_prot_algo;
+#else
   switch (integrity_prot_algo) {
     case srsran::security::integrity_algorithm::nia0:
       asn1_integrity_prot_algo = asn1::rrc_nr::integrity_prot_algorithm_opts::options::nia0;
@@ -253,6 +280,7 @@ srsran::srs_cu_cp::integrity_prot_algorithm_to_rrc_asn1(const security::integrit
   }
 
   return asn1_integrity_prot_algo;
+#endif
 }
 
 cu_cp_five_g_s_tmsi srsran::srs_cu_cp::asn1_to_five_g_s_tmsi(const asn1::fixed_bitstring<48>& asn1_five_g_s_tmsi)
@@ -304,6 +332,11 @@ establishment_cause_t
 srsran::srs_cu_cp::asn1_to_establishment_cause(const asn1::rrc_nr::establishment_cause_opts::options& asn1_cause)
 {
   establishment_cause_t cause;
+#ifdef SRSRAN_USE_ZIG_PROTO
+  cause = static_cast<establishment_cause_t>(
+      srsran_proto_zig_rrc_map_establishment_cause(static_cast<uint32_t>(asn1_cause)));
+  return cause;
+#else
   switch (asn1_cause) {
     case asn1::rrc_nr::establishment_cause_opts::options::emergency:
       cause = establishment_cause_t::emergency;
@@ -341,4 +374,5 @@ srsran::srs_cu_cp::asn1_to_establishment_cause(const asn1::rrc_nr::establishment
   }
 
   return cause;
+#endif
 }
