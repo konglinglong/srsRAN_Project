@@ -230,7 +230,7 @@ TDD 不要求机械地为已有代码补写形式化测试；对无法直接 TDD
 
 ### M2 基础库试点：`srsvec`（6–10 人周）——已完成
 
-> 完成证据、测试与性能结果见 `docs/migration/M2_REPORT.md` 与 `docs/migration/M2_BENCH_RESULTS.txt`。
+> 完成证据、测试、覆盖率人工评审、性能与 ZeroMQ 冒烟记录见 `docs/migration/M2_REPORT.md`、`docs/migration/M2_BENCH_RESULTS.txt`、`docs/migration/M2_COVERAGE_REVIEW.md` 与 `docs/migration/M2_ZMQ_SMOKE.md`。
 
 选择 `srsvec` 作为首个业务模块，因为它以纯计算为主、无线程/IO、已有较完整的单测和测试向量，并且是后续 PHY 的基础。
 

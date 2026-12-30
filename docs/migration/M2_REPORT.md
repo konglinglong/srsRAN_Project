@@ -19,23 +19,23 @@
 
 主要实现：
 
-- Zig 实现位于 `zig/srsvec/root.zig`，显式使用 `@Vector` 编写高性能内核。
-- C ABI 声明位于 `include/srsran/zig/srsvec.h`。
+- Zig 实现位于 `zig/srsvec/root.zig`，C ABI 声明位于 `include/srsran/zig/srsvec.h`。
 - C++ 包装通过 `ENABLE_ZIG_SRSVEC` 切换；保留 `ENABLE_ZIG_SRSVEC=OFF` 的原始 C++ 回退路径。
 - 保留泛型兼容回退（非浮点/复数类型、非平凡类型等），不改变现有 C++ API 和模板调用方式。
+- 热路径使用自适应宽度的 `@Vector` 实现：按目标 CPU 选择 512/256/128-bit 向量宽度；复数乘法在无硬件 FMA 的目标（如 baseline x86-64）避免 `@mulAdd` 退化为 `fmaf` 调用。
+- `convertF32ToI16` 在 AVX-512 + AVX-512BW 目标提供 `vcvtps2dq {rn-sae}` + `vpmovsdw` 快速路径（语义与 C++ SIMD 的 nearest-even + 饱和一致），其他目标使用可移植 `@Vector` 舍入/饱和实现；尾部保持与 C++ 标量路径一致的 `std::round` 语义。
+- `build.zig` 为 `srsvec` 库和 Zig 单测显式启用 LLVM 后端（`.use_llvm = true`）以支持全局汇编快速路径；可通过 `ENABLE_ZIG_SRSVEC=OFF` 完全回退。
 
 ## 2. TDD 与测试证据
 
-迁移过程遵循“先补/写测试，再实现，再重构优化”。最终命令：
+最终命令与结果：
 
 ```bash
 ./scripts/zig-fast.sh build test
 ```
 
-结果：
-
-- Zig 单测：**42/42 通过**
-- C++ `srsvec` oracle 测试：**17/17 通过**（CTest 全通过）
+- Zig 单测：**44/44 通过**（含新增转换舍入、饱和、向量/标量尾部测试）。
+- C++ `srsvec` oracle 测试：**17/17 通过**（CTest 全通过，覆盖现有全部公开接口及长度参数化边界）。
 - 完整 gNB 链接：
 
 ```bash
@@ -43,6 +43,15 @@
 ```
 
 结果：**成功**（`apps/gnb/gnb` 链接完成）。
+
+跨目标测试（验证编译期 SIMD 分支与可移植回退）：
+
+```bash
+./scripts/zig-fast.sh build test-fast -Dtarget=x86_64-linux-gnu -Dcpu=haswell
+./scripts/zig-fast.sh build test-fast -Dtarget=x86_64-linux-gnu -Dcpu=baseline
+```
+
+结果：**均通过**（44 个 Zig 单测 + C++ ABI 冒烟）。
 
 现有 C++ 测试清单（均为 Zig 实现下通过）：
 
@@ -66,58 +75,82 @@ srsvec_convolution_test
 srsvec_unwrap_test
 ```
 
-Zig 测试覆盖正常值、空输入、尾部长度、边界值、整数回绕、NaN/Inf、bf16 舍入、bf16 特殊值、相位展开、位偏移、循环移位、指针/空输入错误路径等类别。
+Zig 测试覆盖正常值、空输入、尾部长度、边界值、整数回绕、舍入/饱和、NaN/Inf（bf16 转换）、bf16 特殊值、相位展开、位偏移、循环移位、指针/空输入错误路径等类别。
 
-### 覆盖率说明（按 3.5 记录例外）
+### 覆盖率缺口评审
 
-当前 Zig 0.17.1 CLI 未提供可直接使用的 `zig test` 行/分支覆盖率选项（已检查 `zig test --help` 与 `zig build --help`），因此无法在本环境生成可信的 Zig 行/分支覆盖率数值。按计划 3.5 记录该工具链限制，并以以下方式替代验证：
+Zig 0.17.1 CLI 未提供覆盖率/profile 插桩选项（`zig test --help`、`zig build-lib --help` 已确认），无法生成本环境可信的 Zig 行/分支覆盖率百分比。已按计划 3.5 完成**人工分支评审 + 跨目标执行验证**，详见：
 
-- 42 个 Zig 单元测试覆盖所有新增公共 Zig 函数及主要边界/错误路径；
-- 17 个 C++ oracle 测试覆盖原有全部公开接口和数值误差要求；
-- C ABI 烟雾测试验证跨语言符号、空指针和基本调用约定。
+- `docs/migration/M2_COVERAGE_REVIEW.md`
+
+评审列出未覆盖/部分覆盖分支、原因与风险，包括原始 C ABI 包装器统一错误分支、f32→i16 非有限值契约、卷积空 kernel/非法长度、精确 `pi` 相位边界及非 x86 架构回退；结论为无高风险缺口，均已记录后续改进项。C++ 回退开关在移除前作为跨架构与错误路径风险缓冲保留。
 
 ## 3. 性能验证
 
 基准程序：`tests/benchmarks/srsvec_migration_bench.cpp`  
-执行脚本：`scripts/bench_srsvec_migration.sh`
+脚本：
+
+- Native（AVX-512）：`scripts/bench_srsvec_migration.sh`
+- AVX2 / 通用路径：`scripts/bench_srsvec_migration_arch.sh`
 
 执行命令：
 
 ```bash
 BENCH_CPU=12 BENCH_RUNS=5 ./scripts/bench_srsvec_migration.sh
+BENCH_CPU=12 BENCH_RUNS=5 ./scripts/bench_srsvec_migration_arch.sh
 ```
 
-结果（C++ 原始实现 vs Zig 实现，单位 ns/次，取 5 次最小值）：
+### 3.1 Native AVX-512（最终结果，取 5 次最小值）
 
 ```text
 benchmark                    cpp_ns     zig_ns    ratio       gate
-add_f32                      654.89     629.38     0.96         OK
-add_cf32                    1347.96    1286.09     0.95         OK
-prod_cf32                   1727.20    1503.92     0.87         OK
-sc_prod_cf32                1129.09     886.88     0.79         OK
-dot_prod_cf32               1763.90    1599.29     0.91         OK
-modulus_square_cf32          684.98     662.03     0.97         OK
-clip_magnitude_cf32         8576.01    4740.99     0.55         OK
-convert_cf32_i16             705.71     680.30     0.96         OK
-convert_i16_f32              225.01     226.86     1.01         OK
+add_f32                      550.55     462.07     0.84         OK
+add_cf32                    1179.79     903.25     0.77         OK
+prod_cf32                   1565.85    1221.20     0.78         OK
+sc_prod_cf32                 938.30     709.13     0.76         OK
+dot_prod_cf32               1518.02    1341.52     0.88         OK
+modulus_square_cf32          601.30     566.66     0.94         OK
+clip_magnitude_cf32         7611.16    4223.72     0.55         OK
+convert_cf32_i16             611.04     595.48     0.97         OK
+convert_i16_f32              185.34     191.14     1.03         OK
 
 limit: ratio <= 1.05; result: PASS
 ```
 
-所有基准热点均满足“回退不超过 5%”的门禁；多数路径与 C++ 原始 SIMD 实现持平或更快。原始结果同时保存在 `docs/migration/M2_BENCH_RESULTS.txt`。
+### 3.2 AVX2 与通用路径（结论摘要）
 
-## 4. M2 退出条件核对
+- AVX2（Haswell）：全部 ratio ≤ 0.96，快速路径已适配 256-bit 向量。
+- 通用（baseline x86-64 SSE2）：全部 ratio ≤ 0.92；修复了 `@mulAdd` 在无 FMA 目标退化为 `fmaf` 调用的问题，并使用 128-bit 向量宽度。
+- 详细表格见 `docs/migration/M2_BENCH_RESULTS.txt`。
+
+所有基准热点在 native、AVX2、generic 三种目标下均满足“回退不超过 5%”的门禁；多数路径显著快于原始 C++ 实现（`clip_magnitude` 约 0.42–0.72x，复数乘/标量乘约 0.30–0.86x）。
+
+## 4. ZeroMQ RF 快速冒烟
+
+M2 按要求使用本地 loopback ZeroMQ RF 完成端到端冒烟（真实 B210 基线沿用此前归档，不在本阶段强制重跑）。最终结果：
+
+- UE 接入：`Random Access Complete. c-rnti=0x4601, ta=0` → `RRC Connected` → `PDU Session Establishment successful. IP: 10.45.1.2` → `RRC NR reconfiguration successful.`
+- `tun_srsue`：`10.45.1.2/24`，路由经 `10.45.1.1`。
+- 用户面 ping：UE→网关 5/5 收到，0% 丢包；VM→UE 5/5 收到，0% 丢包。
+- gNB 日志：PUSCH `crc=OK 45`，无 `crc=KO`，UE 无 `Scheduling request failed`。
+
+详细记录见 `docs/migration/M2_ZMQ_SMOKE.md`；原始日志、配置与 ping 输出保存在 `/data/workspace/srs/results_zmq/m2_final/`。
+
+## 5. M2 退出条件核对
 
 | 退出条件 | 结果 |
 |---|---|
-| `srsvec` 全部现有单测在 Zig 实现下通过 | 通过（17/17 C++ oracle + 42/42 Zig） |
-| 所有新增/迁移公共函数有先行测试，覆盖正常/边界/错误路径 | 通过 |
+| `srsvec` 全部现有单测在 Zig 实现下通过 | 通过（17/17 C++ oracle + 44/44 Zig） |
+| 所有新增/迁移公共函数有先行测试，覆盖正常/边界/错误路径 | 通过（并有跨目标测试与覆盖率缺口评审） |
 | 数值结果与 C++ 基线逐项对比通过 | 通过（C++ oracle 测试全部通过） |
-| 覆盖率目标或未覆盖分支说明 | 按工具链限制记录例外，测试矩阵覆盖所有公共入口 |
-| 热点性能不回退超过 5% | 通过（`M2_BENCH_RESULTS.txt` 全部 ratio ≤ 1.05） |
+| 覆盖率达到 3.5 目标，或对未覆盖分支记录原因并评审通过 | 工具链限制已记录；人工分支评审完成，无高风险缺口（`M2_COVERAGE_REVIEW.md`） |
+| 热点性能不回退超过 5% | 通过（native/AVX2/generic 全部 ratio ≤ 1.05，`M2_BENCH_RESULTS.txt`） |
+| 记录 x86_64 AVX2 与通用路径性能对比 | 通过（`scripts/bench_srsvec_migration_arch.sh` + 结果文件） |
+| ZeroMQ RF 快速冒烟通过 | 通过（RACH/RRC/PDU Session/ping/CRC OK，证据已归档） |
 | 保留一个里程碑的 C++ 回退开关 | 保留：`ENABLE_ZIG_SRSVEC=OFF` 可回退原始 C++ 实现 |
 
-## 5. 后续
+## 6. 后续
 
 - M2 的 C++ 回退实现保留到下一个里程碑，待 M3 稳定后评估移除。
-- 下一步进入 M3：`support` 与 `srslog` 基础库迁移；按计划在 M3 阶段执行 ZeroMQ RF 快速回归。
+- 按覆盖率评审建议，后续补充原始 C ABI 表驱动错误路径测试，并冻结非有限值转换契约。
+- 下一步进入 M3：`support` 与 `srslog` 基础库迁移；继续沿用 ZeroMQ RF 快速回归与 B210 基线归档。

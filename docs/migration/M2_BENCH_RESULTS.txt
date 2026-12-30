@@ -1,12 +1,55 @@
+M2 srsvec benchmark results (Zig vs original C++ implementation)
+Date: 2026-12-30
+Host: Intel(R) Core(TM) i9-10980XE CPU @ 3.00GHz (AVX-512 host, 16 vCPU VM)
+Method: 5 runs, minimum ns/call, pinned with taskset -c 12, ratio = zig_ns / cpp_ns, gate <= 1.05
+
+Native build command (AVX-512 + FMA):
+  BENCH_CPU=12 BENCH_RUNS=5 ./scripts/bench_srsvec_migration.sh
+
+Native (AVX-512) result:
 benchmark                    cpp_ns     zig_ns    ratio       gate
-add_f32                      654.89     629.38     0.96         OK
-add_cf32                    1347.96    1286.09     0.95         OK
-prod_cf32                   1727.20    1503.92     0.87         OK
-sc_prod_cf32                1129.09     886.88     0.79         OK
-dot_prod_cf32               1763.90    1599.29     0.91         OK
-modulus_square_cf32          684.98     662.03     0.97         OK
-clip_magnitude_cf32         8576.01    4740.99     0.55         OK
-convert_cf32_i16             705.71     680.30     0.96         OK
-convert_i16_f32              225.01     226.86     1.01         OK
+add_f32                      550.55     462.07     0.84         OK
+add_cf32                    1179.79     903.25     0.77         OK
+prod_cf32                   1565.85    1221.20     0.78         OK
+sc_prod_cf32                 938.30     709.13     0.76         OK
+dot_prod_cf32               1518.02    1341.52     0.88         OK
+modulus_square_cf32          601.30     566.66     0.94         OK
+clip_magnitude_cf32         7611.16    4223.72     0.55         OK
+convert_cf32_i16             611.04     595.48     0.97         OK
+convert_i16_f32              185.34     191.14     1.03         OK
 
 limit: ratio <= 1.05; result: PASS
+
+AVX2 (Haswell) and generic (baseline SSE2) comparison command:
+  BENCH_CPU=12 BENCH_RUNS=5 ./scripts/bench_srsvec_migration_arch.sh
+
+AVX2 (Haswell, -march=haswell / -Dcpu=haswell) result:
+benchmark                    cpp_ns     zig_ns    ratio       gate
+add_f32                      694.88     470.20     0.68         OK
+add_cf32                    1287.13     900.46     0.70         OK
+prod_cf32                   2311.26    1206.83     0.52         OK
+sc_prod_cf32                1537.41     715.15     0.47         OK
+dot_prod_cf32               1480.56    1417.88     0.96         OK
+modulus_square_cf32          662.72     573.25     0.86         OK
+clip_magnitude_cf32         7371.39    3093.82     0.42         OK
+convert_cf32_i16            1032.55     890.33     0.86         OK
+convert_i16_f32              316.62     242.56     0.77         OK
+
+Generic (baseline x86-64 SSE2, -march=x86-64 / -Dcpu=baseline) result:
+benchmark                    cpp_ns     zig_ns    ratio       gate
+add_f32                      799.19     733.36     0.92         OK
+add_cf32                    1573.09    1303.52     0.83         OK
+prod_cf32                   5288.18    1908.81     0.36         OK
+sc_prod_cf32                4734.32    1399.27     0.30         OK
+dot_prod_cf32               6692.81    2134.85     0.32         OK
+modulus_square_cf32          841.76     764.08     0.91         OK
+clip_magnitude_cf32         7278.83    5206.73     0.72         OK
+convert_cf32_i16           12522.76    1690.14     0.13         OK
+convert_i16_f32              447.32     397.17     0.89         OK
+
+Conclusion:
+- All benchmarked hot kernels meet the <= 1.05 regression gate on native AVX-512,
+  AVX2 and generic x86-64 builds.
+- Native conversion uses an AVX-512 fast path with vcvtps2dq + vpmovsdw and a
+  portable @Vector fallback for non-AVX-512 targets. Non-AVX-512 builds use
+  adaptive vector widths and avoid fmaf libcalls when hardware FMA is absent.
