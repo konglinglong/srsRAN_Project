@@ -23,6 +23,9 @@
 #include "srsran/support/io/transport_layer_address.h"
 #include "srsran/support/srsran_assert.h"
 #include <netinet/in.h>
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+#include "srsran/zig/support.h"
+#endif
 
 using namespace srsran;
 
@@ -44,6 +47,13 @@ transport_layer_address transport_layer_address::create_from_sockaddr(native_typ
 
 transport_layer_address transport_layer_address::create_from_string(const std::string& ip_str)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  transport_layer_address res;
+  const int status = srsran_support_zig_tla_from_string(
+      ip_str.data(), ip_str.size(), &res.addr_storage, reinterpret_cast<uint32_t*>(&res.addrlen));
+  srsran_assert(status == SRSRAN_SUPPORT_ZIG_OK, "Invalid transport layer address: {}", ip_str);
+  return res;
+#else
   ::addrinfo* results;
 
   int err = ::getaddrinfo(ip_str.c_str(), nullptr, nullptr, &results);
@@ -54,10 +64,19 @@ transport_layer_address transport_layer_address::create_from_string(const std::s
   ::freeaddrinfo(results);
 
   return res;
+#endif
 }
 
 transport_layer_address transport_layer_address::create_from_bitstring(const std::string& bit_str)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  srsran_assert(bit_str.length() < 160, "Combined IPv4 and IPv6 addresses are currently not supported");
+  transport_layer_address res;
+  const int status = srsran_support_zig_tla_from_bitstring(
+      bit_str.data(), bit_str.size(), &res.addr_storage, reinterpret_cast<uint32_t*>(&res.addrlen));
+  srsran_assert(status == SRSRAN_SUPPORT_ZIG_OK, "Invalid transport layer address bitstring");
+  return res;
+#else
   srsran_assert(bit_str.length() < 160, "Combined IPv4 and IPv6 addresses are currently not supported");
 
   // See TS 38.414: 32 bits in case of IPv4 address according to IETF RFC 791.
@@ -89,10 +108,19 @@ transport_layer_address transport_layer_address::create_from_bitstring(const std
   // TODO: Support 160 bit transport layer addresses
 
   return create_from_string("");
+#endif
 }
 
 std::string transport_layer_address::to_bitstring() const
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  char                        bits[128];
+  const int                   n = srsran_support_zig_tla_to_bitstring(&addr_storage, addrlen, bits, sizeof(bits));
+  if (n <= 0) {
+    return {};
+  }
+  return std::string(bits, static_cast<size_t>(n));
+#else
   char        ip_addr[NI_MAXHOST];
   const auto* saddr = reinterpret_cast<const sockaddr*>(&addr_storage);
   ::getnameinfo(saddr, addrlen, ip_addr, sizeof(ip_addr), nullptr, 0, NI_NUMERICHOST);
@@ -125,20 +153,29 @@ std::string transport_layer_address::to_bitstring() const
   bitstr += fmt::format("{:016b}", std::stoul(ip_str.substr(start, end), nullptr, 16));
 
   return bitstr;
+#endif
 }
 
 bool transport_layer_address::operator==(const transport_layer_address& other) const
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  return srsran_support_zig_tla_equal(&addr_storage, addrlen, &other.addr_storage, other.addrlen) != 0;
+#else
   if (addrlen != other.addrlen) {
     return false;
   }
   return std::memcmp(&addr_storage, &other.addr_storage, addrlen) == 0;
+#endif
 }
 
 bool transport_layer_address::operator<(const transport_layer_address& other) const
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  return srsran_support_zig_tla_less(&addr_storage, addrlen, &other.addr_storage, other.addrlen) != 0;
+#else
   if (addrlen != other.addrlen) {
     return addrlen < other.addrlen;
   }
   return std::memcmp(&addr_storage, &other.addrlen, addrlen) < 0;
+#endif
 }

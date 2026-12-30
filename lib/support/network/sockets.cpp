@@ -27,6 +27,9 @@
 #include <net/if.h>
 #include <sys/socket.h>
 #include <unistd.h>
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+#include "srsran/zig/support.h"
+#endif
 
 using namespace srsran;
 
@@ -35,6 +38,9 @@ bool srsran::getnameinfo(const struct sockaddr&        ai_addr,
                          std::array<char, NI_MAXHOST>& ip_address,
                          int&                          port)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  return srsran_support_zig_getnameinfo(&ai_addr, ai_addrlen, ip_address.data(), ip_address.size(), &port) != 0;
+#else
   char port_nr[NI_MAXSERV];
   if (getnameinfo(
           &ai_addr, ai_addrlen, ip_address.data(), NI_MAXHOST, port_nr, NI_MAXSERV, NI_NUMERICHOST | NI_NUMERICSERV) !=
@@ -43,6 +49,7 @@ bool srsran::getnameinfo(const struct sockaddr&        ai_addr,
   }
   port = std::stoi(port_nr);
   return true;
+#endif
 }
 
 socket_name_info srsran::get_nameinfo(const struct sockaddr& ai_addr, const socklen_t& ai_addrlen)
@@ -58,12 +65,21 @@ socket_name_info srsran::get_nameinfo(const struct sockaddr& ai_addr, const sock
 bool srsran::set_reuse_addr(const unique_fd& fd, srslog::basic_logger& logger)
 {
   srsran_assert(fd.is_open(), "fd is not open");
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  int err = 0;
+  if (srsran_support_zig_set_reuse_addr(fd.value(), &err) == 0) {
+    logger.error("fd={}: Couldn't set reuseaddr for socket: {}", fd.value(), ::strerror(err));
+    return false;
+  }
+  return true;
+#else
   int one = 1;
   if (::setsockopt(fd.value(), SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one)) != 0) {
     logger.error("fd={}: Couldn't set reuseaddr for socket: {}", fd.value(), ::strerror(errno));
     return false;
   }
   return true;
+#endif
 }
 
 bool srsran::bind_to_interface(const unique_fd& fd, const std::string& interface, srslog::basic_logger& logger)
@@ -72,7 +88,17 @@ bool srsran::bind_to_interface(const unique_fd& fd, const std::string& interface
     // no need to change anything
     return true;
   }
-
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  int err = 0;
+  if (srsran_support_zig_bind_to_interface(fd.value(), interface.data(), interface.size(), &err) == 0) {
+    logger.error("fd={}: Could not bind socket to interface \"{}\". errno=\"{}\"",
+                 fd.value(),
+                 interface,
+                 ::strerror(err));
+    return false;
+  }
+  return true;
+#else
   ifreq ifr{};
   std::strncpy(ifr.ifr_ifrn.ifrn_name, interface.c_str(), IFNAMSIZ - 1);
   ifr.ifr_ifrn.ifrn_name[IFNAMSIZ - 1] = 0; // ensure null termination in case input exceeds maximum length
@@ -85,10 +111,20 @@ bool srsran::bind_to_interface(const unique_fd& fd, const std::string& interface
     return false;
   }
   return true;
+#endif
 }
 
 bool srsran::sockaddr_to_ip_str(const sockaddr* addr, std::string& ip_address, srslog::basic_logger& logger)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  char out[INET6_ADDRSTRLEN] = {};
+  if (addr == nullptr || srsran_support_zig_sockaddr_to_ip_str(addr, 0, out, sizeof(out)) == 0) {
+    logger.error("Unhandled address family.");
+    return false;
+  }
+  ip_address = out;
+  return true;
+#else
   char addr_str[INET6_ADDRSTRLEN] = {};
   if (addr->sa_family == AF_INET) {
     if (inet_ntop(AF_INET, &((sockaddr_in*)addr)->sin_addr, addr_str, INET6_ADDRSTRLEN) == nullptr) {
@@ -107,10 +143,20 @@ bool srsran::sockaddr_to_ip_str(const sockaddr* addr, std::string& ip_address, s
 
   ip_address = addr_str;
   return true;
+#endif
 }
 
 uint16_t srsran::sockaddr_to_port(const sockaddr* addr, srslog::basic_logger& logger)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  int ok = 0;
+  const uint16_t port = srsran_support_zig_sockaddr_to_port(addr, &ok);
+  if (ok == 0) {
+    logger.error("Unhandled address family.");
+    return 0;
+  }
+  return port;
+#else
   if (addr->sa_family == AF_INET) {
     return ntohs(((sockaddr_in*)addr)->sin_port);
   }
@@ -119,11 +165,20 @@ uint16_t srsran::sockaddr_to_port(const sockaddr* addr, srslog::basic_logger& lo
   }
   logger.error("Unhandled address family.");
   return 0;
+#endif
 }
 
 bool srsran::set_receive_timeout(const unique_fd& fd, std::chrono::seconds rx_timeout, srslog::basic_logger& logger)
 {
   srsran_sanity_check(fd.is_open(), "Invalid FD");
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  int err = 0;
+  if (srsran_support_zig_set_receive_timeout(fd.value(), rx_timeout.count(), &err) == 0) {
+    logger.error("SCTP failed to be created. Cause: Couldn't set receive timeout for socket: {}", ::strerror(err));
+    return false;
+  }
+  return true;
+#else
   struct timeval tv;
   tv.tv_sec  = rx_timeout.count();
   tv.tv_usec = 0;
@@ -133,6 +188,7 @@ bool srsran::set_receive_timeout(const unique_fd& fd, std::chrono::seconds rx_ti
     return false;
   }
   return true;
+#endif
 }
 
 bool srsran::set_non_blocking(const unique_fd& fd, srslog::basic_logger& logger)
@@ -141,6 +197,14 @@ bool srsran::set_non_blocking(const unique_fd& fd, srslog::basic_logger& logger)
     logger.error("Failed to set socket as non-blocking. Cause: Socket is closed");
     return false;
   }
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  int err = 0;
+  if (srsran_support_zig_set_non_blocking(fd.value(), &err) == 0) {
+    logger.error("Failed to set socket as non-blocking. Cause: Error {}", ::strerror(err));
+    return false;
+  }
+  return true;
+#else
   int flags = ::fcntl(fd.value(), F_GETFL, 0);
   if (flags == -1) {
     logger.error("Failed to set socket as non-blocking. Cause: Error getting socket flags: {}", ::strerror(errno));
@@ -154,10 +218,14 @@ bool srsran::set_non_blocking(const unique_fd& fd, srslog::basic_logger& logger)
   }
 
   return true;
+#endif
 }
 
 std::string srsran::sock_type_to_str(int type)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  return srsran_support_zig_sock_type_to_str(type);
+#else
   switch (type) {
     case SOCK_STREAM:
       return "SOCK_STREAM";
@@ -175,4 +243,5 @@ std::string srsran::sock_type_to_str(int type)
       return "SOCK_PACKET";
   }
   return "unknown type";
+#endif
 }

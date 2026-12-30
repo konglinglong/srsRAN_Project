@@ -204,3 +204,361 @@ pub export fn srsran_support_zig_bit_decode_bytes(
     }
     return 1;
 }
+
+const net = std.Io.net;
+
+const SockStorage = extern struct {
+    family: u16 align(8),
+    padding: [126]u8,
+};
+
+const SockIn = extern struct {
+    family: u16,
+    port: u16,
+    addr: [4]u8,
+    zero: [8]u8,
+};
+
+const SockIn6 = extern struct {
+    family: u16,
+    port: u16,
+    flowinfo: u32,
+    addr: [16]u8,
+    scope_id: u32,
+};
+
+fn clearStorage(out: *anyopaque) void {
+    const dst: [*]u8 = @ptrCast(out);
+    @memset(dst[0..128], 0);
+}
+
+pub fn parseTransportLayerAddress(ip: []const u8, storage: *anyopaque, addrlen: *u32) bool {
+    const parsed = net.IpAddress.parse(ip, 0) catch return false;
+    clearStorage(storage);
+    const out: [*]u8 = @ptrCast(storage);
+    switch (parsed) {
+        .ip4 => |ip4| {
+            var addr = std.mem.zeroes(SockIn);
+            addr.family = 2;
+            addr.addr = ip4.bytes;
+            const src: [*]const u8 = @ptrCast(&addr);
+            @memcpy(out[0..@sizeOf(SockIn)], src[0..@sizeOf(SockIn)]);
+            addrlen.* = @sizeOf(SockIn);
+        },
+        .ip6 => |ip6| {
+            var addr = std.mem.zeroes(SockIn6);
+            addr.family = 10;
+            addr.addr = ip6.bytes;
+            const src: [*]const u8 = @ptrCast(&addr);
+            @memcpy(out[0..@sizeOf(SockIn6)], src[0..@sizeOf(SockIn6)]);
+            addrlen.* = @sizeOf(SockIn6);
+        },
+    }
+    return true;
+}
+
+fn parseBitGroup(bits: []const u8) ?u64 {
+    var value: u64 = 0;
+    for (bits) |ch| {
+        if (ch != '0' and ch != '1') return null;
+        value = (value << 1) | @as(u64, ch - '0');
+    }
+    return value;
+}
+
+pub fn transportLayerAddressFromBitstring(bits: []const u8, storage: *anyopaque, addrlen: *u32) bool {
+    if (bits.len == 32) {
+        var bytes: [4]u8 = undefined;
+        for (0..4) |i| {
+            bytes[i] = @intCast(parseBitGroup(bits[i * 8 ..][0..8]) orelse return false);
+        }
+        clearStorage(storage);
+        const out: [*]u8 = @ptrCast(storage);
+        var addr = std.mem.zeroes(SockIn);
+        addr.family = 2;
+        addr.addr = bytes;
+        const src: [*]const u8 = @ptrCast(&addr);
+        @memcpy(out[0..@sizeOf(SockIn)], src[0..@sizeOf(SockIn)]);
+        addrlen.* = @sizeOf(SockIn);
+        return true;
+    }
+    if (bits.len == 128) {
+        var bytes: [16]u8 = undefined;
+        for (0..8) |i| {
+            const value = parseBitGroup(bits[i * 16 ..][0..16]) orelse return false;
+            bytes[2 * i] = @intCast((value >> 8) & 0xff);
+            bytes[2 * i + 1] = @intCast(value & 0xff);
+        }
+        clearStorage(storage);
+        const out: [*]u8 = @ptrCast(storage);
+        var addr = std.mem.zeroes(SockIn6);
+        addr.family = 10;
+        addr.addr = bytes;
+        const src: [*]const u8 = @ptrCast(&addr);
+        @memcpy(out[0..@sizeOf(SockIn6)], src[0..@sizeOf(SockIn6)]);
+        addrlen.* = @sizeOf(SockIn6);
+        return true;
+    }
+    return false;
+}
+
+pub fn transportLayerAddressToBitstring(storage: []const u8, out: []u8) ?usize {
+    if (storage.len < 2) return null;
+    const family = @as(u16, storage[0]) | (@as(u16, storage[1]) << 8);
+    if (family == 2) {
+        if (storage.len < @sizeOf(SockIn) or out.len < 32) return null;
+        for (0..4) |i| {
+            const byte = storage[4 + i];
+            for (0..8) |b| {
+                out[i * 8 + b] = if ((byte >> @intCast(7 - b)) & 1 != 0) '1' else '0';
+            }
+        }
+        return 32;
+    }
+    if (family == 10) {
+        if (storage.len < @sizeOf(SockIn6) or out.len < 128) return null;
+        for (0..16) |i| {
+            const byte = storage[8 + i];
+            for (0..8) |b| {
+                out[i * 8 + b] = if ((byte >> @intCast(7 - b)) & 1 != 0) '1' else '0';
+            }
+        }
+        return 128;
+    }
+    return null;
+}
+
+pub export fn srsran_support_zig_tla_from_string(
+    ip_str: ?[*]const u8,
+    ip_len: usize,
+    storage: ?*anyopaque,
+    addrlen: ?*u32,
+) callconv(.c) c_int {
+    if (ip_len == 0) return -1;
+    const src = ip_str orelse return -1;
+    const out = storage orelse return -1;
+    const len = addrlen orelse return -1;
+    return if (parseTransportLayerAddress(src[0..ip_len], out, len)) 0 else -1;
+}
+
+pub export fn srsran_support_zig_tla_from_bitstring(
+    bit_str: ?[*]const u8,
+    bit_len: usize,
+    storage: ?*anyopaque,
+    addrlen: ?*u32,
+) callconv(.c) c_int {
+    const src = bit_str orelse return -1;
+    const out = storage orelse return -1;
+    const len = addrlen orelse return -1;
+    return if (transportLayerAddressFromBitstring(src[0..bit_len], out, len)) 0 else -1;
+}
+
+pub export fn srsran_support_zig_tla_to_bitstring(
+    storage: ?*const anyopaque,
+    addrlen: u32,
+    out: ?[*]u8,
+    out_len: usize,
+) callconv(.c) c_int {
+    const src = storage orelse return -1;
+    const dst = out orelse return -1;
+    const len: usize = @intCast(addrlen);
+    const bytes: [*]const u8 = @ptrCast(src);
+    const n = transportLayerAddressToBitstring(bytes[0..@min(len, 128)], dst[0..out_len]) orelse return -1;
+    return @intCast(n);
+}
+
+pub export fn srsran_support_zig_tla_equal(
+    a: ?*const anyopaque,
+    a_len: u32,
+    b: ?*const anyopaque,
+    b_len: u32,
+) callconv(.c) c_int {
+    if (a_len != b_len) return 0;
+    if (a_len == 0) return 1;
+    const ap = a orelse return 0;
+    const bp = b orelse return 0;
+    const ab: [*]const u8 = @ptrCast(ap);
+    const bb: [*]const u8 = @ptrCast(bp);
+    const len: usize = @intCast(a_len);
+    return if (std.mem.eql(u8, ab[0..len], bb[0..len])) 1 else 0;
+}
+
+pub export fn srsran_support_zig_tla_less(
+    a: ?*const anyopaque,
+    a_len: u32,
+    b: ?*const anyopaque,
+    b_len: u32,
+) callconv(.c) c_int {
+    if (a_len != b_len) return if (a_len < b_len) 1 else 0;
+    if (a_len == 0) return 0;
+    const ap = a orelse return 0;
+    const bp = b orelse return 0;
+    const ab: [*]const u8 = @ptrCast(ap);
+    const bb: [*]const u8 = @ptrCast(bp);
+    const len: usize = @intCast(a_len);
+    return if (std.mem.order(u8, ab[0..len], bb[0..len]) == .lt) 1 else 0;
+}
+
+const c = std.c;
+const NI_MAXHOST: usize = 1025;
+const NI_MAXSERV: usize = 32;
+
+fn sockaddrFamily(storage: []const u8) u16 {
+    if (storage.len < 2) return 0;
+    return std.mem.readInt(u16, storage[0..2], .little);
+}
+
+pub export fn srsran_support_zig_getnameinfo(
+    addr: ?*const anyopaque,
+    addrlen: u32,
+    host: ?[*]u8,
+    host_len: usize,
+    port: ?*c_int,
+) callconv(.c) c_int {
+    const src = addr orelse return 0;
+    const host_ptr = host orelse return 0;
+    const port_ptr = port orelse return 0;
+    var serv_buf: [NI_MAXSERV]u8 = undefined;
+    const rc = c.getnameinfo(
+        @ptrCast(@alignCast(src)),
+        @intCast(addrlen),
+        host_ptr,
+        @intCast(@min(host_len, @as(usize, std.math.maxInt(c.socklen_t)))),
+        &serv_buf,
+        serv_buf.len,
+        .{ .NUMERICHOST = true, .NUMERICSERV = true },
+    );
+    if (@backingInt(rc) != 0) return 0;
+    const serv_slice = std.mem.sliceTo(&serv_buf, 0);
+    port_ptr.* = std.fmt.parseInt(c_int, serv_slice, 10) catch return 0;
+    return 1;
+}
+
+pub export fn srsran_support_zig_sockaddr_to_ip_str(
+    addr: ?*const anyopaque,
+    addrlen: u32,
+    out: ?[*]u8,
+    out_len: usize,
+) callconv(.c) c_int {
+    _ = addrlen;
+    const src = addr orelse return 0;
+    const dst = out orelse return 0;
+    const raw: [*]const u8 = @ptrCast(src);
+    const family = @as(u16, raw[0]) | (@as(u16, raw[1]) << 8);
+    const eff_len: u32 = if (family == 2) 16 else if (family == 10) 28 else return 0;
+    var host_buf: [NI_MAXHOST]u8 = undefined;
+    const rc = c.getnameinfo(
+        @ptrCast(@alignCast(src)),
+        @intCast(eff_len),
+        &host_buf,
+        host_buf.len,
+        null,
+        0,
+        .{ .NUMERICHOST = true },
+    );
+    if (@backingInt(rc) != 0) return 0;
+    const host_slice = std.mem.sliceTo(&host_buf, 0);
+    if (host_slice.len >= out_len) return 0;
+    @memcpy(dst[0..host_slice.len], host_slice);
+    dst[host_slice.len] = 0;
+    return 1;
+}
+
+pub export fn srsran_support_zig_sockaddr_to_port(addr: ?*const anyopaque, ok: ?*c_int) callconv(.c) c_int {
+    const ok_ptr = ok orelse return 0;
+    const src = addr orelse {
+        ok_ptr.* = 0;
+        return 0;
+    };
+    const bytes: [*]const u8 = @ptrCast(src);
+    const family = @as(u16, bytes[0]) | (@as(u16, bytes[1]) << 8);
+    if (family == 2 or family == 10) {
+        ok_ptr.* = 1;
+        return @intCast(std.mem.readInt(u16, bytes[2..4], .big));
+    }
+    ok_ptr.* = 0;
+    return 0;
+}
+
+fn lastErrno() c_int {
+    return @intCast(c._errno().*);
+}
+
+pub export fn srsran_support_zig_set_reuse_addr(fd: c_int, err_out: ?*c_int) callconv(.c) c_int {
+    var one: c_int = 1;
+    if (c.setsockopt(fd, c.SOL.SOCKET, c.SO.REUSEADDR, &one, @sizeOf(c_int)) != 0) {
+        if (err_out) |e| e.* = lastErrno();
+        return 0;
+    }
+    return 1;
+}
+
+pub export fn srsran_support_zig_bind_to_interface(
+    fd: c_int,
+    ifname: ?[*]const u8,
+    len: usize,
+    err_out: ?*c_int,
+) callconv(.c) c_int {
+    const name = ifname orelse {
+        if (err_out) |e| e.* = 22;
+        return 0;
+    };
+    var req: [40]u8 = @splat(0);
+    const copy_len = @min(len, 15);
+    @memcpy(req[0..copy_len], name[0..copy_len]);
+    if (c.setsockopt(fd, c.SOL.SOCKET, c.SO.BINDTODEVICE, &req, req.len) != 0) {
+        if (err_out) |e| e.* = lastErrno();
+        return 0;
+    }
+    return 1;
+}
+
+pub export fn srsran_support_zig_set_receive_timeout(
+    fd: c_int,
+    seconds: i64,
+    err_out: ?*c_int,
+) callconv(.c) c_int {
+    var tv = std.mem.zeroes(c.timeval);
+    tv.sec = @intCast(seconds);
+    tv.usec = 0;
+    if (c.setsockopt(fd, c.SOL.SOCKET, c.SO.RCVTIMEO, &tv, @sizeOf(c.timeval)) != 0) {
+        if (err_out) |e| e.* = lastErrno();
+        return 0;
+    }
+    return 1;
+}
+
+pub export fn srsran_support_zig_set_non_blocking(fd: c_int, err_out: ?*c_int) callconv(.c) c_int {
+    const flags = c.fcntl(fd, std.posix.F.GETFL);
+    if (flags == -1) {
+        if (err_out) |e| e.* = lastErrno();
+        return 0;
+    }
+    const nonblock: c_int = @intCast(std.posix.SOCK.NONBLOCK);
+    if (c.fcntl(fd, std.posix.F.SETFL, flags | nonblock) == -1) {
+        if (err_out) |e| e.* = lastErrno();
+        return 0;
+    }
+    return 1;
+}
+
+const SOCK_STREAM: c_int = 1;
+const SOCK_DGRAM: c_int = 2;
+const SOCK_RAW: c_int = 3;
+const SOCK_RDM: c_int = 4;
+const SOCK_SEQPACKET: c_int = 5;
+const SOCK_DCCP: c_int = 6;
+const SOCK_PACKET: c_int = 10;
+
+pub export fn srsran_support_zig_sock_type_to_str(socket_type: c_int) callconv(.c) [*:0]const u8 {
+    return switch (socket_type) {
+        SOCK_STREAM => "SOCK_STREAM",
+        SOCK_DGRAM => "SOCK_DGRAM",
+        SOCK_RAW => "SOCK_RAW",
+        SOCK_RDM => "SOCK_RDM",
+        SOCK_SEQPACKET => "SOCK_SEQPACKET",
+        SOCK_DCCP => "SOCK_DCCP",
+        SOCK_PACKET => "SOCK_PACKET",
+        else => "unknown type",
+    };
+}

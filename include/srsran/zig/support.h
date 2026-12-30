@@ -73,6 +73,57 @@ int srsran_support_zig_bit_decode_bytes(const struct srsran_support_zig_bit_read
                                         size_t                                      len,
                                         size_t                                      remaining_bytes);
 
+
+/// \brief Parses an IPv4/IPv6 string into a Linux sockaddr_storage.
+/// \return SRSRAN_SUPPORT_ZIG_OK on success.
+int srsran_support_zig_tla_from_string(const char* ip_str,
+                                       size_t      ip_len,
+                                       void*       storage,
+                                       uint32_t*   addrlen);
+
+/// \brief Parses a 32-bit IPv4 or 128-bit IPv6 bit string into a Linux sockaddr_storage.
+/// \return SRSRAN_SUPPORT_ZIG_OK on success.
+int srsran_support_zig_tla_from_bitstring(const char* bit_str,
+                                          size_t      bit_len,
+                                          void*       storage,
+                                          uint32_t*   addrlen);
+
+/// \brief Formats a Linux sockaddr_storage as a bit string (32 bits for IPv4, 128 bits for IPv6).
+/// \return number of characters written, or -1 on failure.
+int srsran_support_zig_tla_to_bitstring(const void* storage, uint32_t addrlen, char* out, size_t out_len);
+
+/// \brief Compares two Linux sockaddr_storage values.
+int srsran_support_zig_tla_equal(const void* a, uint32_t a_len, const void* b, uint32_t b_len);
+
+/// \brief Orders two Linux sockaddr_storage values.
+int srsran_support_zig_tla_less(const void* a, uint32_t a_len, const void* b, uint32_t b_len);
+
+
+
+/// \brief Formats a sockaddr as a numeric host string and port.
+/// \return SRSRAN_SUPPORT_ZIG_OK on success.
+int srsran_support_zig_getnameinfo(const void* addr,
+                                   uint32_t    addrlen,
+                                   char*       host,
+                                   size_t      host_len,
+                                   int*        port);
+
+/// \brief Formats a sockaddr IPv4/IPv6 address as a string.
+int srsran_support_zig_sockaddr_to_ip_str(const void* addr, uint32_t addrlen, char* out, size_t out_len);
+
+/// \brief Extracts the port from a sockaddr in host byte order. Sets *ok to non-zero on success.
+uint16_t srsran_support_zig_sockaddr_to_port(const void* addr, int* ok);
+
+/// \brief Socket option/file-descriptor helpers. Return non-zero on success and write errno on failure.
+int srsran_support_zig_set_reuse_addr(int fd, int* err);
+int srsran_support_zig_bind_to_interface(int fd, const char* ifname, size_t len, int* err);
+int srsran_support_zig_set_receive_timeout(int fd, int64_t seconds, int* err);
+int srsran_support_zig_set_non_blocking(int fd, int* err);
+
+/// \brief Returns a static string describing a socket type.
+const char* srsran_support_zig_sock_type_to_str(int type);
+
+
 #ifdef __cplusplus
 }
 #endif

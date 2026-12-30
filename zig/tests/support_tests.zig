@@ -90,3 +90,51 @@ test "bit decoder unpack aligned and unaligned" {
     try std.testing.expectEqual(@as(u8, 0), offset);
     try std.testing.expectEqual(@as(usize, 8), reader.pos);
 }
+
+test "transport layer address parse, bitstring, compare" {
+    var storage_a: [128]u8 = @splat(0);
+    var storage_b: [128]u8 = @splat(0);
+    var len_a: u32 = 0;
+    var len_b: u32 = 0;
+    const ip4 = "127.0.0.1";
+    try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_tla_from_string(ip4.ptr, ip4.len, &storage_a, &len_a));
+    try std.testing.expectEqual(@as(u32, 16), len_a);
+    var bits: [128]u8 = undefined;
+    const n = support.srsran_support_zig_tla_to_bitstring(&storage_a, len_a, &bits, bits.len);
+    try std.testing.expectEqual(@as(c_int, 32), n);
+    try std.testing.expectEqualStrings("01111111000000000000000000000001", bits[0..32]);
+
+    const ip6 = "2001:db8::1";
+    try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_tla_from_string(ip6.ptr, ip6.len, &storage_b, &len_b));
+    try std.testing.expectEqual(@as(u32, 28), len_b);
+    try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_tla_equal(&storage_a, len_a, &storage_b, len_b));
+    try std.testing.expectEqual(@as(c_int, 1), support.srsran_support_zig_tla_equal(&storage_a, len_a, &storage_a, len_a));
+
+    var len_c: u32 = 0;
+    const bitstr = "01111111000000000000000000000001";
+    try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_tla_from_bitstring(bitstr.ptr, bitstr.len, &storage_b, &len_c));
+    try std.testing.expectEqual(@as(u32, 16), len_c);
+    try std.testing.expectEqual(@as(c_int, 1), support.srsran_support_zig_tla_equal(&storage_a, len_a, &storage_b, len_c));
+    try std.testing.expectEqual(@as(c_int, 1), support.srsran_support_zig_tla_less(&storage_a, len_a, &storage_a, len_a + 1));
+    try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_tla_less(&storage_a, len_a, &storage_a, len_a));
+}
+
+test "sock_type_to_str, port extraction, getnameinfo" {
+    try std.testing.expectEqualStrings("SOCK_STREAM", std.mem.span(support.srsran_support_zig_sock_type_to_str(1)));
+    try std.testing.expectEqualStrings("SOCK_DGRAM", std.mem.span(support.srsran_support_zig_sock_type_to_str(2)));
+    try std.testing.expectEqualStrings("unknown type", std.mem.span(support.srsran_support_zig_sock_type_to_str(999)));
+    var storage: [128]u8 = @splat(0);
+    var len: u32 = 0;
+    const ip = "127.0.0.1";
+    try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_tla_from_string(ip.ptr, ip.len, &storage, &len));
+    storage[2] = 0x1f;
+    storage[3] = 0x90;
+    var ok: c_int = 0;
+    try std.testing.expectEqual(@as(c_int, 8080), support.srsran_support_zig_sockaddr_to_port(&storage, &ok));
+    try std.testing.expectEqual(@as(c_int, 1), ok);
+    var host: [128]u8 = undefined;
+    var port: c_int = 0;
+    try std.testing.expectEqual(@as(c_int, 1), support.srsran_support_zig_getnameinfo(&storage, len, &host, host.len, &port));
+    try std.testing.expectEqualStrings("127.0.0.1", std.mem.sliceTo(&host, 0));
+    try std.testing.expectEqual(@as(c_int, 8080), port);
+}

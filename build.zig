@@ -58,6 +58,7 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
         .pic = true,
+        .link_libc = true,
     });
 
     const support_lib = b.addLibrary(.{
@@ -73,6 +74,7 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = test_optimize,
         .pic = true,
+        .link_libc = true,
     });
     const support_test_mod = b.createModule(.{
         .root_source_file = b.path("zig/tests/support_tests.zig"),
@@ -212,6 +214,7 @@ pub fn build(b: *std.Build) void {
             "srsvec_circ_equal_test",
             "bit_encoding_test",
             "math_test",
+            "network_test",
             "--parallel",
             "8",
         });
@@ -223,7 +226,7 @@ pub fn build(b: *std.Build) void {
             "--test-dir",
             "build-zig/cmake-test",
             "-R",
-            "^(srsvec_(add|subtract|accumulate|clipping|compare|division|modulus_square|unwrap|prod|sc_prod|dot_prod|convolution|convert|bit|binary|fill_mean|circ_equal)_test|bit_encoding_test|math_test)$",
+            "^(srsvec_(add|subtract|accumulate|clipping|compare|division|modulus_square|unwrap|prod|sc_prod|dot_prod|convolution|convert|bit|binary|fill_mean|circ_equal)_test|bit_encoding_test|math_test|network_test)$",
             "--output-on-failure",
         });
         cpp_srsvec_test_run.setCwd(b.path("."));
