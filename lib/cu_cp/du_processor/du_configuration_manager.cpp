@@ -178,18 +178,36 @@ expected<const du_configuration_context*, du_setup_result::rejected>
 du_configuration_manager::handle_du_config_update(const du_configuration_context& current_ctxt,
                                                   const du_config_update_request& req)
 {
-  if (current_ctxt.id != req.gnb_du_id) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_cu_cp_du_config_update_precheck(current_ctxt.id == req.gnb_du_id ? 1 : 0, 1, 1) != 0
+#else
+      current_ctxt.id != req.gnb_du_id
+#endif
+  ) {
     logger.warning("du_id={}: Failed to update DU. Cause: DU ID mismatch", fmt::underlying(current_ctxt.id));
     return nullptr;
   }
   auto it = dus.find(current_ctxt.id);
-  if (it == dus.end()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_cu_cp_du_config_update_precheck(1, it != dus.end() ? 1 : 0, 1) != 0
+#else
+      it == dus.end()
+#endif
+  ) {
     logger.error("du_id={}: DU config update called for non-existent DU", fmt::underlying(current_ctxt.id));
     return nullptr;
   }
 
   // Validate config.
-  if (not validate_du_config_update(req)) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_cu_cp_du_config_update_precheck(1, 1, validate_du_config_update(req) ? 1 : 0) != 0
+#else
+      not validate_du_config_update(req)
+#endif
+  ) {
     return nullptr;
   }
 

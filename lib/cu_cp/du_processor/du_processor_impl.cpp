@@ -277,7 +277,13 @@ du_processor_impl::handle_ue_rrc_context_creation_request(const ue_rrc_context_c
   }
 
   // Create RRC UE. If the DU-to-CU-RRC-Container is empty, the UE will be rejected.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool rrc_created =
+      create_rrc_ue(*ue, req.c_rnti, req.cgi, req.du_to_cu_rrc_container.copy(), std::move(req.prev_context));
+  if (srsran_proto_zig_cu_cp_rrc_context_create_action(rrc_created ? 1 : 0) != 0) {
+#else
   if (not create_rrc_ue(*ue, req.c_rnti, req.cgi, req.du_to_cu_rrc_container.copy(), std::move(req.prev_context))) {
+#endif
     logger.warning("ue={}: Could not create RRC UE object", ue_index);
     // Remove the UE from the UE manager
     ue_mng.remove_ue(ue_index);

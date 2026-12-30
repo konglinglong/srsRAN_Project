@@ -2352,3 +2352,31 @@ pub export fn srsran_proto_zig_f1ap_cu_ue_lookup_precheck(ue_exists: c_int) call
 pub export fn srsran_proto_zig_e2sm_kpm_metric_lookup_action(metric_found: c_int) callconv(.c) u32 {
     return if (metric_found != 0) 0 else 1;
 }
+
+pub export fn srsran_proto_zig_ngap_handover_request_precheck(
+    convert_ok: c_int,
+    ue_index_valid: c_int,
+    security_ok: c_int,
+    schedule_ok: c_int,
+) callconv(.c) u32 {
+    if (convert_ok == 0) return 1;
+    if (ue_index_valid == 0) return 2;
+    if (security_ok == 0) return 3;
+    if (schedule_ok == 0) return 4;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_du_config_update_precheck(
+    du_id_match: c_int,
+    du_found: c_int,
+    validation_ok: c_int,
+) callconv(.c) u32 {
+    if (du_id_match == 0) return 1;
+    if (du_found == 0) return 2;
+    if (validation_ok == 0) return 3;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_rrc_context_create_action(create_ok: c_int) callconv(.c) u32 {
+    return if (create_ok != 0) 0 else 1;
+}

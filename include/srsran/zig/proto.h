@@ -816,6 +816,16 @@ uint32_t srsran_proto_zig_f1ap_cu_ue_lookup_precheck(int ue_exists);
 /* E2SM-KPM metric lookup action: 0 proceed, 1 metric unsupported. */
 uint32_t srsran_proto_zig_e2sm_kpm_metric_lookup_action(int metric_found);
 
+
+/* NGAP HandoverRequest precheck: 0 proceed, 1 conversion failed, 2 UE index allocation failed, 3 security setup failed, 4 scheduling failed. */
+uint32_t srsran_proto_zig_ngap_handover_request_precheck(int convert_ok, int ue_index_valid, int security_ok, int schedule_ok);
+
+/* CU-CP DU config update precheck: 0 proceed, 1 DU ID mismatch, 2 DU not found, 3 invalid update. */
+uint32_t srsran_proto_zig_cu_cp_du_config_update_precheck(int du_id_match, int du_found, int validation_ok);
+
+/* CU-CP RRC context creation result action: 0 success, 1 cleanup and reject. */
+uint32_t srsran_proto_zig_cu_cp_rrc_context_create_action(int create_ok);
+
 #ifdef __cplusplus
 }
 #endif

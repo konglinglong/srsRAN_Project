@@ -894,7 +894,12 @@ void ngap_impl::handle_handover_request(const asn1::ngap::ho_request_s& msg)
 {
   // Convert Handover Request to common type.
   ngap_handover_request ho_request;
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool handover_convert_ok = fill_ngap_handover_request(ho_request, msg);
+  if (srsran_proto_zig_ngap_handover_request_precheck(handover_convert_ok ? 1 : 0, 1, 1, 1) == 1) {
+#else
   if (!fill_ngap_handover_request(ho_request, msg)) {
+#endif
     logger.info("Received invalid HandoverRequest");
     send_handover_failure(msg->amf_ue_ngap_id);
     return;
@@ -907,19 +912,43 @@ void ngap_impl::handle_handover_request(const asn1::ngap::ho_request_s& msg)
   // Create UE in target cell.
   ho_request.ue_index = cu_cp_notifier.request_new_ue_index_allocation(
       ho_request.source_to_target_transparent_container.target_cell_id, ho_request.guami.plmn);
-  if (ho_request.ue_index == ue_index_t::invalid) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_ngap_handover_request_precheck(
+          1, ho_request.ue_index != ue_index_t::invalid ? 1 : 0, 1, 1) == 2
+#else
+      ho_request.ue_index == ue_index_t::invalid
+#endif
+  ) {
     logger.debug("Couldn't allocate UE index for handover target cell");
     send_handover_failure(msg->amf_ue_ngap_id);
     return;
   }
 
   // Inititialize security context of target UE.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool handover_security_ok = cu_cp_notifier.on_handover_request_received(
+      ho_request.ue_index, ho_request.guami.plmn, ho_request.security_context);
+  if (srsran_proto_zig_ngap_handover_request_precheck(1, 1, handover_security_ok ? 1 : 0, 1) == 3) {
+#else
   if (!cu_cp_notifier.on_handover_request_received(
           ho_request.ue_index, ho_request.guami.plmn, ho_request.security_context)) {
+#endif
     send_handover_failure(msg->amf_ue_ngap_id);
     return;
   }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool handover_scheduled = cu_cp_notifier.schedule_async_task(
+      ho_request.ue_index,
+      start_ngap_handover_resource_allocation(ho_request,
+                                              uint_to_amf_ue_id(msg->amf_ue_ngap_id),
+                                              ue_ctxt_list,
+                                              cu_cp_notifier,
+                                              tx_pdu_notifier,
+                                              logger));
+  if (srsran_proto_zig_ngap_handover_request_precheck(1, 1, 1, handover_scheduled ? 1 : 0) == 4) {
+#else
   if (!cu_cp_notifier.schedule_async_task(
           ho_request.ue_index,
           start_ngap_handover_resource_allocation(ho_request,
@@ -928,6 +957,7 @@ void ngap_impl::handle_handover_request(const asn1::ngap::ho_request_s& msg)
                                                   cu_cp_notifier,
                                                   tx_pdu_notifier,
                                                   logger))) {
+#endif
     logger.debug("Couldn't schedule handover resource allocation procedure");
     send_handover_failure(msg->amf_ue_ngap_id);
     return;

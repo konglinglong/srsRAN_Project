@@ -972,3 +972,19 @@ test "M6 NGAP RAN status transfer, F1AP CU UE lookup and E2SM metric lookup deci
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_metric_lookup_action(1));
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_kpm_metric_lookup_action(0));
 }
+
+test "M6 NGAP handover request, CU-CP DU config update and RRC context create decisions" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_handover_request_precheck(0, 1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_ngap_handover_request_precheck(1, 0, 1, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_ngap_handover_request_precheck(1, 1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_ngap_handover_request_precheck(1, 1, 1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_handover_request_precheck(1, 1, 1, 1));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_du_config_update_precheck(0, 1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_du_config_update_precheck(1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_cu_cp_du_config_update_precheck(1, 1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_du_config_update_precheck(1, 1, 1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_rrc_context_create_action(1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_rrc_context_create_action(0));
+}
