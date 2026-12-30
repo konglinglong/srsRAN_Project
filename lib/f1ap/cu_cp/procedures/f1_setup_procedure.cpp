@@ -208,7 +208,13 @@ void srsran::srs_cu_cp::handle_f1_setup_procedure(const asn1::f1ap::f1_setup_req
 
   // Handle Result.
   f1ap_message f1ap_msg;
-  if (not request_outcome.is_accepted()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_f1ap_cu_f1_setup_result_action(request_outcome.is_accepted() ? 1 : 0) == 0
+#else
+      not request_outcome.is_accepted()
+#endif
+  ) {
     // Failed to setup DU case.
     auto& fail_resp = std::get<du_setup_result::rejected>(request_outcome.result);
     logger.warning("Rejecting F1 Setup Request. Cause: {}", fail_resp.cause_str);

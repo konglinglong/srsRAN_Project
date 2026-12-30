@@ -21,6 +21,9 @@
  */
 
 #include "amf_connection_setup_routine.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "srsran/cu_cp/cu_cp_types.h"
 #include "srsran/ngap/ngap_setup.h"
 #include "srsran/support/async/coroutine.h"
@@ -61,7 +64,13 @@ void amf_connection_setup_routine::operator()(coro_context<async_task<bool>>& ct
   // Initiate NG Setup.
   CORO_AWAIT_VALUE(result_msg, ngap->handle_ng_setup_request(/*max_setup_retries*/ 1));
 
-  success = std::holds_alternative<ngap_ng_setup_response>(result_msg);
+  success =
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_cu_cp_ng_setup_result_success_action(
+          std::holds_alternative<ngap_ng_setup_response>(result_msg) ? 1 : 0) != 0;
+#else
+      std::holds_alternative<ngap_ng_setup_response>(result_msg);
+#endif
 
   // Handle result of NG setup.
   handle_connection_setup_result();

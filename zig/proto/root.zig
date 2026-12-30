@@ -2455,3 +2455,17 @@ pub export fn srsran_proto_zig_cu_cp_rrc_reconfig_flags(
 pub export fn srsran_proto_zig_rrc_transaction_cancel_action(cancelled: c_int) callconv(.c) u32 {
     return if (cancelled != 0) 1 else 0;
 }
+
+pub export fn srsran_proto_zig_e1ap_outcome_transaction_action(has_id: c_int, set_ok: c_int) callconv(.c) u32 {
+    if (has_id == 0) return 1;
+    if (set_ok == 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_cu_f1_setup_result_action(accepted: c_int) callconv(.c) u32 {
+    return if (accepted != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_ng_setup_result_success_action(has_ng_setup_response: c_int) callconv(.c) u32 {
+    return if (has_ng_setup_response != 0) 1 else 0;
+}

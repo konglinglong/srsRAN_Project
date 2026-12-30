@@ -1040,3 +1040,15 @@ test "M6 F1AP release delivery, CU-CP RRC reconfig flags and RRC cancel decision
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_transaction_cancel_action(1));
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_transaction_cancel_action(0));
 }
+
+test "M6 E1AP outcome transaction, F1AP setup result and CU-CP NG setup success decisions" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_outcome_transaction_action(0, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e1ap_outcome_transaction_action(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_outcome_transaction_action(1, 1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_cu_f1_setup_result_action(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_cu_f1_setup_result_action(1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_ng_setup_result_success_action(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_ng_setup_result_success_action(1));
+}

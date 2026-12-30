@@ -432,13 +432,24 @@ void e1ap_cu_up_impl::handle_cu_up_e1ap_reset(const asn1::e1ap::reset_s& msg)
 void e1ap_cu_up_impl::handle_successful_outcome(const asn1::e1ap::successful_outcome_s& outcome)
 {
   std::optional<uint8_t> transaction_id = get_transaction_id(outcome);
-  if (not transaction_id.has_value()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_outcome_transaction_action(transaction_id.has_value() ? 1 : 0, 1) == 1
+#else
+      not transaction_id.has_value()
+#endif
+  ) {
     logger.error("Successful outcome of type {} is not supported", outcome.value.type().to_string());
     return;
   }
 
   // Set transaction result and resume suspended procedure.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool outcome_set = ev_mng->transactions.set_response(transaction_id.value(), outcome);
+  if (srsran_proto_zig_e1ap_outcome_transaction_action(1, outcome_set ? 1 : 0) == 2) {
+#else
   if (not ev_mng->transactions.set_response(transaction_id.value(), outcome)) {
+#endif
     logger.warning("Unexpected transaction id={}", transaction_id.value());
   }
 }
@@ -446,13 +457,24 @@ void e1ap_cu_up_impl::handle_successful_outcome(const asn1::e1ap::successful_out
 void e1ap_cu_up_impl::handle_unsuccessful_outcome(const asn1::e1ap::unsuccessful_outcome_s& outcome)
 {
   std::optional<uint8_t> transaction_id = get_transaction_id(outcome);
-  if (not transaction_id.has_value()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_outcome_transaction_action(transaction_id.has_value() ? 1 : 0, 1) == 1
+#else
+      not transaction_id.has_value()
+#endif
+  ) {
     logger.error("Unsuccessful outcome of type {} is not supported", outcome.value.type().to_string());
     return;
   }
 
   // Set transaction result and resume suspended procedure.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool outcome_set = ev_mng->transactions.set_response(transaction_id.value(), make_unexpected(outcome));
+  if (srsran_proto_zig_e1ap_outcome_transaction_action(1, outcome_set ? 1 : 0) == 2) {
+#else
   if (not ev_mng->transactions.set_response(transaction_id.value(), make_unexpected(outcome))) {
+#endif
     logger.warning("Unexpected transaction id={}", transaction_id.value());
   }
 }

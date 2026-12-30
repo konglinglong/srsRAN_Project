@@ -866,6 +866,16 @@ uint32_t srsran_proto_zig_cu_cp_rrc_reconfig_flags(int selected_algos_present, i
 /* RRC transaction cancel action: 1 if transaction was cancelled, 0 if unexpected ID. */
 uint32_t srsran_proto_zig_rrc_transaction_cancel_action(int cancelled);
 
+
+/* E1AP outcome transaction action: 0 response set, 1 missing transaction ID, 2 already completed. */
+uint32_t srsran_proto_zig_e1ap_outcome_transaction_action(int has_id, int set_ok);
+
+/* F1AP CU F1 Setup result action: 0 reject, 1 accepted response. */
+uint32_t srsran_proto_zig_f1ap_cu_f1_setup_result_action(int accepted);
+
+/* CU-CP NG Setup result success action: 1 if result contains NGSetupResponse. */
+uint32_t srsran_proto_zig_cu_cp_ng_setup_result_success_action(int has_ng_setup_response);
+
 #ifdef __cplusplus
 }
 #endif
