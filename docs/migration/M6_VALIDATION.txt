@@ -1,7 +1,7 @@
-M6 validation summary (commits 0669620, 329487a, 4d96f5f, d203949, 0f262ba, 79ee1fe, 3c87298, 9c773b8, 8bfc9aa, 87dc8f5, 8510a90, 90c4b69, 39f19e9)
+M6 validation summary (commits 0669620, 329487a, 4d96f5f, d203949, 0f262ba, 79ee1fe, 3c87298, 9c773b8, 8bfc9aa, 87dc8f5, 8510a90, 90c4b69, 39f19e9, 29b45f3)
 
-Zig test declarations: 125 tests
-  srsvec 44 + support 17 + srslog 8 + pcap 4 + config 4 + ran 17 + fapi 13 + proto 18
+Zig test declarations: 126 tests
+  srsvec 44 + support 17 + srslog 8 + pcap 4 + config 4 + ran 17 + fapi 13 + proto 19
   ./scripts/zig-fast.sh build test-fast: exit 0
 
 1. ./scripts/zig-fast.sh build test
@@ -33,11 +33,11 @@ Zig test declarations: 125 tests
    targets srsran_security srsran_ngap srsran_f1ap_common srsran_e1ap_common srsran_e2
    srsran_rrc srsran_up_resource_manager srsran_cu_cp_cell_meas_manager srsran_cu_cp srsran_cu_up: exit 0
 
-8. ZeroMQ smoke (results_zmq/m6_final9, recorded commit 39f19e9)
+8. ZeroMQ smoke (results_zmq/m6_final10, recorded commit 29b45f3)
    RACH/RRC/PDU Session 10.45.1.2/RRC reconfiguration OK
    UE->GW 5/5 received, 0% loss
    VM->UE 5/5 received, 0% loss
-   crc=OK 45, crc=KO 0
+   crc=OK 46, crc=KO 0
 
 9. B210 attempts (environment-blocked)
    results_b210_m6/, results_b210_m6_retry/ and results_b210_m6_final/ and results_b210_m6_attempt4/:

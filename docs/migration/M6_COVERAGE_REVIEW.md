@@ -6,13 +6,13 @@
 
 ## 1. 已有验证
 
-- Zig 测试 **125/125**（含 `proto` 18 个测试：安全 KDF/算法选择、NGAP 校验、procedure retry/接受条件、RRC 枚举/子载波/测量周期/SSB-MTC 转换、CU-CP 请求校验、协议/控制面辅助）；
+- Zig 测试 **126/126**（含 `proto` 19 个测试：安全 KDF/算法选择、NGAP 校验、procedure retry/接受条件、RRC 枚举/子载波/测量周期/SSB-MTC/安全模式转换、E1AP 通用安全/RLC/PDCP/定时器/活动级别/PDU 会话类型/SDAP 转换、CU-CP 请求校验、协议/控制面辅助）；
 - `zig build test` **196/196**；
 - M6 相关 CTest **487/487**；
 - M6 36 个目标直接运行全部 exit 0；
 - C++ `ENABLE_ZIG_*=OFF` 回退构建 **exit 0**；
 - aarch64 Zig 库交叉构建 **exit 0**；
-- ZeroMQ m6_final9：RACH/RRC/PDU Session、双向 ping 0% 丢包、crc=OK 45/KO 0。
+- ZeroMQ m6_final10：RACH/RRC/PDU Session、双向 ping 0% 丢包、crc=OK 46/KO 0。
 
 ## 2. 分支评审表
 
