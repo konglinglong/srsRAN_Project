@@ -25,6 +25,9 @@
 #include "srsran/phy/upper/channel_coding/ldpc/ldpc.h"
 #include "srsran/ran/sch/sch_constants.h"
 #include "srsran/scheduler/result/pusch_info.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 using namespace srsran;
 using namespace fapi_adaptor;
@@ -65,14 +68,19 @@ static void fill_optional_uci_parameters(fapi::ul_pusch_pdu_builder&      builde
 
         // Build UCI Part2 correspondence.
         for (const auto& part2 : uci_correspondence) {
-          builder.add_uci_part1_part2_corresnpondence_v3(
-              part2.priority,
-              part2.part1_param_offsets,
-              part2.part1_param_sizes,
-              part2.part2_map_index,
-              (part2.part2_map_scope == 1)
-                  ? fapi::uci_part1_to_part2_correspondence_v3::map_scope_type::phy_context
-                  : fapi::uci_part1_to_part2_correspondence_v3::map_scope_type::common_context);
+#ifdef SRSRAN_USE_ZIG_FAPI
+          auto scope = static_cast<fapi::uci_part1_to_part2_correspondence_v3::map_scope_type>(
+              srsran_fapi_zig_uci_part2_map_scope(static_cast<uint32_t>(part2.part2_map_scope)));
+#else
+          auto scope = (part2.part2_map_scope == 1)
+                           ? fapi::uci_part1_to_part2_correspondence_v3::map_scope_type::phy_context
+                           : fapi::uci_part1_to_part2_correspondence_v3::map_scope_type::common_context;
+#endif
+          builder.add_uci_part1_part2_corresnpondence_v3(part2.priority,
+                                                          part2.part1_param_offsets,
+                                                          part2.part1_param_sizes,
+                                                          part2.part2_map_index,
+                                                          scope);
         }
       }
     }
@@ -117,9 +125,19 @@ void srsran::fapi_adaptor::convert_pusch_mac_to_fapi(fapi::ul_pusch_pdu_builder&
     static_vector<uint8_t, fapi::ul_pusch_pdu::RB_BITMAP_SIZE_IN_BYTES> rb_map;
     rb_map.resize(fapi::ul_pusch_pdu::RB_BITMAP_SIZE_IN_BYTES, 0U);
     const rbg_bitmap& mac_rbg_map = rbs.type0();
+#ifdef SRSRAN_USE_ZIG_FAPI
+    uint64_t rbg_mask = 0;
+    for (unsigned i = 0, e = mac_rbg_map.size(); i != e && i < 64; ++i) {
+      if (mac_rbg_map.test(i)) {
+        rbg_mask |= (uint64_t{1} << i);
+      }
+    }
+    srsran_fapi_zig_pack_rbg_bitmap(rbg_mask, mac_rbg_map.size(), rb_map.data(), rb_map.size());
+#else
     for (unsigned i = 0, e = mac_rbg_map.size(); i != e; ++i) {
       rb_map[i / 8] |= uint8_t(mac_rbg_map.test(i) ? 1U : 0U) << i % 8;
     }
+#endif
 
     builder.set_allocation_in_frequency_type_0_parameters(
         {rb_map}, pusch_pdu.tx_direct_current_location, pusch_pdu.ul_freq_shift_7p5khz);
@@ -148,10 +166,14 @@ void srsran::fapi_adaptor::convert_pusch_mac_to_fapi(fapi::ul_pusch_pdu_builder&
   // NOTE: MAC uses the value of the target code rate x[1024], as per TS38.214, Section 6.1.4.1, Table 6.1.4.1-1.
   float              R                  = pusch_pdu.mcs_descr.get_normalised_target_code_rate();
   const units::bytes tb_size_lbrm_bytes = tbs_lbrm_default;
+#ifdef SRSRAN_USE_ZIG_FAPI
+  auto ldpc_bg = static_cast<ldpc_base_graph_type>(
+      srsran_fapi_zig_ldpc_base_graph(R, units::bytes{pusch_pdu.tb_size_bytes}.to_bits().value()));
+#else
+  auto ldpc_bg = get_ldpc_base_graph(R, units::bytes{pusch_pdu.tb_size_bytes}.to_bits());
+#endif
   builder.set_maintenance_v3_frequency_allocation_parameters(
-      pusch_pdu.pusch_second_hop_prb,
-      get_ldpc_base_graph(R, units::bytes{pusch_pdu.tb_size_bytes}.to_bits()),
-      tb_size_lbrm_bytes);
+      pusch_pdu.pusch_second_hop_prb, ldpc_bg, tb_size_lbrm_bytes);
 
   builder.set_maintenance_v3_dmrs_parameters(static_cast<unsigned>(pusch_pdu.dmrs_hopping_mode));
 

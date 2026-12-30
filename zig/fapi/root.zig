@@ -546,3 +546,134 @@ pub export fn srsran_fapi_zig_power_offset_ss_from_db(db: i32) callconv(.c) u32 
         else => 1,
     };
 }
+
+pub const PuschPhyConfig = extern struct {
+    sfn: u32,
+    slot: u32,
+    scs: u32,
+    rnti: u32,
+    bwp_start: u32,
+    bwp_size: u32,
+    cp: u32,
+    qam_mod_order: u32,
+    target_code_rate_tenths: u32,
+    nid_pusch: u32,
+    num_layers: u32,
+    ul_dmrs_symb_pos: u32,
+    transform_precoding: u32,
+    pusch_dmrs_identity: u32,
+    dmrs_type: u32,
+    pusch_dmrs_scrambling_id: u32,
+    nscid: u32,
+    num_dmrs_cdm_grps_no_data: u32,
+    start_symbol_index: u32,
+    nr_of_symbols: u32,
+    tb_size_lbrm_bytes: u32,
+    tx_direct_current_location: u32,
+    resource_alloc: u32,
+    rb_start: u32,
+    rb_size: u32,
+    rb_bitmap: [36]u8,
+    pusch_data_present: u32,
+    rv_index: u32,
+    ldpc_base_graph: u32,
+    new_data: u32,
+    harq_process_id: u32,
+    tb_size: u32,
+    uci_present: u32,
+    harq_ack_bit_length: u32,
+    csi_part1_bit_length: u32,
+    alpha_scaling: u32,
+    flags_csi_part2: u32,
+    out_modulation: u32,
+    out_target_code_rate: f32,
+    out_dmrs_kind: u32,
+    out_dmrs_type: u32,
+    out_n_scid: u32,
+    out_has_dc_position: u32,
+    out_dc_position: u32,
+    out_rb_bitmap_words: [9]u32,
+    out_codeword_present: u32,
+    out_rv: u32,
+    out_ldpc_base_graph: u32,
+    out_new_data: u32,
+    out_harq_process_id: u32,
+    out_tb_size: u32,
+    out_uci_present: u32,
+    out_nof_harq_ack: u32,
+    out_nof_csi_part1: u32,
+    out_alpha_scaling: f32,
+    out_csi_part2_present: u32,
+};
+comptime {
+    if (@sizeOf(PuschPhyConfig) != 288) @compileError("unexpected PuschPhyConfig size");
+}
+
+pub export fn srsran_fapi_zig_alpha_scaling_to_float(alpha_scaling: u32) callconv(.c) f32 {
+    return switch (alpha_scaling) {
+        0 => 0.5,
+        1 => 0.65,
+        2 => 0.8,
+        else => 1.0,
+    };
+}
+
+pub export fn srsran_fapi_zig_uci_part2_map_scope(scope: u32) callconv(.c) u32 {
+    return if (scope == 1) 1 else 0;
+}
+
+pub export fn srsran_fapi_zig_convert_pusch_fapi_to_phy(
+    in_opt: ?*const PuschPhyConfig,
+    out_opt: ?*PuschPhyConfig,
+) callconv(.c) void {
+    const in = in_opt orelse return;
+    const out = out_opt orelse return;
+    out.* = in.*;
+    out.out_modulation = in.qam_mod_order;
+    out.out_target_code_rate = @as(f32, @floatFromInt(in.target_code_rate_tenths)) * 0.1;
+    out.out_dmrs_kind = if (in.transform_precoding != 0) 0 else 1;
+    out.out_dmrs_type = if (in.dmrs_type == 0) 0 else 1;
+    out.out_n_scid = if (in.nscid == 1) 1 else 0;
+    if (in.tx_direct_current_location < 3300) {
+        out.out_has_dc_position = 1;
+        out.out_dc_position = in.tx_direct_current_location;
+    } else {
+        out.out_has_dc_position = 0;
+        out.out_dc_position = 0;
+    }
+    for (&out.out_rb_bitmap_words) |*w| w.* = 0;
+    const bwp_bits = @min(in.bwp_size, 288);
+    var vrb: u32 = 0;
+    while (vrb < bwp_bits) : (vrb += 1) {
+        const byte = in.rb_bitmap[vrb / 8];
+        if (((byte >> @as(u3, @intCast(vrb % 8))) & 1) != 0) {
+            out.out_rb_bitmap_words[vrb / 32] |= @as(u32, 1) << @as(u5, @intCast(vrb % 32));
+        }
+    }
+    out.out_codeword_present = if (in.pusch_data_present != 0) 1 else 0;
+    if (out.out_codeword_present != 0) {
+        out.out_rv = in.rv_index;
+        out.out_ldpc_base_graph = in.ldpc_base_graph;
+        out.out_new_data = if (in.new_data != 0) 1 else 0;
+        out.out_harq_process_id = in.harq_process_id;
+        out.out_tb_size = in.tb_size;
+    } else {
+        out.out_rv = 0;
+        out.out_ldpc_base_graph = 0;
+        out.out_new_data = 0;
+        out.out_harq_process_id = 0;
+        out.out_tb_size = 0;
+    }
+    out.out_uci_present = if (in.uci_present != 0) 1 else 0;
+    if (out.out_uci_present != 0) {
+        out.out_nof_harq_ack = in.harq_ack_bit_length;
+        out.out_nof_csi_part1 = in.csi_part1_bit_length;
+        out.out_alpha_scaling = srsran_fapi_zig_alpha_scaling_to_float(in.alpha_scaling);
+        out.out_csi_part2_present = if (in.flags_csi_part2 != 0) 1 else 0;
+    } else {
+        out.out_nof_harq_ack = 0;
+        out.out_nof_csi_part1 = 0;
+        out.out_alpha_scaling = 0.0;
+        out.out_csi_part2_present = 0;
+    }
+}

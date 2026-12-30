@@ -238,3 +238,41 @@ test "FAPI adaptor power offset SS conversion" {
     try std.testing.expectEqual(@as(u32, 3), fapi.srsran_fapi_zig_power_offset_ss_from_db(6));
     try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_power_offset_ss_from_db(1));
 }
+
+test "FAPI adaptor PUSCH FAPI-to-PHY conversion" {
+    var in = std.mem.zeroes(fapi.PuschPhyConfig);
+    in.sfn = 3;
+    in.slot = 4;
+    in.scs = 1;
+    in.bwp_size = 100;
+    in.qam_mod_order = 2;
+    in.target_code_rate_tenths = 193;
+    in.transform_precoding = 1;
+    in.pusch_dmrs_identity = 5;
+    in.nscid = 1;
+    in.tx_direct_current_location = 1200;
+    in.rb_bitmap[0] = 0b110;
+    in.pusch_data_present = 1;
+    in.rv_index = 3;
+    in.ldpc_base_graph = 1;
+    in.new_data = 1;
+    in.harq_process_id = 7;
+    in.tb_size = 5000;
+    in.uci_present = 1;
+    in.harq_ack_bit_length = 9;
+    in.csi_part1_bit_length = 11;
+    in.alpha_scaling = 1;
+    in.flags_csi_part2 = 1;
+    var out: fapi.PuschPhyConfig = undefined;
+    fapi.srsran_fapi_zig_convert_pusch_fapi_to_phy(&in, &out);
+    try std.testing.expectEqual(@as(u32, 0), out.out_dmrs_kind);
+    try std.testing.expectEqual(@as(u32, 1), out.out_n_scid);
+    try std.testing.expectEqual(@as(u32, 1), out.out_has_dc_position);
+    try std.testing.expectEqual(@as(u32, 1200), out.out_dc_position);
+    try std.testing.expectEqual(@as(u32, 0b110), out.out_rb_bitmap_words[0]);
+    try std.testing.expectEqual(@as(u32, 1), out.out_codeword_present);
+    try std.testing.expectEqual(@as(u32, 9), out.out_nof_harq_ack);
+    try std.testing.expectEqual(@as(f32, 0.65), out.out_alpha_scaling);
+    try std.testing.expectEqual(@as(u32, 1), out.out_csi_part2_present);
+    try std.testing.expectApproxEqAbs(@as(f32, 19.3), out.out_target_code_rate, 0.001);
+}

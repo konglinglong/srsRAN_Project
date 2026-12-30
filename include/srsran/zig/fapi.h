@@ -219,6 +219,34 @@ uint32_t srsran_fapi_zig_bits_per_symbol(uint32_t modulation);
 uint32_t srsran_fapi_zig_ldpc_base_graph(float code_rate, uint64_t tb_bits);
 uint32_t srsran_fapi_zig_power_offset_ss_from_db(int32_t db);
 
+
+/// \\brief PUSCH FAPI->PHY field conversion input/output.
+struct srsran_fapi_zig_pusch_phy_config {
+  uint32_t sfn, slot, scs, rnti, bwp_start, bwp_size, cp;
+  uint32_t qam_mod_order, target_code_rate_tenths, nid_pusch, num_layers;
+  uint32_t ul_dmrs_symb_pos, transform_precoding, pusch_dmrs_identity;
+  uint32_t dmrs_type, pusch_dmrs_scrambling_id, nscid, num_dmrs_cdm_grps_no_data;
+  uint32_t start_symbol_index, nr_of_symbols, tb_size_lbrm_bytes, tx_direct_current_location;
+  uint32_t resource_alloc, rb_start, rb_size;
+  uint8_t  rb_bitmap[36];
+  uint32_t pusch_data_present, rv_index, ldpc_base_graph, new_data, harq_process_id, tb_size;
+  uint32_t uci_present, harq_ack_bit_length, csi_part1_bit_length, alpha_scaling, flags_csi_part2;
+  /* Outputs. */
+  uint32_t out_modulation;
+  float    out_target_code_rate;
+  uint32_t out_dmrs_kind, out_dmrs_type, out_n_scid;
+  uint32_t out_has_dc_position, out_dc_position;
+  uint32_t out_rb_bitmap_words[9];
+  uint32_t out_codeword_present, out_rv, out_ldpc_base_graph, out_new_data, out_harq_process_id, out_tb_size;
+  uint32_t out_uci_present, out_nof_harq_ack, out_nof_csi_part1;
+  float    out_alpha_scaling;
+  uint32_t out_csi_part2_present;
+};
+void srsran_fapi_zig_convert_pusch_fapi_to_phy(const struct srsran_fapi_zig_pusch_phy_config* in,
+                                               struct srsran_fapi_zig_pusch_phy_config* out);
+float srsran_fapi_zig_alpha_scaling_to_float(uint32_t alpha_scaling);
+uint32_t srsran_fapi_zig_uci_part2_map_scope(uint32_t scope);
+
 #ifdef __cplusplus
 }
 #endif
