@@ -336,6 +336,119 @@ int srsran_ran_zig_band_validate_n96(unsigned arfcn, unsigned bw_mhz);
 int srsran_ran_zig_band_validate_n102(unsigned arfcn, unsigned bw_mhz);
 int srsran_ran_zig_band_validate_n90(unsigned arfcn, unsigned scs);
 
+
+/// \\brief Flat DCI size alignment configuration for Zig implementation.
+struct srsran_ran_zig_dci_size_config {
+  uint32_t dci_0_0_and_1_0_ue_ss;
+  uint32_t dci_0_1_and_1_1_ue_ss;
+  uint32_t dl_bwp_initial_bw;
+  uint32_t dl_bwp_active_bw;
+  uint32_t ul_bwp_initial_bw;
+  uint32_t ul_bwp_active_bw;
+  uint32_t coreset0_bw;
+  uint32_t sul_configured;
+  uint32_t cross_carrier_configured;
+  uint32_t pdsch_harq_ack_dynamic;
+  uint32_t dl_harq_process_number_field_size;
+  uint32_t ul_harq_process_number_field_size;
+  uint32_t nof_ul_bwp_rrc;
+  uint32_t nof_ul_time_domain_res;
+  uint32_t report_trigger_size;
+  uint32_t frequency_hopping_configured;
+  uint32_t pusch_tx_scheme_present;
+  uint32_t pusch_tx_scheme_kind; /* 0 = codebook, 1 = non-codebook. */
+  uint32_t pusch_codebook_max_rank;
+  uint32_t pusch_codebook_subset;
+  uint32_t transform_precoding_enabled;
+  uint32_t dynamic_beta_offsets;
+  uint32_t dynamic_dual_harq_ack_cb_present;
+  uint32_t dynamic_dual_harq_ack_cb;
+  uint32_t pusch_res_allocation_type;
+  uint32_t nof_ul_rb_groups_present;
+  uint32_t nof_ul_rb_groups;
+  uint32_t nof_srs_ports_present;
+  uint32_t nof_srs_ports;
+  uint32_t nof_srs_resources;
+  uint32_t pusch_dmrs_A_type_present;
+  uint32_t pusch_dmrs_A_type;
+  uint32_t pusch_dmrs_A_max_len_present;
+  uint32_t pusch_dmrs_A_max_len;
+  uint32_t pusch_dmrs_B_type_present;
+  uint32_t pusch_dmrs_B_type;
+  uint32_t pusch_dmrs_B_max_len_present;
+  uint32_t pusch_dmrs_B_max_len;
+  uint32_t max_cbg_tb_pusch_present;
+  uint32_t max_cbg_tb_pusch;
+  uint32_t nof_dl_bwp_rrc;
+  uint32_t nof_dl_time_domain_res;
+  uint32_t nof_aperiodic_zp_csi;
+  uint32_t nof_pdsch_ack_timings;
+  uint32_t dynamic_prb_bundling;
+  uint32_t rm_pattern_group1;
+  uint32_t rm_pattern_group2;
+  uint32_t pdsch_two_codewords;
+  uint32_t multiple_scells;
+  uint32_t pdsch_tci;
+  uint32_t cbg_flush_indicator;
+  uint32_t pdsch_res_allocation_type;
+  uint32_t nof_dl_rb_groups_present;
+  uint32_t nof_dl_rb_groups;
+  uint32_t interleaved_vrb_prb_mapping_present;
+  uint32_t interleaved_vrb_prb_mapping;
+  uint32_t pdsch_dmrs_A_type_present;
+  uint32_t pdsch_dmrs_A_type;
+  uint32_t pdsch_dmrs_A_max_len_present;
+  uint32_t pdsch_dmrs_A_max_len;
+  uint32_t pdsch_dmrs_B_type_present;
+  uint32_t pdsch_dmrs_B_type;
+  uint32_t pdsch_dmrs_B_max_len_present;
+  uint32_t pdsch_dmrs_B_max_len;
+  uint32_t max_cbg_tb_pdsch_present;
+  uint32_t max_cbg_tb_pdsch;
+};
+
+struct srsran_ran_zig_dci_0_0_size {
+  uint32_t total;
+  uint32_t frequency_resource;
+  uint32_t padding_incl_ul_sul;
+};
+struct srsran_ran_zig_dci_1_0_size {
+  uint32_t total;
+  uint32_t frequency_resource;
+  uint32_t padding;
+};
+struct srsran_ran_zig_dci_0_1_size {
+  uint32_t total, carrier_indicator, ul_sul_indicator, bwp_indicator, frequency_resource, time_resource;
+  uint32_t harq_process_number, freq_hopping_flag, first_dl_assignment_idx, second_dl_assignment_idx;
+  uint32_t srs_resource_indicator, precoding_info_nof_layers, antenna_ports, srs_request, csi_request;
+  uint32_t cbg_transmission_info, ptrs_dmrs_association, beta_offset_indicator, dmrs_seq_initialization, padding;
+};
+struct srsran_ran_zig_dci_1_1_size {
+  uint32_t total, carrier_indicator, bwp_indicator, harq_process_number, frequency_resource, time_resource;
+  uint32_t vrb_prb_mapping, prb_bundling_size_indicator, rate_matching_indicator, zp_csi_rs_trigger;
+  uint32_t tb2_modulation_coding_scheme, tb2_new_data_indicator, tb2_redundancy_version;
+  uint32_t downlink_assignment_index, pdsch_harq_fb_timing_indicator, antenna_ports, tx_config_indication;
+  uint32_t srs_request, cbg_transmission_info, cbg_flushing_info, padding;
+};
+struct srsran_ran_zig_dci_sizes {
+  struct srsran_ran_zig_dci_0_0_size format0_0_common_size;
+  struct srsran_ran_zig_dci_1_0_size format1_0_common_size;
+  uint32_t has_format0_0_ue_size;
+  uint32_t has_format1_0_ue_size;
+  uint32_t has_format0_1_ue_size;
+  uint32_t has_format1_1_ue_size;
+  struct srsran_ran_zig_dci_0_0_size format0_0_ue_size;
+  struct srsran_ran_zig_dci_1_0_size format1_0_ue_size;
+  struct srsran_ran_zig_dci_0_1_size format0_1_ue_size;
+  struct srsran_ran_zig_dci_1_1_size format1_1_ue_size;
+};
+
+/// Computes the full TS38.212 Section 7.3.1.0 DCI size alignment in Zig.
+/// Returns 0 on success, 1 for an invalid BWP indicator size, 2 for an invalid 2-port codebook subset,
+/// 3 for an invalid UL DM-RS/transform-precoding combination, 4 for null pointers.
+int srsran_ran_zig_get_dci_sizes(const struct srsran_ran_zig_dci_size_config* config,
+                                 struct srsran_ran_zig_dci_sizes* out);
+
 #ifdef __cplusplus
 }
 #endif

@@ -267,3 +267,28 @@ test "special band ARFCN validation helpers" {
     try std.testing.expectEqual(@as(c_int, 3), ran.srsran_ran_zig_band_validate_n102(1, 20));
     try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_band_validate_n90(499200, 1));
 }
+
+test "DCI size alignment common fallback and invalid BWP indicator" {
+    var cfg = std.mem.zeroes(ran.DciSizeConfig);
+    cfg.ul_bwp_initial_bw = 25;
+    cfg.dl_bwp_initial_bw = 25;
+    cfg.ul_bwp_active_bw = 25;
+    cfg.dl_bwp_active_bw = 25;
+    cfg.dci_0_0_and_1_0_ue_ss = 1;
+    cfg.nof_ul_time_domain_res = 16;
+    cfg.nof_dl_time_domain_res = 16;
+    var out: ran.DciSizes = undefined;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_dci_sizes(&cfg, &out));
+    try std.testing.expectEqual(@as(u32, 37), out.format1_0_common_size.total);
+    try std.testing.expectEqual(@as(u32, 37), out.format0_0_common_size.total);
+    try std.testing.expectEqual(@as(u32, 8), out.format0_0_common_size.padding_incl_ul_sul);
+    try std.testing.expectEqual(@as(u32, 1), out.has_format0_0_ue_size);
+    try std.testing.expectEqual(@as(u32, 37), out.format0_0_ue_size.total);
+    try std.testing.expectEqual(@as(u32, 8), out.format0_0_ue_size.padding_incl_ul_sul);
+    try std.testing.expectEqual(@as(u32, 0), out.has_format0_1_ue_size);
+
+    cfg.nof_ul_bwp_rrc = 10;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_dci_sizes(&cfg, &out));
+    cfg.dci_0_1_and_1_1_ue_ss = 1;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_dci_sizes(&cfg, &out));
+}

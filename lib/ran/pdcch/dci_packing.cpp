@@ -113,6 +113,7 @@ static bool max_cbg_tb_is_valid(unsigned max_cbg_tb)
   }
 }
 
+#ifndef SRSRAN_USE_ZIG_RAN
 // Computes the number of information bits before padding for a DCI format 0_0 message.
 static dci_0_0_size dci_f0_0_bits_before_padding(unsigned N_rb_ul_bwp)
 {
@@ -664,6 +665,8 @@ static dci_1_1_size dci_f1_1_bits_before_padding(const dci_size_config& dci_conf
   return sizes;
 }
 
+#endif // !SRSRAN_USE_ZIG_RAN
+
 static void assert_dci_size_config(const dci_size_config& dci_sz_cfg)
 {
   [[maybe_unused]] std::string error_msg;
@@ -680,8 +683,154 @@ static void assert_dci_size_config(const dci_size_config& dci_sz_cfg)
 
 dci_sizes srsran::get_dci_sizes(const dci_size_config& config)
 {
-  // Assert DCI size configuration parameters.
   assert_dci_size_config(config);
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_dci_size_config cfg{};
+  cfg.dci_0_0_and_1_0_ue_ss = config.dci_0_0_and_1_0_ue_ss ? 1 : 0;
+  cfg.dci_0_1_and_1_1_ue_ss = config.dci_0_1_and_1_1_ue_ss ? 1 : 0;
+  cfg.dl_bwp_initial_bw = config.dl_bwp_initial_bw;
+  cfg.dl_bwp_active_bw = config.dl_bwp_active_bw;
+  cfg.ul_bwp_initial_bw = config.ul_bwp_initial_bw;
+  cfg.ul_bwp_active_bw = config.ul_bwp_active_bw;
+  cfg.coreset0_bw = config.coreset0_bw;
+  cfg.sul_configured = config.sul_configured ? 1 : 0;
+  cfg.cross_carrier_configured = config.cross_carrier_configured ? 1 : 0;
+  cfg.pdsch_harq_ack_dynamic = config.pdsch_harq_ack_cb == pdsch_harq_ack_codebook::dynamic ? 1 : 0;
+  cfg.dl_harq_process_number_field_size = config.dl_harq_process_number_field_size;
+  cfg.ul_harq_process_number_field_size = config.ul_harq_process_number_field_size;
+  cfg.nof_ul_bwp_rrc = config.nof_ul_bwp_rrc;
+  cfg.nof_ul_time_domain_res = config.nof_ul_time_domain_res;
+  cfg.report_trigger_size = config.report_trigger_size;
+  cfg.frequency_hopping_configured = config.frequency_hopping_configured ? 1 : 0;
+  cfg.pusch_tx_scheme_present = config.pusch_tx_scheme.has_value() ? 1 : 0;
+  if (config.pusch_tx_scheme.has_value()) {
+    if (std::holds_alternative<tx_scheme_codebook>(config.pusch_tx_scheme.value())) {
+      const tx_scheme_codebook& cb = std::get<tx_scheme_codebook>(config.pusch_tx_scheme.value());
+      cfg.pusch_tx_scheme_kind = 0;
+      cfg.pusch_codebook_max_rank = cb.max_rank.value();
+      cfg.pusch_codebook_subset = static_cast<uint32_t>(cb.codebook_subset);
+    } else {
+      cfg.pusch_tx_scheme_kind = 1;
+    }
+  }
+  cfg.transform_precoding_enabled = config.transform_precoding_enabled ? 1 : 0;
+  cfg.dynamic_beta_offsets = config.dynamic_beta_offsets ? 1 : 0;
+  cfg.dynamic_dual_harq_ack_cb_present = config.dynamic_dual_harq_ack_cb.has_value() ? 1 : 0;
+  cfg.dynamic_dual_harq_ack_cb = config.dynamic_dual_harq_ack_cb.value_or(false) ? 1 : 0;
+  cfg.pusch_res_allocation_type = static_cast<uint32_t>(config.pusch_res_allocation_type);
+  cfg.nof_ul_rb_groups_present = config.nof_ul_rb_groups.has_value() ? 1 : 0;
+  cfg.nof_ul_rb_groups = config.nof_ul_rb_groups.value_or(0);
+  cfg.nof_srs_ports_present = config.nof_srs_ports.has_value() ? 1 : 0;
+  cfg.nof_srs_ports = config.nof_srs_ports.value_or(0);
+  cfg.nof_srs_resources = config.nof_srs_resources;
+  cfg.pusch_dmrs_A_type_present = config.pusch_dmrs_A_type.has_value() ? 1 : 0;
+  cfg.pusch_dmrs_A_type = config.pusch_dmrs_A_type.has_value() ? static_cast<uint32_t>(config.pusch_dmrs_A_type.value()) : 0;
+  cfg.pusch_dmrs_A_max_len_present = config.pusch_dmrs_A_max_len.has_value() ? 1 : 0;
+  cfg.pusch_dmrs_A_max_len = config.pusch_dmrs_A_max_len.has_value() ? static_cast<uint32_t>(config.pusch_dmrs_A_max_len.value()) : 0;
+  cfg.pusch_dmrs_B_type_present = config.pusch_dmrs_B_type.has_value() ? 1 : 0;
+  cfg.pusch_dmrs_B_type = config.pusch_dmrs_B_type.has_value() ? static_cast<uint32_t>(config.pusch_dmrs_B_type.value()) : 0;
+  cfg.pusch_dmrs_B_max_len_present = config.pusch_dmrs_B_max_len.has_value() ? 1 : 0;
+  cfg.pusch_dmrs_B_max_len = config.pusch_dmrs_B_max_len.has_value() ? static_cast<uint32_t>(config.pusch_dmrs_B_max_len.value()) : 0;
+  cfg.max_cbg_tb_pusch_present = config.max_cbg_tb_pusch.has_value() ? 1 : 0;
+  cfg.max_cbg_tb_pusch = config.max_cbg_tb_pusch.value_or(0);
+  cfg.nof_dl_bwp_rrc = config.nof_dl_bwp_rrc;
+  cfg.nof_dl_time_domain_res = config.nof_dl_time_domain_res;
+  cfg.nof_aperiodic_zp_csi = config.nof_aperiodic_zp_csi;
+  cfg.nof_pdsch_ack_timings = config.nof_pdsch_ack_timings;
+  cfg.dynamic_prb_bundling = config.dynamic_prb_bundling ? 1 : 0;
+  cfg.rm_pattern_group1 = config.rm_pattern_group1 ? 1 : 0;
+  cfg.rm_pattern_group2 = config.rm_pattern_group2 ? 1 : 0;
+  cfg.pdsch_two_codewords = config.pdsch_two_codewords ? 1 : 0;
+  cfg.multiple_scells = config.multiple_scells ? 1 : 0;
+  cfg.pdsch_tci = config.pdsch_tci ? 1 : 0;
+  cfg.cbg_flush_indicator = config.cbg_flush_indicator ? 1 : 0;
+  cfg.pdsch_res_allocation_type = static_cast<uint32_t>(config.pdsch_res_allocation_type);
+  cfg.nof_dl_rb_groups_present = config.nof_dl_rb_groups.has_value() ? 1 : 0;
+  cfg.nof_dl_rb_groups = config.nof_dl_rb_groups.value_or(0);
+  cfg.interleaved_vrb_prb_mapping_present = config.interleaved_vrb_prb_mapping.has_value() ? 1 : 0;
+  cfg.interleaved_vrb_prb_mapping = config.interleaved_vrb_prb_mapping.value_or(false) ? 1 : 0;
+  cfg.pdsch_dmrs_A_type_present = config.pdsch_dmrs_A_type.has_value() ? 1 : 0;
+  cfg.pdsch_dmrs_A_type = config.pdsch_dmrs_A_type.has_value() ? static_cast<uint32_t>(config.pdsch_dmrs_A_type.value()) : 0;
+  cfg.pdsch_dmrs_A_max_len_present = config.pdsch_dmrs_A_max_len.has_value() ? 1 : 0;
+  cfg.pdsch_dmrs_A_max_len = config.pdsch_dmrs_A_max_len.has_value() ? static_cast<uint32_t>(config.pdsch_dmrs_A_max_len.value()) : 0;
+  cfg.pdsch_dmrs_B_type_present = config.pdsch_dmrs_B_type.has_value() ? 1 : 0;
+  cfg.pdsch_dmrs_B_type = config.pdsch_dmrs_B_type.has_value() ? static_cast<uint32_t>(config.pdsch_dmrs_B_type.value()) : 0;
+  cfg.pdsch_dmrs_B_max_len_present = config.pdsch_dmrs_B_max_len.has_value() ? 1 : 0;
+  cfg.pdsch_dmrs_B_max_len = config.pdsch_dmrs_B_max_len.has_value() ? static_cast<uint32_t>(config.pdsch_dmrs_B_max_len.value()) : 0;
+  cfg.max_cbg_tb_pdsch_present = config.max_cbg_tb_pdsch.has_value() ? 1 : 0;
+  cfg.max_cbg_tb_pdsch = config.max_cbg_tb_pdsch.value_or(0);
+
+  srsran_ran_zig_dci_sizes out{};
+  int status = srsran_ran_zig_get_dci_sizes(&cfg, &out);
+  srsran_assert(status == 0, "Invalid DCI size configuration cannot be aligned (Zig status {})", status);
+
+  dci_sizes final_sizes = {};
+  final_sizes.format0_0_common_size = dci_0_0_size{units::bits(out.format0_0_common_size.total),
+                                                    units::bits(out.format0_0_common_size.frequency_resource),
+                                                    units::bits(out.format0_0_common_size.padding_incl_ul_sul)};
+  final_sizes.format1_0_common_size = dci_1_0_size{units::bits(out.format1_0_common_size.total),
+                                                    units::bits(out.format1_0_common_size.frequency_resource),
+                                                    units::bits(out.format1_0_common_size.padding)};
+  if (out.has_format0_0_ue_size != 0) {
+    final_sizes.format0_0_ue_size = dci_0_0_size{units::bits(out.format0_0_ue_size.total),
+                                                 units::bits(out.format0_0_ue_size.frequency_resource),
+                                                 units::bits(out.format0_0_ue_size.padding_incl_ul_sul)};
+  }
+  if (out.has_format1_0_ue_size != 0) {
+    final_sizes.format1_0_ue_size = dci_1_0_size{units::bits(out.format1_0_ue_size.total),
+                                                 units::bits(out.format1_0_ue_size.frequency_resource),
+                                                 units::bits(out.format1_0_ue_size.padding)};
+  }
+  if (out.has_format0_1_ue_size != 0) {
+    const srsran_ran_zig_dci_0_1_size& z = out.format0_1_ue_size;
+    final_sizes.format0_1_ue_size = dci_0_1_size{units::bits(z.total),
+                                                 units::bits(z.carrier_indicator),
+                                                 units::bits(z.ul_sul_indicator),
+                                                 units::bits(z.bwp_indicator),
+                                                 units::bits(z.frequency_resource),
+                                                 units::bits(z.time_resource),
+                                                 units::bits(z.harq_process_number),
+                                                 units::bits(z.freq_hopping_flag),
+                                                 units::bits(z.first_dl_assignment_idx),
+                                                 units::bits(z.second_dl_assignment_idx),
+                                                 units::bits(z.srs_resource_indicator),
+                                                 units::bits(z.precoding_info_nof_layers),
+                                                 units::bits(z.antenna_ports),
+                                                 units::bits(z.srs_request),
+                                                 units::bits(z.csi_request),
+                                                 units::bits(z.cbg_transmission_info),
+                                                 units::bits(z.ptrs_dmrs_association),
+                                                 units::bits(z.beta_offset_indicator),
+                                                 units::bits(z.dmrs_seq_initialization),
+                                                 units::bits(z.padding)};
+  }
+  if (out.has_format1_1_ue_size != 0) {
+    const srsran_ran_zig_dci_1_1_size& z = out.format1_1_ue_size;
+    final_sizes.format1_1_ue_size = dci_1_1_size{units::bits(z.total),
+                                                 units::bits(z.carrier_indicator),
+                                                 units::bits(z.bwp_indicator),
+                                                 units::bits(z.harq_process_number),
+                                                 units::bits(z.frequency_resource),
+                                                 units::bits(z.time_resource),
+                                                 units::bits(z.vrb_prb_mapping),
+                                                 units::bits(z.prb_bundling_size_indicator),
+                                                 units::bits(z.rate_matching_indicator),
+                                                 units::bits(z.zp_csi_rs_trigger),
+                                                 units::bits(z.tb2_modulation_coding_scheme),
+                                                 units::bits(z.tb2_new_data_indicator),
+                                                 units::bits(z.tb2_redundancy_version),
+                                                 units::bits(z.downlink_assignment_index),
+                                                 units::bits(z.pdsch_harq_fb_timing_indicator),
+                                                 units::bits(z.antenna_ports),
+                                                 units::bits(z.tx_config_indication),
+                                                 units::bits(z.srs_request),
+                                                 units::bits(z.cbg_transmission_info),
+                                                 units::bits(z.cbg_flushing_info),
+                                                 units::bits(z.padding)};
+  }
+  return final_sizes;
+#else
+
 
   dci_sizes final_sizes = {};
 
@@ -845,6 +994,7 @@ dci_sizes srsran::get_dci_sizes(const dci_size_config& config)
   }
 
   return final_sizes;
+#endif
 }
 
 dci_payload srsran::dci_0_0_c_rnti_pack(const dci_0_0_c_rnti_configuration& config)
