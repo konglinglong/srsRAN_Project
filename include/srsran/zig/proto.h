@@ -614,6 +614,23 @@ uint32_t srsran_proto_zig_ngap_should_update_amf_id(int current_valid, int curre
 /* F1AP DU UE context setup dispatch: 1 reuse existing DU UE index, 2 allocate free index. */
 uint32_t srsran_proto_zig_f1ap_du_ue_context_setup_dispatch(int du_id_present, int ue_found);
 
+
+/* NGAP UE context release request precheck: 0 proceed, 1 UE missing, 2 missing AMF UE ID, 3 release pending. */
+uint32_t srsran_proto_zig_ngap_ue_release_request_precheck(int ue_exists, int amf_id_valid, int release_pending);
+
+/* NGAP RRC inactive transition report precheck: 0 proceed, 1 UE missing, 2 release pending. */
+uint32_t srsran_proto_zig_ngap_rrc_inactive_report_precheck(int ue_exists, int release_pending);
+
+/* F1AP CU UL RRC transfer precheck: 0 proceed, 1 UE missing, 2 SRB bearer missing. */
+uint32_t srsran_proto_zig_f1ap_cu_ul_rrc_precheck(int ue_found, int bearer_found);
+
+/* F1AP CU UE context release request precheck: 0 proceed, 1 UE missing, 2 already marked for release. */
+uint32_t srsran_proto_zig_f1ap_cu_release_request_precheck(int ue_found, int marked_for_release);
+
+/* E1AP CU-UP inactivity notification activity action:
+   0 set UE activity, 1 warn PDU session level, 2 warn DRB level, 3 unsupported level. */
+uint32_t srsran_proto_zig_e1ap_cu_up_inactivity_action(uint32_t activity_level);
+
 #ifdef __cplusplus
 }
 #endif

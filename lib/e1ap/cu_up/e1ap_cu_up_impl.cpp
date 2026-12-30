@@ -33,6 +33,9 @@
 #include "srsran/ran/bcd_helper.h"
 #include "srsran/support/format/fmt_to_c_str.h"
 #include "srsran/support/timers.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include <memory>
 
 using namespace srsran;
@@ -128,6 +131,20 @@ void e1ap_cu_up_impl::handle_bearer_context_inactivity_notification(
   inactivity_notification->gnb_cu_cp_ue_e1ap_id = gnb_cu_cp_ue_e1ap_id_to_uint(ue_ctxt.ue_ids.cu_cp_ue_e1ap_id);
   inactivity_notification->gnb_cu_up_ue_e1ap_id = gnb_cu_up_ue_e1ap_id_to_uint(ue_ctxt.ue_ids.cu_up_ue_e1ap_id);
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t activity_action =
+      srsran_proto_zig_e1ap_cu_up_inactivity_action(static_cast<uint32_t>(ue_ctxt.activity_notification_level));
+  if (activity_action == 0) {
+    inactivity_notification->activity_info.set_ue_activity();
+    inactivity_notification->activity_info.ue_activity() = asn1::e1ap::ue_activity_opts::options::not_active;
+  } else if (activity_action == 1) {
+    ue_ctxt.logger.log_warning("PDU session level activity notifications not supported");
+  } else if (activity_action == 2) {
+    ue_ctxt.logger.log_warning("DRB level activity notifications not supported");
+  } else {
+    ue_ctxt.logger.log_error("Unsupported activity notification level");
+  }
+#else
   if (ue_ctxt.activity_notification_level == activity_notification_level_t::ue) {
     inactivity_notification->activity_info.set_ue_activity();
     inactivity_notification->activity_info.ue_activity() = asn1::e1ap::ue_activity_opts::options::not_active;
@@ -138,6 +155,7 @@ void e1ap_cu_up_impl::handle_bearer_context_inactivity_notification(
   } else {
     ue_ctxt.logger.log_error("Unsupported activity notification level");
   }
+#endif
 
   // Send inactivity notification.
   ue_ctxt.logger.log_debug("Sending BearerContextInactivityNotification");

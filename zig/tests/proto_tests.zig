@@ -713,3 +713,28 @@ test "M6 RRC SRB creation, NGAP AMF ID update and F1AP DU setup dispatch" {
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_du_ue_context_setup_dispatch(1, 0));
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_du_ue_context_setup_dispatch(0, 1));
 }
+
+test "M6 NGAP/F1AP/E1AP CU prechecks and inactivity action" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_ue_release_request_precheck(0, 1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_ngap_ue_release_request_precheck(1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_ngap_ue_release_request_precheck(1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_ue_release_request_precheck(1, 1, 0));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_rrc_inactive_report_precheck(0, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_ngap_rrc_inactive_report_precheck(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_rrc_inactive_report_precheck(1, 0));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_cu_ul_rrc_precheck(0, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_cu_ul_rrc_precheck(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_cu_ul_rrc_precheck(1, 1));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_cu_release_request_precheck(0, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_cu_release_request_precheck(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_cu_release_request_precheck(1, 0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_cu_up_inactivity_action(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_cu_up_inactivity_action(1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e1ap_cu_up_inactivity_action(2));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e1ap_cu_up_inactivity_action(3));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e1ap_cu_up_inactivity_action(99));
+}

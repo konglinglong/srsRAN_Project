@@ -1131,7 +1131,19 @@ void ngap_impl::handle_unsuccessful_outcome(const unsuccessful_outcome_s& outcom
 
 async_task<bool> ngap_impl::handle_ue_context_release_request(const cu_cp_ue_context_release_request& msg)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool release_ue_exists = ue_ctxt_list.contains(msg.ue_index);
+  const bool release_amf_id_valid =
+      release_ue_exists and ue_ctxt_list[msg.ue_index].ue_ids.amf_ue_id != amf_ue_id_t::invalid;
+  const bool release_pending =
+      release_ue_exists and
+      (ue_ctxt_list[msg.ue_index].release_requested or ue_ctxt_list[msg.ue_index].release_scheduled);
+  const uint32_t release_precheck = srsran_proto_zig_ngap_ue_release_request_precheck(
+      release_ue_exists ? 1 : 0, release_amf_id_valid ? 1 : 0, release_pending ? 1 : 0);
+  if (release_precheck == 1) {
+#else
   if (!ue_ctxt_list.contains(msg.ue_index)) {
+#endif
     logger.info("ue={}: Ignoring UEContextReleaseRequest. Cause: UE has no NGAP context", msg.ue_index);
     return launch_async([](coro_context<async_task<bool>>& ctx) {
       CORO_BEGIN(ctx);
@@ -1144,7 +1156,13 @@ async_task<bool> ngap_impl::handle_ue_context_release_request(const cu_cp_ue_con
   // Stop PDU session setup timer.
   ue_ctxt.request_pdu_session_timer.stop();
 
-  if (ue_ctxt.ue_ids.amf_ue_id == amf_ue_id_t::invalid) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      release_precheck == 2
+#else
+      ue_ctxt.ue_ids.amf_ue_id == amf_ue_id_t::invalid
+#endif
+  ) {
     ue_ctxt.logger.log_debug("Ignoring UeContextReleaseRequest. UE does not have an AMF UE ID");
     return launch_async([](coro_context<async_task<bool>>& ctx) {
       CORO_BEGIN(ctx);
@@ -1152,7 +1170,13 @@ async_task<bool> ngap_impl::handle_ue_context_release_request(const cu_cp_ue_con
     });
   }
 
-  if (ue_ctxt.release_requested or ue_ctxt.release_scheduled) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      release_precheck == 3
+#else
+      ue_ctxt.release_requested or ue_ctxt.release_scheduled
+#endif
+  ) {
     ue_ctxt.logger.log_debug("Ignoring UeContextReleaseRequest. Cause: Release {} already pending",
                              ue_ctxt.release_scheduled ? "command" : "request");
     return launch_async([](coro_context<async_task<bool>>& ctx) {
@@ -1284,7 +1308,17 @@ async_task<bool>
 ngap_impl::handle_rrc_inactive_transition_report_required(const ngap_rrc_inactive_transition_report& report)
 {
   const ue_index_t ue_index = report.ue_index;
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool inactive_ue_exists = ue_ctxt_list.contains(ue_index);
+  const bool inactive_release_pending =
+      inactive_ue_exists and
+      (ue_ctxt_list[ue_index].release_requested or ue_ctxt_list[ue_index].release_scheduled);
+  const uint32_t inactive_precheck = srsran_proto_zig_ngap_rrc_inactive_report_precheck(
+      inactive_ue_exists ? 1 : 0, inactive_release_pending ? 1 : 0);
+  if (inactive_precheck == 1) {
+#else
   if (!ue_ctxt_list.contains(ue_index)) {
+#endif
     logger.warning("ue={}: Dropping RRCInactiveTransitionReport. UE context does not exist", ue_index);
     return launch_async([](coro_context<async_task<bool>>& ctx) {
       CORO_BEGIN(ctx);
@@ -1294,7 +1328,13 @@ ngap_impl::handle_rrc_inactive_transition_report_required(const ngap_rrc_inactiv
 
   ngap_ue_context& ue_ctxt = ue_ctxt_list[ue_index];
 
-  if (ue_ctxt.release_requested or ue_ctxt.release_scheduled) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      inactive_precheck == 2
+#else
+      ue_ctxt.release_requested or ue_ctxt.release_scheduled
+#endif
+  ) {
     ue_ctxt.logger.log_debug("Ignoring RRCInactiveTransitionReport. Cause: Release {} already pending",
                              ue_ctxt.release_scheduled ? "command" : "request");
     return launch_async([](coro_context<async_task<bool>>& ctx) {

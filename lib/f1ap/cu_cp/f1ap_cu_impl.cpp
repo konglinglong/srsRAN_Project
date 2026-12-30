@@ -36,6 +36,9 @@
 #include "srsran/cu_cp/cu_cp_types.h"
 #include "srsran/f1ap/f1ap_message.h"
 #include "srsran/ran/positioning/measurement_information.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_cp;
@@ -370,15 +373,27 @@ void f1ap_cu_impl::handle_initial_ul_rrc_message(const asn1::f1ap::init_ul_rrc_m
 void f1ap_cu_impl::handle_ul_rrc_message(const asn1::f1ap::ul_rrc_msg_transfer_s& msg)
 {
   f1ap_ue_context* ue_ctxt = ue_ctxt_list.find(int_to_gnb_cu_ue_f1ap_id(msg->gnb_cu_ue_f1ap_id));
+#ifdef SRSRAN_USE_ZIG_PROTO
+  f1c_ul_bearer_handler* bearer =
+      ue_ctxt != nullptr ? ue_ctxt->get_ul_bearer_manager().get_srb(int_to_srb_id(msg->srb_id)) : nullptr;
+  const uint32_t ul_rrc_precheck =
+      srsran_proto_zig_f1ap_cu_ul_rrc_precheck(ue_ctxt != nullptr ? 1 : 0, bearer != nullptr ? 1 : 0);
+  if (ul_rrc_precheck == 1) {
+#else
   if (ue_ctxt == nullptr) {
+#endif
     logger.warning("cu_ue={} du_ue={}: Dropping \"ULRRCMessageTransfer\". UE context does not exist",
                    msg->gnb_cu_ue_f1ap_id,
                    msg->gnb_du_ue_f1ap_id);
     return;
   }
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (ul_rrc_precheck == 2) {
+#else
   f1c_ul_bearer_handler* bearer = ue_ctxt->get_ul_bearer_manager().get_srb(int_to_srb_id(msg->srb_id));
   if (bearer == nullptr) {
+#endif
     logger.warning("cu_ue={} du_ue={}: Dropping \"ULRRCMessageTransfer\". Cause: SRB{} has not been activated",
                    msg->gnb_cu_ue_f1ap_id,
                    msg->gnb_du_ue_f1ap_id,
@@ -390,7 +405,16 @@ void f1ap_cu_impl::handle_ul_rrc_message(const asn1::f1ap::ul_rrc_msg_transfer_s
 
 void f1ap_cu_impl::handle_ue_context_release_request(const asn1::f1ap::ue_context_release_request_s& msg)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool release_ue_exists = ue_ctxt_list.contains(int_to_gnb_cu_ue_f1ap_id(msg->gnb_cu_ue_f1ap_id));
+  const bool release_marked =
+      release_ue_exists and ue_ctxt_list[int_to_gnb_cu_ue_f1ap_id(msg->gnb_cu_ue_f1ap_id)].marked_for_release;
+  const uint32_t release_precheck = srsran_proto_zig_f1ap_cu_release_request_precheck(
+      release_ue_exists ? 1 : 0, release_marked ? 1 : 0);
+  if (release_precheck == 1) {
+#else
   if (!ue_ctxt_list.contains(int_to_gnb_cu_ue_f1ap_id(msg->gnb_cu_ue_f1ap_id))) {
+#endif
     logger.warning("cu_ue={} du_ue={}: Dropping \"UeContextReleaseRequest\". UE context does not exist",
                    msg->gnb_cu_ue_f1ap_id,
                    msg->gnb_du_ue_f1ap_id);
@@ -399,7 +423,13 @@ void f1ap_cu_impl::handle_ue_context_release_request(const asn1::f1ap::ue_contex
 
   f1ap_ue_context& ue_ctxt = ue_ctxt_list[int_to_gnb_cu_ue_f1ap_id(msg->gnb_cu_ue_f1ap_id)];
 
-  if (ue_ctxt.marked_for_release) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      release_precheck == 2
+#else
+      ue_ctxt.marked_for_release
+#endif
+  ) {
     // UE context is already being released. Ignore the request.
     ue_ctxt.logger.log_debug("\"UeContextReleaseRequest\" ignored. UE context release procedure has already started");
     return;

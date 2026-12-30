@@ -1972,3 +1972,41 @@ pub export fn srsran_proto_zig_ngap_should_update_amf_id(current_valid: c_int, c
 pub export fn srsran_proto_zig_f1ap_du_ue_context_setup_dispatch(du_id_present: c_int, ue_found: c_int) callconv(.c) u32 {
     return if (du_id_present != 0 and ue_found != 0) 1 else 2;
 }
+
+pub export fn srsran_proto_zig_ngap_ue_release_request_precheck(
+    ue_exists: c_int,
+    amf_id_valid: c_int,
+    release_pending: c_int,
+) callconv(.c) u32 {
+    if (ue_exists == 0) return 1;
+    if (amf_id_valid == 0) return 2;
+    if (release_pending != 0) return 3;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_ngap_rrc_inactive_report_precheck(ue_exists: c_int, release_pending: c_int) callconv(.c) u32 {
+    if (ue_exists == 0) return 1;
+    if (release_pending != 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_cu_ul_rrc_precheck(ue_found: c_int, bearer_found: c_int) callconv(.c) u32 {
+    if (ue_found == 0) return 1;
+    if (bearer_found == 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_cu_release_request_precheck(ue_found: c_int, marked_for_release: c_int) callconv(.c) u32 {
+    if (ue_found == 0) return 1;
+    if (marked_for_release != 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_e1ap_cu_up_inactivity_action(activity_level: u32) callconv(.c) u32 {
+    return switch (activity_level) {
+        0 => 0,
+        1 => 1,
+        2 => 2,
+        else => 3,
+    };
+}
