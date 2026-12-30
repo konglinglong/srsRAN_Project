@@ -815,7 +815,14 @@ srsran::srs_cu_cp::meas_report_quant_to_rrc_asn1(const rrc_meas_report_quant& me
 asn1::rrc_nr::nr_rs_type_e srsran::srs_cu_cp::rrc_nr_rs_type_to_asn1(const rrc_nr_rs_type& rs_type)
 {
   asn1::rrc_nr::nr_rs_type_e asn1_rs_type;
-
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped = srsran_proto_zig_rrc_nr_rs_type_to_asn1(static_cast<uint32_t>(rs_type));
+  if (mapped == 0xffffffff) {
+    report_fatal_error("Invalid RRC NR RS type");
+  }
+  return static_cast<asn1::rrc_nr::nr_rs_type_e>(
+      static_cast<asn1::rrc_nr::nr_rs_type_opts::options>(mapped));
+#else
   switch (rs_type) {
     case rrc_nr_rs_type::ssb:
       asn1_rs_type = asn1::rrc_nr::nr_rs_type_opts::options::ssb;
@@ -826,6 +833,7 @@ asn1::rrc_nr::nr_rs_type_e srsran::srs_cu_cp::rrc_nr_rs_type_to_asn1(const rrc_n
   }
 
   return asn1_rs_type;
+#endif
 }
 
 asn1::rrc_nr::report_interv_e srsran::srs_cu_cp::report_interval_to_asn1(uint32_t report_interval)

@@ -25,6 +25,9 @@
 #include "srsran/f1ap/f1ap_message.h"
 #include "srsran/ran/rb_id.h"
 #include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -84,6 +87,25 @@ void ue_context_release_procedure::send_ue_context_release_command()
 
 ue_index_t ue_context_release_procedure::create_ue_context_release_complete()
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t expected_du_id =
+      ue_ctxt.ue_ids.du_ue_f1ap_id ? gnb_du_ue_f1ap_id_to_uint(*ue_ctxt.ue_ids.du_ue_f1ap_id) : 0U;
+  const uint32_t received_du_id =
+      transaction_sink.successful() ? transaction_sink.response()->gnb_du_ue_f1ap_id : 0U;
+  const uint32_t validation = srsran_proto_zig_f1ap_validate_ue_context_release_complete(
+      transaction_sink.successful() ? 1 : 0,
+      ue_ctxt.ue_ids.du_ue_f1ap_id ? 1 : 0,
+      expected_du_id,
+      received_du_id);
+  if (validation == 0) {
+    return ue_ctxt.ue_ids.ue_index;
+  }
+  if (validation == 1) {
+    logger.error("{}: Procedure failed. Cause: gNB-DU-UE-F1AP-ID mismatch.",
+                 f1ap_ue_log_prefix{ue_ctxt.ue_ids, name()});
+    return ue_index_t::invalid;
+  }
+#else
   if (transaction_sink.successful()) {
     gnb_du_ue_f1ap_id_t du_ue_id = int_to_gnb_du_ue_f1ap_id(transaction_sink.response()->gnb_du_ue_f1ap_id);
     if (!ue_ctxt.ue_ids.du_ue_f1ap_id || du_ue_id != *ue_ctxt.ue_ids.du_ue_f1ap_id) {
@@ -93,6 +115,7 @@ ue_index_t ue_context_release_procedure::create_ue_context_release_complete()
     }
     return ue_ctxt.ue_ids.ue_index;
   }
+#endif
 
   logger.warning("{}: Procedure failed. Cause: {}",
                  f1ap_ue_log_prefix{ue_ctxt.ue_ids, name()},

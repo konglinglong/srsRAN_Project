@@ -365,6 +365,29 @@ uint32_t srsran_proto_zig_f1ap_du_ue_context_mod_response_presence(uint32_t drbs
                                                                    int      full_cfg_present,
                                                                    int      serving_cell_mo_list_present);
 
+
+/* E1AP PDU session type to ASN.1 options tag (unknown maps to ethernet = 3). */
+uint32_t srsran_proto_zig_e1ap_pdu_session_type_to_asn1(uint32_t common_type);
+
+/* E1AP cause normalization: returns 0 radio_network, 1 transport, 2 protocol, 3 misc,
+   or 0xffffffff for unsupported choice. */
+uint32_t srsran_proto_zig_e1ap_cause_normalize(uint32_t asn1_tag, uint32_t value, uint32_t* out_value);
+
+/* RRC NR-RS-Type to ASN.1 options tag (ssb = 0, csi_rs = 1). */
+uint32_t srsran_proto_zig_rrc_nr_rs_type_to_asn1(uint32_t rs_type);
+
+/* F1AP UE Context Release Complete validation.
+   Returns 0 success, 1 gNB-DU-UE-F1AP-ID mismatch, 2 transaction failed/timeout. */
+uint32_t srsran_proto_zig_f1ap_validate_ue_context_release_complete(int      transaction_success,
+                                                                     int      expected_du_id_present,
+                                                                     uint32_t expected_du_id,
+                                                                     uint32_t received_du_id);
+
+
+/* E2SM-KPM no-measurement-data record action.
+   Returns 0 no action (UEs present), 1 integer 0, 2 real 0, 3 not_satisfied, 4 no_value. */
+uint32_t srsran_proto_zig_e2sm_kpm_no_meas_record_action(int ues_empty, uint32_t value_type);
+
 #ifdef __cplusplus
 }
 #endif

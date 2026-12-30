@@ -21,6 +21,9 @@
  */
 
 #include "e2sm_kpm_cu_meas_provider_impl.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace asn1::e2ap;
 using namespace asn1::e2sm;
@@ -147,6 +150,32 @@ bool e2sm_kpm_cu_meas_provider_impl::handle_no_meas_data_available(
     std::vector<asn1::e2sm::meas_record_item_c>&   items,
     asn1::e2sm::meas_record_item_c::types::options value_type)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t action = srsran_proto_zig_e2sm_kpm_no_meas_record_action(
+      ues.empty() ? 1 : 0, static_cast<uint32_t>(value_type));
+  if (action == 0) {
+    return false;
+  }
+  // Fill with zero if E2 Node Measurement (Report Style 1)
+  meas_record_item_c meas_record_item;
+  switch (action) {
+    case 1:
+      meas_record_item.set_integer() = 0;
+      break;
+    case 2:
+      meas_record_item.set_real();
+      meas_record_item.real().value = 0;
+      break;
+    case 3:
+      meas_record_item.set_not_satisfied();
+      break;
+    default:
+      meas_record_item.set_no_value();
+      break;
+  }
+  items.push_back(meas_record_item);
+  return true;
+#else
   if (ues.empty()) {
     // Fill with zero if E2 Node Measurement (Report Style 1)
     meas_record_item_c meas_record_item;
@@ -164,6 +193,7 @@ bool e2sm_kpm_cu_meas_provider_impl::handle_no_meas_data_available(
     return true;
   }
   return false;
+#endif
 }
 
 float e2sm_kpm_cu_meas_provider_impl::bytes_to_kbits(float value)

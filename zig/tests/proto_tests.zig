@@ -412,3 +412,30 @@ test "M6 F1AP setup validation and DU UE context modification response presence"
         proto.srsran_proto_zig_f1ap_du_ue_context_mod_response_presence(0, 0, 0, 0, 0, 0, 0, 0),
     );
 }
+
+test "M6 E1AP pdu session/cause, RRC RS type and F1AP release validation" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_pdu_session_type_to_asn1(0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e1ap_pdu_session_type_to_asn1(2));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e1ap_pdu_session_type_to_asn1(9));
+
+    var value: u32 = 0;
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e1ap_cause_normalize(2, 77, &value));
+    try std.testing.expectEqual(@as(u32, 77), value);
+    try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_e1ap_cause_normalize(4, 0, &value));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_nr_rs_type_to_asn1(1));
+    try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_rrc_nr_rs_type_to_asn1(2));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_validate_ue_context_release_complete(1, 1, 5, 5));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_validate_ue_context_release_complete(1, 1, 5, 6));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_validate_ue_context_release_complete(1, 0, 5, 5));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_validate_ue_context_release_complete(0, 1, 5, 5));
+}
+
+test "M6 E2SM-KPM no measurement data action" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_no_meas_record_action(0, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_kpm_no_meas_record_action(1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e2sm_kpm_no_meas_record_action(1, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e2sm_kpm_no_meas_record_action(1, 3));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_e2sm_kpm_no_meas_record_action(1, 2));
+}

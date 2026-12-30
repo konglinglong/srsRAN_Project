@@ -254,6 +254,11 @@ inline void fill_asn1_drb_to_setup_item(asn1::e1ap::drb_to_setup_item_ng_ran_s& 
 
 inline asn1::e1ap::pdu_session_type_e pdu_session_type_to_asn1(const pdu_session_type_t& pdu_session_type)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  return static_cast<asn1::e1ap::pdu_session_type_e>(
+      static_cast<asn1::e1ap::pdu_session_type_opts::options>(
+          srsran_proto_zig_e1ap_pdu_session_type_to_asn1(static_cast<uint32_t>(pdu_session_type))));
+#else
   switch (pdu_session_type) {
     case pdu_session_type_t::ipv4:
       return asn1::e1ap::pdu_session_type_e::ipv4;
@@ -264,6 +269,7 @@ inline asn1::e1ap::pdu_session_type_e pdu_session_type_to_asn1(const pdu_session
     default:
       return asn1::e1ap::pdu_session_type_e::ethernet;
   }
+#endif
 }
 
 inline void fill_asn1_bearer_context_setup_request(asn1::e1ap::bearer_context_setup_request_s& asn1_request,

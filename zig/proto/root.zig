@@ -1423,3 +1423,40 @@ pub export fn srsran_proto_zig_f1ap_du_ue_context_mod_response_presence(
     if (serving_cell_mo_list_present != 0) mask |= 1 << 6;
     return mask;
 }
+
+pub export fn srsran_proto_zig_e1ap_pdu_session_type_to_asn1(common_type: u32) callconv(.c) u32 {
+    return if (common_type <= 3) common_type else 3;
+}
+
+pub export fn srsran_proto_zig_e1ap_cause_normalize(
+    asn1_tag: u32,
+    value: u32,
+    out_value_opt: ?*u32,
+) callconv(.c) u32 {
+    return srsran_proto_zig_f1ap_cause_normalize(asn1_tag, value, out_value_opt);
+}
+
+pub export fn srsran_proto_zig_rrc_nr_rs_type_to_asn1(rs_type: u32) callconv(.c) u32 {
+    return if (rs_type <= 1) rs_type else 0xffffffff;
+}
+
+pub export fn srsran_proto_zig_f1ap_validate_ue_context_release_complete(
+    transaction_success: c_int,
+    expected_du_id_present: c_int,
+    expected_du_id: u32,
+    received_du_id: u32,
+) callconv(.c) u32 {
+    if (transaction_success == 0) return 2;
+    if (expected_du_id_present == 0 or received_du_id != expected_du_id) return 1;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_e2sm_kpm_no_meas_record_action(ues_empty: c_int, value_type: u32) callconv(.c) u32 {
+    if (ues_empty == 0) return 0;
+    return switch (value_type) {
+        0 => 1, // integer
+        1 => 2, // real
+        3 => 3, // not_satisfied
+        else => 4, // no_value
+    };
+}

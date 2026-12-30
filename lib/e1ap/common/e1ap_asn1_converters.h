@@ -1150,6 +1150,40 @@ inline e1ap_cause_t asn1_to_cause(asn1::e1ap::cause_c e1ap_cause)
 {
   e1ap_cause_t cause;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  uint32_t value          = 0;
+  const uint32_t norm_tag = srsran_proto_zig_e1ap_cause_normalize(
+      static_cast<uint32_t>(e1ap_cause.type().value),
+      e1ap_cause.type() == asn1::e1ap::cause_c::types_opts::radio_network
+          ? static_cast<uint32_t>(e1ap_cause.radio_network().value)
+          : e1ap_cause.type() == asn1::e1ap::cause_c::types_opts::transport
+                ? static_cast<uint32_t>(e1ap_cause.transport().value)
+                : e1ap_cause.type() == asn1::e1ap::cause_c::types_opts::protocol
+                      ? static_cast<uint32_t>(e1ap_cause.protocol().value)
+                      : e1ap_cause.type() == asn1::e1ap::cause_c::types_opts::misc
+                            ? static_cast<uint32_t>(e1ap_cause.misc().value)
+                            : 0,
+      &value);
+  if (norm_tag == 0xffffffff) {
+    report_fatal_error("Cannot convert E1AP ASN.1 cause {} to common type",
+                       fmt::underlying(e1ap_cause.type().value));
+  }
+  switch (norm_tag) {
+    case 0:
+      cause = static_cast<e1ap_cause_radio_network_t>(value);
+      break;
+    case 1:
+      cause = static_cast<e1ap_cause_transport_t>(value);
+      break;
+    case 2:
+      cause = static_cast<cause_protocol_t>(value);
+      break;
+    default:
+      cause = static_cast<cause_misc_t>(value);
+      break;
+  }
+  return cause;
+#else
   switch (e1ap_cause.type()) {
     case asn1::e1ap::cause_c::types_opts::radio_network:
       cause = static_cast<e1ap_cause_radio_network_t>(e1ap_cause.radio_network().value);
@@ -1168,6 +1202,7 @@ inline e1ap_cause_t asn1_to_cause(asn1::e1ap::cause_c e1ap_cause)
   }
 
   return cause;
+#endif
 }
 
 /// \brief Convert \c e1ap_cause_t type to E1AP ASN.1 cause.
