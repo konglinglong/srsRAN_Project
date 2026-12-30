@@ -2171,3 +2171,34 @@ pub export fn srsran_proto_zig_cu_cp_du_ue_lookup_precheck(ue_exists: c_int) cal
 pub export fn srsran_proto_zig_rrc_reest_security_action(algos_selected: c_int) callconv(.c) u32 {
     return if (algos_selected != 0) 1 else 0;
 }
+
+pub export fn srsran_proto_zig_f1ap_cu_initial_ul_rrc_action(
+    cgi_valid: c_int,
+    crnti_valid: c_int,
+    cu_id_valid: c_int,
+) callconv(.c) u32 {
+    if (cgi_valid == 0) return 1;
+    if (crnti_valid == 0) return 2;
+    if (cu_id_valid == 0) return 3;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_ngap_ng_setup_misconfig_action(
+    cause_is_misc: c_int,
+    misc_is_unknown_plmn: c_int,
+) callconv(.c) u32 {
+    return if (cause_is_misc != 0 and misc_is_unknown_plmn != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_cfg_update_result_action(
+    aborted: c_int,
+    has_value: c_int,
+    type_valid: c_int,
+) callconv(.c) u32 {
+    if (aborted != 0 or has_value == 0 or type_valid == 0) return 0;
+    return 1;
+}
+
+pub export fn srsran_proto_zig_e2sm_kpm_clear_rlc_metrics_action(elapsed_ms: i64) callconv(.c) u32 {
+    return if (elapsed_ms > 1000) 1 else 0;
+}

@@ -201,7 +201,14 @@ void e2sm_kpm_du_meas_provider_impl::clear_rlc_metrics()
   auto time_since_last_clear =
       std::chrono::duration_cast<std::chrono::milliseconds>(current_time - last_rlc_metrics_clear_time);
 
-  if (time_since_last_clear.count() <= 1000) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e2sm_kpm_clear_rlc_metrics_action(
+          static_cast<int64_t>(time_since_last_clear.count())) == 0
+#else
+      time_since_last_clear.count() <= 1000
+#endif
+  ) {
     return;
   }
 

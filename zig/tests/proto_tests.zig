@@ -849,3 +849,22 @@ test "M6 NGAP DL NAS/init context, CU-CP DU context and RRC reest security decis
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_reest_security_action(1));
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_reest_security_action(0));
 }
+
+test "M6 F1AP initial UL RRC, NGAP misconfig, F1AP cfg update result and E2SM clear metrics decisions" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_cu_initial_ul_rrc_action(0, 1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_cu_initial_ul_rrc_action(1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_f1ap_cu_initial_ul_rrc_action(1, 1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_cu_initial_ul_rrc_action(1, 1, 1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_ng_setup_misconfig_action(0, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_ng_setup_misconfig_action(1, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_ng_setup_misconfig_action(1, 1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_cfg_update_result_action(1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_cfg_update_result_action(0, 0, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_cfg_update_result_action(0, 1, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_cfg_update_result_action(0, 1, 1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_clear_rlc_metrics_action(1000));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_kpm_clear_rlc_metrics_action(1001));
+}

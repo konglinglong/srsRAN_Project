@@ -101,6 +101,28 @@ gnbdu_config_update_response f1ap_du_gnbdu_config_update_procedure::generate_du_
   gnbdu_config_update_response resp;
   resp.result = false;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool aborted  = transaction.aborted();
+  bool       has_value = false;
+  bool       type_valid = false;
+  if (not aborted) {
+    const f1ap_transaction_response& cu_pdu_response = transaction.response();
+    has_value                                        = cu_pdu_response.has_value();
+    if (has_value) {
+      const uint32_t expected = static_cast<uint32_t>(
+          f1ap_elem_procs_o::successful_outcome_c::types_opts::gnb_du_cfg_upd_ack);
+      type_valid = srsran_proto_zig_protocol_outcome_valid(
+                       1,
+                       static_cast<uint32_t>(cu_pdu_response.value().value.type().value),
+                       expected,
+                       expected) != 0;
+    }
+  }
+  if (srsran_proto_zig_f1ap_du_cfg_update_result_action(
+          aborted ? 1 : 0, has_value ? 1 : 0, type_valid ? 1 : 0) == 0) {
+    return resp;
+  }
+#else
   if (transaction.aborted()) {
     // Timeout or cancellation case.
     return resp;
@@ -112,16 +134,6 @@ gnbdu_config_update_response f1ap_du_gnbdu_config_update_procedure::generate_du_
     return resp;
   }
 
-#ifdef SRSRAN_USE_ZIG_PROTO
-  const uint32_t expected = static_cast<uint32_t>(
-      f1ap_elem_procs_o::successful_outcome_c::types_opts::gnb_du_cfg_upd_ack);
-  if (srsran_proto_zig_protocol_outcome_valid(1,
-                                              static_cast<uint32_t>(cu_pdu_response.value().value.type().value),
-                                              expected,
-                                              expected) == 0) {
-    return resp;
-  }
-#else
   if (cu_pdu_response.value().value.type().value !=
       f1ap_elem_procs_o::successful_outcome_c::types_opts::gnb_du_cfg_upd_ack) {
     // Invalid response type.

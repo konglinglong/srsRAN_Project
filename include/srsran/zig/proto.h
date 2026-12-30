@@ -715,6 +715,19 @@ uint32_t srsran_proto_zig_cu_cp_du_ue_lookup_precheck(int ue_exists);
 /* RRC reestablishment security action: 1 verify short MAC, 0 reject missing security context. */
 uint32_t srsran_proto_zig_rrc_reest_security_action(int algos_selected);
 
+
+/* F1AP CU InitialULRRCMessageTransfer precheck: 0 proceed, 1 invalid CGI, 2 invalid C-RNTI, 3 CU UE F1AP ID allocation failure. */
+uint32_t srsran_proto_zig_f1ap_cu_initial_ul_rrc_action(int cgi_valid, int crnti_valid, int cu_id_valid);
+
+/* NGAP NG Setup misconfiguration decision: 1 if misc cause is unknown PLMN/SNPN. */
+uint32_t srsran_proto_zig_ngap_ng_setup_misconfig_action(int cause_is_misc, int misc_is_unknown_plmn);
+
+/* F1AP DU gNB-DU configuration update result action: 0 failure, 1 success. */
+uint32_t srsran_proto_zig_f1ap_du_cfg_update_result_action(int aborted, int has_value, int type_valid);
+
+/* E2SM-KPM RLC metrics clear action: 0 keep, 1 clear (older than 1000 ms). */
+uint32_t srsran_proto_zig_e2sm_kpm_clear_rlc_metrics_action(int64_t elapsed_ms);
+
 #ifdef __cplusplus
 }
 #endif

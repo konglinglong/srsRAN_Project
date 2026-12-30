@@ -240,6 +240,12 @@ ngap_ng_setup_result ng_setup_procedure::create_ng_setup_result()
 
 bool ng_setup_procedure::is_failure_misconfiguration(const cause_c& cause)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const bool is_misc = cause.type() == cause_c::types_opts::misc;
+  return srsran_proto_zig_ngap_ng_setup_misconfig_action(
+             is_misc ? 1 : 0,
+             (is_misc and cause.misc() == asn1::ngap::cause_misc_opts::unknown_plmn_or_sn_pn) ? 1 : 0) != 0;
+#else
   switch (cause.type()) {
     case cause_c::types_opts::radio_network:
       return false;
@@ -255,4 +261,5 @@ bool ng_setup_procedure::is_failure_misconfiguration(const cause_c& cause)
       break;
   }
   return false;
+#endif
 }

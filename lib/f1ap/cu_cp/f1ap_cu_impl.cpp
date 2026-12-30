@@ -292,13 +292,25 @@ void f1ap_cu_impl::handle_initial_ul_rrc_message(const asn1::f1ap::init_ul_rrc_m
   const gnb_du_ue_f1ap_id_t du_ue_id = int_to_gnb_du_ue_f1ap_id(msg->gnb_du_ue_f1ap_id);
 
   expected<nr_cell_global_id_t> cgi = cgi_from_asn1(msg->nr_cgi);
-  if (not cgi.has_value()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_f1ap_cu_initial_ul_rrc_action(cgi.has_value() ? 1 : 0, 1, 1) == 1
+#else
+      not cgi.has_value()
+#endif
+  ) {
     logger.warning("du_ue={}: Dropping \"InitialULRRCMessageTransfer\". Invalid CGI", fmt::underlying(du_ue_id));
     return;
   }
 
   rnti_t crnti = to_rnti(msg->c_rnti);
-  if (crnti == rnti_t::INVALID_RNTI) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_f1ap_cu_initial_ul_rrc_action(1, crnti != rnti_t::INVALID_RNTI ? 1 : 0, 1) == 2
+#else
+      crnti == rnti_t::INVALID_RNTI
+#endif
+  ) {
     logger.warning("du_ue={}: Dropping \"InitialULRRCMessageTransfer\". Cause: Invalid C-RNTI",
                    fmt::underlying(du_ue_id));
     return;
@@ -315,7 +327,13 @@ void f1ap_cu_impl::handle_initial_ul_rrc_message(const asn1::f1ap::init_ul_rrc_m
   }
 
   const gnb_cu_ue_f1ap_id_t cu_ue_f1ap_id = ue_ctxt_list.allocate_gnb_cu_ue_f1ap_id();
-  if (cu_ue_f1ap_id == gnb_cu_ue_f1ap_id_t::invalid) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_f1ap_cu_initial_ul_rrc_action(1, 1, cu_ue_f1ap_id != gnb_cu_ue_f1ap_id_t::invalid ? 1 : 0) == 3
+#else
+      cu_ue_f1ap_id == gnb_cu_ue_f1ap_id_t::invalid
+#endif
+  ) {
     logger.warning("du_ue={}: Dropping \"InitialULRRCMessageTransfer\". Cause: Failed to allocate CU-UE-F1AP-ID",
                    fmt::underlying(du_ue_id));
     return;
