@@ -1734,3 +1734,30 @@ pub export fn srsran_proto_zig_cu_cp_meas_config_reason(
     if (has_ncells == 0 and periodic_report_enabled == 0) return 3;
     return 0;
 }
+
+pub export fn srsran_proto_zig_f1ap_du_ue_context_setup_response_presence(
+    srbs_setup_list_present: c_int,
+    drbs_setup_count: u32,
+    drbs_failed_count: u32,
+    full_cfg_present: c_int,
+    c_rnti_present: c_int,
+    serving_cell_mo_list_present: c_int,
+) callconv(.c) u32 {
+    var mask: u32 = 0;
+    if (srbs_setup_list_present != 0) mask |= 1 << 0;
+    if (drbs_setup_count != 0) mask |= 1 << 1;
+    if (drbs_failed_count != 0) mask |= 1 << 2;
+    if (full_cfg_present != 0) mask |= 1 << 3;
+    if (c_rnti_present != 0) mask |= 1 << 4;
+    if (serving_cell_mo_list_present != 0) mask |= 1 << 5;
+    return mask;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_release_rrc_srb_decision(
+    srb_id_present: c_int,
+    srb_found: c_int,
+) callconv(.c) u32 {
+    if (srb_id_present == 0) return 0;
+    if (srb_found == 0) return 1;
+    return 2;
+}

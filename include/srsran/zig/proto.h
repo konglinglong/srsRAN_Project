@@ -515,6 +515,21 @@ uint32_t srsran_proto_zig_cu_cp_meas_config_reason(int cell_exists,
                                                    int has_ncells,
                                                    int periodic_report_enabled);
 
+
+/* F1AP DU UE Context Setup Response presence bitmask.
+   bits: 0 srbs_setup_list, 1 drbs_setup_list, 2 drbs_failed_to_be_setup_list,
+   3 full_cfg, 4 c_rnti, 5 serving_cell_mo_encoded_in_cgc_list. */
+uint32_t srsran_proto_zig_f1ap_du_ue_context_setup_response_presence(int      srbs_setup_list_present,
+                                                                      uint32_t drbs_setup_count,
+                                                                      uint32_t drbs_failed_count,
+                                                                      int      full_cfg_present,
+                                                                      int      c_rnti_present,
+                                                                      int      serving_cell_mo_list_present);
+
+/* F1AP DU UE context release RRC container SRB selection.
+   Returns 0 missing SRB-ID IE, 1 SRB not found, 2 deliver via SRB. */
+uint32_t srsran_proto_zig_f1ap_du_release_rrc_srb_decision(int srb_id_present, int srb_found);
+
 #ifdef __cplusplus
 }
 #endif

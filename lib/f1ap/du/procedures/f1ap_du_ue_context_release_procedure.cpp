@@ -26,6 +26,9 @@
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/f1ap/f1ap_message.h"
 #include "srsran/support/async/async_no_op_task.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "srsran/support/async/async_timer.h"
 
 using namespace srsran;
@@ -97,6 +100,23 @@ void f1ap_du_ue_context_release_procedure::operator()(coro_context<async_task<vo
 async_task<bool> f1ap_du_ue_context_release_procedure::handle_rrc_container()
 {
   f1c_bearer* srb = nullptr;
+#ifdef SRSRAN_USE_ZIG_PROTO
+  srb_id_t srb_id = srb_id_t::nulltype;
+  if (msg->srb_id_present) {
+    srb_id = int_to_srb_id(msg->srb_id);
+    srb    = ue.bearers.find_srb(srb_id);
+  }
+  const uint32_t srb_decision = srsran_proto_zig_f1ap_du_release_rrc_srb_decision(
+      msg->srb_id_present ? 1 : 0, srb != nullptr ? 1 : 0);
+  if (srb_decision == 0) {
+    logger.error("{}: Discarding RRC container. Cause: SRB-ID not defined", f1ap_log_prefix{ue.context, name()});
+    return launch_no_op_task(false);
+  }
+  if (srb_decision == 1) {
+    logger.error("{}: Discarding RRC container. Cause: {} not found", f1ap_log_prefix{ue.context, name()}, srb_id);
+    return launch_no_op_task(false);
+  }
+#else
   if (msg->srb_id_present) {
     srb_id_t srb_id = int_to_srb_id(msg->srb_id);
     srb             = ue.bearers.find_srb(srb_id);
@@ -111,6 +131,7 @@ async_task<bool> f1ap_du_ue_context_release_procedure::handle_rrc_container()
     // Handle Error.
     return launch_no_op_task(false);
   }
+#endif
 
   const f1ap_du_cell_context& cell_ctx = du_ctxt.served_cells[ue.context.sp_cell_index];
   std::chrono::milliseconds   timeout  = rrc_container_delivery_timeout + cell_ctx.ntn_link_rtt;

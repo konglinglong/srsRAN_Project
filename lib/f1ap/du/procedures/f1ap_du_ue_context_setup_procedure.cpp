@@ -301,6 +301,18 @@ void f1ap_du_ue_context_setup_procedure::send_ue_context_setup_response()
   resp->gnb_du_ue_f1ap_id = gnb_du_ue_f1ap_id_to_uint(ue->context.gnb_du_ue_f1ap_id);
   resp->gnb_cu_ue_f1ap_id = gnb_cu_ue_f1ap_id_to_uint(ue->context.gnb_cu_ue_f1ap_id);
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  failed_drbs.insert(
+      failed_drbs.end(), du_ue_cfg_response.failed_drbs_setups.begin(), du_ue_cfg_response.failed_drbs_setups.end());
+  const uint32_t response_presence = srsran_proto_zig_f1ap_du_ue_context_setup_response_presence(
+      msg->srbs_to_be_setup_list_present ? 1 : 0,
+      static_cast<uint32_t>(du_ue_cfg_response.drbs_setup.size()),
+      static_cast<uint32_t>(failed_drbs.size()),
+      du_ue_cfg_response.full_config_present ? 1 : 0,
+      du_ue_create_response.has_value() ? 1 : 0,
+      msg->serving_cell_mo_list_present ? 1 : 0);
+#endif
+
   // Prepare DU to CU RRC Container.
   // > cellGroupConfig
   resp->du_to_cu_rrc_info.cell_group_cfg = du_ue_cfg_response.cell_group_cfg.copy();
@@ -308,20 +320,32 @@ void f1ap_du_ue_context_setup_procedure::send_ue_context_setup_response()
   resp->du_to_cu_rrc_info.meas_gap_cfg = du_ue_cfg_response.meas_gap_cfg.copy();
 
   // > Check if DU-to-CU RRC Container is a full cellGroupConfig or a delta.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if ((response_presence & (1U << 3)) != 0) {
+#else
   if (du_ue_cfg_response.full_config_present) {
+#endif
     resp->full_cfg_present = true;
     resp->full_cfg.value   = asn1::f1ap::full_cfg_opts::full;
   }
 
   // > If the C-RNTI IE is included in the UE CONTEXT SETUP RESPONSE, the gNB-CU shall consider that the C-RNTI has
   // been allocated by the gNB-DU for this UE context.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if ((response_presence & (1U << 4)) != 0) {
+#else
   if (du_ue_create_response.has_value()) {
+#endif
     resp->c_rnti_present = true;
     resp->c_rnti         = to_value(du_ue_create_response->crnti);
   }
 
   // > SRBs setup list.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  resp->srbs_setup_list_present = (response_presence & (1U << 0)) != 0;
+#else
   resp->srbs_setup_list_present = msg->srbs_to_be_setup_list_present;
+#endif
   if (resp->srbs_setup_list_present) {
     resp->srbs_setup_list.resize(msg->srbs_to_be_setup_list.size());
     for (unsigned i = 0; i != resp->srbs_setup_list.size(); ++i) {
@@ -334,15 +358,29 @@ void f1ap_du_ue_context_setup_procedure::send_ue_context_setup_response()
   }
 
   // > DRBs setup List.
-  resp->drbs_setup_list         = make_drbs_setup_list(du_ue_cfg_response.drbs_setup);
+  resp->drbs_setup_list = make_drbs_setup_list(du_ue_cfg_response.drbs_setup);
+#ifdef SRSRAN_USE_ZIG_PROTO
+  resp->drbs_setup_list_present = (response_presence & (1U << 1)) != 0;
+#else
   resp->drbs_setup_list_present = resp->drbs_setup_list.size() > 0;
   // > DRBs-FailedToBeSetup-List.
   failed_drbs.insert(
       failed_drbs.end(), du_ue_cfg_response.failed_drbs_setups.begin(), du_ue_cfg_response.failed_drbs_setups.end());
-  resp->drbs_failed_to_be_setup_list         = make_drbs_failed_to_be_setup_list(failed_drbs);
+#endif
+  resp->drbs_failed_to_be_setup_list = make_drbs_failed_to_be_setup_list(failed_drbs);
+#ifdef SRSRAN_USE_ZIG_PROTO
+  resp->drbs_failed_to_be_setup_list_present = (response_presence & (1U << 2)) != 0;
+#else
   resp->drbs_failed_to_be_setup_list_present = resp->drbs_failed_to_be_setup_list.size() > 0;
+#endif
 
-  if (msg->serving_cell_mo_list_present) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      (response_presence & (1U << 5)) != 0
+#else
+      msg->serving_cell_mo_list_present
+#endif
+  ) {
     // > ServingCellMO-encoded-in-CGC List.
     resp->serving_cell_mo_encoded_in_cgc_list_present = true;
     resp->serving_cell_mo_encoded_in_cgc_list =

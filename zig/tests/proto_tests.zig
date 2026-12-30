@@ -579,3 +579,15 @@ test "M6 CU-CP DU PLMN/cell-count and measurement config decisions" {
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_meas_config_reason(1, 0, 1, 1));
     try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_cu_cp_meas_config_reason(1, 1, 0, 0));
 }
+
+test "M6 F1AP DU setup response presence and release RRC SRB decision" {
+    const mask = proto.srsran_proto_zig_f1ap_du_ue_context_setup_response_presence(1, 2, 1, 1, 1, 1);
+    try std.testing.expectEqual(@as(u32, 0b111111), mask);
+    try std.testing.expectEqual(
+        @as(u32, 0),
+        proto.srsran_proto_zig_f1ap_du_ue_context_setup_response_presence(0, 0, 0, 0, 0, 0),
+    );
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_release_rrc_srb_decision(0, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_release_rrc_srb_decision(1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_du_release_rrc_srb_decision(1, 1));
+}
