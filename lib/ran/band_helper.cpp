@@ -34,6 +34,9 @@
 #include "srsran/support/math/math_utils.h"
 #include "srsran/support/srsran_assert.h"
 #include "fmt/std.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -761,6 +764,10 @@ static error_type<std::string> validate_band_n90(uint32_t arfcn, subcarrier_spac
 
 nr_band srsran::band_helper::get_band_from_dl_arfcn(uint32_t arfcn_f_ref)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return static_cast<nr_band>(srsran_ran_zig_band_from_dl_arfcn(arfcn_f_ref));
+#endif
+
   // As per Table 5.4.2.3-1, TS 38.104, v17.8.0, band n28 has an additional ARFCN value outside the interval of step 20.
   const uint32_t arfcn_n28 = 155608U;
   if (arfcn_f_ref == arfcn_n28) {
@@ -880,6 +887,10 @@ srsran::band_helper::is_ul_arfcn_valid_given_band(nr_band band, uint32_t arfcn_f
 
 uint32_t srsran::band_helper::get_ul_arfcn_from_dl_arfcn(uint32_t dl_arfcn, std::optional<nr_band> band)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_band_ul_arfcn_from_dl(dl_arfcn, band.has_value() ? static_cast<unsigned>(*band) : 0U);
+#endif
+
   // NOTE: The procedure implemented in this function is implementation-defined.
   const nr_band operating_band = band.value_or(get_band_from_dl_arfcn(dl_arfcn));
 
@@ -913,6 +924,10 @@ uint32_t srsran::band_helper::get_ul_arfcn_from_dl_arfcn(uint32_t dl_arfcn, std:
 
 double srsran::band_helper::nr_arfcn_to_freq(uint32_t nr_arfcn)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_band_arfcn_to_freq(nr_arfcn);
+#endif
+
   const nr_raster_params params = get_raster_params(nr_arfcn);
   if (not is_valid_raster_param(params)) {
     return 0.0;
@@ -922,6 +937,10 @@ double srsran::band_helper::nr_arfcn_to_freq(uint32_t nr_arfcn)
 
 uint32_t srsran::band_helper::freq_to_nr_arfcn(double freq)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_band_freq_to_arfcn(freq);
+#endif
+
   const nr_raster_params params = get_raster_params(freq);
   if (not is_valid_raster_param(params)) {
     return 0;
@@ -932,23 +951,39 @@ uint32_t srsran::band_helper::freq_to_nr_arfcn(double freq)
 
 bool srsran::band_helper::is_band_for_shared_spectrum(nr_band band)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_band_for_shared_spectrum(static_cast<unsigned>(band)) != 0;
+#endif
+
   // As per TS 38.104, Table 5.2-1, only bands where Note 3 or Note 4 apply.
   return band == nr_band::n46 or band == nr_band::n96 or band == nr_band::n102;
 }
 
 bool srsran::band_helper::is_band_40mhz_min_ch_bw_equivalent(nr_band band)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_band_40mhz_min_bw(static_cast<unsigned>(band)) != 0;
+#endif
+
   // As per TS 38.101, Table 5.2-1, only bands where Note 17 applies.
   return band == nr_band::n79 or band == nr_band::n104;
 }
 
 bool srsran::band_helper::is_ntn_band(nr_band band)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_band_is_ntn(static_cast<unsigned>(band)) != 0;
+#endif
+
   return band == nr_band::n254 or band == nr_band::n255 or band == nr_band::n256;
 }
 
 ssb_pattern_case srsran::band_helper::get_ssb_pattern(nr_band band, subcarrier_spacing scs)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return static_cast<ssb_pattern_case>(srsran_ran_zig_band_ssb_pattern(static_cast<unsigned>(band), static_cast<unsigned>(scs)));
+#endif
+
   // Look for the given band and SCS.
   for (const nr_band_ssb_scs_case& ssb_scs_case : nr_ssb_band_scs_case_table) {
     // As bands are in ascending order, do not waste more time if the current band is bigger.
@@ -967,6 +1002,14 @@ ssb_pattern_case srsran::band_helper::get_ssb_pattern(nr_band band, subcarrier_s
 
 uint8_t srsran::band_helper::get_ssb_l_max(nr_band band, subcarrier_spacing scs, uint32_t nr_arfcn)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  unsigned l_max = srsran_ran_zig_band_ssb_l_max(static_cast<unsigned>(band), static_cast<unsigned>(scs), nr_arfcn);
+  if (l_max == 0) {
+    report_fatal_error("SSB pattern case is invalid");
+  }
+  return static_cast<uint8_t>(l_max);
+#endif
+
   // As per TS 38.213, Section 4.1.
   switch (get_ssb_pattern(band, scs)) {
     case ssb_pattern_case::A:
@@ -1019,6 +1062,10 @@ subcarrier_spacing srsran::band_helper::get_most_suitable_ssb_scs(nr_band band, 
 
 duplex_mode srsran::band_helper::get_duplex_mode(nr_band band)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return static_cast<duplex_mode>(srsran_ran_zig_band_duplex(static_cast<unsigned>(band)));
+#endif
+
   // Look for the given band.
   for (const nr_operating_band& b : nr_operating_bands) {
     // Check if band and SCS match!
@@ -1038,6 +1085,11 @@ duplex_mode srsran::band_helper::get_duplex_mode(nr_band band)
 
 bool srsran::band_helper::is_paired_spectrum(nr_band band)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_assert(static_cast<unsigned>(srsran_ran_zig_band_duplex(static_cast<unsigned>(band))) < static_cast<unsigned>(duplex_mode::INVALID), "Returned invalid duplex MODE");
+  return srsran_ran_zig_band_is_paired(static_cast<unsigned>(band)) != 0;
+#endif
+
   const duplex_mode mode = get_duplex_mode(band);
   srsran_assert(mode < duplex_mode::INVALID, "Returned invalid duplex MODE");
   return mode == duplex_mode::FDD;
@@ -1060,6 +1112,11 @@ bool srsran::band_helper::is_unlicensed_band(nr_band band)
 
 frequency_range srsran::band_helper::get_freq_range(nr_band band)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_assert(band != nr_band::invalid, "Band must be a valid NR band.");
+  return static_cast<frequency_range>(srsran_ran_zig_band_freq_range(static_cast<unsigned>(band)));
+#endif
+
   srsran_assert(band != nr_band::invalid, "Band must be a valid NR band.");
   return (band <= nr_band::n104 || band == nr_band::n255 || band == nr_band::n256) ? frequency_range::FR1
                                                                                    : frequency_range::FR2;
@@ -1070,6 +1127,10 @@ double srsran::band_helper::get_abs_freq_point_a_from_f_ref(double             f
                                                             subcarrier_spacing scs,
                                                             uint32_t           offset_to_carrier)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_band_abs_point_a(f_ref, nof_rbs, static_cast<unsigned>(scs), offset_to_carrier);
+#endif
+
   // NOTE (i): It is unclear whether the SCS should always be 15kHz for FR1 (\ref get_abs_freq_point_a_from_center_freq
   // and see note).
   // NOTE (ii): TS 38.104, Section 5.4.2.2, reports <em>[...] The mapping must apply to at least one numerology
@@ -1092,6 +1153,10 @@ double srsran::band_helper::get_f_ref_from_abs_freq_point_a(double             a
                                                             subcarrier_spacing scs,
                                                             uint32_t           offset_to_carrier)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_band_f_ref_from_point_a(abs_freq_point_a, nof_rbs, static_cast<unsigned>(scs), offset_to_carrier);
+#endif
+
   // See notes in \ref get_abs_freq_point_a_from_f_ref.
 
   // Number of subcarriers in a RE.
@@ -1106,6 +1171,10 @@ double srsran::band_helper::get_f_ref_from_abs_freq_point_a(double             a
 
 unsigned srsran::band_helper::get_n_rbs_from_bw(bs_channel_bandwidth bw, subcarrier_spacing scs, frequency_range fr)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_band_n_rbs_from_bw(static_cast<unsigned>(bw), static_cast<unsigned>(scs), static_cast<unsigned>(fr));
+#endif
+
   // Search on the table \ref tx_bw_config_fr2 for the BS channel bandwidth and return the N_RB corresponding to SCS.
   if (fr == frequency_range::FR2) {
     // Return an invalid value in case the input parameters are not valid.

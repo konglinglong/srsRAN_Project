@@ -23,7 +23,11 @@
 #include "srsran/ran/ssb/ssb_gscn.h"
 #include "srsran/ran/band_helper_constants.h"
 #include <math.h>
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
+#ifndef SRSRAN_USE_ZIG_RAN
 using namespace srsran;
 using namespace band_helper;
 
@@ -316,3 +320,50 @@ std::optional<unsigned> srsran::band_helper::get_gscn_from_ss_ref(double ss_ref_
 
   return std::nullopt;
 }
+
+#else
+using namespace srsran;
+using namespace band_helper;
+
+error_type<std::string> srsran::band_helper::is_gscn_valid_given_band(unsigned gscn, nr_band band, subcarrier_spacing ssb_scs, bs_channel_bandwidth bw)
+{
+  unsigned first = 0, last = 0, step = 0;
+  int status = srsran_ran_zig_gscn_band_check(gscn, static_cast<unsigned>(band), static_cast<unsigned>(ssb_scs), bs_channel_bandwidth_to_MHz(bw), &first, &last, &step);
+  if (status == 0) {
+    return {};
+  }
+  if (status == 1) {
+    return make_unexpected(fmt::format("GSCN must be within the interval [{},{}], in steps of {}, for the chosen band", first, last, step));
+  }
+  return make_unexpected(fmt::format("GSCN {} is not valid for band {} with SSB SCS {}", gscn, fmt::underlying(band), fmt::underlying(ssb_scs)));
+}
+
+span<const unsigned> srsran::band_helper::get_gscn_special_raster_iterator(nr_band band, subcarrier_spacing ssb_scs)
+{
+  bool are_input_args_valid = ((band == nr_band::n34 or band == nr_band::n38 or band == nr_band::n39) and
+                               ssb_scs == subcarrier_spacing::kHz15) or
+                              band == nr_band::n46 or band == nr_band::n96 or band == nr_band::n102;
+  srsran_assert(are_input_args_valid, "This function cannot be used for band {} with SCS {}", fmt::underlying(band), scs_to_khz(ssb_scs));
+  size_t len = 0;
+  const unsigned* ptr = srsran_ran_zig_gscn_special_raster(static_cast<unsigned>(band), static_cast<unsigned>(ssb_scs), &len);
+  if (ptr == nullptr || len == 0) {
+    return {};
+  }
+  return span<const unsigned>(ptr, len);
+}
+
+double band_helper::get_ss_ref_from_gscn(unsigned gscn)
+{
+  srsran_assert(gscn >= MIN_GSCN_FREQ_0_3GHZ and gscn <= band_helper::MIN_ARFCN_24_5_GHZ_100_GHZ, "GSCN must be within the [{},{}] interval", MIN_GSCN_FREQ_0_3GHZ, MAX_GSCN_FREQ_24_5_GHZ_100_GHZ);
+  return srsran_ran_zig_ss_ref_from_gscn(gscn);
+}
+
+std::optional<unsigned> srsran::band_helper::get_gscn_from_ss_ref(double ss_ref_hz)
+{
+  unsigned gscn = 0;
+  if (srsran_ran_zig_gscn_from_ss_ref(ss_ref_hz, &gscn) != 0) {
+    return gscn;
+  }
+  return std::nullopt;
+}
+#endif

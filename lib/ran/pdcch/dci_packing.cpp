@@ -26,6 +26,17 @@
 #include "srsran/ran/pdcch/dci_packing_formatters.h"
 #include "srsran/support/math/math_utils.h"
 #include "fmt/std.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+static srsran::dci_payload dci_payload_from_zig_bits(const uint8_t* bytes, size_t nbits)
+{
+  srsran::dci_payload payload;
+  for (size_t i = 0; i != nbits; ++i) {
+    payload.push_back(static_cast<bool>((bytes[i / 8] >> (7 - (i % 8))) & 1U));
+  }
+  return payload;
+}
+#endif
 
 using namespace srsran;
 
@@ -976,6 +987,35 @@ dci_payload srsran::dci_0_0_tc_rnti_pack(const dci_0_0_tc_rnti_configuration& co
 
 dci_payload srsran::dci_1_0_c_rnti_pack(const dci_1_0_c_rnti_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_assert(config.payload_size.total.value() >= 12,
+                "DCI total payload size is {}, it must be at least 12 bit long for DCI Format 1_0 and C-RNTI.",
+                config.payload_size.total);
+  uint8_t out[SRSRAN_RAN_ZIG_DCI_MAX_BYTES];
+  size_t  nbits = 0;
+  srsran_ran_zig_dci_1_0_c_rnti_pack(out,
+                                     &nbits,
+                                     config.payload_size.frequency_resource.value(),
+                                     config.frequency_resource,
+                                     config.time_resource,
+                                     config.interleaved_vrb_prb_mapping ? 1U : 0U,
+                                     config.modulation_coding_scheme,
+                                     config.new_data_indicator,
+                                     config.redundancy_version,
+                                     config.harq_process_number,
+                                     config.dl_assignment_index,
+                                     config.tpc_command,
+                                     config.pucch_resource_indicator,
+                                     config.pdsch_harq_fb_timing_indicator,
+                                     config.payload_size.padding.value());
+  dci_payload payload = dci_payload_from_zig_bits(out, nbits);
+  srsran_assert(units::bits(payload.size()) == config.payload_size.total,
+                "Constructed payload size (i.e., {}) does not match expected payload size. Expected sizes:\n{}",
+                units::bits(payload.size()),
+                config.payload_size);
+  return payload;
+#else
+
   srsran_assert(config.payload_size.total.value() >= 12,
                 "DCI total payload size is {}, it must be at least 12 bit long for DCI Format 1_0 and C-RNTI.",
                 config.payload_size.total);
@@ -1028,10 +1068,28 @@ dci_payload srsran::dci_1_0_c_rnti_pack(const dci_1_0_c_rnti_configuration& conf
                 config.payload_size);
 
   return payload;
+
+#endif
 }
 
 dci_payload srsran::dci_1_0_p_rnti_pack(const dci_1_0_p_rnti_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint8_t out[SRSRAN_RAN_ZIG_DCI_MAX_BYTES];
+  size_t  nbits = 0;
+  srsran_ran_zig_dci_1_0_p_rnti_pack(out,
+                                     &nbits,
+                                     config.N_rb_dl_bwp,
+                                     static_cast<unsigned>(config.short_messages_indicator),
+                                     config.short_messages,
+                                     config.frequency_resource,
+                                     config.time_resource,
+                                     config.interleaved_vrb_prb_mapping ? 1U : 0U,
+                                     config.modulation_coding_scheme,
+                                     config.tb_scaling);
+  return dci_payload_from_zig_bits(out, nbits);
+#else
+
   units::bits frequency_resource_nof_bits(log2_ceil(config.N_rb_dl_bwp * (config.N_rb_dl_bwp + 1) / 2));
   dci_payload payload;
 
@@ -1080,10 +1138,27 @@ dci_payload srsran::dci_1_0_p_rnti_pack(const dci_1_0_p_rnti_configuration& conf
   payload.push_back(0x00U, 6);
 
   return payload;
+
+#endif
 }
 
 dci_payload srsran::dci_1_0_si_rnti_pack(const dci_1_0_si_rnti_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint8_t out[SRSRAN_RAN_ZIG_DCI_MAX_BYTES];
+  size_t  nbits = 0;
+  srsran_ran_zig_dci_1_0_si_rnti_pack(out,
+                                      &nbits,
+                                      config.N_rb_dl_bwp,
+                                      config.frequency_resource,
+                                      config.time_resource,
+                                      config.interleaved_vrb_prb_mapping ? 1U : 0U,
+                                      config.modulation_coding_scheme,
+                                      config.redundancy_version,
+                                      config.system_information_indicator);
+  return dci_payload_from_zig_bits(out, nbits);
+#else
+
   units::bits frequency_resource_nof_bits(log2_ceil(config.N_rb_dl_bwp * (config.N_rb_dl_bwp + 1) / 2));
   dci_payload payload;
 
@@ -1109,10 +1184,26 @@ dci_payload srsran::dci_1_0_si_rnti_pack(const dci_1_0_si_rnti_configuration& co
   payload.push_back(0x00U, 15);
 
   return payload;
+
+#endif
 }
 
 dci_payload srsran::dci_1_0_ra_rnti_pack(const dci_1_0_ra_rnti_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint8_t out[SRSRAN_RAN_ZIG_DCI_MAX_BYTES];
+  size_t  nbits = 0;
+  srsran_ran_zig_dci_1_0_ra_rnti_pack(out,
+                                      &nbits,
+                                      config.N_rb_dl_bwp,
+                                      config.frequency_resource,
+                                      config.time_resource,
+                                      config.interleaved_vrb_prb_mapping ? 1U : 0U,
+                                      config.modulation_coding_scheme,
+                                      config.tb_scaling);
+  return dci_payload_from_zig_bits(out, nbits);
+#else
+
   units::bits frequency_resource_nof_bits(log2_ceil(config.N_rb_dl_bwp * (config.N_rb_dl_bwp + 1) / 2));
   dci_payload payload;
 
@@ -1135,10 +1226,31 @@ dci_payload srsran::dci_1_0_ra_rnti_pack(const dci_1_0_ra_rnti_configuration& co
   payload.push_back(0x00U, 16);
 
   return payload;
+
+#endif
 }
 
 dci_payload srsran::dci_1_0_tc_rnti_pack(const dci_1_0_tc_rnti_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint8_t out[SRSRAN_RAN_ZIG_DCI_MAX_BYTES];
+  size_t  nbits = 0;
+  srsran_ran_zig_dci_1_0_tc_rnti_pack(out,
+                                      &nbits,
+                                      config.N_rb_dl_bwp,
+                                      config.frequency_resource,
+                                      config.time_resource,
+                                      config.interleaved_vrb_prb_mapping ? 1U : 0U,
+                                      config.modulation_coding_scheme,
+                                      config.new_data_indicator,
+                                      config.redundancy_version,
+                                      config.harq_process_number,
+                                      config.tpc_command,
+                                      config.pucch_resource_indicator,
+                                      config.pdsch_harq_fb_timing_indicator);
+  return dci_payload_from_zig_bits(out, nbits);
+#else
+
   units::bits frequency_resource_nof_bits(log2_ceil(config.N_rb_dl_bwp * (config.N_rb_dl_bwp + 1) / 2));
   dci_payload payload;
 
@@ -1179,6 +1291,8 @@ dci_payload srsran::dci_1_0_tc_rnti_pack(const dci_1_0_tc_rnti_configuration& co
   payload.push_back(config.pdsch_harq_fb_timing_indicator, 3);
 
   return payload;
+
+#endif
 }
 
 dci_payload srsran::dci_0_1_pack(const dci_0_1_configuration& config)
@@ -1486,6 +1600,20 @@ dci_payload srsran::dci_1_1_pack(const dci_1_1_configuration& config)
 
 dci_payload srsran::dci_rar_pack(const dci_rar_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint8_t out[SRSRAN_RAN_ZIG_DCI_MAX_BYTES];
+  size_t  nbits = 0;
+  srsran_ran_zig_dci_rar_pack(out,
+                              &nbits,
+                              config.frequency_hopping_flag,
+                              config.frequency_resource,
+                              config.time_resource,
+                              config.modulation_coding_scheme,
+                              config.tpc,
+                              config.csi_request);
+  return dci_payload_from_zig_bits(out, nbits);
+#else
+
   dci_payload payload;
 
   // Frequency hopping flag - 1 bit.
@@ -1507,6 +1635,8 @@ dci_payload srsran::dci_rar_pack(const dci_rar_configuration& config)
   payload.push_back(config.csi_request, 1);
 
   return payload;
+
+#endif
 }
 
 error_type<std::string> srsran::validate_dci_size_config(const dci_size_config& config)

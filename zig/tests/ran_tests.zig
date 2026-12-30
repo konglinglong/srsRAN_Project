@@ -119,3 +119,125 @@ test "CSI-RS mapping and DLSCH/ULSCH helpers" {
     try std.testing.expectEqual(@as(u32, 0), ul.nof_harq_ack_re);
     try std.testing.expectEqual(@as(u32, 0), ul.nof_csi_part1_re);
 }
+
+test "CSI-RS pattern rows and masks" {
+    var cfg = ran.CsiRsPatternConfig{
+        .start_rb = 3,
+        .nof_rb = 24,
+        .row = 1,
+        .symbol_l0 = 5,
+        .k_ref_count = 1,
+        .k_ref = .{ 2, 0, 0, 0, 0, 0, 0, 0 },
+        .cdm = 0,
+        .density = 3,
+    };
+    var out: ran.CsiRsPatternResult = undefined;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_csi_rs_pattern(&cfg, &out));
+    try std.testing.expectEqual(@as(u32, 3), out.rb_begin);
+    try std.testing.expectEqual(@as(u32, 27), out.rb_end);
+    try std.testing.expectEqual(@as(u32, 1), out.nof_ports);
+    try std.testing.expectEqual(@as(u16, 1 << 5), out.symbol_mask[0]);
+    try std.testing.expectEqual(@as(u16, (1 << 2) | (1 << 6) | (1 << 10)), out.re_mask[0]);
+
+    cfg = .{
+        .start_rb = 4,
+        .nof_rb = 24,
+        .row = 4,
+        .symbol_l0 = 5,
+        .k_ref_count = 1,
+        .k_ref = .{ 2, 0, 0, 0, 0, 0, 0, 0 },
+        .cdm = 1,
+        .density = 2,
+    };
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_csi_rs_pattern(&cfg, &out));
+    try std.testing.expectEqual(@as(u32, 4), out.nof_ports);
+    try std.testing.expectEqual(@as(u16, (1 << 2) | (1 << 3)), out.re_mask[0]);
+    try std.testing.expectEqual(@as(u16, 1 << 5), out.symbol_mask[3]);
+
+    cfg.start_rb = 3;
+    cfg.row = 2;
+    cfg.k_ref[0] = 2;
+    cfg.cdm = 0;
+    cfg.density = 0;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_csi_rs_pattern(&cfg, &out));
+    try std.testing.expectEqual(@as(u32, 2), out.rb_stride);
+    try std.testing.expectEqual(@as(u32, 4), out.rb_begin);
+}
+
+test "GSCN band checks, conversions and SSB mapping helpers" {
+    var first: c_uint = 0;
+    var last: c_uint = 0;
+    var step: c_uint = 0;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_gscn_band_check(7711, 78, 1, 100, &first, &last, &step));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_gscn_band_check(7700, 78, 1, 100, &first, &last, &step));
+    try std.testing.expectEqual(@as(c_uint, 7711), first);
+    try std.testing.expectEqual(@as(c_uint, 8051), last);
+    try std.testing.expectEqual(@as(c_uint, 1), step);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_gscn_band_check(8996, 46, 0, 100, &first, &last, &step));
+    try std.testing.expectEqual(@as(c_int, 2), ran.srsran_ran_zig_gscn_band_check(8997, 46, 0, 100, &first, &last, &step));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_gscn_band_check(8480, 79, 1, 40, &first, &last, &step));
+
+    const ss_ref = ran.srsran_ran_zig_ss_ref_from_gscn(7711);
+    var gscn: c_uint = 0;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_gscn_from_ss_ref(ss_ref, &gscn));
+    try std.testing.expectEqual(@as(c_uint, 7711), gscn);
+
+    var len: usize = 0;
+    const ptr = ran.srsran_ran_zig_gscn_special_raster(46, 0, &len).?;
+    try std.testing.expectEqual(@as(usize, 32), len);
+    try std.testing.expectEqual(@as(c_uint, 8996), ptr[0]);
+
+    try std.testing.expectEqual(@as(c_uint, 12), ran.srsran_ran_zig_ssb_crbs_start(2, 24));
+    try std.testing.expectEqual(@as(u8, 64), ran.srsran_ran_zig_ssb_l_max(3, 700000, 0));
+    try std.testing.expectEqual(@as(u8, 8), ran.srsran_ran_zig_ssb_l_max(2, 400000, 0));
+    try std.testing.expectEqual(@as(u8, 4), ran.srsran_ran_zig_ssb_l_max(2, 400000, 1));
+}
+
+test "SSB frequency position generator basic raster advance" {
+    var n_raster: u32 = 1518;
+    var m_raster: u32 = 0;
+    var gscn_idx: usize = 0;
+    var out: ran.SsbLocationResult = undefined;
+    const point_a_hz: f64 = 1820320000.0;
+    const bw_ub_hz: f64 = 1829679999.0;
+    const res = ran.srsran_ran_zig_ssb_next_location(365000, 3, 52, 0, 0, 0, point_a_hz, bw_ub_hz, &n_raster, &m_raster, &gscn_idx, &out);
+    try std.testing.expectEqual(@as(c_int, 1), res);
+    try std.testing.expectEqual(@as(u8, 1), out.valid);
+    try std.testing.expectEqual(@as(u32, 5), out.offset_to_point_a);
+    try std.testing.expectEqual(@as(u32, 2), out.k_ssb);
+}
+
+test "band helper core raster and duplex queries" {
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_band_duplex(78));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_band_duplex(3));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_band_is_paired(3));
+    try std.testing.expectEqual(@as(c_int, 2), ran.srsran_ran_zig_band_ssb_pattern(78, 1));
+    try std.testing.expectEqual(@as(u32, 64), ran.srsran_ran_zig_band_ssb_l_max(257, 3, 2100000));
+    const f = ran.srsran_ran_zig_band_arfcn_to_freq(365000);
+    try std.testing.expectEqual(@as(f64, 1825.0e6), f);
+    try std.testing.expectEqual(@as(c_uint, 365000), ran.srsran_ran_zig_band_freq_to_arfcn(f));
+    const pa = ran.srsran_ran_zig_band_abs_point_a(f, 52, 0, 0);
+    try std.testing.expectEqual(f, ran.srsran_ran_zig_band_f_ref_from_point_a(pa, 52, 0, 0));
+    try std.testing.expectEqual(@as(c_uint, 273), ran.srsran_ran_zig_band_n_rbs_from_bw(100, 1, 0));
+    try std.testing.expectEqual(@as(c_uint, 1), ran.srsran_ran_zig_band_from_dl_arfcn(430000));
+    try std.testing.expectEqual(@as(c_uint, 650000), ran.srsran_ran_zig_band_ul_arfcn_from_dl(650000, 78));
+    try std.testing.expectEqual(@as(c_uint, 346000), ran.srsran_ran_zig_band_ul_arfcn_from_dl(365000, 3));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_band_for_shared_spectrum(46));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_band_is_ntn(255));
+}
+
+test "DCI packing helpers produce MSB-first bitstreams" {
+    var buf: [32]u8 = undefined;
+    var nbits: usize = 0;
+    ran.srsran_ran_zig_dci_rar_pack(&buf, &nbits, 1, 0x1234, 5, 0xa, 3, 1);
+    try std.testing.expectEqual(@as(usize, 27), nbits);
+    try std.testing.expectEqual(@as(u8, 0xa4), buf[0]);
+    try std.testing.expectEqual(@as(u8, 0x68), buf[1]);
+    try std.testing.expectEqual(@as(u8, 0xb4), buf[2]);
+    try std.testing.expectEqual(@as(u8, 0xe0), buf[3]);
+
+    const fb = ran.srsran_ran_zig_log2_ceil(24 * 25 / 2);
+    ran.srsran_ran_zig_dci_1_0_si_rnti_pack(&buf, &nbits, 24, 0x1234, 5, 1, 0xa, 2, 1);
+    try std.testing.expectEqual(@as(usize, fb + 28), nbits);
+    try std.testing.expectEqual(@as(usize, 9), fb);
+}

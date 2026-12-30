@@ -187,6 +187,126 @@ void srsran_ran_zig_ulsch_calculate(int      has_sch,
                                     struct srsran_ran_zig_ulsch_result* out);
 
 
+
+#define SRSRAN_RAN_ZIG_MAX_CSI_RS_PORTS 32
+#define SRSRAN_RAN_ZIG_MAX_CSI_RS_KREF  8
+struct srsran_ran_zig_csi_rs_pattern_config {
+  uint32_t start_rb;
+  uint32_t nof_rb;
+  uint32_t row;
+  uint32_t symbol_l0;
+  uint32_t k_ref_count;
+  uint32_t k_ref[SRSRAN_RAN_ZIG_MAX_CSI_RS_KREF];
+  uint32_t cdm;
+  uint32_t density;
+};
+struct srsran_ran_zig_csi_rs_pattern_result {
+  uint32_t rb_begin;
+  uint32_t rb_end;
+  uint32_t rb_stride;
+  uint32_t nof_ports;
+  uint16_t re_mask[SRSRAN_RAN_ZIG_MAX_CSI_RS_PORTS];
+  uint16_t symbol_mask[SRSRAN_RAN_ZIG_MAX_CSI_RS_PORTS];
+};
+int srsran_ran_zig_csi_rs_pattern(const struct srsran_ran_zig_csi_rs_pattern_config* in,
+                                  struct srsran_ran_zig_csi_rs_pattern_result* out);
+
+
+
+/// \\brief GSCN band raster validation and conversions.
+/// status: 0 valid, 1 regular raster mismatch (first/last/step set), 2 irregular/general invalid.
+int srsran_ran_zig_gscn_band_check(unsigned gscn,
+                                  unsigned band,
+                                  unsigned ssb_scs,
+                                  unsigned bw_mhz,
+                                  unsigned* out_first,
+                                  unsigned* out_last,
+                                  unsigned* out_step);
+double srsran_ran_zig_ss_ref_from_gscn(unsigned gscn);
+int    srsran_ran_zig_gscn_from_ss_ref(double ss_ref_hz, unsigned* out_gscn);
+const unsigned* srsran_ran_zig_gscn_special_raster(unsigned band, unsigned ssb_scs, size_t* out_len);
+unsigned srsran_ran_zig_ssb_crbs_start(unsigned scs_common, unsigned offset_to_pA);
+unsigned srsran_ran_zig_ssb_l_max(unsigned ssb_case, unsigned dl_arfcn, int paired_spectrum);
+
+
+struct srsran_ran_zig_ssb_location_result {
+  uint8_t  valid;
+  uint8_t  pad[7];
+  double   ss_ref_hz;
+  uint32_t offset_to_point_a;
+  uint32_t k_ssb;
+};
+int srsran_ran_zig_ssb_next_location(uint32_t dl_arfcn,
+                                     uint32_t band,
+                                     uint32_t n_rbs,
+                                     uint32_t scs_common,
+                                     uint32_t scs_ssb,
+                                     uint32_t ssb_case,
+                                     double   point_a_hz,
+                                     double   bw_ub_hz,
+                                     uint32_t* N_raster,
+                                     uint32_t* M_raster,
+                                     size_t*   gscn_raster_idx,
+                                     struct srsran_ran_zig_ssb_location_result* out);
+
+
+
+/// \\brief Band helper core queries and ARFCN/frequency raster conversions.
+int      srsran_ran_zig_band_duplex(unsigned band);
+int      srsran_ran_zig_band_freq_range(unsigned band);
+int      srsran_ran_zig_band_is_paired(unsigned band);
+int      srsran_ran_zig_band_ssb_pattern(unsigned band, unsigned scs);
+unsigned srsran_ran_zig_band_ssb_l_max(unsigned band, unsigned scs, unsigned arfcn);
+double   srsran_ran_zig_band_arfcn_to_freq(unsigned arfcn);
+unsigned srsran_ran_zig_band_freq_to_arfcn(double freq_hz);
+double   srsran_ran_zig_band_abs_point_a(double f_ref_hz, unsigned nof_rbs, unsigned scs, unsigned offset_to_carrier);
+double   srsran_ran_zig_band_f_ref_from_point_a(double abs_point_a, unsigned nof_rbs, unsigned scs, unsigned offset_to_carrier);
+unsigned srsran_ran_zig_band_n_rbs_from_bw(unsigned bw_mhz, unsigned scs, unsigned freq_range);
+unsigned srsran_ran_zig_band_from_dl_arfcn(unsigned arfcn);
+unsigned srsran_ran_zig_band_ul_arfcn_from_dl(unsigned dl_arfcn, unsigned band);
+int      srsran_ran_zig_band_for_shared_spectrum(unsigned band);
+int      srsran_ran_zig_band_40mhz_min_bw(unsigned band);
+int      srsran_ran_zig_band_is_ntn(unsigned band);
+
+
+/// \\brief DCI bit packing helpers. Output bytes use MSB-first bit order and up to 32 bytes.
+#define SRSRAN_RAN_ZIG_DCI_MAX_BYTES 32
+unsigned srsran_ran_zig_log2_ceil(unsigned value);
+void     srsran_ran_zig_dci_rar_pack(uint8_t* out, size_t* out_bits,
+                                     unsigned frequency_hopping_flag, unsigned frequency_resource,
+                                     unsigned time_resource, unsigned modulation_coding_scheme,
+                                     unsigned tpc, unsigned csi_request);
+void     srsran_ran_zig_dci_1_0_si_rnti_pack(uint8_t* out, size_t* out_bits, unsigned N_rb_dl_bwp,
+                                             unsigned frequency_resource, unsigned time_resource,
+                                             unsigned interleaved_vrb_prb_mapping,
+                                             unsigned modulation_coding_scheme, unsigned redundancy_version,
+                                             unsigned system_information_indicator);
+void     srsran_ran_zig_dci_1_0_ra_rnti_pack(uint8_t* out, size_t* out_bits, unsigned N_rb_dl_bwp,
+                                             unsigned frequency_resource, unsigned time_resource,
+                                             unsigned interleaved_vrb_prb_mapping,
+                                             unsigned modulation_coding_scheme, unsigned tb_scaling);
+void     srsran_ran_zig_dci_1_0_tc_rnti_pack(uint8_t* out, size_t* out_bits, unsigned N_rb_dl_bwp,
+                                             unsigned frequency_resource, unsigned time_resource,
+                                             unsigned interleaved_vrb_prb_mapping,
+                                             unsigned modulation_coding_scheme, unsigned new_data_indicator,
+                                             unsigned redundancy_version, unsigned harq_process_number,
+                                             unsigned tpc_command, unsigned pucch_resource_indicator,
+                                             unsigned pdsch_harq_fb_timing_indicator);
+void     srsran_ran_zig_dci_1_0_c_rnti_pack(uint8_t* out, size_t* out_bits, unsigned frequency_resource_bits,
+                                            unsigned frequency_resource, unsigned time_resource,
+                                            unsigned interleaved_vrb_prb_mapping,
+                                            unsigned modulation_coding_scheme, unsigned new_data_indicator,
+                                            unsigned redundancy_version, unsigned harq_process_number,
+                                            unsigned dl_assignment_index, unsigned tpc_command,
+                                            unsigned pucch_resource_indicator,
+                                            unsigned pdsch_harq_fb_timing_indicator, unsigned padding_bits);
+void     srsran_ran_zig_dci_1_0_p_rnti_pack(uint8_t* out, size_t* out_bits, unsigned N_rb_dl_bwp,
+                                            unsigned short_messages_indicator, unsigned short_messages,
+                                            unsigned frequency_resource, unsigned time_resource,
+                                            unsigned interleaved_vrb_prb_mapping,
+                                            unsigned modulation_coding_scheme, unsigned tb_scaling);
+
+
 #ifdef __cplusplus
 }
 #endif

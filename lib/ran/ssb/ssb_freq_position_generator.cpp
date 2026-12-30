@@ -25,6 +25,12 @@
 #include "srsran/ran/band_helper_constants.h"
 #include "srsran/ran/ssb/ssb_gscn.h"
 #include "srsran/support/math/math_utils.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#include <cstddef>
+static_assert(sizeof(srsran_ran_zig_ssb_location_result) == 24);
+static_assert(alignof(srsran_ran_zig_ssb_location_result) == 8);
+#endif
 
 using namespace srsran;
 
@@ -241,6 +247,29 @@ void ssb_freq_position_generator::increase_N_raster()
 
 ssb_freq_location ssb_freq_position_generator::get_next_ssb_location()
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  ssb_freq_location ssb{.is_valid = false};
+  srsran_ran_zig_ssb_location_result res{};
+  if (srsran_ran_zig_ssb_next_location(dl_arfcn,
+                                       static_cast<uint32_t>(band),
+                                       n_rbs,
+                                       static_cast<uint32_t>(scs_common),
+                                       static_cast<uint32_t>(scs_ssb),
+                                       static_cast<uint32_t>(ssb_case),
+                                       point_A_hz,
+                                       bw_ub_hz,
+                                       &N_raster,
+                                       &M_raster,
+                                       &gscn_raster_idx,
+                                       &res) != 0 &&
+      res.valid != 0) {
+    ssb.is_valid          = true;
+    ssb.ss_ref            = res.ss_ref_hz;
+    ssb.offset_to_point_A = ssb_offset_to_pointA{static_cast<uint16_t>(res.offset_to_point_a)};
+    ssb.k_ssb             = ssb_subcarrier_offset{static_cast<uint8_t>(res.k_ssb)};
+  }
+  return ssb;
+#else
   // Handle bands with special raster separately.
   if (band == nr_band::n46 or band == nr_band::n96 or band == nr_band::n102 or
       (ssb_case == ssb_pattern_case::A and (band == nr_band::n34 or band == nr_band::n38 or band == nr_band::n39))) {
@@ -302,6 +331,7 @@ ssb_freq_location ssb_freq_position_generator::get_next_ssb_location()
   }
 
   return ssb;
+#endif
 }
 
 ssb_freq_location ssb_freq_position_generator::get_next_ssb_location_special_raster()

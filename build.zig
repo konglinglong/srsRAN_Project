@@ -490,6 +490,11 @@ pub fn build(b: *std.Build) void {
             "tbs_calculator_test",
             "pdsch_mcs_table_test",
             "ulsch_info_test",
+            "dci_packing_test",
+            "band_helper_test",
+            "ssb_gscn_test",
+            "ssb_mapping_test",
+            "test_ssb_coreset0_freq_pos_generator",
             "resource_allocation_frequency_test",
             "prach_frequency_mapping_test",
             "prach_cyclic_shifts_test",
@@ -513,7 +518,7 @@ pub fn build(b: *std.Build) void {
             "--test-dir",
             "build-zig/cmake-test",
             "-R",
-            "^(srsvec_(add|subtract|accumulate|clipping|compare|division|modulus_square|unwrap|prod|sc_prod|dot_prod|convolution|convert|bit|binary|fill_mean|circ_equal)_test|timer_test|function_signature_test|async_event_test|async_task_test|async_exec_test|async_queue_test|fifo_async_task_scheduler_test|unique_thread_test|stats_test|bit_encoding_test|async_event_observer_test|memory_block_list_test|ring_buffer_pool_test|object_pool_test|fixed_size_memory_pool_test|units_test|backtrace_test|validator_helpers_test|event_tracer_test|complex_normal_random_test|transform_optional_test|resource_usage_test|math_test|task_worker_test|format_optional_test|network_test|rate_limiting_test|synchronization_test|srslog_test|log_channel_test|log_backend_test|logger_test|any_test|file_sink_test|file_utils_test|tracer_test|text_formatter_test|json_formatter_test|context_test|pcap_(mac|rlc|ngap)_test\\..*|tbs_calculator_test|pdsch_mcs_table_test|ulsch_info_test|resource_allocation_frequency_test|prach_frequency_mapping_test|prach_cyclic_shifts_test|pusch_mcs_table_test|pucch_info_test|pdcch_candidates_common|pdcch_candidates_ue|.*validate_ssb_pdu_field.*|.*validate_ssb_pdu\\..*|.*validate_slot_indication.*|.*validate_prs_pdu.*|fapi_to_phy_fastpath_translator_test|mac_to_fapi_fastpath_translator_test)$",
+            "^(srsvec_(add|subtract|accumulate|clipping|compare|division|modulus_square|unwrap|prod|sc_prod|dot_prod|convolution|convert|bit|binary|fill_mean|circ_equal)_test|timer_test|function_signature_test|async_event_test|async_task_test|async_exec_test|async_queue_test|fifo_async_task_scheduler_test|unique_thread_test|stats_test|bit_encoding_test|async_event_observer_test|memory_block_list_test|ring_buffer_pool_test|object_pool_test|fixed_size_memory_pool_test|units_test|backtrace_test|validator_helpers_test|event_tracer_test|complex_normal_random_test|transform_optional_test|resource_usage_test|math_test|task_worker_test|format_optional_test|network_test|rate_limiting_test|synchronization_test|srslog_test|log_channel_test|log_backend_test|logger_test|any_test|file_sink_test|file_utils_test|tracer_test|text_formatter_test|json_formatter_test|context_test|pcap_(mac|rlc|ngap)_test\\..*|tbs_calculator_test|pdsch_mcs_table_test|ulsch_info_test|dci_packing_test|band_helper_test|ssb_gscn_test|ssb_mapping_test|test_ssb_coreset0_freq_pos_generator|resource_allocation_frequency_test|prach_frequency_mapping_test|prach_cyclic_shifts_test|pusch_mcs_table_test|pucch_info_test|pdcch_candidates_common|pdcch_candidates_ue|.*validate_ssb_pdu_field.*|.*validate_ssb_pdu\\..*|.*validate_slot_indication.*|.*validate_prs_pdu.*|fapi_to_phy_fastpath_translator_test|mac_to_fapi_fastpath_translator_test)$",
             "--output-on-failure",
         });
         cpp_srsvec_test_run.setCwd(b.path("."));

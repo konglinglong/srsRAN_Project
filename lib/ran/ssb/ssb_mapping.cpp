@@ -24,6 +24,9 @@
 #include "srsran/ran/band_helper.h"
 #include "srsran/scheduler/sched_consts.h"
 #include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -41,6 +44,13 @@ uint8_t srsran::ssb_get_L_max(subcarrier_spacing ssb_scs, unsigned dl_arfcn, std
   bool paired_spectrum = band_helper::is_paired_spectrum(gnb_band);
 
   // Get L_max from SSB pattern case and carrier frequency and paired spectrum flag.
+#ifdef SRSRAN_USE_ZIG_RAN
+  L_max = srsran_ran_zig_ssb_l_max(static_cast<unsigned>(ssb_case), dl_arfcn, paired_spectrum ? 1 : 0);
+  if (L_max == 0) {
+    report_fatal_error("Invalid SS/PBCH block case for n{} and {}.", nr_band_to_uint(gnb_band), to_string(ssb_scs));
+  }
+  return L_max;
+#else
   uint32_t f_arfcn = dl_arfcn;
   switch (ssb_case) {
     case ssb_pattern_case::A:
@@ -60,6 +70,7 @@ uint8_t srsran::ssb_get_L_max(subcarrier_spacing ssb_scs, unsigned dl_arfcn, std
   }
 
   return L_max;
+#endif
 }
 
 crb_interval srsran::get_ssb_crbs(subcarrier_spacing    ssb_scs,
@@ -79,8 +90,13 @@ crb_interval srsran::get_ssb_crbs(subcarrier_spacing    ssb_scs,
                         "With SCScommon with {} OffsetToPointA must be an even number",
                         to_string(scs_common));
   }
+#ifdef SRSRAN_USE_ZIG_RAN
+  unsigned ssb_crbs_start =
+      srsran_ran_zig_ssb_crbs_start(static_cast<unsigned>(scs_common), offset_to_pA.to_uint());
+#else
   unsigned ssb_crbs_start =
       scs_common == subcarrier_spacing::kHz15 ? offset_to_pA.to_uint() : offset_to_pA.to_uint() / 2;
+#endif
   // TODO: Extent this function to cover mixed numerologies. Depending on the reference grid, NOF_SSB_PRBS might be
   //       multiplied or divided by 2.
 

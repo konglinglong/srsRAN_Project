@@ -24,9 +24,18 @@
 #include "srsran/adt/span.h"
 #include "srsran/ran/csi_rs/csi_rs_config_helpers.h"
 #include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#include <cstddef>
+static_assert(sizeof(srsran_ran_zig_csi_rs_pattern_config) == 60);
+static_assert(alignof(srsran_ran_zig_csi_rs_pattern_config) == 4);
+static_assert(sizeof(srsran_ran_zig_csi_rs_pattern_result) == 144);
+static_assert(alignof(srsran_ran_zig_csi_rs_pattern_result) == 4);
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_RAN
 static constexpr unsigned NRE = 12;
 
 // Generates the frequency and time locations for TS 38.211, Table 7.4.1.5.3-1 Row one.
@@ -435,8 +444,51 @@ static csi_rs_pattern build_re_patterns(span<const unsigned>                k_ba
   return pattern;
 }
 
+#endif
+
 csi_rs_pattern srsran::get_csi_rs_pattern(const csi_rs_pattern_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  const unsigned row = config.csi_rs_mapping_table_row;
+  srsran_assert(row <= 18 && row > 0, "Invalid mapping table row.");
+  srsran_assert(row <= 12, "Unsupported mapping table row");
+
+  srsran_ran_zig_csi_rs_pattern_config in{};
+  in.start_rb    = config.start_rb;
+  in.nof_rb      = config.nof_rb;
+  in.row         = row;
+  in.symbol_l0   = config.symbol_l0;
+  in.k_ref_count = static_cast<uint32_t>(config.freq_allocation_ref_idx.size());
+  for (unsigned i = 0, e = config.freq_allocation_ref_idx.size(); i != e && i < SRSRAN_RAN_ZIG_MAX_CSI_RS_KREF;
+       ++i) {
+    in.k_ref[i] = config.freq_allocation_ref_idx[i];
+  }
+  in.cdm     = static_cast<uint32_t>(config.cdm);
+  in.density = static_cast<uint32_t>(config.freq_density);
+
+  srsran_ran_zig_csi_rs_pattern_result res{};
+  srsran_assert(srsran_ran_zig_csi_rs_pattern(&in, &res) != 0, "Invalid CSI-RS pattern configuration");
+
+  csi_rs_pattern pattern;
+  pattern.rb_begin  = res.rb_begin;
+  pattern.rb_end    = res.rb_end;
+  pattern.rb_stride = res.rb_stride;
+  for (unsigned p = 0, e = res.nof_ports; p != e; ++p) {
+    csi_rs_pattern_port port_pattern = {bounded_bitset<12>(12), bounded_bitset<14>(14)};
+    for (unsigned i = 0; i != 12; ++i) {
+      if ((res.re_mask[p] & (1U << i)) != 0) {
+        port_pattern.re_mask.set(i);
+      }
+    }
+    for (unsigned i = 0; i != 14; ++i) {
+      if ((res.symbol_mask[p] & (1U << i)) != 0) {
+        port_pattern.symbol_mask.set(i);
+      }
+    }
+    pattern.prb_patterns.emplace_back(port_pattern);
+  }
+  return pattern;
+#else
   const unsigned row       = config.csi_rs_mapping_table_row;
   const unsigned nof_ports = csi_rs::get_nof_csi_rs_ports(row);
 
@@ -496,4 +548,5 @@ csi_rs_pattern srsran::get_csi_rs_pattern(const csi_rs_pattern_configuration& co
 
   // Generate the RE patterns for each port.
   return build_re_patterns(k_bar, l_bar, nof_ports, config);
+#endif
 }
