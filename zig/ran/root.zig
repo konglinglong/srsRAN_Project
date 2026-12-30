@@ -2676,3 +2676,62 @@ pub export fn srsran_ran_zig_get_dci_sizes(
     out.* = result;
     return 0;
 }
+
+fn findBandRaster(band: u32, delta: u8) ?BandRaster {
+    for (band_rasters) |r| {
+        if (r.band == band and r.delta == delta) return r;
+    }
+    return null;
+}
+
+pub export fn srsran_ran_zig_band_validate_dl_arfcn(
+    band: c_uint,
+    arfcn: c_uint,
+    scs: c_uint,
+    first: ?*c_uint,
+    last: ?*c_uint,
+    step: ?*c_uint,
+) callconv(.c) c_int {
+    var delta: u8 = 4; // kHz100
+    if (band == 41 or band == 48 or band == 77 or band == 78 or band == 79 or band == 104) {
+        delta = if (scs == 0) 1 else 2; // kHz15 / kHz30
+    }
+    if (srsran_ran_zig_band_freq_range(band) == 1) {
+        delta = if (scs == 2) 3 else 5; // kHz60 / kHz120
+    }
+    const r = findBandRaster(band, delta) orelse return 2;
+    if (first) |p| p.* = r.dl_first;
+    if (last) |p| p.* = r.dl_last;
+    if (step) |p| p.* = r.dl_step;
+    if (r.dl_step != 0 and arfcn >= r.dl_first and arfcn <= r.dl_last and
+        ((arfcn - r.dl_first) % r.dl_step) == 0)
+    {
+        return 0;
+    }
+    return 1;
+}
+
+pub export fn srsran_ran_zig_band_validate_ul_arfcn(
+    band: c_uint,
+    arfcn: c_uint,
+    first: ?*c_uint,
+    last: ?*c_uint,
+    step: ?*c_uint,
+) callconv(.c) c_int {
+    if (srsran_ran_zig_band_duplex(band) != 0) return 0; // Only FDD bands are validated.
+    const r = findBandRaster(band, 4) orelse return 3; // FDD bands use 100 kHz raster.
+    if (first) |p| p.* = r.ul_first;
+    if (last) |p| p.* = r.ul_last;
+    if (step) |p| p.* = r.ul_step;
+    if ((band == 66 or band == 70 or band == 92 or band == 94) and
+        (arfcn < r.ul_first or arfcn > r.ul_last))
+    {
+        return 1;
+    }
+    if (r.ul_step != 0 and arfcn >= r.ul_first and arfcn <= r.ul_last and
+        ((arfcn - r.ul_first) % r.ul_step) == 0)
+    {
+        return 0;
+    }
+    return 2;
+}

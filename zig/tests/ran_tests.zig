@@ -292,3 +292,20 @@ test "DCI size alignment common fallback and invalid BWP indicator" {
     cfg.dci_0_1_and_1_1_ue_ss = 1;
     try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_dci_sizes(&cfg, &out));
 }
+
+test "general DL and UL ARFCN raster validation" {
+    var f: c_uint = 0;
+    var l: c_uint = 0;
+    var st: c_uint = 0;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_band_validate_dl_arfcn(78, 620000, 1, &f, &l, &st));
+    try std.testing.expectEqual(@as(c_uint, 620000), f);
+    try std.testing.expectEqual(@as(c_uint, 653332), l);
+    try std.testing.expectEqual(@as(c_uint, 2), st);
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_band_validate_dl_arfcn(78, 620001, 1, &f, &l, &st));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_band_validate_dl_arfcn(1, 422000, 0, &f, &l, &st));
+    try std.testing.expectEqual(@as(c_int, 2), ran.srsran_ran_zig_band_validate_dl_arfcn(999, 422000, 0, &f, &l, &st));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_band_validate_ul_arfcn(1, 384000, &f, &l, &st));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_band_validate_ul_arfcn(78, 620000, &f, &l, &st));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_band_validate_ul_arfcn(70, 338000, &f, &l, &st));
+    try std.testing.expectEqual(@as(c_int, 2), ran.srsran_ran_zig_band_validate_ul_arfcn(1, 384001, &f, &l, &st));
+}

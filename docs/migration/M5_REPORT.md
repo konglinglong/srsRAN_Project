@@ -30,7 +30,7 @@
   - `get_dlsch_information` 的 DL-SCH RE/bits/DC overlap；
   - `get_ulsch_information` 的 HARQ-ACK/CSI Part1/Part2 RE 与 bits、DC overlap；
   - C++ 侧仅保留 bounded_bitset/assert/`sch_information` 结构适配。
-- **Band helper**：特殊 ARFCN 校验（n28/n46/n90/n96/n102 列表与带宽条件）；duplex mode、is_paired_spectrum、freq range、SSB pattern/L_max、ARFCN ↔ frequency、PointA ↔ f_ref、N_RB from BW、DL ARFCN → band、FDD UL ARFCN 推算、shared spectrum / 40MHz / NTN 查询。
+- **Band helper**：特殊 ARFCN 校验（n28/n46/n90/n96/n102 列表与带宽条件）及一般 DL/UL ARFCN raster 选择、非对称 UL UL/DL 边界与合法区间判定；duplex mode、is_paired_spectrum、freq range、SSB pattern/L_max、ARFCN ↔ frequency、PointA ↔ f_ref、N_RB from BW、DL ARFCN → band、FDD UL ARFCN 推算、shared spectrum / 40MHz / NTN 查询。
 
 ### 1.2 `zig/fapi` 与 `fapi_adaptor`
 

@@ -843,6 +843,21 @@ error_type<std::string> srsran::band_helper::is_dl_arfcn_valid_given_band(nr_ban
     return validate_band_n102(arfcn_f_ref, bw);
   }
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  unsigned first = 0, last = 0, step = 0;
+  int status = srsran_ran_zig_band_validate_dl_arfcn(
+      static_cast<unsigned>(band), arfcn_f_ref, static_cast<unsigned>(scs), &first, &last, &step);
+  if (status == 0) {
+    return {};
+  }
+  if (status == 1) {
+    return make_unexpected(fmt::format("DL ARFCN must be within the interval [{},{}], in steps of {}, for the chosen band",
+                                       first,
+                                       last,
+                                       step));
+  }
+  return make_unexpected(fmt::format("Band {} is not valid", fmt::underlying(band)));
+#else
   // NOTE: This function restricts the choice of ARFCN for bands n41, n77, n78, and n79. As per Section 5.4.2.3,
   // TS 38.104, Delta freq raster of 30kHz cannot be used for SSB SCS and SCS common of 15kHz. In this function we
   // make a stronger requirement, i.e., we set Delta freq raster equal to the SSB SCS and SCS common.
@@ -875,6 +890,7 @@ error_type<std::string> srsran::band_helper::is_dl_arfcn_valid_given_band(nr_ban
     }
   }
   return make_unexpected(fmt::format("Band {} is not valid", fmt::underlying(band)));
+#endif
 }
 
 error_type<std::string>
@@ -889,6 +905,28 @@ srsran::band_helper::is_ul_arfcn_valid_given_band(nr_band band, uint32_t arfcn_f
     return validate_band_n28(arfcn_f_ref, bw, false);
   }
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  unsigned first = 0, last = 0, step = 0;
+  int status = srsran_ran_zig_band_validate_ul_arfcn(
+      static_cast<unsigned>(band), arfcn_f_ref, &first, &last, &step);
+  if (status == 0) {
+    return {};
+  }
+  if (status == 1) {
+    return make_unexpected(
+        fmt::format("Asymmetrical UL and DL channel BWs are not supported. The UL ARFCN resulting from the DL "
+                    "ARFCN for band n{} must not exceed the band upper-bound={}",
+                    fmt::underlying(band),
+                    last));
+  }
+  if (status == 2) {
+    return make_unexpected(fmt::format("UL ARFCN must be within the interval [{},{}], in steps of {}, for the chosen band",
+                                       first,
+                                       last,
+                                       step));
+  }
+  return make_unexpected(fmt::format("Band {} is not valid", fmt::underlying(band)));
+#else
   // Assume standard Delta freq raster of 100kHz.
   const delta_freq_raster band_delta_freq_raster = delta_freq_raster::kHz100;
 
@@ -916,6 +954,7 @@ srsran::band_helper::is_ul_arfcn_valid_given_band(nr_band band, uint32_t arfcn_f
     }
   }
   return make_unexpected(fmt::format("Band {} is not valid", fmt::underlying(band)));
+#endif
 }
 
 uint32_t srsran::band_helper::get_ul_arfcn_from_dl_arfcn(uint32_t dl_arfcn, std::optional<nr_band> band)

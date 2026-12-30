@@ -449,6 +449,15 @@ struct srsran_ran_zig_dci_sizes {
 int srsran_ran_zig_get_dci_sizes(const struct srsran_ran_zig_dci_size_config* config,
                                  struct srsran_ran_zig_dci_sizes* out);
 
+
+/// General (non-special table) DL/UL ARFCN validation.
+/// DL status: 0 valid, 1 interval mismatch (first/last/step set), 2 band not valid.
+/// UL status: 0 valid, 1 asymmetric UL/DL violation (last set), 2 interval mismatch, 3 band not valid.
+int srsran_ran_zig_band_validate_dl_arfcn(unsigned band, unsigned arfcn, unsigned scs,
+                                            unsigned* first, unsigned* last, unsigned* step);
+int srsran_ran_zig_band_validate_ul_arfcn(unsigned band, unsigned arfcn,
+                                            unsigned* first, unsigned* last, unsigned* step);
+
 #ifdef __cplusplus
 }
 #endif
