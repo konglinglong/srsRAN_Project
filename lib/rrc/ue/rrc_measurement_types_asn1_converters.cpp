@@ -36,6 +36,39 @@ rrc_ssb_mtc srsran::srs_cu_cp::asn1_to_ssb_mtc(const asn1::rrc_nr::ssb_mtc_s& as
   rrc_ssb_mtc ssb_mtc;
 
   // periodicity and offset
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const auto periodicity_type = asn1_ssb_mtc.periodicity_and_offset.type();
+  const uint32_t periodicity_sf = srsran_proto_zig_rrc_ssb_mtc_periodicity_from_asn1(
+      static_cast<uint32_t>(periodicity_type.value));
+  if (periodicity_sf != 0xffffffff) {
+    ssb_mtc.periodicity_and_offset.periodicity =
+        static_cast<rrc_periodicity_and_offset::periodicity_t>(periodicity_sf);
+    switch (periodicity_type) {
+      case asn1::rrc_nr::ssb_mtc_s::periodicity_and_offset_c_::types_opts::options::sf5:
+        ssb_mtc.periodicity_and_offset.offset = asn1_ssb_mtc.periodicity_and_offset.sf5();
+        break;
+      case asn1::rrc_nr::ssb_mtc_s::periodicity_and_offset_c_::types_opts::options::sf10:
+        ssb_mtc.periodicity_and_offset.offset = asn1_ssb_mtc.periodicity_and_offset.sf10();
+        break;
+      case asn1::rrc_nr::ssb_mtc_s::periodicity_and_offset_c_::types_opts::options::sf20:
+        ssb_mtc.periodicity_and_offset.offset = asn1_ssb_mtc.periodicity_and_offset.sf20();
+        break;
+      case asn1::rrc_nr::ssb_mtc_s::periodicity_and_offset_c_::types_opts::options::sf40:
+        ssb_mtc.periodicity_and_offset.offset = asn1_ssb_mtc.periodicity_and_offset.sf40();
+        break;
+      case asn1::rrc_nr::ssb_mtc_s::periodicity_and_offset_c_::types_opts::options::sf80:
+        ssb_mtc.periodicity_and_offset.offset = asn1_ssb_mtc.periodicity_and_offset.sf80();
+        break;
+      case asn1::rrc_nr::ssb_mtc_s::periodicity_and_offset_c_::types_opts::options::sf160:
+        ssb_mtc.periodicity_and_offset.offset = asn1_ssb_mtc.periodicity_and_offset.sf160();
+        break;
+      default:
+        break;
+    }
+  } else {
+    srslog::fetch_basic_logger("RRC").error("Invalid SSB MTC configuration.");
+  }
+#else
   switch (asn1_ssb_mtc.periodicity_and_offset.type()) {
     case asn1::rrc_nr::ssb_mtc_s::periodicity_and_offset_c_::types_opts::options::sf5:
       ssb_mtc.periodicity_and_offset.periodicity = rrc_periodicity_and_offset::periodicity_t::sf5;
@@ -64,6 +97,7 @@ rrc_ssb_mtc srsran::srs_cu_cp::asn1_to_ssb_mtc(const asn1::rrc_nr::ssb_mtc_s& as
     default:
       srslog::fetch_basic_logger("RRC").error("Invalid SSB MTC configuration.");
   }
+#endif
 
   // dur
   ssb_mtc.dur = asn1_ssb_mtc.dur.to_number();
@@ -177,6 +211,32 @@ asn1::rrc_nr::ssb_mtc_s srsran::srs_cu_cp::ssb_mtc_to_rrc_asn1(rrc_ssb_mtc ssb_m
 {
   asn1::rrc_nr::ssb_mtc_s asn1_ssb_mtc;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t periodicity_tag = srsran_proto_zig_rrc_ssb_mtc_periodicity_to_asn1(
+      static_cast<uint32_t>(ssb_mtc.periodicity_and_offset.periodicity));
+  switch (periodicity_tag) {
+    case 0:
+      asn1_ssb_mtc.periodicity_and_offset.set_sf5() = ssb_mtc.periodicity_and_offset.offset;
+      break;
+    case 1:
+      asn1_ssb_mtc.periodicity_and_offset.set_sf10() = ssb_mtc.periodicity_and_offset.offset;
+      break;
+    case 2:
+      asn1_ssb_mtc.periodicity_and_offset.set_sf20() = ssb_mtc.periodicity_and_offset.offset;
+      break;
+    case 3:
+      asn1_ssb_mtc.periodicity_and_offset.set_sf40() = ssb_mtc.periodicity_and_offset.offset;
+      break;
+    case 4:
+      asn1_ssb_mtc.periodicity_and_offset.set_sf80() = ssb_mtc.periodicity_and_offset.offset;
+      break;
+    case 5:
+      asn1_ssb_mtc.periodicity_and_offset.set_sf160() = ssb_mtc.periodicity_and_offset.offset;
+      break;
+    default:
+      report_fatal_error("Cannot convert SSB MTC to ASN.1 type");
+  }
+#else
   switch (ssb_mtc.periodicity_and_offset.periodicity) {
     case rrc_periodicity_and_offset::periodicity_t::sf5:
       asn1_ssb_mtc.periodicity_and_offset.set_sf5() = ssb_mtc.periodicity_and_offset.offset;
@@ -199,6 +259,7 @@ asn1::rrc_nr::ssb_mtc_s srsran::srs_cu_cp::ssb_mtc_to_rrc_asn1(rrc_ssb_mtc ssb_m
     default:
       report_fatal_error("Cannot convert SSB MTC to ASN.1 type");
   }
+#endif
 
   asn1::number_to_enum(asn1_ssb_mtc.dur, ssb_mtc.dur);
 
@@ -771,6 +832,19 @@ asn1::rrc_nr::report_interv_e srsran::srs_cu_cp::report_interval_to_asn1(uint32_
 {
   asn1::rrc_nr::report_interv_e asn1_report_interval;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t report_interv_idx = srsran_proto_zig_rrc_report_interv_to_asn1(report_interval);
+  if (report_interv_idx != 0xffffffff) {
+    return static_cast<asn1::rrc_nr::report_interv_e>(
+        static_cast<asn1::rrc_nr::report_interv_opts::options>(report_interv_idx));
+  }
+#endif
+  if (report_interval < 60000) {
+    asn1::number_to_enum(asn1_report_interval, report_interval);
+  } else {
+    asn1::number_to_enum(asn1_report_interval, report_interval / 60000);
+  }
+
   return asn1_report_interval;
 }
 
@@ -782,11 +856,25 @@ srsran::srs_cu_cp::periodical_report_cfg_to_rrc_asn1(const rrc_periodical_report
   // rs type
   asn1_periodical_report_cfg.rs_type = rrc_nr_rs_type_to_asn1(periodical_report_cfg.rs_type);
   // report interv. This struct mixes ms and minutes so we need to convert the value before conversion
+#ifdef SRSRAN_USE_ZIG_PROTO
+  {
+    const uint32_t report_interv_idx = srsran_proto_zig_rrc_report_interv_to_asn1(periodical_report_cfg.report_interv);
+    if (report_interv_idx != 0xffffffff) {
+      asn1_periodical_report_cfg.report_interv = static_cast<asn1::rrc_nr::report_interv_e>(
+          static_cast<asn1::rrc_nr::report_interv_opts::options>(report_interv_idx));
+    } else if (periodical_report_cfg.report_interv < 60000) {
+      asn1::number_to_enum(asn1_periodical_report_cfg.report_interv, periodical_report_cfg.report_interv);
+    } else {
+      asn1::number_to_enum(asn1_periodical_report_cfg.report_interv, periodical_report_cfg.report_interv / 60000);
+    }
+  }
+#else
   if (periodical_report_cfg.report_interv < 60000) {
     asn1::number_to_enum(asn1_periodical_report_cfg.report_interv, periodical_report_cfg.report_interv);
   } else {
     asn1::number_to_enum(asn1_periodical_report_cfg.report_interv, periodical_report_cfg.report_interv / 60000);
   }
+#endif
 
   // report amount
   asn1::number_to_enum(asn1_periodical_report_cfg.report_amount, periodical_report_cfg.report_amount);
@@ -920,11 +1008,25 @@ srsran::srs_cu_cp::event_triggered_report_cfg_to_rrc_asn1(const rrc_event_trigge
 
   // report interv
   // report interv. This struct mixes ms and minutes so we need to convert the value before conversion
+#ifdef SRSRAN_USE_ZIG_PROTO
+  {
+    const uint32_t report_interv_idx = srsran_proto_zig_rrc_report_interv_to_asn1(event_trigger_cfg.report_interv);
+    if (report_interv_idx != 0xffffffff) {
+      asn1_event_trigger_cfg.report_interv = static_cast<asn1::rrc_nr::report_interv_e>(
+          static_cast<asn1::rrc_nr::report_interv_opts::options>(report_interv_idx));
+    } else if (event_trigger_cfg.report_interv < 60000) {
+      asn1::number_to_enum(asn1_event_trigger_cfg.report_interv, event_trigger_cfg.report_interv);
+    } else {
+      asn1::number_to_enum(asn1_event_trigger_cfg.report_interv, event_trigger_cfg.report_interv / 60000);
+    }
+  }
+#else
   if (event_trigger_cfg.report_interv < 60000) {
     asn1::number_to_enum(asn1_event_trigger_cfg.report_interv, event_trigger_cfg.report_interv);
   } else {
     asn1::number_to_enum(asn1_event_trigger_cfg.report_interv, event_trigger_cfg.report_interv / 60000);
   }
+#endif
 
   // report amount
   asn1::number_to_enum(asn1_event_trigger_cfg.report_amount, event_trigger_cfg.report_amount);

@@ -23,6 +23,9 @@
 #include "ue_context_setup_procedure.h"
 #include "../f1ap_asn1_converters.h"
 #include "srsran/f1ap/f1ap_message.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -121,12 +124,26 @@ bool ue_context_setup_procedure::find_or_create_f1ap_ue_context()
 
 bool ue_context_setup_procedure::create_ue_rrc_context(const f1ap_ue_context_setup_response& ue_ctxt_setup_resp)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t rrc_creation_decision = srsran_proto_zig_f1ap_cu_ue_context_rrc_creation_decision(
+      ue_ctxt_setup_resp.success ? 1 : 0,
+      ue_ctxt_setup_resp.ue_index != ue_index_t::invalid ? 1 : 0,
+      ue_ctxt_setup_resp.c_rnti.has_value() ? 1 : 0);
+  if (rrc_creation_decision == 0) {
+#else
   if (not ue_ctxt_setup_resp.success or ue_ctxt_setup_resp.ue_index == ue_index_t::invalid) {
+#endif
     logger.warning("Couldn't create UE in target cell");
     return false;
   }
 
-  if (ue_ctxt_setup_resp.c_rnti.has_value()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      rrc_creation_decision == 2
+#else
+      ue_ctxt_setup_resp.c_rnti.has_value()
+#endif
+  ) {
     // An C-RNTI has been allocated by the DU. In such case, we need to create a new UE RRC context in the CU-CP.
 
     ue_rrc_context_creation_request req;

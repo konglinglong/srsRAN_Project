@@ -1113,3 +1113,69 @@ pub export fn srsran_proto_zig_rrc_tmsi_value_decision(
     if (has_setup_part1 != 0) return 2;
     return 3;
 }
+
+pub export fn srsran_proto_zig_rrc_report_interv_to_asn1(report_interv_ms: u32) callconv(.c) u32 {
+    return switch (report_interv_ms) {
+        120 => 0,
+        240 => 1,
+        480 => 2,
+        640 => 3,
+        1024 => 4,
+        2048 => 5,
+        5120 => 6,
+        10240 => 7,
+        20480 => 8,
+        40960 => 9,
+        60000 => 10,
+        360000 => 11,
+        720000 => 12,
+        1800000 => 13,
+        else => 0xffffffff,
+    };
+}
+
+pub export fn srsran_proto_zig_rrc_ssb_mtc_periodicity_to_asn1(periodicity_sf: u32) callconv(.c) u32 {
+    return switch (periodicity_sf) {
+        5 => 0,
+        10 => 1,
+        20 => 2,
+        40 => 3,
+        80 => 4,
+        160 => 5,
+        else => 0xffffffff,
+    };
+}
+
+pub export fn srsran_proto_zig_rrc_ssb_mtc_periodicity_from_asn1(asn1_tag: u32) callconv(.c) u32 {
+    return switch (asn1_tag) {
+        0 => 5,
+        1 => 10,
+        2 => 20,
+        3 => 40,
+        4 => 80,
+        5 => 160,
+        else => 0xffffffff,
+    };
+}
+
+pub export fn srsran_proto_zig_e1ap_validate_cu_up_setup_request(
+    is_ng_ran: c_int,
+    ue_dl_ambr: u64,
+    activity_level: u32,
+    ue_inactivity_timer_present: c_int,
+) callconv(.c) u32 {
+    if (is_ng_ran == 0) return 1;
+    if (ue_dl_ambr == 0) return 2;
+    if (activity_level != 2) return 3;
+    if (ue_inactivity_timer_present == 0) return 4;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_cu_ue_context_rrc_creation_decision(
+    setup_success: c_int,
+    ue_index_valid: c_int,
+    c_rnti_present: c_int,
+) callconv(.c) u32 {
+    if (setup_success == 0 or ue_index_valid == 0) return 0;
+    return if (c_rnti_present != 0) 2 else 1;
+}

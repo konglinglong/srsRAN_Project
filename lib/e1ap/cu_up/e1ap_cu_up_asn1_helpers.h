@@ -29,6 +29,9 @@
 #include "srsran/e1ap/common/e1_setup_messages.h"
 #include "srsran/e1ap/common/e1ap_types.h"
 #include "srsran/e1ap/cu_up/e1ap_cu_up_bearer_context_update.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "srsran/ran/bcd_helper.h"
 #include "srsran/ran/qos/five_qi.h"
 #include "srsran/ran/qos/qos_prio_level.h"
@@ -129,6 +132,34 @@ inline bool
 check_e1ap_bearer_context_setup_request_valid(const asn1::e1ap::bearer_context_setup_request_s& asn1_request,
                                               srslog::basic_logger&                             logger)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t validation_reason = srsran_proto_zig_e1ap_validate_cu_up_setup_request(
+      asn1_request->sys_bearer_context_setup_request.type() ==
+              asn1::e1ap::sys_bearer_context_setup_request_c::types::ng_ran_bearer_context_setup_request
+          ? 1
+          : 0,
+      asn1_request->ue_dl_aggr_max_bit_rate,
+      static_cast<uint32_t>(asn1_request->activity_notif_level.value),
+      asn1_request->ue_inactivity_timer_present ? 1 : 0);
+  switch (validation_reason) {
+    case 0:
+      return true;
+    case 1:
+      logger.error("Not handling E-UTRAN Bearers");
+      return false;
+    case 2:
+      logger.error("Invalid UE-DL-AMBR");
+      return false;
+    case 3:
+      logger.warning("Unsupported activity notification level: {}", asn1_request->activity_notif_level.to_string());
+      return false;
+    case 4:
+      logger.warning("Activity notification level is UE, but no UE inactivity timer present.");
+      return false;
+    default:
+      return false;
+  }
+#else
   // We only support NG-RAN Bearer.
   if (asn1_request->sys_bearer_context_setup_request.type() !=
       asn1::e1ap::sys_bearer_context_setup_request_c::types::ng_ran_bearer_context_setup_request) {
@@ -152,6 +183,7 @@ check_e1ap_bearer_context_setup_request_valid(const asn1::e1ap::bearer_context_s
     return false;
   }
   return true;
+#endif
 }
 
 inline void fill_e1ap_drb_to_setup_item(e1ap_drb_to_setup_item_ng_ran&                drb_to_setup_item,

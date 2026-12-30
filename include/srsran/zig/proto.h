@@ -291,6 +291,31 @@ uint32_t srsran_proto_zig_classify_outcome(int      aborted,
 /* RRC setup 5G-S-TMSI decision: 0 none, 1 full TMSI, 2 combine 39+9 bits, 3 missing part1. */
 uint32_t srsran_proto_zig_rrc_tmsi_value_decision(int has_tmsi_value, int is_full_tmsi, int has_setup_part1);
 
+
+/* RRC measurement codec helpers. Return 0xffffffff on unsupported input. */
+uint32_t srsran_proto_zig_rrc_report_interv_to_asn1(uint32_t report_interv_ms);
+
+/* Map RRC SSB-MTC periodicity in subframes to ASN.1 choice tag (sf5..sf160 = 0..5). */
+uint32_t srsran_proto_zig_rrc_ssb_mtc_periodicity_to_asn1(uint32_t periodicity_sf);
+
+/* Map ASN.1 SSB-MTC choice tag (sf5..sf160 = 0..5) to periodicity in subframes. */
+uint32_t srsran_proto_zig_rrc_ssb_mtc_periodicity_from_asn1(uint32_t asn1_tag);
+
+
+/* E1AP CU-UP BearerContextSetupRequest validation.
+   Returns 0 valid, 1 non-NG-RAN bearer, 2 zero UE-DL-AMBR,
+   3 unsupported activity notification level, 4 missing UE inactivity timer. */
+uint32_t srsran_proto_zig_e1ap_validate_cu_up_setup_request(int      is_ng_ran,
+                                                            uint64_t ue_dl_ambr,
+                                                            uint32_t activity_level,
+                                                            int      ue_inactivity_timer_present);
+
+/* F1AP CU UE Context Setup result RRC context creation decision.
+   Returns 0 failure, 1 success without RRC context creation, 2 create RRC context. */
+uint32_t srsran_proto_zig_f1ap_cu_ue_context_rrc_creation_decision(int setup_success,
+                                                                    int ue_index_valid,
+                                                                    int c_rnti_present);
+
 #ifdef __cplusplus
 }
 #endif

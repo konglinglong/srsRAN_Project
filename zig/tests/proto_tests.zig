@@ -307,3 +307,33 @@ test "M6 transaction outcome classification and RRC TMSI decision" {
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_rrc_tmsi_value_decision(1, 0, 1));
     try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_rrc_tmsi_value_decision(1, 0, 0));
 }
+
+test "M6 RRC measurement interval and SSB-MTC periodicity codecs" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_report_interv_to_asn1(120));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_rrc_report_interv_to_asn1(1024));
+    try std.testing.expectEqual(@as(u32, 9), proto.srsran_proto_zig_rrc_report_interv_to_asn1(40960));
+    try std.testing.expectEqual(@as(u32, 10), proto.srsran_proto_zig_rrc_report_interv_to_asn1(60000));
+    try std.testing.expectEqual(@as(u32, 13), proto.srsran_proto_zig_rrc_report_interv_to_asn1(1800000));
+    try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_rrc_report_interv_to_asn1(12345));
+
+    const periodicities = [_]u32{ 5, 10, 20, 40, 80, 160 };
+    for (periodicities, 0..) |sf, tag| {
+        try std.testing.expectEqual(@as(u32, @intCast(tag)), proto.srsran_proto_zig_rrc_ssb_mtc_periodicity_to_asn1(sf));
+        try std.testing.expectEqual(sf, proto.srsran_proto_zig_rrc_ssb_mtc_periodicity_from_asn1(@intCast(tag)));
+    }
+    try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_rrc_ssb_mtc_periodicity_to_asn1(15));
+    try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_rrc_ssb_mtc_periodicity_from_asn1(6));
+}
+
+test "M6 E1AP CU-UP setup validation and F1AP UE context RRC creation decisions" {
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_validate_cu_up_setup_request(1, 1000, 2, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_validate_cu_up_setup_request(0, 1000, 2, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e1ap_validate_cu_up_setup_request(1, 0, 2, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e1ap_validate_cu_up_setup_request(1, 1000, 1, 1));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_e1ap_validate_cu_up_setup_request(1, 1000, 2, 0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_cu_ue_context_rrc_creation_decision(0, 1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_cu_ue_context_rrc_creation_decision(1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_cu_ue_context_rrc_creation_decision(1, 1, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_cu_ue_context_rrc_creation_decision(1, 1, 1));
+}
