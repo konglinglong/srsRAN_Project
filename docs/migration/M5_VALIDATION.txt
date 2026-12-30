@@ -20,7 +20,9 @@ Zig test counts: 96 tests
 4. ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu
    exit 0 (all Zig static libraries cross-compiled)
 
-5. ZeroMQ smoke (results_zmq/m5_final3)
+5. Additional slice: DCI 0_0 C-RNTI/TC-RNTI packing migrated to Zig; dci_packing_test passed (0.67 sec)
+
+6. ZeroMQ smoke (results_zmq/m5_final4)
    RACH/RRC/PDU Session 10.45.1.2/RRC reconfiguration OK
    UE->GW 5/5 received, 0% loss
    VM->UE 5/5 received, 0% loss

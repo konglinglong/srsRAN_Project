@@ -307,6 +307,21 @@ void     srsran_ran_zig_dci_1_0_p_rnti_pack(uint8_t* out, size_t* out_bits, unsi
                                             unsigned modulation_coding_scheme, unsigned tb_scaling);
 
 
+
+void srsran_ran_zig_dci_0_0_c_rnti_pack(uint8_t* out, size_t* out_bits,
+                                         unsigned frequency_resource_bits, unsigned N_ul_hop, unsigned hopping_offset,
+                                         unsigned frequency_resource, unsigned time_resource,
+                                         unsigned frequency_hopping_flag, unsigned modulation_coding_scheme,
+                                         unsigned new_data_indicator, unsigned redundancy_version,
+                                         unsigned harq_process_number, unsigned tpc_command,
+                                         int has_ul_sul, unsigned ul_sul_indicator, unsigned padding_incl_ul_sul);
+void srsran_ran_zig_dci_0_0_tc_rnti_pack(uint8_t* out, size_t* out_bits,
+                                         unsigned frequency_resource_bits, unsigned N_ul_hop, unsigned hopping_offset,
+                                         unsigned frequency_resource, unsigned time_resource,
+                                         unsigned frequency_hopping_flag, unsigned modulation_coding_scheme,
+                                         unsigned redundancy_version, unsigned tpc_command,
+                                         unsigned padding_incl_ul_sul);
+
 #ifdef __cplusplus
 }
 #endif

@@ -825,6 +825,46 @@ dci_sizes srsran::get_dci_sizes(const dci_size_config& config)
 
 dci_payload srsran::dci_0_0_c_rnti_pack(const dci_0_0_c_rnti_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_assert(config.payload_size.total.value() >= 12,
+                "DCI total payload size is {}, it must be at least 12 bit long for DCI Format 0_0 and C-RNTI.",
+                config.payload_size.total);
+  if (config.frequency_hopping_flag) {
+    srsran_assert((config.N_ul_hop == 1) || (config.N_ul_hop == 2),
+                  "DCI frequency offset number of bits must be either 1 or 2");
+    srsran_assert(config.N_ul_hop < config.payload_size.frequency_resource.value(),
+                  "The frequency resource field must have enough bits to hold the frequency hopping offset");
+    srsran_assert(config.hopping_offset < (1U << config.N_ul_hop),
+                  "DCI frequency offset value ({}) cannot be packed with the allocated number of bits ({})",
+                  config.hopping_offset,
+                  config.N_ul_hop);
+  }
+  uint8_t out[SRSRAN_RAN_ZIG_DCI_MAX_BYTES];
+  size_t  nbits = 0;
+  srsran_ran_zig_dci_0_0_c_rnti_pack(out,
+                                     &nbits,
+                                     config.payload_size.frequency_resource.value(),
+                                     config.N_ul_hop,
+                                     config.hopping_offset,
+                                     config.frequency_resource,
+                                     config.time_resource,
+                                     config.frequency_hopping_flag,
+                                     config.modulation_coding_scheme,
+                                     config.new_data_indicator,
+                                     config.redundancy_version,
+                                     config.harq_process_number,
+                                     config.tpc_command,
+                                     config.ul_sul_indicator.has_value() ? 1 : 0,
+                                     config.ul_sul_indicator.value_or(false) ? 1U : 0U,
+                                     config.payload_size.padding_incl_ul_sul.value());
+  dci_payload payload = dci_payload_from_zig_bits(out, nbits);
+  srsran_assert(units::bits(payload.size()) == config.payload_size.total,
+                "Constructed payload size (i.e., {}) does not match expected payload size. Expected sizes:\n{}",
+                units::bits(payload.size()),
+                config.payload_size);
+  return payload;
+#else
+
   srsran_assert(config.payload_size.total.value() >= 12,
                 "DCI total payload size is {}, it must be at least 12 bit long for DCI Format 0_0 and C-RNTI.",
                 config.payload_size.total);
@@ -904,10 +944,48 @@ dci_payload srsran::dci_0_0_c_rnti_pack(const dci_0_0_c_rnti_configuration& conf
                 config.payload_size);
 
   return payload;
+
+#endif
 }
 
 dci_payload srsran::dci_0_0_tc_rnti_pack(const dci_0_0_tc_rnti_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_assert(config.payload_size.total.value() >= 12,
+                "DCI total payload size is {}, it must be at least 12 bit long for DCI Format 0_0 and TC-RNTI.",
+                config.payload_size.total);
+  if (config.frequency_hopping_flag) {
+    srsran_assert((config.N_ul_hop == 1) || (config.N_ul_hop == 2),
+                  "DCI frequency offset number of bits must be either 1 or 2");
+    srsran_assert(config.N_ul_hop < config.payload_size.frequency_resource.value(),
+                  "The frequency resource field must have enough bits to hold the frequency hopping offset");
+    srsran_assert(config.hopping_offset < (1U << config.N_ul_hop),
+                  "DCI frequency offset value ({}) cannot be packed with the allocated number of bits ({})",
+                  config.hopping_offset,
+                  config.N_ul_hop);
+  }
+  uint8_t out[SRSRAN_RAN_ZIG_DCI_MAX_BYTES];
+  size_t  nbits = 0;
+  srsran_ran_zig_dci_0_0_tc_rnti_pack(out,
+                                      &nbits,
+                                      config.payload_size.frequency_resource.value(),
+                                      config.N_ul_hop,
+                                      config.hopping_offset,
+                                      config.frequency_resource,
+                                      config.time_resource,
+                                      config.frequency_hopping_flag,
+                                      config.modulation_coding_scheme,
+                                      config.redundancy_version,
+                                      config.tpc_command,
+                                      config.payload_size.padding_incl_ul_sul.value());
+  dci_payload payload = dci_payload_from_zig_bits(out, nbits);
+  srsran_assert(units::bits(payload.size()) == config.payload_size.total,
+                "Constructed payload size (i.e., {}) does not match expected payload size. Expected sizes:\n{}",
+                units::bits(payload.size()),
+                config.payload_size);
+  return payload;
+#else
+
   srsran_assert(config.payload_size.total.value() >= 12,
                 "DCI total payload size is {}, it must be at least 12 bit long for DCI Format 0_0 and TC-RNTI.",
                 config.payload_size.total);
@@ -983,6 +1061,8 @@ dci_payload srsran::dci_0_0_tc_rnti_pack(const dci_0_0_tc_rnti_configuration& co
                 config.payload_size);
 
   return payload;
+
+#endif
 }
 
 dci_payload srsran::dci_1_0_c_rnti_pack(const dci_1_0_c_rnti_configuration& config)

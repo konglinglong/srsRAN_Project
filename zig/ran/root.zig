@@ -1987,3 +1987,85 @@ pub export fn srsran_ran_zig_dci_1_0_p_rnti_pack(
     putBits(o, &pos, 0, 6);
     if (out_bits) |p| p.* = pos;
 }
+
+pub export fn srsran_ran_zig_dci_0_0_c_rnti_pack(
+    out: ?[*]u8,
+    out_bits: ?*usize,
+    frequency_resource_bits: c_uint,
+    N_ul_hop: c_uint,
+    hopping_offset: c_uint,
+    frequency_resource: c_uint,
+    time_resource: c_uint,
+    frequency_hopping_flag: c_uint,
+    modulation_coding_scheme: c_uint,
+    new_data_indicator: c_uint,
+    redundancy_version: c_uint,
+    harq_process_number: c_uint,
+    tpc_command: c_uint,
+    has_ul_sul: c_int,
+    ul_sul_indicator: c_uint,
+    padding_incl_ul_sul: c_uint,
+) callconv(.c) void {
+    const o = out orelse return;
+    clearOut(o);
+    var pos: usize = 0;
+    var freq_bits = frequency_resource_bits;
+    putBits(o, &pos, 0, 1);
+    if (frequency_hopping_flag != 0) {
+        putBits(o, &pos, hopping_offset, N_ul_hop);
+        freq_bits -= N_ul_hop;
+    }
+    putBits(o, &pos, frequency_resource, freq_bits);
+    putBits(o, &pos, time_resource, 4);
+    putBits(o, &pos, frequency_hopping_flag, 1);
+    putBits(o, &pos, modulation_coding_scheme, 5);
+    putBits(o, &pos, new_data_indicator, 1);
+    putBits(o, &pos, redundancy_version, 2);
+    putBits(o, &pos, harq_process_number, 4);
+    putBits(o, &pos, tpc_command, 2);
+    if (padding_incl_ul_sul > 0) {
+        if (has_ul_sul != 0) {
+            putBits(o, &pos, 0, padding_incl_ul_sul - 1);
+            putBits(o, &pos, ul_sul_indicator, 1);
+        } else {
+            putBits(o, &pos, 0, padding_incl_ul_sul);
+        }
+    }
+    if (out_bits) |p| p.* = pos;
+}
+
+pub export fn srsran_ran_zig_dci_0_0_tc_rnti_pack(
+    out: ?[*]u8,
+    out_bits: ?*usize,
+    frequency_resource_bits: c_uint,
+    N_ul_hop: c_uint,
+    hopping_offset: c_uint,
+    frequency_resource: c_uint,
+    time_resource: c_uint,
+    frequency_hopping_flag: c_uint,
+    modulation_coding_scheme: c_uint,
+    redundancy_version: c_uint,
+    tpc_command: c_uint,
+    padding_incl_ul_sul: c_uint,
+) callconv(.c) void {
+    const o = out orelse return;
+    clearOut(o);
+    var pos: usize = 0;
+    putBits(o, &pos, 0, 1);
+    var freq_payload = frequency_resource;
+    if (frequency_hopping_flag != 0) {
+        const lsb = frequency_resource_bits - N_ul_hop;
+        const mask = (@as(u32, 1) << @as(u5, @intCast(lsb))) - 1;
+        freq_payload = (frequency_resource & mask) + (hopping_offset << @as(u5, @intCast(lsb)));
+    }
+    putBits(o, &pos, freq_payload, frequency_resource_bits);
+    putBits(o, &pos, time_resource, 4);
+    putBits(o, &pos, frequency_hopping_flag, 1);
+    putBits(o, &pos, modulation_coding_scheme, 5);
+    putBits(o, &pos, 0, 1);
+    putBits(o, &pos, redundancy_version, 2);
+    putBits(o, &pos, 0, 4);
+    putBits(o, &pos, tpc_command, 2);
+    if (padding_incl_ul_sul > 0) putBits(o, &pos, 0, padding_incl_ul_sul);
+    if (out_bits) |p| p.* = pos;
+}
