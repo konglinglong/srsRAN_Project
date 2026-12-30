@@ -1,7 +1,8 @@
-M5 validation summary (commits 973fc58, ae11050, d8f71e7, 1328bcd)
+M5 validation summary (commits a049e74, f5f7214, 89c7d5c, fd4e5d7, 8484a69, 1b98ae5, f31ee03, 47cd97f)
 
-Zig test counts: 96 tests
-  srsvec 44 + support 17 + srslog 8 + pcap 4 + config 4 + ran 13 + fapi 6
+Zig test declarations: 107 tests
+  srsvec 44 + support 17 + srslog 8 + pcap 4 + config 4 + ran 17 + fapi 13
+  ./scripts/zig-fast.sh build test-fast: exit 0
 
 1. ./scripts/zig-fast.sh build test
    196/196 CTest passed
@@ -11,19 +12,41 @@ Zig test counts: 96 tests
    2167/2167 passed
    fapi = 1848 tests; ran = 319 tests; vectortest = 5 tests
 
-3. fapi_adaptor targeted executables
-   precoding_matrix_table_generator_test: 7/7 passed
-   uci_part2_correspondence_test: 9/9 passed
-   fapi_to_phy_fastpath_translator_test: 9/9 passed
-   mac_to_fapi_fastpath_translator_test: 13/13 passed
+3. fapi_adaptor targeted executables (13 executables, 53 tests)
+   mac_to_fapi_fastpath_translator_test: 13/13
+   mac_fapi_pdsch_adaptor_test: 4/4
+   mac_fapi_prach_adaptor_test: 1/1
+   mac_fapi_pucch_adaptor_test: 4/4
+   mac_fapi_pusch_adaptor_test: 1/1
+   fapi_to_phy_fastpath_translator_test: 9/9
+   fapi_phy_pdsch_adaptor_test: 1/1
+   fapi_phy_prach_adaptor_test: 1/1
+   fapi_phy_pucch_adaptor_test: 1/1
+   fapi_phy_pusch_adaptor_test: 1/1
+   fapi_phy_ssb_adaptor_test: 1/1
+   precoding_matrix_table_generator_test: 7/7
+   uci_part2_correspondence_test: 9/9
 
 4. ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu
    exit 0 (all Zig static libraries cross-compiled)
 
-5. Additional slice: DCI 0_0 C-RNTI/TC-RNTI packing migrated to Zig; dci_packing_test passed (0.67 sec)
+5. ./scripts/zig-fast.sh build gnb
+   exit 0; gNB linked and used by ZeroMQ smoke test
 
-6. ZeroMQ smoke (results_zmq/m5_final4)
+6. C++ fallback build (all ENABLE_ZIG_*=OFF)
+   cmake target build for srsran_ran, srsran_fapi_phy_message_adaptors, srsran_mac_fapi_adaptors: exit 0
+
+7. ZeroMQ smoke (results_zmq/m5_final6, recorded commit 47cd97f)
    RACH/RRC/PDU Session 10.45.1.2/RRC reconfiguration OK
    UE->GW 5/5 received, 0% loss
    VM->UE 5/5 received, 0% loss
-   crc=OK 45, crc=KO 0
+   crc=OK 44, crc=KO 0
+
+New migration coverage over the previous M5 snapshot:
+- Full TS38.212 §7.3.1.0 get_dci_sizes alignment (fallback padding/truncation, UE-specific alignment,
+  0_1/1_1 1-bit padding, unique-size counting, Step 4 fallback) in Zig.
+- DCI 0_1/1_1 field-list bit writing in Zig.
+- Special band ARFCN tables/boundaries (n28/n46/n90/n96/n102) and general DL/UL ARFCN raster,
+  asymmetric UL/DL bound validation in Zig.
+- fapi_adaptor PRACH, CSI-RS, SSB, PDSCH, PUSCH, PUCCH field conversions (FAPI->PHY and MAC->FAPI
+  helpers/bitmap packing/power/enum/format mappings) in Zig; C++ keeps thin builder/PDU/assert/repository adapters.

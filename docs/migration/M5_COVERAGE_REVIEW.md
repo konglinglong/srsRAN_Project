@@ -6,10 +6,11 @@
 
 ## 1. 已有验证
 
-- Zig 单测 96/96；
+- Zig 单测 107/107；
 - `zig build test` 196/196；
 - ran/FAPI 全量 CTest：2167/2167；
-- fapi_adaptor 专项：precoding matrix 7、UCI part2 9、fapi->phy 9、mac->fapi 13；
+- fapi_adaptor 专项：13 个可执行测试、53/53（含全部 PRACH/PDSCH/PUSCH/PUCCH/SSB message adaptor 测试）；
+- C++ `ENABLE_ZIG_*=OFF` 回退路径：`srsran_ran`、`srsran_fapi_phy_message_adaptors`、`srsran_mac_fapi_adaptors` 编译成功；
 - aarch64-linux-gnu 全 Zig 静态库交叉编译通过；
 - ZeroMQ 回归：RACH/PDU/ping/CRC 通过。
 
@@ -25,15 +26,15 @@
 | CSI-RS pattern rows 1–12 非法参数 | 低 | Zig 单测覆盖 row1/row4/row5/row6/row7/row8/row9/row10/row11/row12 的 k/l/mask 逻辑；C++ 断言保留，gnb/PHY 测试间接覆盖；完整 row 组合未逐一构造 Zig 单测。 |
 | SSB GSCN 特殊 band 列表/边界 | 低 | Zig 单测覆盖 n78/n46/n79 与 SS_ref 往返；C++ `ssb_gscn_test` 全量通过。 |
 | SSB raster generator special band 分支 | 低 | C++ `test_ssb_coreset0_freq_pos_generator` 与 `ssb_mapping_test` 通过；Zig 单测覆盖 normal band3 raster 递进；special n46/n96/n102 由 C++ 测试覆盖。 |
-| Band helper 合法 ARFCN 校验/特殊频段表 | 保留 | 已迁移核心公式与查询；特殊 ARFCN 校验/edge tables 仍在 C++，由 `band_helper_test` 全量覆盖。 |
-| DCI 复杂格式（0_1、1_1）size 与 pack 主体 | 保留 | 已迁移 SI/RA/TC/C-RNTI/P-RNTI/RAR bit packing 及通用 bit 规则；复杂格式仍保留 C++ adapter，`dci_packing_test` 全量通过。 |
+| Band helper 合法 ARFCN 校验/特殊频段表/一般 raster 边界 | 低 | 特殊频段表与一般 DL/UL raster、非对称边界均由 Zig 计算；Zig 单测覆盖 n28/n46/n90/n96/n102/general DL/UL 边界，C++ 仅保留错误文本和断言，由 `band_helper_test` 全量覆盖。 |
+| DCI size alignment 与复杂格式（0_1、1_1）pack | 低 | 完整 TS38.212 §7.3.1.0 size alignment 与 0_0/0_1/1_1 位流写入已迁入 Zig；C++ 仅保留字段提取、断言与 bitset 适配，Zig 单测及 `dci_packing_test` 覆盖。 |
 | FAPI 通用 field 校验整数截断 | 低 | 仅用于 <=32-bit 字段；判定走 Zig i64；全部 validator 测试通过。 |
 | DL PRS power offset 截断语义 | 低 | C++ 保留 `value/1000` 截断后传 Zig；`dl_prs_pdu_validator_test` 全参数通过。 |
-| fapi_adaptor 字段赋值/生命周期 | 保留 | builder/对象映射保留 C++ 薄层；Zig 负责校验/索引/打包/CSI-RS/SSB 核心计算。 |
+| fapi_adaptor 字段赋值/生命周期 | 低 | builder/对象赋值、断言和 repository 对象访问保留 C++ 薄层；PRACH/CSI-RS/SSB/PDSCH/PUSCH/PUCCH 主要字段转换、位图打包、功率/映射/格式解析由 Zig 完成，53/53 adaptor 测试通过。 |
 | 真实 aarch64 硬件执行 | 保留 | 本轮完成 aarch64-linux-gnu 交叉编译；未在真实 aarch64 硬件运行测试，保留 C++ 回退路径。 |
 
 ## 3. 评审结论
 
 - RAN 核心计算、SSB/CSI-RS/DCI 打包切片、band helper 核心公式与 FAPI 校验均有 Zig 单测与全量 C++ oracle 保护；
-- 未覆盖项集中在非法输入断言、复杂 DCI 格式/band 特殊表以及真实 aarch64 运行环境，已记录并保留回退路径；
+- 未覆盖项集中在非法输入断言、真实 aarch64 硬件运行环境和部分 C++ builder/PDU 生命周期接口；相关转换计算已有 Zig 单测与全量 C++ oracle 保护，C++ 回退路径已验证可编译；
 - M5 评审通过。

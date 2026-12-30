@@ -3,7 +3,7 @@
 - 状态：Completed
 - 日期：2026-12-30
 - 分支：`zig-migration`
-- 代码提交：`973fc58`、`ae11050`、`d8f71e7`、`1328bcd`
+- 代码提交：`a049e74`、`f5f7214`、`89c7d5c`、`fd4e5d7`、`8484a69`、`1b98ae5`、`f31ee03`、`47cd97f`
 - 范围：`lib/ran` 领域计算/配置/SSB/CSI-RS/PDCCH DCI 打包、`lib/fapi` 校验、`lib/fapi_adaptor` 辅助、ran/FAPI 全量测试、ABI 断言与跨架构构建
 
 ## 1. RAN 迁移内容
@@ -30,7 +30,7 @@
   - `get_dlsch_information` 的 DL-SCH RE/bits/DC overlap；
   - `get_ulsch_information` 的 HARQ-ACK/CSI Part1/Part2 RE 与 bits、DC overlap；
   - C++ 侧仅保留 bounded_bitset/assert/`sch_information` 结构适配。
-- **Band helper**：特殊 ARFCN 校验（n28/n46/n90/n96/n102 列表与带宽条件）及一般 DL/UL ARFCN raster 选择、非对称 UL UL/DL 边界与合法区间判定；duplex mode、is_paired_spectrum、freq range、SSB pattern/L_max、ARFCN ↔ frequency、PointA ↔ f_ref、N_RB from BW、DL ARFCN → band、FDD UL ARFCN 推算、shared spectrum / 40MHz / NTN 查询。
+- **Band helper**：特殊 ARFCN 校验（n28/n46/n90/n96/n102 列表与带宽条件）及一般 DL/UL ARFCN raster 选择、非对称 UL/DL 边界与合法区间判定；duplex mode、is_paired_spectrum、freq range、SSB pattern/L_max、ARFCN ↔ frequency、PointA ↔ f_ref、N_RB from BW、DL ARFCN → band、FDD UL ARFCN 推算、shared spectrum / 40MHz / NTN 查询。
 
 ### 1.2 `zig/fapi` 与 `fapi_adaptor`
 
@@ -54,9 +54,9 @@
 
 ### 1.3 保留的薄适配边界
 
-- FAPI builder、`validator_report` 记录顺序、消息字段赋值和对象生命周期保留 C++ 作为第三方/既有接口适配层；范围判定、SSB/PRS 校验、DCI bit packing、SSB/CSI-RS/RAN 计算已走 Zig。
-- `fapi_adaptor` 消息字段到 MAC/PHY PDU 的逐字段赋值保留 C++ 薄适配；纯转换、索引公式、SSB/CSI-RS 核心计算已走 Zig。
-- `band_helper` 的完整 ARFCN 合法性与特殊频段校验表、其他复杂 DCI 格式 size/pack 主体、`csi_rs_pattern`/SSB 之外的 PHY 算法仍随后续协议/PHY 阶段继续迁移；当前全部 ran/FAPI oracle 测试通过。
+- FAPI builder、`validator_report` 记录顺序、消息字段赋值和对象生命周期保留 C++ 作为第三方/既有接口适配层；范围判定、SSB/PRS 校验、DCI size alignment 与 bit packing、SSB/CSI-RS/RAN 计算已走 Zig。
+- `fapi_adaptor` 保留 C++ 薄适配层负责从消息/PDU 提取标量输入、调用 Zig、将输出写回 builder/PDU，以及对象生命周期、断言和 `precoding_matrix_repository` 访问；PRACH/CSI-RS/SSB/PDSCH/PUSCH/PUCCH 主要字段转换、位图打包、功率/映射/格式解析及索引公式由 Zig 完成。
+- `band_helper` 的 DL/UL ARFCN 合法性（特殊频段表与一般 raster/边界）及核心查询/公式由 Zig 计算，C++ 保留错误文本格式化与查询适配；当前全部 ran/FAPI oracle 测试通过。
 
 ## 2. 验证证据
 
@@ -66,7 +66,7 @@
 ./scripts/zig-fast.sh build test
 ```
 
-- Zig 单测：**96/96 通过**（`srsvec` 44 + `support` 17 + `srslog` 8 + `pcap` 4 + `config` 4 + `ran` 13 + `fapi` 6）。
+- Zig 单测：**107/107 通过**（`srsvec` 44 + `support` 17 + `srslog` 8 + `pcap` 4 + `config` 4 + `ran` 17 + `fapi` 13）。
 - `zig build test`：**196/196 通过**（fapi 117、pcap 11、ran 15、support 24、tsan 5、vectortest 4）。
 
 ### ran/FAPI 全量测试
@@ -79,10 +79,17 @@ ctest --test-dir build-zig/cmake-test -L '^(ran|fapi)$' --output-on-failure -j 8
 
 ### fapi_adaptor 专项
 
+全部 13 个 `fapi_adaptor` 可执行测试：**53/53 通过**，包括：
+
 - `precoding_matrix_table_generator_test`：**7/7**
 - `uci_part2_correspondence_test`：**9/9**
 - `fapi_to_phy_fastpath_translator_test`：**9/9**
 - `mac_to_fapi_fastpath_translator_test`：**13/13**
+- PHY/MAC P7 PRACH、PDSCH、PUSCH、PUCCH、SSB message adaptor 测试全部通过。
+
+### C++ 回退路径
+
+关闭全部 `ENABLE_ZIG_*` 后，`srsran_ran`、`srsran_fapi_phy_message_adaptors`、`srsran_mac_fapi_adaptors` 三个目标均编译链接成功。
 
 ### 跨架构构建
 
@@ -94,17 +101,17 @@ ctest --test-dir build-zig/cmake-test -L '^(ran|fapi)$' --output-on-failure -j 8
 
 ### ZeroMQ 快速回归
 
-证据目录：`/data/workspace/srs/results_zmq/m5_final3/`
+证据目录：`/data/workspace/srs/results_zmq/m5_final6/`
 
 - RACH、RRC Connected、PDU Session `10.45.1.2`、RRC reconfiguration 成功；
 - UE→网关、VM→UE ping 均 **5/5、0% 丢包**；
-- PUSCH **`crc=OK 45`、`crc=KO 0`**。
+- PUSCH **`crc=OK 44`、`crc=KO 0`**；证据记录代码提交 `47cd97f`。
 
 ## 3. M5 退出条件核对
 
 | 退出条件 | 结果 |
 |---|---|
-| `ran` 和 FAPI 相关单测、golden vector 测试全部通过 | 通过：2167/2167；`zig build test` 196/196；Zig 96/96 |
+| `ran` 和 FAPI 相关单测、golden vector 测试全部通过 | 通过：2167/2167；`zig build test` 196/196；Zig 107/107 |
 | 结构体 ABI 断言通过 | 通过：C++ `static_assert` + Zig `comptime` 锁定 SSB/PRS/CSI-RS pattern/slot 结构 |
 | 跨 x86_64/aarch64 构建通过 | 通过：x86_64 native gNB/ZMQ；aarch64-linux-gnu 全 Zig 库构建 exit 0 |
 | 不引入对 C++ STL 类型的运行时依赖 | 通过：Zig C ABI 仅使用标量与 `extern struct`；STL 仅保留于 C++ 薄适配层 |
