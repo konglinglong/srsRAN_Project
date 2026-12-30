@@ -102,7 +102,13 @@ bool ue_context_setup_procedure::find_or_create_f1ap_ue_context()
 {
   // Check if F1AP UE context exists first.
   ue_ctxt = ue_ctxt_list.find(request.ue_index);
-  if (ue_ctxt != nullptr) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_f1ap_cu_ue_context_setup_alloc_action(ue_ctxt != nullptr ? 1 : 0, 1) == 0
+#else
+      ue_ctxt != nullptr
+#endif
+  ) {
     logger.debug("{}: UE context found", f1ap_ue_log_prefix{ue_ctxt->ue_ids, name()});
     return true;
   }
@@ -110,7 +116,13 @@ bool ue_context_setup_procedure::find_or_create_f1ap_ue_context()
   // F1AP UE context does not yet exist.
   // Allocate gNB-CU-UE-F1AP-ID.
   gnb_cu_ue_f1ap_id_t tmp_cu_ue_f1ap_id = ue_ctxt_list.allocate_gnb_cu_ue_f1ap_id();
-  if (tmp_cu_ue_f1ap_id == gnb_cu_ue_f1ap_id_t::invalid) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_f1ap_cu_ue_context_setup_alloc_action(0, tmp_cu_ue_f1ap_id != gnb_cu_ue_f1ap_id_t::invalid ? 1 : 0) == 2
+#else
+      tmp_cu_ue_f1ap_id == gnb_cu_ue_f1ap_id_t::invalid
+#endif
+  ) {
     logger.warning("ue={} proc=\"{}\": No CU UE F1AP ID available", request.ue_index, name());
     return false;
   }

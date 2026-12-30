@@ -21,6 +21,9 @@
  */
 
 #include "ngap_pdu_session_resource_setup_procedure.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "../ngap_asn1_helpers.h"
 #include "srsran/asn1/ngap/common.h"
 #include "srsran/ngap/ngap.h"
@@ -61,7 +64,14 @@ void ngap_pdu_session_resource_setup_procedure::operator()(coro_context<async_ta
   // Verify PDU Session Resource Setup Request.
   verification_outcome = verify_pdu_session_resource_setup_request(request, asn1_request, logger);
 
-  if (verification_outcome.request.pdu_session_res_setup_items.empty()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_ngap_pdu_session_items_present(
+          static_cast<uint32_t>(verification_outcome.request.pdu_session_res_setup_items.size())) == 0
+#else
+      verification_outcome.request.pdu_session_res_setup_items.empty()
+#endif
+  ) {
     logger.log_info("Validation of PDUSessionResourceSetupRequest failed");
     response = verification_outcome.response;
   } else {

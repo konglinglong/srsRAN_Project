@@ -741,6 +741,19 @@ uint32_t srsran_proto_zig_e1ap_cu_cp_bearer_setup_precheck(int id_allocated, int
 /* CU-CP SRB2 setup decision: 1 if no DRB exists yet, 0 otherwise. */
 uint32_t srsran_proto_zig_cu_cp_should_setup_srb2_before_drb(uint32_t nof_drbs);
 
+
+/* F1AP CU UE context setup allocation action: 0 use existing, 1 created, 2 no CU UE F1AP ID. */
+uint32_t srsran_proto_zig_f1ap_cu_ue_context_setup_alloc_action(int context_exists, int id_allocated);
+
+/* RRC capability skip action: 1 skip (capabilities already present), 0 continue. */
+uint32_t srsran_proto_zig_rrc_capability_present_action(int capabilities_present);
+
+/* E2SM-KPM metric support action: 0 accepted, 1 label unsupported, 2 metric unsupported. */
+uint32_t srsran_proto_zig_e2sm_kpm_metric_supported_action(int no_label_present, int metric_found);
+
+/* NGAP PDU session items presence: 1 non-empty items, 0 empty. */
+uint32_t srsran_proto_zig_ngap_pdu_session_items_present(uint32_t item_count);
+
 #ifdef __cplusplus
 }
 #endif

@@ -21,6 +21,9 @@
  */
 
 #include "ngap_pdu_session_resource_modify_procedure.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "../ngap_asn1_converters.h"
 #include "srsran/asn1/ngap/common.h"
 #include "srsran/ngap/ngap_message.h"
@@ -57,7 +60,14 @@ void ngap_pdu_session_resource_modify_procedure::operator()(coro_context<async_t
   // Verify PDU Session Resource Modify Request.
   verification_outcome = verify_pdu_session_resource_modify_request(request, asn1_request, logger);
 
-  if (verification_outcome.request.pdu_session_res_modify_items.empty()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_ngap_pdu_session_items_present(
+          static_cast<uint32_t>(verification_outcome.request.pdu_session_res_modify_items.size())) == 0
+#else
+      verification_outcome.request.pdu_session_res_modify_items.empty()
+#endif
+  ) {
     logger.log_info("Validation of PDUSessionResourceModifyRequest failed");
     response = verification_outcome.response;
   } else {

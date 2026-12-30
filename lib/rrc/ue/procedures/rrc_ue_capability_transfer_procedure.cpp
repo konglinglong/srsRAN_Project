@@ -44,7 +44,13 @@ void rrc_ue_capability_transfer_procedure::operator()(coro_context<async_task<bo
 {
   CORO_BEGIN(ctx);
 
-  if (context.capabilities_list.has_value()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_rrc_capability_present_action(context.capabilities_list.has_value() ? 1 : 0) != 0
+#else
+      context.capabilities_list.has_value()
+#endif
+  ) {
     logger.log_debug("\"{}\" skipped. Capabilities already present", name());
     CORO_EARLY_RETURN(true);
   }

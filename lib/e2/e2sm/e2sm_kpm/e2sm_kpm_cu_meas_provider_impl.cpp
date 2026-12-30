@@ -126,6 +126,23 @@ bool e2sm_kpm_cu_meas_provider_impl::is_metric_supported(const asn1::e2sm::meas_
                                                          const e2sm_kpm_metric_level_enum level,
                                                          const bool&                      cell_scope)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  bool metric_found = false;
+  for (auto& metric : supported_metrics) {
+    if (strcmp(meas_type.meas_name().to_string().c_str(), metric.first.c_str()) == 0) {
+      metric_found = true;
+      break;
+    }
+  }
+  const uint32_t action = srsran_proto_zig_e2sm_kpm_metric_supported_action(
+      label.no_label_present ? 1 : 0, metric_found ? 1 : 0);
+  if (action == 1) {
+    logger.debug("Currently only NO_LABEL metric supported.");
+    return false;
+  }
+  // TODO: check if metric supported with required label, level and cell_scope
+  return action == 0;
+#else
   if (!label.no_label_present) {
     logger.debug("Currently only NO_LABEL metric supported.");
     return false;
@@ -139,6 +156,7 @@ bool e2sm_kpm_cu_meas_provider_impl::is_metric_supported(const asn1::e2sm::meas_
 
   // TODO: check if metric supported with required label, level and cell_scope
   return false;
+#endif
 }
 
 bool e2sm_kpm_cu_meas_provider_impl::get_ues_matching_test_conditions(

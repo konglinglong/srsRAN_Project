@@ -2227,3 +2227,28 @@ pub export fn srsran_proto_zig_e1ap_cu_cp_bearer_setup_precheck(
 pub export fn srsran_proto_zig_cu_cp_should_setup_srb2_before_drb(nof_drbs: u32) callconv(.c) u32 {
     return if (nof_drbs == 0) 1 else 0;
 }
+
+pub export fn srsran_proto_zig_f1ap_cu_ue_context_setup_alloc_action(
+    context_exists: c_int,
+    id_allocated: c_int,
+) callconv(.c) u32 {
+    if (context_exists != 0) return 0;
+    return if (id_allocated != 0) 1 else 2;
+}
+
+pub export fn srsran_proto_zig_rrc_capability_present_action(capabilities_present: c_int) callconv(.c) u32 {
+    return if (capabilities_present != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_e2sm_kpm_metric_supported_action(
+    no_label_present: c_int,
+    metric_found: c_int,
+) callconv(.c) u32 {
+    if (no_label_present == 0) return 1;
+    if (metric_found == 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_ngap_pdu_session_items_present(item_count: u32) callconv(.c) u32 {
+    return if (item_count != 0) 1 else 0;
+}
