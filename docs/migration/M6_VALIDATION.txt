@@ -40,7 +40,7 @@ Zig test declarations: 118 tests
    crc=OK 46, crc=KO 0
 
 9. B210 attempts (environment-blocked)
-   results_b210_m6/, results_b210_m6_retry/ and results_b210_m6_final/:
+   results_b210_m6/, results_b210_m6_retry/ and results_b210_m6_final/ and results_b210_m6_attempt4/:
    B210 detected, RACH/RRC Connected reached, then continuous
    "Real-time failure in RF: underflow" / "late" and Scheduling request failed; no PDU Session.
    Same lab underflow observed in results_b210_m4/gnb_b210.log; M3 success archived in results_b210_m3/.

@@ -79,8 +79,8 @@ ctest --test-dir build-zig/cmake-test \
   - UE→网关、VM→UE ping 均 **5/5、0% 丢包**；
   - PUSCH **`crc=OK 46`、`crc=KO 0`**。
 - 双 B210 尝试：
-  - 结果目录：`/data/workspace/srs/results_b210_m6/`、`results_b210_m6_retry/`、`results_b210_m6_final/`；
-  - 三次均检测到 B210，并完成 RACH/RRC Connected，但实验室主机出现连续 `Real-time failure in RF: underflow` / `late`，后续 `Scheduling request failed`、未建立 PDU Session；同环境 M4 也出现相同 underflow（`results_b210_m4/gnb_b210.log`），M3 曾成功（`results_b210_m3`）。判定为外部 B210/QEMU USB 实时环境退化，而非 M6 迁移逻辑差异，需实验室 RF 环境恢复后补跑正式 M6 B210 门禁。
+  - 结果目录：`/data/workspace/srs/results_b210_m6/`、`results_b210_m6_retry/`、`results_b210_m6_final/`、`results_b210_m6_attempt4/`；
+  - 四次尝试均检测到 B210，并完成 RACH/RRC Connected，但实验室主机出现连续 `Real-time failure in RF: underflow` / `late`，后续 `Scheduling request failed`、未建立 PDU Session；同环境 M4 也出现相同 underflow（`results_b210_m4/gnb_b210.log`），M3 曾成功（`results_b210_m3`）。判定为外部 B210/QEMU USB 实时环境退化，而非 M6 迁移逻辑差异，需实验室 RF 环境恢复后补跑正式 M6 B210 门禁。
 
 ## 4. 退出条件核对
 

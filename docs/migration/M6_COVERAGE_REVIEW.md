@@ -32,7 +32,7 @@
 | NRPPA | 保留 | 当前只有 dummy 实现，无协议算法逻辑。 |
 | 非法输入断言/death tests | 低 | 既有协议 death/validator 测试保留；Zig C ABI 对空指针/越界输入有防御分支，未新增 panic 路径。 |
 | 真实 aarch64 运行 | 保留 | 仅完成交叉编译；无真实 aarch64 硬件。 |
-| 双 B210 RF | 阻塞（环境） | M6 三次尝试及 M4 均出现实验室 underflow/late；M3 有成功归档。需实验室恢复后补跑正式门禁。 |
+| 双 B210 RF | 阻塞（环境） | M6 四次尝试及 M4 均出现实验室 underflow/late；M3 有成功归档。需实验室恢复后补跑正式门禁。 |
 
 ## 3. 结论
 
