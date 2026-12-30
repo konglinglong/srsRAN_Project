@@ -6,13 +6,13 @@
 
 ## 1. 已有验证
 
-- Zig 测试 **144/144**（含 `proto` 37 个测试：安全 KDF/算法选择、NGAP 校验/UE context release 动作/NG Setup 结果分类/NG Reset flags、procedure retry/接受条件、RRC 枚举/子载波/测量周期/SSB-MTC/安全模式/NR-RS/Q-OffsetRange 转换、E1AP 通用安全/RLC/PDCP/定时器/活动级别/PDU 会话类型/SDAP/PDU session type/cause/Reset item 转换与校验、CU-CP 请求校验/handover 校验/DRB 修改校验/PDU session security 决策/邻区校验与最强邻区选择/DU cell config 校验/DU cell count/PLMN 校验/UE 创建参数校验/release bearer scope/measurement config 门控/E1AP response 一致性校验/bearer release 与本地 release 条件/F1AP DRB failure 判定、CU-UP E1 reset scope/DRB setup finalize、F1AP setup 校验/DU full-config/DU setup 结果/DU setup response presence/DU context modification response presence/DU context modification TX action/DU initiated reset 结果/UE context modification response presence/UE context release 校验/RRC container SRB 选择/UE context setup-mod 结果分类、E1AP CU-CP UE add 预检查/bearer setup-mod 结果分类、E2 subscription setup/delete 与 indication action 决策、E2SM-KPM 无数据记录决策/metric definition 校验/level 过滤、协议/控制面辅助）；
+- Zig 测试 **145/145**（含 `proto` 38 个测试：安全 KDF/算法选择、NGAP 校验/UE context release 动作/NG Setup 结果分类/NG Reset flags、procedure retry/接受条件、RRC 枚举/子载波/测量周期/SSB-MTC/安全模式/NR-RS/Q-OffsetRange/s-Measure/ROHC 转换、E1AP 通用安全/RLC/PDCP/定时器/活动级别/PDU 会话类型/SDAP/PDU session type/cause/Reset item 转换与校验、CU-CP 请求校验/handover 校验/DRB 修改校验/PDU session security 决策/邻区校验与最强邻区选择/DU cell config 校验/DU cell count/PLMN 校验/UE 创建参数校验/release bearer scope/measurement config 门控/E1AP response 一致性校验/bearer release 与本地 release 条件/F1AP DRB failure 判定、CU-UP E1 reset scope/DRB setup finalize、F1AP setup 校验/DU full-config/DU setup 结果/DU setup response presence/DU context modification response presence/DU context modification TX action/DU initiated reset 结果/UE context modification response presence/UE context release 校验/RRC container SRB 选择/UE context setup-mod 结果分类、E1AP CU-CP release precheck/UE add 预检查/bearer setup-mod 结果分类、E2 subscription setup/delete 与 indication action 决策、E2SM-KPM 无数据记录决策/metric definition 校验/level 过滤、协议/控制面辅助）；
 - `zig build test` **196/196**；
 - M6 相关 CTest **487/487**；
 - M6 36 个目标直接运行全部 exit 0；
 - C++ `ENABLE_ZIG_*=OFF` 回退构建 **exit 0**；
 - aarch64 Zig 库交叉构建 **exit 0**；
-- ZeroMQ m6_final27：RACH/RRC/PDU Session、双向 ping 0% 丢包、crc=OK 45/KO 0。
+- ZeroMQ m6_final28：RACH/RRC/PDU Session、双向 ping 0% 丢包、crc=OK 46/KO 0。
 
 ## 2. 分支评审表
 
