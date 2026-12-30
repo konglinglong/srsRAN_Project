@@ -29,3 +29,8 @@ set(SOURCES
 add_library(srsran_cu_cp_app_unit STATIC ${SOURCES})
 target_include_directories(srsran_cu_cp_app_unit PRIVATE ${CMAKE_SOURCE_DIR})
 target_link_libraries(srsran_cu_cp_app_unit PRIVATE srsran_cu_cp_unit_metrics_helpers srsran_app_helpers)
+
+if (ENABLE_ZIG_CONFIG)
+    target_compile_definitions(srsran_cu_cp_app_unit PRIVATE SRSRAN_USE_ZIG_CONFIG)
+    target_link_libraries(srsran_cu_cp_app_unit PRIVATE srsran_config_zig)
+endif()

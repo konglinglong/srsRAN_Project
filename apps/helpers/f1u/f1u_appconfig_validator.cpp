@@ -22,30 +22,49 @@
 
 #include "f1u_appconfig_validator.h"
 #include "f1u_appconfig.h"
+#ifdef SRSRAN_USE_ZIG_CONFIG
+#include "srsran/zig/config.h"
+#endif
 
 using namespace srsran;
 
 bool srsran::validate_f1u_sockets_appconfig(const f1u_sockets_appconfig& config)
 {
   for (const f1u_socket_appconfig& f1u_socket : config.f1u_socket_cfg) {
-    if (f1u_socket.sst.has_value() && not f1u_socket.five_qi.has_value()) {
-      if (f1u_socket.sd.has_value()) {
-        fmt::println(
-            "F1-U socket has S-NSSAI configured, but no associated 5QI. Please, configure 5QI too. sst={} sd={:#x}",
-            *f1u_socket.sst,
-            *f1u_socket.sd);
-      } else {
-        fmt::println("F1-U socket has S-NSSAI configured, but no associated 5QI. Please, configure 5QI too. sst={}",
-                     *f1u_socket.sst);
+    const bool has_sst     = f1u_socket.sst.has_value();
+    const bool has_five_qi = f1u_socket.five_qi.has_value();
+#ifdef SRSRAN_USE_ZIG_CONFIG
+    if (srsran_config_zig_f1u_pair_valid(has_sst ? 1 : 0, has_five_qi ? 1 : 0) == 0) {
+      if (has_sst) {
+#else
+    if (has_sst && not has_five_qi) {
+#endif
+        if (f1u_socket.sd.has_value()) {
+          fmt::println(
+              "F1-U socket has S-NSSAI configured, but no associated 5QI. Please, configure 5QI too. sst={} sd={:#x}",
+              *f1u_socket.sst,
+              *f1u_socket.sd);
+        } else {
+          fmt::println("F1-U socket has S-NSSAI configured, but no associated 5QI. Please, configure 5QI too. sst={}",
+                       *f1u_socket.sst);
+        }
+        return false;
+#ifdef SRSRAN_USE_ZIG_CONFIG
       }
-      return false;
-    }
-    if (f1u_socket.five_qi.has_value() && not f1u_socket.sst.has_value()) {
       fmt::println("F1-U socket has 5QI configured, but no associated S-NSSAI. Please, configure the SST too and "
                    "(optionaly) the SD. {}",
                    *f1u_socket.five_qi);
       return false;
     }
+#else
+    }
+    if (has_five_qi && not has_sst) {
+      fmt::println("F1-U socket has 5QI configured, but no associated S-NSSAI. Please, configure the SST too and "
+                   "(optionaly) the SD. {}",
+                   *f1u_socket.five_qi);
+      return false;
+    }
+#endif
   }
   return true;
 }

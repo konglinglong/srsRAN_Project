@@ -31,23 +31,36 @@
 - `build.zig` 增加 `libsrsran_pcap_zig.a`、`pcap_zig_tests`，并将 11 个 C++ pcap gtest 用例纳入 `zig build test`。
 - 验证：既有 `pcap_mac_test` / `pcap_rlc_test` / `pcap_ngap_test` 共 11/11 通过。
 
+### 1.3 `apps` 配置校验器迁移到 Zig（首批）
+
+- 新增 `zig/config/root.zig`、`include/srsran/zig/config.h`、`zig/tests/config_tests.zig`。
+- 新增 CMake 开关 `ENABLE_ZIG_CONFIG` / `SRSRAN_ZIG_CONFIG_LIB`，并链接到受影响的 app 目标。
+- 迁移内容：
+  - `validate_security_appconfig`：NEA/NIA 偏好列表去空白、大小写归一化、逗号拆分、合法算法判定与 NIA0 禁用判定由 Zig 完成；
+  - `validate_f1u_sockets_appconfig`：S-NSSAI 与 5QI 成对校验决策由 Zig 完成；
+  - `validate_plmn_and_tacs`：跨 CU-CP supported TAs / extra AMFs 与 DU cells 的 PLMN/TAC 匹配遍历由 Zig 回调驱动，保持原 first-cell/empty-cell 语义。
+- 诊断回归：使用非法 `nea_pref_list` 与非法 `nia_pref_list` 配置启动 gNB，退出码均为 1，并输出与原 C++ 一致的错误文本；证据保存于 `/data/workspace/srs/results_zmq/m4_validators/`。
+
 ## 2. 当前验证证据
 
 ```bash
 ./scripts/zig-fast.sh build test
 ```
 
-- Zig 单测：**71/71 通过**（`srsvec` 44 + `support` 16 + `srslog` 8 + `pcap` 3）。
+- Zig 单测：**74/74 通过**（`srsvec` 44 + `support` 16 + `srslog` 8 + `pcap` 3 + `config` 3）。
 - CTest（Zig 配置）：**64/64 通过**，其中 pcap 标签 **11/11 通过**。
 - `./scripts/zig-fast.sh build gnb`：成功。
-- ZeroMQ 快速回归（证据 `/data/workspace/srs/results_zmq/m4_progress/`）：
+- ZeroMQ 快速回归（证据 `/data/workspace/srs/results_zmq/m4_validators/`）：
   - RACH、RRC Connected、PDU Session `10.45.1.2`、RRC reconfiguration 成功；
   - UE→网关、VM→UE ping 均 **5/5、0% 丢包**；
   - PUSCH `crc=OK 46`、`crc=KO 0`。
+- 非法配置诊断：
+  - `nea_pref_list: "NEA0, NEA9"` → `Invalid ciphering algorithm ... algo=nea9`；
+  - `nia_pref_list: "NIA1, NIA0"` → `NIA0 cannot be selected in the algorithm preferences.`。
 
 ## 3. M4 剩余工作
 
-1. 迁移 `apps/gnb` / `apps/cu` / `apps/du` 的 `*_appconfig*` 读取、CLI schema、validator、translator；先补充现有行为基线 golden 测试。
-2. 建立示例配置与非法配置诊断/退出码 golden 对比。
+1. 继续迁移 `apps/gnb` / `apps/cu` / `apps/du` 的 CLI schema、YAML writer 与 translator 主体；补充现有配置行为 golden 测试。
+2. 扩展示例配置矩阵与非法配置诊断/退出码 golden 对比（含 F1U S-NSSAI/5QI、PLMN/TAC 等路径）。
 3. 迁移 `utils` 中无实时依赖的配置/工具代码（`pcap` IO 主体可继续逐步下沉）。
 4. 完成 M4 全量配置矩阵验证与阶段报告。

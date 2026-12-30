@@ -28,6 +28,9 @@
 #include <map>
 #include <set>
 #include <sstream>
+#ifdef SRSRAN_USE_ZIG_CONFIG
+#include "srsran/zig/config.h"
+#endif
 
 using namespace srsran;
 
@@ -167,6 +170,41 @@ static bool validate_mobility_appconfig(gnb_id_t gnb_id, const cu_cp_unit_mobili
 /// Validates the given security configuration. Returns true on success, otherwise false.
 static bool validate_security_appconfig(const cu_cp_unit_security_config& config)
 {
+#ifdef SRSRAN_USE_ZIG_CONFIG
+  char   invalid[128];
+  size_t invalid_len = 0;
+
+  int rc = srsran_config_zig_validate_security_algos(config.nea_preference_list.data(),
+                                                     config.nea_preference_list.size(),
+                                                     0,
+                                                     invalid,
+                                                     sizeof(invalid),
+                                                     &invalid_len);
+  if (rc != 0) {
+    std::string algo(invalid, std::min(invalid_len, sizeof(invalid)));
+    fmt::print("Invalid ciphering algorithm. Valid values are \"nea0\", \"nia1\", \"nia2\" and \"nia3\". algo={}\n",
+               algo);
+    return false;
+  }
+
+  invalid_len = 0;
+  rc          = srsran_config_zig_validate_security_algos(config.nia_preference_list.data(),
+                                                 config.nia_preference_list.size(),
+                                                 1,
+                                                 invalid,
+                                                 sizeof(invalid),
+                                                 &invalid_len);
+  if (rc == 2) {
+    fmt::print("NIA0 cannot be selected in the algorithm preferences.\n");
+    return false;
+  }
+  if (rc != 0) {
+    std::string algo(invalid, std::min(invalid_len, sizeof(invalid)));
+    fmt::print("Invalid integrity algorithm. Valid values are \"nia1\", \"nia2\" and \"nia3\". algo={}\n", algo);
+    return false;
+  }
+  return true;
+#else
   // String splitter helper
   auto split = [](const std::string& s, char delim) -> std::vector<std::string> {
     std::vector<std::string> result;
@@ -222,6 +260,7 @@ static bool validate_security_appconfig(const cu_cp_unit_security_config& config
   }
 
   return true;
+#endif
 }
 
 /// Validates the given PDCP configuration. Returns true on success, otherwise false.
