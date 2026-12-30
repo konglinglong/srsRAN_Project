@@ -225,9 +225,14 @@ static void fill_coreset(fapi::dl_pdsch_pdu_builder&  builder,
 #ifdef SRSRAN_USE_ZIG_FAPI
   uint32_t zig_coreset_start = 0;
   uint32_t zig_initial_dl_bwp_size = 0;
+  uint32_t coreset0_len = 0;
+  if (trans_type == fapi::pdsch_trans_type::interleaved_common_any_coreset0_present or
+      trans_type == fapi::pdsch_trans_type::interleaved_common_any_coreset0_not_present) {
+    coreset0_len = coreset_cfg.coreset0_crbs().length();
+  }
   srsran_fapi_zig_pdsch_mac_coreset_params(static_cast<uint32_t>(trans_type),
                                            coreset_cfg.get_coreset_start_crb(),
-                                           coreset_cfg.coreset0_crbs().length(),
+                                           coreset0_len,
                                            bwp_cfg.crbs.length(),
                                            is_coreset0_config_for_cell ? 1U : 0U,
                                            &zig_coreset_start,
