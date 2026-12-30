@@ -1179,3 +1179,194 @@ pub export fn srsran_proto_zig_f1ap_cu_ue_context_rrc_creation_decision(
     if (setup_success == 0 or ue_index_valid == 0) return 0;
     return if (c_rnti_present != 0) 2 else 1;
 }
+
+pub export fn srsran_proto_zig_e1ap_map_security_algorithm(algo: u32, is_integrity: c_int) callconv(.c) u32 {
+    _ = is_integrity;
+    return if (algo <= 3) algo else 0xffffffff;
+}
+
+pub export fn srsran_proto_zig_e1ap_rlc_mode_to_asn1(mode_value: u32) callconv(.c) u32 {
+    return switch (mode_value) {
+        0 => 2, // UM -> RLC-UM-bidirectional
+        1 => 1, // AM -> RLC-AM
+        else => 0xffffffff,
+    };
+}
+
+pub export fn srsran_proto_zig_e1ap_rlc_mode_from_asn1(asn1_value: u32) callconv(.c) u32 {
+    return switch (asn1_value) {
+        1 => 1, // RLC-AM
+        2, 3, 4 => 0, // UM variants -> UM
+        else => 0xffffffff,
+    };
+}
+
+pub export fn srsran_proto_zig_e1ap_pdcp_sn_to_asn1(sn_bits: u32) callconv(.c) u32 {
+    return switch (sn_bits) {
+        12 => 0,
+        18 => 1,
+        else => 0xffffffff,
+    };
+}
+
+pub export fn srsran_proto_zig_e1ap_pdcp_sn_from_asn1(asn1_value: u32) callconv(.c) u32 {
+    return switch (asn1_value) {
+        0 => 12,
+        1 => 18,
+        else => 0xffffffff,
+    };
+}
+
+pub export fn srsran_proto_zig_e1ap_discard_timer_to_asn1(timer_ms: i32) callconv(.c) u32 {
+    return switch (timer_ms) {
+        10 => 0,
+        20 => 1,
+        30 => 2,
+        40 => 3,
+        50 => 4,
+        60 => 5,
+        75 => 6,
+        100 => 7,
+        150 => 8,
+        200 => 9,
+        250 => 10,
+        300 => 11,
+        500 => 12,
+        750 => 13,
+        1500 => 14,
+        -1 => 15,
+        else => 0xffffffff,
+    };
+}
+
+pub export fn srsran_proto_zig_e1ap_discard_timer_from_asn1(asn1_value: u32, out_timer_ms_opt: ?*i32) callconv(.c) c_int {
+    const out = out_timer_ms_opt orelse return 0;
+    out.* = switch (asn1_value) {
+        0 => 10,
+        1 => 20,
+        2 => 30,
+        3 => 40,
+        4 => 50,
+        5 => 60,
+        6 => 75,
+        7 => 100,
+        8 => 150,
+        9 => 200,
+        10 => 250,
+        11 => 300,
+        12 => 500,
+        13 => 750,
+        14 => 1500,
+        15 => -1,
+        else => return 0,
+    };
+    return 1;
+}
+
+pub export fn srsran_proto_zig_e1ap_t_reordering_to_asn1(timer_ms: i32) callconv(.c) u32 {
+    return switch (timer_ms) {
+        0 => 0,
+        1 => 1,
+        2 => 2,
+        4 => 3,
+        5 => 4,
+        8 => 5,
+        10 => 6,
+        15 => 7,
+        20 => 8,
+        30 => 9,
+        40 => 10,
+        50 => 11,
+        60 => 12,
+        80 => 13,
+        100 => 14,
+        120 => 15,
+        140 => 16,
+        160 => 17,
+        180 => 18,
+        200 => 19,
+        220 => 20,
+        240 => 21,
+        260 => 22,
+        280 => 23,
+        300 => 24,
+        500 => 25,
+        750 => 26,
+        1000 => 27,
+        1250 => 28,
+        1500 => 29,
+        1750 => 30,
+        2000 => 31,
+        2250 => 32,
+        2500 => 33,
+        2750 => 34,
+        3000 => 35,
+        -1 => 0xfffffffe, // infinity maps to ASN.1 nulltype in existing adapter
+        else => 0xffffffff,
+    };
+}
+
+pub export fn srsran_proto_zig_e1ap_t_reordering_from_asn1(asn1_value: u32, out_timer_ms_opt: ?*i32) callconv(.c) c_int {
+    const out = out_timer_ms_opt orelse return 0;
+    out.* = switch (asn1_value) {
+        0 => 0,
+        1 => 1,
+        2 => 2,
+        3 => 4,
+        4 => 5,
+        5 => 8,
+        6 => 10,
+        7 => 15,
+        8 => 20,
+        9 => 30,
+        10 => 40,
+        11 => 50,
+        12 => 60,
+        13 => 80,
+        14 => 100,
+        15 => 120,
+        16 => 140,
+        17 => 160,
+        18 => 180,
+        19 => 200,
+        20 => 220,
+        21 => 240,
+        22 => 260,
+        23 => 280,
+        24 => 300,
+        25 => 500,
+        26 => 750,
+        27 => 1000,
+        28 => 1250,
+        29 => 1500,
+        30 => 1750,
+        31 => 2000,
+        32 => 2250,
+        33 => 2500,
+        34 => 2750,
+        35 => 3000,
+        else => return 0,
+    };
+    return 1;
+}
+
+pub export fn srsran_proto_zig_e1ap_activity_level_from_asn1(asn1_value: u32) callconv(.c) u32 {
+    return switch (asn1_value) {
+        0 => 2, // drb
+        1 => 1, // pdu_session
+        2 => 0, // ue
+        else => 3, // invalid
+    };
+}
+
+pub export fn srsran_proto_zig_e1ap_pdu_session_type_from_asn1(asn1_value: u32) callconv(.c) u32 {
+    return if (asn1_value <= 3) asn1_value else 0xffffffff;
+}
+
+pub export fn srsran_proto_zig_e1ap_sdap_hdr_to_asn1(cfg_value: u32) callconv(.c) u32 {
+    return if (cfg_value <= 1) cfg_value else 0xffffffff;
+}
+
+pub export fn srsran_proto_zig_e1ap_sdap_hdr_from_asn1(asn1_value: u32) callconv(.c) u32 {
+    return if (asn1_value <= 1) asn1_value else 0xffffffff;
+}

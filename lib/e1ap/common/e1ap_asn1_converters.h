@@ -34,6 +34,9 @@
 #include "srsran/ran/s_nssai.h"
 #include "srsran/sdap/sdap_config.h"
 #include "srsran/security/security.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "srsran/support/error_handling.h"
 #include <string>
 
@@ -45,6 +48,16 @@ namespace srsran {
 inline asn1::e1ap::ciphering_algorithm_e
 ciphering_algorithm_to_e1ap_asn1(const srsran::security::ciphering_algorithm& ciph_algo)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped =
+      srsran_proto_zig_e1ap_map_security_algorithm(static_cast<uint32_t>(ciph_algo), 0);
+  if (mapped == 0xffffffff) {
+    report_fatal_error("Invalid ciphering algorithm ({})", ciph_algo);
+  }
+  return static_cast<asn1::e1ap::ciphering_algorithm_e>(
+      static_cast<asn1::e1ap::ciphering_algorithm_opts::options>(mapped));
+#else
+
   asn1::e1ap::ciphering_algorithm_e asn1_ciph_algo;
 
   switch (ciph_algo) {
@@ -66,6 +79,7 @@ ciphering_algorithm_to_e1ap_asn1(const srsran::security::ciphering_algorithm& ci
   }
 
   return asn1_ciph_algo;
+#endif
 }
 
 /// \brief Converts E1AP ASN.1 type to type and \c ciphering_algorithm type.
@@ -74,6 +88,15 @@ ciphering_algorithm_to_e1ap_asn1(const srsran::security::ciphering_algorithm& ci
 inline srsran::security::ciphering_algorithm
 e1ap_asn1_to_ciphering_algorithm(const asn1::e1ap::ciphering_algorithm_e& asn1_ciph_algo)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped = srsran_proto_zig_e1ap_map_security_algorithm(
+      static_cast<uint32_t>(asn1_ciph_algo.value), 0);
+  if (mapped == 0xffffffff) {
+    report_fatal_error("Invalid ciphering algorithm ({})", fmt::underlying(asn1_ciph_algo.value));
+  }
+  return static_cast<srsran::security::ciphering_algorithm>(mapped);
+#else
+
   srsran::security::ciphering_algorithm ciph_algo;
 
   switch (asn1_ciph_algo) {
@@ -94,6 +117,7 @@ e1ap_asn1_to_ciphering_algorithm(const asn1::e1ap::ciphering_algorithm_e& asn1_c
   }
 
   return ciph_algo;
+#endif
 }
 
 /// \brief Converts type \c integrity_algorithm to an E1AP ASN.1 type.
@@ -102,6 +126,16 @@ e1ap_asn1_to_ciphering_algorithm(const asn1::e1ap::ciphering_algorithm_e& asn1_c
 inline asn1::e1ap::integrity_protection_algorithm_e
 integrity_algorithm_to_e1ap_asn1(const srsran::security::integrity_algorithm& int_algo)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped =
+      srsran_proto_zig_e1ap_map_security_algorithm(static_cast<uint32_t>(int_algo), 1);
+  if (mapped == 0xffffffff) {
+    report_fatal_error("Invalid integrity protection algorithm ({})", int_algo);
+  }
+  return static_cast<asn1::e1ap::integrity_protection_algorithm_e>(
+      static_cast<asn1::e1ap::integrity_protection_algorithm_opts::options>(mapped));
+#else
+
   asn1::e1ap::integrity_protection_algorithm_e asn1_int_algo = {};
 
   switch (int_algo) {
@@ -122,6 +156,7 @@ integrity_algorithm_to_e1ap_asn1(const srsran::security::integrity_algorithm& in
   }
 
   return asn1_int_algo;
+#endif
 }
 
 /// \brief Converts E1AP ASN.1 type to type and \c integrity_algorithm type.
@@ -130,6 +165,16 @@ integrity_algorithm_to_e1ap_asn1(const srsran::security::integrity_algorithm& in
 inline srsran::security::integrity_algorithm
 e1ap_asn1_to_integrity_algorithm(const asn1::e1ap::integrity_protection_algorithm_e& asn1_int_algo)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped = srsran_proto_zig_e1ap_map_security_algorithm(
+      static_cast<uint32_t>(asn1_int_algo.value), 1);
+  if (mapped == 0xffffffff) {
+    report_fatal_error("Invalid integrity protection algorithm ({})",
+                       fmt::underlying(asn1_int_algo.value));
+  }
+  return static_cast<srsran::security::integrity_algorithm>(mapped);
+#else
+
   srsran::security::integrity_algorithm int_algo;
 
   switch (asn1_int_algo) {
@@ -150,6 +195,7 @@ e1ap_asn1_to_integrity_algorithm(const asn1::e1ap::integrity_protection_algorith
   }
 
   return int_algo;
+#endif
 }
 
 /// \brief Convert \c s_nssai_t type to E1AP ASN1 s-NSSAI.
@@ -197,6 +243,14 @@ inline asn1::e1ap::nr_cgi_s nr_cgi_to_e1ap_asn1(const nr_cell_global_id_t& nr_cg
 
 inline asn1::e1ap::sdap_hdr_ul_opts::options sdap_hdr_ul_cfg_to_e1ap_asn1(sdap_hdr_ul_cfg hdr_cfg)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped = srsran_proto_zig_e1ap_sdap_hdr_to_asn1(static_cast<uint32_t>(hdr_cfg));
+  if (mapped == 0xffffffff) {
+    report_fatal_error("Invalid SDAP header config");
+  }
+  return static_cast<asn1::e1ap::sdap_hdr_ul_opts::options>(mapped);
+#else
+
   asn1::e1ap::sdap_hdr_ul_opts::options asn1_hdr_ul_opts;
 
   if (hdr_cfg == sdap_hdr_ul_cfg::absent) {
@@ -206,10 +260,19 @@ inline asn1::e1ap::sdap_hdr_ul_opts::options sdap_hdr_ul_cfg_to_e1ap_asn1(sdap_h
   }
 
   return asn1_hdr_ul_opts;
+#endif
 }
 
 inline asn1::e1ap::sdap_hdr_dl_opts::options sdap_hdr_dl_cfg_to_e1ap_asn1(sdap_hdr_dl_cfg hdr_cfg)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped = srsran_proto_zig_e1ap_sdap_hdr_to_asn1(static_cast<uint32_t>(hdr_cfg));
+  if (mapped == 0xffffffff) {
+    report_fatal_error("Invalid SDAP header config");
+  }
+  return static_cast<asn1::e1ap::sdap_hdr_dl_opts::options>(mapped);
+#else
+
   asn1::e1ap::sdap_hdr_dl_opts::options asn1_hdr_dl_opts;
 
   if (hdr_cfg == sdap_hdr_dl_cfg::absent) {
@@ -219,6 +282,7 @@ inline asn1::e1ap::sdap_hdr_dl_opts::options sdap_hdr_dl_cfg_to_e1ap_asn1(sdap_h
   }
 
   return asn1_hdr_dl_opts;
+#endif
 }
 
 /// \brief Converts type \c sdap_config to an E1AP ASN.1 type.
@@ -242,6 +306,16 @@ inline asn1::e1ap::sdap_cfg_s sdap_config_to_e1ap_asn1(const sdap_config_t& sdap
 
 inline sdap_hdr_ul_cfg e1ap_asn1_to_sdap_hdr_ul_cfg(asn1::e1ap::sdap_hdr_ul_opts::options asn1_hdr_ul_opts)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped = srsran_proto_zig_e1ap_sdap_hdr_from_asn1(
+      static_cast<uint32_t>(asn1_hdr_ul_opts));
+  if (mapped == 0xffffffff) {
+    srsran_assertion_failure("Invalid SDAP-Header-UL option ({})", fmt::underlying(asn1_hdr_ul_opts));
+    return {};
+  }
+  return static_cast<sdap_hdr_ul_cfg>(mapped);
+#else
+
   sdap_hdr_ul_cfg hdr_cfg;
 
   switch (asn1_hdr_ul_opts) {
@@ -257,10 +331,21 @@ inline sdap_hdr_ul_cfg e1ap_asn1_to_sdap_hdr_ul_cfg(asn1::e1ap::sdap_hdr_ul_opts
   }
 
   return hdr_cfg;
+#endif
 }
 
 inline sdap_hdr_dl_cfg e1ap_asn1_to_sdap_hdr_dl_cfg(asn1::e1ap::sdap_hdr_dl_opts::options asn1_hdr_dl_opts)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped = srsran_proto_zig_e1ap_sdap_hdr_from_asn1(
+      static_cast<uint32_t>(asn1_hdr_dl_opts));
+  if (mapped == 0xffffffff) {
+    srsran_assertion_failure("Invalid SDAP-Header-DL option ({})", fmt::underlying(asn1_hdr_dl_opts));
+    return {};
+  }
+  return static_cast<sdap_hdr_dl_cfg>(mapped);
+#else
+
   sdap_hdr_dl_cfg hdr_cfg;
 
   switch (asn1_hdr_dl_opts) {
@@ -276,6 +361,7 @@ inline sdap_hdr_dl_cfg e1ap_asn1_to_sdap_hdr_dl_cfg(asn1::e1ap::sdap_hdr_dl_opts
   }
 
   return hdr_cfg;
+#endif
 }
 
 /// \brief Converts E1AP ASN.1 type to \c sdap_config to type.
@@ -297,6 +383,15 @@ inline sdap_config_t e1ap_asn1_to_sdap_config(asn1::e1ap::sdap_cfg_s asn1_sdap_c
 /// \return The E1AP ASN.1 object where the result of the conversion is stored.
 inline asn1::e1ap::rlc_mode_e rlc_mode_to_asn1(srsran::pdcp_rlc_mode rlc_mod)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped = srsran_proto_zig_e1ap_rlc_mode_to_asn1(static_cast<uint32_t>(rlc_mod));
+  if (mapped == 0xffffffff) {
+    report_fatal_error("Invalid RLC mode ({})", rlc_mod);
+  }
+  return static_cast<asn1::e1ap::rlc_mode_e>(
+      static_cast<asn1::e1ap::rlc_mode_opts::options>(mapped));
+#else
+
   asn1::e1ap::rlc_mode_e asn1_rlc_mode = {};
 
   switch (rlc_mod) {
@@ -311,6 +406,7 @@ inline asn1::e1ap::rlc_mode_e rlc_mode_to_asn1(srsran::pdcp_rlc_mode rlc_mod)
   }
 
   return asn1_rlc_mode;
+#endif
 }
 
 /// \brief Converts E1AP ASN.1 type to an \c rlc_mode type.
@@ -318,6 +414,15 @@ inline asn1::e1ap::rlc_mode_e rlc_mode_to_asn1(srsran::pdcp_rlc_mode rlc_mod)
 /// \return The rlc_mode object where the result of the conversion is stored.
 inline srsran::pdcp_rlc_mode asn1_to_rlc_mode(asn1::e1ap::rlc_mode_e asn1_rlc_mod)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped =
+      srsran_proto_zig_e1ap_rlc_mode_from_asn1(static_cast<uint32_t>(asn1_rlc_mod.value));
+  if (mapped == 0xffffffff) {
+    report_fatal_error("Invalid RLC mode: {}", asn1_rlc_mod.to_string());
+  }
+  return static_cast<srsran::pdcp_rlc_mode>(mapped);
+#else
+
   srsran::pdcp_rlc_mode rlc_mode;
 
   switch (asn1_rlc_mod) {
@@ -335,11 +440,22 @@ inline srsran::pdcp_rlc_mode asn1_to_rlc_mode(asn1::e1ap::rlc_mode_e asn1_rlc_mo
   }
 
   return rlc_mode;
+#endif
 }
 
 /// \brief Convert PDCP SN size from enum to E1AP ASN.1.
 inline asn1::e1ap::pdcp_sn_size_e pdcp_sn_size_to_asn1(pdcp_sn_size sn_size)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped =
+      srsran_proto_zig_e1ap_pdcp_sn_to_asn1(static_cast<uint32_t>(sn_size));
+  if (mapped == 0xffffffff) {
+    report_fatal_error("Unsupported PDCP SN size. PDCP SN size={}", sn_size);
+  }
+  return static_cast<asn1::e1ap::pdcp_sn_size_e>(
+      static_cast<asn1::e1ap::pdcp_sn_size_opts::options>(mapped));
+#else
+
   asn1::e1ap::pdcp_sn_size_e asn1_sn_size = {};
 
   switch (sn_size) {
@@ -354,11 +470,21 @@ inline asn1::e1ap::pdcp_sn_size_e pdcp_sn_size_to_asn1(pdcp_sn_size sn_size)
   }
 
   return asn1_sn_size;
+#endif
 }
 
 /// \brief Convert E1AP ASN.1 to PDCP SN size.
 inline pdcp_sn_size asn1_to_pdcp_sn_size(asn1::e1ap::pdcp_sn_size_e asn1_sn_size)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped =
+      srsran_proto_zig_e1ap_pdcp_sn_from_asn1(static_cast<uint32_t>(asn1_sn_size.value));
+  if (mapped == 0xffffffff) {
+    report_fatal_error("Unsupported PDCP SN size. PDCP SN size={}", fmt::underlying(asn1_sn_size.value));
+  }
+  return static_cast<pdcp_sn_size>(mapped);
+#else
+
   pdcp_sn_size sn_size;
 
   switch (asn1_sn_size) {
@@ -373,11 +499,22 @@ inline pdcp_sn_size asn1_to_pdcp_sn_size(asn1::e1ap::pdcp_sn_size_e asn1_sn_size
   }
 
   return sn_size;
+#endif
 }
 
 /// \brief Converts E1AP ASN.1 discard timer type to \c pdcp_discard_timer type.
 inline pdcp_discard_timer asn1_to_pdcp_discard_timer(asn1::e1ap::discard_timer_e asn1_discard_timer)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  int32_t timer_ms = 0;
+  if (srsran_proto_zig_e1ap_discard_timer_from_asn1(static_cast<uint32_t>(asn1_discard_timer.value),
+                                                    &timer_ms) == 0) {
+    report_fatal_error("Unsupported PDCP discard timer. PDCP discard timer={}",
+                       fmt::underlying(asn1_discard_timer.value));
+  }
+  return static_cast<pdcp_discard_timer>(timer_ms);
+#else
+
   pdcp_discard_timer discard_timer;
 
   switch (asn1_discard_timer) {
@@ -434,11 +571,22 @@ inline pdcp_discard_timer asn1_to_pdcp_discard_timer(asn1::e1ap::discard_timer_e
                          fmt::underlying(asn1_discard_timer.value));
   }
   return discard_timer;
+#endif
 }
 
 /// \brief Converts \c pdcp_discard_timer type to E1AP ASN.1 discard timer type.
 inline asn1::e1ap::discard_timer_e pdcp_discard_timer_to_asn1(pdcp_discard_timer discard_timer)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped =
+      srsran_proto_zig_e1ap_discard_timer_to_asn1(static_cast<int32_t>(discard_timer));
+  if (mapped == 0xffffffff) {
+    report_fatal_error("Unsupported PDCP discard timer. PDCP discard timer={}", discard_timer);
+  }
+  return static_cast<asn1::e1ap::discard_timer_e>(
+      static_cast<asn1::e1ap::discard_timer_opts::options>(mapped));
+#else
+
   asn1::e1ap::discard_timer_e asn1_discard_timer = {};
 
   switch (discard_timer) {
@@ -495,11 +643,22 @@ inline asn1::e1ap::discard_timer_e pdcp_discard_timer_to_asn1(pdcp_discard_timer
   }
 
   return asn1_discard_timer;
+#endif
 }
 
 /// \brief Converts E1AP ASN.1 t-Reordering type to \c pdcp_t_reordering type.
 inline pdcp_t_reordering asn1_to_pdcp_t_reordering(asn1::e1ap::t_reordering_e asn1_t_reordering)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  int32_t timer_ms = 0;
+  if (srsran_proto_zig_e1ap_t_reordering_from_asn1(static_cast<uint32_t>(asn1_t_reordering.value),
+                                                   &timer_ms) == 0) {
+    report_fatal_error("Unsupported PDCP t-reordering timer. PDCP t-reordering timer={}",
+                       fmt::underlying(asn1_t_reordering.value));
+  }
+  return static_cast<pdcp_t_reordering>(timer_ms);
+#else
+
   pdcp_t_reordering t_reordering;
 
   // t-Reordering
@@ -618,10 +777,24 @@ inline pdcp_t_reordering asn1_to_pdcp_t_reordering(asn1::e1ap::t_reordering_e as
   }
 
   return t_reordering;
+#endif
 }
 
 inline asn1::e1ap::t_reordering_e pdcp_t_reordering_to_asn1(pdcp_t_reordering t_reordering)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped =
+      srsran_proto_zig_e1ap_t_reordering_to_asn1(static_cast<int32_t>(t_reordering));
+  if (mapped == 0xfffffffe) {
+    return asn1::e1ap::t_reordering_e::nulltype;
+  }
+  if (mapped == 0xffffffff) {
+    report_fatal_error("Unsupported PDCP t-reordering timer. PDCP t-reordering timer={}", t_reordering);
+  }
+  return static_cast<asn1::e1ap::t_reordering_e>(
+      static_cast<asn1::e1ap::t_reordering_opts::options>(mapped));
+#else
+
   asn1::e1ap::t_reordering_e asn1_t_reordering = {};
 
   switch (t_reordering) {
@@ -741,6 +914,7 @@ inline asn1::e1ap::t_reordering_e pdcp_t_reordering_to_asn1(pdcp_t_reordering t_
   }
 
   return asn1_t_reordering;
+#endif
 }
 
 /// \brief Converts type \c e1ap_pdcp_config to an E1AP ASN.1 type.
@@ -1324,6 +1498,12 @@ inline void e1ap_drb_failed_item_list_to_asn1(
 inline activity_notification_level_t
 asn1_to_activity_notification_level(const asn1::e1ap::activity_notif_level_e& asn1_activity_notification)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped = srsran_proto_zig_e1ap_activity_level_from_asn1(
+      static_cast<uint32_t>(asn1_activity_notification.value));
+  return static_cast<activity_notification_level_t>(mapped);
+#else
+
   activity_notification_level_t activity_notification_level;
 
   switch (asn1_activity_notification.value) {
@@ -1342,6 +1522,7 @@ asn1_to_activity_notification_level(const asn1::e1ap::activity_notif_level_e& as
   }
 
   return activity_notification_level;
+#endif
 }
 
 /// \brief Converts type \c security_result_t to an ASN.1 type.
@@ -1461,6 +1642,17 @@ inline void asn1_to_security_indication(security_indication_t& security_ind, con
 inline bool asn1_to_pdu_session_type(pdu_session_type_t&                   pdu_session_type,
                                      const asn1::e1ap::pdu_session_type_e& ans1_pdu_session_type)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mapped = srsran_proto_zig_e1ap_pdu_session_type_from_asn1(
+      static_cast<uint32_t>(ans1_pdu_session_type.value));
+  if (mapped == 0xffffffff) {
+    srslog::fetch_basic_logger("E1AP").warning("Cannot convert ASN.1 PDU session type to common type");
+    return false;
+  }
+  pdu_session_type = static_cast<pdu_session_type_t>(mapped);
+  return true;
+#else
+
   switch (ans1_pdu_session_type) {
     case asn1::e1ap::pdu_session_type_e::pdu_session_type_opts::ipv4:
       pdu_session_type = pdu_session_type_t::ipv4;
@@ -1479,6 +1671,7 @@ inline bool asn1_to_pdu_session_type(pdu_session_type_t&                   pdu_s
       return false;
   }
   return true;
+#endif
 }
 
 } // namespace srsran

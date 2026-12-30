@@ -316,6 +316,23 @@ uint32_t srsran_proto_zig_f1ap_cu_ue_context_rrc_creation_decision(int setup_suc
                                                                     int ue_index_valid,
                                                                     int c_rnti_present);
 
+
+/* E1AP common codec conversions. Unsupported values return 0xffffffff.
+   Reverse helpers without out-param return 0xffffffff on invalid input. */
+uint32_t srsran_proto_zig_e1ap_map_security_algorithm(uint32_t algo, int is_integrity);
+uint32_t srsran_proto_zig_e1ap_rlc_mode_to_asn1(uint32_t mode_value);
+uint32_t srsran_proto_zig_e1ap_rlc_mode_from_asn1(uint32_t asn1_value);
+uint32_t srsran_proto_zig_e1ap_pdcp_sn_to_asn1(uint32_t sn_bits);
+uint32_t srsran_proto_zig_e1ap_pdcp_sn_from_asn1(uint32_t asn1_value);
+uint32_t srsran_proto_zig_e1ap_discard_timer_to_asn1(int32_t timer_ms);
+int      srsran_proto_zig_e1ap_discard_timer_from_asn1(uint32_t asn1_value, int32_t* out_timer_ms);
+uint32_t srsran_proto_zig_e1ap_t_reordering_to_asn1(int32_t timer_ms);
+int      srsran_proto_zig_e1ap_t_reordering_from_asn1(uint32_t asn1_value, int32_t* out_timer_ms);
+uint32_t srsran_proto_zig_e1ap_activity_level_from_asn1(uint32_t asn1_value);
+uint32_t srsran_proto_zig_e1ap_pdu_session_type_from_asn1(uint32_t asn1_value);
+uint32_t srsran_proto_zig_e1ap_sdap_hdr_to_asn1(uint32_t cfg_value);
+uint32_t srsran_proto_zig_e1ap_sdap_hdr_from_asn1(uint32_t asn1_value);
+
 #ifdef __cplusplus
 }
 #endif

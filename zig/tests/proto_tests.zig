@@ -337,3 +337,51 @@ test "M6 E1AP CU-UP setup validation and F1AP UE context RRC creation decisions"
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_cu_ue_context_rrc_creation_decision(1, 1, 0));
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_cu_ue_context_rrc_creation_decision(1, 1, 1));
 }
+
+test "M6 E1AP common codec conversions" {
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e1ap_map_security_algorithm(2, 0));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e1ap_map_security_algorithm(3, 1));
+    try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_e1ap_map_security_algorithm(4, 0));
+
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e1ap_rlc_mode_to_asn1(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_rlc_mode_to_asn1(1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_rlc_mode_from_asn1(2));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_rlc_mode_from_asn1(3));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_rlc_mode_from_asn1(4));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_rlc_mode_from_asn1(1));
+    try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_e1ap_rlc_mode_from_asn1(0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_pdcp_sn_to_asn1(12));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_pdcp_sn_to_asn1(18));
+    try std.testing.expectEqual(@as(u32, 12), proto.srsran_proto_zig_e1ap_pdcp_sn_from_asn1(0));
+    try std.testing.expectEqual(@as(u32, 18), proto.srsran_proto_zig_e1ap_pdcp_sn_from_asn1(1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_discard_timer_to_asn1(10));
+    try std.testing.expectEqual(@as(u32, 14), proto.srsran_proto_zig_e1ap_discard_timer_to_asn1(1500));
+    try std.testing.expectEqual(@as(u32, 15), proto.srsran_proto_zig_e1ap_discard_timer_to_asn1(-1));
+    var timer: i32 = 0;
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_e1ap_discard_timer_from_asn1(15, &timer));
+    try std.testing.expectEqual(@as(i32, -1), timer);
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_e1ap_discard_timer_from_asn1(7, &timer));
+    try std.testing.expectEqual(@as(i32, 100), timer);
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_e1ap_discard_timer_from_asn1(16, &timer));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_t_reordering_to_asn1(0));
+    try std.testing.expectEqual(@as(u32, 35), proto.srsran_proto_zig_e1ap_t_reordering_to_asn1(3000));
+    try std.testing.expectEqual(@as(u32, 0xfffffffe), proto.srsran_proto_zig_e1ap_t_reordering_to_asn1(-1));
+    try std.testing.expectEqual(@as(c_int, 1), proto.srsran_proto_zig_e1ap_t_reordering_from_asn1(9, &timer));
+    try std.testing.expectEqual(@as(i32, 30), timer);
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_e1ap_t_reordering_from_asn1(36, &timer));
+
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e1ap_activity_level_from_asn1(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_activity_level_from_asn1(1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_activity_level_from_asn1(2));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e1ap_activity_level_from_asn1(9));
+
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e1ap_pdu_session_type_from_asn1(2));
+    try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_e1ap_pdu_session_type_from_asn1(4));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_sdap_hdr_to_asn1(1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_sdap_hdr_from_asn1(0));
+    try std.testing.expectEqual(@as(u32, 0xffffffff), proto.srsran_proto_zig_e1ap_sdap_hdr_from_asn1(2));
+}

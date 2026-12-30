@@ -23,6 +23,9 @@
 #include "rrc_asn1_helpers.h"
 #include "rrc_asn1_converters.h"
 #include "rrc_measurement_types_asn1_converters.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_cp;
@@ -83,6 +86,22 @@ void srsran::srs_cu_cp::fill_asn1_rrc_smc_msg(asn1::rrc_nr::security_mode_cmd_s&
   security_algorithm_cfg_s& security_algorithm_cfg = security_cfg_smc.security_algorithm_cfg;
 
   security_algorithm_cfg.integrity_prot_algorithm_present = true;
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t integrity_mapped = srsran_proto_zig_rrc_map_security_algorithm(
+      static_cast<uint32_t>(int_algo), 1);
+  if (integrity_mapped == 0xffffffff) {
+    report_fatal_error("Cannot convert integrity protection algorithm {} to ASN.1 type", int_algo);
+  }
+  security_algorithm_cfg.integrity_prot_algorithm = static_cast<integrity_prot_algorithm_e>(
+      static_cast<integrity_prot_algorithm_opts::options>(integrity_mapped));
+  const uint32_t ciphering_mapped = srsran_proto_zig_rrc_map_security_algorithm(
+      static_cast<uint32_t>(ciph_algo), 0);
+  if (ciphering_mapped == 0xffffffff) {
+    report_fatal_error("Cannot convert ciphering algorithm {} to ASN.1 type", ciph_algo);
+  }
+  security_algorithm_cfg.ciphering_algorithm = static_cast<ciphering_algorithm_e>(
+      static_cast<ciphering_algorithm_opts::options>(ciphering_mapped));
+#else
   switch (int_algo) {
     case security::integrity_algorithm::nia0:
       security_algorithm_cfg.integrity_prot_algorithm = integrity_prot_algorithm_e::nia0;
@@ -111,6 +130,7 @@ void srsran::srs_cu_cp::fill_asn1_rrc_smc_msg(asn1::rrc_nr::security_mode_cmd_s&
       security_algorithm_cfg.ciphering_algorithm = ciphering_algorithm_e::nea3;
       break;
   }
+#endif
 }
 
 void srsran::srs_cu_cp::fill_asn1_rrc_reconfiguration_msg(asn1::rrc_nr::rrc_recfg_s& asn1_rrc_reconf,
