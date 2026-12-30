@@ -25,9 +25,11 @@
 | M10 | 射频/RU/OFH/HAL | `tests/unittests/{radio,ru,ofh,hal}/*`、`tests/integrationtests/ofh/*` | 插件/工厂 ABI、ZMQ/UHD 路径、RF failure 计数、OFH 时序/窗口、DPDK 可选构建、30 分钟长稳 | 先 ZMQ 后双 B210 | 双 B210 RF failure=0；长稳通过 |
 | M11 | apps 装配 | `tests/unittests/apps/*`、全量测试 | 进程生命周期/信号/配置/日志/指标、黑盒启动、全量回归 | ZMQ + 双 B210 长稳 | 无自研 C++；全量门禁通过 |
 
-## 3. 当前迭代（M0/M1 完成，M2 完成）
+## 3. 当前迭代（M0/M1/M2/M3 完成）
 
 - M0：建立基线报告、测试矩阵和 ADR；归档已有 B210 结果。
 - M1：`build.zig` 编排、`zig fmt --check`、Zig 单测、C++ ABI 烟雾测试。
-- M2：`srsvec` 全部模块迁移到 Zig；44 个 Zig 单测 + 17/17 C++ oracle；native/AVX2/generic 性能基准全部 ≤ 1.05x；跨目标 `test-fast` 通过；ZeroMQ RF 冒烟通过（RACH/RRC/PDU Session/ping/CRC OK）；覆盖率缺口人工评审完成。
+- M2：`srsvec` 全部模块迁移到 Zig；44 个 Zig 单测 + 17/17 C++ oracle；native/AVX2/generic 性能基准全部 ≤ 1.05x；跨目标 `test-fast` 通过；ZeroMQ RF 冒烟通过；覆盖率缺口人工评审完成。
+- M3：`support`/`srslog` Zig C ABI 与核心算法迁移；Zig 单测 59/59；support 标签测试 541/541；srslog 11/11；`zig build test` 53/53；ZeroMQ 冒烟通过（crc=OK 46）；覆盖率人工评审完成；B210 抽检因实验室 RF 链路不稳定与旧基线同样失败，已记录待补测。
 - M2 证据：`docs/migration/M2_REPORT.md`、`docs/migration/M2_BENCH_RESULTS.txt`、`docs/migration/M2_COVERAGE_REVIEW.md`、`docs/migration/M2_ZMQ_SMOKE.md`。
+- M3 证据：`docs/migration/M3_REPORT.md`、`docs/migration/M3_COVERAGE_REVIEW.md`、`docs/migration/M3_ZMQ_SMOKE.md`。

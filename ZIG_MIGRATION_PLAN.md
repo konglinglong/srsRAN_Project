@@ -252,7 +252,9 @@ TDD 不要求机械地为已有代码补写形式化测试；对无法直接 TDD
 - 热点性能不回退超过 5%，否则先优化再移除旧实现；
 - 保留一个里程碑的 C++ 回退开关，确认稳定后再删除 C++ 源文件。
 
-### M3 基础库：`support` 与 `srslog`（10–16 人周）
+### M3 基础库：`support` 与 `srslog`（10–16 人周）——已完成
+
+> 完成证据、测试、覆盖率人工评审与 ZeroMQ 冒烟记录见 `docs/migration/M3_REPORT.md`、`docs/migration/M3_COVERAGE_REVIEW.md` 与 `docs/migration/M3_ZMQ_SMOKE.md`。
 
 工作：
 
