@@ -19,8 +19,10 @@ do
     ip link set lo$IP up
 done
 
-# run webui
-cd webui && npm run dev &
+# run webui (only when the optional Node.js WebUI was built)
+if command -v npm >/dev/null 2>&1 && [ -d webui/node_modules ]; then
+    (cd webui && npm run dev) &
+fi
 
 # run mongodb
 mkdir -p /data/db && mongod --logpath /tmp/mongodb.log &
