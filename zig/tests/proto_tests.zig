@@ -232,3 +232,10 @@ test "M6 CU-CP PDU session request validation descriptors" {
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_validate_release_items(&mod_ok, mod_ok.len));
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_cu_cp_validate_release_items(&mod_missing, mod_missing.len));
 }
+
+test "M6 RRC subcarrier spacing ASN.1 conversions" {
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_rrc_subcarrier_spacing_from_asn1(3));
+    try std.testing.expectEqual(@as(u32, 5), proto.srsran_proto_zig_rrc_subcarrier_spacing_from_asn1(6));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_rrc_subcarrier_spacing_to_asn1(4));
+    try std.testing.expectEqual(@as(u32, 8), proto.srsran_proto_zig_rrc_subcarrier_spacing_to_asn1(5));
+}

@@ -232,6 +232,10 @@ uint32_t srsran_proto_zig_cu_cp_validate_modify_items(const struct srsran_proto_
 uint32_t srsran_proto_zig_cu_cp_validate_release_items(const struct srsran_proto_zig_cu_cp_session_validation_item* items,
                                                        size_t count);
 
+
+uint32_t srsran_proto_zig_rrc_subcarrier_spacing_from_asn1(uint32_t asn1_value);
+uint32_t srsran_proto_zig_rrc_subcarrier_spacing_to_asn1(uint32_t scs_value);
+
 #ifdef __cplusplus
 }
 #endif

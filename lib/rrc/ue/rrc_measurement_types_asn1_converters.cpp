@@ -21,6 +21,9 @@
  */
 
 #include "rrc_measurement_types_asn1_converters.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/error_handling.h"
 #include <type_traits>
@@ -72,7 +75,11 @@ subcarrier_spacing
 srsran::srs_cu_cp::rrc_asn1_to_subcarrier_spacing(const asn1::rrc_nr::subcarrier_spacing_e asn1_sc_spacing)
 {
   subcarrier_spacing sc_spacing;
-
+#ifdef SRSRAN_USE_ZIG_PROTO
+  sc_spacing = static_cast<subcarrier_spacing>(
+      srsran_proto_zig_rrc_subcarrier_spacing_from_asn1(static_cast<uint32_t>(asn1_sc_spacing.value)));
+  return sc_spacing;
+#else
   switch (asn1_sc_spacing) {
     case asn1::rrc_nr::subcarrier_spacing_opts::options::khz15:
       sc_spacing = srsran::subcarrier_spacing::kHz15;
@@ -94,6 +101,7 @@ srsran::srs_cu_cp::rrc_asn1_to_subcarrier_spacing(const asn1::rrc_nr::subcarrier
   }
 
   return sc_spacing;
+#endif
 }
 
 rrc_meas_timing srsran::srs_cu_cp::asn1_to_meas_timing(const asn1::rrc_nr::meas_timing_s& asn1_meas_timing)
@@ -135,7 +143,12 @@ rrc_meas_timing srsran::srs_cu_cp::asn1_to_meas_timing(const asn1::rrc_nr::meas_
 asn1::rrc_nr::subcarrier_spacing_e srsran::srs_cu_cp::subcarrier_spacing_to_rrc_asn1(subcarrier_spacing sc_spacing)
 {
   asn1::rrc_nr::subcarrier_spacing_e asn1_sc_spacing;
-
+#ifdef SRSRAN_USE_ZIG_PROTO
+  asn1_sc_spacing = static_cast<asn1::rrc_nr::subcarrier_spacing_e>(
+      static_cast<asn1::rrc_nr::subcarrier_spacing_opts::options>(
+          srsran_proto_zig_rrc_subcarrier_spacing_to_asn1(static_cast<uint32_t>(sc_spacing))));
+  return asn1_sc_spacing;
+#else
   switch (sc_spacing) {
     case srsran::subcarrier_spacing::kHz15:
       asn1_sc_spacing = asn1::rrc_nr::subcarrier_spacing_opts::options::khz15;
@@ -157,6 +170,7 @@ asn1::rrc_nr::subcarrier_spacing_e srsran::srs_cu_cp::subcarrier_spacing_to_rrc_
   }
 
   return asn1_sc_spacing;
+#endif
 }
 
 asn1::rrc_nr::ssb_mtc_s srsran::srs_cu_cp::ssb_mtc_to_rrc_asn1(rrc_ssb_mtc ssb_mtc)

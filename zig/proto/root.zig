@@ -910,3 +910,13 @@ pub export fn srsran_proto_zig_cu_cp_validate_release_items(
     }
     return 0;
 }
+
+pub export fn srsran_proto_zig_rrc_subcarrier_spacing_from_asn1(asn1_value: u32) callconv(.c) u32 {
+    if (asn1_value <= 4) return asn1_value; // kHz15..kHz240
+    return 5; // invalid
+}
+
+pub export fn srsran_proto_zig_rrc_subcarrier_spacing_to_asn1(scs_value: u32) callconv(.c) u32 {
+    if (scs_value <= 4) return scs_value;
+    return 8; // nulltype in ASN.1 subcarrier_spacing_opts
+}
