@@ -161,7 +161,14 @@ TDD 不要求机械地为已有代码补写形式化测试；对无法直接 TDD
 5. **不提交生成物**：`build/`、`build-zig/`、`.zig-cache/`、`zig-out/` 等构建产物不入库；提交前检查 `git status`。
 6. **保护共享历史**：不随意 force-push `zig-migration`；需要重写历史时先同步确认。`main` 保持稳定基线，迁移通过评审后按阶段合并。
 
-### 3.7 参考实现优先级与使用规则
+### 3.7 开发反馈加速
+
+- 开发迭代使用 `scripts/zig-fast.sh`，将 Zig 本地/全局缓存放到 `/dev/shm`，避免 XFS 上每次编译的长时间 I/O 等待；`/dev/shm` 不可用时回退默认缓存。
+- TDD 红绿循环使用 `zig build test-fast`（格式检查 + Zig 单测 + C++ ABI 冒烟，不触发 CMake）；提交门禁使用 `zig build test`（包含现有 C++ oracle/CTest）；完整链接验证使用 `zig build gnb`。
+- 同类、低耦合纯函数按 2–4 个组成一个 TDD 切片，先写失败测试，全部绿灯后统一提交推送，避免每个函数重复触发 CMake 重配置和编译。
+- 更多命令与注意事项见 `docs/migration/DEV_WORKFLOW.md`。
+
+### 3.8 参考实现优先级与使用规则
 
 迁移中遇到软件架构、模块划分、接口、线程模型、状态机或数据流设计问题时，按以下顺序参考：
 

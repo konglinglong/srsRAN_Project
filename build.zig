@@ -82,6 +82,11 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&run_srsvec_tests.step);
     test_step.dependOn(&cpp_smoke_run.step);
 
+    const test_fast_step = b.step("test-fast", "Run Zig tests and C++ ABI smoke without CMake reconfiguration");
+    test_fast_step.dependOn(&fmt_cmd.step);
+    test_fast_step.dependOn(&run_srsvec_tests.step);
+    test_fast_step.dependOn(&cpp_smoke_run.step);
+
     const test_cpp_step = b.step("test-cpp", "Run the existing C++ srsvec test against the Zig implementation");
 
     if (enable_cmake) {
