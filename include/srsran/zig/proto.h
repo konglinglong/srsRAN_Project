@@ -388,6 +388,27 @@ uint32_t srsran_proto_zig_f1ap_validate_ue_context_release_complete(int      tra
    Returns 0 no action (UEs present), 1 integer 0, 2 real 0, 3 not_satisfied, 4 no_value. */
 uint32_t srsran_proto_zig_e2sm_kpm_no_meas_record_action(int ues_empty, uint32_t value_type);
 
+
+/* CU-CP PDU session setup security decision.
+   Indication values: 0 required, 1 preferred, 2 not_needed.
+   Result values: 0 performed, 1 not_performed. */
+struct srsran_proto_zig_cu_cp_security_setup_decision {
+  uint32_t integrity_enabled;
+  uint32_t ciphering_enabled;
+  uint32_t use_ngap_result;
+  uint32_t missing_security_result;
+};
+void srsran_proto_zig_cu_cp_compute_security_setup_decision(
+    int                                          has_ngap_security_ind,
+    uint32_t                                     ngap_integrity_ind,
+    uint32_t                                     ngap_confidentiality_ind,
+    uint32_t                                     default_integrity_ind,
+    uint32_t                                     default_confidentiality_ind,
+    int                                          has_e1ap_security_result,
+    uint32_t                                     e1ap_integrity_result,
+    uint32_t                                     e1ap_confidentiality_result,
+    struct srsran_proto_zig_cu_cp_security_setup_decision* out);
+
 #ifdef __cplusplus
 }
 #endif

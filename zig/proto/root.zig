@@ -1460,3 +1460,41 @@ pub export fn srsran_proto_zig_e2sm_kpm_no_meas_record_action(ues_empty: c_int, 
         else => 4, // no_value
     };
 }
+
+pub const srsran_proto_zig_cu_cp_security_setup_decision = extern struct {
+    integrity_enabled: u32,
+    ciphering_enabled: u32,
+    use_ngap_result: u32,
+    missing_security_result: u32,
+};
+
+pub export fn srsran_proto_zig_cu_cp_compute_security_setup_decision(
+    has_ngap_security_ind: c_int,
+    ngap_integrity_ind: u32,
+    ngap_confidentiality_ind: u32,
+    default_integrity_ind: u32,
+    default_confidentiality_ind: u32,
+    has_e1ap_security_result: c_int,
+    e1ap_integrity_result: u32,
+    e1ap_confidentiality_result: u32,
+    out_opt: ?*srsran_proto_zig_cu_cp_security_setup_decision,
+) callconv(.c) void {
+    const out = out_opt orelse return;
+    out.* = .{ .integrity_enabled = 0, .ciphering_enabled = 0, .use_ngap_result = 0, .missing_security_result = 0 };
+    const use_ngap = has_ngap_security_ind != 0;
+    const integrity_ind = if (use_ngap) ngap_integrity_ind else default_integrity_ind;
+    const confidentiality_ind = if (use_ngap) ngap_confidentiality_ind else default_confidentiality_ind;
+    const result_required = integrity_ind == 1 or confidentiality_ind == 1;
+    if (result_required) {
+        if (has_e1ap_security_result == 0) {
+            out.missing_security_result = 1;
+            return;
+        }
+        out.integrity_enabled = if (e1ap_integrity_result == 0) 1 else 0;
+        out.ciphering_enabled = if (e1ap_confidentiality_result == 0) 1 else 0;
+        out.use_ngap_result = if (use_ngap) 1 else 0;
+    } else {
+        out.integrity_enabled = if (integrity_ind == 0) 1 else 0;
+        out.ciphering_enabled = if (confidentiality_ind == 0) 1 else 0;
+    }
+}

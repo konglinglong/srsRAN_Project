@@ -356,6 +356,39 @@ static bool update_setup_list_with_bearer_ctxt_setup_mod_response(
     bool integrity_enabled = false;
     bool ciphering_enabled = false;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+    {
+      const bool has_ngap_sec_ind = ngap_setup_list[psi].security_ind.has_value();
+      const auto ngap_sec_ind     = has_ngap_sec_ind ? ngap_setup_list[psi].security_ind.value()
+                                                     : security_indication_t{integrity_protection_indication_t::not_needed,
+                                                                             confidentiality_protection_indication_t::not_needed};
+      const bool has_e1ap_sec_res = e1ap_item.security_result.has_value();
+      const auto e1ap_sec_res     = has_e1ap_sec_res
+                                        ? e1ap_item.security_result.value()
+                                        : security_result_t{integrity_protection_result_t::not_performed,
+                                                            confidentiality_protection_result_t::not_performed};
+      srsran_proto_zig_cu_cp_security_setup_decision security_decision{};
+      srsran_proto_zig_cu_cp_compute_security_setup_decision(
+          has_ngap_sec_ind ? 1 : 0,
+          static_cast<uint32_t>(ngap_sec_ind.integrity_protection_ind),
+          static_cast<uint32_t>(ngap_sec_ind.confidentiality_protection_ind),
+          static_cast<uint32_t>(default_security_indication.integrity_protection_ind),
+          static_cast<uint32_t>(default_security_indication.confidentiality_protection_ind),
+          has_e1ap_sec_res ? 1 : 0,
+          static_cast<uint32_t>(e1ap_sec_res.integrity_protection_result),
+          static_cast<uint32_t>(e1ap_sec_res.confidentiality_protection_result),
+          &security_decision);
+      if (security_decision.missing_security_result != 0) {
+        logger.warning("Missing security result in E1AP response for {}", psi);
+        return false;
+      }
+      integrity_enabled = security_decision.integrity_enabled != 0;
+      ciphering_enabled = security_decision.ciphering_enabled != 0;
+      if (security_decision.use_ngap_result != 0) {
+        transfer.security_result = e1ap_item.security_result.value();
+      }
+    }
+#else
     if (ngap_setup_list[psi].security_ind.has_value()) {
       // TS 38.413 Sec. 8.2.1.2:
       // For each PDU session for which the Security Indication IE is included in the PDU Session Resource Setup Request
@@ -402,6 +435,7 @@ static bool update_setup_list_with_bearer_ctxt_setup_mod_response(
         ciphering_enabled = sec_ind.confidentiality_protection_ind == confidentiality_protection_indication_t::required;
       }
     }
+#endif
 
     auto& next_cfg_pdu_session = next_config.pdu_sessions_to_setup_list.at(psi);
 

@@ -439,3 +439,29 @@ test "M6 E2SM-KPM no measurement data action" {
     try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e2sm_kpm_no_meas_record_action(1, 3));
     try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_e2sm_kpm_no_meas_record_action(1, 2));
 }
+
+test "M6 CU-CP PDU session setup security decision" {
+    var decision: proto.srsran_proto_zig_cu_cp_security_setup_decision = undefined;
+    // NGAP preferred -> use CU-UP result and include it in NGAP response.
+    proto.srsran_proto_zig_cu_cp_compute_security_setup_decision(1, 1, 2, 2, 2, 1, 0, 1, &decision);
+    try std.testing.expectEqual(@as(u32, 1), decision.integrity_enabled);
+    try std.testing.expectEqual(@as(u32, 0), decision.ciphering_enabled);
+    try std.testing.expectEqual(@as(u32, 1), decision.use_ngap_result);
+    try std.testing.expectEqual(@as(u32, 0), decision.missing_security_result);
+
+    // Default preferred -> use CU-UP result but do not include in NGAP response.
+    proto.srsran_proto_zig_cu_cp_compute_security_setup_decision(0, 0, 0, 2, 1, 1, 0, 0, &decision);
+    try std.testing.expectEqual(@as(u32, 1), decision.integrity_enabled);
+    try std.testing.expectEqual(@as(u32, 1), decision.ciphering_enabled);
+    try std.testing.expectEqual(@as(u32, 0), decision.use_ngap_result);
+
+    // Missing E1AP result when required.
+    proto.srsran_proto_zig_cu_cp_compute_security_setup_decision(1, 1, 1, 2, 2, 0, 0, 0, &decision);
+    try std.testing.expectEqual(@as(u32, 1), decision.missing_security_result);
+
+    // Required indications -> enable directly.
+    proto.srsran_proto_zig_cu_cp_compute_security_setup_decision(1, 0, 2, 2, 2, 0, 0, 0, &decision);
+    try std.testing.expectEqual(@as(u32, 1), decision.integrity_enabled);
+    try std.testing.expectEqual(@as(u32, 0), decision.ciphering_enabled);
+    try std.testing.expectEqual(@as(u32, 0), decision.missing_security_result);
+}
