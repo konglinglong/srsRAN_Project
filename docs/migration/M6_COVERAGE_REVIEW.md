@@ -6,13 +6,13 @@
 
 ## 1. 已有验证
 
-- Zig 测试 **118/118**（含 `proto` 11 个测试：安全 KDF/算法选择、NGAP 校验、procedure retry/接受条件、RRC 枚举/子载波转换、CU-CP 请求校验、协议/控制面辅助）；
+- Zig 测试 **119/119**（含 `proto` 12 个测试：安全 KDF/算法选择、NGAP 校验、procedure retry/接受条件、RRC 枚举/子载波转换、CU-CP 请求校验、协议/控制面辅助）；
 - `zig build test` **196/196**；
 - M6 相关 CTest **487/487**；
-- M6 36 个目标直接运行 **553/553**；
+- M6 36 个目标直接运行 **559/559**；
 - C++ `ENABLE_ZIG_*=OFF` 回退构建 **exit 0**；
 - aarch64 Zig 库交叉构建 **exit 0**；
-- ZeroMQ m6_final3：RACH/RRC/PDU Session、双向 ping 0% 丢包、crc=OK 46/KO 0。
+- ZeroMQ m6_final4：RACH/RRC/PDU Session、双向 ping 0% 丢包、crc=OK 45/KO 0。
 
 ## 2. 分支评审表
 
@@ -24,6 +24,7 @@
 | 协议 procedure 决策/重试/响应类型 | 低 | NG/F1/E1/E2 setup retry/timeout/TimeToWait、F1 UE context setup DRB 校验、F1 DU config update 响应、E1 release 响应、RRC setup/reconfig/reestablishment 接受条件均在 Zig 判定；对应 CTest/直接目标通过。 |
 | F1AP/E1AP Error Indication 可选 ID | 低 | present/absent 归一化在 Zig，C++ 仅组装 ASN.1 PDU；相关 packer/procedure 测试通过。 |
 | E2SM KPM label/scope 映射 | 低 | label/scope 字符串与 presence 优先级在 Zig；E2AP/E2SM 34 个测试及 e2sm_kpm 6 个测试通过。 |
+| F1AP codec 转换 | 低 | RLC mode、PDCP SN length、cause tag 转换在 Zig；f1ap_cu_test 30/30、f1ap_du_test 42/42、f1ap_asn1_packer_test 8/8 通过。 |
 | RRC 测量校验/位域转换/枚举/子载波 | 低 | 配置校验、AMF ID 拆分、5G-S-TMSI 拼接、安全算法/SDAP/establishment cause/subcarrier spacing 转换在 Zig；rrc_ue_test 20/20 通过。 |
 | CU-CP DRB/测量配置/流程 | 低 | DRB 排除集合+dirty mask 扫描、serving cell completeness、PDU session setup/modify/release 请求校验、PDU session setup 分支、handover context setup 响应检查在 Zig；up_resource_manager 10/10、cell_meas_manager 12/12、cu_cp_test 104/104 通过。 |
 | CU-UP round-robin/security indication/DRB flow | 低 | round-robin 索引、security_result_required、DRB precheck、QoS flow mapping 原因判定在 Zig；cu_up 相关 18 项测试通过。 |
