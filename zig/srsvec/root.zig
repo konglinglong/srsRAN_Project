@@ -1374,6 +1374,69 @@ pub fn zeroBytes(buf: []u8) void {
     @memset(buf, 0);
 }
 
+/// Fills dst by repeating the bytes of pattern.
+pub fn fillPattern(dst: []u8, pattern: []const u8) void {
+    std.debug.assert(pattern.len > 0);
+    std.debug.assert(dst.len % pattern.len == 0);
+    var i: usize = 0;
+    while (i < dst.len) : (i += pattern.len) {
+        @memcpy(dst[i .. i + pattern.len], pattern);
+    }
+}
+
+fn fillBytesRaw(dst: ?[*]u8, len: usize, value: ?*const anyopaque, value_size: usize) c_int {
+    if (value_size == 0) return -1;
+    if (len == 0) return 0;
+    if (len % value_size != 0) return -1;
+    const out = dst orelse return -1;
+    const val = value orelse return -1;
+    const value_bytes: [*]const u8 = @ptrCast(val);
+    fillPattern(out[0..len], value_bytes[0..value_size]);
+    return 0;
+}
+
+/// Computes the mean of non-empty float samples.
+pub fn meanF32(x: []const f32) f32 {
+    std.debug.assert(x.len > 0);
+    return accumulateF32(x) / @as(f32, @floatFromInt(x.len));
+}
+
+/// Computes the mean of non-empty interleaved complex float samples.
+pub fn meanCf32(x: []const f32) ComplexF32 {
+    std.debug.assert(x.len > 0);
+    std.debug.assert(x.len % 2 == 0);
+    const sum = accumulateCf32(x);
+    const nof_samples: f32 = @floatFromInt(x.len / 2);
+    return .{ .re = sum.re / nof_samples, .im = sum.im / nof_samples };
+}
+
+fn meanF32Raw(x: ?[*]const f32, len: usize, out: ?*f32) c_int {
+    if (len == 0) {
+        if (out) |result| result.* = 0.0;
+        return 0;
+    }
+    const xp = x orelse return -1;
+    const result = out orelse return -1;
+    result.* = meanF32(xp[0..len]);
+    return 0;
+}
+
+fn meanCf32Raw(x: ?[*]const f32, len: usize, out_re: ?*f32, out_im: ?*f32) c_int {
+    if (len == 0) {
+        if (out_re) |result| result.* = 0.0;
+        if (out_im) |result| result.* = 0.0;
+        return 0;
+    }
+    if (len > std.math.maxInt(usize) / 2) return -1;
+    const xp = x orelse return -1;
+    const re = out_re orelse return -1;
+    const im = out_im orelse return -1;
+    const result = meanCf32(xp[0 .. len * 2]);
+    re.* = result.re;
+    im.* = result.im;
+    return 0;
+}
+
 fn copyBytesRaw(dst: ?[*]u8, src: ?[*]const u8, len: usize) c_int {
     if (len == 0) return 0;
     const out = dst orelse return -1;
@@ -1776,6 +1839,32 @@ pub export fn srsvec_zig_copy_bytes(
     len: usize,
 ) callconv(.c) c_int {
     return copyBytesRaw(dst, src, len);
+}
+
+pub export fn srsvec_zig_fill_bytes(
+    dst: ?[*]u8,
+    len: usize,
+    value: ?*const anyopaque,
+    value_size: usize,
+) callconv(.c) c_int {
+    return fillBytesRaw(dst, len, value, value_size);
+}
+
+pub export fn srsvec_zig_mean_f32(
+    x: ?[*]const f32,
+    len: usize,
+    out: ?*f32,
+) callconv(.c) c_int {
+    return meanF32Raw(x, len, out);
+}
+
+pub export fn srsvec_zig_mean_cf32(
+    x: ?[*]const f32,
+    len: usize,
+    out_re: ?*f32,
+    out_im: ?*f32,
+) callconv(.c) c_int {
+    return meanCf32Raw(x, len, out_re, out_im);
 }
 
 pub export fn srsvec_zig_zero_bytes(buf: ?[*]u8, len: usize) callconv(.c) c_int {

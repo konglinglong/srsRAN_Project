@@ -30,6 +30,7 @@ set(SOURCES
         copy.cpp
         division.cpp
         dot_prod.cpp
+        mean.cpp
         modulus_square.cpp
         prod.cpp
         sc_prod.cpp

@@ -21,6 +21,7 @@
  */
 
 #include "srsran/srsvec/copy.h"
+#include "srsran/srsvec/fill.h"
 #include "srsran/srsvec/zero.h"
 #include <cstring>
 #ifdef SRSRAN_USE_ZIG_SRSVEC
@@ -47,5 +48,20 @@ void srsran::srsvec::detail::zero_bytes(void* dst, std::size_t nof_bytes)
   srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec zero_bytes failed with status {}", status);
 #else
   std::memset(dst, 0, nof_bytes);
+#endif
+}
+
+void srsran::srsvec::detail::fill_bytes(void* dst, std::size_t nof_bytes, const void* value, std::size_t value_size)
+{
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status =
+      srsvec_zig_fill_bytes(reinterpret_cast<uint8_t*>(dst), nof_bytes, value, value_size);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec fill_bytes failed with status {}", status);
+#else
+  auto*       out = static_cast<uint8_t*>(dst);
+  const auto* val = static_cast<const uint8_t*>(value);
+  for (std::size_t i = 0; i != nof_bytes; i += value_size) {
+    std::memcpy(out + i, val, value_size);
+  }
 #endif
 }

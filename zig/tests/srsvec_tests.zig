@@ -629,6 +629,21 @@ test "copyBytes and zeroBytes" {
     srsvec.zeroBytes(&empty_dst);
 }
 
+test "fillPattern and mean helpers" {
+    const pattern = [_]u8{ 0xab, 0xcd };
+    var dst = [_]u8{ 0, 0, 0, 0, 0, 0 };
+    srsvec.fillPattern(&dst, &pattern);
+    try std.testing.expectEqualSlices(u8, &.{ 0xab, 0xcd, 0xab, 0xcd, 0xab, 0xcd }, &dst);
+
+    const xf = [_]f32{ 1.0, 2.0, 3.0, 4.0 };
+    try expectApprox(srsvec.meanF32(&xf), 2.5, 1e-6);
+
+    const xc = [_]f32{ 1.0, 2.0, 3.0, 4.0 };
+    const m = srsvec.meanCf32(&xc);
+    try expectApprox(m.re, 2.0, 1e-6);
+    try expectApprox(m.im, 3.0, 1e-6);
+}
+
 test "accumulateCf32 and binary byte operations" {
     const x = [_]f32{ 1.0, 2.0, 3.0, 4.0 };
     const sum = srsvec.accumulateCf32(&x);

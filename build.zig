@@ -158,6 +158,7 @@ pub fn build(b: *std.Build) void {
             "srsvec_convert_test",
             "srsvec_bit_test",
             "srsvec_binary_test",
+            "srsvec_fill_mean_test",
             "--parallel",
             "8",
         });
@@ -169,7 +170,7 @@ pub fn build(b: *std.Build) void {
             "--test-dir",
             "build-zig/cmake-test",
             "-R",
-            "^srsvec_(add|subtract|accumulate|clipping|compare|division|modulus_square|unwrap|prod|sc_prod|dot_prod|convolution|convert|bit|binary)_test$",
+            "^srsvec_(add|subtract|accumulate|clipping|compare|division|modulus_square|unwrap|prod|sc_prod|dot_prod|convolution|convert|bit|binary|fill_mean)_test$",
             "--output-on-failure",
         });
         cpp_srsvec_test_run.setCwd(b.path("."));

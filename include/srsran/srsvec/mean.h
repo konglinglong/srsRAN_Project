@@ -26,9 +26,17 @@
 #include "srsran/srsvec/type_traits.h"
 #include "srsran/support/srsran_assert.h"
 #include <numeric>
+#include <type_traits>
 
 namespace srsran {
 namespace srsvec {
+
+namespace detail {
+
+float mean_f32(span<const float> x);
+cf_t  mean_cf32(span<const cf_t> x);
+
+} // namespace detail
 
 /// \brief Computes the mean of the values in the given sequence.
 ///
@@ -50,7 +58,13 @@ auto mean(const T& x)
 
   srsran_assert(!x.empty(), "The input span cannot be empty.");
 
-  return std::accumulate(x.begin(), x.end(), static_cast<MeanType>(0)) / static_cast<MeanType>(x.size());
+  if constexpr (std::is_same_v<DataType, float>) {
+    return detail::mean_f32(span<const float>(x.data(), x.size()));
+  } else if constexpr (std::is_same_v<DataType, cf_t>) {
+    return detail::mean_cf32(span<const cf_t>(x.data(), x.size()));
+  } else {
+    return std::accumulate(x.begin(), x.end(), static_cast<MeanType>(0)) / static_cast<MeanType>(x.size());
+  }
 }
 
 } // namespace srsvec

@@ -90,6 +90,15 @@ int srsvec_zig_accumulate_cf32(const float* x,
 /// \brief Copies len bytes from src to dst.
 int srsvec_zig_copy_bytes(uint8_t* dst, const uint8_t* src, size_t len);
 
+/// \brief Fills len bytes by repeating value_size bytes from value.
+int srsvec_zig_fill_bytes(uint8_t* dst, size_t len, const void* value, size_t value_size);
+
+/// \brief Computes the mean of non-empty float samples; empty input returns 0.
+int srsvec_zig_mean_f32(const float* x, size_t len, float* out);
+
+/// \brief Computes the mean of non-empty interleaved complex float samples.
+int srsvec_zig_mean_cf32(const float* x, size_t len, float* out_re, float* out_im);
+
 /// \brief Zeroes len bytes of buf.
 int srsvec_zig_zero_bytes(uint8_t* buf, size_t len);
 
