@@ -254,3 +254,16 @@ test "DCI generic field list packing" {
     try std.testing.expectEqual(@as(usize, 5), nbits);
     try std.testing.expectEqual(@as(u8, 0b10110000), out[0]);
 }
+
+test "special band ARFCN validation helpers" {
+    var f: c_uint = 0;
+    var l: c_uint = 0;
+    var st: c_uint = 0;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_band_validate_n28(155608, 40, 1, &f, &l, &st));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_band_validate_n46(782000, 10));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_band_validate_n46(782001, 10));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_band_validate_n96(797000, 20));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_band_validate_n102(797000, 20));
+    try std.testing.expectEqual(@as(c_int, 3), ran.srsran_ran_zig_band_validate_n102(1, 20));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_band_validate_n90(499200, 1));
+}

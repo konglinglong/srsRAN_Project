@@ -327,6 +327,15 @@ struct srsran_ran_zig_dci_field { uint32_t value; uint32_t width; uint32_t prese
 void srsran_ran_zig_dci_pack_fields(const struct srsran_ran_zig_dci_field* fields,
                                     size_t count, uint8_t* out, size_t* out_bits);
 
+
+/// \\brief Remaining special band ARFCN validation helpers.
+/// status 0 valid; for n28/n90: 1 invalid (first/last/step set); n46/96/102: 1 restricted mismatch, 2 unsupported bw, 3 range not found.
+int srsran_ran_zig_band_validate_n28(unsigned arfcn, unsigned bw_mhz, int is_dl, unsigned* first, unsigned* last, unsigned* step);
+int srsran_ran_zig_band_validate_n46(unsigned arfcn, unsigned bw_mhz);
+int srsran_ran_zig_band_validate_n96(unsigned arfcn, unsigned bw_mhz);
+int srsran_ran_zig_band_validate_n102(unsigned arfcn, unsigned bw_mhz);
+int srsran_ran_zig_band_validate_n90(unsigned arfcn, unsigned scs);
+
 #ifdef __cplusplus
 }
 #endif

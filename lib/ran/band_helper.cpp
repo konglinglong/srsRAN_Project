@@ -511,6 +511,12 @@ static bool is_valid_raster_param(const nr_raster_params& raster)
 // version 17.8.0.
 static error_type<std::string> validate_band_n28(uint32_t arfcn, bs_channel_bandwidth bw, bool is_dl = true)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  unsigned first = 0, last = 0, step = 0;
+  if (srsran_ran_zig_band_validate_n28(arfcn, static_cast<unsigned>(bw), is_dl ? 1 : 0, &first, &last, &step) == 0) return {};
+  return make_unexpected(fmt::format("{} ARFCN must be within the interval [{},{}], in steps of {}, for the chosen band", is_dl ? "DL" : "UL", first, last, step));
+#endif
+
   const nr_band_raster band_raster = fetch_band_raster(nr_band::n28, {});
   if (band_raster.band == srsran::nr_band::invalid) {
     return make_unexpected(fmt::format("Band n28 channel raster not found"));
@@ -542,6 +548,13 @@ static error_type<std::string> validate_band_n28(uint32_t arfcn, bs_channel_band
 // version 17.8.0.
 static error_type<std::string> validate_band_n46(uint32_t arfcn, bs_channel_bandwidth bw)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  int st = srsran_ran_zig_band_validate_n46(arfcn, static_cast<unsigned>(bw));
+  if (st == 0) return {};
+  if (st == 1) return make_unexpected(fmt::format("Only a restricted set of DL-ARFCN values are allowed in band n46"));
+  return make_unexpected(fmt::format("DL-ARFCN not valid for band n46."));
+#endif
+
   static constexpr std::array<unsigned, 2>  n46_b_10_dlarfnc = {782000, 788668};
   static constexpr std::array<unsigned, 32> n46_b_20_dlarfnc = {
       // clang-format off
@@ -605,6 +618,13 @@ static error_type<std::string> validate_band_n46(uint32_t arfcn, bs_channel_band
 /// version 17.8.0.
 static error_type<std::string> validate_band_n96(uint32_t arfcn, bs_channel_bandwidth bw)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  int st = srsran_ran_zig_band_validate_n96(arfcn, static_cast<unsigned>(bw));
+  if (st == 0) return {};
+  if (st == 1) return make_unexpected(fmt::format("Only a restricted set of DL-ARFCN values are allowed in band n96"));
+  return make_unexpected(fmt::format("DL-ARFCN not valid for band n96."));
+#endif
+
   static constexpr std::array<unsigned, 59> b_20_dlarfnc = {
       // clang-format off
       797000, 798332, 799668, 801000, 802332, 803668, 805000, 806332, 807668, 809000, 810332, 811668, 813000, 814332,
@@ -675,6 +695,14 @@ static error_type<std::string> validate_band_n96(uint32_t arfcn, bs_channel_band
 /// version 17.8.0.
 static error_type<std::string> validate_band_n102(uint32_t arfcn, bs_channel_bandwidth bw)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  int st = srsran_ran_zig_band_validate_n102(arfcn, static_cast<unsigned>(bw));
+  if (st == 0) return {};
+  if (st == 3) return make_unexpected(fmt::format("Band n102 channel raster not found"));
+  if (st == 1) return make_unexpected(fmt::format("Only a restricted set of DL-ARFCN values are allowed in band n102"));
+  return make_unexpected(fmt::format("DL-ARFCN not valid for band n102."));
+#endif
+
   static constexpr std::array<unsigned, 24> b_20_dlarfnc = {
       // clang-format off
       797000, 798332, 799668, 801000, 802332, 803668, 805000, 806332, 807668, 809000, 810332, 811668, 813000, 814332,
@@ -733,6 +761,11 @@ static error_type<std::string> validate_band_n102(uint32_t arfcn, bs_channel_ban
 
 static error_type<std::string> validate_band_n90(uint32_t arfcn, subcarrier_spacing scs)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_band_validate_n90(arfcn, static_cast<unsigned>(scs)) == 0) return {};
+  return make_unexpected(fmt::format("DL ARFCN for band n90 is either outside the allowed interval or not compatible with the step size"));
+#endif
+
   // Band n90 needs to be handled separately. Since it can take a Delta freq raster value among three possible ones
   // {15kHz, 30kHz, 100kHz}, we need to first check if the DL ARFCN is compatible with 100kHz; if not, we assume Delta
   // freq raster equal to the SCS common and check whether the DL ARFCN is compatible with this value.
