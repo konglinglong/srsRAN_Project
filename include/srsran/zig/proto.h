@@ -676,6 +676,19 @@ uint32_t srsran_proto_zig_cu_cp_initial_context_setup_failure_action(int respons
 /* RRC reestablishment context modification action: 1 success, 2 request release. */
 uint32_t srsran_proto_zig_rrc_reest_context_mod_action(int context_modification_success);
 
+
+/* E1AP CU-UP bearer modification result action: 0 success, 1 invalid UE index, 2 failure. */
+uint32_t srsran_proto_zig_e1ap_cu_up_mod_result_action(int ue_index_valid, int success);
+
+/* CU-CP cell activation action: 1 activate (non-empty PLMN list), 0 skip. */
+uint32_t srsran_proto_zig_cu_cp_cell_activation_action(uint32_t plmns_to_activate);
+
+/* NGAP UE context release command precheck: 0 proceed, 1 already scheduled. */
+uint32_t srsran_proto_zig_ngap_release_cmd_precheck(int release_scheduled);
+
+/* NGAP PDU session timer expiry release action: 0 release locally from DU, 1 request UE release. */
+uint32_t srsran_proto_zig_ngap_pdu_timer_release_action(int amf_ue_id_valid);
+
 #ifdef __cplusplus
 }
 #endif

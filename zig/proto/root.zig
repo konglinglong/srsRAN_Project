@@ -2101,3 +2101,20 @@ pub export fn srsran_proto_zig_cu_cp_initial_context_setup_failure_action(
 pub export fn srsran_proto_zig_rrc_reest_context_mod_action(context_modification_success: c_int) callconv(.c) u32 {
     return if (context_modification_success != 0) 1 else 2;
 }
+
+pub export fn srsran_proto_zig_e1ap_cu_up_mod_result_action(ue_index_valid: c_int, success: c_int) callconv(.c) u32 {
+    if (ue_index_valid == 0) return 1;
+    return if (success != 0) 0 else 2;
+}
+
+pub export fn srsran_proto_zig_cu_cp_cell_activation_action(plmns_to_activate: u32) callconv(.c) u32 {
+    return if (plmns_to_activate != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_ngap_release_cmd_precheck(release_scheduled: c_int) callconv(.c) u32 {
+    return if (release_scheduled != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_ngap_pdu_timer_release_action(amf_ue_id_valid: c_int) callconv(.c) u32 {
+    return if (amf_ue_id_valid != 0) 1 else 0;
+}

@@ -28,6 +28,9 @@
 #include "srsran/support/async/async_timer.h"
 #include "srsran/support/async/coroutine.h"
 #include "fmt/ranges.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -105,7 +108,13 @@ bool cell_activation_routine::generate_gnb_cu_configuration_update()
     // Check which of the deactivated cells of this DU serve the lost PLMNs.
     get_plmns_to_activate(deactivated_cell);
 
-    if (plmns_to_activate.empty()) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_cu_cp_cell_activation_action(static_cast<uint32_t>(plmns_to_activate.size())) == 0
+#else
+        plmns_to_activate.empty()
+#endif
+    ) {
       // No PLMNs are active, so we can skip this cell.
       continue;
     }

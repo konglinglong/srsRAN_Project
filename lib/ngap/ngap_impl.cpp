@@ -773,7 +773,13 @@ void ngap_impl::handle_ue_context_release_command(const asn1::ngap::ue_context_r
 
   ngap_ue_context& ue_ctxt = ue_ctxt_list[amf_ue_id];
 
-  if (ue_ctxt.release_scheduled) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_ngap_release_cmd_precheck(ue_ctxt.release_scheduled ? 1 : 0) != 0
+#else
+      ue_ctxt.release_scheduled
+#endif
+  ) {
     ue_ctxt.logger.log_info("Dropping UeContextReleaseCommand. UE is already scheduled for release");
     stored_error_indications.emplace(ue_ctxt.ue_ids.ue_index,
                                      error_indication_request_t{ngap_cause_radio_network_t::interaction_with_other_proc,
@@ -1447,7 +1453,13 @@ void ngap_impl::on_request_pdu_session_timer_expired(ue_index_t ue_index)
                   fmt::underlying(ue_ctxt.ue_ids.ran_ue_id),
                   fmt::underlying(ue_ctxt.ue_ids.amf_ue_id));
 
-    if (ue_ctxt.ue_ids.amf_ue_id == amf_ue_id_t::invalid) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_ngap_pdu_timer_release_action(ue_ctxt.ue_ids.amf_ue_id != amf_ue_id_t::invalid ? 1 : 0) == 0
+#else
+        ue_ctxt.ue_ids.amf_ue_id == amf_ue_id_t::invalid
+#endif
+    ) {
       // AMF never responded to InitialUEMessage, so we only remove the UE from the DU.
       ue_ctxt.logger.log_info("UE did not request a PDU session after {}ms. Releasing UE from DU",
                               ue_ctxt.request_pdu_session_timer.duration().count());

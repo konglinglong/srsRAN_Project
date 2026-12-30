@@ -73,15 +73,29 @@ void bearer_context_modification_procedure::operator()(coro_context<async_task<v
   CORO_AWAIT_VALUE(bearer_context_mod_response_msg,
                    cu_up_notifier.on_bearer_context_modification_request_received(bearer_context_mod));
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t mod_result_action = srsran_proto_zig_e1ap_cu_up_mod_result_action(
+      bearer_context_mod_response_msg.ue_index != INVALID_UE_INDEX ? 1 : 0,
+      bearer_context_mod_response_msg.success ? 1 : 0);
+  // Could not find UE.
+  if (mod_result_action == 1) {
+#else
   // Could not find UE.
   if (bearer_context_mod_response_msg.ue_index == INVALID_UE_INDEX) {
+#endif
     ue_ctxt.logger.log_error("Sending BearerContextModificationFailure: Cause: Invalid UE index");
     pdu_notifier.on_new_message(e1ap_msg);
     CORO_EARLY_RETURN();
   }
 
   // PDU sessions failed to setup.
-  if (not bearer_context_mod_response_msg.success) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      mod_result_action == 2
+#else
+      not bearer_context_mod_response_msg.success
+#endif
+  ) {
     e1ap_msg.pdu.unsuccessful_outcome().value.bearer_context_mod_fail()->cause =
         cause_to_asn1(bearer_context_mod_response_msg.cause.value());
     ue_ctxt.logger.log_warning("Sending BearerContextModificationFailure");

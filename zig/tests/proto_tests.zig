@@ -799,3 +799,18 @@ test "M6 F1AP paging cell, E1AP context lookup, CU-CP initial setup failure and 
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_reest_context_mod_action(1));
     try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_rrc_reest_context_mod_action(0));
 }
+
+test "M6 E1AP CU-UP mod result, CU-CP activation and NGAP release decisions" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_cu_up_mod_result_action(0, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_cu_up_mod_result_action(1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e1ap_cu_up_mod_result_action(1, 0));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_cell_activation_action(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_cell_activation_action(2));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_release_cmd_precheck(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_release_cmd_precheck(1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_pdu_timer_release_action(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_pdu_timer_release_action(1));
+}
