@@ -562,3 +562,35 @@ pub export fn srsran_support_zig_sock_type_to_str(socket_type: c_int) callconv(.
         else => "unknown type",
     };
 }
+
+pub export fn srsran_support_zig_token_bucket_consume(
+    tokens_in_bucket: ?*u32,
+    tokens: u32,
+    stopped: u8,
+) callconv(.c) c_int {
+    if (stopped != 0) return 0;
+    const in_bucket = tokens_in_bucket orelse return 0;
+    if (tokens > in_bucket.*) return 0;
+    in_bucket.* -= tokens;
+    return 1;
+}
+
+pub export fn srsran_support_zig_token_bucket_refill(
+    tokens_in_bucket: ?*u32,
+    max_tokens: u32,
+    tokens: u32,
+    stopped: u8,
+) callconv(.c) c_int {
+    if (stopped != 0) return 2;
+    const in_bucket = tokens_in_bucket orelse return 2;
+    const sum: u64 = @as(u64, in_bucket.*) + @as(u64, tokens);
+    in_bucket.* = @intCast(@min(@as(u64, max_tokens), sum));
+    return if (in_bucket.* == max_tokens) 1 else 0;
+}
+
+pub export fn srsran_support_zig_token_bucket_stop(stopped: ?*u8) callconv(.c) c_int {
+    const st = stopped orelse return 0;
+    if (st.* != 0) return 0;
+    st.* = 1;
+    return 1;
+}

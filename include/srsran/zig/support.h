@@ -124,6 +124,20 @@ int srsran_support_zig_set_non_blocking(int fd, int* err);
 const char* srsran_support_zig_sock_type_to_str(int type);
 
 
+
+/// \brief Token bucket state transitions. Return non-zero on success / action required.
+int srsran_support_zig_token_bucket_consume(uint32_t* tokens_in_bucket, uint32_t tokens, uint8_t stopped);
+
+/// \brief Refills the bucket and returns whether the refill timer should stop (1), keep running (0), or is stopped (2).
+int srsran_support_zig_token_bucket_refill(uint32_t* tokens_in_bucket,
+                                           uint32_t  max_tokens,
+                                           uint32_t  tokens,
+                                           uint8_t   stopped);
+
+/// \brief Marks bucket stopped. Returns 1 if it was previously running.
+int srsran_support_zig_token_bucket_stop(uint8_t* stopped);
+
+
 #ifdef __cplusplus
 }
 #endif

@@ -24,6 +24,9 @@
 #include "srsran/support/compiler.h"
 #include "srsran/support/srsran_assert.h"
 #include <cstdint>
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+#include "srsran/zig/support.h"
+#endif
 
 using namespace srsran;
 
@@ -43,6 +46,15 @@ token_bucket::token_bucket(token_bucket_config cfg) : max_tokens(cfg.max_tokens)
 
 bool token_bucket::consume(uint32_t tokens)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  if (srsran_support_zig_token_bucket_consume(&tokens_in_bucket, tokens, stopped ? 1 : 0) == 0) {
+    return false;
+  }
+  if (not refill_timer.is_running()) {
+    refill_timer.run(); // restart refill timer
+  }
+  return true;
+#else
   if (SRSRAN_UNLIKELY(stopped)) {
     return false;
   }
@@ -58,10 +70,22 @@ bool token_bucket::consume(uint32_t tokens)
   }
 
   return true;
+#endif
 }
 
 void token_bucket::refill(uint32_t tokens)
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  const int action = srsran_support_zig_token_bucket_refill(&tokens_in_bucket, max_tokens, tokens, stopped ? 1 : 0);
+  if (action == 2) {
+    return;
+  }
+  if (action == 1) {
+    refill_timer.stop(); // stop refill timer. it will be restarted on the next consume.
+  } else {
+    refill_timer.run(); // restart refill timer
+  }
+#else
   if (stopped) {
     return;
   }
@@ -72,12 +96,21 @@ void token_bucket::refill(uint32_t tokens)
   } else {
     refill_timer.run(); // restart refill timer
   }
+#endif
 }
 
 void token_bucket::stop()
 {
+#ifdef SRSRAN_USE_ZIG_SUPPORT
+  uint8_t stopped_flag = stopped ? 1 : 0;
+  if (srsran_support_zig_token_bucket_stop(&stopped_flag) != 0) {
+    refill_timer.stop();
+  }
+  stopped = (stopped_flag != 0);
+#else
   if (not stopped) {
     refill_timer.stop();
     stopped = true;
   }
+#endif
 }

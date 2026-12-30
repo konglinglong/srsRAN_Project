@@ -138,3 +138,22 @@ test "sock_type_to_str, port extraction, getnameinfo" {
     try std.testing.expectEqualStrings("127.0.0.1", std.mem.sliceTo(&host, 0));
     try std.testing.expectEqual(@as(c_int, 8080), port);
 }
+
+test "token bucket state transitions" {
+    var bucket: u32 = 50;
+    try std.testing.expectEqual(@as(c_int, 1), support.srsran_support_zig_token_bucket_consume(&bucket, 20, 0));
+    try std.testing.expectEqual(@as(u32, 30), bucket);
+    try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_token_bucket_consume(&bucket, 60, 0));
+    try std.testing.expectEqual(@as(c_int, 1), support.srsran_support_zig_token_bucket_consume(&bucket, 30, 0));
+    try std.testing.expectEqual(@as(u32, 0), bucket);
+    try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_token_bucket_refill(&bucket, 50, 5, 0));
+    try std.testing.expectEqual(@as(u32, 5), bucket);
+    try std.testing.expectEqual(@as(c_int, 1), support.srsran_support_zig_token_bucket_refill(&bucket, 50, 50, 0));
+    try std.testing.expectEqual(@as(u32, 50), bucket);
+    var stopped: u8 = 0;
+    try std.testing.expectEqual(@as(c_int, 1), support.srsran_support_zig_token_bucket_stop(&stopped));
+    try std.testing.expectEqual(@as(u8, 1), stopped);
+    try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_token_bucket_stop(&stopped));
+    try std.testing.expectEqual(@as(c_int, 0), support.srsran_support_zig_token_bucket_consume(&bucket, 5, stopped));
+    try std.testing.expectEqual(@as(c_int, 2), support.srsran_support_zig_token_bucket_refill(&bucket, 50, 5, stopped));
+}
