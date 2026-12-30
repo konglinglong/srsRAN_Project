@@ -2319,3 +2319,19 @@ pub export fn srsran_proto_zig_e1ap_cu_up_setup_request_precheck(
     if (ue_index_valid == 0) return 4;
     return 0;
 }
+
+pub export fn srsran_proto_zig_rrc_srb_enable_security_action(srb_id: u32, enable_security: c_int) callconv(.c) u32 {
+    return if (srb_id == 2 or enable_security != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_rrc_inter_cu_handover_security_action(is_inter_cu_handover: c_int) callconv(.c) u32 {
+    return if (is_inter_cu_handover != 0) 0 else 1;
+}
+
+pub export fn srsran_proto_zig_e2_report_service_precheck(report_service_present: c_int) callconv(.c) u32 {
+    return if (report_service_present != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_e1ap_cu_up_setup_result_action(success: c_int) callconv(.c) u32 {
+    return if (success != 0) 1 else 0;
+}

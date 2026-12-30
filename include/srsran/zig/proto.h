@@ -793,6 +793,19 @@ uint32_t srsran_proto_zig_ngap_init_context_setup_outcome_action(int has_value);
 /* E1AP CU-UP BearerContextSetup precheck: 0 proceed, 1 invalid request, 2 no ID, 3 fill failed, 4 invalid UE index. */
 uint32_t srsran_proto_zig_e1ap_cu_up_setup_request_precheck(int valid, int id_valid, int fill_ok, int ue_index_valid);
 
+
+/* RRC SRB security enable action: 1 if SRB2 or explicit enable_security requires full security. */
+uint32_t srsran_proto_zig_rrc_srb_enable_security_action(uint32_t srb_id, int enable_security);
+
+/* RRC inter-CU handover security update action: 1 if security context must be updated locally. */
+uint32_t srsran_proto_zig_rrc_inter_cu_handover_security_action(int is_inter_cu_handover);
+
+/* E2 subscription report service precheck: 1 proceed, 0 missing report service. */
+uint32_t srsran_proto_zig_e2_report_service_precheck(int report_service_present);
+
+/* E1AP CU-UP BearerContextSetup result action: 0 failure, 1 success. */
+uint32_t srsran_proto_zig_e1ap_cu_up_setup_result_action(int success);
+
 #ifdef __cplusplus
 }
 #endif

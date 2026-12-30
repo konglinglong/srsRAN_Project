@@ -329,7 +329,13 @@ void e1ap_cu_up_impl::handle_bearer_context_setup_request(const asn1::e1ap::bear
 
   ue_ctxt.logger.log_debug("Added UE context");
 
-  if (bearer_context_setup_response_msg.success) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_e1ap_cu_up_setup_result_action(bearer_context_setup_response_msg.success ? 1 : 0) != 0
+#else
+      bearer_context_setup_response_msg.success
+#endif
+  ) {
     e1ap_msg.pdu.set_successful_outcome();
     e1ap_msg.pdu.successful_outcome().load_info_obj(ASN1_E1AP_ID_BEARER_CONTEXT_SETUP);
     e1ap_msg.pdu.successful_outcome().value.bearer_context_setup_resp()->gnb_cu_cp_ue_e1ap_id =

@@ -60,7 +60,14 @@ rrc_ue_impl::rrc_ue_impl(rrc_pdu_f1ap_notifier&                 f1ap_pdu_notifie
 
   // Update security context and keys
   if (rrc_context.has_value()) {
-    if (!rrc_context.value().is_inter_cu_handover) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_rrc_inter_cu_handover_security_action(
+            rrc_context.value().is_inter_cu_handover ? 1 : 0) != 0
+#else
+        !rrc_context.value().is_inter_cu_handover
+#endif
+    ) {
       cu_cp_ue_notifier.update_security_context(rrc_context.value().sec_context);
       cu_cp_ue_notifier.perform_horizontal_key_derivation(cell_.pci, cell_.ssb_arfcn);
     }
@@ -112,7 +119,14 @@ void rrc_ue_impl::create_srb(const srb_creation_message& msg)
                                                nof_cores));
     auto& srb_context = context.srbs.at(msg.srb_id);
 
-    if (msg.srb_id == srb_id_t::srb2 || msg.enable_security) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_rrc_srb_enable_security_action(
+            static_cast<uint32_t>(msg.srb_id), msg.enable_security ? 1 : 0) != 0
+#else
+        msg.srb_id == srb_id_t::srb2 || msg.enable_security
+#endif
+    ) {
       security::sec_as_config sec_cfg = cu_cp_ue_notifier.get_rrc_as_config();
       srb_context.enable_full_security(security::truncate_config(sec_cfg));
     }
@@ -183,7 +197,13 @@ byte_buffer rrc_ue_impl::get_packed_handover_preparation_message()
   struct ho_prep_info_s ho_prep;
   ho_prep_info_ies_s&   ies = ho_prep.crit_exts.set_c1().set_ho_prep_info();
 
-  if (not context.capabilities_list.has_value()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_rrc_capability_present_action(context.capabilities_list.has_value() ? 1 : 0) == 0
+#else
+      not context.capabilities_list.has_value()
+#endif
+  ) {
     logger.log_error("No UE capabilities stored. Handover preparation message can't be generated.");
     return {}; // no capabilities present, return empty buffer.
   }

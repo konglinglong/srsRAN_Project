@@ -151,7 +151,13 @@ void e2_subscription_manager_impl::start_subscription(const asn1::e2ap::ric_requ
     auto& action_def = action.action_definition;
     if (action.ric_action_type == asn1::e2ap::ric_action_type_e::report) {
       action.report_service = e2sm->get_e2sm_report_service(action_def);
-      if (action.report_service == nullptr) {
+      if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+          srsran_proto_zig_e2_report_service_precheck(action.report_service != nullptr ? 1 : 0) == 0
+#else
+          action.report_service == nullptr
+#endif
+      ) {
         logger.error("Failed to get E2SM report service for RAN function ID {}", ran_func_id);
         return;
       }

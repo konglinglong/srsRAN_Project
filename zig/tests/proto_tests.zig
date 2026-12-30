@@ -945,3 +945,18 @@ test "M6 F1AP DU setup cell/UE lookup, NGAP init context outcome and E1AP CU-UP 
     try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_e1ap_cu_up_setup_request_precheck(1, 1, 1, 0));
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_cu_up_setup_request_precheck(1, 1, 1, 1));
 }
+
+test "M6 RRC SRB/inter-CU security, E2 report service and E1AP CU-UP setup result decisions" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_srb_enable_security_action(2, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_srb_enable_security_action(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_srb_enable_security_action(1, 0));
+
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_rrc_inter_cu_handover_security_action(0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_rrc_inter_cu_handover_security_action(1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2_report_service_precheck(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2_report_service_precheck(1));
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e1ap_cu_up_setup_result_action(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e1ap_cu_up_setup_result_action(1));
+}
