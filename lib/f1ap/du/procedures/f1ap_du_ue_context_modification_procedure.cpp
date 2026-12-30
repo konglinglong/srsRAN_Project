@@ -56,7 +56,14 @@ void f1ap_du_ue_context_modification_procedure::operator()(coro_context<async_ta
 
   // "If the UE CONTEXT MODIFICATION REQUEST message contains the RRC-Container IE, the gNB-DU shall send the
   // corresponding RRC message to the UE."
-  if (du_response.result and req->rrc_container_present) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_f1ap_du_ue_context_mod_rrc_action(
+          du_response.result ? 1 : 0, req->rrc_container_present ? 1 : 0) != 0
+#else
+      du_response.result and req->rrc_container_present
+#endif
+  ) {
     CORO_AWAIT_VALUE(bool result, handle_rrc_container());
     if (not result and req->rrc_delivery_status_request_present) {
       // Note: Even if lower layers do not notify RRC container delivery, the procedure moves forward. We can rely on
@@ -74,7 +81,13 @@ void f1ap_du_ue_context_modification_procedure::operator()(coro_context<async_ta
     CORO_AWAIT(handle_tx_action_indicator());
   }
 
-  if (du_response.result) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_f1ap_du_ue_context_mod_response_action(du_response.result ? 1 : 0) != 0
+#else
+      du_response.result
+#endif
+  ) {
     send_ue_context_modification_response();
   } else {
     send_ue_context_modification_failure();

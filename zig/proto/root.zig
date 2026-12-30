@@ -2394,3 +2394,25 @@ pub export fn srsran_proto_zig_cu_up_bind_address_action(has_bind_address: c_int
 pub export fn srsran_proto_zig_cu_up_pdcp_status_request_action(present: c_int, requested: c_int) callconv(.c) u32 {
     return if (present != 0 and requested != 0) 1 else 0;
 }
+
+pub export fn srsran_proto_zig_f1ap_du_ue_context_setup_failure_action(
+    create_ok: c_int,
+    cfg_ok: c_int,
+    rrc_ok: c_int,
+) callconv(.c) u32 {
+    if (create_ok == 0) return 1;
+    if (cfg_ok == 0) return 2;
+    if (rrc_ok == 0) return 3;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_ue_context_mod_rrc_action(
+    du_result: c_int,
+    rrc_container_present: c_int,
+) callconv(.c) u32 {
+    return if (du_result != 0 and rrc_container_present != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_ue_context_mod_response_action(du_result: c_int) callconv(.c) u32 {
+    return if (du_result != 0) 1 else 0;
+}

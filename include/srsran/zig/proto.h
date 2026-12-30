@@ -836,6 +836,16 @@ uint32_t srsran_proto_zig_cu_up_bind_address_action(int has_bind_address);
 /* CU-UP PDCP status request action: 1 if SN status was present and requested, 0 otherwise. */
 uint32_t srsran_proto_zig_cu_up_pdcp_status_request_action(int present, int requested);
 
+
+/* F1AP DU UE context setup failure action: 0 proceed, 1 create failed, 2 config failed, 3 RRC container failed. */
+uint32_t srsran_proto_zig_f1ap_du_ue_context_setup_failure_action(int create_ok, int cfg_ok, int rrc_ok);
+
+/* F1AP DU UE context modification RRC action: 1 if RRC container must be sent. */
+uint32_t srsran_proto_zig_f1ap_du_ue_context_mod_rrc_action(int du_result, int rrc_container_present);
+
+/* F1AP DU UE context modification response action: 1 response, 0 failure. */
+uint32_t srsran_proto_zig_f1ap_du_ue_context_mod_response_action(int du_result);
+
 #ifdef __cplusplus
 }
 #endif

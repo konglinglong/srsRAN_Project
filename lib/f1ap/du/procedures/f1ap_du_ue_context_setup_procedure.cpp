@@ -140,7 +140,14 @@ void f1ap_du_ue_context_setup_procedure::operator()(coro_context<async_task<void
     // Request the creation of a new UE context in the DU.
     CORO_AWAIT_VALUE(du_ue_create_response,
                      du_mng.request_ue_creation(f1ap_ue_context_creation_request{ue_index, sp_cell_index.value()}));
-    if (not du_ue_create_response->result) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_f1ap_du_ue_context_setup_failure_action(
+            du_ue_create_response->result ? 1 : 0, 1, 1) == 1
+#else
+        not du_ue_create_response->result
+#endif
+    ) {
       // Failed to create UE context in the DU.
       logger.warning("{}: Failed to allocate new UE context in DU.",
                      f1ap_log_prefix{int_to_gnb_cu_ue_f1ap_id(msg->gnb_cu_ue_f1ap_id), name()});
@@ -166,7 +173,14 @@ void f1ap_du_ue_context_setup_procedure::operator()(coro_context<async_task<void
 
   // Setup new UE configuration in DU.
   CORO_AWAIT_VALUE(du_ue_cfg_response, request_du_ue_config());
-  if (not du_ue_cfg_response.result) {
+  if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+      srsran_proto_zig_f1ap_du_ue_context_setup_failure_action(
+          1, du_ue_cfg_response.result ? 1 : 0, 1) == 2
+#else
+      not du_ue_cfg_response.result
+#endif
+  ) {
     // Clear up resources allocated during the procedure.
     if (du_ue_create_response.has_value() and du_ue_cfg_response.result) {
       CORO_AWAIT(du_mng.request_ue_removal(f1ap_ue_delete_request{ue_index}));
@@ -179,7 +193,13 @@ void f1ap_du_ue_context_setup_procedure::operator()(coro_context<async_task<void
   // RRC message to the UE via SRB1.
   if (msg->rrc_container_present and not msg->rrc_container.empty()) {
     CORO_AWAIT_VALUE(bool ret, handle_rrc_container());
-    if (ret) {
+    if (
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_f1ap_du_ue_context_setup_failure_action(1, 1, ret ? 1 : 0) != 3
+#else
+        ret
+#endif
+    ) {
       logger.debug("{}: RRC container sent successfully.", f1ap_log_prefix{ue->context, name()});
     } else {
       const f1ap_du_cell_context& cell_ctx = du_ctxt.served_cells[sp_cell_index.value()];
