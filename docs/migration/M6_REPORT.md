@@ -50,7 +50,7 @@ CMake 新增 `ENABLE_ZIG_PROTO` / `SRSRAN_ZIG_PROTO_LIB`；关闭时保留原始
 ### Zig 与 C++ 单测
 
 - `./scripts/zig-fast.sh build test-fast`：exit 0
-  - Zig 测试声明：**160/160**（`srsvec` 44 + `support` 17 + `srslog` 8 + `pcap` 4 + `config` 4 + `ran` 17 + `fapi` 13 + `proto` 53）
+  - Zig 测试声明：**161/161**（`srsvec` 44 + `support` 17 + `srslog` 8 + `pcap` 4 + `config` 4 + `ran` 17 + `fapi` 13 + `proto` 54）
 - `./scripts/zig-fast.sh build test`：**196/196** 通过
 
 ### M6 相关 CTest / 目标
@@ -74,7 +74,7 @@ ctest --test-dir build-zig/cmake-test \
 
 ### 系统验证
 
-- ZeroMQ（`/data/workspace/srs/results_zmq/m6_final43/`，记录提交 `600690e`）：
+- ZeroMQ（`/data/workspace/srs/results_zmq/m6_final44/`，记录提交 `05d7201`）：
   - RACH、RRC Connected、PDU Session `10.45.1.2`、RRC reconfiguration 成功；
   - UE→网关、VM→UE ping 均 **5/5、0% 丢包**；
   - PUSCH **`crc=OK 44`、`crc=KO 0`**。
@@ -88,8 +88,8 @@ ctest --test-dir build-zig/cmake-test \
 |---|---|
 | ASN.1 生成代码和 shim 明确标记为第三方/生成代码 | 通过：`M6_ASN1_BOUNDARY.md`，生成代码零修改 |
 | 协议/控制面单测、golden vector 通过 | 通过：487/487 CTest；36 个 M6 测试目标全部 exit 0 |
-| Zig 单测、`zig build test` | 通过：160/160 与 196/196 |
+| Zig 单测、`zig build test` | 通过：161/161 与 196/196 |
 | C++ 回退路径 | 通过：全部受影响目标 `ENABLE_ZIG_*=OFF` 构建成功 |
 | aarch64 交叉构建 | 通过：exit 0 |
-| ZeroMQ Open5GS 接入/PDU/ping/CRC | 通过：m6_final43，crc=OK 46、KO 0 |
+| ZeroMQ Open5GS 接入/PDU/ping/CRC | 通过：m6_final44，crc=OK 45、KO 0 |
 | 首次双 B210 验证 | 阻塞：实验室 B210 underflow/late 环境问题，已保留日志与复现证据；待环境恢复补跑 |
