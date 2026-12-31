@@ -1,0 +1,74 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+
+# AGENTS.md — srsRAN Project Zig Migration
+
+## 背景与约束
+
+- 活跃开发分支是 `zig-migration`，上游 `main` 已归档；不要向 `main` 合并或推送。
+- 目标是把自研 C/C++ 逐步迁移到 Zig（见 `ZIG_MIGRATION_PLAN.md`）。第三方库、ASN.1 生成代码（`lib/asn1`、`include/srsran/asn1`）保留，不重写；协议/控制面遵循 `docs/migration/M6_ASN1_BOUNDARY.md` 的扁平 C ABI 边界方案。
+- 采用绞杀者模式：Zig 实现纯算法/状态机/决策，C++ 保留薄适配层和现有 executor/定时器框架。每个迁移点必须保留 `#ifdef SRSRAN_USE_ZIG_*` 与 `#else` 路径，并保证全部 `ENABLE_ZIG_*=OFF` 可构建。
+- 新文件保留仓库 AGPL-3.0 版权/SPDX 头；不要删除或改写生成文件。
+- 迁移进度与证据以 `docs/migration/TEST_MATRIX.md`、`docs/migration/M*_REPORT.md`、`docs/migration/DEV_WORKFLOW.md` 为准。M6 已通过（含双 B210），后续按测试矩阵推进 M7+。
+
+## 目录与接线
+
+- Zig 模块：`zig/<module>/root.zig`；C ABI 头：`include/srsran/zig/<module>.h`；Zig 测试：`zig/tests/<module>_tests.zig`。
+- 顶层构建入口是 `build.zig`；每个模块的 library、test module、`test`/`test-fast` step 和 CMake configure flags 都要在这里登记。
+- 新增 CMake 开关需同时改根 `CMakeLists.txt`（选项、`SRSRAN_ZIG_*_LIB`、`add_library(... STATIC IMPORTED GLOBAL)`）和目标库的 `CMakeLists.txt`（`SRSRAN_USE_ZIG_*` + `target_link_libraries`）。
+- 现有 C++ 单测是行为 oracle；不要用 Zig 测试替换它们。先固定 C++ 行为，再补 Zig 边界/golden 测试。
+
+## 常用命令
+
+```bash
+cd /data/workspace/srs/srsRAN_Project
+
+# 快速 TDD 红绿循环（格式检查 + Zig 单测 + C++ ABI smoke）
+./scripts/zig-fast.sh build test-fast
+
+# 提交门禁（含 CMake/C++ oracle 测试）
+./scripts/zig-fast.sh build test
+
+# 只生成 native 静态库（不重配 CMake）
+./scripts/zig-fast.sh build -Dcmake=false
+
+# gNB 链接验证
+./scripts/zig-fast.sh build gnb
+
+# aarch64 交叉构建
+./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu
+```
+
+- 需要 Zig 0.17.1；先跑 `zig version` 确认。若 `zig` 不在 PATH，先恢复工具链。
+- 必须使用 `scripts/zig-fast.sh`（把 Zig 缓存放到 `/dev/shm`）；直接 `zig` 在 XFS 上单次编译可能从约 7 秒退化为 60+ 秒。
+- `build-zig/cmake-test` 的 Zig imported library 可能缓存旧的 `/dev/shm/...` 路径。改完 Zig 后先 `./scripts/zig-fast.sh build -Dcmake=false`，再用 `$PWD/zig-out/lib/libsrsran_*_zig.a` 重新配置 CMake（加 `-DENABLE_ZIG_PROTO=ON` 等所有需要的开关）。
+- **顺序陷阱**：最后执行 aarch64 构建会把 `zig-out/lib/libsrsran_*_zig.a` 覆盖成 AArch64；之后要构建 native CMake 目标前，必须先重新执行 native `./scripts/zig-fast.sh build -Dcmake=false` 并重配 CMake。
+
+构建与测试目录固定：
+
+- `build/`：原 C++ CMake 构建目录，不要用 `build-zig/` 覆盖它。
+- `build-zig/cmake` / `build-zig/cmake-test`：Zig 集成 CMake 构建目录；产物目录 `zig-out/`、`build-zig/`、`.zig-cache/` 不入库。
+- 当前 M6 回归门禁示例：
+
+```bash
+ctest --test-dir build-zig/cmake-test \
+  -L '^(security|ngap|f1ap|f1ap_du|e1ap|e2ap|rrc|rrc_ue|cu_cp|cu_up|cell_meas_manager|du_processor)$' \
+  --output-on-failure -j 8
+```
+
+- 回退构建必须显式把所有 `ENABLE_ZIG_*=OFF`（`SUPPORT/SRSLOG/PCAP/CONFIG/RAN/FAPI/PROTO` 以及后续新增模块），并构建受影响目标（至少包含 `srsran_security`、`srsran_ngap`、`srsran_f1ap_*`、`srsran_e1ap_*`、`srsran_e2`、`srsran_rrc`、`srsran_cu_cp*`、`srsran_cu_up` 等）。
+
+## 代码约定与坑
+
+- C ABI 只允许 C 标量、C 结构体和 `(ptr, len)`；不跨边界传 C++ 类型、STL 容器、异常或 Zig error/panic。Zig 侧显式 allocator；热路径不得隐式分配、加锁或启动线程；边界函数校验空指针/长度并返回错误码。
+- 每次新增 Zig export 要同步：`zig/<module>/root.zig` 实现、`include/srsran/zig/<module>.h` 声明、`zig/tests/*_tests.zig` 测试，以及 C++ `#ifdef SRSRAN_USE_ZIG_*` 接线与 `#else` 原逻辑。
+- 协程陷阱：不要在 `CORO_BEGIN` 作用域的 `case`/`CORO_AWAIT` 之间声明会跨越跳转的局部变量（会报 `jump to case label`/`crosses initialization`）；改为直接调用或限制在紧邻块内。
+- 协议/控制面代码大量依赖 ASN.1 生成类型；如需在 C++ 侧转换，薄封装保留在 C++，不要把生成类型搬进 C ABI。
+- 不要用 `build-zig/cmake-test` 的旧产物判断代码是否生效；怀疑时先 native rebuild + CMake reconfigure。
+- 提交前至少跑 `test-fast`、受影响 CTest、fallback；每个独立绿灯切片立即 commit + push 到 `zig-migration`（文档证据可单独提交）。
+
+## 端到端验证环境
+
+- ZeroMQ E2E：`/data/workspace/srs/run_zero_zmq_e2e.sh`，配置在 `../configs/gnb_zmq*.yaml` 与 `ue_zmq*.conf`，证据归档 `results_zmq/` 或 `results/`。
+- 双 B210 E2E：配置 `../configs/gnb_b210_n3.yaml`、`../configs/ue_b210.conf`；当前主机两块 B210 直连（gNB `jiagui_11`，srsUE `jiagui_22`），本地 Docker Open5GS 容器 `open5gs_5gc` 使用 `10.53.1.0/24`（AMF `10.53.1.2`、gNB bind `10.53.1.1`）；不要假设还有 PVE/QEMU 中转。`gnb` 用 CPU 0-7、`srsUE` 用 CPU 8-15，运行前创建 `ue1` netns 并添加 host 路由 `10.45.0.0/16 via 10.53.1.2`。
+- B210 门禁不能只看 ZeroMQ/CTest：必须看到 `Random Access Complete`、`RRC Connected`、`PDU Session Establishment successful`、双向 ping 0% 丢包且 gNB `Real-time failure` 计数为 0，并把日志/脚本文本归档到 `results_b210_*`。
+- 运行 `gnb`/`srsUE` 后记得清理进程与 `ue1` netns；`pkill -f <脚本名>` 会误杀当前 shell 命令行，清理时用精确进程名。
