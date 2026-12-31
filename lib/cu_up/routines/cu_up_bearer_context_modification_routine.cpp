@@ -21,6 +21,9 @@
  */
 
 #include "cu_up_bearer_context_modification_routine.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "../cu_up_manager_helpers.h"
 
 using namespace srsran;
@@ -43,7 +46,13 @@ void cu_up_bearer_context_modification_routine::operator()(
   response.ue_index = ue_ctxt.get_index();
   response.success  = true;
 
-  if (msg.security_info.has_value()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_UP
+      srsran_up_zig_cu_up_security_update_action(msg.security_info.has_value() ? 1 : 0) != 0
+#else
+      msg.security_info.has_value()
+#endif
+  ) {
     fill_sec_as_config(security_info, msg.security_info.value());
 
     // Await pending crypto processing to be finished, so that keys can be safely replaced. Any
@@ -62,7 +71,13 @@ void cu_up_bearer_context_modification_routine::operator()(
     ue_ctxt.restart_pdcp_pdu_processing();
   }
 
-  if (not msg.ng_ran_bearer_context_mod_request.has_value()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_UP
+      srsran_up_zig_cu_up_no_ng_ran_action(msg.ng_ran_bearer_context_mod_request.has_value() ? 1 : 0) != 0
+#else
+      not msg.ng_ran_bearer_context_mod_request.has_value()
+#endif
+  ) {
     ue_ctxt.get_logger().log_warning("Bearer Context Modification Request does not setup/modify any NR PDU sessions");
     if (msg.security_info.has_value()) {
       ue_ctxt.end_pdcp_buffering();
@@ -75,7 +90,12 @@ void cu_up_bearer_context_modification_routine::operator()(
     ue_ctxt.get_logger().log_debug("Setup/Modification of {}", pdu_session_item.pdu_session_id);
     pdu_session_setup_result session_result = ue_ctxt.setup_pdu_session(pdu_session_item);
     process_successful_pdu_resource_setup_mod_outcome(response.pdu_session_resource_setup_list, session_result);
+#ifdef SRSRAN_USE_ZIG_UP
+    response.success = srsran_up_zig_cu_up_response_success_update(
+                           response.success ? 1 : 0, session_result.success ? 1 : 0) != 0;
+#else
     response.success &= session_result.success; // Update final result.
+#endif
   }
 
   // Traverse list of PDU sessions to be modified.
@@ -89,7 +109,12 @@ void cu_up_bearer_context_modification_routine::operator()(
                                                          logger);
     ue_ctxt.get_logger().log_debug("Modification {}", session_result.success ? "successful" : "failed");
 
+#ifdef SRSRAN_USE_ZIG_UP
+    response.success = srsran_up_zig_cu_up_response_success_update(
+                           response.success ? 1 : 0, session_result.success ? 1 : 0) != 0;
+#else
     response.success &= session_result.success; // Update final result.
+#endif
   }
 
   // Traverse list of PDU sessions to be removed.
@@ -100,7 +125,13 @@ void cu_up_bearer_context_modification_routine::operator()(
   }
 
   // End PDCP buffering if it was required due to key changes.
-  if (msg.security_info.has_value()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_UP
+      srsran_up_zig_cu_up_security_update_action(msg.security_info.has_value() ? 1 : 0) != 0
+#else
+      msg.security_info.has_value()
+#endif
+  ) {
     ue_ctxt.end_pdcp_buffering();
   }
 

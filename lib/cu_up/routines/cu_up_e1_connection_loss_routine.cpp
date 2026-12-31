@@ -21,6 +21,9 @@
  */
 
 #include "cu_up_e1_connection_loss_routine.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "cu_up_setup_routine.h"
 #include "srsran/support/async/async_timer.h"
 #include <utility>
@@ -58,7 +61,13 @@ void cu_up_e1_connection_loss_routine::operator()(coro_context<async_task<void>>
   // Attempt a new E1 setup connection.
   for (;;) {
     CORO_AWAIT_VALUE(reconnected, launch_async<cu_up_setup_routine>(cu_up_id, cu_up_name, plmn, e1ap_conn_mng));
-    if (reconnected || stop_command) {
+    if (
+#ifdef SRSRAN_USE_ZIG_UP
+        srsran_up_zig_cu_up_conn_loss_break_action(reconnected ? 1 : 0, stop_command ? 1 : 0) != 0
+#else
+        reconnected || stop_command
+#endif
+    ) {
       break;
     }
     CORO_AWAIT(async_wait_for(retry_timer, std::chrono::milliseconds{1000}));

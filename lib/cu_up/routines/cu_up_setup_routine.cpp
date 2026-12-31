@@ -21,6 +21,9 @@
  */
 
 #include "cu_up_setup_routine.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "srsran/e1ap/common/e1_setup_messages.h"
 #include "srsran/srslog/srslog.h"
 #include <utility>
@@ -84,7 +87,13 @@ async_task<cu_up_e1_setup_response> cu_up_setup_routine::start_cu_up_e1_setup_re
 void cu_up_setup_routine::handle_cu_up_e1_setup_response(const cu_up_e1_setup_response& resp)
 {
   // TODO
-  if (not resp.success) {
+  if (
+#ifdef SRSRAN_USE_ZIG_UP
+      srsran_up_zig_cu_up_setup_result_action(resp.success ? 1 : 0) == 0
+#else
+      not resp.success
+#endif
+  ) {
     report_fatal_error("CU-UP E1 Setup failed");
   }
 

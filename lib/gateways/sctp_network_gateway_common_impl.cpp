@@ -21,6 +21,9 @@
  */
 
 #include "sctp_network_gateway_common_impl.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "srsran/srslog/srslog.h"
 #include <netdb.h>
 #include <netinet/sctp.h>
@@ -165,7 +168,13 @@ bool sctp_network_gateway_common_impl::validate_and_log_sctp_notification(span<c
 {
   const auto* notif             = reinterpret_cast<const union sctp_notification*>(payload.data());
   uint32_t    notif_header_size = sizeof(notif->sn_header);
-  if (notif_header_size > payload.size_bytes()) {
+  if (
+#ifdef SRSRAN_USE_ZIG_UP
+      srsran_up_zig_gateway_sctp_notif_size_ok(payload.size_bytes(), notif_header_size) == 0
+#else
+      notif_header_size > payload.size_bytes()
+#endif
+  ) {
     logger.error("{}: SCTP Notification msg size ({} B) is smaller than notification header size ({} B)",
                  node_cfg.if_name,
                  payload.size_bytes(),
@@ -175,7 +184,13 @@ bool sctp_network_gateway_common_impl::validate_and_log_sctp_notification(span<c
 
   switch (notif->sn_header.sn_type) {
     case SCTP_ASSOC_CHANGE: {
-      if (sizeof(struct sctp_assoc_change) > payload.size_bytes()) {
+      if (
+#ifdef SRSRAN_USE_ZIG_UP
+          srsran_up_zig_gateway_sctp_notif_size_ok(payload.size_bytes(), sizeof(struct sctp_assoc_change)) == 0
+#else
+          sizeof(struct sctp_assoc_change) > payload.size_bytes()
+#endif
+      ) {
         logger.error("{}: Notification msg size ({} B) is smaller than struct sctp_assoc_change size ({} B)",
                      node_cfg.if_name,
                      payload.size_bytes(),
@@ -194,7 +209,13 @@ bool sctp_network_gateway_common_impl::validate_and_log_sctp_notification(span<c
                    n->sac_assoc_id);
     } break;
     case SCTP_SHUTDOWN_EVENT: {
-      if (sizeof(struct sctp_shutdown_event) > payload.size_bytes()) {
+      if (
+#ifdef SRSRAN_USE_ZIG_UP
+          srsran_up_zig_gateway_sctp_notif_size_ok(payload.size_bytes(), sizeof(struct sctp_shutdown_event)) == 0
+#else
+          sizeof(struct sctp_shutdown_event) > payload.size_bytes()
+#endif
+      ) {
         logger.error("{}: Error notification msg size is smaller than struct sctp_shutdown_event size",
                      node_cfg.if_name);
         return false;

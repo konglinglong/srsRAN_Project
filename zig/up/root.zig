@@ -363,3 +363,41 @@ pub export fn srsran_up_zig_f1u_status_changed(current: u32, last_notified: u32)
 pub export fn srsran_up_zig_f1u_send_dd_status_action(fresh_values: c_int, force: c_int) callconv(.c) u32 {
     return if (fresh_values != 0 or force != 0) 1 else 0;
 }
+
+// M7 gateway helpers.
+pub export fn srsran_up_zig_gateway_udp_pdu_too_long(pdu_len: u32, max_len: u32) callconv(.c) u32 {
+    return if (pdu_len > max_len) 1 else 0;
+}
+
+pub export fn srsran_up_zig_gateway_udp_segment_limit_reached(segment_index: u32, max_segments: u32) callconv(.c) u32 {
+    return if (segment_index >= max_segments) 1 else 0;
+}
+
+pub export fn srsran_up_zig_gateway_udp_burst_limit_exceeded(msg_index: u32) callconv(.c) u32 {
+    return if (msg_index > 256) 1 else 0;
+}
+
+pub export fn srsran_up_zig_gateway_sctp_notif_size_ok(payload_size: u32, required_size: u32) callconv(.c) u32 {
+    return if (payload_size >= required_size) 1 else 0;
+}
+
+// M7 CU-UP integration helpers.
+pub export fn srsran_up_zig_cu_up_security_update_action(has_security_info: c_int) callconv(.c) u32 {
+    return if (has_security_info != 0) 1 else 0;
+}
+
+pub export fn srsran_up_zig_cu_up_no_ng_ran_action(has_ng_ran: c_int) callconv(.c) u32 {
+    return if (has_ng_ran == 0) 1 else 0;
+}
+
+pub export fn srsran_up_zig_cu_up_response_success_update(accumulated: c_int, session_success: c_int) callconv(.c) u32 {
+    return if (accumulated != 0 and session_success != 0) 1 else 0;
+}
+
+pub export fn srsran_up_zig_cu_up_conn_loss_break_action(reconnected: c_int, stop_command: c_int) callconv(.c) u32 {
+    return if (reconnected != 0 or stop_command != 0) 1 else 0;
+}
+
+pub export fn srsran_up_zig_cu_up_setup_result_action(success: c_int) callconv(.c) u32 {
+    return if (success != 0) 1 else 0;
+}

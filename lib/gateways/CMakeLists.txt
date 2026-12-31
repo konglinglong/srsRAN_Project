@@ -32,3 +32,8 @@ add_library(srsran_gateway
         udp_network_gateway_factory.cpp
 )
 target_link_libraries(srsran_gateway srsran_support srslog ${SCTP_LIBRARIES})
+
+if (ENABLE_ZIG_UP)
+    target_compile_definitions(srsran_gateway PRIVATE SRSRAN_USE_ZIG_UP)
+    target_link_libraries(srsran_gateway srsran_up_zig)
+endif()

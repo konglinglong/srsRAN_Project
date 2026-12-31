@@ -55,3 +55,8 @@ if (ENABLE_ZIG_PROTO)
     target_compile_definitions(srsran_cu_up PRIVATE SRSRAN_USE_ZIG_PROTO)
     target_link_libraries(srsran_cu_up srsran_proto_zig)
 endif()
+
+if (ENABLE_ZIG_UP)
+    target_compile_definitions(srsran_cu_up PRIVATE SRSRAN_USE_ZIG_UP)
+    target_link_libraries(srsran_cu_up srsran_up_zig)
+endif()

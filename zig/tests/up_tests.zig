@@ -85,3 +85,25 @@ test "M7 UP PSUP/F1-U helpers" {
     try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_f1u_send_dd_status_action(0, 1));
     try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_f1u_send_dd_status_action(0, 0));
 }
+
+test "M7 UP gateway and CU-UP integration helpers" {
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_gateway_udp_pdu_too_long(100, 99));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gateway_udp_pdu_too_long(99, 99));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_gateway_udp_segment_limit_reached(4, 4));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gateway_udp_segment_limit_reached(3, 4));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gateway_udp_burst_limit_exceeded(256));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_gateway_udp_burst_limit_exceeded(257));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_gateway_sctp_notif_size_ok(16, 16));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gateway_sctp_notif_size_ok(15, 16));
+
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_cu_up_security_update_action(1));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_cu_up_security_update_action(0));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_cu_up_no_ng_ran_action(0));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_cu_up_no_ng_ran_action(1));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_cu_up_response_success_update(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_cu_up_response_success_update(1, 0));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_cu_up_conn_loss_break_action(0, 1));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_cu_up_conn_loss_break_action(0, 0));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_cu_up_setup_result_action(1));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_cu_up_setup_result_action(0));
+}

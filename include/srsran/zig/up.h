@@ -104,6 +104,18 @@ uint32_t srsran_up_zig_f1u_discard_block_action(uint32_t last_pdcp_sn_start,
 uint32_t srsran_up_zig_f1u_status_changed(uint32_t current, uint32_t last_notified);
 uint32_t srsran_up_zig_f1u_send_dd_status_action(int fresh_values, int force);
 
+
+/* M7 gateway / CU-UP integration helpers. */
+uint32_t srsran_up_zig_gateway_udp_pdu_too_long(uint32_t pdu_len, uint32_t max_len);
+uint32_t srsran_up_zig_gateway_udp_segment_limit_reached(uint32_t segment_index, uint32_t max_segments);
+uint32_t srsran_up_zig_gateway_udp_burst_limit_exceeded(uint32_t msg_index);
+uint32_t srsran_up_zig_gateway_sctp_notif_size_ok(uint32_t payload_size, uint32_t required_size);
+uint32_t srsran_up_zig_cu_up_security_update_action(int has_security_info);
+uint32_t srsran_up_zig_cu_up_no_ng_ran_action(int has_ng_ran);
+uint32_t srsran_up_zig_cu_up_response_success_update(int accumulated, int session_success);
+uint32_t srsran_up_zig_cu_up_conn_loss_break_action(int reconnected, int stop_command);
+uint32_t srsran_up_zig_cu_up_setup_result_action(int success);
+
 #ifdef __cplusplus
 }
 #endif

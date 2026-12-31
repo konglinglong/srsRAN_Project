@@ -21,6 +21,9 @@
  */
 
 #include "udp_network_gateway_impl.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "srsran/adt/span.h"
 #include "srsran/gateways/addr_info.h"
 #include "srsran/srslog/srslog.h"
@@ -90,7 +93,13 @@ void udp_network_gateway_impl::handle_pdu_impl(span<udp_tx_pdu_t> pdus)
   unsigned msg_index     = 0;
   unsigned segment_index = 0;
   for (const auto& pdu : pdus) {
-    if (pdu.pdu.length() > network_gateway_udp_max_len) {
+    if (
+#ifdef SRSRAN_USE_ZIG_UP
+        srsran_up_zig_gateway_udp_pdu_too_long(pdu.pdu.length(), network_gateway_udp_max_len) != 0
+#else
+        pdu.pdu.length() > network_gateway_udp_max_len
+#endif
+    ) {
       logger.error("PDU of {} bytes exceeds maximum length of {} bytes", pdu.pdu.length(), network_gateway_udp_max_len);
       break;
     }
@@ -100,7 +109,13 @@ void udp_network_gateway_impl::handle_pdu_impl(span<udp_tx_pdu_t> pdus)
       tx_ctx.msgs[msg_index][segment_index].iov_base = (void*)data;
       tx_ctx.msgs[msg_index][segment_index].iov_len  = size;
       segment_index++;
-      if (segment_index >= config.tx_max_segments) {
+      if (
+#ifdef SRSRAN_USE_ZIG_UP
+          srsran_up_zig_gateway_udp_segment_limit_reached(segment_index, config.tx_max_segments) != 0
+#else
+          segment_index >= config.tx_max_segments
+#endif
+      ) {
         logger.error("Too many segments. Truncating PDU.");
         break;
       }
@@ -116,7 +131,13 @@ void udp_network_gateway_impl::handle_pdu_impl(span<udp_tx_pdu_t> pdus)
 
     segment_index = 0;
     msg_index++;
-    if (msg_index > 256) {
+    if (
+#ifdef SRSRAN_USE_ZIG_UP
+        srsran_up_zig_gateway_udp_burst_limit_exceeded(msg_index) != 0
+#else
+        msg_index > 256
+#endif
+    ) {
       logger.error("Too many SDUs to send in a single burst, dropping.");
       break;
     }
