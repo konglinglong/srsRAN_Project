@@ -479,3 +479,16 @@ test "M12 P10a OFH dynamic compression header helpers" {
     try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_decode_dynamic_compr_header(0x07, &decoded));
     try std.testing.expectEqual(@as(i32, 2), ofh.srsran_ofh_zig_decode_dynamic_compr_header(0x00, null));
 }
+
+test "M12 P10b OFH uplane compression length and PRB IQ size helpers" {
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_uplane_compr_length_present(0));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_uplane_compr_length_present(4));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_uplane_compr_length_present(5));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_uplane_compr_length_present(7));
+    try std.testing.expectEqual(@as(i32, 48), ofh.srsran_ofh_zig_uplane_prb_iq_data_size(16, 0));
+    try std.testing.expectEqual(@as(i32, 27), ofh.srsran_ofh_zig_uplane_prb_iq_data_size(9, 0));
+    try std.testing.expectEqual(@as(i32, 28), ofh.srsran_ofh_zig_uplane_prb_iq_data_size(9, 1));
+    try std.testing.expectEqual(@as(i32, 31), ofh.srsran_ofh_zig_uplane_prb_iq_data_size(10, 5));
+    try std.testing.expectEqual(@as(i32, 31), ofh.srsran_ofh_zig_uplane_prb_iq_data_size(10, 6));
+    try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_uplane_prb_iq_data_size(17, 0));
+}

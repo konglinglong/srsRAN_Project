@@ -294,6 +294,21 @@ static bool check_iq_data_size(unsigned                           nof_prb,
                                srslog::basic_logger&              logger,
                                unsigned                           sector_id)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  const int32_t prb_bytes = srsran_ofh_zig_uplane_prb_iq_data_size(
+      compression_params.data_width, static_cast<uint32_t>(to_value(compression_params.type)));
+  srsran_assert(prb_bytes >= 0, "Zig OFH PRB IQ data size calculation failed");
+  const unsigned expected_bytes = static_cast<unsigned>(prb_bytes) * nof_prb;
+  if (SRSRAN_UNLIKELY(deserializer.remaining_bytes() < expected_bytes)) {
+    logger.info("Sector#{}: received Open Fronthaul message size is '{}' bytes and it is smaller than the expected IQ "
+                "samples size of '{}'",
+                sector_id,
+                deserializer.remaining_bytes(),
+                expected_bytes);
+    return false;
+  }
+  return true;
+#else
   units::bytes prb_iq_data_size(
       units::bits(NOF_SUBCARRIERS_PER_RB * 2 * compression_params.data_width).round_up_to_bytes().value());
 
@@ -313,6 +328,7 @@ static bool check_iq_data_size(unsigned                           nof_prb,
   }
 
   return true;
+#endif
 }
 
 uplane_message_decoder_impl::decoded_section_status
@@ -416,6 +432,11 @@ uplane_message_decoder_impl::decode_compression_length(decoder_uplane_section_pa
                                                        network_order_binary_deserializer& deserializer,
                                                        const ru_compression_params&       compression_params)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  if (srsran_ofh_zig_uplane_compr_length_present(static_cast<uint32_t>(to_value(compression_params.type))) == 0) {
+    return decoded_section_status::ok;
+  }
+#else
   switch (compression_params.type) {
     case compression_type::none:
     case compression_type::BFP:
@@ -426,6 +447,7 @@ uplane_message_decoder_impl::decode_compression_length(decoder_uplane_section_pa
     default:
       break;
   }
+#endif
 
   if (SRSRAN_UNLIKELY(deserializer.remaining_bytes() < sizeof(uint16_t))) {
     logger.info("Sector#{}: received Open Fronthaul message size is '{}' bytes and is smaller than the user data "
@@ -445,6 +467,13 @@ void uplane_message_decoder_impl::decode_iq_data(uplane_section_params&         
                                                  network_order_binary_deserializer& deserializer,
                                                  const ru_compression_params&       compression_params)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  const int32_t prb_bytes = srsran_ofh_zig_uplane_prb_iq_data_size(
+      compression_params.data_width, static_cast<uint32_t>(to_value(compression_params.type)));
+  srsran_assert(prb_bytes >= 0, "Zig OFH PRB IQ data size calculation failed");
+  span<const uint8_t> compressed_data =
+      deserializer.get_view_and_advance(results.nof_prbs * static_cast<unsigned>(prb_bytes));
+#else
   units::bits prb_iq_data_size_bits(NOF_SUBCARRIERS_PER_RB * 2 * compression_params.data_width);
 
   // udCompParam field is not present when compression type is none or modulation.
@@ -453,6 +482,7 @@ void uplane_message_decoder_impl::decode_iq_data(uplane_section_params&         
   }
   span<const uint8_t> compressed_data =
       deserializer.get_view_and_advance(results.nof_prbs * prb_iq_data_size_bits.round_up_to_bytes().value());
+#endif
 
   // Decompress the samples.
   results.iq_samples.resize(results.nof_prbs * NOF_SUBCARRIERS_PER_RB);

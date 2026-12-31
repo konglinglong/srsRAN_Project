@@ -78,6 +78,10 @@ typedef struct {
 /* Returns 0 on success, 1 malformed/reserved type, 2 invalid pointer. */
 int32_t srsran_ofh_zig_decode_dynamic_compr_header(uint8_t value, srsran_ofh_zig_compr_header_decoded* out);
 
+/* User-plane section compression-length presence and PRB IQ data byte-size helpers. */
+int32_t srsran_ofh_zig_uplane_compr_length_present(uint32_t compr_type);
+int32_t srsran_ofh_zig_uplane_prb_iq_data_size(uint32_t data_width, uint32_t compr_type);
+
 /* Returns number of bytes for one PRB (fragment calculator definition), or -1 on invalid arguments. */
 int32_t srsran_ofh_zig_prb_data_size(uint32_t compr_type, uint32_t data_width);
 

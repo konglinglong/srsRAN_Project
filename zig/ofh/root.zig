@@ -309,6 +309,18 @@ pub export fn srsran_ofh_zig_decode_dynamic_compr_header(
     return 0;
 }
 
+pub export fn srsran_ofh_zig_uplane_compr_length_present(compr_type: u32) callconv(.c) i32 {
+    return if (compr_type <= 4) 0 else 1;
+}
+
+pub export fn srsran_ofh_zig_uplane_prb_iq_data_size(data_width: u32, compr_type: u32) callconv(.c) i32 {
+    if (data_width > 16) return -1;
+    const bits_base: u64 = @as(u64, 24) * @as(u64, data_width);
+    const param_present = compr_type == 1 or compr_type == 3 or compr_type == 5 or compr_type == 6;
+    const bits_total: u64 = bits_base + (if (param_present) @as(u64, 8) else 0);
+    return @intCast((bits_total + 7) / 8);
+}
+
 pub export fn srsran_ofh_zig_prb_data_size(compr_type: u32, data_width: u32) callconv(.c) i32 {
     if (data_width > 16) return -1;
     const base: u32 = data_width * 3;
