@@ -27,6 +27,9 @@
 #include "srsran/ran/csi_report/csi_report_data.h"
 #include "srsran/ran/csi_report/csi_report_on_puxch_utils.h"
 #include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -171,6 +174,7 @@ static csi_report_data csi_report_unpack_pucch_cri_ri_li_pmi_cqi(const csi_repor
   return data;
 }
 
+#ifndef SRSRAN_USE_ZIG_RAN
 /// Gets the CSI report size in function of the RI.
 static units::bits get_csi_report_size_ri(const csi_report_configuration& config, csi_report_data::ri_type ri)
 {
@@ -185,9 +189,24 @@ static units::bits get_csi_report_size_ri(const csi_report_configuration& config
   }
 }
 
+#endif
+
 csi_report_size srsran::get_csi_report_pucch_size(const csi_report_configuration& config)
 {
   srsran_assert(!config.subband.has_value(), "Subbands CSI reports are not supported on PUCCH.");
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint32_t  part1_size = 0;
+  const int rc         = srsran_ran_zig_csi_report_pucch_part1_size(static_cast<uint8_t>(config.pmi_codebook),
+                                                                    static_cast<uint8_t>(config.quantities),
+                                                                    static_cast<uint32_t>(config.ri_restriction.count()),
+                                                                    config.nof_csi_rs_resources,
+                                                                    &part1_size);
+  srsran_assert(rc == 0, "Invalid CSI PUCCH report size calculation (error code {}).", rc);
+  return {.part1_size         = units::bits(part1_size),
+          .part2_correspondence = {},
+          .part2_min_size       = units::bits(0),
+          .part2_max_size       = units::bits(0)};
+#else
   using namespace units::literals;
 
   unsigned nof_csi_antenna_ports = csi_report_get_nof_csi_rs_antenna_ports(config.pmi_codebook);
@@ -206,6 +225,7 @@ csi_report_size srsran::get_csi_report_pucch_size(const csi_report_configuration
   }
 
   return {};
+#endif
 }
 
 bool srsran::validate_pucch_csi_payload(const csi_report_packed& packed, const csi_report_configuration& config)

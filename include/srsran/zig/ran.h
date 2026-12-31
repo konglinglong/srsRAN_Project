@@ -802,6 +802,13 @@ int srsran_ran_zig_prach_fits_in_tdd_pattern(const struct srsran_ran_zig_tdd_con
                                               uint32_t* out_start,
                                               uint32_t* out_stop);
 
+/* CSI report PUCCH Part 1 report size (max over ranks, TS38.212 Table 6.3.1.1.2-7). */
+int srsran_ran_zig_csi_report_pucch_part1_size(uint8_t pmi_codebook,
+                                                uint8_t quantities,
+                                                uint32_t ri_restriction_count,
+                                                uint32_t nof_csi_rs_resources,
+                                                uint32_t* out_size);
+
 #ifdef __cplusplus
 }
 #endif

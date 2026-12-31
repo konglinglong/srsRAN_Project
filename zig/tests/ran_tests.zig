@@ -1152,3 +1152,36 @@ test "M11 PRACH fits in TDD pattern" {
         ran.srsran_ran_zig_prach_fits_in_tdd_pattern(null, &slots, 2, 2, 1, 2, &start_slot, &stop_slot),
     );
 }
+
+test "M11 CSI report PUCCH Part 1 size" {
+    var size: u32 = 0;
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_pucch_part1_size(0, 0, 1, 8, &size),
+    );
+    try std.testing.expectEqual(@as(u32, 7), size);
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_pucch_part1_size(1, 2, 2, 8, &size),
+    );
+    try std.testing.expectEqual(@as(u32, 10), size);
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_pucch_part1_size(2, 1, 4, 64, &size),
+    );
+    try std.testing.expectEqual(@as(u32, 12), size);
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_pucch_part1_size(2, 2, 4, 64, &size),
+    );
+    try std.testing.expectEqual(@as(u32, 18), size);
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_pucch_part1_size(2, 3, 4, 64, &size),
+    );
+    try std.testing.expectEqual(@as(u32, 0), size);
+    try std.testing.expectEqual(
+        @as(c_int, 3),
+        ran.srsran_ran_zig_csi_report_pucch_part1_size(1, 2, 2, 8, null),
+    );
+}

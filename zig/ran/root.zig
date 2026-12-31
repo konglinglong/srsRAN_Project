@@ -4644,3 +4644,44 @@ pub export fn srsran_ran_zig_prach_fits_in_tdd_pattern(
     }
     return 0;
 }
+
+/// Returns CSI PUCCH Part 1 report size (worst rank), matching get_csi_report_pucch_size.
+/// Returns same error codes as srsran_ran_zig_get_ri_li_cqi_cri_sizes, plus 3 for null output.
+pub export fn srsran_ran_zig_csi_report_pucch_part1_size(
+    pmi_codebook: u8,
+    quantities: u8,
+    ri_restriction_count: u32,
+    nof_csi_rs_resources: u32,
+    out_size_opt: ?*u32,
+) callconv(.c) c_int {
+    const out_size = out_size_opt orelse return 3;
+    out_size.* = 0;
+    if (quantities >= 3) return 0;
+    const ports = csiReportNofCsiRsAntennaPorts(pmi_codebook);
+    var max_size: u32 = 0;
+    var ri: u8 = 1;
+    while (ri <= ports) : (ri += 1) {
+        var sizes: CsiReportRiLiCqiCriSizes = undefined;
+        const rc = srsran_ran_zig_get_ri_li_cqi_cri_sizes(
+            pmi_codebook,
+            ri_restriction_count,
+            ri,
+            nof_csi_rs_resources,
+            &sizes,
+        );
+        if (rc != 0) return rc;
+        var count = sizes.cri + sizes.ri;
+        if (quantities == 2) count += sizes.li;
+        if (quantities == 0 or quantities == 2) {
+            var pmi_size: u32 = 0;
+            const pmi_rc = srsran_ran_zig_csi_report_get_size_pmi(pmi_codebook, ri, &pmi_size);
+            if (pmi_rc == 2) return 4;
+            if (pmi_rc == 3) return 5;
+            count += pmi_size;
+        }
+        count += sizes.wideband_cqi_first_tb + sizes.wideband_cqi_second_tb;
+        if (count > max_size) max_size = count;
+    }
+    out_size.* = max_size;
+    return 0;
+}
