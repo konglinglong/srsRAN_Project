@@ -1,11 +1,11 @@
 # M11 完成报告：应用装配与 C++ 下线（应用层迁移切片）
 
-- 状态：Completed（应用层纯逻辑、配置准入、指标 helper 与信号处理迁入 Zig；Zig/C++ 单测、回退/跨架构构建、配置矩阵、ZeroMQ 与双 B210 32 分钟长稳门禁全部通过）
+- 状态：**In Progress（未完成 M11 退出条件）**：应用层纯逻辑、配置准入、指标 helper、信号处理、进程生命周期 stop 循环与 cmdline 列表切分已迁入 Zig；但 C++ 应用装配/main/CLI11/YAML/unit 编排仍保留，`zig build` 仍通过 CMake 编排自研 C++ 静态库，尚未物理删除 C++ 模块。应用层切片测试/回退/配置矩阵/ZeroMQ 已通过，双 B210 32 分钟长稳证据基于 `13669a3` 切片。
 - 日期：2026-12-31
 - 分支：`zig-migration`
-- 代码提交：`13669a3`（文档与验证证据单独提交）
+- 代码提交：`13669a3`、`7f92e59`（文档与验证证据单独提交）
 - 范围：CPU affinity 解析、RU OFH 应用配置校验与时序窗口转换、MAC 地址解析、gNB slicing 自动推导、应用资源使用/能耗指标计算、信号处理注册与状态机；新增 `zig/apps` 模块与 `srsran_apps_zig` 静态库
-- 说明：M11 按绞杀者迁移口径完成应用层可迁移纯逻辑与进程信号边界；C++ 仍保留 `main`/CLI11、YAML 序列化、app unit 装配、第三方 UHD/DPDK/ZeroMQ 与 gNB 启动管线薄适配；这些保留项在 `M11_COVERAGE_REVIEW.md` 中逐项列明，未将其宣称为已删除。
+- 说明：M11 仍处于绞杀者迁移阶段；C++ 仍保留 `main`/CLI11、YAML 序列化、app unit 装配、第三方 UHD/DPDK/ZeroMQ 与 gNB 启动管线薄适配；这些保留项在 `M11_COVERAGE_REVIEW.md` 中逐项列明。M11 退出条件（仓库无自研 C++、独立无 CMake `zig build` 生成 gnb）**尚未满足**，不可宣称 M11 完成。
 
 ## 1. 边界与接线
 
@@ -30,7 +30,8 @@
 ### 2.2 指标与信号处理
 
 - **应用资源指标**：CPU 百分比/CPU 利用率（微秒与纳秒计数按原公式精确复现）、内存字节数、能耗环形差值与功率 Watts 计算迁入 Zig；`app_resource_usage` 保留采样、日志与 metrics service 编排。
-- **信号处理**：`SIGINT/SIGTERM/SIGHUP/SIGALRM` 处理状态机、首次中断调用已注册 C 回调后启动 5 秒 alarm、超时清理回调并强制退出迁入 Zig；C++ 接口函数仅转发到 Zig。
+- **信号处理与进程生命周期**：`SIGINT/SIGTERM/SIGHUP/SIGALRM` 处理状态机、首次中断调用注册的 C 回调后启动 5 秒 alarm、超时清理回调并强制退出迁入 Zig；`7f92e59` 进一步把 gNB `is_app_running` 停止标志与 250 ms 等待循环迁入 Zig；C++ 接口仅转发到 Zig。
+- **命令行服务**：`7f92e59` 将 console command 分隔符列表切分与非空 token 输出迁入 Zig；C++ 保留 stdin 非阻塞读取、命令查找和帮助打印薄封装。
 
 ## 3. 验证证据
 
@@ -56,14 +57,15 @@
 ### 系统验证
 
 - ZeroMQ（`/data/workspace/srs/results_zmq/m11_final1/zmq/`）：通过：RACH、RRC Connected、PDU Session `10.45.1.2`、RRC NR reconfiguration 成功；三向 ping 5/5 0% 丢包；iPerf3 上行/下行 UDP 与 3 Mbps capacity 0% 丢包，上行 TCP receiver 51.2 Mbps；PUSCH `crc=OK 11971`、`crc=KO 0`。
-- 双 B210 32 分钟长稳（`/data/workspace/srs/results_b210_m11_stability/`）：通过：连续运行 **1920 s（32 分钟）**；RACH、RRC Connected、PDU Session `10.45.1.2`、RRC NR reconfiguration 成功；初始/扩展 ping 双向 0% 丢包；持续双向 ping 各 **1919/1919 0% 丢包**；结束 ping 5/5 0% 丢包；65 个检查点全程 `gnb_alive=1 ue_alive=1 rf_failures=0`，`Real-time failure` 计数 0；最终二进制 sha256 `8e354038...`；证据含脚本、配置、日志与 sha256/符号归档。
+- ZeroMQ 追加回归（`/data/workspace/srs/results_zmq/m11_final2/zmq/`，`7f92e59` 二进制 sha256 `877c3aa8...`）：通过：PDU Session `10.45.1.2`、三向 ping 5/5 0% 丢包、iPerf3 0% 丢包、TCP 51.3 Mbps、PUSCH `crc=OK 12055`、`KO 0`。
+- 双 B210 32 分钟长稳（`/data/workspace/srs/results_b210_m11_stability/`，`13669a3` 切片）：通过：连续运行 **1920 s（32 分钟）**；RACH、RRC Connected、PDU Session `10.45.1.2`、RRC NR reconfiguration 成功；持续双向 ping 各 **1919/1919 0% 丢包**；65 个检查点全程存活，RF failure 计数 0；最终二进制 sha256 `8e354038...`。`7f92e59` 之后的完整 32 分钟双 B210 长稳与全量门禁尚需在 M11 退出前重跑。
 
 ## 4. 退出条件核对
 
 | 退出条件 | 结果 |
 |---|---|
-| 应用层纯逻辑、配置、日志/指标 helper 与信号处理迁入 Zig | 通过：13 个导出，`zig/apps` + `srsran_apps_zig`，原始 C++ `#else` 保留 |
+| 迁移并下线自研 C++ 应用装配/main/CLI11/YAML/unit 编排 | **未完成**：应用层 18 个导出与信号/生命周期/cmdline 切片已迁移；C++ 装配/main/CLI11/YAML/unit 编排仍保留 |
 | 全量相关单测、集成测试与配置矩阵 | 通过：Zig 213/213；M11 CTest 166/166；fallback app 7/7；配置矩阵 32/32 输出一致 |
-| `zig build` 构建入口与产物兼容说明 | 通过（当前阶段）：`zig-fast build gnb` exit 0，`M11_APP_COMPATIBILITY.md` 记录路径/启动/配置/日志/指标兼容；独立无 CMake 构建与删除全部 C++ 薄装配列入后续下线边界（见覆盖率评审） |
+| `zig build` 独立生成最终 gnb 且不调用 CMake 构建自研 C++ | **未通过**：`zig-fast build gnb` 仍调用 CMake 编排自研 C++ 静态库；当前仅为过渡构建入口 |
 | ZeroMQ 快速回归 | 通过：`results_zmq/m11_final1/zmq/` |
 | 双 B210 端到端与 32 分钟长稳 | 通过：`results_b210_m11_stability/`，详见 `M11_VALIDATION.txt` |

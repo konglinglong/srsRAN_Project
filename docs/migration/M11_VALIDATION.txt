@@ -1,4 +1,4 @@
-M11 validation summary (commit 13669a3)
+M11 validation summary (commits 13669a3, 7f92e59; M11 exit conditions NOT met)
 
 Zig test declarations: 213 tests
   srsvec 44 + support 17 + srslog 8 + pcap 4 + config 4 + ran 17 + fapi 13 + proto 63 + up 7 + mac 6 + phy 15 + ofh 8 + radio 2 + apps 5
@@ -7,7 +7,7 @@ Zig test declarations: 213 tests
   ./scripts/zig-fast.sh build test: 196/196 CTest passed (exit 0)
   Logs: results_zmq/m11_final1/native_build.log, zig_build_test.log,
         test_fast_debug.log, test_fast_safe.log (Debug/ReleaseSafe exit 0)
-  New exports: apps 13
+  New exports: apps 18 (13 initial + lifecycle 4 + cmdline split 1)
 
 1. M11 CTest (Zig ON: ENABLE_ZIG_APPS/OFH/RADIO=ON)
    ctest --test-dir build-zig/cmake-test -R '^(ecpri_|vlan_ethernet|ethernet_frame_pool|slot_symbol_point|ofh_|ru_ofh_config_validator|sequence_identifier_generator|radio_zmq_validator|radio_uhd_validator|RadioZmqValidatorTest|radio_zmq_loopback|worker_manager_cpu_affinity_test|ru_ofh_config_validator_app_test|du_high_scheduler_cell_metrics_consumer_stdout_test)' --output-on-failure -j 4
@@ -87,3 +87,15 @@ Zig test declarations: 213 tests
    (run_b210_stability_m11.sh, gnb_b210_n3.yaml, ue_b210.conf, gnb_sha256.txt,
    gnb_ofh_zig_symbols.txt, gnb_radio_zig_symbols.txt). M10 passing stability evidence remains
    under results_b210_m10_stability/ and results_b210_m10_stability_c8cbd9c/.
+
+10. Additional slice 7f92e59 verification
+   ./scripts/zig-fast.sh build test-fast (Debug/ReleaseSafe): exit 0
+   Zig apps_tests.zig updated with lifecycle state and command list split checks (213 test declarations total).
+   cmake --build build-zig/cmake-test --target srsran_cmdline_app_service gnb ...: exit 0
+   cmake --build build-zig/cmake-fallback --target srsran_cmdline_app_service gnb srsran_support ...: exit 0
+   Fallback app tests: 7/7 passed.
+   ./scripts/zig-fast.sh build gnb: exit 0; gNB sha256 877c3aa8d447b3390028803adb50ae950ab13281b45a5a5aa32916dbb5f0a459
+   ZeroMQ re-run results_zmq/m11_final2/zmq/: PDU Session 10.45.1.2, 3x ping 5/5 0% loss,
+   iPerf3 UDP/TCP 0% loss, TCP 51.3 Mbps, PUSCH crc=OK 12055 crc=KO 0.
+   NOT yet re-run on 7f92e59: full 32-minute dual B210 stability (last passing run is for 13669a3
+   under results_b210_m11_stability/).

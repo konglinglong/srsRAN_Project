@@ -8,7 +8,7 @@
 - 目标是把自研 C/C++ 逐步迁移到 Zig（见 `ZIG_MIGRATION_PLAN.md`）。第三方库、ASN.1 生成代码（`lib/asn1`、`include/srsran/asn1`）保留，不重写；协议/控制面遵循 `docs/migration/M6_ASN1_BOUNDARY.md` 的扁平 C ABI 边界方案。
 - 采用绞杀者模式：Zig 实现纯算法/状态机/决策，C++ 保留薄适配层和现有 executor/定时器框架。每个迁移点必须保留 `#ifdef SRSRAN_USE_ZIG_*` 与 `#else` 路径，并保证全部 `ENABLE_ZIG_*=OFF` 可构建。
 - 新文件保留仓库 AGPL-3.0 版权/SPDX 头；不要删除或改写生成文件。
-- 迁移进度与证据以 `docs/migration/TEST_MATRIX.md`、`docs/migration/M*_REPORT.md`、`docs/migration/DEV_WORKFLOW.md` 为准。M9 已通过（含 PHY test vector、ASAN/UBSAN、内核/链路基准、ZeroMQ 与双 B210）；M10 已通过（含 OFH/RU/radio 纯逻辑迁移、ASAN/UBSAN、ZeroMQ 与双 B210 32 分钟长稳）；M11 已通过（应用层纯逻辑、配置/指标/信号处理迁移、ZeroMQ 与双 B210 32 分钟长稳；保留 C++ 薄装配边界，详见 `docs/migration/M11_COVERAGE_REVIEW.md`），后续按测试矩阵推进 M12。
+- 迁移进度与证据以 `docs/migration/TEST_MATRIX.md`、`docs/migration/M*_REPORT.md`、`docs/migration/DEV_WORKFLOW.md` 为准。M9 已通过（含 PHY test vector、ASAN/UBSAN、内核/链路基准、ZeroMQ 与双 B210）；M10 已通过（含 OFH/RU/radio 纯逻辑迁移、ASAN/UBSAN、ZeroMQ 与双 B210 32 分钟长稳）；M11 仍进行中（应用层纯逻辑/信号处理/生命周期/cmdline 切片已迁移，ZeroMQ 与 13669a3 双 B210 32 分钟长稳通过；但 C++ 应用装配/main/CLI11/YAML/unit 编排与 CMake 构建自研 C++ 尚未下线，M11 退出条件未满足，详见 `docs/migration/M11_COVERAGE_REVIEW.md`）。
 
 ## 目录与接线
 
