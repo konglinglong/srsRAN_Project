@@ -21,6 +21,9 @@
  */
 
 #include "e2sm_ccc_asn1_packer.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/asn1/e2sm/e2sm_ccc.h"
 
 using namespace asn1::e2ap;
@@ -39,7 +42,11 @@ static asn1::unbounded_octstring<true> json_to_octstring(const nlohmann::ordered
   std::vector<uint8_t> json_bytes(json_str.begin(), json_str.end());
 
   asn1::unbounded_octstring<true> octstr;
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not octstr.resize(json_bytes.size())) ? 1 : 0)) != 0) {
+#else
   if (not octstr.resize(json_bytes.size())) {
+#endif
     printf("Failed to pack E2SM-CCC JSON message.\n");
     asn1::unbounded_octstring<true> empty;
     return empty;

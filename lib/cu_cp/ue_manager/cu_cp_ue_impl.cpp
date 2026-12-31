@@ -21,6 +21,9 @@
  */
 
 #include "cu_cp_ue_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_cp;
@@ -42,7 +45,11 @@ cu_cp_ue::cu_cp_ue(ue_index_t                     ue_index_,
   sec_mng(sec_cfg),
   rrc_ue_cu_cp_ev_notifier(ue_index)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((du_id_.has_value() && du_id_.value() != gnb_du_id_t::invalid) ? 1 : 0)) != 0) {
+#else
   if (du_id_.has_value() && du_id_.value() != gnb_du_id_t::invalid) {
+#endif
     ue_ctxt.du_id = du_id_.value();
   }
 

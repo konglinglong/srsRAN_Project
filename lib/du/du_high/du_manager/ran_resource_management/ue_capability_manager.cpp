@@ -21,6 +21,9 @@
  */
 
 #include "ue_capability_manager.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/asn1/rrc_nr/ul_dcch_msg_ies.h"
 #include "srsran/ran/band_helper.h"
 
@@ -33,7 +36,11 @@ srsran::srs_du::decode_ue_nr_cap_container(const byte_buffer& ue_cap_container)
   asn1::rrc_nr::ue_nr_cap_s ue_cap;
   {
     asn1::cbit_ref bref{ue_cap_container};
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue_cap.unpack(bref) != asn1::SRSASN_SUCCESS) ? 1 : 0)) != 0) {
+#else
     if (ue_cap.unpack(bref) != asn1::SRSASN_SUCCESS) {
+#endif
       return make_unexpected(std::string("Couldn't unpack UE NR Capability RRC container"));
     }
   }

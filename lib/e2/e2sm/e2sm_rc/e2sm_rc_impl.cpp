@@ -21,6 +21,9 @@
  */
 
 #include "e2sm_rc_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "e2sm_rc_control_service_impl.h"
 #include "srsran/asn1/asn1_utils.h"
 #include "srsran/asn1/e2sm/e2sm_rc_ies.h"
@@ -80,7 +83,11 @@ e2sm_control_service* e2sm_rc_impl::get_e2sm_control_service(const e2sm_ric_cont
     return nullptr;
   }
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((control_services.find(ric_style_type) != control_services.end()) ? 1 : 0)) != 0) {
+#else
   if (control_services.find(ric_style_type) != control_services.end()) {
+#endif
     return control_services.at(ric_style_type).get();
   }
   return nullptr;

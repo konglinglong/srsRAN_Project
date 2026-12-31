@@ -21,6 +21,9 @@
  */
 
 #include "f1ap_asn1_packer.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/f1ap/f1ap_message.h"
 
 using namespace srsran;
@@ -37,7 +40,11 @@ void f1ap_asn1_packer::handle_packed_pdu(const byte_buffer& bytes)
 
   asn1::cbit_ref bref(bytes);
   f1ap_message   msg = {};
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((msg.pdu.unpack(bref) != asn1::SRSASN_SUCCESS) ? 1 : 0)) != 0) {
+#else
   if (msg.pdu.unpack(bref) != asn1::SRSASN_SUCCESS) {
+#endif
     logger.error("Couldn't unpack PDU");
     return;
   }

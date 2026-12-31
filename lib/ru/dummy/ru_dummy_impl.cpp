@@ -21,6 +21,9 @@
  */
 
 #include "ru_dummy_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/ran/subcarrier_spacing.h"
 #include "srsran/ru/dummy/ru_dummy_configuration.h"
 #include "srsran/support/error_handling.h"
@@ -101,7 +104,11 @@ void ru_dummy_impl::stop()
 void ru_dummy_impl::defer_loop()
 {
   auto token = stop_control.get_token();
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(token.is_stop_requested())) ? 1 : 0)) != 0) {
+#else
   if (SRSRAN_UNLIKELY(token.is_stop_requested())) {
+#endif
     return;
   }
 

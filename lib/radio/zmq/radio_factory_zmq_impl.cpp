@@ -21,6 +21,9 @@
  */
 
 #include "radio_factory_zmq_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "radio_config_zmq_validator.h"
 #include "radio_session_zmq_impl.h"
 
@@ -35,7 +38,11 @@ std::unique_ptr<radio_session> radio_factory_zmq_impl::create(const radio_config
       std::make_unique<radio_session_zmq_impl>(config, async_task_executor, notifier);
 
   // Check session was created successfully.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!session->is_successful()) ? 1 : 0)) != 0) {
+#else
   if (!session->is_successful()) {
+#endif
     return nullptr;
   }
 

@@ -21,6 +21,9 @@
  */
 
 #include "srsran/support/executors/metrics/executor_metrics_backend.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/executors/metrics/executor_metrics_notifier.h"
 #include "srsran/support/srsran_assert.h"
@@ -31,7 +34,11 @@ void executor_metrics_backend::start(std::chrono::milliseconds  period_,
                                      unique_timer               timer_,
                                      executor_metrics_notifier& notifier_)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((notifier) ? 1 : 0)) != 0) {
+#else
   if (notifier) {
+#endif
     return;
   }
 

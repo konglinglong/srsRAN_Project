@@ -21,6 +21,9 @@
  */
 
 #include "srsran/hal/dpdk/dpdk_eal_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "dpdk.h"
 #include <sstream>
 
@@ -37,7 +40,11 @@ static std::vector<std::string> split_string_by_space(const std::string& input)
     std::string substr;
     std::getline(ss, substr, ' ');
 
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!substr.empty()) ? 1 : 0)) != 0) {
+#else
     if (!substr.empty()) {
+#endif
       strings.push_back(std::move(substr));
     }
   }

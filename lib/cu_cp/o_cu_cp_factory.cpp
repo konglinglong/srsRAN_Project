@@ -21,6 +21,9 @@
  */
 
 #include "srsran/cu_cp/o_cu_cp_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "o_cu_cp_impl.h"
 #include "srsran/cu_cp/cu_cp_factory.h"
 #include "srsran/cu_cp/o_cu_cp_config.h"
@@ -34,7 +37,11 @@ std::unique_ptr<o_cu_cp> srs_cu_cp::create_o_cu_cp(const o_cu_cp_config&       c
 {
   auto cu = create_cu_cp(config.cu_cp_config);
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((dependencies.e2_client == nullptr) ? 1 : 0)) != 0) {
+#else
   if (dependencies.e2_client == nullptr) {
+#endif
     return std::make_unique<o_cu_cp_impl>(std::move(cu));
   }
 

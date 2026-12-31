@@ -21,6 +21,9 @@
  */
 
 #include "ngap_repository.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/cu_cp/cu_cp_types.h"
 #include "srsran/ngap/ngap_context.h"
 #include "srsran/ngap/ngap_factory.h"
@@ -59,7 +62,11 @@ ngap_interface* ngap_repository::add_ngap(amf_index_t amf_index, const cu_cp_con
                                                             *cfg.cu_cp.services.timers,
                                                             *cfg.cu_cp.services.cu_cp_executor);
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ngap_entity == nullptr) ? 1 : 0)) != 0) {
+#else
   if (ngap_entity == nullptr) {
+#endif
     logger.error("Failed to create NGAP");
     return nullptr;
   }

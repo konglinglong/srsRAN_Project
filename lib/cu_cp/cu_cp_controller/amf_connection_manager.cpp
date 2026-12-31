@@ -21,6 +21,9 @@
  */
 
 #include "amf_connection_manager.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../cu_cp_impl_interface.h"
 #include "../routines/amf_connection_removal_routine.h"
 #include "../routines/amf_connection_setup_routine.h"
@@ -60,7 +63,11 @@ void amf_connection_manager::connect_to_amf(std::promise<bool>* completion_signa
         CORO_AWAIT_VALUE(success, start_amf_connection_setup(ngaps, amfs_connected));
 
         // Signal through the promise the result of the connection setup.
+#ifdef SRSRAN_USE_ZIG_RAN
+        if (srsran_ran_zig_p7_bool_identity(static_cast<double>((p != nullptr) ? 1 : 0)) != 0) {
+#else
         if (p != nullptr) {
+#endif
           p->set_value(success);
         }
 

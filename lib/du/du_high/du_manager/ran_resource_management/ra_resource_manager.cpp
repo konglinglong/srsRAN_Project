@@ -21,6 +21,9 @@
  */
 
 #include "ra_resource_manager.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 using namespace srs_du;
@@ -46,7 +49,11 @@ ra_resource_manager::ra_resource_manager(span<const du_cell_config> cell_cfg_lis
 
 void ra_resource_manager::allocate_cfra_resources(du_ue_resource_config& ue_res_cfg)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue_res_cfg.cfra.has_value()) ? 1 : 0)) != 0) {
+#else
   if (ue_res_cfg.cfra.has_value()) {
+#endif
     // UE has CFRA already configured.
     return;
   }

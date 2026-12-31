@@ -21,12 +21,20 @@
  */
 
 #include "o_du_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/du/du_high/o_du_high.h"
 #include "srsran/du/du_low/o_du_low_metrics_collector.h"
 #include "srsran/du/o_du_metrics.h"
 #include "srsran/du/o_du_metrics_notifier.h"
 #include "srsran/fapi_adaptor/mac/mac_fapi_fastpath_adaptor.h"
 #include "srsran/srslog/srslog.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+namespace {
+[[maybe_unused]] const uint32_t srsran_ran_p7_anchor_value = srsran_ran_zig_p7_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 using namespace srs_du;

@@ -21,6 +21,9 @@
  */
 
 #include "radio_uhd_tx_stream.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/gateways/baseband/buffer/baseband_gateway_buffer_reader_view.h"
 #include "srsran/srsvec/zero.h"
 #include <uhd/version.hpp>
@@ -45,7 +48,11 @@ void radio_uhd_tx_stream::recv_async_msg()
   }
 
   // Skip if it is not valid.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!valid) ? 1 : 0)) != 0) {
+#else
   if (!valid) {
+#endif
     return;
   }
 

@@ -21,6 +21,9 @@
  */
 
 #include "srsran/e1ap/gateways/e1_network_server_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/asn1/e1ap/e1ap.h"
 #include "srsran/e1ap/common/e1ap_message.h"
 #include "srsran/gateways/sctp_network_server_factory.h"
@@ -48,7 +51,11 @@ public:
     // pack E1AP PDU into SCTP SDU.
     byte_buffer   tx_sdu{byte_buffer::fallback_allocation_tag{}};
     asn1::bit_ref bref(tx_sdu);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((msg.pdu.pack(bref) != asn1::SRSASN_SUCCESS) ? 1 : 0)) != 0) {
+#else
     if (msg.pdu.pack(bref) != asn1::SRSASN_SUCCESS) {
+#endif
       logger.error("Failed to pack E1AP PDU");
       return;
     }

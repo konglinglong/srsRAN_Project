@@ -21,6 +21,9 @@
  */
 
 #include "du_ue_reset_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../du_ue/du_ue_manager.h"
 #include "await_all_ues.h"
 #include "ue_deletion_procedure.h"
@@ -43,7 +46,11 @@ void du_ue_reset_procedure::operator()(coro_context<async_task<void>>& ctx)
   // Launch tasks to remove UEs in their respective schedulers.
   CORO_AWAIT(reset_ues());
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((cause.has_value()) ? 1 : 0)) != 0) {
+#else
   if (cause.has_value()) {
+#endif
     // Trigger F1 Reset towards CU.
     CORO_AWAIT(du_params.f1ap.conn_mng.handle_f1_reset_request(f1_reset_request{ues_to_reset, cause.value()}));
   }

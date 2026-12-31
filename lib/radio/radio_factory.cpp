@@ -21,6 +21,9 @@
  */
 
 #include "srsran/radio/radio_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 #ifdef ENABLE_UHD
 #include "uhd/radio_uhd_impl.h"
@@ -54,7 +57,11 @@ static const std::vector<radio_factory_entry> radio_factory_available_factories 
 
 void srsran::print_available_radio_factories()
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((radio_factory_available_factories.empty()) ? 1 : 0)) != 0) {
+#else
   if (radio_factory_available_factories.empty()) {
+#endif
     return;
   }
 

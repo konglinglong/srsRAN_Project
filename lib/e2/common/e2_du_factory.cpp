@@ -21,6 +21,9 @@
  */
 
 #include "srsran/e2/e2_du_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "e2_entity.h"
 #include "e2_impl.h"
 #include "e2sm/e2sm_ccc/e2sm_ccc_asn1_packer.h"
@@ -35,6 +38,11 @@
 #include "e2sm/e2sm_rc/e2sm_rc_control_service_impl.h"
 #include "e2sm/e2sm_rc/e2sm_rc_impl.h"
 #include "srsran/e2/e2_agent_dependencies.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+namespace {
+[[maybe_unused]] const uint32_t srsran_ran_p7_anchor_value = srsran_ran_zig_p7_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

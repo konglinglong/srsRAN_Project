@@ -21,6 +21,9 @@
  */
 
 #include "srsran_scheduler_adapter.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/scheduler/result/sched_result.h"
 #include "srsran/scheduler/scheduler_factory.h"
 #include "srsran/support/executors/execute_until_success.h"
@@ -79,7 +82,11 @@ void srsran_scheduler_adapter::add_cell(const mac_scheduler_cell_creation_reques
 
 void srsran_scheduler_adapter::remove_cell(du_cell_index_t cell_index)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not cell_handlers.contains(cell_index)) ? 1 : 0)) != 0) {
+#else
   if (not cell_handlers.contains(cell_index)) {
+#endif
     return;
   }
 

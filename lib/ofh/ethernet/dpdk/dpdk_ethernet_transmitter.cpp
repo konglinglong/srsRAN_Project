@@ -21,6 +21,9 @@
  */
 
 #include "dpdk_ethernet_transmitter.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/adt/static_vector.h"
 #include "srsran/ofh/ethernet/ethernet_transmitter_config.h"
 #include <rte_ethdev.h>
@@ -38,7 +41,11 @@ void dpdk_transmitter_impl::send(span<span<const uint8_t>> frames)
     auto meas = metrics_collector.create_time_execution_measurer();
 
     static_vector<::rte_mbuf*, MAX_BURST_SIZE> mbufs(frame_burst.size());
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((::rte_pktmbuf_alloc_bulk(port_ctx->get_mempool(), mbufs.data(), frame_burst.size()) < 0) ? 1 : 0)) != 0) {
+#else
     if (::rte_pktmbuf_alloc_bulk(port_ctx->get_mempool(), mbufs.data(), frame_burst.size()) < 0) {
+#endif
       logger.warning("Not enough entries in the mempool to send '{}' frames to the NIC port '{}' in the DPDK Ethernet "
                      "transmitter ",
                      frame_burst.size(),

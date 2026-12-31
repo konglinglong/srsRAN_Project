@@ -21,6 +21,9 @@
  */
 
 #include "srsran/cu_up/o_cu_up_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "o_cu_up_impl.h"
 #include "srsran/cu_up/cu_up_factory.h"
 #include "srsran/cu_up/o_cu_up.h"
@@ -34,7 +37,11 @@ std::unique_ptr<o_cu_up> srs_cu_up::create_o_cu_up(const o_cu_up_config& config,
   auto cu_up = create_cu_up(config.cu_up_cfg, dependencies.cu_dependencies);
 
   // E2 is not enabled.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((dependencies.e2_client == nullptr) ? 1 : 0)) != 0) {
+#else
   if (dependencies.e2_client == nullptr) {
+#endif
     return std::make_unique<o_cu_up_impl>(std::move(cu_up));
   }
 

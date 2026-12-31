@@ -21,6 +21,9 @@
  */
 
 #include "sctp_network_server_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/io/sockets.h"
 #include <netinet/sctp.h>
@@ -50,7 +53,11 @@ public:
 
   bool on_new_sdu(byte_buffer sdu) override
   {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((assoc_shutdown_flag->load(std::memory_order_relaxed)) ? 1 : 0)) != 0) {
+#else
     if (assoc_shutdown_flag->load(std::memory_order_relaxed)) {
+#endif
       // It has already been released.
       return false;
     }

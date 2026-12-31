@@ -21,6 +21,9 @@
  */
 
 #include "ofh_metrics_collector_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/ofh/ethernet/ethernet_transmitter_metrics_collector.h"
 #include "srsran/ofh/ofh_metrics.h"
 
@@ -40,7 +43,11 @@ metrics_collector_impl::metrics_collector_impl(receiver_metrics_collector*    rx
 
 void metrics_collector_impl::collect_metrics(sector_metrics& metric)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((disabled()) ? 1 : 0)) != 0) {
+#else
   if (disabled()) {
+#endif
     return;
   }
 

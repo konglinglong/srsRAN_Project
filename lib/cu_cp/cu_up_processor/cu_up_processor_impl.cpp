@@ -21,6 +21,9 @@
  */
 
 #include "cu_up_processor_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/e1ap/cu_cp/e1ap_cu_cp_factory.h"
 
 using namespace srsran;
@@ -81,7 +84,11 @@ void cu_up_processor_impl::stop(ue_index_t ue_idx)
 
 void cu_up_processor_impl::handle_cu_up_e1_setup_request(const cu_up_e1_setup_request& msg)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((msg.gnb_cu_up_name.has_value()) ? 1 : 0)) != 0) {
+#else
   if (msg.gnb_cu_up_name.has_value()) {
+#endif
     context.cu_up_name = msg.gnb_cu_up_name.value();
   }
   context.id = msg.gnb_cu_up_id;

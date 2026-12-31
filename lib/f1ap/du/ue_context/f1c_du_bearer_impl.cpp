@@ -21,6 +21,9 @@
  */
 
 #include "f1c_du_bearer_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "du/procedures/f1ap_du_event_manager.h"
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/asn1/f1ap/f1ap_pdu_contents.h"
@@ -70,7 +73,11 @@ void f1c_srb0_du_bearer::handle_sdu(byte_buffer_chain sdu)
         init_msg->nr_cgi.plmn_id                         = nr_cgi.plmn_id.to_bytes();
         init_msg->nr_cgi.nr_cell_id.from_number(nr_cgi.nci.value());
         init_msg->c_rnti = to_value(ue_ctxt.rnti);
+#ifdef SRSRAN_USE_ZIG_RAN
+        if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not init_msg->rrc_container.append(sdu.begin(), sdu.end())) ? 1 : 0)) != 0) {
+#else
         if (not init_msg->rrc_container.append(sdu.begin(), sdu.end())) {
+#endif
           logger.error("UL {} SRB0 Tx PDU: Discarding Tx PDU. Cause: Failed to append SDU to RRC container.", ue_ctxt);
           return;
         }

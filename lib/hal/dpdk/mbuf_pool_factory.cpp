@@ -21,6 +21,9 @@
  */
 
 #include "srsran/hal/dpdk/mbuf_pool_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "dpdk.h"
 
 using namespace srsran;
@@ -34,7 +37,11 @@ std::unique_ptr<mbuf_pool> srsran::dpdk::create_mbuf_pool(const char*           
   // Create a new memory pool.
   ::rte_mempool* pool =
       create_mem_pool(pool_name, socket, cfg.n_mbuf, cfg.mempool_cache_size, cfg.mbuf_data_size, logger);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((pool == nullptr) ? 1 : 0)) != 0) {
+#else
   if (pool == nullptr) {
+#endif
     return nullptr;
   }
 

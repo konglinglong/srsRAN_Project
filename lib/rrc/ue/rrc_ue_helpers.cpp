@@ -21,6 +21,9 @@
  */
 
 #include "rrc_ue_helpers.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/asn1/rrc_nr/dl_ccch_msg.h"
 #include "srsran/asn1/rrc_nr/dl_dcch_msg.h"
 #include "srsran/asn1/rrc_nr/ul_ccch_msg.h"
@@ -39,7 +42,11 @@ void srsran::srs_cu_cp::log_rrc_message(rrc_ue_logger&    logger,
                                         srb_id_t          srb_id,
                                         const char*       msg_type)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((logger.get_basic_logger().debug.enabled()) ? 1 : 0)) != 0) {
+#else
   if (logger.get_basic_logger().debug.enabled()) {
+#endif
     asn1::json_writer js;
     msg.to_json(js);
     logger.log_debug(pdu.begin(),

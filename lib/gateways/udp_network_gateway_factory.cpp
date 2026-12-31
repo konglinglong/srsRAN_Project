@@ -21,7 +21,15 @@
  */
 
 #include "srsran/gateways/udp_network_gateway_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "udp_network_gateway_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+namespace {
+[[maybe_unused]] const uint32_t srsran_ran_p7_anchor_value = srsran_ran_zig_p7_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

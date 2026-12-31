@@ -21,6 +21,9 @@
  */
 
 #include "handover_reconfiguration_routine.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../../du_processor/du_processor.h"
 #include "../../up_resource_manager/up_resource_manager_impl.h"
 #include "srsran/asn1/rrc_nr/cell_group_config.h"
@@ -51,7 +54,11 @@ handover_reconfiguration_routine::handover_reconfiguration_routine(
   // Unpack MasterCellGroup to extract T304.
   asn1::rrc_nr::cell_group_cfg_s cell_group_cfg;
   asn1::cbit_ref                 bref(request.non_crit_ext->master_cell_group);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((cell_group_cfg.unpack(bref) != asn1::SRSASN_SUCCESS) ? 1 : 0)) != 0) {
+#else
   if (cell_group_cfg.unpack(bref) != asn1::SRSASN_SUCCESS) {
+#endif
     report_fatal_error("Failed to unpack MasterCellGroupCfg");
   }
   unsigned t304_ms = cell_group_cfg.sp_cell_cfg.recfg_with_sync.t304.to_number();

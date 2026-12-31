@@ -21,6 +21,9 @@
  */
 
 #include "plugin_radio_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/radio/radio_factory.h"
 #include "srsran/radio/radio_session.h"
 #include <dlfcn.h>
@@ -34,7 +37,11 @@ namespace {
 struct dynamic_library_deleter {
   void operator()(void* handler) const
   {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((handler != nullptr) ? 1 : 0)) != 0) {
+#else
     if (handler != nullptr) {
+#endif
       ::dlclose(handler);
     }
   }

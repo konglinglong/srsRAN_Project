@@ -21,6 +21,9 @@
  */
 
 #include "integrity_engine_nia2_non_cmac.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/security/security.h"
 #include "srsran/security/ssl.h"
 
@@ -97,7 +100,11 @@ expected<security::sec_mac, security_error> integrity_engine_nia2_non_cmac::comp
     aes_crypt_ecb(&ctx, aes_encrypt, tmp.data(), tmp_mac.data());
   }
   uint32_t pad_bits = ((len_bits) + 64) % 128;
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((pad_bits == 0) ? 1 : 0)) != 0) {
+#else
   if (pad_bits == 0) {
+#endif
     for (uint32_t j = 0; j < 16; j++) {
       tmp[j] = tmp_mac[j] ^ k1[j] ^ msg[(n - 1) * 16 + j];
     }

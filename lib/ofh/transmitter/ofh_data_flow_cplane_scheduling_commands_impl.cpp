@@ -21,6 +21,9 @@
  */
 
 #include "ofh_data_flow_cplane_scheduling_commands_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/ran/resource_block.h"
 
 using namespace srsran;
@@ -171,7 +174,11 @@ void data_flow_cplane_scheduling_commands_impl::enqueue_section_type_1_message(
   slot_point        slot      = context.slot;
   slot_symbol_point symbol_point(slot, context.symbol_range.start(), nof_symbols_per_slot);
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(logger.debug.enabled())) ? 1 : 0)) != 0) {
+#else
   if (SRSRAN_UNLIKELY(logger.debug.enabled())) {
+#endif
     logger.debug("Sector#{}: packing a {} type 1 Control-Plane message for slot '{}' and eAxC '{}'",
                  sector_id,
                  (direction == data_direction::downlink) ? "downlink" : "uplink",

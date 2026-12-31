@@ -21,6 +21,9 @@
  */
 
 #include "ofh_message_receiver_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../support/logger_utils.h"
 #include "ofh_rx_window_checker.h"
 #include "srsran/instrumentation/traces/ofh_traces.h"
@@ -72,7 +75,11 @@ void message_receiver_impl::process_new_frame(ether::unique_rx_buffer buffer)
 
   ether::vlan_frame_params eth_params;
   span<const uint8_t>      ecpri_pdu = vlan_decoder->decode(payload, eth_params);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(ecpri_pdu.empty() || should_ethernet_frame_be_filtered(eth_params))) ? 1 : 0)) != 0) {
+#else
   if (SRSRAN_UNLIKELY(ecpri_pdu.empty() || should_ethernet_frame_be_filtered(eth_params))) {
+#endif
     return;
   }
 

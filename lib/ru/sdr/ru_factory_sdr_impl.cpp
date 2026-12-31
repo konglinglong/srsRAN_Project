@@ -21,6 +21,9 @@
  */
 
 #include "lower_phy/lower_phy_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "ru_lower_phy_error_adapter.h"
 #include "ru_radio_event_handler.h"
 #include "ru_sdr_impl.h"
@@ -39,7 +42,11 @@ static std::unique_ptr<radio_session> create_radio_session(task_executor&       
   print_available_radio_factories();
 
   std::unique_ptr<radio_factory> factory = create_radio_factory(device_driver);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!factory) ? 1 : 0)) != 0) {
+#else
   if (!factory) {
+#endif
     return nullptr;
   }
 

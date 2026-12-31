@@ -21,6 +21,9 @@
  */
 
 #include "du_processor_repository.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "du_processor_config.h"
 #include "du_processor_factory.h"
 #include "srsran/cu_cp/cu_cp_configuration.h"
@@ -43,7 +46,11 @@ du_processor_repository::du_processor_repository(du_repository_config cfg_) :
 du_index_t du_processor_repository::add_du(std::unique_ptr<f1ap_message_notifier> f1ap_tx_pdu_notifier)
 {
   du_index_t du_index = get_next_du_index();
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((du_index == du_index_t::invalid) ? 1 : 0)) != 0) {
+#else
   if (du_index == du_index_t::invalid) {
+#endif
     logger.warning("DU connection failed. Cause: Maximum number of DUs connected ({})",
                    cfg.cu_cp.admission.max_nof_dus);
     fmt::print("DU connection failed. Cause: Maximum number of DUs connected ({}). To increase the number of allowed "

@@ -21,9 +21,17 @@
  */
 
 #include "e2_entity.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "e2_impl.h"
 #include "e2_subscription_manager_impl.h"
 #include "srsran/e2/e2.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+namespace {
+[[maybe_unused]] const uint32_t srsran_ran_p7_anchor_value = srsran_ran_zig_p7_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 using namespace asn1::e2ap;

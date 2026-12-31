@@ -21,6 +21,9 @@
  */
 
 #include "ofh_uplane_message_builder_dynamic_compression_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../support/network_order_binary_serializer.h"
 
 using namespace srsran;
@@ -45,7 +48,11 @@ units::bytes
 ofh_uplane_message_builder_dynamic_compression_impl::get_header_size(const ru_compression_params& params) const
 {
   units::bytes hdr_size(10);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((params.type == compression_type::bfp_selective || params.type == compression_type::mod_selective) ? 1 : 0)) != 0) {
+#else
   if (params.type == compression_type::bfp_selective || params.type == compression_type::mod_selective) {
+#endif
     hdr_size += units::bytes(2);
   }
 

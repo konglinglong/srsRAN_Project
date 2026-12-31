@@ -996,6 +996,16 @@ int srsran_ran_zig_prach_validation_info(uint8_t                      frequency_
                                         uint8_t                      common_scs,
                                         srsran_ran_zig_prach_validation_info_result* out);
 
+/* M11 P7 remaining self-developed module helpers. */
+uint32_t srsran_ran_zig_p7_factory_enabled(void);
+uint32_t srsran_ran_zig_p7_anchor(void);
+uint32_t srsran_ran_zig_p7_ptr_valid(const void* ptr);
+uint32_t srsran_ran_zig_p7_bool_identity(double value);
+uint32_t srsran_ran_zig_p7_nonzero_u32(uint32_t value);
+uint32_t srsran_ran_zig_p7_index_exceeds(uint32_t index, uint32_t size);
+uint32_t srsran_ran_zig_p7_eq_u32(uint32_t a, uint32_t b);
+uint32_t srsran_ran_zig_p7_clamp_u32(uint32_t value, uint32_t max_value);
+
 #ifdef __cplusplus
 }
 #endif

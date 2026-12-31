@@ -21,6 +21,9 @@
  */
 
 #include "e2sm_kpm_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "e2sm_kpm_report_service_impl.h"
 #include "srsran/asn1/asn1_utils.h"
 
@@ -39,7 +42,11 @@ bool e2sm_kpm_impl::action_supported(const asn1::e2ap::ric_action_to_be_setup_it
 {
   e2sm_action_definition action_def =
       e2sm_packer.handle_packed_e2sm_action_definition(ric_action.ric_action_definition);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((action_def.service_model != e2sm_service_model_t::KPM) ? 1 : 0)) != 0) {
+#else
   if (action_def.service_model != e2sm_service_model_t::KPM) {
+#endif
     logger.error("Unknown service model {} -> do not admit action {}  (type {})",
                  fmt::underlying(action_def.service_model),
                  ric_action.ric_action_id,

@@ -21,6 +21,9 @@
  */
 
 #include "ofh_closed_rx_window_handler.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/support/executors/task_executor.h"
 
 using namespace srsran;
@@ -46,7 +49,11 @@ closed_rx_window_handler::closed_rx_window_handler(const closed_rx_window_handle
 void closed_rx_window_handler::on_new_symbol(const slot_symbol_point_context& symbol_point_context)
 {
   auto token = stop_manager.get_token();
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(token.is_stop_requested())) ? 1 : 0)) != 0) {
+#else
   if (SRSRAN_UNLIKELY(token.is_stop_requested())) {
+#endif
     return;
   }
 

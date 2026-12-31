@@ -21,6 +21,9 @@
  */
 
 #include "iq_compression_none_neon.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "neon_helpers.h"
 #include "packing_utils_neon.h"
 #include "quantizer.h"
@@ -37,7 +40,11 @@ void iq_compression_none_neon::compress(span<uint8_t>                buffer,
   static constexpr size_t NOF_SAMPLES_PER_PRB = 2 * NOF_SUBCARRIERS_PER_RB;
 
   // Use generic implementation if NEON utils don't support requested bit width.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!neon::iq_width_packing_supported(params.data_width)) ? 1 : 0)) != 0) {
+#else
   if (!neon::iq_width_packing_supported(params.data_width)) {
+#endif
     iq_compression_none_impl::compress(buffer, iq_data, params);
     return;
   }

@@ -21,6 +21,9 @@
  */
 
 #include "ue_creation_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "proc_logger.h"
 
 using namespace srsran;
@@ -32,7 +35,11 @@ void mac_ue_create_request_procedure::operator()(coro_context<async_task<mac_ue_
 
   // > Create UE in MAC CTRL.
   crnti_assigned = ctrl_unit.add_ue(req.ue_index, req.cell_index, req.crnti);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((crnti_assigned == rnti_t::INVALID_RNTI) ? 1 : 0)) != 0) {
+#else
   if (crnti_assigned == rnti_t::INVALID_RNTI) {
+#endif
     CORO_AWAIT(cancel_ue_creation());
     CORO_EARLY_RETURN(handle_mac_ue_create_result(false));
   }

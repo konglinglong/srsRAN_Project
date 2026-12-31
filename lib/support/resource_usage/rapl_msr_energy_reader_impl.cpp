@@ -21,6 +21,9 @@
  */
 
 #include "rapl_msr_energy_reader_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/adt/expected.h"
 #include "srsran/support/io/unique_fd.h"
 #include <fcntl.h>
@@ -66,7 +69,11 @@ static constexpr uint64_t ENERGY_VALUE_MASK  = 0xffffffff;
 static int open_msr_interface()
 {
   int fd = ::open(msr_path, O_RDONLY);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((fd < 0) ? 1 : 0)) != 0) {
+#else
   if (fd < 0) {
+#endif
     srslog::fetch_basic_logger("APP").warning("Failed to open MSR register space, errno=\"{}\"", errno);
 
     if (errno == EIO) {

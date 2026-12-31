@@ -21,6 +21,9 @@
  */
 
 #include "gtpu_demux_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "gtpu_pdu.h"
 #include <sys/socket.h>
 
@@ -52,7 +55,11 @@ gtpu_demux_impl::add_tunnel(gtpu_teid_t                                  teid,
 
   std::lock_guard<std::mutex> guard(map_mutex);
   auto                        it = teid_to_tunnel.try_emplace(teid, gtpu_demux_tunnel_ctx_t{*batched_queue, tunnel});
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not it.second) ? 1 : 0)) != 0) {
+#else
   if (not it.second) {
+#endif
     logger.error("Tunnel already exists. teid={}", teid);
     return make_unexpected(default_error_t{});
   }

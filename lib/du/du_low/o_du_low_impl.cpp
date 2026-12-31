@@ -21,10 +21,18 @@
  */
 
 #include "o_du_low_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/fapi_adaptor/phy/p7/phy_fapi_p7_sector_fastpath_adaptor.h"
 #include "srsran/fapi_adaptor/phy/phy_fapi_sector_fastpath_adaptor.h"
 #include "srsran/phy/upper/upper_phy.h"
 #include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+namespace {
+[[maybe_unused]] const uint32_t srsran_ran_p7_anchor_value = srsran_ran_zig_p7_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 using namespace srs_du;

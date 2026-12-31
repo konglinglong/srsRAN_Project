@@ -21,6 +21,9 @@
  */
 
 #include "asn1_csi_meas_config_helpers.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/asn1/asn1_diff_utils.h"
 #include "srsran/asn1/rrc_nr/serving_cell.h"
 
@@ -31,7 +34,11 @@ using namespace asn1::rrc_nr;
 static asn1::rrc_nr::csi_rs_res_map_s make_asn1_nzp_csi_rs_resource_mapping(const csi_rs_resource_mapping& cfg)
 {
   csi_rs_res_map_s out{};
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((cfg.fd_alloc.size() == 4) ? 1 : 0)) != 0) {
+#else
   if (cfg.fd_alloc.size() == 4) {
+#endif
     asn1::fixed_bitstring<4>& row = out.freq_domain_alloc.set_row1();
     row.from_number(cfg.fd_alloc.to_uint64());
   } else if (cfg.fd_alloc.size() == 12) {

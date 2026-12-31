@@ -21,6 +21,9 @@
  */
 
 #include "srsran/support/resource_usage/resource_usage_utils.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 using namespace resource_usage_utils;
@@ -40,7 +43,11 @@ static cpu_snapshot to_snapshot(const ::rusage& rusg)
 expected<cpu_snapshot, int> resource_usage_utils::cpu_usage_now(rusage_measurement_type type)
 {
   ::rusage ret;
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((::getrusage(static_cast<__rusage_who_t>(type), &ret) == 0) ? 1 : 0)) != 0) {
+#else
   if (::getrusage(static_cast<__rusage_who_t>(type), &ret) == 0) {
+#endif
     return to_snapshot(ret);
   }
   return make_unexpected(errno);

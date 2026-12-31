@@ -21,6 +21,9 @@
  */
 
 #include "security_engine_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "ciphering_engine_nea1.h"
 #include "ciphering_engine_nea2.h"
 #include "ciphering_engine_nea3.h"
@@ -38,7 +41,11 @@ security_engine_impl::security_engine_impl(security::sec_128_as_config sec_cfg,
                                            security::ciphering_enabled ciphering_enabled) :
   logger(srslog::fetch_basic_logger("SEC"))
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((integrity_enabled == security::integrity_enabled::on) ? 1 : 0)) != 0) {
+#else
   if (integrity_enabled == security::integrity_enabled::on) {
+#endif
     srsran_assert(sec_cfg.integ_algo.has_value(), "Cannot enable integrity protection: No algorithm selected");
     srsran_assert(sec_cfg.k_128_int.has_value(), "Cannot enable integrity protection: No key");
     switch (sec_cfg.integ_algo.value()) {

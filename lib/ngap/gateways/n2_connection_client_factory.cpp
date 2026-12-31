@@ -21,6 +21,9 @@
  */
 
 #include "srsran/ngap/gateways/n2_connection_client_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/asn1/ngap/common.h"
 #include "srsran/asn1/ngap/ngap_pdu_contents.h"
 #include "srsran/gateways/sctp_network_client_factory.h"
@@ -50,7 +53,11 @@ public:
     // Unpack NGAP PDU.
     asn1::cbit_ref bref(sdu);
     ngap_message   msg;
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((msg.pdu.unpack(bref) != asn1::SRSASN_SUCCESS) ? 1 : 0)) != 0) {
+#else
     if (msg.pdu.unpack(bref) != asn1::SRSASN_SUCCESS) {
+#endif
       logger.error("Couldn't unpack NGAP PDU");
       return false;
     }

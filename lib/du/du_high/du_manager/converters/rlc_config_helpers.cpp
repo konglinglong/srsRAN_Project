@@ -21,6 +21,9 @@
  */
 
 #include "rlc_config_helpers.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 using namespace srs_du;
@@ -84,7 +87,11 @@ srsran::srs_du::make_rlc_entity_creation_message(gnb_du_id_t                    
       msg, gnb_du_id, ue_index, pcell_index, bearer, rlc_cfg, du_services, rlc_rlf_notifier, pcap_writer);
   msg.rb_id             = bearer.drb_id;
   msg.rlc_metrics_notif = rlc_metrics_notifier_;
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((msg.rlc_metrics_notif == nullptr) ? 1 : 0)) != 0) {
+#else
   if (msg.rlc_metrics_notif == nullptr) {
+#endif
     msg.config.metrics_period = timer_duration{0};
   }
   return msg;

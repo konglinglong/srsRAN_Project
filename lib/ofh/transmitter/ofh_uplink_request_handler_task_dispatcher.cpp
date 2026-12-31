@@ -21,6 +21,9 @@
  */
 
 #include "ofh_uplink_request_handler_task_dispatcher.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/phy/support/resource_grid_context.h"
 #include "srsran/phy/support/shared_resource_grid.h"
 #include "srsran/support/rtsan.h"
@@ -43,7 +46,11 @@ void uplink_request_handler_task_dispatcher::handle_prach_occasion(const prach_b
 {
   // Do not process if stop was requested.
   auto token = stop_manager.get_token();
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(token.is_stop_requested())) ? 1 : 0)) != 0) {
+#else
   if (SRSRAN_UNLIKELY(token.is_stop_requested())) {
+#endif
     return;
   }
 

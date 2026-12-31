@@ -21,6 +21,9 @@
  */
 
 #include "radio_zmq_rx_stream.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/srsvec/conversion.h"
 
 using namespace srsran;
@@ -51,7 +54,11 @@ radio_zmq_rx_stream::radio_zmq_rx_stream(void*                         zmq_conte
         zmq_context, channel_description, notification_handler, async_executor_));
 
     // Check if the channel construction was successful.
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!channel->is_successful()) ? 1 : 0)) != 0) {
+#else
     if (!channel->is_successful()) {
+#endif
       return;
     }
   }

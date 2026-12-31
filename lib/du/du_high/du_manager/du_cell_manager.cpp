@@ -21,6 +21,9 @@
  */
 
 #include "du_cell_manager.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "converters/asn1_sys_info_packer.h"
 #include "converters/scheduler_configuration_helpers.h"
 #include "srsran/du/du_cell_config_validation.h"
@@ -47,7 +50,11 @@ static void fill_si_scheduler_config(si_scheduling_update_request&        req,
   for (const auto& si_msg : si_messages) {
     size_t si_msg_len = si_msg.front().length();
     // If the SI message has multiple segments, check that all segments have the same length.
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((si_msg.size() > 1) ? 1 : 0)) != 0) {
+#else
     if (si_msg.size() > 1) {
+#endif
       if (!std::all_of(si_msg.begin(), si_msg.end(), [si_msg_len](const byte_buffer& si_msg_) {
             return si_msg_.length() == si_msg_len;
           })) {

@@ -21,6 +21,9 @@
  */
 
 #include "du_ue_ric_configuration_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/ran/band_helper.h"
 #include "srsran/scheduler/config/scheduler_expert_config.h"
 #include "srsran/support/async/execute_on_blocking.h"
@@ -54,7 +57,11 @@ manual_event<du_mac_sched_control_config_response>& du_ue_ric_configuration_proc
 {
   // Find UE context based on F1AP UE ID.
   ue = ue_mng.find_f1ap_ue_id(request.ue_id);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue == nullptr) ? 1 : 0)) != 0) {
+#else
   if (ue == nullptr) {
+#endif
     du_mac_sched_control_config_response fail{false, false, false};
     ue_config_completed.set(fail);
     return ue_config_completed;

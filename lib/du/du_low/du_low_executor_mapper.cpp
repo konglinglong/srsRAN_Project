@@ -21,6 +21,9 @@
  */
 
 #include "srsran/du/du_low/du_low_executor_mapper.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/adt/mpmc_queue.h"
 #include "srsran/phy/upper/upper_phy_execution_configuration.h"
 #include "srsran/support/executors/executor_decoration_factory.h"
@@ -45,7 +48,11 @@ struct executor_decorator {
                           const std::string&                 exec_name = "",
                           Tracer*                            tracer    = nullptr)
   {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not is_sync and not tracing_enabled and not metrics_channel_registry and not throttle_thres) ? 1 : 0)) != 0) {
+#else
     if (not is_sync and not tracing_enabled and not metrics_channel_registry and not throttle_thres) {
+#endif
       // No decoration needed, return the original executor.
       return exec;
     }

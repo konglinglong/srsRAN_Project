@@ -21,6 +21,9 @@
  */
 
 #include "ue_transaction_info_release_routine.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../ngap_repository.h"
 #include "srsran/adt/scope_exit.h"
 #include "srsran/ran/cause/e1ap_cause.h"
@@ -57,7 +60,11 @@ void ue_transaction_info_release_routine::operator()(coro_context<async_task<voi
   // Run NG Reset to signal to the AMF the reset of UEs.
   for (plmn_id_it = ng_reset_per_plmn.begin(); plmn_id_it != ng_reset_per_plmn.end(); ++plmn_id_it) {
     ngap = ngap_db.find_ngap(plmn_id_it->first);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ngap == nullptr) ? 1 : 0)) != 0) {
+#else
     if (ngap == nullptr) {
+#endif
       logger.debug("Skipping NGReset. Cause: NGAP not found for plmn={}", plmn_id_it->first);
       continue;
     }

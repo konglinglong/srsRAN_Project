@@ -21,6 +21,9 @@
  */
 
 #include "cu_up_processor_repository.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "cu_up_processor_config.h"
 #include "cu_up_processor_factory.h"
 #include "srsran/cu_cp/cu_cp_configuration.h"
@@ -34,7 +37,11 @@ cu_up_processor_repository::cu_up_processor_repository(cu_up_repository_config c
 cu_up_index_t cu_up_processor_repository::add_cu_up(std::unique_ptr<e1ap_message_notifier> e1ap_tx_pdu_notifier)
 {
   cu_up_index_t cu_up_index = allocate_cu_up_index();
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((cu_up_index == cu_up_index_t::invalid) ? 1 : 0)) != 0) {
+#else
   if (cu_up_index == cu_up_index_t::invalid) {
+#endif
     logger.warning("CU-UP connection failed. Cause: Maximum number of CU-UPs connected ({})",
                    cfg.cu_cp.admission.max_nof_cu_ups);
     fmt::print(

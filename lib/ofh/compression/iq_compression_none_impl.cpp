@@ -21,6 +21,9 @@
  */
 
 #include "iq_compression_none_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "packing_utils_generic.h"
 #include "quantizer.h"
 #include "srsran/ofh/compression/compression_properties.h"
@@ -97,7 +100,11 @@ void iq_compression_none_impl::decompress(span<cbf16_t>                output,
 
 void iq_compression_none_impl::log_post_quantization_rms(span<const int16_t> samples)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(logger.debug.enabled() && !samples.empty())) ? 1 : 0)) != 0) {
+#else
   if (SRSRAN_UNLIKELY(logger.debug.enabled() && !samples.empty())) {
+#endif
     // Calculate and print RMS of quantized samples. Accumulate in 64-bit to avoid signed overflow.
     int64_t sum_squares = srsvec::dot_prod(samples, samples, int64_t{0});
     float   rms         = std::sqrt(static_cast<float>(sum_squares) / samples.size());

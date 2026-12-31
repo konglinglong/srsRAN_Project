@@ -21,6 +21,9 @@
  */
 
 #include "cu_up_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "cu_up_manager_impl.h"
 #include "ngu_session_manager_impl.h"
 #include "routines/cu_up_setup_routine.h"
@@ -113,7 +116,11 @@ cu_up::cu_up(const cu_up_config& config_, const cu_up_dependencies& dependencies
   // is called when new NG-U DL PDUs are received.
   for (gtpu_gateway* gw : dependencies.ngu_gws) {
     std::unique_ptr<gtpu_tnl_pdu_session> ngu_session = gw->create(gw_data_gtpu_demux_adapter);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ngu_session == nullptr) ? 1 : 0)) != 0) {
+#else
     if (ngu_session == nullptr) {
+#endif
       report_error("Unable to allocate the required NG-U network resources");
     }
     ngu_sessions.push_back(std::move(ngu_session));

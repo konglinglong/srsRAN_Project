@@ -21,6 +21,9 @@
  */
 
 #include "ue_configuration_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../converters/asn1_rrc_config_helpers.h"
 #include "../converters/scheduler_configuration_helpers.h"
 #include "srsran/mac/mac_ue_configurator.h"
@@ -51,7 +54,11 @@ void ue_configuration_procedure::operator()(coro_context<async_task<f1ap_ue_cont
   // > Flush any buffering F1-U bearers when HO is finalized.
   // > We do this before checking for changes in the config, as the RRC reconfiguration complete indicator
   // > may not change the configuration.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((request.rrc_recfg_complete_ind) ? 1 : 0)) != 0) {
+#else
   if (request.rrc_recfg_complete_ind) {
+#endif
     handle_rrc_reconfiguration_complete_ind();
   }
 

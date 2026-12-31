@@ -21,6 +21,9 @@
  */
 
 #include "rlc_pcap_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "pcap_dlts.h"
 #include <netinet/in.h>
 
@@ -64,7 +67,11 @@ void rlc_pcap_impl::close()
 
 void rlc_pcap_impl::push_pdu(const pcap_rlc_pdu_context& context, const span<uint8_t> pdu)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!is_write_enabled() || pdu.empty()) ? 1 : 0)) != 0) {
+#else
   if (!is_write_enabled() || pdu.empty()) {
+#endif
     return;
   }
 

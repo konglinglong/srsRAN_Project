@@ -21,6 +21,9 @@
  */
 
 #include "f1ap_configuration_helpers.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "asn1_rrc_config_helpers.h"
 #include "asn1_sys_info_packer.h"
 #include "srsran/asn1/rrc_nr/bcch_dl_sch_msg.h"
@@ -90,7 +93,11 @@ du_served_cell_info srsran::srs_du::make_f1ap_du_cell_info(const du_cell_config&
   serv_cell.duplx_mode = du_cfg.tdd_ul_dl_cfg_common.has_value() ? duplex_mode::TDD : duplex_mode::FDD;
   serv_cell.scs_common = du_cfg.scs_common;
   serv_cell.dl_carrier = du_cfg.dl_carrier;
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((serv_cell.duplx_mode == duplex_mode::FDD) ? 1 : 0)) != 0) {
+#else
   if (serv_cell.duplx_mode == duplex_mode::FDD) {
+#endif
     serv_cell.ul_carrier = du_cfg.ul_carrier;
   }
   serv_cell.packed_meas_time_cfg = make_asn1_meas_time_cfg_buffer(du_cfg);

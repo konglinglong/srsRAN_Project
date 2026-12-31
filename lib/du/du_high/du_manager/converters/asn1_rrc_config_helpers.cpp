@@ -21,6 +21,9 @@
  */
 
 #include "asn1_rrc_config_helpers.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "asn1_csi_meas_config_helpers.h"
 #include "srsran/asn1/asn1_diff_utils.h"
 #include "srsran/ran/band_helper.h"
@@ -56,7 +59,11 @@ static rlc_bearer_cfg_s make_asn1_rrc_rlc_bearer(const rlc_bearer_config& cfg)
   out.lc_ch_id = cfg.lcid;
 
   out.served_radio_bearer_present = true;
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((is_srb(cfg.lcid)) ? 1 : 0)) != 0) {
+#else
   if (is_srb(cfg.lcid)) {
+#endif
     out.served_radio_bearer.set_srb_id() = srb_id_to_uint(to_srb_id(cfg.lcid));
   } else {
     out.served_radio_bearer.set_drb_id() = drb_id_to_uint(*cfg.drb_id);

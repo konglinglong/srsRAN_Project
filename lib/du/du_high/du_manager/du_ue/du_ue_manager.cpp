@@ -21,6 +21,9 @@
  */
 
 #include "du_ue_manager.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../procedures/du_ue_reset_procedure.h"
 #include "../procedures/du_ue_ric_configuration_procedure.h"
 #include "../procedures/ue_configuration_procedure.h"
@@ -61,7 +64,11 @@ du_ue_index_t du_ue_manager::find_unused_du_ue_index()
 void du_ue_manager::handle_ue_create_request(const ul_ccch_indication_message& msg)
 {
   du_ue_index_t ue_idx_candidate = find_unused_du_ue_index();
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue_idx_candidate == INVALID_DU_UE_INDEX) ? 1 : 0)) != 0) {
+#else
   if (ue_idx_candidate == INVALID_DU_UE_INDEX) {
+#endif
     logger.warning("No available UE index for UE creation");
     return;
   }

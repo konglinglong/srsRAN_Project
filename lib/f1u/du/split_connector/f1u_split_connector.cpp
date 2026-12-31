@@ -21,6 +21,9 @@
  */
 
 #include "f1u_split_connector.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/f1u/split_connector/f1u_session_manager_factory.h"
 #include "srsran/ran/rb_id.h"
 
@@ -30,7 +33,11 @@ using namespace srs_du;
 expected<std::string> f1u_split_gateway_du_bearer::get_bind_address() const
 {
   std::string ip_address;
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not udp_session.get_bind_address(ip_address)) ? 1 : 0)) != 0) {
+#else
   if (not udp_session.get_bind_address(ip_address)) {
+#endif
     return make_unexpected(default_error_t{});
   }
   return ip_address;

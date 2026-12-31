@@ -21,6 +21,9 @@
  */
 
 #include "srsran/e2/gateways/e2_network_client_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/asn1/e2ap/e2ap.h"
 #include "srsran/e2/e2_messages.h"
 #include "srsran/gateways/sctp_network_client_factory.h"
@@ -48,7 +51,11 @@ public:
     // Unpack E2AP PDU.
     asn1::cbit_ref bref(sdu);
     e2_message     msg;
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((msg.pdu.unpack(bref) != asn1::SRSASN_SUCCESS) ? 1 : 0)) != 0) {
+#else
     if (msg.pdu.unpack(bref) != asn1::SRSASN_SUCCESS) {
+#endif
       logger.error("Couldn't unpack E2AP PDU");
       return false;
     }

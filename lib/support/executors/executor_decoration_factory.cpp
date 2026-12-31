@@ -21,6 +21,9 @@
  */
 
 #include "srsran/support/executors/executor_decoration_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/executors/executor_throttler.h"
 #include "srsran/support/executors/executor_tracer.h"
@@ -69,7 +72,11 @@ static void make_executor_decorator_helper(std::unique_ptr<task_executor>&   res
                                            const std::optional<FirstPolicy>& first_policy,
                                            const Policies&... policies)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not first_policy.has_value()) ? 1 : 0)) != 0) {
+#else
   if (not first_policy.has_value()) {
+#endif
     // Skip this policy.
     make_executor_decorator_helper(result, std::forward<ComposedExecutor>(exec), policies...);
     return;

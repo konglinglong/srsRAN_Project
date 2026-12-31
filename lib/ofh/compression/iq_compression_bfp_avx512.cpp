@@ -21,6 +21,9 @@
  */
 
 #include "iq_compression_bfp_avx512.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "avx512_helpers.h"
 #include "packing_utils_avx512.h"
 #include "quantizer.h"
@@ -70,7 +73,11 @@ void iq_compression_bfp_avx512::compress(span<uint8_t>                buffer,
                                          const ru_compression_params& params)
 {
   // Use generic implementation if AVX512 utils don't support requested bit width.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!mm512::iq_width_packing_supported(params.data_width)) ? 1 : 0)) != 0) {
+#else
   if (!mm512::iq_width_packing_supported(params.data_width)) {
+#endif
     iq_compression_bfp_impl::compress(buffer, iq_data, params);
     return;
   }

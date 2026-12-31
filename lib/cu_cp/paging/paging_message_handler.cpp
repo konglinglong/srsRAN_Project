@@ -21,6 +21,9 @@
  */
 
 #include "paging_message_handler.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../du_processor/du_processor_repository.h"
 #include "srsran/cu_cp/cu_cp_types.h"
 #include "srsran/ran/tac.h"
@@ -41,7 +44,11 @@ void paging_message_handler::handle_paging_message(const cu_cp_paging_message& m
     paging_sent |= handle_du_paging_message(du_idx, msg);
   }
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not paging_sent) ? 1 : 0)) != 0) {
+#else
   if (not paging_sent) {
+#endif
     logger.warning("No DU processor was able to handle the paging message");
   }
 }

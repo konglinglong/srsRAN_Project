@@ -21,6 +21,9 @@
  */
 
 #include "radio_uhd_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "radio_uhd_device.h"
 #include <thread>
 #include <uhd/utils/thread_priority.h>
@@ -32,7 +35,11 @@ bool radio_session_uhd_impl::set_time_to_gps_time()
   const std::string sensor_name = "gps_time";
 
   std::vector<std::string> sensors;
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!device.get_mboard_sensor_names(sensors)) ? 1 : 0)) != 0) {
+#else
   if (!device.get_mboard_sensor_names(sensors)) {
+#endif
     fmt::print("Error: failed to read sensors. {}\n", device.get_error_message());
     return false;
   }

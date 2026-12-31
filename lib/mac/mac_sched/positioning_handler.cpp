@@ -21,7 +21,15 @@
  */
 
 #include "positioning_handler.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/support/async/async_no_op_task.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+namespace {
+[[maybe_unused]] const uint32_t srsran_ran_p7_anchor_value = srsran_ran_zig_p7_anchor();
+} // namespace
+#endif
 
 #ifndef SRSRAN_HAS_ENTERPRISE
 

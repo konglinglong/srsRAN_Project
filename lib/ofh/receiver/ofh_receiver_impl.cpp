@@ -21,6 +21,9 @@
  */
 
 #include "ofh_receiver_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "ofh_message_receiver_task_dispatcher.h"
 #include "srsran/ofh/ethernet/ethernet_properties.h"
 
@@ -114,7 +117,11 @@ receiver_impl::receiver_impl(const receiver_config& config, receiver_impl_depend
   window_checker(config.are_metrics_enabled, config.rx_timing_params),
   symbol_boundary_dispatcher([](closed_rx_window_handler& handler, rx_window_checker& checker) {
     std::vector<ota_symbol_boundary_notifier*> handlers;
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!checker.disabled()) ? 1 : 0)) != 0) {
+#else
     if (!checker.disabled()) {
+#endif
       handlers.push_back(&checker);
     }
     handlers.push_back(&handler);

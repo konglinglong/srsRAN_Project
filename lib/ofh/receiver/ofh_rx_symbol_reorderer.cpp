@@ -21,6 +21,9 @@
  */
 
 #include "ofh_rx_symbol_reorderer.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/phy/support/shared_resource_grid.h"
 
 using namespace srsran;
@@ -34,7 +37,11 @@ void rx_symbol_reorderer::on_new_uplink_symbol(const uplane_rx_symbol_context& c
       uplink_symbol_repo->update_rx_symbol_and_compute_symbols_to_notify(context.slot, context.symbol, is_valid);
 
   // No symbols to notify.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!symbols) ? 1 : 0)) != 0) {
+#else
   if (!symbols) {
+#endif
     return;
   }
 

@@ -21,6 +21,9 @@
  */
 
 #include "ofh_message_transmitter_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/adt/static_vector.h"
 #include "srsran/instrumentation/traces/ofh_traces.h"
 
@@ -50,7 +53,11 @@ message_transmitter_impl::message_transmitter_impl(srslog::basic_logger&        
 
 void message_transmitter_impl::transmit_frame_burst(span<span<const uint8_t>> frame_burst)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((frame_burst.empty()) ? 1 : 0)) != 0) {
+#else
   if (frame_burst.empty()) {
+#endif
     return;
   }
 

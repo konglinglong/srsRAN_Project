@@ -21,6 +21,9 @@
  */
 
 #include "ofh_receiver_factories.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "ofh_data_flow_uplane_uplink_data_impl.h"
 #include "ofh_data_flow_uplane_uplink_prach_impl.h"
 #include "ofh_receiver_impl.h"
@@ -141,7 +144,11 @@ resolve_receiver_dependencies(const receiver_config&                            
   auto& msg_rx_dependencies  = dependencies.msg_rx_dependencies;
   msg_rx_dependencies.logger = &logger;
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((receiver_cfg.ignore_ecpri_payload_size_field) ? 1 : 0)) != 0) {
+#else
   if (receiver_cfg.ignore_ecpri_payload_size_field) {
+#endif
     msg_rx_dependencies.ecpri_decoder =
         ecpri::create_ecpri_packet_decoder_ignoring_payload_size(logger, receiver_cfg.sector);
   } else {

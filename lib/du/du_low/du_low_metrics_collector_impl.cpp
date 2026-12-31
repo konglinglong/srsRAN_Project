@@ -21,6 +21,9 @@
  */
 
 #include "du_low_metrics_collector_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/du/du_low/du_low_metrics.h"
 
 using namespace srsran;
@@ -28,7 +31,11 @@ using namespace srs_du;
 
 void du_low_metrics_collector_impl::collect_metrics(du_low_metrics& metrics)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((upper_phy_collector == nullptr) ? 1 : 0)) != 0) {
+#else
   if (upper_phy_collector == nullptr) {
+#endif
     return;
   }
 

@@ -21,6 +21,9 @@
  */
 
 #include "srsran/f1u/local_connector/f1u_local_connector.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/ran/rb_id.h"
 
 using namespace srsran;
@@ -50,7 +53,11 @@ void f1u_local_connector::attach_dl_teid(const up_transport_layer_info& ul_up_tn
                                          const up_transport_layer_info& dl_up_tnl_info)
 {
   std::unique_lock<std::mutex> lock(map_mutex);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((cu_map.find(ul_up_tnl_info.gtp_teid) == cu_map.end()) ? 1 : 0)) != 0) {
+#else
   if (cu_map.find(ul_up_tnl_info.gtp_teid) == cu_map.end()) {
+#endif
     logger_cu.warning("Could not find UL GTP Tunnel at CU-CP to connect. UL GTP Tunnel={}, DL GTP Tunnel={}",
                       ul_up_tnl_info,
                       dl_up_tnl_info);

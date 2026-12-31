@@ -21,9 +21,17 @@
  */
 
 #include "f1ap_du_ue.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "du/procedures/f1ap_du_ue_context_modification_procedure.h"
 #include "du/procedures/f1ap_du_ue_context_setup_procedure.h"
 #include "srsran/f1ap/du/f1ap_du_ue_config.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+namespace {
+[[maybe_unused]] const uint32_t srsran_ran_p7_anchor_value = srsran_ran_zig_p7_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_du;

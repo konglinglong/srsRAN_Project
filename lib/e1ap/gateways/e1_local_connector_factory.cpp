@@ -21,6 +21,9 @@
  */
 
 #include "srsran/e1ap/gateways/e1_local_connector_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/cu_cp/cu_cp_e1_handler.h"
 #include "srsran/e1ap/common/e1ap_message.h"
 #include "srsran/e1ap/gateways/e1_network_client_factory.h"
@@ -47,7 +50,11 @@ public:
   {
     byte_buffer   buf;
     asn1::bit_ref bref(buf);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((msg.pdu.pack(bref) != asn1::SRSASN_SUCCESS) ? 1 : 0)) != 0) {
+#else
     if (msg.pdu.pack(bref) != asn1::SRSASN_SUCCESS) {
+#endif
       logger.error("Failed to pack PDU");
     } else {
       pcap_writer.push_pdu(std::move(buf));

@@ -21,6 +21,9 @@
  */
 
 #include "f1ap_cu_ue_context.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/f1ap/f1ap_message.h"
 
@@ -38,7 +41,11 @@ void f1ap_ue_context::handle_dl_rrc_message(const f1ap_dl_rrc_message& msg, f1ap
   dl_rrc_msg->srb_id                           = static_cast<uint8_t>(srb_id_to_uint(msg.srb_id));
   dl_rrc_msg->rrc_container                    = msg.rrc_container.copy();
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((pending_old_ue_id.has_value()) ? 1 : 0)) != 0) {
+#else
   if (pending_old_ue_id.has_value()) {
+#endif
     // If the UE requests to reestablish RRC connection in the last serving gNB-DU, the DL RRC MESSAGE TRANSFER message
     // shall include old gNB-DU UE F1AP ID, see TS 38.401 section 8.7.
     dl_rrc_msg->old_gnb_du_ue_f1ap_id_present = true;

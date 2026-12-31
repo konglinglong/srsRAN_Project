@@ -21,6 +21,9 @@
  */
 
 #include "mac_test_mode_adapter.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../adapters/du_high_adapter_factories.h"
 #include "mac_test_mode_helpers.h"
 #include "srsran/adt/ring_buffer.h"
@@ -102,7 +105,11 @@ void mac_test_mode_cell_adapter::handle_slot_indication(const mac_cell_timing_co
     // auto-generation of CRC/UCI indication is enabled.
     slot_point sl_rx = context.sl_tx - test_ue_cfg.auto_ack_indication_delay.value();
     const auto entry = history.read(sl_rx);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((entry != nullptr) ? 1 : 0)) != 0) {
+#else
     if (entry != nullptr) {
+#endif
       // Handle auto-generation of pending CRC indications.
       if (not entry->puschs.empty()) {
         mac_crc_indication_message crc_ind{};

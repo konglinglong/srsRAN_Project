@@ -21,6 +21,9 @@
  */
 
 #include "lower_phy_sector_metrics_collector.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/phy/lower/lower_phy_baseband_metrics.h"
 #include "srsran/ru/sdr/ru_sdr_metrics.h"
 #include "srsran/support/math/math_utils.h"
@@ -32,7 +35,11 @@ void lower_phy_sector_metrics_collector::on_new_transmit_metrics(const lower_phy
   std::lock_guard<std::mutex> lock(tx_mutex);
   tx_avg_power.update(metrics.avg_power);
   tx_peak_power.update(metrics.peak_power);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!tx_clipping.has_value()) ? 1 : 0)) != 0) {
+#else
   if (!tx_clipping.has_value()) {
+#endif
     tx_clipping = metrics.clipping;
   } else {
     tx_clipping->first += metrics.clipping->first;

@@ -21,6 +21,9 @@
  */
 
 #include "scheduler_configuration_helpers.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../du_ue/du_ue.h"
 #include "srsran/du/du_cell_config.h"
 #include "srsran/scheduler/config/logical_channel_config_factory.h"
@@ -37,7 +40,11 @@ srsran::srs_du::make_si_scheduling_info_config(const du_cell_config& du_cfg, spa
 
   std::optional<si_scheduling_config> sched_req;
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((du_cfg.si_config.has_value()) ? 1 : 0)) != 0) {
+#else
   if (du_cfg.si_config.has_value()) {
+#endif
     sched_req.emplace();
     sched_req->si_window_len_slots = du_cfg.si_config->si_window_len_slots;
     sched_req->si_messages.resize(du_cfg.si_config->si_sched_info.size());

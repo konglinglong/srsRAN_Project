@@ -21,6 +21,9 @@
  */
 
 #include "ofh_downlink_handler_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../support/logger_utils.h"
 #include "helpers.h"
 #include "srsran/instrumentation/traces/ofh_traces.h"
@@ -80,7 +83,11 @@ void downlink_handler_impl::stop()
 void downlink_handler_impl::handle_dl_data(const resource_grid_context& context, const shared_resource_grid& grid)
 {
   auto token = stop_control.get_token();
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(token.is_stop_requested())) ? 1 : 0)) != 0) {
+#else
   if (SRSRAN_UNLIKELY(token.is_stop_requested())) {
+#endif
     return;
   }
 

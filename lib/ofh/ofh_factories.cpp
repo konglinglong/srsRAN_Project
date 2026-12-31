@@ -21,6 +21,9 @@
  */
 
 #include "srsran/ofh/ofh_factories.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "ofh_sector_impl.h"
 #include "receiver/ofh_receiver_factories.h"
 #include "receiver/ofh_sequence_id_checker_impl.h"
@@ -161,7 +164,11 @@ create_txrx(const sector_configuration&                        sector_cfg,
             task_executor&                                     eth_rx_executor,
             srslog::basic_logger&                              logger)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((eth_transmitter && eth_receiver) ? 1 : 0)) != 0) {
+#else
   if (eth_transmitter && eth_receiver) {
+#endif
     // Do not proceed if both optionals are provided.
     return {std::move(*eth_transmitter), std::move(*eth_receiver)};
   }

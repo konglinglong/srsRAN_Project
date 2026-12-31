@@ -21,6 +21,9 @@
  */
 
 #include "f1ap_du_reset_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../ue_context/f1ap_du_ue_manager.h"
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/f1ap/f1ap_message.h"
@@ -60,7 +63,11 @@ async_task<void> reset_procedure::handle_reset()
   switch (msg->reset_type.type().value) {
     case reset_choice::types_opts::f1_interface:
       // Request DU to remove all UEs.
+#ifdef SRSRAN_USE_ZIG_RAN
+      if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue_mng.nof_ues() != 0) ? 1 : 0)) != 0) {
+#else
       if (ue_mng.nof_ues() != 0) {
+#endif
         return du_mng.request_reset({});
       }
       break;

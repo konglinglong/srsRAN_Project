@@ -21,6 +21,9 @@
  */
 
 #include "e2_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "e2ap_asn1_helpers.h"
 #include "procedures/e2_connection_update_procedure.h"
 #include "srsran/asn1/e2ap/e2ap.h"
@@ -73,7 +76,11 @@ async_task<e2_setup_response_message> e2_impl::handle_e2_setup_request(e2_setup_
                 id);
     std::string     ran_oid  = ran_function_item.ran_function_o_id.to_string();
     e2sm_interface* e2_iface = e2sm_mngr.get_e2sm_interface(ran_oid);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((e2_iface == nullptr) ? 1 : 0)) != 0) {
+#else
     if (e2_iface == nullptr) {
+#endif
       logger.error("No E2SM interface found for RAN OID {}", ran_oid.c_str());
       continue;
     }

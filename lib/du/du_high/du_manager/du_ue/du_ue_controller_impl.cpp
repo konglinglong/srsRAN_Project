@@ -21,6 +21,9 @@
  */
 
 #include "du_ue_controller_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/mac/mac_ue_configurator.h"
 #include "srsran/support/async/async_no_op_task.h"
 #include "srsran/support/async/execute_on_blocking.h"
@@ -56,7 +59,11 @@ public:
     // Note: The UE might have already been deleted by the time this method is called, so we need to check if it still
     // exists.
     du_ue* u = ue_db.find_ue(ue_index);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((u == nullptr) ? 1 : 0)) != 0) {
+#else
     if (u == nullptr) {
+#endif
       return;
     }
     u->handle_rlf_detection(rlf_cause::max_mac_kos_reached);

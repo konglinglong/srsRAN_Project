@@ -21,6 +21,9 @@
  */
 
 #include "o_du_high_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/fapi_adaptor/mac/mac_fapi_sector_fastpath_adaptor.h"
 #include "srsran/fapi_adaptor/mac/p7/mac_fapi_p7_sector_fastpath_adaptor.h"
 #include "srsran/mac/mac_cell_result.h"
@@ -69,7 +72,11 @@ void o_du_high_impl::start()
   logger.info("Starting DU...");
   du_hi->start();
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((e2agent) ? 1 : 0)) != 0) {
+#else
   if (e2agent) {
+#endif
     e2agent->start();
   }
 

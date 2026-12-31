@@ -21,6 +21,9 @@
  */
 
 #include "mobility_manager_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../du_processor/du_processor_repository.h"
 #include "srsran/ran/nr_cgi.h"
 
@@ -44,7 +47,11 @@ mobility_manager::mobility_manager(const mobility_manager_cfg&      cfg_,
 void mobility_manager::trigger_handover(pci_t source_pci, rnti_t rnti, pci_t target_pci)
 {
   ue_index_t ue_index = ue_mng.get_ue_index(source_pci, rnti);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue_index == ue_index_t::invalid) ? 1 : 0)) != 0) {
+#else
   if (ue_index == ue_index_t::invalid) {
+#endif
     logger.warning("Could not trigger handover, UE is invalid. rnti={} pci={}", rnti, source_pci);
     return;
   }

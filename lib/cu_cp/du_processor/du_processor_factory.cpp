@@ -21,8 +21,16 @@
  */
 
 #include "du_processor_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "du_processor_impl.h"
 #include "srsran/cu_cp/common_task_scheduler.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+namespace {
+[[maybe_unused]] const uint32_t srsran_ran_p7_anchor_value = srsran_ran_zig_p7_anchor();
+} // namespace
+#endif
 
 /// Notice this would be the only place were we include concrete class implementation files.
 

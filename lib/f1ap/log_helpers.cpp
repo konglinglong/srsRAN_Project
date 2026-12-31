@@ -21,6 +21,9 @@
  */
 
 #include "log_helpers.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "f1ap_asn1_utils.h"
 #include "srsran/support/format/custom_formattable.h"
 #include "srsran/support/format/fmt_basic_parser.h"
@@ -50,7 +53,11 @@ void srsran::log_f1ap_pdu(srslog::basic_logger&         logger,
                           const f1ap_message&           msg,
                           bool                          json_enabled)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not logger.info.enabled()) ? 1 : 0)) != 0) {
+#else
   if (not logger.info.enabled()) {
+#endif
     return;
   }
 

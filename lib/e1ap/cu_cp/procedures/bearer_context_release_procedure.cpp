@@ -21,6 +21,9 @@
  */
 
 #include "bearer_context_release_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "cu_cp/e1ap_cu_cp_impl.h"
 #include "cu_cp/ue_context/e1ap_bearer_transaction_manager.h"
 #include "cu_cp/ue_context/e1ap_cu_cp_ue_context.h"
@@ -71,7 +74,11 @@ void bearer_context_release_procedure::send_bearer_context_release_command()
 
 void bearer_context_release_procedure::handle_bearer_context_release_complete()
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((transaction_sink.successful()) ? 1 : 0)) != 0) {
+#else
   if (transaction_sink.successful()) {
+#endif
     ue_ctxt_list[ue_index].logger.log_debug("\"{}\" finalized", name());
 
   } else {

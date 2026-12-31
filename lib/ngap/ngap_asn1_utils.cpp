@@ -21,6 +21,9 @@
  */
 
 #include "ngap_asn1_utils.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/asn1/ngap/ngap.h"
 #include "srsran/asn1/ngap/ngap_pdu_contents.h"
 #include "srsran/ngap/ngap_types.h"
@@ -105,7 +108,11 @@ std::optional<ran_ue_id_t> srsran::srs_cu_cp::asn1_utils::get_ran_ue_id(const as
     case init_types::dl_ue_associated_nrppa_transport:
       return uint_to_ran_ue_id(init_msg.value.dl_ue_associated_nrppa_transport()->ran_ue_ngap_id);
     case init_types::error_ind:
+#ifdef SRSRAN_USE_ZIG_RAN
+      if (srsran_ran_zig_p7_bool_identity(static_cast<double>((init_msg.value.error_ind()->ran_ue_ngap_id_present) ? 1 : 0)) != 0) {
+#else
       if (init_msg.value.error_ind()->ran_ue_ngap_id_present) {
+#endif
         return uint_to_ran_ue_id(init_msg.value.error_ind()->ran_ue_ngap_id);
       }
       break;

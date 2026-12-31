@@ -21,6 +21,9 @@
  */
 
 #include "srsran/f1ap/gateways/f1c_network_client_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/asn1/f1ap/f1ap.h"
 #include "srsran/f1ap/f1ap_message.h"
 #include "srsran/gateways/sctp_network_client_factory.h"
@@ -47,7 +50,11 @@ public:
     // Unpack F1AP PDU.
     asn1::cbit_ref bref(sdu);
     f1ap_message   msg;
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((msg.pdu.unpack(bref) != asn1::SRSASN_SUCCESS) ? 1 : 0)) != 0) {
+#else
     if (msg.pdu.unpack(bref) != asn1::SRSASN_SUCCESS) {
+#endif
       logger.error("Couldn't unpack F1AP PDU");
       return false;
     }

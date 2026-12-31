@@ -21,6 +21,9 @@
  */
 
 #include "f1ap_asn1_converters.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/asn1/f1ap/f1ap_ies.h"
 #include "srsran/ran/band_helper.h"
 
@@ -43,7 +46,11 @@ served_cell_info_s srsran::srs_du::make_asn1_served_cell_info(const du_served_ce
       MHz_to_bs_channel_bandwidth(served_cell.dl_carrier.carrier_bw_mhz), served_cell.scs_common, freq_range);
   const double absolute_freq_point_a = band_helper::get_abs_freq_point_a_from_f_ref(
       band_helper::nr_arfcn_to_freq(served_cell.dl_carrier.arfcn_f_ref), nof_crbs, served_cell.scs_common);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((served_cell.duplx_mode == duplex_mode::TDD) ? 1 : 0)) != 0) {
+#else
   if (served_cell.duplx_mode == duplex_mode::TDD) {
+#endif
     tdd_info_s& tdd           = f1ap_cell.nr_mode_info.set_tdd();
     tdd.nr_freq_info.nr_arfcn = band_helper::freq_to_nr_arfcn(absolute_freq_point_a);
     tdd.nr_freq_info.freq_band_list_nr.resize(1);

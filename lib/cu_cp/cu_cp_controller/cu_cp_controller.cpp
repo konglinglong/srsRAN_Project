@@ -21,6 +21,9 @@
  */
 
 #include "cu_cp_controller.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../cu_up_processor/cu_up_processor_repository.h"
 #include "../du_processor/du_processor_repository.h"
 #include "srsran/ran/plmn_identity.h"
@@ -49,7 +52,11 @@ void cu_cp_controller::stop()
   // Note: Called from separate outer thread.
   {
     std::lock_guard<std::mutex> lock(mutex);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not running) ? 1 : 0)) != 0) {
+#else
     if (not running) {
+#endif
       return;
     }
   }

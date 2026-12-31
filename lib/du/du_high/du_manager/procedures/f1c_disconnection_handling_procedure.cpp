@@ -21,6 +21,9 @@
  */
 
 #include "f1c_disconnection_handling_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../du_cell_manager.h"
 #include "du_cell_stop_procedure.h"
 #include "du_setup_procedure.h"
@@ -43,7 +46,11 @@ void f1c_disconnection_handling_procedure::operator()(coro_context<async_task<vo
   // Stop all cells.
   // Note: Do not delete the cells until the FAPI supports stop.
   for (; i != ctxt.cell_mng.nof_cells(); ++i) {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ctxt.cell_mng.is_cell_active(to_du_cell_index(i))) ? 1 : 0)) != 0) {
+#else
     if (ctxt.cell_mng.is_cell_active(to_du_cell_index(i))) {
+#endif
       CORO_AWAIT(launch_async<du_cell_stop_procedure>(ctxt.ue_mng,
                                                       ctxt.cell_mng,
                                                       ctxt.params,

@@ -21,6 +21,9 @@
  */
 
 #include "srsran/support/cpu_architecture_info.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/adt/interval.h"
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/format/fmt_to_c_str.h"
@@ -67,7 +70,11 @@ cpu_architecture_info::cpu_description cpu_architecture_info::discover_cpu_archi
   CPU_ZERO(&cpuset);
   cpuinfo.allowed_cpus.resize(CPU_SETSIZE);
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((::sched_getaffinity(0, sizeof(cpuset), &cpuset) == 0) ? 1 : 0)) != 0) {
+#else
   if (::sched_getaffinity(0, sizeof(cpuset), &cpuset) == 0) {
+#endif
     cpuinfo.nof_available_cpus = CPU_COUNT(&cpuset);
     // Save bitmask of CPUs the calling thread is allowed to run on.
     for (unsigned i = 0; i != CPU_SETSIZE; ++i) {

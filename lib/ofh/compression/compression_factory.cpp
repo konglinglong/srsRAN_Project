@@ -21,6 +21,9 @@
  */
 
 #include "srsran/ofh/compression/compression_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "iq_compression_bfp_impl.h"
 #include "iq_compression_death_impl.h"
 #include "iq_compression_none_impl.h"
@@ -40,6 +43,11 @@
 #include "iq_compression_bfp_neon.h"
 #include "iq_compression_none_neon.h"
 #endif // __ARM_NEON
+#ifdef SRSRAN_USE_ZIG_RAN
+namespace {
+[[maybe_unused]] const uint32_t srsran_ran_p7_anchor_value = srsran_ran_zig_p7_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 using namespace ofh;

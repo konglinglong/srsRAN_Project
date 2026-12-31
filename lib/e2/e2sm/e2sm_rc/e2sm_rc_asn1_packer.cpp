@@ -21,6 +21,9 @@
  */
 
 #include "e2sm_rc_asn1_packer.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "e2sm_rc_control_service_impl.h"
 
 using namespace asn1::e2ap;
@@ -62,7 +65,11 @@ e2sm_rc_asn1_packer::handle_packed_ric_control_request(const asn1::e2ap::ric_ctr
   ric_control_request.ric_call_process_id_present  = req->ric_call_process_id_present;
   ric_control_request.ric_ctrl_ack_request_present = req->ric_ctrl_ack_request_present;
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ric_control_request.ric_call_process_id_present) ? 1 : 0)) != 0) {
+#else
   if (ric_control_request.ric_call_process_id_present) {
+#endif
     ric_control_request.ric_call_process_id = req->ric_call_process_id.to_number();
   }
 

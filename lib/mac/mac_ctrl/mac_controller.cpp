@@ -21,6 +21,9 @@
  */
 
 #include "mac_controller.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../rnti_manager.h"
 #include "mac_ue_removal_procedure.h"
 #include "ue_creation_procedure.h"
@@ -116,7 +119,11 @@ rnti_t mac_controller::add_ue(du_ue_index_t ue_index, du_cell_index_t cell_index
 {
   srsran_assert(is_du_ue_index_valid(ue_index), "Invalid ue_index={}", fmt::underlying(ue_index));
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue_db.contains(ue_index)) ? 1 : 0)) != 0) {
+#else
   if (ue_db.contains(ue_index)) {
+#endif
     // UE already existed with same ue_index.
     return rnti_t::INVALID_RNTI;
   }

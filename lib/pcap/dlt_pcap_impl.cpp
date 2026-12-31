@@ -21,6 +21,9 @@
  */
 
 #include "dlt_pcap_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "pcap_dlts.h"
 #include "srsran/adt/byte_buffer.h"
 
@@ -52,7 +55,11 @@ void dlt_pcap_impl::close()
 
 void dlt_pcap_impl::push_pdu(const_span<uint8_t> pdu)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not is_write_enabled() or pdu.empty()) ? 1 : 0)) != 0) {
+#else
   if (not is_write_enabled() or pdu.empty()) {
+#endif
     // skip.
     return;
   }

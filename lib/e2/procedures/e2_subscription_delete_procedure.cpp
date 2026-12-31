@@ -21,6 +21,9 @@
  */
 
 #include "e2_subscription_delete_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 using namespace srsran;
 using namespace asn1::e2ap;
 
@@ -47,7 +50,11 @@ void e2_subscription_delete_procedure::operator()(coro_context<async_task<void>>
 
   e2_subscribe_delete_response_message response;
   response = subscription_mngr.handle_subscription_delete(request);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((response.success) ? 1 : 0)) != 0) {
+#else
   if (response.success) {
+#endif
     subscription_mngr.stop_subscription(request->ric_request_id, event_manager, request);
     send_e2_subscription_delete_response(response);
   } else {

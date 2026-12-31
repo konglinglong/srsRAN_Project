@@ -21,6 +21,9 @@
  */
 
 #include "radio_uhd_rx_stream.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/srsvec/zero.h"
 
 using namespace srsran;
@@ -87,7 +90,11 @@ radio_uhd_rx_stream::radio_uhd_rx_stream(uhd::usrp::multi_usrp::sptr& usrp,
 
 bool radio_uhd_rx_stream::start(const uhd::time_spec_t& time_spec)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!is_init_successful) ? 1 : 0)) != 0) {
+#else
   if (!is_init_successful) {
+#endif
     return false;
   }
 

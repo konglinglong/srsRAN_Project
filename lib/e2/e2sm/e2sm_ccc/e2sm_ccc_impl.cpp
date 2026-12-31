@@ -21,6 +21,9 @@
  */
 
 #include "e2sm_ccc_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/asn1/asn1_utils.h"
 #include "srsran/asn1/e2sm/e2sm_ccc.h"
 #include "srsran/e2/e2sm/e2sm.h"
@@ -54,7 +57,11 @@ e2sm_ccc_impl::get_e2sm_report_service(const srsran::byte_buffer& action_definit
 
 bool e2sm_ccc_impl::add_e2sm_control_service(std::unique_ptr<e2sm_control_service> control_service)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((control_service == nullptr) ? 1 : 0)) != 0) {
+#else
   if (control_service == nullptr) {
+#endif
     return false;
   }
   // Only 2 control service styles are defined.

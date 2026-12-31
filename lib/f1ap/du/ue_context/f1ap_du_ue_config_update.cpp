@@ -21,6 +21,9 @@
  */
 
 #include "f1ap_du_ue_config_update.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../f1ap_du_metrics_collector_impl.h"
 
 using namespace srsran;
@@ -39,7 +42,11 @@ f1ap_ue_creation_response srsran::srs_du::create_f1ap_ue(const f1ap_ue_creation_
 
   // Create an F1c bearer for each requested SRB.
   for (const f1c_bearer_to_addmod& srb : req.f1c_bearers_to_add) {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((srb.srb_id == srb_id_t::srb0) ? 1 : 0)) != 0) {
+#else
     if (srb.srb_id == srb_id_t::srb0) {
+#endif
       u.bearers.add_srb0_f1c_bearer(*srb.rx_sdu_notifier, ue_pcell.nr_cgi, req.du_cu_rrc_container, ev_mng);
     } else {
       u.bearers.add_f1c_bearer(srb.srb_id, *srb.rx_sdu_notifier);

@@ -21,6 +21,9 @@
  */
 
 #include "srsran/adt/noop_functor.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/du/du_high/du_high_clock_controller.h"
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/executors/task_executor.h"
@@ -38,7 +41,11 @@ slot_point_extended get_init_slot_tx_ext(slot_point sl_tx, slot_point_extended m
   static const int    max_slot_diff = sl_tx.nof_slots_per_hyper_system_frame() / 2;
   slot_point_extended curr_count{sl_tx, master_sl_tx.hyper_sfn()};
   int                 diff = curr_count - master_sl_tx;
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((diff < -max_slot_diff) ? 1 : 0)) != 0) {
+#else
   if (diff < -max_slot_diff) {
+#endif
     // This new cell is a bit ahead of the master cell and there was SFN rollover.
     curr_count += sl_tx.nof_slots_per_hyper_system_frame();
   } else if (diff > max_slot_diff) {

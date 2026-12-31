@@ -21,6 +21,9 @@
  */
 
 #include "srsran/support/sysinfo.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include <charconv>
 #include <fstream>
 #include <string>
@@ -36,7 +39,11 @@ bool srsran::check_cpu_governor(srslog::basic_logger& logger)
     std::string filename = fmt::format("{}{}{}", filename_base, i, "/cpufreq/scaling_governor");
 
     std::ifstream input(filename);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((input.fail()) ? 1 : 0)) != 0) {
+#else
     if (input.fail()) {
+#endif
       logger.warning("Could not check scaling governor. filename={} error={}", filename, ::strerror(errno));
       return false;
     }

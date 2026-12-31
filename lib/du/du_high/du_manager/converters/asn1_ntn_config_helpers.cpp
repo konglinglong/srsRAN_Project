@@ -21,6 +21,9 @@
  */
 
 #include "asn1_ntn_config_helpers.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace asn1::rrc_nr;
 
@@ -44,7 +47,11 @@ sib19_r17_s srsran::srs_du::make_asn1_rrc_cell_sib19(const sib19_info& sib19_par
   sib19.ntn_cfg_r17.ta_report_r17_present           = false;
 
   // Cell-specific-k-offset.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((sib19_params.cell_specific_koffset.has_value()) ? 1 : 0)) != 0) {
+#else
   if (sib19_params.cell_specific_koffset.has_value()) {
+#endif
     sib19.ntn_cfg_r17.cell_specific_koffset_r17_present = true;
     sib19.ntn_cfg_r17.cell_specific_koffset_r17         = sib19_params.cell_specific_koffset.value();
   }

@@ -21,6 +21,9 @@
  */
 
 #include "ofh_uplane_prach_data_flow_notifier.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/ofh/ofh_uplane_rx_symbol_notifier.h"
 
 using namespace srsran;
@@ -31,7 +34,11 @@ void uplane_prach_data_flow_notifier::notify_prach(slot_point slot)
   expected<prach_context::prach_context_information> context =
       prach_context_repo->try_popping_complete_prach_buffer(slot);
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!context) ? 1 : 0)) != 0) {
+#else
   if (!context) {
+#endif
     return;
   }
 

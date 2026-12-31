@@ -21,6 +21,9 @@
  */
 
 #include "amf_connection_removal_routine.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/cu_cp/cu_cp_types.h"
 #include "srsran/support/async/coroutine.h"
 
@@ -49,7 +52,11 @@ void amf_connection_removal_routine::operator()(coro_context<async_task<void>>& 
 {
   CORO_BEGIN(ctx);
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ngap == nullptr) ? 1 : 0)) != 0) {
+#else
   if (ngap == nullptr) {
+#endif
     logger.error("AMF connection removal routine called with null NGAP interface");
     CORO_EARLY_RETURN();
   }

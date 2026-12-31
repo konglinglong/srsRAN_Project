@@ -21,6 +21,9 @@
  */
 
 #include "f1ap_du_metrics_collector_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 using namespace srs_du;
@@ -30,7 +33,11 @@ f1ap_metrics_collector_impl::f1ap_metrics_collector_impl(bool enabled) : enabled
 void f1ap_metrics_collector_impl::collect_metrics_report(f1ap_metrics_report& report)
 {
   report = {};
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not enabled_flag) ? 1 : 0)) != 0) {
+#else
   if (not enabled_flag) {
+#endif
     return;
   }
 

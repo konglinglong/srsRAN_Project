@@ -21,6 +21,9 @@
  */
 
 #include "e1_release_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../ue_context/e1ap_cu_cp_ue_context.h"
 #include "cu_cp/ue_context/e1ap_cu_cp_ue_context.h"
 #include "srsran/e1ap/common/e1ap_message.h"
@@ -55,7 +58,11 @@ void e1_release_procedure::operator()(coro_context<async_task<void>>& ctx)
   logger.debug("\"{}\" started...", name());
 
   // If there are still active UEs, release them.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue_list.size() > 0) ? 1 : 0)) != 0) {
+#else
   if (ue_list.size() > 0) {
+#endif
     for (ue = ue_list.begin(); ue != ue_list.end(); ++ue) {
       release_request.ue_index = ue->second.ue_ids.ue_index;
       release_request.cause    = ngap_cause_radio_network_t::release_due_to_ngran_generated_reason;

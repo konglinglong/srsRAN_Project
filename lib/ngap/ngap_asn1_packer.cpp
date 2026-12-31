@@ -21,6 +21,9 @@
  */
 
 #include "ngap_asn1_packer.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "ngap_error_indication_helper.h"
 #include "srsran/ngap/ngap_message.h"
 
@@ -38,7 +41,11 @@ ngap_asn1_packer::ngap_asn1_packer(sctp_network_gateway_data_handler& gw_,
 // Received packed NGAP PDU that needs to be unpacked and forwarded.
 void ngap_asn1_packer::handle_packed_pdu(const byte_buffer& bytes)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((pcap.is_write_enabled()) ? 1 : 0)) != 0) {
+#else
   if (pcap.is_write_enabled()) {
+#endif
     pcap.push_pdu(bytes.copy());
   }
   asn1::cbit_ref          bref(bytes);

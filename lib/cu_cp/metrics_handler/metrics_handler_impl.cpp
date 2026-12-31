@@ -21,6 +21,9 @@
  */
 
 #include "metrics_handler_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/executors/sync_task_executor.h"
 #include "srsran/support/srsran_assert.h"
@@ -66,7 +69,11 @@ metrics_handler_impl::create_periodic_report_session(const periodic_metric_repor
     /// Close the session, explicitly stopping the reporting of new metrics.
     void stop() override
     {
+#ifdef SRSRAN_USE_ZIG_RAN
+      if (srsran_ran_zig_p7_bool_identity(static_cast<double>((handler != nullptr) ? 1 : 0)) != 0) {
+#else
       if (handler != nullptr) {
+#endif
         handler->request_session_deletion(session_id);
       }
     }

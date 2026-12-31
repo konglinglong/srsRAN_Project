@@ -21,6 +21,9 @@
  */
 
 #include "realtime_timing_worker.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../support/logger_utils.h"
 #include "../support/metrics_helpers.h"
 #include "srsran/instrumentation/traces/ofh_traces.h"
@@ -147,7 +150,11 @@ void realtime_timing_worker::poll()
 
   // The clock may jump backwards as it is continuously being adjusted by PTP, in this case, do not update the symbol
   // index.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((delta_ns < 0) ? 1 : 0)) != 0) {
+#else
   if (delta_ns < 0) {
+#endif
     logger.info("Real-time timing worker detected PTP-synchronized time going backward by {}ns", -delta_ns);
 
     SRSRAN_RTSAN_SCOPED_DISABLER(d);

@@ -21,6 +21,9 @@
  */
 
 #include "ofh_transmitter_factories.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "ofh_data_flow_cplane_scheduling_commands_impl.h"
 #include "ofh_data_flow_cplane_scheduling_commands_metrics_decorator.h"
 #include "ofh_data_flow_cplane_scheduling_commands_task_dispatcher.h"
@@ -78,7 +81,11 @@ create_data_flow_cplane_sched(const transmitter_config&                         
                                    : create_ofh_control_plane_dynamic_compression_message_builder();
 
   auto data_flow_cplane = std::make_unique<data_flow_cplane_scheduling_commands_impl>(config, std::move(dependencies));
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!tx_config.are_metrics_enabled) ? 1 : 0)) != 0) {
+#else
   if (!tx_config.are_metrics_enabled) {
+#endif
     return data_flow_cplane;
   }
 

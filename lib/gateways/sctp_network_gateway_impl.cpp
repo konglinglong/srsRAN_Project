@@ -21,6 +21,9 @@
  */
 
 #include "sctp_network_gateway_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/gateways/addr_info.h"
 #include "srsran/support/io/sockets.h"
 #include <netdb.h>
@@ -60,7 +63,11 @@ std::optional<uint16_t> sctp_network_gateway_impl::get_listen_port()
 bool sctp_network_gateway_impl::create_and_connect()
 {
   // bind to address/port
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not config.bind_address.empty()) ? 1 : 0)) != 0) {
+#else
   if (not config.bind_address.empty()) {
+#endif
     if (not create_and_bind()) {
       logger.error("Couldn't bind to address {}:{}", config.bind_address, config.bind_port);
       return false;

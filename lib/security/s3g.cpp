@@ -21,6 +21,9 @@
  */
 
 #include "srsran/security/s3g.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "s3g.h"
 
 using namespace srsran;
@@ -426,7 +429,11 @@ static void s3g_PRE_MUL_P(std::array<std::array<uint64_t, 256>, 8>& PM, uint64_t
     PM[i >> 3][1 << (i & 0x7)] = a << 1;
     // If the leftmost bit...
     static constexpr uint64_t leftmost_bit_mask = 1UL << 63UL;
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((a & leftmost_bit_mask) ? 1 : 0)) != 0) {
+#else
     if (a & leftmost_bit_mask) {
+#endif
       PM[i >> 3][1 << (i & 0x7)] ^= c;
     }
   }

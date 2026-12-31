@@ -21,6 +21,9 @@
  */
 
 #include "ngap_dl_nas_message_transfer_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/ngap/ngap_message.h"
 
 using namespace srsran;
@@ -44,7 +47,11 @@ void ngap_dl_nas_message_transfer_procedure::operator()(coro_context<async_task<
 
   send_pdu_to_rrc_ue();
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((msg.ue_cap_info_request) ? 1 : 0)) != 0) {
+#else
   if (msg.ue_cap_info_request) {
+#endif
     // Trigger UE Radio Capability Info Indication
     logger.log_info("UE Radio Capability Information requested");
     send_ue_radio_capability_info_indication();

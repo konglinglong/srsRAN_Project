@@ -21,6 +21,9 @@
  */
 
 #include "ofh_uplane_rx_symbol_data_flow_notifier.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/ofh/ofh_uplane_rx_symbol_notifier.h"
 
 using namespace srsran;
@@ -31,7 +34,11 @@ void uplane_rx_symbol_data_flow_notifier::notify_received_symbol(slot_point slot
   expected<uplink_context::uplink_context_resource_grid_info> context =
       ul_context_repo->try_popping_complete_resource_grid_symbol(slot, symbol);
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!context) ? 1 : 0)) != 0) {
+#else
   if (!context) {
+#endif
     return;
   }
 

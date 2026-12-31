@@ -21,6 +21,9 @@
  */
 
 #include "du_cell_stop_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../du_cell_manager.h"
 #include "../du_ue/du_ue_manager.h"
 #include "du_ue_reset_procedure.h"
@@ -51,7 +54,11 @@ void du_cell_stop_procedure::operator()(coro_context<async_task<void>>& ctx)
 
   proc_logger.log_proc_started();
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not cell_mng.is_cell_active(cell_index)) ? 1 : 0)) != 0) {
+#else
   if (not cell_mng.is_cell_active(cell_index)) {
+#endif
     // Cell is not active. Nothing to do.
     CORO_EARLY_RETURN();
   }

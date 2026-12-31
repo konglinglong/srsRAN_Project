@@ -21,6 +21,9 @@
  */
 
 #include "cu_configurator_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "du_processor/du_processor_repository.h"
 
 using namespace srsran;
@@ -31,7 +34,11 @@ ue_index_t cu_configurator_impl::get_ue_index(const amf_ue_id_t&         amf_ue_
                                               const gnb_cu_ue_f1ap_id_t& gnb_cu_ue_f1ap_id) const
 {
   auto* ngap = ngap_db.find_ngap(guami.plmn);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ngap == nullptr) ? 1 : 0)) != 0) {
+#else
   if (ngap == nullptr) {
+#endif
     return ue_index_t::invalid;
   }
   return ngap->get_ngap_ue_id_translator().get_ue_index(amf_ue_id);

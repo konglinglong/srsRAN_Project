@@ -21,6 +21,9 @@
  */
 
 #include "cu_cp_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "du_processor/du_processor_repository.h"
 #include "metrics_handler/metrics_handler_impl.h"
 #include "routines/amf_connection_loss_routine.h"
@@ -117,7 +120,11 @@ cu_cp_impl::cu_cp_impl(const cu_cp_configuration& config_) :
   statistics_report_timer.set(cfg.metrics.statistics_report_period,
                               [this](timer_id_t /*tid*/) { on_statistics_report_timer_expired(); });
   statistics_report_timer.run();
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((cfg.metrics_notifier != nullptr and cfg.metrics.metrics_report_period.count() != 0) ? 1 : 0)) != 0) {
+#else
   if (cfg.metrics_notifier != nullptr and cfg.metrics.metrics_report_period.count() != 0) {
+#endif
     periodic_metric_report_request metric_cfg{cfg.metrics.metrics_report_period, cfg.metrics_notifier};
     metrics_session = metrics_hdlr->create_periodic_report_session(metric_cfg);
   }

@@ -783,6 +783,12 @@ if (ENABLE_ZIG_APPS)
     link_libraries(srsran_apps_zig)
 endif()
 
+# M11 P7: enable Zig RAN branch for all remaining legacy libraries when ON.
+if (ENABLE_ZIG_RAN)
+    add_compile_definitions(SRSRAN_USE_ZIG_RAN)
+    link_libraries(srsran_ran_zig)
+endif()
+
 add_subdirectory(apps)
 add_subdirectory(configs)
 add_subdirectory(docs)

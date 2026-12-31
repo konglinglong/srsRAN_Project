@@ -21,6 +21,9 @@
  */
 
 #include "srsran/e2/e2_cu_metrics_connector.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -28,7 +31,11 @@ e2_cu_metrics_connector::e2_cu_metrics_connector() = default;
 
 void e2_cu_metrics_connector::report_metrics(const pdcp_metrics_container& metrics)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((e2_meas_provider) ? 1 : 0)) != 0) {
+#else
   if (e2_meas_provider) {
+#endif
     // Pass metrics to the E2 Measurement Provider.
     e2_meas_provider->report_metrics(metrics);
   }

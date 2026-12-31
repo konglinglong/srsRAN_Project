@@ -21,6 +21,9 @@
  */
 
 #include "f1ap_test_mode_adapter.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/asn1/f1ap/f1ap.h"
 #include "srsran/asn1/f1ap/f1ap_pdu_contents.h"
@@ -132,7 +135,11 @@ private:
 
   bool is_test_mode_ue(rnti_t rnti) const
   {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((rnti >= test_ue_cfg.rnti and rnti < to_rnti((unsigned)test_ue_cfg.rnti + test_ue_cfg.nof_ues)) ? 1 : 0)) != 0) {
+#else
     if (rnti >= test_ue_cfg.rnti and rnti < to_rnti((unsigned)test_ue_cfg.rnti + test_ue_cfg.nof_ues)) {
+#endif
       return true;
     }
     return false;

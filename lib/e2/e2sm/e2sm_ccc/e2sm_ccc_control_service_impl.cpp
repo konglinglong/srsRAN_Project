@@ -21,6 +21,9 @@
  */
 
 #include "e2sm_ccc_control_service_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "e2sm_ccc_control_action_du_executor.h"
 
 using namespace asn1::e2ap;
@@ -31,7 +34,11 @@ using namespace srsran;
 e2sm_ccc_control_service::e2sm_ccc_control_service(uint32_t style_id_) :
   logger(srslog::fetch_basic_logger("E2SM-CCC")), style_id(style_id_)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!get_e2sm_ccc_control_style_def(style_id_, control_service_def)) ? 1 : 0)) != 0) {
+#else
   if (!get_e2sm_ccc_control_style_def(style_id_, control_service_def)) {
+#endif
     logger.error("Control Service Style %i does not exist\n", style_id_);
   }
 }

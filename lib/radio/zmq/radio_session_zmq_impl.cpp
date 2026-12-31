@@ -21,6 +21,9 @@
  */
 
 #include "radio_session_zmq_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -37,7 +40,11 @@ radio_session_zmq_impl::radio_session_zmq_impl(const radio_configuration::radio&
 
   // Make ZMQ context.
   zmq_context = ::zmq_ctx_new();
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((zmq_context == nullptr) ? 1 : 0)) != 0) {
+#else
   if (zmq_context == nullptr) {
+#endif
     logger.error("Failed to create ZMQ context. {}.", ::zmq_strerror(::zmq_errno()));
     return;
   }

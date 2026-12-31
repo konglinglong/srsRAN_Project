@@ -21,6 +21,9 @@
  */
 
 #include "f1u_session_manager_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/srsran_assert.h"
 
@@ -43,7 +46,11 @@ gtpu_tnl_pdu_session& f1u_session_manager_impl::get_next_f1u_gateway(s_nssai_t s
 {
   // Try to select S-NSSAI/5QI specific session.
   auto s_nssai_it = f1u_sessions.session_maps.find(s_nssai);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((s_nssai_it != f1u_sessions.session_maps.end()) ? 1 : 0)) != 0) {
+#else
   if (s_nssai_it != f1u_sessions.session_maps.end()) {
+#endif
     auto five_qi_it = s_nssai_it->second.find(five_qi);
     if (five_qi_it != s_nssai_it->second.end()) {
       uint32_t index = next_gw_map[s_nssai][five_qi] % five_qi_it->second.size();

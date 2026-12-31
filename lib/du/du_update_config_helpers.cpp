@@ -21,6 +21,9 @@
  */
 
 #include "srsran/du/du_update_config_helpers.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/ran/pusch/pusch_constants.h"
 #include "srsran/scheduler/config/pucch_resource_generator.h"
 #include "srsran/scheduler/config/sched_cell_config_helpers.h"
@@ -52,7 +55,11 @@ static prb_interval find_pucch_inner_prbs(const pucch_resource& res, unsigned bw
   unsigned max_rb_idx_on_left_side  = 0;
   unsigned min_rb_idx_on_right_side = bwp_size;
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((is_on_bwp_left_side(res.starting_prb + nof_prbs)) ? 1 : 0)) != 0) {
+#else
   if (is_on_bwp_left_side(res.starting_prb + nof_prbs)) {
+#endif
     max_rb_idx_on_left_side = std::max(res.starting_prb + nof_prbs, max_rb_idx_on_left_side);
   }
   if (res.second_hop_prb.has_value() and is_on_bwp_left_side(res.second_hop_prb.value() + nof_prbs)) {

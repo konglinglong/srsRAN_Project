@@ -21,6 +21,9 @@
  */
 
 #include "srsran/f1ap/gateways/f1c_local_connector_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/asn1/f1ap/f1ap.h"
 #include "srsran/f1ap/f1ap_message.h"
 #include "srsran/f1ap/gateways/f1c_network_client_factory.h"
@@ -48,7 +51,11 @@ public:
   {
     byte_buffer   buf;
     asn1::bit_ref bref(buf);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((msg.pdu.pack(bref) != asn1::SRSASN_SUCCESS) ? 1 : 0)) != 0) {
+#else
     if (msg.pdu.pack(bref) != asn1::SRSASN_SUCCESS) {
+#endif
       logger.error("Failed to write Rx PDU to PCAP. Cause: Failed to pack Rx PDU");
     } else {
       pcap_writer.push_pdu(std::move(buf));

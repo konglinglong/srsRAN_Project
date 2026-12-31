@@ -21,6 +21,9 @@
  */
 
 #include "ru_ofh_timing_notifier_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/ru/ru_timing_notifier.h"
 #include <chrono>
 
@@ -40,7 +43,11 @@ ru_ofh_timing_notifier_impl::ru_ofh_timing_notifier_impl(unsigned            nof
 
 void ru_ofh_timing_notifier_impl::on_new_symbol(const ofh::slot_symbol_point_context& symbol_point_context)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((symbol_point_context.symbol_point.get_symbol_index() == half_slot_symbol) ? 1 : 0)) != 0) {
+#else
   if (symbol_point_context.symbol_point.get_symbol_index() == half_slot_symbol) {
+#endif
     timing_notifier.on_ul_half_slot_boundary(symbol_point_context.symbol_point.get_slot());
   }
 

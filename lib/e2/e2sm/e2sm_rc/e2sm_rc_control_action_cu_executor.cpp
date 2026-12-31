@@ -21,6 +21,9 @@
  */
 
 #include "e2sm_rc_control_action_cu_executor.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/cu_up/cu_up_types.h"
 #include "srsran/du/du_cell_config.h"
 #include "srsran/f1ap/f1ap_ue_id_types.h"
@@ -102,7 +105,11 @@ e2sm_rc_control_action_3_1_cu_executor::execute_ric_control_action(const e2sm_ri
   const e2sm_rc_ctrl_msg_format1_s& ctrl_msg =
       std::get<e2sm_rc_ctrl_msg_s>(req.request_ctrl_msg).ric_ctrl_msg_formats.ctrl_msg_format1();
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ctrl_hdr.ue_id.type() != ue_id_c::types_opts::gnb_ue_id) ? 1 : 0)) != 0) {
+#else
   if (ctrl_hdr.ue_id.type() != ue_id_c::types_opts::gnb_ue_id) {
+#endif
     return return_ctrl_failure(req);
   }
   const ue_id_gnb_s& gnb_ue_id = ctrl_hdr.ue_id.gnb_ue_id();

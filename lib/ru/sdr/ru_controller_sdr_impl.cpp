@@ -21,6 +21,9 @@
  */
 
 #include "ru_controller_sdr_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "lower_phy/lower_phy_sector.h"
 #include "srsran/gateways/baseband/baseband_gateway_receiver.h"
 #include "srsran/gateways/baseband/baseband_gateway_transmitter.h"
@@ -49,7 +52,11 @@ void ru_controller_sdr_impl::start()
   srsran_assert(!lower_phy_sectors.empty(), "Empty list of lower phy sectors");
 
   // Start streaming at the given time.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((start_time.has_value()) ? 1 : 0)) != 0) {
+#else
   if (start_time.has_value()) {
+#endif
     // Sleep until the start time.
     std::this_thread::sleep_until(*start_time);
 

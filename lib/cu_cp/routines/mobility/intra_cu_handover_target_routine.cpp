@@ -21,6 +21,9 @@
  */
 
 #include "intra_cu_handover_target_routine.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/cu_cp/cu_cp_types.h"
 
 using namespace srsran;
@@ -54,7 +57,11 @@ void intra_cu_handover_target_routine::operator()(coro_context<async_task<void>>
 {
   CORO_BEGIN(ctx);
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue_mng.find_du_ue(request.target_ue_index) == nullptr) ? 1 : 0)) != 0) {
+#else
   if (ue_mng.find_du_ue(request.target_ue_index) == nullptr) {
+#endif
     logger.warning("Target UE={} got removed", request.target_ue_index);
     CORO_EARLY_RETURN();
   }

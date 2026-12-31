@@ -21,6 +21,9 @@
  */
 
 #include "powercap_energy_reader_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include <charconv>
 #include <fstream>
 
@@ -49,7 +52,11 @@ uint64_t resource_usage_utils::sysfs_powercap_reader::parse_uint64(const std::st
   uint64_t result{};
   auto [ptr, ec] = std::from_chars(value.data(), value.data() + value.size(), result);
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ec != std::errc() || ptr != (value.data() + value.size())) ? 1 : 0)) != 0) {
+#else
   if (ec != std::errc() || ptr != (value.data() + value.size())) {
+#endif
     return 0;
   }
   return result;

@@ -21,6 +21,9 @@
  */
 
 #include "e2_connection_handler.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/e2/gateways/e2_connection_client.h"
 #include "srsran/support/executors/task_executor.h"
 #include <thread>
@@ -70,7 +73,11 @@ public:
 
   void on_new_message(const e2_message& msg) override
   {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((e2_notifier == nullptr) ? 1 : 0)) != 0) {
+#else
     if (e2_notifier == nullptr) {
+#endif
       logger.warning("Dropping E2AP Tx PDU. Cause: The E2 TNL association is down");
       return;
     }

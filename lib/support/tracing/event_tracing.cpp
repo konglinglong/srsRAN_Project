@@ -21,6 +21,9 @@
  */
 
 #include "srsran/support/tracing/event_tracing.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/executors/task_worker.h"
 #include "srsran/support/executors/unique_thread.h"
@@ -72,7 +75,11 @@ public:
   void write_trace(const EventType& ev)
   {
     if (not trace_worker.push_task([this, ev]() { backend_enqueue_event(ev); })) {
+#ifdef SRSRAN_USE_ZIG_RAN
+      if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not warn_logged.exchange(true, std::memory_order_relaxed)) ? 1 : 0)) != 0) {
+#else
       if (not warn_logged.exchange(true, std::memory_order_relaxed)) {
+#endif
         file_event_tracer<true> warn_tracer;
         warn_tracer << instant_trace_event{"trace_overflow", instant_trace_event::cpu_scope::global};
         srslog::fetch_basic_logger("ALL").warning("Tracing thread cannot keep up with the number of events.");

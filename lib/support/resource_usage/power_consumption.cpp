@@ -21,6 +21,9 @@
  */
 
 #include "srsran/support/resource_usage/power_consumption.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "powercap_energy_reader_impl.h"
 #include "rapl_msr_energy_reader_impl.h"
 
@@ -57,7 +60,11 @@ resource_usage_utils::build_energy_consumption_reader(srslog::basic_logger& logg
 uint64_t resource_usage_utils::calculate_energy_diff(uint64_t current_uj, uint64_t previous_uj)
 {
   int64_t diff = current_uj - previous_uj;
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((diff < 0) ? 1 : 0)) != 0) {
+#else
   if (diff < 0) {
+#endif
     diff = static_cast<int64_t>(UINT64_MAX - previous_uj + current_uj);
   }
   return diff;

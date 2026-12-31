@@ -21,6 +21,9 @@
  */
 
 #include "e1ap_cu_up_connection_handler.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include <utility>
 
 using namespace srsran;
@@ -62,7 +65,11 @@ e1ap_cu_up_connection_handler::e1ap_cu_up_connection_handler(e1_connection_clien
 e1ap_cu_up_connection_handler::~e1ap_cu_up_connection_handler()
 {
   // Check whether the N2 TNL association was previously shutdown as part of the E1 Removal procedure.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((is_connected()) ? 1 : 0)) != 0) {
+#else
   if (is_connected()) {
+#endif
     logger.warning("E1 TNL association was not properly shutdown before E1AP shutdown. Forcing it...");
   }
 

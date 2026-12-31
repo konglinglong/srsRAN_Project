@@ -21,6 +21,9 @@
  */
 
 #include "rrc_du_metrics_aggregator.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_cp;
@@ -57,7 +60,11 @@ void rrc_du_metrics_aggregator::aggregate_attempted_connection_reestablishment()
 
 void rrc_du_metrics_aggregator::aggregate_successful_connection_reestablishment(bool with_ue_context)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((with_ue_context) ? 1 : 0)) != 0) {
+#else
   if (with_ue_context) {
+#endif
     ++connection_reestablishment_metrics.successful_rrc_connection_reestablishments_with_ue_context;
   } else {
     ++connection_reestablishment_metrics.successful_rrc_connection_reestablishments_without_ue_context;

@@ -21,6 +21,9 @@
  */
 
 #include "procedures/rrc_reconfiguration_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "procedures/rrc_reestablishment_procedure.h"
 #include "procedures/rrc_setup_procedure.h"
 #include "procedures/rrc_ue_capability_transfer_procedure.h"
@@ -78,7 +81,11 @@ void rrc_ue_impl::handle_rrc_setup_request(const asn1::rrc_nr::rrc_setup_request
       asn1_to_establishment_cause(request_msg.rrc_setup_request.establishment_cause.value));
 
   // Perform various checks to make sure we can serve the RRC Setup Request.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not cu_cp_notifier.on_ue_setup_request()) ? 1 : 0)) != 0) {
+#else
   if (not cu_cp_notifier.on_ue_setup_request()) {
+#endif
     logger.log_error("Sending Connection Reject. Cause: RRC connections not allowed");
     on_ue_release_required(ngap_cause_radio_network_t::unspecified);
     return;

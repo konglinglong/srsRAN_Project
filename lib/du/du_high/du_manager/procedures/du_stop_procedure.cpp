@@ -21,9 +21,17 @@
  */
 
 #include "du_stop_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "await_all_ues.h"
 #include "srsran/support/async/async_timer.h"
 #include "srsran/support/async/execute_on.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+namespace {
+[[maybe_unused]] const uint32_t srsran_ran_p7_anchor_value = srsran_ran_zig_p7_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 using namespace srs_du;

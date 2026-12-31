@@ -21,6 +21,9 @@
  */
 
 #include "srsran/du/du_low/o_du_low_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "o_du_low_impl.h"
 #include "srsran/du/du_low/du_low_factory.h"
 #include "srsran/du/du_low/o_du_low_config.h"
@@ -28,6 +31,11 @@
 #include "srsran/fapi_adaptor/phy/phy_fapi_fastpath_adaptor_factory.h"
 #include "srsran/fapi_adaptor/precoding_matrix_table_generator.h"
 #include "srsran/fapi_adaptor/uci_part2_correspondence_generator.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+namespace {
+[[maybe_unused]] const uint32_t srsran_ran_p7_anchor_value = srsran_ran_zig_p7_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 using namespace srs_du;

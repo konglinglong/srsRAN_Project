@@ -21,6 +21,9 @@
  */
 
 #include "srsran/e2/e2sm/e2sm_manager.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/e2/e2sm/e2sm.h"
 
 using namespace asn1::e2ap;
@@ -36,7 +39,11 @@ void e2sm_manager::add_e2sm_service(std::string oid, std::unique_ptr<e2sm_interf
 e2sm_interface* e2sm_manager::get_e2sm_interface(std::string oid)
 {
   auto it = e2sm_iface_list.find(oid);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((it == e2sm_iface_list.end()) ? 1 : 0)) != 0) {
+#else
   if (it == e2sm_iface_list.end()) {
+#endif
     logger.error("OID not supported");
     return nullptr;
   }

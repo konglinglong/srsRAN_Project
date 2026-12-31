@@ -21,6 +21,9 @@
  */
 
 #include "ue_creation_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../converters/asn1_rrc_config_helpers.h"
 #include "../converters/scheduler_configuration_helpers.h"
 #include "srsran/rlc/rlc_factory.h"
@@ -50,7 +53,11 @@ void ue_creation_procedure::operator()(coro_context<async_task<void>>& ctx)
 
   // > Check if UE context was created in the DU manager.
   ue_ctx_creation_outcome = create_du_ue_context();
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not ue_ctx_creation_outcome.has_value()) ? 1 : 0)) != 0) {
+#else
   if (not ue_ctx_creation_outcome.has_value()) {
+#endif
     proc_logger.log_proc_failure("Failed to create DU UE context. Cause: {}", ue_ctx_creation_outcome.error().data());
     CORO_AWAIT(clear_ue());
     CORO_EARLY_RETURN();

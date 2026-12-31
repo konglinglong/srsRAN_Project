@@ -21,6 +21,9 @@
  */
 
 #include "e2sm_rc_control_action_du_executor.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/f1ap/du/f1ap_du.h"
 #include "srsran/support/format/fmt_to_c_str.h"
 #include <future>
@@ -110,7 +113,11 @@ void e2sm_rc_control_action_2_6_du_executor::parse_action_ran_parameter_value(
     srs_du::du_mac_sched_control_config& ctrl_cfg)
 {
   // TODO: validate types.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ran_param_id == 1 or ran_param_id == 3 or ran_param_id == 5 or ran_param_id == 8) ? 1 : 0)) != 0) {
+#else
   if (ran_param_id == 1 or ran_param_id == 3 or ran_param_id == 5 or ran_param_id == 8) {
+#endif
     // No need to parse.
   } else if (ran_param_id == 2) {
     // RRM Policy Ratio Group.

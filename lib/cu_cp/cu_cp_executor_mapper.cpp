@@ -21,6 +21,9 @@
  */
 
 #include "srsran/cu_cp/cu_cp_executor_mapper.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/adt/mpmc_queue.h"
 #include "srsran/support/executors/executor_decoration_factory.h"
 #include "srsran/support/executors/strand_executor.h"
@@ -41,7 +44,11 @@ public:
     ctrl_strand(std::make_unique<strand_type>(&config.pool_executor, task_worker_queue_size))
   {
     // Decorate strand if needed.
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((config.exec_metrics_channel_registry != nullptr) ? 1 : 0)) != 0) {
+#else
     if (config.exec_metrics_channel_registry != nullptr) {
+#endif
       execution_decoration_config cfg;
       cfg.metrics.emplace("cu_cp_exec", *config.exec_metrics_channel_registry, false);
       ctrl_strand = decorate_executor(std::move(ctrl_strand), cfg);

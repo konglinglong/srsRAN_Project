@@ -21,6 +21,9 @@
  */
 
 #include "srsran/ofh/ethernet/dpdk/dpdk_ethernet_port_context.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include <charconv>
 #include <optional>
 #include <rte_ethdev.h>
@@ -40,7 +43,11 @@ static bool port_init(const dpdk_port_config& config, ::rte_mempool* mem_pool, u
   uint16_t nb_rxd = RX_RING_SIZE;
   uint16_t nb_txd = TX_RING_SIZE;
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((::rte_eth_dev_is_valid_port(port_id) == 0) ? 1 : 0)) != 0) {
+#else
   if (::rte_eth_dev_is_valid_port(port_id) == 0) {
+#endif
     fmt::print("DPDK - Invalid port id '{}'\n", port_id);
     return false;
   }

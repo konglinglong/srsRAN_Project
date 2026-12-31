@@ -21,6 +21,9 @@
  */
 
 #include "srsran/du/du_high/o_du_high_factory.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "o_du_high_impl.h"
 #include "srsran/du/du_high/du_high_clock_controller.h"
 #include "srsran/du/du_high/du_high_factory.h"
@@ -92,7 +95,11 @@ std::unique_ptr<o_du_high> srsran::srs_du::make_o_du_high(const o_du_high_config
   odu_dependencies.du_hi.phy_adapter = &odu->get_mac_result_notifier();
   odu_dependencies.du_hi.du_notifier = &odu->get_du_metrics_notifier();
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!odu_dependencies.e2_client) ? 1 : 0)) != 0) {
+#else
   if (!odu_dependencies.e2_client) {
+#endif
     odu->set_du_high(make_du_high(du_hi_cfg, odu_dependencies.du_hi));
     logger->info("DU created successfully");
 

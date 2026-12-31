@@ -21,6 +21,9 @@
  */
 
 #include "srsran/support/executors/priority_task_worker.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/srslog/srslog.h"
 
 using namespace srsran;
@@ -36,7 +39,11 @@ priority_task_worker::priority_task_worker(std::string                         t
 
 void priority_task_worker::stop()
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((t_handle.running()) ? 1 : 0)) != 0) {
+#else
   if (t_handle.running()) {
+#endif
     task_queue.request_stop();
     t_handle.join();
   }

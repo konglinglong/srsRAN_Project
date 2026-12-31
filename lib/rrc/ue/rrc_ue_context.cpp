@@ -21,6 +21,9 @@
  */
 
 #include "rrc_ue_context.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/asn1/rrc_nr/rrc_nr.h"
 
 using namespace srsran;
@@ -38,7 +41,11 @@ rrc_ue_context_t::rrc_ue_context_t(const ue_index_t                       ue_ind
   transfer_context(rrc_context_),
   logger(srslog::fetch_basic_logger("RRC"))
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((transfer_context.has_value()) ? 1 : 0)) != 0) {
+#else
   if (transfer_context.has_value()) {
+#endif
     // Handle handover preparation info.
     if (!transfer_context.value().handover_preparation_info.empty()) {
       asn1::rrc_nr::ho_prep_info_s ho_prep;

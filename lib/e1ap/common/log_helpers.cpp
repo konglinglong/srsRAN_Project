@@ -21,6 +21,9 @@
  */
 
 #include "log_helpers.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../common/e1ap_asn1_utils.h"
 #include "srsran/support/format/custom_formattable.h"
 #include "srsran/support/format/fmt_basic_parser.h"
@@ -51,7 +54,11 @@ static void log_common_message(srslog::basic_logger& logger,
   const char* msg_name = get_message_type_str(e1ap_msg.pdu);
   const char* rx_str   = is_rx ? "Rx" : "Tx";
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((json_enabled) ? 1 : 0)) != 0) {
+#else
   if (json_enabled) {
+#endif
     logger.info("{} PDU tid={}: {}\n{}", rx_str, transaction_id, msg_name, e1ap_msg.pdu);
   } else {
     logger.info("{} PDU tid={}: {}", rx_str, transaction_id, msg_name);

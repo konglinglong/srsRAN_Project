@@ -21,6 +21,9 @@
  */
 
 #include "f1ap_du_connection_handler.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "f1ap_du_context.h"
 #include "srsran/f1ap/du/f1ap_du.h"
 #include "srsran/srslog/srslog.h"
@@ -68,7 +71,11 @@ public:
   }
   ~f1c_tx_channel() override
   {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((epoch_ref == epoch) ? 1 : 0)) != 0) {
+#else
     if (epoch_ref == epoch) {
+#endif
       // Resetting the F1-C Tx notifier should trigger the shutdown of the Rx path in the F1-C client.
       f1c_notifier.reset();
     }

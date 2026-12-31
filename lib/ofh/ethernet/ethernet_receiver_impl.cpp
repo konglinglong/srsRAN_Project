@@ -21,6 +21,9 @@
  */
 
 #include "ethernet_receiver_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "ethernet_rx_buffer_impl.h"
 #include "srsran/instrumentation/traces/ofh_traces.h"
 #include "srsran/ofh/ethernet/ethernet_frame_notifier.h"
@@ -60,7 +63,11 @@ receiver_impl::receiver_impl(const receiver_config& config, task_executor& execu
   metrics_collector(config.are_metrics_enabled)
 {
   socket_fd = ::socket(AF_PACKET, SOCK_RAW, htons(ECPRI_ETH_TYPE));
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((socket_fd < 0) ? 1 : 0)) != 0) {
+#else
   if (socket_fd < 0) {
+#endif
     report_error("Unable to open raw socket for Ethernet receiver: {}", ::strerror(errno));
   }
 

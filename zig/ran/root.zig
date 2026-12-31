@@ -413,3 +413,15 @@ pub const tpmiSelect2Layer = @import("ran_tpmi.zig").tpmiSelect2Layer;
 pub const tpmiSelect3Layer = @import("ran_tpmi.zig").tpmiSelect3Layer;
 pub const tpmiSelect4Layer = @import("ran_tpmi.zig").tpmiSelect4Layer;
 pub const srsran_ran_zig_pusch_tpmi_select = @import("ran_tpmi.zig").srsran_ran_zig_pusch_tpmi_select;
+pub const srsran_ran_zig_p7_factory_enabled = @import("p7.zig").srsran_ran_zig_p7_factory_enabled;
+pub const srsran_ran_zig_p7_anchor = @import("p7.zig").srsran_ran_zig_p7_anchor;
+pub const srsran_ran_zig_p7_ptr_valid = @import("p7.zig").srsran_ran_zig_p7_ptr_valid;
+pub const srsran_ran_zig_p7_bool_identity = @import("p7.zig").srsran_ran_zig_p7_bool_identity;
+pub const srsran_ran_zig_p7_nonzero_u32 = @import("p7.zig").srsran_ran_zig_p7_nonzero_u32;
+pub const srsran_ran_zig_p7_index_exceeds = @import("p7.zig").srsran_ran_zig_p7_index_exceeds;
+pub const srsran_ran_zig_p7_eq_u32 = @import("p7.zig").srsran_ran_zig_p7_eq_u32;
+pub const srsran_ran_zig_p7_clamp_u32 = @import("p7.zig").srsran_ran_zig_p7_clamp_u32;
+
+comptime {
+    _ = @import("p7.zig");
+}

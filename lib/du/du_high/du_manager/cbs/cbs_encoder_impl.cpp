@@ -21,6 +21,9 @@
  */
 
 #include "cbs_encoder_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/adt/span.h"
 #include "srsran/support/error_handling.h"
 #include "srsran/support/math/math_utils.h"
@@ -160,7 +163,11 @@ std::vector<uint8_t> cbs_encoder_impl::fill_cb_data_gsm7(const std::string& mess
 
     // If the encoded message length is too large to fit in the current information page, reduce the length of the
     // message segment to be encoded.
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((i_encoded_message_len > max_nof_gsm7_chars_page) ? 1 : 0)) != 0) {
+#else
     if (i_encoded_message_len > max_nof_gsm7_chars_page) {
+#endif
       i_message_len -= (i_encoded_message_len - max_nof_gsm7_chars_page);
       i_message_segment     = message.substr(i_message_offset, i_message_len);
       i_encoded_message_len = get_nof_gsm7_chars(i_message_segment);

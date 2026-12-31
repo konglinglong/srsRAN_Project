@@ -21,6 +21,9 @@
  */
 
 #include "du_manager_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "du_positioning_handler_factory.h"
 #include "procedures/cu_configuration_procedure.h"
 #include "procedures/du_cell_stop_procedure.h"
@@ -63,7 +66,11 @@ void du_manager_impl::start()
 {
   {
     std::unique_lock<std::mutex> lock(mutex);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ctxt.running) ? 1 : 0)) != 0) {
+#else
     if (ctxt.running) {
+#endif
       logger.warning("Ignoring start request. Cause: DU Manager already started.");
       return;
     }

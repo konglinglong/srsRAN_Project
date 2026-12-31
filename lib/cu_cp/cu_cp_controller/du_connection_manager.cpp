@@ -21,6 +21,9 @@
  */
 
 #include "du_connection_manager.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../du_processor/du_processor_repository.h"
 #include "srsran/f1ap/f1ap_message.h"
 #include "srsran/support/executors/sync_task_executor.h"
@@ -53,7 +56,11 @@ public:
   /// Deletes the associated DU repository, if it exists.
   void disconnect()
   {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not connected()) ? 1 : 0)) != 0) {
+#else
     if (not connected()) {
+#endif
       // DU was never allocated or was already removed.
       return;
     }

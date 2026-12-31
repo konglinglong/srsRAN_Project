@@ -21,6 +21,9 @@
  */
 
 #include "du_metrics_aggregator_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/mac/mac_metrics.h"
 #include "srsran/mac/mac_metrics_notifier.h"
 #include "srsran/scheduler/scheduler_metrics.h"
@@ -41,7 +44,11 @@ du_manager_metrics_aggregator_impl::du_manager_metrics_aggregator_impl(
   (void)du_mng_exec;
   (void)timers;
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((params.du_metrics != nullptr) ? 1 : 0)) != 0) {
+#else
   if (params.du_metrics != nullptr) {
+#endif
     if (params.f1ap_enabled) {
       next_report.f1ap.emplace();
     }

@@ -21,6 +21,9 @@
  */
 
 #include "mac_test_mode_ue_repository.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/srsran_assert.h"
 
@@ -92,7 +95,11 @@ void mac_test_mode_ue_repository::add_ue(rnti_t                         rnti,
                                          du_ue_index_t                  ue_idx,
                                          const sched_ue_config_request& sched_ue_cfg_req)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not is_test_ue(rnti) or not is_test_ue(ue_idx)) ? 1 : 0)) != 0) {
+#else
   if (not is_test_ue(rnti) or not is_test_ue(ue_idx)) {
+#endif
     return;
   }
   const du_cell_index_t pcell_index = sched_ue_cfg_req.cells.value()[0].serv_cell_cfg.cell_index;

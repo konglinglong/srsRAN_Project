@@ -21,6 +21,9 @@
  */
 
 #include "ofh_uplane_message_decoder_dynamic_compression_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../support/network_order_binary_deserializer.h"
 
 using namespace srsran;
@@ -31,7 +34,11 @@ uplane_message_decoder_dynamic_compression_impl::decode_compression_header(
     decoder_uplane_section_params&     results,
     network_order_binary_deserializer& deserializer)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(deserializer.remaining_bytes() < 2 * sizeof(uint8_t))) ? 1 : 0)) != 0) {
+#else
   if (SRSRAN_UNLIKELY(deserializer.remaining_bytes() < 2 * sizeof(uint8_t))) {
+#endif
     logger.info("Sector#{}: received an Open Fronthaul packet with size of '{}' bytes that is smaller than the user "
                 "data compression header length",
                 sector_id,

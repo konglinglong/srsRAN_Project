@@ -21,6 +21,9 @@
  */
 
 #include "f1u_split_connector.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/f1u/split_connector/f1u_session_manager.h"
 #include "srsran/f1u/split_connector/f1u_session_manager_factory.h"
 #include "srsran/gtpu/gtpu_tunnel_nru_factory.h"
@@ -36,7 +39,11 @@ public:
   /// \param sdu PDU to be transmitted.
   void on_new_pdu(byte_buffer buf, const sockaddr_storage& addr) override
   {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((handler != nullptr) ? 1 : 0)) != 0) {
+#else
     if (handler != nullptr) {
+#endif
       handler->handle_pdu(std::move(buf), addr);
     }
   }

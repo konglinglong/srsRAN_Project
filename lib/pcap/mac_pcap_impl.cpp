@@ -21,6 +21,9 @@
  */
 
 #include "mac_pcap_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "pcap_dlts.h"
 #include <netinet/in.h>
 
@@ -53,7 +56,11 @@ void mac_pcap_impl::close()
 void mac_pcap_impl::push_pdu(const mac_nr_context_info& context, const_span<uint8_t> pdu)
 {
   auto pdu_buffer = byte_buffer::create(pdu);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not pdu_buffer.has_value()) ? 1 : 0)) != 0) {
+#else
   if (not pdu_buffer.has_value()) {
+#endif
     return;
   }
   push_pdu(context, std::move(pdu_buffer.value()));

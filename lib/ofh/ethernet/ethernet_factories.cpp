@@ -21,11 +21,19 @@
  */
 
 #include "srsran/ofh/ethernet/ethernet_factories.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "ethernet_frame_builder_impl.h"
 #include "ethernet_receiver_impl.h"
 #include "ethernet_transmitter_impl.h"
 #include "vlan_ethernet_frame_builder_impl.h"
 #include "vlan_ethernet_frame_decoder_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+namespace {
+[[maybe_unused]] const uint32_t srsran_ran_p7_anchor_value = srsran_ran_zig_p7_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 using namespace ether;

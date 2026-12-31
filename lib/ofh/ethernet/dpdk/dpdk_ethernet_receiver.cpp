@@ -21,6 +21,9 @@
  */
 
 #include "dpdk_ethernet_receiver.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/instrumentation/traces/ofh_traces.h"
 #include "srsran/ofh/ethernet/dpdk/dpdk_ethernet_rx_buffer.h"
 #include "srsran/ofh/ethernet/ethernet_frame_notifier.h"
@@ -88,7 +91,11 @@ void dpdk_receiver_impl::stop()
 void dpdk_receiver_impl::receive_loop()
 {
   auto token = stop_manager.get_token();
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(token.is_stop_requested())) ? 1 : 0)) != 0) {
+#else
   if (SRSRAN_UNLIKELY(token.is_stop_requested())) {
+#endif
     return;
   }
 

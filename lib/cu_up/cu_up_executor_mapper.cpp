@@ -21,6 +21,9 @@
  */
 
 #include "srsran/cu_up/cu_up_executor_mapper.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/adt/mpmc_queue.h"
 #include "srsran/support/async/execute_on_blocking.h"
 #include "srsran/support/executors/executor_decoration_factory.h"
@@ -44,7 +47,11 @@ struct executor_decorator {
                           executor_metrics_channel_registry* metrics_channel_registry,
                           const std::string&                 exec_name = "")
   {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not is_sync and not tracing_enabled and not metrics_channel_registry and not throttle_thres) ? 1 : 0)) != 0) {
+#else
     if (not is_sync and not tracing_enabled and not metrics_channel_registry and not throttle_thres) {
+#endif
       // No decoration needed, return the original executor.
       return exec;
     }

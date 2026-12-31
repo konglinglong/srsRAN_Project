@@ -21,6 +21,9 @@
  */
 
 #include "ngap_pdu_session_resource_release_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../ngap_asn1_helpers.h"
 #include "srsran/asn1/ngap/common.h"
 #include "srsran/ngap/ngap_message.h"
@@ -50,7 +53,11 @@ void ngap_pdu_session_resource_release_procedure::operator()(coro_context<async_
 
   // TODO: Handle optional IEs.
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((send_pdu_session_resource_release_response()) ? 1 : 0)) != 0) {
+#else
   if (send_pdu_session_resource_release_response()) {
+#endif
     logger.log_debug("\"{}\" finished successfully", name());
   } else {
     logger.log_debug("\"{}\" failed", name());

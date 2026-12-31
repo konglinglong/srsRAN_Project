@@ -21,6 +21,9 @@
  */
 
 #include "ue_reconfiguration_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "mac_config.h"
 #include "mac_scheduler_configurator.h"
 #include "proc_logger.h"
@@ -42,7 +45,11 @@ void mac_ue_reconfiguration_procedure::operator()(coro_context<async_task<mac_ue
   logger.debug("{}: started...", mac_log_prefix(req.ue_index, req.crnti, name()));
 
   // If there are bearers to add or modify.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not req.bearers_to_addmod.empty()) ? 1 : 0)) != 0) {
+#else
   if (not req.bearers_to_addmod.empty()) {
+#endif
     // > Add/Mod logical channels in the DEMUX.
     CORO_AWAIT_VALUE(add_ue_result, ul_unit.addmod_bearers(req.ue_index, req.bearers_to_addmod));
     if (not add_ue_result) {

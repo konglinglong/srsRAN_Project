@@ -1568,3 +1568,20 @@ test "M11 RAN PRACH validation info helper" {
     try std.testing.expectEqual(@as(usize, 4), @offsetOf(ran.PrachValidationInfo, "preamble_scs"));
     try std.testing.expectEqual(@as(usize, 20), @offsetOf(ran.PrachValidationInfo, "support_restricted_sets"));
 }
+
+test "M11 P7 remaining module helpers" {
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_p7_factory_enabled());
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_p7_anchor());
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_p7_ptr_valid(&ran.srsran_ran_zig_p7_anchor));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_p7_ptr_valid(null));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_p7_bool_identity(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_p7_bool_identity(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_p7_nonzero_u32(3));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_p7_nonzero_u32(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_p7_index_exceeds(2, 2));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_p7_index_exceeds(1, 2));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_p7_eq_u32(4, 4));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_p7_eq_u32(4, 5));
+    try std.testing.expectEqual(@as(u32, 3), ran.srsran_ran_zig_p7_clamp_u32(7, 3));
+    try std.testing.expectEqual(@as(u32, 2), ran.srsran_ran_zig_p7_clamp_u32(2, 3));
+}

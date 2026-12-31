@@ -21,6 +21,9 @@
  */
 
 #include "srsran/pcap/rlc_pcap.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -95,7 +98,11 @@ void pcap_rlc_pdu_context::set_sequence_number_length(rlc_um_sn_size sn_field_le
 
 void pcap_rlc_pdu_context::set_bearer_info(rb_id_t rb_id)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((rb_id.is_drb()) ? 1 : 0)) != 0) {
+#else
   if (rb_id.is_drb()) {
+#endif
     bearer_type = PCAP_RLC_BEARER_TYPE_DRB;
     bearer_id   = drb_id_to_uint(rb_id.get_drb_id());
   } else if (rb_id.is_srb()) {

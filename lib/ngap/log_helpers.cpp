@@ -21,6 +21,9 @@
  */
 
 #include "log_helpers.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "ngap_asn1_utils.h"
 #include "srsran/support/format/custom_formattable.h"
 
@@ -47,7 +50,11 @@ void srsran::srs_cu_cp::log_ngap_pdu(srslog::basic_logger&            logger,
                                      const std::optional<ue_index_t>& ue_idx,
                                      const asn1::ngap::ngap_pdu_c&    pdu)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not logger.info.enabled()) ? 1 : 0)) != 0) {
+#else
   if (not logger.info.enabled()) {
+#endif
     return;
   }
 

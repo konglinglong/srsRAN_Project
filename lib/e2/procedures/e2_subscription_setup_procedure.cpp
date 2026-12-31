@@ -21,6 +21,9 @@
  */
 
 #include "e2_subscription_setup_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 using namespace srsran;
 using namespace asn1::e2ap;
 
@@ -47,7 +50,11 @@ void e2_subscription_setup_procedure::operator()(coro_context<async_task<void>>&
 
   e2_subscribe_reponse_message response;
   response = subscription_mngr.handle_subscription_setup(request);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((response.success) ? 1 : 0)) != 0) {
+#else
   if (response.success) {
+#endif
     event_manager.add_sub_del_req(request->ric_request_id, timers);
     subscription_mngr.start_subscription(response.request_id, request->ran_function_id, event_manager, ric_notif);
     send_e2_subscription_setup_response(response);

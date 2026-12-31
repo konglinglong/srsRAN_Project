@@ -21,6 +21,9 @@
  */
 
 #include "cu_up_connection_manager.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../cu_up_processor/cu_up_processor_repository.h"
 #include "srsran/cu_cp/common_task_scheduler.h"
 #include "srsran/e1ap/common/e1ap_message.h"
@@ -54,7 +57,11 @@ public:
   /// Deletes the associated CU-UP repository, if it exists.
   void disconnect()
   {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not connected()) ? 1 : 0)) != 0) {
+#else
     if (not connected()) {
+#endif
       // CU-UP was never allocated or was already removed.
       return;
     }

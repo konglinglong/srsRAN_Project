@@ -21,6 +21,9 @@
  */
 
 #include "srsran/gtpu/gtpu_gateway.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/gateways/udp_network_gateway_factory.h"
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/io/io_broker.h"
@@ -57,7 +60,11 @@ public:
         create_udp_network_gateway(udp_network_gateway_creation_message{cfg, *conn, io_tx_executor, io_rx_executor});
 
     // Bind/open the gateway, start handling of incoming traffic from UPF, e.g. echo
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not conn->udp_gw->create_and_bind()) ? 1 : 0)) != 0) {
+#else
     if (not conn->udp_gw->create_and_bind()) {
+#endif
       conn->logger.error("Failed to create and connect NG-U gateway");
     }
 

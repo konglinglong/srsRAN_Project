@@ -21,6 +21,9 @@
  */
 
 #include "up_resource_manager_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "up_resource_manager_helpers.h"
 #include "srsran/srslog/srslog.h"
 
@@ -189,7 +192,11 @@ size_t up_resource_manager::get_nof_qos_flows(pdu_session_id_t psi) const
   size_t nof_qos_flows = 0;
 
   // Look up specified session
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!has_pdu_session(psi)) ? 1 : 0)) != 0) {
+#else
   if (!has_pdu_session(psi)) {
+#endif
     logger.warning("{} not allocated", psi);
   } else {
     // Return number of active flows for specified session only.

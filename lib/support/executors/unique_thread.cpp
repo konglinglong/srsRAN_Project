@@ -21,6 +21,9 @@
  */
 
 #include "srsran/support/executors/unique_thread.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/adt/scope_exit.h"
 #include "srsran/adt/static_vector.h"
 #include "fmt/std.h"
@@ -37,7 +40,11 @@ static bool thread_set_param(::pthread_t t, os_thread_realtime_priority prio)
   sched_param param{};
 
   param.sched_priority = prio.native();
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((::pthread_setschedparam(t, prio.native_sched_policy(), &param) != 0) ? 1 : 0)) != 0) {
+#else
   if (::pthread_setschedparam(t, prio.native_sched_policy(), &param) != 0) {
+#endif
     fmt::println(stderr,
                  "Warning: Scheduling priority of thread \"{}\" not changed. Cause: Not enough privileges.",
                  this_thread_name());

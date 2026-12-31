@@ -21,6 +21,9 @@
  */
 
 #include "du_param_config_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../converters/f1ap_configuration_helpers.h"
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/async/async_no_op_task.h"
@@ -31,7 +34,11 @@ using namespace srs_du;
 static error_type<std::string> validate_du_param_config_request(const du_param_config_request& req)
 {
   // There must be at least a cell config request.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((req.cells.empty()) ? 1 : 0)) != 0) {
+#else
   if (req.cells.empty()) {
+#endif
     return make_unexpected("At least one cell configuration must be present");
   }
 

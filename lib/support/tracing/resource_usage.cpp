@@ -21,6 +21,9 @@
  */
 
 #include "srsran/support/tracing/resource_usage.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include <sys/resource.h>
 
 using namespace srsran;
@@ -39,7 +42,11 @@ static snapshot rusage_to_snapshot(const ::rusage& rusg)
 srsran::expected<snapshot, int> srsran::resource_usage::now()
 {
   ::rusage ret;
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((::getrusage(RUSAGE_THREAD, &ret) == 0) ? 1 : 0)) != 0) {
+#else
   if (::getrusage(RUSAGE_THREAD, &ret) == 0) {
+#endif
     return rusage_to_snapshot(ret);
   }
   return make_unexpected(errno);

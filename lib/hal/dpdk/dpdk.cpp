@@ -21,6 +21,9 @@
  */
 
 #include "dpdk.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 using namespace dpdk;
@@ -30,7 +33,11 @@ using namespace dpdk;
 
 bool dpdk::eal_init(int argc, char** argv, srslog::basic_logger& logger)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((::rte_eal_init(argc, argv) < 0) ? 1 : 0)) != 0) {
+#else
   if (::rte_eal_init(argc, argv) < 0) {
+#endif
     logger.error("dpdk: rte_eal_init failed");
     return false;
   }

@@ -21,6 +21,9 @@
  */
 
 #include "ue_removal_routine.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -54,7 +57,11 @@ void ue_removal_routine::operator()(coro_context<async_task<void>>& ctx)
   rrc_du_notifier.remove_ue(ue_index);
 
   // Remove Bearer Context from E1AP if it exists.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((e1ap_removal_handler != nullptr) ? 1 : 0)) != 0) {
+#else
   if (e1ap_removal_handler != nullptr) {
+#endif
     e1ap_removal_handler->remove_bearer_context(ue_index);
   }
 

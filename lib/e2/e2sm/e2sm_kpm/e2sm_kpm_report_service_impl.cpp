@@ -21,6 +21,9 @@
  */
 
 #include "e2sm_kpm_report_service_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "e2sm_kpm_utils.h"
 #include <algorithm>
 #include <chrono>
@@ -72,7 +75,11 @@ e2sm_kpm_report_service_base::e2sm_kpm_report_service_base(e2sm_kpm_action_defin
 bool e2sm_kpm_report_service_base::initialize_ric_ind_msg_format_1(meas_info_list_l&           action_meas_info_list,
                                                                    e2sm_kpm_ind_msg_format1_s& ric_ind_msg)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((granul_period) ? 1 : 0)) != 0) {
+#else
   if (granul_period) {
+#endif
     ric_ind_msg.granul_period_present = true;
     ric_ind_msg.granul_period         = granul_period;
   } else {

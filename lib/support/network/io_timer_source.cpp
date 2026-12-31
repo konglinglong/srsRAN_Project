@@ -21,6 +21,9 @@
  */
 
 #include "srsran/support/io/io_timer_source.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/error_handling.h"
 #include "srsran/support/io/io_broker.h"
@@ -71,7 +74,11 @@ io_timer_source::~io_timer_source()
 void io_timer_source::resume()
 {
   auto prev = running.exchange(true, std::memory_order_acq_rel);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((prev) ? 1 : 0)) != 0) {
+#else
   if (prev) {
+#endif
     // Already started. No need to dispatch task. Early exit.
     return;
   }

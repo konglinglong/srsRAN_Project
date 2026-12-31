@@ -21,6 +21,9 @@
  */
 
 #include "ethernet_rx_buffer_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "ethernet_rx_buffer_pool.h"
 
 using namespace srsran;
@@ -69,7 +72,11 @@ void ethernet_rx_buffer_impl::resize(unsigned used_size)
 
 ethernet_rx_buffer_impl::~ethernet_rx_buffer_impl()
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((id >= 0) ? 1 : 0)) != 0) {
+#else
   if (id >= 0) {
+#endif
     pool.free(id);
   }
 }

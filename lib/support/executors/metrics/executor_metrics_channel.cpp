@@ -21,6 +21,9 @@
  */
 
 #include "srsran/support/executors/metrics/executor_metrics_channel.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/support/executors/unique_thread.h"
 
 using namespace srsran;
@@ -33,7 +36,11 @@ void executor_metrics_channel::update(const executed_task_metrics& new_metrics)
   auto& aggr_metrics = threads_metrics[thread_idx].temp_aggr_metrics;
 
   bool reset = threads_metrics[thread_idx].reset_flag.exchange(false, std::memory_order_acq_rel);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((reset) ? 1 : 0)) != 0) {
+#else
   if (reset) {
+#endif
     aggr_metrics = {};
   }
   update_metrics(aggr_metrics, new_metrics);

@@ -21,6 +21,9 @@
  */
 
 #include "rrc_du_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "ue/rrc_measurement_types_asn1_converters.h"
 #include "ue/rrc_ue_helpers.h"
 #include "srsran/adt/expected.h"
@@ -45,7 +48,11 @@ rrc_du_impl::get_cell_info(const std::vector<cu_cp_du_served_cells_item>& served
 {
   std::map<nr_cell_global_id_t, rrc_cell_info> cell_info_map;
   for (const auto& served_cell : served_cell_list) {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!served_cell.gnb_du_sys_info.has_value()) ? 1 : 0)) != 0) {
+#else
     if (!served_cell.gnb_du_sys_info.has_value()) {
+#endif
       logger.error("Missing gnb_du_sys_info for served cell");
       return {};
     }

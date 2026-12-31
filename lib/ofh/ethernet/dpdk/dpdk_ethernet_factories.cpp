@@ -21,10 +21,18 @@
  */
 
 #include "srsran/ofh/ethernet/dpdk/dpdk_ethernet_factories.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "dpdk_ethernet_receiver.h"
 #include "dpdk_ethernet_transmitter.h"
 #include "srsran/ofh/ethernet/dpdk/dpdk_ethernet_port_context.h"
 #include "srsran/ofh/ethernet/ethernet_transmitter_config.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+namespace {
+[[maybe_unused]] const uint32_t srsran_ran_p7_anchor_value = srsran_ran_zig_p7_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 using namespace ether;

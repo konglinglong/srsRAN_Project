@@ -21,6 +21,9 @@
  */
 
 #include "asn1_sys_info_packer.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "asn1_ntn_config_helpers.h"
 #include "asn1_rrc_config_helpers.h"
 #include "srsran/asn1/rrc_nr/bcch_bch_msg.h"
@@ -146,7 +149,11 @@ static asn1::rrc_nr::dl_cfg_common_sib_s make_asn1_rrc_dl_cfg_common_sib(const d
     default:
       report_fatal_error("Invalid nof. paging occasions per paging frame set");
   }
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((cfg.pcch_cfg.first_pdcch_mo_of_po_type.has_value()) ? 1 : 0)) != 0) {
+#else
   if (cfg.pcch_cfg.first_pdcch_mo_of_po_type.has_value()) {
+#endif
     out.pcch_cfg.first_pdcch_monitoring_occasion_of_po_present = true;
     switch (cfg.pcch_cfg.first_pdcch_mo_of_po_type.value()) {
       case pcch_config::first_pdcch_monitoring_occasion_of_po_type::scs15khzOneT: {

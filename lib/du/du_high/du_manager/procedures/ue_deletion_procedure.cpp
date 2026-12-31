@@ -21,6 +21,9 @@
  */
 
 #include "ue_deletion_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "srsran/support/async/async_timer.h"
 #include "srsran/support/async/execute_on.h"
 
@@ -46,7 +49,11 @@ void ue_deletion_procedure::operator()(coro_context<async_task<void>>& ctx)
   proc_logger.log_proc_started();
 
   ue = ue_mng.find_ue(ue_index);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue == nullptr) ? 1 : 0)) != 0) {
+#else
   if (ue == nullptr) {
+#endif
     proc_logger.log_proc_failure("ueId does not exist.");
     CORO_EARLY_RETURN();
   }

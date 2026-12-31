@@ -21,6 +21,9 @@
  */
 
 #include "e1ap_stop_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../ue_context/e1ap_cu_cp_ue_context.h"
 #include "srsran/e1ap/cu_cp/e1ap_cu_cp.h"
 
@@ -37,7 +40,11 @@ void e1ap_stop_procedure::operator()(coro_context<async_task<void>>& ctx)
   CORO_BEGIN(ctx);
 
   // Stop all UEs associated with this CU-UP.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue_ctxt_list.size() > 0) ? 1 : 0)) != 0) {
+#else
   if (ue_ctxt_list.size() > 0) {
+#endif
     CORO_AWAIT(handle_transaction_info_loss());
   }
 

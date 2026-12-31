@@ -21,6 +21,9 @@
  */
 
 #include "du_bearer.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include "../converters/rlc_config_helpers.h"
 #include "srsran/f1u/du/f1u_bearer_factory.h"
 #include "srsran/gtpu/gtpu_teid_pool.h"
@@ -120,7 +123,11 @@ void du_drb_connector::disconnect()
 
 void du_ue_drb::stop()
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((stopped) ? 1 : 0)) != 0) {
+#else
   if (stopped) {
+#endif
     return;
   }
   stopped = true;
