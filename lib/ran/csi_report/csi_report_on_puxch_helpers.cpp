@@ -24,9 +24,13 @@
 #include "srsran/adt/interval.h"
 #include "srsran/ran/csi_report/csi_report_on_puxch_utils.h"
 #include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_RAN
 /// Gets the RI, LI, wideband CQI, and CRI fields bit-width as per TS38.212 Table 6.3.1.1.2-3.
 static ri_li_cqi_cri_sizes get_ri_li_cqi_cri_sizes_typeI_single_panel(unsigned                 nof_csi_antenna_ports,
                                                                       ri_restriction_type      ri_restriction,
@@ -96,11 +100,41 @@ static ri_li_cqi_cri_sizes get_ri_li_cqi_cri_sizes_typeI_single_panel(unsigned  
   return result;
 }
 
+#endif
+
 ri_li_cqi_cri_sizes srsran::get_ri_li_cqi_cri_sizes(pmi_codebook_type        pmi_codebook,
                                                     ri_restriction_type      ri_restriction,
                                                     csi_report_data::ri_type ri,
                                                     unsigned                 nof_csi_rs_resources)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_ri_li_cqi_cri_sizes zig_sizes{};
+  const int rc = srsran_ran_zig_get_ri_li_cqi_cri_sizes(static_cast<uint8_t>(pmi_codebook),
+                                                        static_cast<uint32_t>(ri_restriction.count()),
+                                                        static_cast<uint8_t>(ri.value()),
+                                                        nof_csi_rs_resources,
+                                                        &zig_sizes);
+  if (rc == 1) {
+    srsran_assert(false,
+                  "The RI restriction field (i.e., {}) must have at least one true value.",
+                  ri_restriction);
+  }
+  if (rc == 2) {
+    constexpr interval<unsigned, true> nof_csi_res_range(1, 64);
+    srsran_assert(false,
+                  "The number of CSI-RS resources in the resource set, i.e., {} exceeds the valid range {}.",
+                  nof_csi_rs_resources,
+                  nof_csi_res_range);
+  }
+  srsran_assert(rc == 0, "Invalid CSI report RI/LI/CQI/CRI size calculation (error code {}).", rc);
+  return {zig_sizes.ri,
+          zig_sizes.li,
+          zig_sizes.wideband_cqi_first_tb,
+          zig_sizes.wideband_cqi_second_tb,
+          zig_sizes.subband_diff_cqi_first_tb,
+          zig_sizes.subband_diff_cqi_second_tb,
+          zig_sizes.cri};
+#else
   unsigned nof_csi_antenna_ports = csi_report_get_nof_csi_rs_antenna_ports(pmi_codebook);
 
   switch (pmi_codebook) {
@@ -113,6 +147,7 @@ ri_li_cqi_cri_sizes srsran::get_ri_li_cqi_cri_sizes(pmi_codebook_type        pmi
     default:
       return {};
   }
+#endif
 }
 
 namespace {
@@ -155,6 +190,7 @@ csi_report_get_pmi_sizes_typeI_single_panel_mode1(unsigned                 N1,
   report_error("Unhandled case with ri={} nof_csi_rs_antenna_ports={} N2={}.", ri, nof_csi_rs_antenna_ports, N2);
 }
 
+#ifndef SRSRAN_USE_ZIG_RAN
 /// Gets PMI field bit-width for TypeI-SinglePanel and two port.
 static unsigned csi_report_get_size_pmi_two_port(csi_report_data::ri_type ri)
 {
@@ -189,8 +225,26 @@ static unsigned csi_report_get_size_pmi_typeI_single_panel_4ports_mode1(unsigned
   return count;
 }
 
+#endif
+
 unsigned srsran::csi_report_get_size_pmi(pmi_codebook_type codebook, csi_report_data::ri_type ri)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint32_t  size = 0;
+  const int rc =
+      srsran_ran_zig_csi_report_get_size_pmi(static_cast<uint8_t>(codebook), static_cast<uint8_t>(ri.value()), &size);
+  if (rc == 2) {
+    srsran_assert(false, "Invalid rank indicator (i.e., {}).", ri);
+  }
+  if (rc == 3) {
+    report_error("Unhandled case with ri={} nof_csi_rs_antenna_ports={} N2={}.",
+                 ri,
+                 csi_report_get_nof_csi_rs_antenna_ports(codebook),
+                 1U);
+  }
+  srsran_assert(rc == 0, "Invalid CSI report PMI size calculation (error code {}).", rc);
+  return size;
+#else
   unsigned nof_csi_rs_antenna_ports = csi_report_get_nof_csi_rs_antenna_ports(codebook);
   switch (codebook) {
     case pmi_codebook_type::two:
@@ -202,6 +256,7 @@ unsigned srsran::csi_report_get_size_pmi(pmi_codebook_type codebook, csi_report_
     default:
       return 0;
   }
+#endif
 }
 
 csi_report_data::wideband_cqi_type srsran::csi_report_unpack_wideband_cqi(csi_report_packed packed)

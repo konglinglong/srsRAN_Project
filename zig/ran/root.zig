@@ -4509,3 +4509,101 @@ pub export fn srsran_ran_zig_prach_root_sequence_index_is_valid(
     if (prach_root_seq_idx > max_idx) return 2;
     return 0;
 }
+
+pub const CsiReportRiLiCqiCriSizes = extern struct {
+    ri: u32,
+    li: u32,
+    wideband_cqi_first_tb: u32,
+    wideband_cqi_second_tb: u32,
+    subband_diff_cqi_first_tb: u32,
+    subband_diff_cqi_second_tb: u32,
+    cri: u32,
+};
+
+fn csiReportNofCsiRsAntennaPorts(codebook: u8) u32 {
+    return switch (codebook) {
+        0 => 1,
+        1 => 2,
+        2 => 4,
+        else => 0,
+    };
+}
+
+fn csiReportLog2Ceil(value: u32) u32 {
+    return srsran_ran_zig_log2_ceil(value);
+}
+
+/// Returns 0 success, 1 invalid RI restriction, 2 invalid CSI-RS resource count.
+pub export fn srsran_ran_zig_get_ri_li_cqi_cri_sizes(
+    pmi_codebook: u8,
+    ri_restriction_count: u32,
+    ri: u8,
+    nof_csi_rs_resources: u32,
+    out_opt: ?*CsiReportRiLiCqiCriSizes,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 3;
+    out.* = std.mem.zeroes(CsiReportRiLiCqiCriSizes);
+    if (pmi_codebook >= 3) return 0;
+    const ports = csiReportNofCsiRsAntennaPorts(pmi_codebook);
+    if (ports == 1) {
+        out.ri = 0;
+    } else {
+        if (ri_restriction_count == 0) return 1;
+        const raw_ri_bits = csiReportLog2Ceil(ri_restriction_count);
+        if (ports == 2) {
+            out.ri = @min(@as(u32, 1), raw_ri_bits);
+        } else if (ports == 4) {
+            out.ri = @min(@as(u32, 2), raw_ri_bits);
+        } else {
+            out.ri = raw_ri_bits;
+        }
+    }
+
+    if (ports == 1) {
+        out.li = 0;
+    } else if (ports == 2) {
+        out.li = csiReportLog2Ceil(ri);
+    } else {
+        out.li = @min(@as(u32, 2), csiReportLog2Ceil(ri));
+    }
+
+    out.wideband_cqi_first_tb = 4;
+    out.wideband_cqi_second_tb = if (ri > 4) 4 else 0;
+    out.subband_diff_cqi_first_tb = 2;
+    out.subband_diff_cqi_second_tb = if (ri > 4) 2 else 0;
+
+    if (nof_csi_rs_resources < 1 or nof_csi_rs_resources > 64) return 2;
+    out.cri = csiReportLog2Ceil(nof_csi_rs_resources);
+    return 0;
+}
+
+/// Returns 0 success, 2 invalid RI for two-port codebook, 3 unhandled TypeI 4-port mode1 case.
+pub export fn srsran_ran_zig_csi_report_get_size_pmi(
+    codebook: u8,
+    ri: u8,
+    out_size_opt: ?*u32,
+) callconv(.c) c_int {
+    const out_size = out_size_opt orelse return 1;
+    out_size.* = 0;
+    if (codebook == 1) {
+        if (ri > 2) return 2;
+        out_size.* = if (ri == 2) 1 else 2;
+        return 0;
+    }
+    if (codebook == 2) {
+        if (ri == 1) {
+            out_size.* = 5;
+            return 0;
+        }
+        if (ri == 2) {
+            out_size.* = 5;
+            return 0;
+        }
+        if (ri == 3 or ri == 4) {
+            out_size.* = 4;
+            return 0;
+        }
+        return 3;
+    }
+    return 0;
+}

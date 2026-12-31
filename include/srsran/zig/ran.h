@@ -775,6 +775,23 @@ int srsran_ran_zig_prach_root_sequence_index_is_valid(uint32_t prach_root_seq_id
                                                        uint8_t format,
                                                        uint32_t* out_max);
 
+/* CSI report on PUCCH/PUSCH bit-width helpers (TS38.212 6.3.1.1.2). */
+struct srsran_ran_zig_ri_li_cqi_cri_sizes {
+    uint32_t ri;
+    uint32_t li;
+    uint32_t wideband_cqi_first_tb;
+    uint32_t wideband_cqi_second_tb;
+    uint32_t subband_diff_cqi_first_tb;
+    uint32_t subband_diff_cqi_second_tb;
+    uint32_t cri;
+};
+int srsran_ran_zig_get_ri_li_cqi_cri_sizes(uint8_t pmi_codebook,
+                                            uint32_t ri_restriction_count,
+                                            uint8_t ri,
+                                            uint32_t nof_csi_rs_resources,
+                                            struct srsran_ran_zig_ri_li_cqi_cri_sizes* out);
+int srsran_ran_zig_csi_report_get_size_pmi(uint8_t codebook, uint8_t ri, uint32_t* out_size);
+
 #ifdef __cplusplus
 }
 #endif

@@ -1055,3 +1055,53 @@ test "M11 PRACH helper validations" {
     try std.testing.expectEqual(@as(c_int, 2), ran.srsran_ran_zig_prach_root_sequence_index_is_valid(138, 4, &max_idx));
     try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_prach_root_sequence_index_is_valid(0, 14, &max_idx));
 }
+
+test "M11 CSI report on PUXCH bit widths" {
+    var sizes: ran.CsiReportRiLiCqiCriSizes = undefined;
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_get_ri_li_cqi_cri_sizes(0, 1, 1, 8, &sizes),
+    );
+    try std.testing.expectEqual(@as(u32, 0), sizes.ri);
+    try std.testing.expectEqual(@as(u32, 0), sizes.li);
+    try std.testing.expectEqual(@as(u32, 4), sizes.wideband_cqi_first_tb);
+    try std.testing.expectEqual(@as(u32, 0), sizes.wideband_cqi_second_tb);
+    try std.testing.expectEqual(@as(u32, 2), sizes.subband_diff_cqi_first_tb);
+    try std.testing.expectEqual(@as(u32, 0), sizes.subband_diff_cqi_second_tb);
+    try std.testing.expectEqual(@as(u32, 3), sizes.cri);
+
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_get_ri_li_cqi_cri_sizes(2, 3, 5, 33, &sizes),
+    );
+    try std.testing.expectEqual(@as(u32, 2), sizes.ri);
+    try std.testing.expectEqual(@as(u32, 2), sizes.li);
+    try std.testing.expectEqual(@as(u32, 4), sizes.wideband_cqi_second_tb);
+    try std.testing.expectEqual(@as(u32, 2), sizes.subband_diff_cqi_second_tb);
+    try std.testing.expectEqual(@as(u32, 6), sizes.cri);
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_get_ri_li_cqi_cri_sizes(3, 1, 1, 64, &sizes),
+    );
+    try std.testing.expectEqual(@as(u32, 0), sizes.ri);
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_ri_li_cqi_cri_sizes(2, 0, 1, 8, &sizes));
+    try std.testing.expectEqual(@as(c_int, 2), ran.srsran_ran_zig_get_ri_li_cqi_cri_sizes(2, 1, 1, 0, &sizes));
+
+    var size: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_get_size_pmi(1, 1, &size));
+    try std.testing.expectEqual(@as(u32, 2), size);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_get_size_pmi(1, 2, &size));
+    try std.testing.expectEqual(@as(u32, 1), size);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_get_size_pmi(2, 1, &size));
+    try std.testing.expectEqual(@as(u32, 5), size);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_get_size_pmi(2, 2, &size));
+    try std.testing.expectEqual(@as(u32, 5), size);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_get_size_pmi(2, 3, &size));
+    try std.testing.expectEqual(@as(u32, 4), size);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_get_size_pmi(2, 4, &size));
+    try std.testing.expectEqual(@as(u32, 4), size);
+    try std.testing.expectEqual(@as(c_int, 3), ran.srsran_ran_zig_csi_report_get_size_pmi(2, 5, &size));
+    try std.testing.expectEqual(@as(c_int, 2), ran.srsran_ran_zig_csi_report_get_size_pmi(1, 3, &size));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_get_size_pmi(0, 1, &size));
+    try std.testing.expectEqual(@as(u32, 0), size);
+}
