@@ -1512,3 +1512,24 @@ Zig test declarations: 213 tests
      three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 52.2 Mbps;
      PUSCH crc=OK 12159 crc=KO 0; binary sha256 5239a1e9...
    Dual B210 stability intentionally not run for this intermediate iteration (policy).
+80. Slice a899ca7 (M11 P1 app config validation/translation batch to Zig)
+   zig fmt --check build.zig zig: exit 0
+   ./scripts/zig-fast.sh build test-fast (Debug, --summary all): exit 0
+   ./scripts/zig-fast.sh build test-fast -Dtest-optimize=ReleaseSafe (--summary all): exit 0
+   Zig test declarations: 292/292 (3 new P1 tests: config translation batch, E2/FAPI/dynamic batch, app C ABI layout)
+   ./scripts/zig-fast.sh build test: 196/196 CTest passed (exit 0; includes zig_abi_layout_smoke compile+run)
+   M11 CTest (Zig ON): 307/307 passed (results_zmq/m11_p1/m11_ctest.log)
+   ConfigTranslatorsAppTest: CTest 2/2 passed (results_zmq/m11_p1/m11_config_translators_test.log); Zig ON + fallback
+   psup_packing_test: 6/6 passed (results_zmq/m11_p1/m11_psup_tests.log)
+   C++ fallback (all ENABLE_ZIG_*=OFF): affected targets + gnb exit 0; fallback CTest 153/153 passed (results_zmq/m11_p1/fallback_ctest.log)
+   No C++ source deleted or moved to header: .cpp count stays 1143; direct gnb C++ objects stay 1061.
+   Direct gnb build exit 0 (1061 C++ objects, 192 archives); gNB sha256
+     21809a8c166d631c9bca6fafaf546f3ca3072d36dba1878ae1724c6ba29b24a8
+   ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu: exit 0
+   ./scripts/zig-fast.sh build -Dcmake=false (native restore): exit 0
+   Config matrix (direct gnb vs fallback gnb): 32/32 identical
+     results_zmq/m11_p1/config_matrix.txt
+   ZeroMQ smoke (results_zmq/m11_p1/zmq/): RACH/RRC/PDU Session 10.45.1.2/RRC reconfiguration;
+     three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 53.5 Mbps;
+     PUSCH crc=OK 12357 crc=KO 0; binary sha256 21809a8c...
+   Dual B210 stability intentionally not run for this intermediate iteration (policy).
