@@ -1466,3 +1466,76 @@ test "M11 PRACH configuration lookup" {
     try std.testing.expectEqual(@as(u8, 14), cfg.format);
     try std.testing.expectEqual(@as(u32, 0xFFFFFFFF), cfg.x);
 }
+
+test "M11 PUSCH TPMI select one layer" {
+    var channel = std.mem.zeroes([16]ran.PrecodingComplex);
+    channel[0] = .{ .real = 0.537667, .imag = -2.258847 };
+    channel[1] = .{ .real = 1.833885, .imag = 0.862173 };
+    var info: ran.TpmiSelectInfo = undefined;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_pusch_tpmi_select(
+        1,
+        2,
+        &channel,
+        1.9904,
+        1,
+        0,
+        &info,
+    ));
+    try std.testing.expectEqual(@as(u32, 1), info.nof_layers);
+    try std.testing.expectEqual(@as(u32, 1), info.layers[0].nof_layers);
+    try std.testing.expectEqual(@as(u32, 5), info.layers[0].tpmi);
+    try std.testing.expectApproxEqAbs(@as(f32, 6.721121), info.layers[0].avg_sinr_db, 0.02);
+    try std.testing.expectApproxEqAbs(@as(f32, 6.721121), info.layers[0].sinr_db_layer[0], 0.02);
+}
+
+test "M11 PUSCH TPMI select two layers two ports" {
+    var channel = std.mem.zeroes([16]ran.PrecodingComplex);
+    channel[0] = .{ .real = 0.239763, .imag = -1.61183 };
+    channel[1] = .{ .real = -0.651554, .imag = -1.948847 };
+    channel[4] = .{ .real = -0.690361, .imag = -0.024462 };
+    channel[5] = .{ .real = 1.192102, .imag = 1.020498 };
+    var info: ran.TpmiSelectInfo = undefined;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_pusch_tpmi_select(2, 2, &channel, 1.471, 2, 0, &info));
+    try std.testing.expectEqual(@as(u32, 2), info.nof_layers);
+    try std.testing.expectEqual(@as(u32, 1), info.layers[0].nof_layers);
+    try std.testing.expectEqual(@as(u32, 4), info.layers[0].tpmi);
+    try std.testing.expectApproxEqAbs(@as(f32, 6.83758), info.layers[0].avg_sinr_db, 0.05);
+    try std.testing.expectEqual(@as(u32, 2), info.layers[1].nof_layers);
+    try std.testing.expectEqual(@as(u32, 2), info.layers[1].tpmi);
+    try std.testing.expectApproxEqAbs(@as(f32, 1.159327), info.layers[1].avg_sinr_db, 0.05);
+}
+
+test "M11 PUSCH TPMI select four layers four ports" {
+    var channel = std.mem.zeroes([16]ran.PrecodingComplex);
+    channel[0] = .{ .real = -0.504952, .imag = 1.380324 };
+    channel[1] = .{ .real = 0.322613, .imag = -0.208373 };
+    channel[2] = .{ .real = -0.022055, .imag = 0.237586 };
+    channel[3] = .{ .real = -2.641146, .imag = -0.219757 };
+    channel[4] = .{ .real = 0.325851, .imag = -0.941464 };
+    channel[5] = .{ .real = 0.100021, .imag = 0.024739 };
+    channel[6] = .{ .real = -0.008758, .imag = -0.671549 };
+    channel[7] = .{ .real = -0.48615, .imag = 1.414536 };
+    channel[8] = .{ .real = -1.111423, .imag = 0.760868 };
+    channel[9] = .{ .real = 0.301435, .imag = -0.028091 };
+    channel[10] = .{ .real = 0.929455, .imag = -1.045 };
+    channel[11] = .{ .real = 0.19597, .imag = -0.924187 };
+    channel[12] = .{ .real = 0.468184, .imag = 0.23792 };
+    channel[13] = .{ .real = 0.023824, .imag = 0.140359 };
+    channel[14] = .{ .real = -0.090432, .imag = 0.965767 };
+    channel[15] = .{ .real = 0.959722, .imag = -0.594141 };
+    var info: ran.TpmiSelectInfo = undefined;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_pusch_tpmi_select(4, 4, &channel, 0.43275, 4, 0, &info));
+    try std.testing.expectEqual(@as(u32, 4), info.nof_layers);
+    try std.testing.expectEqual(@as(u32, 1), info.layers[0].nof_layers);
+    try std.testing.expectEqual(@as(u32, 18), info.layers[0].tpmi);
+    try std.testing.expectApproxEqAbs(@as(f32, 13.089711), info.layers[0].avg_sinr_db, 0.05);
+    try std.testing.expectEqual(@as(u32, 2), info.layers[1].nof_layers);
+    try std.testing.expectEqual(@as(u32, 9), info.layers[1].tpmi);
+    try std.testing.expectApproxEqAbs(@as(f32, 7.803268), info.layers[1].avg_sinr_db, 0.05);
+    try std.testing.expectEqual(@as(u32, 3), info.layers[2].nof_layers);
+    try std.testing.expectEqual(@as(u32, 1), info.layers[2].tpmi);
+    try std.testing.expectApproxEqAbs(@as(f32, 4.942794), info.layers[2].avg_sinr_db, 0.05);
+    try std.testing.expectEqual(@as(u32, 4), info.layers[3].nof_layers);
+    try std.testing.expectEqual(@as(u32, 0), info.layers[3].tpmi);
+    try std.testing.expectApproxEqAbs(@as(f32, 3.345492), info.layers[3].avg_sinr_db, 0.05);
+}

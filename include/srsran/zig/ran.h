@@ -961,6 +961,25 @@ int srsran_ran_zig_prach_configuration_get(uint8_t frequency_range,
                                             uint8_t prach_config_index,
                                             struct srsran_ran_zig_prach_configuration* out);
 
+/* PUSCH TPMI selection (TS38.211 Tables 6.3.1.5-1..7 and TS38.212/38.214). */
+struct srsran_ran_zig_pusch_tpmi_layer_info {
+    uint32_t tpmi;
+    float avg_sinr_db;
+    float sinr_db_layer[4];
+    uint32_t nof_layers;
+};
+struct srsran_ran_zig_pusch_tpmi_select_info {
+    uint32_t nof_layers;
+    struct srsran_ran_zig_pusch_tpmi_layer_info layers[4];
+};
+int srsran_ran_zig_pusch_tpmi_select(uint32_t nof_rx_ports,
+                                       uint32_t nof_tx_ports,
+                                       const struct srsran_ran_zig_precoding_complex* channel,
+                                       float noise_variance,
+                                       uint32_t max_rank,
+                                       uint32_t codebook_subset,
+                                       struct srsran_ran_zig_pusch_tpmi_select_info* out);
+
 #ifdef __cplusplus
 }
 #endif

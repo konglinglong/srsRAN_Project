@@ -21,6 +21,10 @@
  */
 
 #include "srsran/ran/pusch/pusch_tpmi_select.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#include <array>
+#endif
 #include "srsran/adt/complex.h"
 #include "srsran/adt/span.h"
 #include "srsran/adt/static_vector.h"
@@ -35,6 +39,7 @@
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_RAN
 static constexpr cf_t sqrt1_2(M_SQRT1_2, 0.0F);
 static constexpr cf_t sqrt1_2j(0.0F, M_SQRT1_2);
 static constexpr cf_t sqrt1_8(M_SQRT1_2 / 2, 0.0F);
@@ -658,11 +663,47 @@ static pusch_tpmi_select_info::tpmi_info get_tpmi_select_info_4layer(const srs_c
   return {.tpmi = best_tpmi, .avg_sinr_dB = convert_power_to_dB(best_sinr), .sinr_dB_layer = best_sinr_layer};
 }
 
+#endif
+
 pusch_tpmi_select_info srsran::get_tpmi_select_info(const srs_channel_matrix& channel,
                                                     float                     noise_variance,
                                                     unsigned                  max_rank,
                                                     tx_scheme_codebook_subset codebook_subset)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  const unsigned nof_rx_ports = channel.get_nof_rx_ports();
+  const unsigned nof_tx_ports = channel.get_nof_tx_ports();
+  std::array<srsran_ran_zig_precoding_complex, 16> coefficients{};
+  for (unsigned i_rx_port = 0; i_rx_port != nof_rx_ports; ++i_rx_port) {
+    for (unsigned i_tx_port = 0; i_tx_port != nof_tx_ports; ++i_tx_port) {
+      const cf_t value = channel.get_coefficient(i_rx_port, i_tx_port);
+      coefficients[i_rx_port * 4 + i_tx_port] = {value.real(), value.imag()};
+    }
+  }
+
+  srsran_ran_zig_pusch_tpmi_select_info zig_result{};
+  const int rc = srsran_ran_zig_pusch_tpmi_select(nof_rx_ports,
+                                                  nof_tx_ports,
+                                                  coefficients.data(),
+                                                  noise_variance,
+                                                  max_rank,
+                                                  static_cast<uint32_t>(codebook_subset),
+                                                  &zig_result);
+  srsran_assert(rc == 0, "Invalid PUSCH TPMI selection input (error code {}).", rc);
+
+  std::array<pusch_tpmi_select_info::tpmi_info, 4> result{};
+  for (uint32_t i_layer_info = 0; i_layer_info != zig_result.nof_layers; ++i_layer_info) {
+    const srsran_ran_zig_pusch_tpmi_layer_info& zig_layer = zig_result.layers[i_layer_info];
+    pusch_tpmi_select_info::tpmi_info           layer{};
+    layer.tpmi        = zig_layer.tpmi;
+    layer.avg_sinr_dB = zig_layer.avg_sinr_db;
+    for (uint32_t i_layer = 0; i_layer != zig_layer.nof_layers; ++i_layer) {
+      layer.sinr_dB_layer.push_back(zig_layer.sinr_db_layer[i_layer]);
+    }
+    result[i_layer_info] = layer;
+  }
+  return pusch_tpmi_select_info(span<pusch_tpmi_select_info::tpmi_info>(result.data(), zig_result.nof_layers));
+#else
   unsigned nof_tx_ports   = channel.get_nof_tx_ports();
   unsigned nof_rx_ports   = channel.get_nof_rx_ports();
   unsigned max_nof_layers = std::min(std::min(nof_tx_ports, nof_rx_ports), max_rank);
@@ -691,4 +732,5 @@ pusch_tpmi_select_info srsran::get_tpmi_select_info(const srs_channel_matrix& ch
 
   // Return invalid information.
   return {info};
+#endif
 }
