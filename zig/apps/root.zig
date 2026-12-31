@@ -1325,6 +1325,231 @@ pub export fn srsran_apps_zig_validate_cu_cp_mobility_config(
 }
 
 // ---------------------------------------------------------------------------
+// CU-CP QoS (PDCP / RLC) configuration validation
+// ---------------------------------------------------------------------------
+
+pub const CuCpPdcpParams = extern struct {
+    tx_sn_field_length: u32,
+    tx_status_report_required: u32,
+    rx_sn_field_length: u32,
+    rx_t_reordering: i32,
+    rx_out_of_order_delivery: u32,
+};
+
+pub const CuCpRlcUmParams = extern struct {
+    tx_sn_field_length: u32,
+    tx_queue_size: u32,
+    rx_sn_field_length: u32,
+    rx_t_reassembly: i32,
+};
+
+pub const CuCpRlcAmParams = extern struct {
+    tx_sn_field_length: u32,
+    tx_t_poll_retx: i32,
+    tx_max_retx_thresh: u32,
+    tx_poll_pdu: i32,
+    tx_poll_byte: i32,
+    tx_queue_size: u32,
+    rx_sn_field_length: u32,
+    rx_t_reassembly: i32,
+    rx_t_status_prohibit: i32,
+    rx_max_sn_per_status: u32,
+};
+
+pub const CuCpQosParams = extern struct {
+    five_qi: u32,
+    pdcp: CuCpPdcpParams,
+    rlc_mode: ?[*]const u8,
+    rlc_mode_len: u32,
+    rlc_um: CuCpRlcUmParams,
+    rlc_am: CuCpRlcAmParams,
+};
+
+pub const CuCpQosValidateParams = extern struct {
+    qos: ?[*]const CuCpQosParams,
+    nof_qos: u32,
+};
+
+pub const CuCpQosValidateResult = extern struct {
+    code: u32,
+    qos_index: u32,
+    infinity_warning: u32,
+};
+
+const pdcp_t_reordering_values = [_]i32{
+    0,    1,    2,    4,    5,   8,   10,  15,  20,  30,  40,  50,   60,   80,   100,  120,
+    140,  160,  180,  200,  220, 240, 260, 280, 300, 500, 750, 1000, 1250, 1500, 1750, 2000,
+    2250, 2500, 2750, 3000, -1,
+};
+
+const rlc_t_reassembly_values = [_]i32{
+    0,   5,   10,  15,  20,  25,  30,  35,  40,  45,  50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100,
+    110, 120, 130, 140, 150, 160, 170, 180, 190, 200,
+};
+
+const rlc_max_retx_values = [_]u32{ 1, 2, 3, 4, 6, 8, 16, 32 };
+
+const rlc_poll_pdu_values = [_]i32{
+    4,    8,     16,    32,    64,    128,   256,   512,   1024,  2048,  4096,  6144,
+    8192, 12288, 16384, 20480, 24576, 28672, 32768, 40960, 49152, 57344, 65536, -1,
+};
+
+const rlc_poll_kilo_bytes_values = [_]i32{
+    1,     2,    5,     8,     10,    15,    25,    50,    75,    100,   125,   250,   375,   500,
+    750,   1000, 1250,  1500,  2000,  3000,  4000,  4500,  5000,  5500,  6000,  6500,  7000,  7500,
+    8000,  9000, 10000, 11000, 12000, 13000, 14000, 15000, 16000, 17000, 18000, 20000, 25000, 30000,
+    40000, -1,
+};
+
+fn containsI32(value: i32, list: []const i32) bool {
+    return std.mem.indexOfScalar(i32, list, value) != null;
+}
+
+fn containsU32(value: u32, list: []const u32) bool {
+    return std.mem.indexOfScalar(u32, list, value) != null;
+}
+
+fn isValidPollRetransmit(value: i32) bool {
+    if (value >= 5 and value <= 250 and @mod(value, 5) == 0) return true;
+    return switch (value) {
+        300, 350, 400, 450, 500, 800, 1000, 2000, 4000 => true,
+        else => false,
+    };
+}
+
+fn isValidStatusProhibit(value: i32) bool {
+    if (value >= 0 and value <= 250 and @mod(value, 5) == 0) return true;
+    return switch (value) {
+        300, 350, 400, 450, 500, 800, 1000, 1200, 1600, 2000, 2400 => true,
+        else => false,
+    };
+}
+
+fn validatePdcp(pdcp: CuCpPdcpParams, out: *CuCpQosValidateResult) bool {
+    if (pdcp.tx_sn_field_length != 12 and pdcp.tx_sn_field_length != 18) {
+        out.code = 1;
+        return false;
+    }
+    if (pdcp.tx_status_report_required != 0) {
+        out.code = 2;
+        return false;
+    }
+    if (pdcp.rx_sn_field_length != 12 and pdcp.rx_sn_field_length != 18) {
+        out.code = 3;
+        return false;
+    }
+    if (!containsI32(pdcp.rx_t_reordering, &pdcp_t_reordering_values)) {
+        out.code = 4;
+        return false;
+    }
+    if (pdcp.rx_t_reordering == -1) {
+        out.infinity_warning = 1;
+    }
+    if (pdcp.rx_out_of_order_delivery != 0) {
+        out.code = 5;
+        return false;
+    }
+    return true;
+}
+
+fn validateRlcAm(am: CuCpRlcAmParams, out: *CuCpQosValidateResult) bool {
+    if (am.tx_sn_field_length != 12 and am.tx_sn_field_length != 18) {
+        out.code = 7;
+        return false;
+    }
+    if (!isValidPollRetransmit(am.tx_t_poll_retx)) {
+        out.code = 8;
+        return false;
+    }
+    if (!containsU32(am.tx_max_retx_thresh, &rlc_max_retx_values)) {
+        out.code = 9;
+        return false;
+    }
+    if (!containsI32(am.tx_poll_pdu, &rlc_poll_pdu_values)) {
+        out.code = 10;
+        return false;
+    }
+    if (!containsI32(am.tx_poll_byte, &rlc_poll_kilo_bytes_values)) {
+        out.code = 11;
+        return false;
+    }
+    if (am.tx_queue_size == 0) {
+        out.code = 12;
+        return false;
+    }
+    if (am.rx_sn_field_length != 12 and am.rx_sn_field_length != 18) {
+        out.code = 13;
+        return false;
+    }
+    if (!containsI32(am.rx_t_reassembly, &rlc_t_reassembly_values)) {
+        out.code = 14;
+        return false;
+    }
+    if (!isValidStatusProhibit(am.rx_t_status_prohibit)) {
+        out.code = 15;
+        return false;
+    }
+    const window_size: u32 = @as(u32, 1) << @intCast(am.rx_sn_field_length - 1);
+    if (am.rx_max_sn_per_status >= window_size) {
+        out.code = 16;
+        return false;
+    }
+    return true;
+}
+
+fn validateRlcUm(um: CuCpRlcUmParams, out: *CuCpQosValidateResult) bool {
+    if (um.tx_sn_field_length != 6 and um.tx_sn_field_length != 12) {
+        out.code = 17;
+        return false;
+    }
+    if (um.tx_queue_size == 0) {
+        out.code = 18;
+        return false;
+    }
+    if (um.rx_sn_field_length != 6 and um.rx_sn_field_length != 12) {
+        out.code = 19;
+        return false;
+    }
+    if (!containsI32(um.rx_t_reassembly, &rlc_t_reassembly_values)) {
+        out.code = 20;
+        return false;
+    }
+    return true;
+}
+
+pub export fn srsran_apps_zig_validate_cu_cp_qos_config(
+    params: ?*const CuCpQosValidateParams,
+    result: ?*CuCpQosValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0, .qos_index = 0, .infinity_warning = 0 };
+    if (p.nof_qos != 0 and p.qos == null) {
+        out.code = 255;
+        return 0;
+    }
+    const qos: []const CuCpQosParams = if (p.nof_qos == 0) &.{} else p.qos.?[0..p.nof_qos];
+    for (qos, 0..) |entry, idx| {
+        out.qos_index = @intCast(idx);
+        out.infinity_warning = 0;
+        if (!validatePdcp(entry.pdcp, out)) return 0;
+        const mode = sliceOrNull(entry.rlc_mode, entry.rlc_mode_len) orelse {
+            out.code = 255;
+            return 0;
+        };
+        if (std.mem.eql(u8, mode, "am")) {
+            if (!validateRlcAm(entry.rlc_am, out)) return 0;
+        } else if (std.mem.eql(u8, mode, "um-bidir")) {
+            if (!validateRlcUm(entry.rlc_um, out)) return 0;
+        } else {
+            out.code = 6;
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

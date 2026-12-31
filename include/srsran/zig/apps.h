@@ -325,6 +325,58 @@ int32_t srsran_apps_zig_validate_cu_cp_mobility_config(
     const srsran_apps_zig_cu_cp_mobility_validate_params* params,
     srsran_apps_zig_cu_cp_mobility_validate_result*      result);
 
+/* CU-CP QoS (PDCP / RLC) configuration validation. */
+typedef struct {
+    uint32_t tx_sn_field_length;
+    uint32_t tx_status_report_required;
+    uint32_t rx_sn_field_length;
+    int32_t  rx_t_reordering;
+    uint32_t rx_out_of_order_delivery;
+} srsran_apps_zig_cu_cp_pdcp_params;
+
+typedef struct {
+    uint32_t tx_sn_field_length;
+    uint32_t tx_queue_size;
+    uint32_t rx_sn_field_length;
+    int32_t  rx_t_reassembly;
+} srsran_apps_zig_cu_cp_rlc_um_params;
+
+typedef struct {
+    uint32_t tx_sn_field_length;
+    int32_t  tx_t_poll_retx;
+    uint32_t tx_max_retx_thresh;
+    int32_t  tx_poll_pdu;
+    int32_t  tx_poll_byte;
+    uint32_t tx_queue_size;
+    uint32_t rx_sn_field_length;
+    int32_t  rx_t_reassembly;
+    int32_t  rx_t_status_prohibit;
+    uint32_t rx_max_sn_per_status;
+} srsran_apps_zig_cu_cp_rlc_am_params;
+
+typedef struct {
+    uint32_t                                   five_qi;
+    srsran_apps_zig_cu_cp_pdcp_params           pdcp;
+    const char*                                rlc_mode;
+    uint32_t                                   rlc_mode_len;
+    srsran_apps_zig_cu_cp_rlc_um_params         rlc_um;
+    srsran_apps_zig_cu_cp_rlc_am_params         rlc_am;
+} srsran_apps_zig_cu_cp_qos_params;
+
+typedef struct {
+    const srsran_apps_zig_cu_cp_qos_params* qos;
+    uint32_t                               nof_qos;
+} srsran_apps_zig_cu_cp_qos_validate_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t qos_index;
+    uint32_t infinity_warning;
+} srsran_apps_zig_cu_cp_qos_validate_result;
+
+int32_t srsran_apps_zig_validate_cu_cp_qos_config(const srsran_apps_zig_cu_cp_qos_validate_params* params,
+                                                  srsran_apps_zig_cu_cp_qos_validate_result*      result);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 

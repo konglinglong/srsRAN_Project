@@ -49,6 +49,33 @@ cu_cp_unit_cell_config_item make_local_cell(gnb_id_t gnb_id, uint16_t sector)
   return cell;
 }
 
+cu_cp_unit_qos_config make_valid_am_qos()
+{
+  cu_cp_unit_qos_config qos{};
+  qos.five_qi                            = uint_to_five_qi(9);
+  qos.pdcp.tx.sn_field_length            = 12;
+  qos.pdcp.tx.status_report_required     = false;
+  qos.pdcp.rx.sn_field_length            = 12;
+  qos.pdcp.rx.t_reordering               = 100;
+  qos.pdcp.rx.out_of_order_delivery      = false;
+  qos.rlc.mode                           = "am";
+  qos.rlc.um.tx.sn_field_length          = 12;
+  qos.rlc.um.tx.queue_size               = 4096;
+  qos.rlc.um.rx.sn_field_length          = 12;
+  qos.rlc.um.rx.t_reassembly             = 40;
+  qos.rlc.am.tx.sn_field_length          = 18;
+  qos.rlc.am.tx.t_poll_retx              = 45;
+  qos.rlc.am.tx.max_retx_thresh          = 8;
+  qos.rlc.am.tx.poll_pdu                 = 64;
+  qos.rlc.am.tx.poll_byte                = 1000;
+  qos.rlc.am.tx.queue_size               = 4096;
+  qos.rlc.am.rx.sn_field_length          = 18;
+  qos.rlc.am.rx.t_reassembly             = 100;
+  qos.rlc.am.rx.t_status_prohibit        = 0;
+  qos.rlc.am.rx.max_sn_per_status        = 0;
+  return qos;
+}
+
 } // namespace
 
 TEST(cu_cp_config_validator_app_test, default_configuration_passes)
@@ -173,5 +200,95 @@ TEST(cu_cp_config_validator_app_test, mobility_external_local_and_neighbor_valid
   config.mobility_config.report_configs.push_back(periodical);
   config.mobility_config.cells[0].ncells[0].nr_cell_id = config.mobility_config.cells[1].nr_cell_id;
   config.mobility_config.cells[0].ncells[0].report_cfg_ids.push_back(4);
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+}
+
+TEST(cu_cp_config_validator_app_test, qos_pdcp_validation)
+{
+  cu_cp_unit_config config = cu_cp_unit_config{};
+  config.qos_cfg.push_back(make_valid_am_qos());
+  EXPECT_TRUE(validate_cu_cp_unit_config(config));
+
+  config.qos_cfg[0].pdcp.tx.sn_field_length = 16;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].pdcp.tx.status_report_required = true;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].pdcp.rx.sn_field_length = 16;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].pdcp.rx.t_reordering = 7;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].pdcp.rx.t_reordering = -1;
+  EXPECT_TRUE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0].pdcp.rx.out_of_order_delivery = true;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+}
+
+TEST(cu_cp_config_validator_app_test, qos_rlc_am_validation)
+{
+  cu_cp_unit_config config = cu_cp_unit_config{};
+  config.qos_cfg.push_back(make_valid_am_qos());
+  EXPECT_TRUE(validate_cu_cp_unit_config(config));
+
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].rlc.mode = "invalid";
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].rlc.am.tx.sn_field_length = 16;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].rlc.am.tx.t_poll_retx = 7;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].rlc.am.tx.max_retx_thresh = 5;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].rlc.am.tx.poll_pdu = 10;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].rlc.am.tx.poll_byte = 3;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].rlc.am.tx.queue_size = 0;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].rlc.am.rx.sn_field_length = 16;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].rlc.am.rx.t_reassembly = 7;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].rlc.am.rx.t_status_prohibit = 7;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].rlc.am.rx.max_sn_per_status = 131072;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+}
+
+TEST(cu_cp_config_validator_app_test, qos_rlc_um_validation)
+{
+  cu_cp_unit_config config = cu_cp_unit_config{};
+  config.qos_cfg.push_back(make_valid_am_qos());
+  config.qos_cfg[0].rlc.mode = "um-bidir";
+  EXPECT_TRUE(validate_cu_cp_unit_config(config));
+
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].rlc.mode = "um-bidir";
+  config.qos_cfg[0].rlc.um.tx.sn_field_length = 8;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].rlc.mode = "um-bidir";
+  config.qos_cfg[0].rlc.um.tx.queue_size = 0;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].rlc.mode = "um-bidir";
+  config.qos_cfg[0].rlc.um.rx.sn_field_length = 8;
+  EXPECT_FALSE(validate_cu_cp_unit_config(config));
+  config.qos_cfg[0] = make_valid_am_qos();
+  config.qos_cfg[0].rlc.mode = "um-bidir";
+  config.qos_cfg[0].rlc.um.rx.t_reassembly = 7;
   EXPECT_FALSE(validate_cu_cp_unit_config(config));
 }

@@ -726,3 +726,139 @@ test "M11 CU-CP mobility configuration validation" {
     try std.testing.expectEqual(@as(u32, 14), result.code);
     try std.testing.expectEqual(@as(u32, 0), result.neighbor_index);
 }
+
+test "M11 CU-CP QoS configuration validation" {
+    var qos = [_]apps.CuCpQosParams{
+        .{
+            .five_qi = 9,
+            .pdcp = .{
+                .tx_sn_field_length = 12,
+                .tx_status_report_required = 0,
+                .rx_sn_field_length = 12,
+                .rx_t_reordering = 100,
+                .rx_out_of_order_delivery = 0,
+            },
+            .rlc_mode = "am",
+            .rlc_mode_len = 2,
+            .rlc_um = .{
+                .tx_sn_field_length = 12,
+                .tx_queue_size = 4096,
+                .rx_sn_field_length = 12,
+                .rx_t_reassembly = 40,
+            },
+            .rlc_am = .{
+                .tx_sn_field_length = 18,
+                .tx_t_poll_retx = 45,
+                .tx_max_retx_thresh = 8,
+                .tx_poll_pdu = 64,
+                .tx_poll_byte = 1000,
+                .tx_queue_size = 4096,
+                .rx_sn_field_length = 18,
+                .rx_t_reassembly = 100,
+                .rx_t_status_prohibit = 0,
+                .rx_max_sn_per_status = 0,
+            },
+        },
+    };
+    var params = apps.CuCpQosValidateParams{ .qos = &qos, .nof_qos = qos.len };
+    var result: apps.CuCpQosValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 0), result.code);
+
+    // PDCP validations.
+    qos[0].pdcp.tx_sn_field_length = 16;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 1), result.code);
+    qos[0].pdcp.tx_sn_field_length = 12;
+    qos[0].pdcp.tx_status_report_required = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 2), result.code);
+    qos[0].pdcp.tx_status_report_required = 0;
+    qos[0].pdcp.rx_sn_field_length = 16;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 3), result.code);
+    qos[0].pdcp.rx_sn_field_length = 12;
+    qos[0].pdcp.rx_t_reordering = 7;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 4), result.code);
+    qos[0].pdcp.rx_t_reordering = -1;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 1), result.infinity_warning);
+    qos[0].pdcp.rx_out_of_order_delivery = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 5), result.code);
+    try std.testing.expectEqual(@as(u32, 1), result.infinity_warning);
+    qos[0].pdcp.rx_t_reordering = 100;
+    qos[0].pdcp.rx_out_of_order_delivery = 0;
+
+    // RLC mode and AM validations.
+    qos[0].rlc_mode = "um";
+    qos[0].rlc_mode_len = 2;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 6), result.code);
+    qos[0].rlc_mode = "am";
+    qos[0].rlc_mode_len = 2;
+    qos[0].rlc_am.tx_sn_field_length = 16;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 7), result.code);
+    qos[0].rlc_am.tx_sn_field_length = 18;
+    qos[0].rlc_am.tx_t_poll_retx = 7;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 8), result.code);
+    qos[0].rlc_am.tx_t_poll_retx = 45;
+    qos[0].rlc_am.tx_max_retx_thresh = 5;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 9), result.code);
+    qos[0].rlc_am.tx_max_retx_thresh = 8;
+    qos[0].rlc_am.tx_poll_pdu = 10;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 10), result.code);
+    qos[0].rlc_am.tx_poll_pdu = -1;
+    qos[0].rlc_am.tx_poll_byte = 3;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 11), result.code);
+    qos[0].rlc_am.tx_poll_byte = 40000;
+    qos[0].rlc_am.tx_queue_size = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 12), result.code);
+    qos[0].rlc_am.tx_queue_size = 4096;
+    qos[0].rlc_am.rx_sn_field_length = 16;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 13), result.code);
+    qos[0].rlc_am.rx_sn_field_length = 18;
+    qos[0].rlc_am.rx_t_reassembly = 7;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 14), result.code);
+    qos[0].rlc_am.rx_t_reassembly = 100;
+    qos[0].rlc_am.rx_t_status_prohibit = 7;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 15), result.code);
+    qos[0].rlc_am.rx_t_status_prohibit = 2400;
+    qos[0].rlc_am.rx_max_sn_per_status = 131072;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 16), result.code);
+    qos[0].rlc_am.rx_max_sn_per_status = 0;
+
+    // RLC UM validations.
+    qos[0].rlc_mode = "um-bidir";
+    qos[0].rlc_mode_len = 8;
+    qos[0].rlc_um.tx_sn_field_length = 8;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 17), result.code);
+    qos[0].rlc_um.tx_sn_field_length = 12;
+    qos[0].rlc_um.tx_queue_size = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 18), result.code);
+    qos[0].rlc_um.tx_queue_size = 4096;
+    qos[0].rlc_um.rx_sn_field_length = 8;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 19), result.code);
+    qos[0].rlc_um.rx_sn_field_length = 12;
+    qos[0].rlc_um.rx_t_reassembly = 7;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 20), result.code);
+    qos[0].rlc_um.rx_t_reassembly = 40;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_cu_cp_qos_config(&params, &result));
+
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(null, &result));
+}
