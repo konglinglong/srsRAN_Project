@@ -477,6 +477,20 @@ int32_t srsran_ran_zig_tdd_find_next(const struct srsran_ran_zig_tdd_config* cfg
                                      uint32_t start_slot,
                                      uint32_t* out_slot);
 
+/* Type0-PDCCH CSS occasion pattern 1 and n0 calculation. */
+struct srsran_ran_zig_type0_css_occasion {
+    double   offset;
+    double   m;
+    uint32_t start_symbol[2];
+    uint32_t nof_start_symbols;
+};
+int srsran_ran_zig_type0_css_occasions_get_pattern1(int is_fr2,
+                                                     uint8_t ss_zero_index,
+                                                     uint32_t nof_symb_coreset,
+                                                     struct srsran_ran_zig_type0_css_occasion* out);
+uint32_t srsran_ran_zig_type0_pdcch_css_n0_is_even_frame(double o, double m, uint8_t numerology_mu, uint32_t ssb_index);
+uint32_t srsran_ran_zig_get_type0_pdcch_css_n0(double o, double m, uint8_t numerology_mu, uint32_t ssb_index);
+
 /* VRB-to-PRB interleaved mapping table generation. */
 int srsran_ran_zig_vrb_to_prb_interleaved_indices(unsigned coreset_start,
                                                   unsigned nof_rbs,

@@ -514,3 +514,43 @@ test "M11 PT-RS pattern calculation" {
     p.nof_ports = 7;
     try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_ptrs_pattern(&p, &r));
 }
+
+test "M11 Type0-PDCCH CSS occasions and n0" {
+    var occ: ran.Type0CssOccasion = undefined;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_type0_css_occasions_get_pattern1(0, 1, 2, &occ));
+    try std.testing.expectEqual(@as(f64, 0), occ.offset);
+    try std.testing.expectEqual(@as(f64, 0.5), occ.m);
+    try std.testing.expectEqual(@as(u32, 2), occ.nof_start_symbols);
+    try std.testing.expectEqual(@as(u32, 0), occ.start_symbol[0]);
+    try std.testing.expectEqual(@as(u32, 2), occ.start_symbol[1]);
+
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_type0_css_occasions_get_pattern1(0, 11, 2, &occ));
+    try std.testing.expectEqual(@as(f64, 0), occ.offset);
+    try std.testing.expectEqual(@as(f64, 1.0), occ.m);
+    try std.testing.expectEqual(@as(u32, 1), occ.nof_start_symbols);
+    try std.testing.expectEqual(@as(u32, 2), occ.start_symbol[0]);
+
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_type0_css_occasions_get_pattern1(1, 3, 2, &occ));
+    try std.testing.expectEqual(@as(f64, 2.5), occ.offset);
+    try std.testing.expectEqual(@as(f64, 0.5), occ.m);
+    try std.testing.expectEqual(@as(u32, 2), occ.nof_start_symbols);
+    try std.testing.expectEqual(@as(u32, 0), occ.start_symbol[0]);
+    try std.testing.expectEqual(@as(u32, 7), occ.start_symbol[1]);
+
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_type0_css_occasions_get_pattern1(1, 8, 2, &occ));
+    try std.testing.expectEqual(@as(f64, 5.0), occ.offset);
+    try std.testing.expectEqual(@as(f64, 0.5), occ.m);
+    try std.testing.expectEqual(@as(u32, 2), occ.nof_start_symbols);
+    try std.testing.expectEqual(@as(u32, 0), occ.start_symbol[0]);
+    try std.testing.expectEqual(@as(u32, 2), occ.start_symbol[1]);
+
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_type0_css_occasions_get_pattern1(0, 16, 2, &occ));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_type0_css_occasions_get_pattern1(1, 14, 2, &occ));
+
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_type0_pdcch_css_n0_is_even_frame(0, 1.0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_get_type0_pdcch_css_n0(0, 1.0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_get_type0_pdcch_css_n0(0, 0.5, 1, 3));
+    try std.testing.expectEqual(@as(u32, 9), ran.srsran_ran_zig_get_type0_pdcch_css_n0(2, 0.5, 0, 15));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_type0_pdcch_css_n0_is_even_frame(5, 1.0, 1, 15));
+    try std.testing.expectEqual(@as(u32, 25), ran.srsran_ran_zig_get_type0_pdcch_css_n0(5, 1.0, 1, 15));
+}

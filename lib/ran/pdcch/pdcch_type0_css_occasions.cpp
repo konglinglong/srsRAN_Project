@@ -21,8 +21,13 @@
  */
 
 #include "srsran/ran/pdcch/pdcch_type0_css_occasions.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
+
+#ifndef SRSRAN_USE_ZIG_RAN
 
 pdcch_type0_css_occasion_pattern1_description
 srsran::pdcch_type0_css_occasions_get_pattern1(const pdcch_type0_css_occasion_pattern1_configuration& config)
@@ -128,3 +133,51 @@ slot_point srsran::get_type0_pdcch_css_n0(double             table_13_11_and_13_
 
   return type0_pdcch_css_n0;
 }
+#else
+pdcch_type0_css_occasion_pattern1_description
+srsran::pdcch_type0_css_occasions_get_pattern1(const pdcch_type0_css_occasion_pattern1_configuration& config)
+{
+  interval<unsigned, true> ss_zero_index_range(0, config.is_fr2 ? 13 : 15);
+  srsran_assert(ss_zero_index_range.contains(config.ss_zero_index),
+                "SearchSpaceZero ({}) must be {} for {}.",
+                config.ss_zero_index,
+                ss_zero_index_range,
+                config.is_fr2 ? "FR2" : "FR1");
+
+  srsran_ran_zig_type0_css_occasion result{};
+  const int rc = srsran_ran_zig_type0_css_occasions_get_pattern1(
+      config.is_fr2 ? 1 : 0, config.ss_zero_index, config.nof_symb_coreset, &result);
+  srsran_assert(rc != 0, "Invalid Type0-PDCCH CSS occasion configuration.");
+
+  pdcch_type0_css_occasion_pattern1_description occasion{};
+  occasion.offset = result.offset;
+  occasion.M      = result.m;
+  for (uint32_t i = 0; i != result.nof_start_symbols; ++i) {
+    occasion.start_symbol.push_back(result.start_symbol[i]);
+  }
+  return occasion;
+}
+
+unsigned srsran::type0_pdcch_css_n0_is_even_frame(double   table_13_11_and_13_12_O,
+                                                  double   table_13_11_and_13_12_M,
+                                                  uint8_t  numerology_mu,
+                                                  unsigned ssb_index)
+{
+  slot_point sl_point{numerology_mu, 0};
+  (void)sl_point;
+  return srsran_ran_zig_type0_pdcch_css_n0_is_even_frame(
+      table_13_11_and_13_12_O, table_13_11_and_13_12_M, numerology_mu, ssb_index);
+}
+
+slot_point srsran::get_type0_pdcch_css_n0(double             table_13_11_and_13_12_O,
+                                          double             table_13_11_and_13_12_M,
+                                          subcarrier_spacing scs_common,
+                                          unsigned           ssb_index)
+{
+  const uint8_t numerology_mu = to_numerology_value(scs_common);
+  slot_point    type0_pdcch_css_n0{numerology_mu, 0};
+  type0_pdcch_css_n0 += srsran_ran_zig_get_type0_pdcch_css_n0(
+      table_13_11_and_13_12_O, table_13_11_and_13_12_M, numerology_mu, ssb_index);
+  return type0_pdcch_css_n0;
+}
+#endif

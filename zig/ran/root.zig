@@ -2893,6 +2893,116 @@ pub export fn srsran_ran_zig_get_ptrs_pattern(
     return 1;
 }
 
+pub const Type0CssOccasion = extern struct {
+    offset: f64,
+    m: f64,
+    start_symbol: [2]u32,
+    nof_start_symbols: u32,
+};
+
+const Type0CssRow = struct {
+    offset: f64,
+    m: f64,
+    sym0: u32,
+    sym1: u32,
+    count: u32,
+};
+
+const type0_css_table_fr1 = [16]Type0CssRow{
+    .{ .offset = 0, .m = 1.0, .sym0 = 0, .sym1 = 0, .count = 1 },
+    .{ .offset = 0, .m = 0.5, .sym0 = 0, .sym1 = 0xFFFFFFFF, .count = 2 },
+    .{ .offset = 2, .m = 1.0, .sym0 = 0, .sym1 = 0, .count = 1 },
+    .{ .offset = 2, .m = 0.5, .sym0 = 0, .sym1 = 0xFFFFFFFF, .count = 2 },
+    .{ .offset = 5, .m = 1.0, .sym0 = 0, .sym1 = 0, .count = 1 },
+    .{ .offset = 5, .m = 0.5, .sym0 = 0, .sym1 = 0xFFFFFFFF, .count = 2 },
+    .{ .offset = 7, .m = 1.0, .sym0 = 0, .sym1 = 0, .count = 1 },
+    .{ .offset = 7, .m = 0.5, .sym0 = 0, .sym1 = 0xFFFFFFFF, .count = 2 },
+    .{ .offset = 0, .m = 2.0, .sym0 = 0, .sym1 = 0, .count = 1 },
+    .{ .offset = 5, .m = 2.0, .sym0 = 0, .sym1 = 0, .count = 1 },
+    .{ .offset = 0, .m = 1.0, .sym0 = 1, .sym1 = 0, .count = 1 },
+    .{ .offset = 0, .m = 1.0, .sym0 = 2, .sym1 = 0, .count = 1 },
+    .{ .offset = 2, .m = 1.0, .sym0 = 1, .sym1 = 0, .count = 1 },
+    .{ .offset = 2, .m = 1.0, .sym0 = 2, .sym1 = 0, .count = 1 },
+    .{ .offset = 5, .m = 1.0, .sym0 = 1, .sym1 = 0, .count = 1 },
+    .{ .offset = 5, .m = 1.0, .sym0 = 2, .sym1 = 0, .count = 1 },
+};
+
+const type0_css_table_fr2 = [14]Type0CssRow{
+    .{ .offset = 0, .m = 1.0, .sym0 = 0, .sym1 = 0, .count = 1 },
+    .{ .offset = 0, .m = 0.5, .sym0 = 0, .sym1 = 7, .count = 2 },
+    .{ .offset = 2.5, .m = 1.0, .sym0 = 0, .sym1 = 0, .count = 1 },
+    .{ .offset = 2.5, .m = 0.5, .sym0 = 0, .sym1 = 7, .count = 2 },
+    .{ .offset = 5.0, .m = 1.0, .sym0 = 0, .sym1 = 0, .count = 1 },
+    .{ .offset = 5.0, .m = 0.5, .sym0 = 0, .sym1 = 7, .count = 2 },
+    .{ .offset = 0.0, .m = 0.5, .sym0 = 0, .sym1 = 0xFFFFFFFF, .count = 2 },
+    .{ .offset = 2.5, .m = 0.5, .sym0 = 0, .sym1 = 0xFFFFFFFF, .count = 2 },
+    .{ .offset = 5.0, .m = 0.5, .sym0 = 0, .sym1 = 0xFFFFFFFF, .count = 2 },
+    .{ .offset = 7.5, .m = 1.0, .sym0 = 0, .sym1 = 0, .count = 1 },
+    .{ .offset = 7.5, .m = 0.5, .sym0 = 0, .sym1 = 7, .count = 2 },
+    .{ .offset = 7.5, .m = 0.5, .sym0 = 0, .sym1 = 0xFFFFFFFF, .count = 2 },
+    .{ .offset = 0.0, .m = 2.0, .sym0 = 0, .sym1 = 0, .count = 1 },
+    .{ .offset = 5.0, .m = 2.0, .sym0 = 0, .sym1 = 0, .count = 1 },
+};
+
+pub export fn srsran_ran_zig_type0_css_occasions_get_pattern1(
+    is_fr2: c_int,
+    ss_zero_index: u8,
+    nof_symb_coreset: u32,
+    out_opt: ?*Type0CssOccasion,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 0;
+    out.* = .{
+        .offset = 0,
+        .m = 0,
+        .start_symbol = .{ 0, 0 },
+        .nof_start_symbols = 0,
+    };
+    const fr2 = is_fr2 != 0;
+    const max_index: u8 = if (fr2) 13 else 15;
+    if (ss_zero_index > max_index) return 0;
+    const row = if (fr2) type0_css_table_fr2[ss_zero_index] else type0_css_table_fr1[ss_zero_index];
+    out.offset = row.offset;
+    out.m = row.m;
+    out.nof_start_symbols = row.count;
+    out.start_symbol[0] = row.sym0;
+    if (row.count == 2) {
+        out.start_symbol[1] = if (row.sym1 == 0xFFFFFFFF) nof_symb_coreset else row.sym1;
+    }
+    return 1;
+}
+
+pub export fn srsran_ran_zig_type0_pdcch_css_n0_is_even_frame(
+    o: f64,
+    m: f64,
+    numerology_mu: u8,
+    ssb_index: u32,
+) callconv(.c) u32 {
+    if (numerology_mu >= 5) return 0;
+    const pow2_mu: u32 = @as(u32, 1) << @intCast(numerology_mu);
+    const nof_slots_per_frame: f64 = @floatFromInt(pow2_mu * 10);
+    const val = o * @as(f64, @floatFromInt(pow2_mu)) +
+        @floor(@as(f64, @floatFromInt(ssb_index)) * m);
+    const q: u32 = @intFromFloat(@floor(val / nof_slots_per_frame));
+    return q % 2;
+}
+
+pub export fn srsran_ran_zig_get_type0_pdcch_css_n0(
+    o: f64,
+    m: f64,
+    numerology_mu: u8,
+    ssb_index: u32,
+) callconv(.c) u32 {
+    if (numerology_mu >= 5) return 0;
+    const pow2_mu: u32 = @as(u32, 1) << @intCast(numerology_mu);
+    const nof_slots: u32 = pow2_mu * 10;
+    const val = o * @as(f64, @floatFromInt(pow2_mu)) +
+        @floor(@as(f64, @floatFromInt(ssb_index)) * m);
+    const val_u32: u32 = @intFromFloat(val);
+    const mod_val: u32 = val_u32 % nof_slots;
+    const is_even = srsran_ran_zig_type0_pdcch_css_n0_is_even_frame(o, m, numerology_mu, ssb_index);
+    return mod_val + is_even * nof_slots;
+}
+
 pub export fn srsran_ran_zig_vrb_to_prb_interleaved_indices(
     coreset_start: c_uint,
     nof_rbs: c_uint,
