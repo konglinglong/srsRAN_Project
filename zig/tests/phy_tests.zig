@@ -66,6 +66,44 @@ test "M9 PHY short block encoder helpers" {
     try std.testing.expectEqual(@as(u32, 0), phy.srsran_phy_zig_short_block_encode(&out32, 32, &in3, 0, 1));
 }
 
+test "M9 PHY low-PAPR sequence argument helpers" {
+    var arg6: [6]i32 = undefined;
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_low_papr_arg(6, 0, 0, &arg6, 6));
+    try std.testing.expectEqualSlices(i32, &[_]i32{ -3, -1, 3, 3, -1, -3 }, &arg6);
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_low_papr_arg(6, 30, 0, &arg6, 6));
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_low_papr_arg(6, 0, 0, &arg6, 5));
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_low_papr_arg(6, 0, 0, null, 6));
+
+    var arg12: [12]i32 = undefined;
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_low_papr_arg(12, 1, 0, &arg12, 12));
+    try std.testing.expectEqualSlices(
+        i32,
+        &[_]i32{ -3, 3, 1, -3, 1, 3, -1, -1, 1, 3, 3, 3 },
+        &arg12,
+    );
+
+    var arg30: [30]i32 = undefined;
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_low_papr_arg(30, 0, 0, &arg30, 30));
+    try std.testing.expectEqualSlices(i32, &[_]i32{ -2, -6, -12, -20, -30, -42, -56, -10, -28, -48, -8, -32, -58, -24, -54, -24, -58, -32, -8, -48, -28, -10, -56, -42, -30, -20, -12, -6, -2, 0 }, &arg30);
+
+    var arg36: [36]i32 = undefined;
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_low_papr_arg(36, 0, 0, &arg36, 36));
+    try std.testing.expectEqualSlices(
+        i32,
+        &[_]i32{ 0, -2, -6, -12, -20, -30, -42, -56, -10, -28, -48, -8, -32, -58, -24, -54, -24, -58, -32, -8, -48, -28, -10, -56, -42, -30, -20, -12, -6, -2, 0, 0, -2, -6, -12, -20 },
+        &arg36,
+    );
+    var arg36v1: [36]i32 = undefined;
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_low_papr_arg(36, 0, 1, &arg36v1, 36));
+    try std.testing.expectEqualSlices(
+        i32,
+        &[_]i32{ 0, -4, -12, -24, -40, -60, -22, -50, -20, -56, -34, -16, -2, -54, -48, -46, -48, -54, -2, -16, -34, -56, -20, -50, -22, -60, -40, -24, -12, -4, 0, 0, -4, -12, -24, -40 },
+        &arg36v1,
+    );
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_low_papr_arg(36, 0, 2, &arg36v1, 36));
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_low_papr_arg(31, 0, 0, &arg36, 31));
+}
+
 test "M9 PHY PDSCH validator helpers" {
     const base = phy.PdschValidatorParams{
         .dmrs_symbol_mask = (1 << 2) | (1 << 7) | (1 << 11),

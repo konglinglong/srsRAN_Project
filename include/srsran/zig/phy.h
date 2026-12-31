@@ -32,6 +32,8 @@ typedef struct {
 
 int32_t srsran_phy_zig_pdsch_validate(const srsran_phy_zig_pdsch_validator_params* params);
 
+int32_t srsran_phy_zig_low_papr_arg(uint32_t m_zc, uint32_t u, uint32_t v, int32_t* out, uint32_t out_len);
+
 typedef struct {
     uint32_t duration;
     uint32_t cp_extended;

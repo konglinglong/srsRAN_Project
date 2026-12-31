@@ -27,6 +27,9 @@
 #include "srsran/srsvec/sc_prod.h"
 #include "srsran/support/error_handling.h"
 #include "srsran/support/math/math_utils.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 using namespace srsran;
 
@@ -260,7 +263,18 @@ void low_papr_sequence_generator_impl::generate(span<cf_t> sequence,
                 cs_table.size());
 
   // Calculate argument.
+#ifdef SRSRAN_USE_ZIG_PHY
+  srsran_assert(sequence.size() <= temp_r_uv_arg.size(),
+                "Sequence length (i.e., {}) exceeds maximum sequence size (i.e., {})",
+                sequence.size(),
+                temp_r_uv_arg.size());
+  span<int> temp_arg = span<int>(temp_r_uv_arg).first(sequence.size());
+  int status = srsran_phy_zig_low_papr_arg(sequence.size(), u, v, temp_arg.data(), temp_arg.size());
+  srsran_assert(status == 1, "Zig low PAPR sequence argument generation failed.");
+  span<const int> arg = temp_arg;
+#else
   span<const int> arg = r_uv_arg(u, v, sequence.size());
+#endif
 
   // Generate sequence from the argument.
   table.generate(sequence, arg);
