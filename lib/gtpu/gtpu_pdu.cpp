@@ -62,8 +62,32 @@ bool srsran::gtpu_write_header(byte_buffer& pdu, const gtpu_header& header, gtpu
   }
 
   byte_buffer hdr_buf;
-  bit_encoder encoder{hdr_buf};
   bool        pack_ok = true;
+#ifdef SRSRAN_USE_ZIG_UP
+  srsran_up_zig_gtpu_header_encode_info info{};
+  info.version              = header.flags.version;
+  info.protocol_type        = header.flags.protocol_type;
+  info.ext_hdr              = header.ext_list.empty() ? 0U : 1U;
+  info.seq_number_present   = header.flags.seq_number ? 1U : 0U;
+  info.n_pdu_present        = header.flags.n_pdu ? 1U : 0U;
+  info.message_type         = header.message_type;
+  info.length               = gtpu_get_length(header, pdu);
+  info.teid                 = header.teid.value();
+  info.seq_number           = header.seq_number;
+  info.n_pdu                = header.n_pdu;
+  info.next_ext_hdr_type    = header.ext_list.empty()
+                                  ? static_cast<uint32_t>(gtpu_extension_header_type::no_more_extension_headers)
+                                  : static_cast<uint32_t>(header.ext_list[0].extension_header_type);
+  uint8_t        hdr_bytes[12] = {};
+  const uint32_t base_len      = srsran_up_zig_gtpu_encode_header(&info, hdr_bytes, sizeof(hdr_bytes));
+  if (base_len == 0) {
+    pack_ok = false;
+  } else {
+    pack_ok &= hdr_buf.append(span<const uint8_t>(hdr_bytes, base_len));
+  }
+  bit_encoder encoder{hdr_buf};
+#else
+  bit_encoder encoder{hdr_buf};
 
   // Flags
   pack_ok &= encoder.pack(header.flags.version, 3);
@@ -98,6 +122,7 @@ bool srsran::gtpu_write_header(byte_buffer& pdu, const gtpu_header& header, gtpu
       pack_ok &= encoder.pack(static_cast<uint8_t>(header.ext_list[0].extension_header_type), 8);
     }
   }
+#endif
 
   if (!pack_ok) {
     logger.log_error("Failed to pack GTP-U header. teid={} hdr_len={}", header.teid, hdr_buf.length());
@@ -222,6 +247,60 @@ bool srsran::gtpu_dissect_pdu(gtpu_dissected_pdu& dissected_pdu, byte_buffer raw
 
   dissected_pdu.buf = std::move(raw_pdu);
   bit_decoder decoder{dissected_pdu.buf};
+#ifdef SRSRAN_USE_ZIG_UP
+  uint8_t        header_bytes[12] = {};
+  const size_t   copy_len = dissected_pdu.buf.length() < sizeof(header_bytes) ? dissected_pdu.buf.length()
+                                                                               : sizeof(header_bytes);
+  for (size_t i = 0; i != copy_len; ++i) {
+    header_bytes[i] = dissected_pdu.buf[i];
+  }
+  srsran_up_zig_gtpu_header_info hdr_info{};
+  srsran_up_zig_gtpu_decode_header(header_bytes, copy_len, &hdr_info);
+  dissected_pdu.hdr.flags.version       = static_cast<uint8_t>(hdr_info.version);
+  dissected_pdu.hdr.flags.protocol_type = static_cast<uint8_t>(hdr_info.protocol_type);
+  dissected_pdu.hdr.flags.ext_hdr       = hdr_info.ext_hdr != 0;
+  dissected_pdu.hdr.flags.seq_number    = hdr_info.seq_number_present != 0;
+  dissected_pdu.hdr.flags.n_pdu         = hdr_info.n_pdu_present != 0;
+
+  if (!gtpu_supported_flags_check(dissected_pdu.hdr, logger)) {
+    logger.log_error("Unhandled GTP-U Flags. {}", dissected_pdu.hdr.flags);
+    return false;
+  }
+
+  dissected_pdu.hdr.message_type = static_cast<uint8_t>(hdr_info.message_type);
+  dissected_pdu.hdr.length       = static_cast<uint16_t>(hdr_info.length);
+  dissected_pdu.hdr.teid.value() = hdr_info.teid;
+
+  // Validate length before dissecting any optional fields
+  const uint16_t expected_length = dissected_pdu.buf.length() - GTPU_BASE_HEADER_LEN;
+  if (dissected_pdu.hdr.length != expected_length) {
+    logger.log_error("PDU length does not match the length in GTP-U header. hdr_len={}, expected_len={}",
+                     dissected_pdu.hdr.length,
+                     expected_length);
+    return false;
+  }
+
+  // Optional header fields
+  const bool has_optional =
+      dissected_pdu.hdr.flags.ext_hdr || dissected_pdu.hdr.flags.seq_number || dissected_pdu.hdr.flags.n_pdu;
+  if (has_optional) {
+    if (dissected_pdu.buf.length() < GTPU_EXTENDED_HEADER_LEN) {
+      logger.log_error(dissected_pdu.buf.begin(),
+                       dissected_pdu.buf.end(),
+                       "Extended GTP-U PDU is too small. pdu_len={}",
+                       dissected_pdu.buf.length());
+      return false;
+    }
+    dissected_pdu.hdr.seq_number = static_cast<uint16_t>(hdr_info.seq_number);
+    dissected_pdu.hdr.n_pdu      = static_cast<uint8_t>(hdr_info.n_pdu);
+    dissected_pdu.hdr.next_ext_hdr_type =
+        static_cast<gtpu_extension_header_type>(hdr_info.next_ext_hdr_type);
+    if (not gtpu_extension_header_comprehension_check(dissected_pdu.hdr.next_ext_hdr_type, logger)) {
+      return false;
+    }
+  }
+  decoder.advance_bits(has_optional ? (GTPU_EXTENDED_HEADER_LEN * 8U) : (GTPU_BASE_HEADER_LEN * 8U));
+#else
 
   // Flags
   decoder.unpack(dissected_pdu.hdr.flags.version, 3);
@@ -280,6 +359,8 @@ bool srsran::gtpu_dissect_pdu(gtpu_dissected_pdu& dissected_pdu, byte_buffer raw
       return false;
     }
   }
+
+#endif
 
   // Read Header Extensions
   if (dissected_pdu.hdr.flags.ext_hdr) {

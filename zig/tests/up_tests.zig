@@ -225,3 +225,67 @@ test "M11 PSUP DL header encode/decode" {
         up.srsran_up_zig_psup_encode_dl_header(&info, null, 0),
     );
 }
+
+test "M11 GTP-U base and optional header encode/decode" {
+    var info = up.GtpuHeaderEncodeInfo{
+        .version = 1,
+        .protocol_type = 1,
+        .ext_hdr = 0,
+        .seq_number_present = 0,
+        .n_pdu_present = 0,
+        .message_type = 255,
+        .length = 10,
+        .teid = 1,
+        .seq_number = 0,
+        .n_pdu = 0,
+        .next_ext_hdr_type = 0,
+    };
+    var buf = [_]u8{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    try std.testing.expectEqual(@as(u32, 8), up.srsran_up_zig_gtpu_encode_header(&info, &buf, buf.len));
+    try std.testing.expectEqualSlices(u8, &.{ 0x30, 0xff, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x01 }, buf[0..8]);
+
+    var out: up.GtpuHeaderInfo = undefined;
+    try std.testing.expectEqual(
+        @as(u32, 1),
+        up.srsran_up_zig_gtpu_decode_header(&buf, 8, &out),
+    );
+    try std.testing.expectEqual(@as(u32, 1), out.version);
+    try std.testing.expectEqual(@as(u32, 1), out.protocol_type);
+    try std.testing.expectEqual(@as(u32, 0), out.ext_hdr);
+    try std.testing.expectEqual(@as(u32, 255), out.message_type);
+    try std.testing.expectEqual(@as(u32, 10), out.length);
+    try std.testing.expectEqual(@as(u32, 1), out.teid);
+
+    info.ext_hdr = 1;
+    info.seq_number_present = 1;
+    info.n_pdu_present = 0;
+    info.length = 14;
+    info.teid = 0x01020304;
+    info.seq_number = 0xabcd;
+    info.n_pdu = 0x12;
+    info.next_ext_hdr_type = 0x20;
+    try std.testing.expectEqual(@as(u32, 12), up.srsran_up_zig_gtpu_encode_header(&info, &buf, buf.len));
+    try std.testing.expectEqualSlices(
+        u8,
+        &.{ 0x36, 0xff, 0x00, 0x0e, 0x01, 0x02, 0x03, 0x04, 0xab, 0xcd, 0x12, 0x20 },
+        buf[0..12],
+    );
+    try std.testing.expectEqual(
+        @as(u32, 1),
+        up.srsran_up_zig_gtpu_decode_header(&buf, 12, &out),
+    );
+    try std.testing.expectEqual(@as(u32, 1), out.ext_hdr);
+    try std.testing.expectEqual(@as(u32, 1), out.seq_number_present);
+    try std.testing.expectEqual(@as(u32, 0), out.n_pdu_present);
+    try std.testing.expectEqual(@as(u32, 0xabcd), out.seq_number);
+    try std.testing.expectEqual(@as(u32, 0x12), out.n_pdu);
+    try std.testing.expectEqual(@as(u32, 0x20), out.next_ext_hdr_type);
+
+    info.seq_number_present = 0;
+    info.next_ext_hdr_type = 0x40;
+    try std.testing.expectEqual(@as(u32, 12), up.srsran_up_zig_gtpu_encode_header(&info, &buf, buf.len));
+    try std.testing.expectEqual(@as(u8, 0x34), buf[0]);
+
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_decode_header(&buf, 7, &out));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_encode_header(&info, &buf, 8));
+}

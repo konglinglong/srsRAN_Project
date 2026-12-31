@@ -122,6 +122,40 @@ uint32_t srsran_up_zig_f1u_status_changed(uint32_t current, uint32_t last_notifi
 uint32_t srsran_up_zig_f1u_send_dd_status_action(int fresh_values, int force);
 
 
+/* M11 GTP-U base/optional header encode and decode. */
+typedef struct {
+    uint32_t version;
+    uint32_t protocol_type;
+    uint32_t ext_hdr;
+    uint32_t seq_number_present;
+    uint32_t n_pdu_present;
+    uint32_t message_type;
+    uint32_t length;
+    uint32_t teid;
+    uint32_t seq_number;
+    uint32_t n_pdu;
+    uint32_t next_ext_hdr_type;
+} srsran_up_zig_gtpu_header_encode_info;
+
+typedef struct {
+    uint32_t version;
+    uint32_t protocol_type;
+    uint32_t ext_hdr;
+    uint32_t seq_number_present;
+    uint32_t n_pdu_present;
+    uint32_t message_type;
+    uint32_t length;
+    uint32_t teid;
+    uint32_t seq_number;
+    uint32_t n_pdu;
+    uint32_t next_ext_hdr_type;
+} srsran_up_zig_gtpu_header_info;
+
+uint32_t srsran_up_zig_gtpu_encode_header(const srsran_up_zig_gtpu_header_encode_info* info,
+                                          uint8_t* out,
+                                          size_t   out_cap);
+uint32_t srsran_up_zig_gtpu_decode_header(const uint8_t* bytes, size_t len, srsran_up_zig_gtpu_header_info* out);
+
 /* M7 gateway / CU-UP integration helpers. */
 uint32_t srsran_up_zig_gateway_udp_pdu_too_long(uint32_t pdu_len, uint32_t max_len);
 uint32_t srsran_up_zig_gateway_udp_segment_limit_reached(uint32_t segment_index, uint32_t max_segments);

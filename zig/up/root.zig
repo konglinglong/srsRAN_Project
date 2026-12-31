@@ -293,6 +293,103 @@ pub export fn srsran_up_zig_sdap_handle_sdu_action(tx_mapping_exists: c_int) cal
 }
 
 // M7 GTP-U header/validation helpers.
+pub const GtpuHeaderEncodeInfo = extern struct {
+    version: u32,
+    protocol_type: u32,
+    ext_hdr: u32,
+    seq_number_present: u32,
+    n_pdu_present: u32,
+    message_type: u32,
+    length: u32,
+    teid: u32,
+    seq_number: u32,
+    n_pdu: u32,
+    next_ext_hdr_type: u32,
+};
+
+pub const GtpuHeaderInfo = extern struct {
+    version: u32,
+    protocol_type: u32,
+    ext_hdr: u32,
+    seq_number_present: u32,
+    n_pdu_present: u32,
+    message_type: u32,
+    length: u32,
+    teid: u32,
+    seq_number: u32,
+    n_pdu: u32,
+    next_ext_hdr_type: u32,
+};
+
+pub export fn srsran_up_zig_gtpu_encode_header(
+    info: ?*const GtpuHeaderEncodeInfo,
+    out: ?[*]u8,
+    out_cap: usize,
+) callconv(.c) u32 {
+    const i = info orelse return 0;
+    const o = out orelse return 0;
+    const has_optional = i.ext_hdr != 0 or i.seq_number_present != 0 or i.n_pdu_present != 0;
+    const len: usize = if (has_optional) 12 else 8;
+    if (out_cap < len) return 0;
+    o[0] = @intCast(((i.version & 0x07) << 5) |
+        ((i.protocol_type & 0x01) << 4) |
+        ((i.ext_hdr & 0x01) << 2) |
+        ((i.seq_number_present & 0x01) << 1) |
+        (i.n_pdu_present & 0x01));
+    o[1] = @intCast(i.message_type & 0xff);
+    o[2] = @intCast((i.length >> 8) & 0xff);
+    o[3] = @intCast(i.length & 0xff);
+    o[4] = @intCast((i.teid >> 24) & 0xff);
+    o[5] = @intCast((i.teid >> 16) & 0xff);
+    o[6] = @intCast((i.teid >> 8) & 0xff);
+    o[7] = @intCast(i.teid & 0xff);
+    if (has_optional) {
+        o[8] = @intCast((i.seq_number >> 8) & 0xff);
+        o[9] = @intCast(i.seq_number & 0xff);
+        o[10] = @intCast(i.n_pdu & 0xff);
+        o[11] = @intCast(i.next_ext_hdr_type & 0xff);
+    }
+    return @intCast(len);
+}
+
+pub export fn srsran_up_zig_gtpu_decode_header(
+    bytes: ?[*]const u8,
+    len: usize,
+    out: ?*GtpuHeaderInfo,
+) callconv(.c) u32 {
+    const o = out orelse return 0;
+    o.* = .{
+        .version = 0,
+        .protocol_type = 0,
+        .ext_hdr = 0,
+        .seq_number_present = 0,
+        .n_pdu_present = 0,
+        .message_type = 0,
+        .length = 0,
+        .teid = 0,
+        .seq_number = 0,
+        .n_pdu = 0,
+        .next_ext_hdr_type = 0,
+    };
+    const b = bytes orelse return 0;
+    if (len < 8) return 0;
+    const b0 = b[0];
+    o.version = (b0 >> 5) & 0x07;
+    o.protocol_type = (b0 >> 4) & 0x01;
+    o.ext_hdr = (b0 >> 2) & 0x01;
+    o.seq_number_present = (b0 >> 1) & 0x01;
+    o.n_pdu_present = b0 & 0x01;
+    o.message_type = b[1];
+    o.length = (@as(u32, b[2]) << 8) | @as(u32, b[3]);
+    o.teid = (@as(u32, b[4]) << 24) | (@as(u32, b[5]) << 16) | (@as(u32, b[6]) << 8) | @as(u32, b[7]);
+    if (len >= 12 and (o.ext_hdr != 0 or o.seq_number_present != 0 or o.n_pdu_present != 0)) {
+        o.seq_number = (@as(u32, b[8]) << 8) | @as(u32, b[9]);
+        o.n_pdu = b[10];
+        o.next_ext_hdr_type = b[11];
+    }
+    return 1;
+}
+
 pub export fn srsran_up_zig_gtpu_flags_valid(version: u32, protocol_type: u32, n_pdu: c_int) callconv(.c) u32 {
     return if (version == 1 and protocol_type == 1 and n_pdu == 0) 1 else 0;
 }
