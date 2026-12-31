@@ -321,6 +321,20 @@ pub export fn srsran_ofh_zig_uplane_prb_iq_data_size(data_width: u32, compr_type
     return @intCast((bits_total + 7) / 8);
 }
 
+pub export fn srsran_ofh_zig_uplane_ud_comp_len_present(
+    ud_comp_length_support: c_int,
+    compr_type: u32,
+) callconv(.c) i32 {
+    if (ud_comp_length_support == 0) return 0;
+    return if (compr_type == 5 or compr_type == 6) 1 else 0;
+}
+
+pub export fn srsran_ofh_zig_uplane_ud_comp_len(data_width: u32) callconv(.c) i32 {
+    if (data_width > 16) return -1;
+    const bits: u64 = @as(u64, 24) * @as(u64, data_width);
+    return @intCast((bits + 7) / 8);
+}
+
 pub export fn srsran_ofh_zig_prb_data_size(compr_type: u32, data_width: u32) callconv(.c) i32 {
     if (data_width > 16) return -1;
     const base: u32 = data_width * 3;

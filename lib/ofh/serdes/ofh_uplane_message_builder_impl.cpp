@@ -58,13 +58,14 @@ unsigned uplane_message_builder_impl::build_message(span<uint8_t>               
   unsigned compr_len = compr_serializer.get_offset();
   srsran_assert(compr_len <= 2, "Unsupported user compression header length");
 
-  bool     has_ud_comp_len =
-      ud_comp_length_support && (params.compression_params.type == compression_type::bfp_selective ||
-                                 params.compression_params.type == compression_type::mod_selective);
+  bool has_ud_comp_len =
+      srsran_ofh_zig_uplane_ud_comp_len_present(ud_comp_length_support ? 1 : 0,
+                                                static_cast<uint32_t>(to_value(params.compression_params.type))) != 0;
   uint32_t ud_comp_len = 0;
   if (has_ud_comp_len) {
-    units::bits prb_iq_data_size_bits(NOF_SUBCARRIERS_PER_RB * 2U * params.compression_params.data_width);
-    ud_comp_len = prb_iq_data_size_bits.round_up_to_bytes().value();
+    const int32_t len = srsran_ofh_zig_uplane_ud_comp_len(params.compression_params.data_width);
+    srsran_assert(len >= 0, "Zig OFH udCompLen calculation failed");
+    ud_comp_len = static_cast<uint32_t>(len);
   }
 
   srsran_ofh_zig_uplane_header_params hdr_params{};
@@ -84,8 +85,10 @@ unsigned uplane_message_builder_impl::build_message(span<uint8_t>               
   int32_t header_bytes = srsran_ofh_zig_uplane_build_header(buffer.data(), buffer.size(), &hdr_params);
   srsran_assert(header_bytes > 0, "Zig U-Plane header build failed");
 
-  units::bytes prb_size           = get_compressed_prb_size(params.compression_params);
-  units::bytes bytes_to_serialize = prb_size * params.nof_prb;
+  const int32_t prb_bytes = srsran_ofh_zig_uplane_prb_iq_data_size(
+      params.compression_params.data_width, static_cast<uint32_t>(to_value(params.compression_params.type)));
+  srsran_assert(prb_bytes >= 0, "Zig OFH PRB IQ data size calculation failed");
+  units::bytes bytes_to_serialize = units::bytes(static_cast<unsigned>(prb_bytes)) * params.nof_prb;
   span<uint8_t> iq_view           = buffer.subspan(static_cast<size_t>(header_bytes), bytes_to_serialize.value());
   compressor.compress(iq_view, iq_data, params.compression_params);
 

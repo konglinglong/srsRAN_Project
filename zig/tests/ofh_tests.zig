@@ -492,3 +492,21 @@ test "M12 P10b OFH uplane compression length and PRB IQ size helpers" {
     try std.testing.expectEqual(@as(i32, 31), ofh.srsran_ofh_zig_uplane_prb_iq_data_size(10, 6));
     try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_uplane_prb_iq_data_size(17, 0));
 }
+
+test "M12 P10c OFH uplane builder udCompLen and PRB payload sizing helpers" {
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_uplane_ud_comp_len_present(0, 5));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_uplane_ud_comp_len_present(0, 6));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_uplane_ud_comp_len_present(1, 5));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_uplane_ud_comp_len_present(1, 6));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_uplane_ud_comp_len_present(1, 0));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_uplane_ud_comp_len_present(1, 1));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_uplane_ud_comp_len_present(1, 4));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_uplane_ud_comp_len_present(1, 7));
+    try std.testing.expectEqual(@as(i32, 48), ofh.srsran_ofh_zig_uplane_ud_comp_len(16));
+    try std.testing.expectEqual(@as(i32, 27), ofh.srsran_ofh_zig_uplane_ud_comp_len(9));
+    try std.testing.expectEqual(@as(i32, 30), ofh.srsran_ofh_zig_uplane_ud_comp_len(10));
+    try std.testing.expectEqual(@as(i32, 24), ofh.srsran_ofh_zig_uplane_ud_comp_len(8));
+    try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_uplane_ud_comp_len(17));
+    try std.testing.expectEqual(@as(i32, 28), ofh.srsran_ofh_zig_uplane_prb_iq_data_size(9, 5));
+    try std.testing.expectEqual(@as(i32, 27), ofh.srsran_ofh_zig_uplane_prb_iq_data_size(9, 0));
+}

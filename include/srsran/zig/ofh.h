@@ -82,6 +82,10 @@ int32_t srsran_ofh_zig_decode_dynamic_compr_header(uint8_t value, srsran_ofh_zig
 int32_t srsran_ofh_zig_uplane_compr_length_present(uint32_t compr_type);
 int32_t srsran_ofh_zig_uplane_prb_iq_data_size(uint32_t data_width, uint32_t compr_type);
 
+/* User-plane builder udCompLen decision and one-PRB length helpers. */
+int32_t srsran_ofh_zig_uplane_ud_comp_len_present(int ud_comp_length_support, uint32_t compr_type);
+int32_t srsran_ofh_zig_uplane_ud_comp_len(uint32_t data_width);
+
 /* Returns number of bytes for one PRB (fragment calculator definition), or -1 on invalid arguments. */
 int32_t srsran_ofh_zig_prb_data_size(uint32_t compr_type, uint32_t data_width);
 
