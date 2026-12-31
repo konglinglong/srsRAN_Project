@@ -24,6 +24,10 @@
 #include "cmdline_command_dispatcher_utils.h"
 #include "stdout_metrics_command.h"
 #include "srsran/srslog/srslog.h"
+#include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include <csignal>
 #include <fcntl.h>
 #include <unistd.h>
@@ -129,6 +133,27 @@ cmdline_command_dispatcher::cmdline_command_dispatcher(io_broker&               
 /// Splits a given string into multiple elements given a delimiter.
 static void string_parse_list(const std::string& input, char delimiter, std::vector<std::string>& commands)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  commands.clear();
+  if (input.empty()) {
+    return;
+  }
+  std::vector<uint32_t> offsets(input.size());
+  std::vector<uint32_t> lengths(input.size());
+  uint32_t              count  = 0;
+  int32_t               status = srsran_apps_zig_split_command_list(input.data(),
+                                                                    input.size(),
+                                                                    static_cast<uint8_t>(delimiter),
+                                                                    offsets.data(),
+                                                                    lengths.data(),
+                                                                    static_cast<uint32_t>(offsets.size()),
+                                                                    &count);
+  srsran_assert(status == 1, "Zig command line splitting failed");
+  commands.reserve(count);
+  for (uint32_t i = 0; i != count; ++i) {
+    commands.emplace_back(input.substr(offsets[i], lengths[i]));
+  }
+#else
   std::stringstream ss(input);
 
   // Removes all possible elements of the list.
@@ -142,6 +167,7 @@ static void string_parse_list(const std::string& input, char delimiter, std::vec
       commands.push_back(substr);
     }
   }
+#endif
 }
 
 void cmdline_command_dispatcher::parse_stdin()

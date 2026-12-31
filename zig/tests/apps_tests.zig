@@ -224,6 +224,27 @@ test "M11 metrics and signal helpers" {
     try std.testing.expectEqual(@as(u64, std.math.maxInt(u64) - 5), apps.srsran_apps_zig_calculate_energy_diff(5, 10));
     try std.testing.expectApproxEqAbs(@as(f64, 10.0), apps.srsran_apps_zig_power_usage_watts(1000, 100), 1e-12);
 
+    // Lifecycle state and command splitting.
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_app_lifecycle_reset());
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_is_app_running());
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_request_app_stop());
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_is_app_running());
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_wait_for_app_stop(1));
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_wait_for_app_stop(0));
+
+    var offsets: [8]u32 = undefined;
+    var lengths: [8]u32 = undefined;
+    var token_count: u32 = 0;
+    const cmd = "a;b;;c;";
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_split_command_list(cmd.ptr, cmd.len, ';', &offsets, &lengths, offsets.len, &token_count));
+    try std.testing.expectEqual(@as(u32, 3), token_count);
+    try std.testing.expectEqualStrings("a", cmd[offsets[0]..][0..lengths[0]]);
+    try std.testing.expectEqualStrings("b", cmd[offsets[1]..][0..lengths[1]]);
+    try std.testing.expectEqualStrings("c", cmd[offsets[2]..][0..lengths[2]]);
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_split_command_list(cmd.ptr, cmd.len, ';', null, null, 0, &token_count));
+    try std.testing.expectEqual(@as(u32, 0), token_count);
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_split_command_list(cmd.ptr, cmd.len, ';', &offsets, &lengths, 2, &token_count));
+
     // Registering handlers should succeed; signals are not raised by this test.
     try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_register_cleanup_signal_handler(dummySignal));
     try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_register_interrupt_signal_handler(dummySignal));

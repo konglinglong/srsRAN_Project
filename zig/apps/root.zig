@@ -543,6 +543,69 @@ pub export fn srsran_apps_zig_power_usage_watts(consumed_energy_uj: u64, time_di
 }
 
 // ---------------------------------------------------------------------------
+// Process lifecycle and command line helpers
+// ---------------------------------------------------------------------------
+
+var app_running_state = std.atomic.Value(u32).init(1);
+
+extern "c" fn usleep(usec: c_uint) c_int;
+
+pub export fn srsran_apps_zig_app_lifecycle_reset() callconv(.c) i32 {
+    app_running_state.store(1, .monotonic);
+    return 1;
+}
+
+pub export fn srsran_apps_zig_request_app_stop() callconv(.c) i32 {
+    app_running_state.store(0, .release);
+    return 1;
+}
+
+pub export fn srsran_apps_zig_is_app_running() callconv(.c) i32 {
+    return @intCast(app_running_state.load(.acquire));
+}
+
+pub export fn srsran_apps_zig_wait_for_app_stop(poll_ms: u32) callconv(.c) i32 {
+    if (poll_ms == 0) return 0;
+    while (app_running_state.load(.acquire) != 0) {
+        _ = usleep(poll_ms * 1000);
+    }
+    return 1;
+}
+
+pub export fn srsran_apps_zig_split_command_list(
+    input: ?[*]const u8,
+    input_len: u32,
+    delimiter: u8,
+    out_offsets: ?[*]u32,
+    out_lengths: ?[*]u32,
+    max_tokens: u32,
+    out_count: ?*u32,
+) callconv(.c) i32 {
+    const count_out = out_count orelse return 0;
+    count_out.* = 0;
+    if (input == null and input_len != 0) return 0;
+    if (max_tokens != 0 and (out_offsets == null or out_lengths == null)) return 0;
+    const src: []const u8 = if (input_len == 0) "" else (input orelse return 0)[0..input_len];
+    var count: u32 = 0;
+    var i: usize = 0;
+    while (i < src.len) {
+        while (i < src.len and src[i] == delimiter) i += 1;
+        if (i >= src.len) break;
+        const start = i;
+        while (i < src.len and src[i] != delimiter) i += 1;
+        const len = i - start;
+        if (len != 0) {
+            if (count >= max_tokens) return 0;
+            out_offsets.?[count] = @intCast(start);
+            out_lengths.?[count] = @intCast(len);
+            count += 1;
+        }
+    }
+    count_out.* = count;
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

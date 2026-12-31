@@ -27,3 +27,7 @@ set(SOURCES
 
 add_library(srsran_cmdline_app_service STATIC ${SOURCES})
 target_include_directories(srsran_cmdline_app_service PRIVATE ${CMAKE_SOURCE_DIR})
+if (ENABLE_ZIG_APPS)
+    target_compile_definitions(srsran_cmdline_app_service PRIVATE SRSRAN_USE_ZIG_APPS)
+    target_link_libraries(srsran_cmdline_app_service PRIVATE srsran_apps_zig)
+endif()

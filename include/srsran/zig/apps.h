@@ -123,6 +123,21 @@ uint64_t srsran_apps_zig_calculate_energy_diff(uint64_t current_uj, uint64_t pre
 
 double srsran_apps_zig_power_usage_watts(uint64_t consumed_energy_uj, uint64_t time_diff_us);
 
+/* Application process lifecycle helpers. */
+int32_t srsran_apps_zig_app_lifecycle_reset(void);
+int32_t srsran_apps_zig_request_app_stop(void);
+int32_t srsran_apps_zig_is_app_running(void);
+int32_t srsran_apps_zig_wait_for_app_stop(uint32_t poll_ms);
+
+/* Splits a delimiter-separated command line into non-empty tokens. Returns 1 on success, 0 on error. */
+int32_t srsran_apps_zig_split_command_list(const char* input,
+                                           uint32_t    input_len,
+                                           uint8_t     delimiter,
+                                           uint32_t*   out_offsets,
+                                           uint32_t*   out_lengths,
+                                           uint32_t    max_tokens,
+                                           uint32_t*   out_count);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 
