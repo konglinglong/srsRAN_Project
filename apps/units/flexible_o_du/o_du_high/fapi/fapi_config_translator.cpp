@@ -23,6 +23,9 @@
 #include "fapi_config_translator.h"
 #include "apps/services/worker_manager/worker_manager_config.h"
 #include "fapi_config.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 
 using namespace srsran;
 
@@ -31,10 +34,19 @@ void srsran::fill_fapi_worker_manager_config(worker_manager_config&  config,
                                              unsigned                nof_cells)
 {
   // No configuration for FAPI if there is no buffered module.
+#ifdef SRSRAN_USE_ZIG_APPS
+  uint32_t zig_nof_cells = 0;
+  if (srsran_apps_zig_fapi_worker_config(unit_cfg.l2_nof_slots_ahead, nof_cells, &zig_nof_cells) == 0) {
+    return;
+  }
+  auto& fapi_cfg     = config.fapi_cfg.emplace();
+  fapi_cfg.nof_cells = zig_nof_cells;
+#else
   if (unit_cfg.l2_nof_slots_ahead == 0) {
     return;
   }
 
   auto& fapi_cfg     = config.fapi_cfg.emplace();
   fapi_cfg.nof_cells = nof_cells;
+#endif
 }

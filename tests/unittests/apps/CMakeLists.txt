@@ -56,6 +56,21 @@ if (ENABLE_ZIG_APPS)
 endif()
 gtest_discover_tests(cu_up_and_split6_config_validator_test)
 
+add_executable(config_translators_app_test config_translators_app_test.cpp)
+target_link_libraries(config_translators_app_test
+        srsran_split_8_app_unit_helpers
+        srsran_o_du_low_unit_helpers
+        srsran_cu_up_app_unit
+        srsran_support
+        gtest
+        gtest_main)
+target_include_directories(config_translators_app_test PRIVATE ${CMAKE_SOURCE_DIR})
+if (ENABLE_ZIG_APPS)
+    target_compile_definitions(config_translators_app_test PRIVATE SRSRAN_USE_ZIG_APPS)
+    target_link_libraries(config_translators_app_test srsran_apps_zig)
+endif()
+gtest_discover_tests(config_translators_app_test)
+
 add_executable(cu_cp_config_validator_app_test cu_cp_config_validator_app_test.cpp)
 target_link_libraries(cu_cp_config_validator_app_test srsran_cu_cp_app_unit srsran_cu_cp_cell_meas_manager srsran_support gtest gtest_main)
 target_include_directories(cu_cp_config_validator_app_test PRIVATE ${CMAKE_SOURCE_DIR})

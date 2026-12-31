@@ -2203,3 +2203,150 @@ test "M11 DU-high SRB configuration translation" {
     apps.srsran_apps_zig_translate_du_high_srb_config(&p, &r);
     try std.testing.expectEqual(@as(u32, 2), r.code);
 }
+
+test "M11 P1 app config translation batch" {
+    const args = "tx_port=tcp://a,rx_port=tcp://b,,tx_port=tcp://c";
+    var spans: [8]apps.AppsStrSpan = undefined;
+    const nof_all = apps.srsran_apps_zig_ru_sdr_split_driver_args(args, args.len, &spans, spans.len);
+    try std.testing.expectEqual(@as(u32, 3), nof_all);
+    try std.testing.expectEqualStrings("tx_port=tcp://a", args[spans[0].offset..][0..spans[0].len]);
+    try std.testing.expectEqualStrings("rx_port=tcp://b", args[spans[1].offset..][0..spans[1].len]);
+    try std.testing.expectEqualStrings("tx_port=tcp://c", args[spans[2].offset..][0..spans[2].len]);
+
+    const nof_tx = apps.srsran_apps_zig_ru_sdr_extract_zmq_ports(args, args.len, "tx_port", 7, &spans, spans.len);
+    try std.testing.expectEqual(@as(u32, 2), nof_tx);
+    try std.testing.expectEqualStrings("tcp://a", args[spans[0].offset..][0..spans[0].len]);
+    try std.testing.expectEqualStrings("tcp://c", args[spans[1].offset..][0..spans[1].len]);
+
+    const calibrated = apps.srsran_apps_zig_ru_sdr_calibrate_center_freq(100e6, 2e6, 1.0);
+    try std.testing.expectApproxEqAbs(@as(f64, 102e6 * 1.000001), calibrated, 1e-3);
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_ru_sdr_lo_offset_normal(0.0));
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_ru_sdr_lo_offset_normal(1.5));
+
+    const lp = apps.RuSdrLowerPhyParams{
+        .bandwidth_rb = 273,
+        .has_time_alignment_calibration = 1,
+        .time_alignment_calibration = -123,
+        .max_processing_delay_slot = 7,
+        .is_zmq = 1,
+        .execution_profile = 3,
+        .gain_backoff_db = 12.0,
+        .power_ceiling_dbfs = -0.1,
+        .enable_clipping = 1,
+    };
+    var lr: apps.RuSdrLowerPhyResult = undefined;
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_ru_sdr_lower_phy_config(&lp, &lr));
+    try std.testing.expectEqual(@as(i32, -123), lr.time_alignment_calibration);
+    try std.testing.expectEqual(@as(u32, 0), lr.baseband_rx_buffer_size_policy);
+    try std.testing.expectEqual(@as(u32, 9), lr.max_nof_prach_concurrent_requests);
+    try std.testing.expectApproxEqAbs(-10.0 * @log10(@as(f32, 12.0 * 273.0)) - 12.0, lr.input_gain_db, 1e-4);
+    try std.testing.expectEqual(@as(f32, 1.0), lr.full_scale_lin);
+    var lp2 = lp;
+    lp2.is_zmq = 0;
+    lp2.has_time_alignment_calibration = 0;
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_ru_sdr_lower_phy_config(&lp2, &lr));
+    try std.testing.expectEqual(@as(i32, 0), lr.time_alignment_calibration);
+    try std.testing.expectEqual(@as(u32, 2), lr.baseband_rx_buffer_size_policy);
+
+    const fp = apps.RuSdrRadioFreqParams{
+        .cell_tx_freq_hz = 3.5e9,
+        .cell_rx_freq_hz = 3.6e9,
+        .center_freq_offset_hz = 1000.0,
+        .lo_offset_mhz = 10.0,
+        .calibrate_clock_ppm = 2.0,
+    };
+    var fr: apps.RuSdrRadioFreqResult = undefined;
+    apps.srsran_apps_zig_ru_sdr_radio_cell_freqs(&fp, &fr);
+    try std.testing.expectApproxEqAbs(@as(f64, 3.5e9 * 1.000002 + 1000.0), fr.center_tx_freq_cal_hz, 0.5);
+    try std.testing.expectEqual(@as(u32, 1), fr.lo_offset_normal);
+    try std.testing.expectApproxEqAbs(@as(f64, (3.5e9 + 10e6) * 1.000002 + 1000.0), fr.lo_tx_freq_cal_hz, 0.5);
+
+    var idx: u32 = 0;
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_ru_sdr_zmq_addr_index(1, 1, 2, 4, &idx));
+    try std.testing.expectEqual(@as(u32, 3), idx);
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_ru_sdr_zmq_addr_index(1, 1, 2, 3, &idx));
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_ru_sdr_worker_profile(1, 3));
+    try std.testing.expectEqual(@as(u32, 3), apps.srsran_apps_zig_ru_sdr_worker_profile(0, 3));
+
+    try std.testing.expectEqual(@as(u32, 1000), apps.srsran_apps_zig_cu_up_e1ap_metrics_period(1, 1, 1000));
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_cu_up_e1ap_metrics_period(1, 0, 1000));
+    try std.testing.expectEqual(@as(u32, 1000), apps.srsran_apps_zig_cu_up_pdcp_metrics_period(1, 1000));
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_cu_up_pdcp_metrics_period(0, 1000));
+
+    var qos_list: [32]u16 = undefined;
+    const nof_qos = apps.srsran_apps_zig_cu_up_default_qos_list(&qos_list, qos_list.len);
+    try std.testing.expectEqual(@as(u32, 24), nof_qos);
+    try std.testing.expectEqual(@as(u16, 1), qos_list[0]);
+    try std.testing.expectEqual(@as(u16, 65), qos_list[4]);
+    try std.testing.expectEqual(@as(u16, 90), qos_list[23]);
+
+    const qin = [_]apps.CuUpQosInput{
+        .{ .five_qi = 9, .t_notify_ms = 10, .queue_size = 8192, .batch_size = 256 },
+        .{ .five_qi = 5, .t_notify_ms = 12, .queue_size = 4096, .batch_size = 128 },
+    };
+    var qout: [2]apps.CuUpQosOutput = undefined;
+    var dup: u32 = 0;
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_cu_up_translate_qos(&qin, 2, 1, 1000, 1, 0, &qout, &dup));
+    try std.testing.expectEqual(@as(u32, 1000), qout[0].pdcp_metrics_period_ms);
+    try std.testing.expectEqual(@as(i32, 12), qout[1].dl_t_notif_timer_ms);
+    try std.testing.expectEqual(@as(u32, 4096), qout[1].queue_size);
+    const qdup = [_]apps.CuUpQosInput{
+        .{ .five_qi = 9, .t_notify_ms = 10, .queue_size = 8192, .batch_size = 256 },
+        .{ .five_qi = 9, .t_notify_ms = 10, .queue_size = 8192, .batch_size = 256 },
+    };
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_cu_up_translate_qos(&qdup, 2, 0, 1000, 0, 0, &qout, &dup));
+    try std.testing.expectEqual(@as(u32, 1), dup);
+    try std.testing.expectEqual(@as(u32, 5), apps.srsran_apps_zig_cu_up_pcap_flags(1, 0, 1));
+}
+
+test "M11 P1 E2/FAPI/dynamic config batch" {
+    var e2: apps.E2ConfigFlags = undefined;
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_e2_config_flags(1, 0, 1, 0, 1, &e2));
+    try std.testing.expectEqual(@as(u32, 1), e2.kpm_enabled);
+    try std.testing.expectEqual(@as(u32, 0), e2.rc_enabled);
+    try std.testing.expectEqual(@as(u32, 1), e2.ccc_enabled);
+    try std.testing.expectEqual(@as(u32, 1), e2.pcap_e2ap_enabled);
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_e2_config_flags(1, 1, 1, 1, 0, &e2));
+    try std.testing.expectEqual(@as(u32, 0), e2.ccc_enabled);
+    try std.testing.expectEqual(@as(u32, 0), e2.pcap_e2ap_enabled);
+
+    var nof_cells: u32 = 99;
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_fapi_worker_config(0, 3, &nof_cells));
+    try std.testing.expectEqual(@as(u32, 0), nof_cells);
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_fapi_worker_config(2, 3, &nof_cells));
+    try std.testing.expectEqual(@as(u32, 3), nof_cells);
+
+    var rd: apps.RuDummyConfigParams = undefined;
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_ru_dummy_config(1, 1, 2, 5, 3, 2.5, &rd));
+    try std.testing.expectEqual(@as(u32, 1), rd.metrics_enabled);
+    try std.testing.expectEqual(@as(u32, 1), rd.scs);
+    try std.testing.expectEqual(@as(u32, 2), rd.nof_sectors);
+    try std.testing.expectEqual(@as(u32, 5), rd.max_processing_delay_slots);
+    try std.testing.expectEqual(@as(u32, 3), rd.dl_processing_delay);
+    try std.testing.expectEqual(@as(f32, 2.5), rd.time_scaling);
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_dynamic_worker_blocking_mode(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_dynamic_worker_blocking_mode(0, 1));
+}
+
+test "M11 P1 app C ABI struct layout static checks" {
+    try std.testing.expectEqual(@as(usize, 8), @sizeOf(apps.AppsStrSpan));
+    try std.testing.expectEqual(@as(usize, 4), @offsetOf(apps.AppsStrSpan, "len"));
+    try std.testing.expectEqual(@as(usize, 36), @sizeOf(apps.RuSdrLowerPhyParams));
+    try std.testing.expectEqual(@as(usize, 24), @offsetOf(apps.RuSdrLowerPhyParams, "gain_backoff_db"));
+    try std.testing.expectEqual(@as(usize, 32), @offsetOf(apps.RuSdrLowerPhyParams, "enable_clipping"));
+    try std.testing.expectEqual(@as(usize, 28), @sizeOf(apps.RuSdrLowerPhyResult));
+    try std.testing.expectEqual(@as(usize, 24), @offsetOf(apps.RuSdrLowerPhyResult, "full_scale_lin"));
+    try std.testing.expectEqual(@as(usize, 40), @sizeOf(apps.RuSdrRadioFreqParams));
+    try std.testing.expectEqual(@as(usize, 32), @offsetOf(apps.RuSdrRadioFreqParams, "calibrate_clock_ppm"));
+    try std.testing.expectEqual(@as(usize, 40), @sizeOf(apps.RuSdrRadioFreqResult));
+    try std.testing.expectEqual(@as(usize, 32), @offsetOf(apps.RuSdrRadioFreqResult, "lo_offset_normal"));
+    try std.testing.expectEqual(@as(usize, 16), @sizeOf(apps.CuUpQosInput));
+    try std.testing.expectEqual(@as(usize, 4), @offsetOf(apps.CuUpQosInput, "t_notify_ms"));
+    try std.testing.expectEqual(@as(usize, 28), @sizeOf(apps.CuUpQosOutput));
+    try std.testing.expectEqual(@as(usize, 16), @offsetOf(apps.CuUpQosOutput, "dl_t_notif_timer_ms"));
+    try std.testing.expectEqual(@as(usize, 24), @offsetOf(apps.CuUpQosOutput, "batch_size"));
+    try std.testing.expectEqual(@as(usize, 16), @sizeOf(apps.E2ConfigFlags));
+    try std.testing.expectEqual(@as(usize, 12), @offsetOf(apps.E2ConfigFlags, "pcap_e2ap_enabled"));
+    try std.testing.expectEqual(@as(usize, 24), @sizeOf(apps.RuDummyConfigParams));
+    try std.testing.expectEqual(@as(usize, 20), @offsetOf(apps.RuDummyConfigParams, "time_scaling"));
+}

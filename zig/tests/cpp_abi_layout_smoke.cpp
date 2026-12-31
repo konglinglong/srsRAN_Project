@@ -20,6 +20,7 @@
 
 #include "srsran/zig/mac.h"
 #include "srsran/zig/ran.h"
+#include "srsran/zig/apps.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -69,6 +70,29 @@ SRSRAN_ABI_OFF(struct srsran_ran_zig_tdd_config, p2_ul_symbols, 40);
 
 SRSRAN_ABI_SIZE(struct srsran_ran_zig_dci_field, 12);
 SRSRAN_ABI_OFF(struct srsran_ran_zig_dci_field, present, 8);
+
+
+/* App configuration batch C ABI structs mirrored by extern structs in zig/apps. */
+SRSRAN_ABI_SIZE(srsran_apps_zig_str_span, 8);
+SRSRAN_ABI_OFF(srsran_apps_zig_str_span, len, 4);
+SRSRAN_ABI_SIZE(srsran_apps_zig_ru_sdr_lower_phy_params, 36);
+SRSRAN_ABI_OFF(srsran_apps_zig_ru_sdr_lower_phy_params, gain_backoff_db, 24);
+SRSRAN_ABI_OFF(srsran_apps_zig_ru_sdr_lower_phy_params, enable_clipping, 32);
+SRSRAN_ABI_SIZE(srsran_apps_zig_ru_sdr_lower_phy_result, 28);
+SRSRAN_ABI_OFF(srsran_apps_zig_ru_sdr_lower_phy_result, full_scale_lin, 24);
+SRSRAN_ABI_SIZE(srsran_apps_zig_ru_sdr_radio_freq_params, 40);
+SRSRAN_ABI_OFF(srsran_apps_zig_ru_sdr_radio_freq_params, calibrate_clock_ppm, 32);
+SRSRAN_ABI_SIZE(srsran_apps_zig_ru_sdr_radio_freq_result, 40);
+SRSRAN_ABI_OFF(srsran_apps_zig_ru_sdr_radio_freq_result, lo_offset_normal, 32);
+SRSRAN_ABI_SIZE(srsran_apps_zig_cu_up_qos_input, 16);
+SRSRAN_ABI_OFF(srsran_apps_zig_cu_up_qos_input, t_notify_ms, 4);
+SRSRAN_ABI_SIZE(srsran_apps_zig_cu_up_qos_output, 28);
+SRSRAN_ABI_OFF(srsran_apps_zig_cu_up_qos_output, dl_t_notif_timer_ms, 16);
+SRSRAN_ABI_OFF(srsran_apps_zig_cu_up_qos_output, batch_size, 24);
+SRSRAN_ABI_SIZE(srsran_apps_zig_e2_config_flags_result, 16);
+SRSRAN_ABI_OFF(srsran_apps_zig_e2_config_flags_result, pcap_e2ap_enabled, 12);
+SRSRAN_ABI_SIZE(srsran_apps_zig_ru_dummy_config_result, 24);
+SRSRAN_ABI_OFF(srsran_apps_zig_ru_dummy_config_result, time_scaling, 20);
 
 #undef SRSRAN_ABI_SIZE
 #undef SRSRAN_ABI_OFF

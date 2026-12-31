@@ -1105,6 +1105,147 @@ void srsran_apps_zig_translate_du_high_srb_config(
     const srsran_apps_zig_du_high_srb_translate_params* params,
     srsran_apps_zig_du_high_srb_translate_result*       result);
 
+/* P1 application configuration validation/translation batch. */
+typedef struct {
+    uint32_t offset;
+    uint32_t len;
+} srsran_apps_zig_str_span;
+
+uint32_t srsran_apps_zig_ru_sdr_split_driver_args(const char*                 args,
+                                                  uint32_t                    args_len,
+                                                  srsran_apps_zig_str_span*   out,
+                                                  uint32_t                    out_cap);
+uint32_t srsran_apps_zig_ru_sdr_extract_zmq_ports(const char*               args,
+                                                  uint32_t                  args_len,
+                                                  const char*               port_id,
+                                                  uint32_t                  port_id_len,
+                                                  srsran_apps_zig_str_span* out,
+                                                  uint32_t                  out_cap);
+double srsran_apps_zig_ru_sdr_calibrate_center_freq(double center_freq_hz,
+                                                    double freq_offset_hz,
+                                                    double calibration_ppm);
+uint32_t srsran_apps_zig_ru_sdr_lo_offset_normal(double lo_offset_mhz);
+
+typedef struct {
+    uint32_t bandwidth_rb;
+    uint32_t has_time_alignment_calibration;
+    int32_t  time_alignment_calibration;
+    uint32_t max_processing_delay_slot;
+    uint32_t is_zmq;
+    uint32_t execution_profile;
+    float    gain_backoff_db;
+    float    power_ceiling_dbfs;
+    uint32_t enable_clipping;
+} srsran_apps_zig_ru_sdr_lower_phy_params;
+
+typedef struct {
+    int32_t  time_alignment_calibration;
+    uint32_t baseband_rx_buffer_size_policy;
+    uint32_t max_nof_prach_concurrent_requests;
+    float    input_gain_db;
+    float    ceiling_dbfs;
+    uint32_t enable_clipping;
+    float    full_scale_lin;
+} srsran_apps_zig_ru_sdr_lower_phy_result;
+
+uint32_t srsran_apps_zig_ru_sdr_lower_phy_config(const srsran_apps_zig_ru_sdr_lower_phy_params* params,
+                                                 srsran_apps_zig_ru_sdr_lower_phy_result*       result);
+
+typedef struct {
+    double cell_tx_freq_hz;
+    double cell_rx_freq_hz;
+    double center_freq_offset_hz;
+    double lo_offset_mhz;
+    double calibrate_clock_ppm;
+} srsran_apps_zig_ru_sdr_radio_freq_params;
+
+typedef struct {
+    double   center_tx_freq_cal_hz;
+    double   center_rx_freq_cal_hz;
+    double   lo_tx_freq_cal_hz;
+    double   lo_rx_freq_cal_hz;
+    uint32_t lo_offset_normal;
+} srsran_apps_zig_ru_sdr_radio_freq_result;
+
+void srsran_apps_zig_ru_sdr_radio_cell_freqs(const srsran_apps_zig_ru_sdr_radio_freq_params* params,
+                                             srsran_apps_zig_ru_sdr_radio_freq_result*       result);
+uint32_t srsran_apps_zig_ru_sdr_zmq_addr_index(uint32_t sector,
+                                               uint32_t port,
+                                               uint32_t nof_antennas,
+                                               uint32_t nof_addrs,
+                                               uint32_t* out_index);
+uint32_t srsran_apps_zig_ru_sdr_worker_profile(uint32_t is_zmq, uint32_t execution_profile);
+
+uint32_t srsran_apps_zig_cu_up_e1ap_metrics_period(uint32_t enable_e1ap,
+                                                   uint32_t enable_log_metrics,
+                                                   uint32_t report_period_ms);
+uint32_t srsran_apps_zig_cu_up_pdcp_metrics_period(uint32_t enable_pdcp, uint32_t report_period_ms);
+uint32_t srsran_apps_zig_cu_up_default_qos_list(uint16_t* out, uint32_t out_cap);
+
+typedef struct {
+    uint16_t five_qi;
+    int32_t  t_notify_ms;
+    uint32_t queue_size;
+    uint32_t batch_size;
+} srsran_apps_zig_cu_up_qos_input;
+
+typedef struct {
+    uint16_t five_qi;
+    uint32_t pdcp_metrics_period_ms;
+    uint32_t warn_on_drop;
+    uint32_t test_mode;
+    int32_t  dl_t_notif_timer_ms;
+    uint32_t queue_size;
+    uint32_t batch_size;
+} srsran_apps_zig_cu_up_qos_output;
+
+uint32_t srsran_apps_zig_cu_up_translate_qos(const srsran_apps_zig_cu_up_qos_input* in,
+                                               uint32_t                               count,
+                                               uint32_t                               enable_pdcp,
+                                               uint32_t                               report_period_ms,
+                                               uint32_t                               warn_on_drop,
+                                               uint32_t                               test_mode,
+                                               srsran_apps_zig_cu_up_qos_output*      out,
+                                               uint32_t*                              out_duplicate_index);
+uint32_t srsran_apps_zig_cu_up_pcap_flags(uint32_t e1ap_enabled,
+                                           uint32_t n3_enabled,
+                                           uint32_t f1u_enabled);
+
+typedef struct {
+    uint32_t kpm_enabled;
+    uint32_t rc_enabled;
+    uint32_t ccc_enabled;
+    uint32_t pcap_e2ap_enabled;
+} srsran_apps_zig_e2_config_flags_result;
+
+uint32_t srsran_apps_zig_e2_config_flags(uint32_t                  kpm_enabled,
+                                          uint32_t                  rc_enabled,
+                                          uint32_t                  ccc_input_enabled,
+                                          uint32_t                  force_ccc_disabled,
+                                          uint32_t                  pcap_enabled,
+                                          srsran_apps_zig_e2_config_flags_result* out);
+uint32_t srsran_apps_zig_fapi_worker_config(uint32_t l2_nof_slots_ahead,
+                                             uint32_t nof_cells,
+                                             uint32_t* out_nof_cells);
+
+typedef struct {
+    uint32_t metrics_enabled;
+    uint32_t scs;
+    uint32_t nof_sectors;
+    uint32_t max_processing_delay_slots;
+    uint32_t dl_processing_delay;
+    float    time_scaling;
+} srsran_apps_zig_ru_dummy_config_result;
+
+uint32_t srsran_apps_zig_ru_dummy_config(uint32_t metrics_enabled,
+                                          uint32_t scs,
+                                          uint32_t nof_sectors,
+                                          uint32_t max_processing_delay_slots,
+                                          uint32_t dl_processing_delay,
+                                          float    time_scaling,
+                                          srsran_apps_zig_ru_dummy_config_result* out);
+uint32_t srsran_apps_zig_dynamic_worker_blocking_mode(uint32_t ru_is_sdr, uint32_t ru_is_zmq);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 

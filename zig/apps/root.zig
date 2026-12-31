@@ -3771,6 +3771,41 @@ pub export fn srsran_apps_zig_translate_du_high_srb_config(
 }
 
 // ---------------------------------------------------------------------------
+// P1 application configuration validation/translation batch
+// ---------------------------------------------------------------------------
+comptime {
+    _ = @import("config_batch.zig");
+}
+
+const config_batch = @import("config_batch.zig");
+pub const AppsStrSpan = config_batch.AppsStrSpan;
+pub const srsran_apps_zig_ru_sdr_split_driver_args = config_batch.srsran_apps_zig_ru_sdr_split_driver_args;
+pub const srsran_apps_zig_ru_sdr_extract_zmq_ports = config_batch.srsran_apps_zig_ru_sdr_extract_zmq_ports;
+pub const srsran_apps_zig_ru_sdr_calibrate_center_freq = config_batch.srsran_apps_zig_ru_sdr_calibrate_center_freq;
+pub const srsran_apps_zig_ru_sdr_lo_offset_normal = config_batch.srsran_apps_zig_ru_sdr_lo_offset_normal;
+pub const RuSdrLowerPhyParams = config_batch.RuSdrLowerPhyParams;
+pub const RuSdrLowerPhyResult = config_batch.RuSdrLowerPhyResult;
+pub const srsran_apps_zig_ru_sdr_lower_phy_config = config_batch.srsran_apps_zig_ru_sdr_lower_phy_config;
+pub const RuSdrRadioFreqParams = config_batch.RuSdrRadioFreqParams;
+pub const RuSdrRadioFreqResult = config_batch.RuSdrRadioFreqResult;
+pub const srsran_apps_zig_ru_sdr_radio_cell_freqs = config_batch.srsran_apps_zig_ru_sdr_radio_cell_freqs;
+pub const srsran_apps_zig_ru_sdr_zmq_addr_index = config_batch.srsran_apps_zig_ru_sdr_zmq_addr_index;
+pub const srsran_apps_zig_ru_sdr_worker_profile = config_batch.srsran_apps_zig_ru_sdr_worker_profile;
+pub const srsran_apps_zig_cu_up_e1ap_metrics_period = config_batch.srsran_apps_zig_cu_up_e1ap_metrics_period;
+pub const srsran_apps_zig_cu_up_pdcp_metrics_period = config_batch.srsran_apps_zig_cu_up_pdcp_metrics_period;
+pub const srsran_apps_zig_cu_up_default_qos_list = config_batch.srsran_apps_zig_cu_up_default_qos_list;
+pub const CuUpQosInput = config_batch.CuUpQosInput;
+pub const CuUpQosOutput = config_batch.CuUpQosOutput;
+pub const srsran_apps_zig_cu_up_translate_qos = config_batch.srsran_apps_zig_cu_up_translate_qos;
+pub const srsran_apps_zig_cu_up_pcap_flags = config_batch.srsran_apps_zig_cu_up_pcap_flags;
+pub const E2ConfigFlags = config_batch.E2ConfigFlags;
+pub const srsran_apps_zig_e2_config_flags = config_batch.srsran_apps_zig_e2_config_flags;
+pub const srsran_apps_zig_fapi_worker_config = config_batch.srsran_apps_zig_fapi_worker_config;
+pub const RuDummyConfigParams = config_batch.RuDummyConfigParams;
+pub const srsran_apps_zig_ru_dummy_config = config_batch.srsran_apps_zig_ru_dummy_config;
+pub const srsran_apps_zig_dynamic_worker_blocking_mode = config_batch.srsran_apps_zig_dynamic_worker_blocking_mode;
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

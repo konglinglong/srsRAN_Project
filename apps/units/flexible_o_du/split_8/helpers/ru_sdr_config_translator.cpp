@@ -24,6 +24,9 @@
 #include "apps/services/worker_manager/worker_manager_config.h"
 #include "ru_sdr_config.h"
 #include "srsran/ran/band_helper.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 
 using namespace srsran;
 
@@ -36,8 +39,10 @@ static lower_phy_configuration generate_lower_phy_config(const flexible_o_du_ru_
   // Static configuration that the gnb supports.
   static constexpr cyclic_prefix cp = cyclic_prefix::NORMAL;
 
+#ifndef SRSRAN_USE_ZIG_APPS
   const unsigned bandwidth_sc =
       NOF_SUBCARRIERS_PER_RB * band_helper::get_n_rbs_from_bw(config.bw, config.scs, config.freq_range);
+#endif
 
   lower_phy_configuration out_cfg;
 
@@ -54,6 +59,30 @@ static lower_phy_configuration generate_lower_phy_config(const flexible_o_du_ru_
   out_cfg.srate                      = sampling_rate::from_MHz(ru_cfg.srate_MHz);
   out_cfg.ta_offset                  = band_helper::get_ta_offset(config.freq_range);
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  srsran_apps_zig_ru_sdr_lower_phy_params params{};
+  params.bandwidth_rb                     = out_cfg.bandwidth_rb;
+  params.has_time_alignment_calibration   = ru_cfg.time_alignment_calibration.has_value() ? 1U : 0U;
+  params.time_alignment_calibration       = ru_cfg.time_alignment_calibration.value_or(0);
+  params.max_processing_delay_slot        = max_processing_delay_slot;
+  params.is_zmq                           = ru_cfg.device_driver == "zmq" ? 1U : 0U;
+  params.execution_profile                = static_cast<uint32_t>(ru_cfg.expert_execution_cfg.threads.execution_profile);
+  params.gain_backoff_db                  = ru_cfg.amplitude_cfg.gain_backoff_dB;
+  params.power_ceiling_dbfs               = ru_cfg.amplitude_cfg.power_ceiling_dBFS;
+  params.enable_clipping                  = ru_cfg.amplitude_cfg.enable_clipping ? 1U : 0U;
+  srsran_apps_zig_ru_sdr_lower_phy_result result{};
+  (void)srsran_apps_zig_ru_sdr_lower_phy_config(&params, &result);
+
+  out_cfg.time_alignment_calibration          = result.time_alignment_calibration;
+  out_cfg.system_time_throttling              = ru_cfg.expert_cfg.lphy_dl_throttling;
+  out_cfg.max_nof_prach_concurrent_requests   = result.max_nof_prach_concurrent_requests;
+  out_cfg.baseband_rx_buffer_size_policy =
+      static_cast<lower_phy_baseband_buffer_size_policy>(result.baseband_rx_buffer_size_policy);
+  out_cfg.amplitude_config.input_gain_dB      = result.input_gain_db;
+  out_cfg.amplitude_config.ceiling_dBFS       = result.ceiling_dbfs;
+  out_cfg.amplitude_config.enable_clipping    = result.enable_clipping != 0;
+  out_cfg.amplitude_config.full_scale_lin     = result.full_scale_lin;
+#else
   if (ru_cfg.time_alignment_calibration.has_value()) {
     // Selects the user specific value.
     out_cfg.time_alignment_calibration = *ru_cfg.time_alignment_calibration;
@@ -93,6 +122,7 @@ static lower_phy_configuration generate_lower_phy_config(const flexible_o_du_ru_
 
   // Set the full scale amplitude reference to 1.
   out_cfg.amplitude_config.full_scale_lin = 1.0F;
+#endif
 
   if (!is_valid_lower_phy_config(out_cfg)) {
     report_error("Invalid lower PHY configuration.\n");
@@ -103,8 +133,25 @@ static lower_phy_configuration generate_lower_phy_config(const flexible_o_du_ru_
 
 /// Slice the given string by the ',' limiter, and returns a vector with each position containing one slice of the
 /// string.
+#ifndef SRSRAN_USE_ZIG_APPS
 static std::vector<std::string> split_rf_driver_args(const std::string& driver_args)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  std::vector<std::string> result;
+  if (driver_args.empty()) {
+    return result;
+  }
+  std::vector<srsran_apps_zig_str_span> spans(driver_args.size() + 1);
+  const uint32_t nof_spans = srsran_apps_zig_ru_sdr_split_driver_args(driver_args.data(),
+                                                                       static_cast<uint32_t>(driver_args.size()),
+                                                                       spans.data(),
+                                                                       static_cast<uint32_t>(spans.size()));
+  result.reserve(nof_spans);
+  for (uint32_t i = 0; i != nof_spans; ++i) {
+    result.push_back(driver_args.substr(spans[i].offset, spans[i].len));
+  }
+  return result;
+#else
   std::stringstream        ss(driver_args);
   std::vector<std::string> result;
 
@@ -117,14 +164,32 @@ static std::vector<std::string> split_rf_driver_args(const std::string& driver_a
   }
 
   return result;
+#endif
 }
+#endif
 
 /// Finds the ZMQ ports within the given driver arguments. Returns a vector that contains with the ZMQ transmission or
 /// reception ports.
 static std::vector<std::string> extract_zmq_ports(const std::string& driver_args, const std::string& port_id)
 {
   std::vector<std::string> ports;
-
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (driver_args.empty()) {
+    return ports;
+  }
+  std::vector<srsran_apps_zig_str_span> spans(driver_args.size() + 1);
+  const uint32_t nof_spans = srsran_apps_zig_ru_sdr_extract_zmq_ports(driver_args.data(),
+                                                                      static_cast<uint32_t>(driver_args.size()),
+                                                                      port_id.data(),
+                                                                      static_cast<uint32_t>(port_id.size()),
+                                                                      spans.data(),
+                                                                      static_cast<uint32_t>(spans.size()));
+  ports.reserve(nof_spans);
+  for (uint32_t i = 0; i != nof_spans; ++i) {
+    ports.push_back(driver_args.substr(spans[i].offset, spans[i].len));
+  }
+  return ports;
+#else
   std::vector<std::string> splitted_args = split_rf_driver_args(driver_args);
   for (const auto& arg : splitted_args) {
     auto it = arg.find(port_id);
@@ -138,12 +203,15 @@ static std::vector<std::string> extract_zmq_ports(const std::string& driver_args
   }
 
   return ports;
+#endif
 }
 
+#ifndef SRSRAN_USE_ZIG_APPS
 static double calibrate_center_freq_Hz(double center_freq_Hz, double freq_offset_Hz, double calibration_ppm)
 {
   return (center_freq_Hz + freq_offset_Hz) * (1.0 + calibration_ppm * 1e-6);
 }
+#endif
 
 static void generate_radio_config(radio_configuration::radio&                      out_cfg,
                                   const ru_sdr_unit_config&                        ru_cfg,
@@ -174,24 +242,46 @@ static void generate_radio_config(radio_configuration::radio&                   
     const double cell_tx_freq_Hz = band_helper::nr_arfcn_to_freq(cell.dl_arfcn);
     const double cell_rx_freq_Hz = band_helper::nr_arfcn_to_freq(cell.ul_arfcn);
 
+    double center_tx_freq_cal_Hz = 0.0;
+    double center_rx_freq_cal_Hz = 0.0;
+    double lo_tx_freq_cal_Hz     = 0.0;
+    double lo_rx_freq_cal_Hz     = 0.0;
+    bool   lo_offset_normal      = false;
+#ifdef SRSRAN_USE_ZIG_APPS
+    srsran_apps_zig_ru_sdr_radio_freq_params freq_params{};
+    freq_params.cell_tx_freq_hz       = cell_tx_freq_Hz;
+    freq_params.cell_rx_freq_hz       = cell_rx_freq_Hz;
+    freq_params.center_freq_offset_hz = ru_cfg.center_freq_offset_Hz;
+    freq_params.lo_offset_mhz         = ru_cfg.lo_offset_MHz;
+    freq_params.calibrate_clock_ppm   = ru_cfg.calibrate_clock_ppm;
+    srsran_apps_zig_ru_sdr_radio_freq_result freq_result{};
+    srsran_apps_zig_ru_sdr_radio_cell_freqs(&freq_params, &freq_result);
+    center_tx_freq_cal_Hz = freq_result.center_tx_freq_cal_hz;
+    center_rx_freq_cal_Hz = freq_result.center_rx_freq_cal_hz;
+    lo_tx_freq_cal_Hz     = freq_result.lo_tx_freq_cal_hz;
+    lo_rx_freq_cal_Hz     = freq_result.lo_rx_freq_cal_hz;
+    lo_offset_normal      = freq_result.lo_offset_normal != 0;
+#else
     // Correct actual RF center frequencies considering offset and PPM calibration.
-    double center_tx_freq_cal_Hz =
+    center_tx_freq_cal_Hz =
         calibrate_center_freq_Hz(cell_tx_freq_Hz, ru_cfg.center_freq_offset_Hz, ru_cfg.calibrate_clock_ppm);
-    double center_rx_freq_cal_Hz =
+    center_rx_freq_cal_Hz =
         calibrate_center_freq_Hz(cell_rx_freq_Hz, ru_cfg.center_freq_offset_Hz, ru_cfg.calibrate_clock_ppm);
 
     // Calculate actual LO frequencies considering LO frequency offset and the frequency correction.
-    double lo_tx_freq_cal_Hz = calibrate_center_freq_Hz(
+    lo_tx_freq_cal_Hz = calibrate_center_freq_Hz(
         cell_tx_freq_Hz + ru_cfg.lo_offset_MHz * 1e6, ru_cfg.center_freq_offset_Hz, ru_cfg.calibrate_clock_ppm);
-    double lo_rx_freq_cal_Hz = calibrate_center_freq_Hz(
+    lo_rx_freq_cal_Hz = calibrate_center_freq_Hz(
         cell_rx_freq_Hz + ru_cfg.lo_offset_MHz * 1e6, ru_cfg.center_freq_offset_Hz, ru_cfg.calibrate_clock_ppm);
+    lo_offset_normal = std::isnormal(ru_cfg.lo_offset_MHz);
+#endif
 
     // For each DL antenna port in the cell...
     for (unsigned port_id = 0; port_id != cell.nof_tx_antennas; ++port_id) {
       // Create channel configuration and append it to the previous ones.
       radio_configuration::channel tx_ch_config = {};
       tx_ch_config.freq.center_frequency_Hz     = center_tx_freq_cal_Hz;
-      if (std::isnormal(ru_cfg.lo_offset_MHz)) {
+      if (lo_offset_normal) {
         tx_ch_config.freq.lo_frequency_Hz = lo_tx_freq_cal_Hz;
       } else {
         tx_ch_config.freq.lo_frequency_Hz = 0.0;
@@ -200,11 +290,23 @@ static void generate_radio_config(radio_configuration::radio&                   
 
       // Add the TX ports.
       if (ru_cfg.device_driver == "zmq") {
+#ifdef SRSRAN_USE_ZIG_APPS
+        uint32_t addr_index = 0;
+        if (srsran_apps_zig_ru_sdr_zmq_addr_index(sector_id,
+                                                  port_id,
+                                                  cell.nof_tx_antennas,
+                                                  static_cast<uint32_t>(zmq_tx_addr.size()),
+                                                  &addr_index) != 0) {
+          report_error("ZMQ transmission channel arguments out of bounds\n");
+        }
+        tx_ch_config.args = zmq_tx_addr[addr_index];
+#else
         if (sector_id * cell.nof_tx_antennas + port_id >= zmq_tx_addr.size()) {
           report_error("ZMQ transmission channel arguments out of bounds\n");
         }
 
         tx_ch_config.args = zmq_tx_addr[sector_id * cell.nof_tx_antennas + port_id];
+#endif
       }
       tx_stream_config.channels.emplace_back(tx_ch_config);
     }
@@ -215,7 +317,7 @@ static void generate_radio_config(radio_configuration::radio&                   
       // Create channel configuration and append it to the previous ones.
       radio_configuration::channel rx_ch_config = {};
       rx_ch_config.freq.center_frequency_Hz     = center_rx_freq_cal_Hz;
-      if (std::isnormal(ru_cfg.lo_offset_MHz)) {
+      if (lo_offset_normal) {
         rx_ch_config.freq.lo_frequency_Hz = lo_rx_freq_cal_Hz;
       } else {
         rx_ch_config.freq.lo_frequency_Hz = 0.0;
@@ -224,11 +326,23 @@ static void generate_radio_config(radio_configuration::radio&                   
 
       // Add the RX ports.
       if (ru_cfg.device_driver == "zmq") {
+#ifdef SRSRAN_USE_ZIG_APPS
+        uint32_t addr_index = 0;
+        if (srsran_apps_zig_ru_sdr_zmq_addr_index(sector_id,
+                                                  port_id,
+                                                  cell.nof_rx_antennas,
+                                                  static_cast<uint32_t>(zmq_rx_addr.size()),
+                                                  &addr_index) != 0) {
+          report_error("ZMQ reception channel arguments out of bounds\n");
+        }
+        rx_ch_config.args = zmq_rx_addr[addr_index];
+#else
         if (sector_id * cell.nof_rx_antennas + port_id >= zmq_rx_addr.size()) {
           report_error("ZMQ reception channel arguments out of bounds\n");
         }
 
         rx_ch_config.args = zmq_rx_addr[sector_id * cell.nof_rx_antennas + port_id];
+#endif
       }
       rx_stream_config.channels.emplace_back(rx_ch_config);
     }
@@ -260,10 +374,17 @@ void srsran::fill_sdr_worker_manager_config(worker_manager_config& config, const
   auto& sdr_cfg = config.ru_sdr_cfg.emplace();
 
   sdr_cfg.nof_cells = ru_cfg.expert_execution_cfg.cell_affinities.size();
+#ifdef SRSRAN_USE_ZIG_APPS
+  sdr_cfg.profile = static_cast<worker_manager_config::ru_sdr_config::lower_phy_thread_profile>(
+      srsran_apps_zig_ru_sdr_worker_profile(ru_cfg.device_driver == "zmq" ? 1U : 0U,
+                                            static_cast<uint32_t>(
+                                                ru_cfg.expert_execution_cfg.threads.execution_profile)));
+#else
   sdr_cfg.profile   = (ru_cfg.device_driver != "zmq")
                           ? static_cast<worker_manager_config::ru_sdr_config::lower_phy_thread_profile>(
                               ru_cfg.expert_execution_cfg.threads.execution_profile)
                           : worker_manager_config::ru_sdr_config::lower_phy_thread_profile::sequential;
+#endif
 
   srsran_assert(config.config_affinities.size() == ru_cfg.expert_execution_cfg.cell_affinities.size(),
                 "Invalid number of cell affinities");
