@@ -35,6 +35,16 @@ du_high_unit_config make_valid_du_high_config()
   return config;
 }
 
+du_high_unit_config make_valid_tdd_config()
+{
+  du_high_unit_config config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.band = nr_band::n78;
+  config.cells_cfg[0].cell.common_scs = subcarrier_spacing::kHz30;
+  config.cells_cfg[0].cell.dl_f_ref_arfcn = 643264;
+  config.cells_cfg[0].cell.tdd_ul_dl_cfg = du_high_unit_tdd_ul_dl_config{};
+  return config;
+}
+
 du_high_unit_rlc_am_config make_valid_du_high_rlc_am()
 {
   du_high_unit_rlc_am_config am{};
@@ -289,4 +299,107 @@ TEST(du_high_config_validator_app_test, qos_rlc_config_validation)
   config.qos_cfg[0].rlc.mode = "um-bidir";
   config.qos_cfg[0].rlc.um.rx.t_reassembly = 7;
   EXPECT_FALSE(validate_du_high_config(config));
+}
+
+TEST(du_high_config_validator_app_test, tdd_config_validation)
+{
+  du_high_unit_config config = make_valid_tdd_config();
+  EXPECT_TRUE(validate_du_high_config(config));
+
+  config = make_valid_tdd_config();
+  config.cells_cfg[0].cell.tdd_ul_dl_cfg->pattern1.nof_dl_slots = 7;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_tdd_config();
+  config.cells_cfg[0].cell.tdd_ul_dl_cfg->pattern1.nof_ul_slots = 0;
+  config.cells_cfg[0].cell.tdd_ul_dl_cfg->pattern1.nof_dl_slots = 4;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_tdd_config();
+  config.cells_cfg[0].cell.tdd_ul_dl_cfg->pattern1.nof_ul_symbols = 5;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_tdd_config();
+  config.cells_cfg[0].cell.tdd_ul_dl_cfg->pattern1.dl_ul_period_slots = 22;
+  config.cells_cfg[0].cell.tdd_ul_dl_cfg->pattern1.nof_dl_slots = 5;
+  config.cells_cfg[0].cell.tdd_ul_dl_cfg->pattern1.nof_ul_slots = 5;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_tdd_config();
+  config.cells_cfg[0].cell.tdd_ul_dl_cfg->pattern1.nof_dl_slots = 1;
+  config.cells_cfg[0].cell.tdd_ul_dl_cfg->pattern1.nof_ul_slots = 8;
+  config.cells_cfg[0].cell.tdd_ul_dl_cfg->pattern1.nof_dl_symbols = 8;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_tdd_config();
+  config.cells_cfg[0].cell.tdd_ul_dl_cfg->pattern2 = tdd_ul_dl_pattern_unit_config{};
+  config.cells_cfg[0].cell.tdd_ul_dl_cfg->pattern2->dl_ul_period_slots = 3;
+  config.cells_cfg[0].cell.tdd_ul_dl_cfg->pattern2->nof_dl_slots = 2;
+  config.cells_cfg[0].cell.tdd_ul_dl_cfg->pattern2->nof_ul_slots = 0;
+  EXPECT_FALSE(validate_du_high_config(config));
+}
+
+TEST(du_high_config_validator_app_test, sib_and_slicing_config_validation)
+{
+  du_high_unit_config config = make_valid_du_high_config();
+  du_high_unit_sib_config::si_sched_info_config si{};
+  si.sib_mapping_info = {2};
+  config.cells_cfg[0].cell.sib_cfg.si_window_len_slots = 321;
+  config.cells_cfg[0].cell.sib_cfg.si_sched_info.push_back(si);
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.sib_cfg.si_window_len_slots = 10;
+  config.cells_cfg[0].cell.sib_cfg.si_sched_info.push_back(si);
+  EXPECT_TRUE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  si.sib_mapping_info = {2, 19};
+  config.cells_cfg[0].cell.sib_cfg.si_window_len_slots = 10;
+  config.cells_cfg[0].cell.sib_cfg.si_sched_info.push_back(si);
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  si.sib_mapping_info = {16};
+  config.cells_cfg[0].cell.sib_cfg.si_sched_info.push_back(si);
+  EXPECT_FALSE(validate_du_high_config(config));
+  config.cells_cfg[0].cell.sib_cfg.si_sched_info[0].si_window_position = 1;
+  EXPECT_TRUE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  si.sib_mapping_info = {2, 2};
+  config.cells_cfg[0].cell.sib_cfg.si_window_len_slots = 10;
+  config.cells_cfg[0].cell.sib_cfg.si_sched_info.push_back(si);
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.slice_cfg.push_back(du_high_unit_cell_slice_config{});
+  config.cells_cfg[0].cell.slice_cfg[0].sst = 1;
+  EXPECT_TRUE(validate_du_high_config(config));
+  config.cells_cfg[0].cell.slice_cfg[0].sched_cfg.min_prb_policy_ratio = 101;
+  EXPECT_FALSE(validate_du_high_config(config));
+  config.cells_cfg[0].cell.slice_cfg[0].sched_cfg.min_prb_policy_ratio = 50;
+  config.cells_cfg[0].cell.slice_cfg[0].sched_cfg.ded_prb_policy_ratio = 51;
+  EXPECT_FALSE(validate_du_high_config(config));
+}
+
+TEST(du_high_config_validator_app_test, test_mode_config_validation)
+{
+  du_high_unit_config config = make_valid_du_high_config();
+  config.test_mode_cfg.test_ue.ri = 2;
+  config.cells_cfg[0].cell.pdcch_cfg.dedicated.dci_format_0_1_and_1_1 = false;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.test_mode_cfg.test_ue.ri = 2;
+  config.cells_cfg[0].cell.nof_antennas_dl = 1;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.test_mode_cfg.test_ue.ri = 2;
+  config.cells_cfg[0].cell.nof_antennas_dl = 4;
+  config.test_mode_cfg.test_ue.i_1_3 = 1;
+  EXPECT_TRUE(validate_du_high_config(config));
+  config.test_mode_cfg.test_ue.ri = 1;
+  EXPECT_TRUE(validate_du_high_config(config));
 }

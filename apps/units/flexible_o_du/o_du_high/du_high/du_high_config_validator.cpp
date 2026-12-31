@@ -1336,6 +1336,70 @@ validate_prach_cell_unit_config(const du_high_unit_prach_config& config, nr_band
   return true;
 }
 
+#ifdef SRSRAN_USE_ZIG_APPS
+/// Validates the given TDD UL DL pattern application configuration. Returns true on success, otherwise false.
+static bool validate_tdd_ul_dl_unit_config(const du_high_unit_tdd_ul_dl_config& config,
+                                           subcarrier_spacing                   common_scs,
+                                           std::optional<unsigned>              dmrs_add_pos = std::nullopt)
+{
+  srsran_apps_zig_du_high_tdd_validate_params params{};
+  params.common_scs        = static_cast<uint32_t>(common_scs);
+  params.pattern1.dl_ul_period_slots = config.pattern1.dl_ul_period_slots;
+  params.pattern1.nof_dl_slots       = config.pattern1.nof_dl_slots;
+  params.pattern1.nof_dl_symbols     = config.pattern1.nof_dl_symbols;
+  params.pattern1.nof_ul_slots       = config.pattern1.nof_ul_slots;
+  params.pattern1.nof_ul_symbols     = config.pattern1.nof_ul_symbols;
+  params.has_pattern2 = config.pattern2.has_value() ? 1U : 0U;
+  if (config.pattern2.has_value()) {
+    params.pattern2.dl_ul_period_slots = config.pattern2->dl_ul_period_slots;
+    params.pattern2.nof_dl_slots       = config.pattern2->nof_dl_slots;
+    params.pattern2.nof_dl_symbols     = config.pattern2->nof_dl_symbols;
+    params.pattern2.nof_ul_slots       = config.pattern2->nof_ul_slots;
+    params.pattern2.nof_ul_symbols     = config.pattern2->nof_ul_symbols;
+  }
+  params.has_dmrs_add_pos = dmrs_add_pos.has_value() ? 1U : 0U;
+  params.dmrs_add_pos     = dmrs_add_pos.value_or(0);
+
+  srsran_apps_zig_du_high_tdd_validate_result result{};
+  if (srsran_apps_zig_validate_du_high_tdd_config(&params, &result) != 0) {
+    return true;
+  }
+  switch (result.code) {
+    case 1:
+      fmt::print("Invalid TDD UL DL reference SCS={}kHz. Must be 15, 30 or 60 kHz for FR1 and 120 kHz for FR2.\n",
+                 scs_to_khz(common_scs));
+      return false;
+    case 2:
+      fmt::print("Invalid TDD pattern: the sum of DL and UL slots is not compatible with TDD period.\n");
+      return false;
+    case 3:
+      fmt::print("Invalid TDD pattern: the number of DL slots is not compatible with the TDD configuration.\n");
+      return false;
+    case 4:
+      fmt::print("Invalid TDD pattern: the sum of DL and UL symbols in the special slot should not exceed 12.\n");
+      return false;
+    case 5: {
+      static constexpr std::array<float, 10> valid_periods = {0.5F, 0.625, 1.0, 1.25, 2.0, 2.5, 3.0, 4.0, 5.0, 10.0};
+      fmt::print("Invalid TDD pattern periodicity={}ms. It must be in {{{}}}.\n",
+                 result.period_msec,
+                 fmt::join(valid_periods, ", "));
+      return false;
+    }
+    case 6:
+      fmt::print("Invalid TDD pattern. Cause: CSI-RS resources do not fit in the grid. When CSI-RS is enabled, the TDD "
+                 "pattern must have at least 2 initial DL slots, or, 1 initial DL slot and {} DL symbols in the "
+                 "special slot with dmrs-AdditionalPosition={}\n",
+                 result.max_csi_rs_symbol + 1,
+                 result.dmrs_add_pos);
+      return false;
+    case 7:
+      fmt::print("Invalid TDD pattern total periodicity={}ms. It must divide 20 msec.\n", result.period_msec);
+      return false;
+    default:
+      return false;
+  }
+}
+#else
 static bool validate_tdd_ul_dl_pattern_unit_config(const tdd_ul_dl_pattern_unit_config& config,
                                                    subcarrier_spacing                   common_scs,
                                                    std::optional<unsigned>              dmrs_add_pos = std::nullopt)
@@ -1424,6 +1488,8 @@ static bool validate_tdd_ul_dl_unit_config(const du_high_unit_tdd_ul_dl_config& 
   return true;
 }
 
+#endif
+
 static bool validate_dl_ul_arfcn_and_band(const du_high_unit_base_cell_config& config)
 {
   const nr_band band = config.band.value_or(band_helper::get_band_from_dl_arfcn(config.dl_f_ref_arfcn));
@@ -1495,6 +1561,70 @@ static bool validate_dl_ul_arfcn_and_band(const du_high_unit_base_cell_config& c
   return true;
 }
 
+#ifdef SRSRAN_USE_ZIG_APPS
+static bool validate_cell_sib_config(const du_high_unit_base_cell_config& cell_cfg)
+{
+  const du_high_unit_sib_config& sib_cfg = cell_cfg.sib_cfg;
+  std::vector<srsran_apps_zig_du_high_si_msg_params> messages(sib_cfg.si_sched_info.size());
+  std::vector<uint8_t>                               sib_values;
+  for (unsigned i = 0, e = sib_cfg.si_sched_info.size(); i != e; ++i) {
+    const auto& si_msg = sib_cfg.si_sched_info[i];
+    messages[i].si_period_rf         = si_msg.si_period_rf;
+    messages[i].has_window_position  = si_msg.si_window_position.has_value() ? 1U : 0U;
+    messages[i].window_position      = si_msg.si_window_position.value_or(0);
+    messages[i].sib_mapping_offset   = static_cast<uint32_t>(sib_values.size());
+    messages[i].nof_sib_mappings     = static_cast<uint32_t>(si_msg.sib_mapping_info.size());
+    for (uint8_t sib : si_msg.sib_mapping_info) {
+      sib_values.push_back(sib);
+    }
+  }
+
+  srsran_apps_zig_du_high_sib_validate_params params{};
+  params.slots_per_subframe = get_nof_slots_per_subframe(cell_cfg.common_scs);
+  params.si_window_len_slots = sib_cfg.si_window_len_slots;
+  params.has_ntn_cfg         = cell_cfg.ntn_cfg.has_value() ? 1U : 0U;
+  params.messages            = messages.empty() ? nullptr : messages.data();
+  params.nof_messages        = static_cast<uint32_t>(messages.size());
+  params.sib_mappings        = sib_values.empty() ? nullptr : sib_values.data();
+  params.nof_sib_mappings    = static_cast<uint32_t>(sib_values.size());
+
+  srsran_apps_zig_du_high_sib_validate_result result{};
+  if (srsran_apps_zig_validate_du_high_sib_config(&params, &result) != 0) {
+    return true;
+  }
+  switch (result.code) {
+    case 1:
+      fmt::print("The SI message period (i.e., {} frames) is too small given the SI window length (i.e., {} slots). "
+                 "Increase the SI period or decrease the SI window length.\n",
+                 sib_cfg.si_sched_info[result.msg_index].si_period_rf,
+                 sib_cfg.si_window_len_slots);
+      return false;
+    case 2:
+      fmt::print("SIB19 cannot be included in the SI messages together with other SIBs.\n");
+      return false;
+    case 3:
+      fmt::print("The SIB{} cannot be configured with SI-window position.\n", result.sib_value);
+      return false;
+    case 4:
+      fmt::print("The SIB{} must be configured with SI-window position.\n", result.sib_value);
+      return false;
+    case 5:
+      fmt::print("The SIB{} cannot be included more than once in the broadcast SI messages.\n", result.sib_value);
+      return false;
+    case 6:
+      fmt::print("NTN-Config is present, but SIB19 scheduling information was not provided.\n");
+      return false;
+    case 7:
+      fmt::print("The SI window position in the subsequent entry in SI scheduling information must have higher value "
+                 "than in the previous entry ({}>{})",
+                 result.prev_window,
+                 result.cur_window);
+      return false;
+    default:
+      return false;
+  }
+}
+#else
 static bool validate_cell_sib_config(const du_high_unit_base_cell_config& cell_cfg)
 {
   // See TS 38.331, V17.0.0, \c type1-r17 in \c SIB-TypeInfo-v1700.
@@ -1576,6 +1706,39 @@ static bool validate_cell_sib_config(const du_high_unit_base_cell_config& cell_c
 
   return true;
 }
+#endif
+
+#ifdef SRSRAN_USE_ZIG_APPS
+static bool validate_cell_slicing_config(const du_high_unit_cell_slice_config& slice_cfg)
+{
+  srsran_apps_zig_du_high_slice_validate_params params{};
+  params.sst                   = slice_cfg.sst;
+  params.sd                    = slice_cfg.sd;
+  params.min_prb_policy_ratio  = slice_cfg.sched_cfg.min_prb_policy_ratio;
+  params.max_prb_policy_ratio  = slice_cfg.sched_cfg.max_prb_policy_ratio;
+  params.ded_prb_policy_ratio  = slice_cfg.sched_cfg.ded_prb_policy_ratio;
+  srsran_apps_zig_du_high_slice_validate_result result{};
+  if (srsran_apps_zig_validate_du_high_slice_config(&params, &result) != 0) {
+    return true;
+  }
+  if (result.code == 1) {
+    fmt::print("Invalid parameters for slice sst={} sd={}: expected min_prb_policy_ratio <= max_prb_policy_ratio, but "
+               "this was found instead ({}>{})\n",
+               slice_cfg.sst,
+               slice_cfg.sd,
+               slice_cfg.sched_cfg.min_prb_policy_ratio,
+               slice_cfg.sched_cfg.max_prb_policy_ratio);
+  } else if (result.code == 2) {
+    fmt::print("Invalid parameters for slice sst={} sd={}: expected ded_prb_policy_ratio <= min_prb_policy_ratio, but "
+               "this was found instead ({}>{})\n",
+               slice_cfg.sst,
+               slice_cfg.sd,
+               slice_cfg.sched_cfg.ded_prb_policy_ratio,
+               slice_cfg.sched_cfg.min_prb_policy_ratio);
+  }
+  return false;
+}
+#else
 static bool validate_cell_slicing_config(const du_high_unit_cell_slice_config& slice_cfg)
 {
   const auto& slice_sched_cfg = slice_cfg.sched_cfg;
@@ -1602,6 +1765,8 @@ static bool validate_cell_slicing_config(const du_high_unit_cell_slice_config& s
 
   return true;
 }
+
+#endif
 
 /// Validates the given cell application configuration. Returns true on success, otherwise false.
 static bool validate_base_cell_unit_config(const du_high_unit_base_cell_config& config)
@@ -1798,6 +1963,37 @@ static bool validate_cells_unit_config(span<const du_high_unit_cell_config> conf
   return true;
 }
 
+#ifdef SRSRAN_USE_ZIG_APPS
+static bool validate_test_mode_unit_config(const du_high_unit_config& config)
+{
+  srsran_apps_zig_du_high_test_mode_validate_params params{};
+  params.ri                      = config.test_mode_cfg.test_ue.ri;
+  params.i_1_3                   = config.test_mode_cfg.test_ue.i_1_3;
+  params.i_2                     = config.test_mode_cfg.test_ue.i_2;
+  params.dci_format_0_1_and_1_1  =
+      config.cells_cfg.front().cell.pdcch_cfg.dedicated.dci_format_0_1_and_1_1 ? 1U : 0U;
+  params.nof_antennas_dl         = config.cells_cfg.front().cell.nof_antennas_dl;
+
+  srsran_apps_zig_du_high_test_mode_validate_result result{};
+  if (srsran_apps_zig_validate_du_high_test_mode_config(&params, &result) != 0) {
+    if ((result.warning_flags & 1U) != 0) {
+      fmt::print("For test mode with 4 antennas, i_1_3 can only be set for RI=2\n");
+    }
+    if ((result.warning_flags & 2U) != 0) {
+      fmt::print("For test mode with 4 antennas, i_2 can only be higher than 1 for RI=1\n");
+    }
+    return true;
+  }
+  if (result.code == 1) {
+    fmt::print("For test mode, RI shall not be set if UE is configured to use DCI format 1_0\n");
+  } else if (result.code == 2) {
+    fmt::print("For test mode, RI cannot be higher than the number of DL antenna ports ({} > {})\n",
+               config.test_mode_cfg.test_ue.ri,
+               config.cells_cfg.front().cell.nof_antennas_dl);
+  }
+  return false;
+}
+#else
 static bool validate_test_mode_unit_config(const du_high_unit_config& config)
 {
   if ((config.test_mode_cfg.test_ue.ri > 1) and
@@ -1822,6 +2018,8 @@ static bool validate_test_mode_unit_config(const du_high_unit_config& config)
 
   return true;
 }
+
+#endif
 
 #ifdef SRSRAN_USE_ZIG_APPS
 /// Validates the given QoS configuration. Returns true on success, otherwise false.

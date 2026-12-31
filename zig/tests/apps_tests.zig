@@ -1143,3 +1143,215 @@ test "M11 DU high SRB and QoS RLC configuration validation" {
     qos[0].rlc_um.rx_t_reassembly = 40;
     try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_qos_config(&qos_params, &qos_res));
 }
+
+test "M11 DU high TDD and SIB configuration validation" {
+    const valid_pattern = apps.DuHighTddPatternParams{
+        .dl_ul_period_slots = 10,
+        .nof_dl_slots = 6,
+        .nof_dl_symbols = 8,
+        .nof_ul_slots = 3,
+        .nof_ul_symbols = 0,
+    };
+    var tdd = apps.DuHighTddValidateParams{
+        .common_scs = 0,
+        .pattern1 = valid_pattern,
+        .has_pattern2 = 0,
+        .pattern2 = valid_pattern,
+        .has_dmrs_add_pos = 0,
+        .dmrs_add_pos = 0,
+    };
+    var tdd_res: apps.DuHighTddValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_tdd_config(&tdd, &tdd_res));
+    tdd.common_scs = 4;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_tdd_config(&tdd, &tdd_res));
+    try std.testing.expectEqual(@as(u32, 1), tdd_res.code);
+    tdd.common_scs = 0;
+    tdd.pattern1.nof_dl_slots = 7;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_tdd_config(&tdd, &tdd_res));
+    try std.testing.expectEqual(@as(u32, 2), tdd_res.code);
+    tdd.pattern1 = valid_pattern;
+    tdd.pattern1.nof_ul_slots = 0;
+    tdd.pattern1.nof_dl_slots = 4;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_tdd_config(&tdd, &tdd_res));
+    try std.testing.expectEqual(@as(u32, 3), tdd_res.code);
+    tdd.pattern1 = valid_pattern;
+    tdd.pattern1.nof_ul_symbols = 5;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_tdd_config(&tdd, &tdd_res));
+    try std.testing.expectEqual(@as(u32, 4), tdd_res.code);
+    tdd.pattern1 = .{
+        .dl_ul_period_slots = 11,
+        .nof_dl_slots = 5,
+        .nof_dl_symbols = 8,
+        .nof_ul_slots = 5,
+        .nof_ul_symbols = 0,
+    };
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_tdd_config(&tdd, &tdd_res));
+    try std.testing.expectEqual(@as(u32, 5), tdd_res.code);
+    tdd.pattern1 = valid_pattern;
+    tdd.has_dmrs_add_pos = 1;
+    tdd.dmrs_add_pos = 2;
+    tdd.pattern1.nof_dl_slots = 1;
+    tdd.pattern1.nof_ul_slots = 8;
+    tdd.pattern1.nof_dl_symbols = 8;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_tdd_config(&tdd, &tdd_res));
+    try std.testing.expectEqual(@as(u32, 6), tdd_res.code);
+    try std.testing.expectEqual(@as(u32, 8), tdd_res.max_csi_rs_symbol);
+    tdd.has_dmrs_add_pos = 0;
+    tdd.pattern1 = valid_pattern;
+    tdd.has_pattern2 = 1;
+    tdd.pattern2 = valid_pattern;
+    tdd.pattern2.nof_ul_symbols = 5;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_tdd_config(&tdd, &tdd_res));
+    try std.testing.expectEqual(@as(u32, 4), tdd_res.code);
+    try std.testing.expectEqual(@as(u32, 2), tdd_res.pattern_index);
+    tdd.pattern2 = .{
+        .dl_ul_period_slots = 3,
+        .nof_dl_slots = 2,
+        .nof_dl_symbols = 8,
+        .nof_ul_slots = 0,
+        .nof_ul_symbols = 0,
+    };
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_tdd_config(&tdd, &tdd_res));
+    try std.testing.expectEqual(@as(u32, 7), tdd_res.code);
+    try std.testing.expectEqual(@as(u32, 13), tdd_res.period_msec);
+
+    var sib_values = [2]u8{ 2, 0 };
+    var sib_messages = [2]apps.DuHighSiMsgParams{
+        .{
+            .si_period_rf = 32,
+            .has_window_position = 0,
+            .window_position = 0,
+            .sib_mapping_offset = 0,
+            .nof_sib_mappings = 1,
+        },
+        .{
+            .si_period_rf = 32,
+            .has_window_position = 0,
+            .window_position = 0,
+            .sib_mapping_offset = 1,
+            .nof_sib_mappings = 1,
+        },
+    };
+    var sib = apps.DuHighSibValidateParams{
+        .slots_per_subframe = 1,
+        .si_window_len_slots = 321,
+        .has_ntn_cfg = 0,
+        .messages = &sib_messages,
+        .nof_messages = 1,
+        .sib_mappings = &sib_values,
+        .nof_sib_mappings = 1,
+    };
+    var sib_res: apps.DuHighSibValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_sib_config(&sib, &sib_res));
+    try std.testing.expectEqual(@as(u32, 1), sib_res.code);
+    sib.messages = null;
+    sib.nof_messages = 0;
+    sib.sib_mappings = null;
+    sib.nof_sib_mappings = 0;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_sib_config(&sib, &sib_res));
+
+    sib = .{
+        .slots_per_subframe = 1,
+        .si_window_len_slots = 10,
+        .has_ntn_cfg = 0,
+        .messages = &sib_messages,
+        .nof_messages = 1,
+        .sib_mappings = &sib_values,
+        .nof_sib_mappings = 1,
+    };
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_sib_config(&sib, &sib_res));
+    sib_values[0] = 2;
+    sib_values[1] = 19;
+    sib_messages[0].nof_sib_mappings = 2;
+    sib.nof_sib_mappings = 2;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_sib_config(&sib, &sib_res));
+    try std.testing.expectEqual(@as(u32, 2), sib_res.code);
+    sib_messages[0].nof_sib_mappings = 1;
+    sib.nof_sib_mappings = 1;
+    sib_messages[0].has_window_position = 1;
+    sib_messages[0].window_position = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_sib_config(&sib, &sib_res));
+    try std.testing.expectEqual(@as(u32, 3), sib_res.code);
+    sib_messages[0].has_window_position = 0;
+    sib_values[0] = 2;
+    sib_values[1] = 2;
+    sib_messages[0].nof_sib_mappings = 2;
+    sib.nof_sib_mappings = 2;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_sib_config(&sib, &sib_res));
+    try std.testing.expectEqual(@as(u32, 5), sib_res.code);
+    try std.testing.expectEqual(@as(u32, 2), sib_res.sib_value);
+    sib.has_ntn_cfg = 1;
+    sib_values[0] = 3;
+    sib_messages[0].nof_sib_mappings = 1;
+    sib.nof_sib_mappings = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_sib_config(&sib, &sib_res));
+    try std.testing.expectEqual(@as(u32, 6), sib_res.code);
+    sib.has_ntn_cfg = 0;
+    sib_messages[0].has_window_position = 1;
+    sib_messages[0].window_position = 5;
+    sib_messages[1].has_window_position = 1;
+    sib_messages[1].window_position = 3;
+    sib_values[0] = 16;
+    sib_values[1] = 17;
+    sib = .{
+        .slots_per_subframe = 1,
+        .si_window_len_slots = 10,
+        .has_ntn_cfg = 0,
+        .messages = &sib_messages,
+        .nof_messages = 2,
+        .sib_mappings = &sib_values,
+        .nof_sib_mappings = 2,
+    };
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_sib_config(&sib, &sib_res));
+    try std.testing.expectEqual(@as(u32, 7), sib_res.code);
+    try std.testing.expectEqual(@as(u32, 5), sib_res.prev_window);
+    try std.testing.expectEqual(@as(u32, 3), sib_res.cur_window);
+}
+
+test "M11 DU high slicing and test-mode validation" {
+    var slice = apps.DuHighSliceValidateParams{
+        .sst = 1,
+        .sd = 0xffffff,
+        .min_prb_policy_ratio = 0,
+        .max_prb_policy_ratio = 100,
+        .ded_prb_policy_ratio = 0,
+    };
+    var slice_res: apps.DuHighSliceValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_slice_config(&slice, &slice_res));
+    slice.min_prb_policy_ratio = 101;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_slice_config(&slice, &slice_res));
+    try std.testing.expectEqual(@as(u32, 1), slice_res.code);
+    slice.min_prb_policy_ratio = 50;
+    slice.ded_prb_policy_ratio = 51;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_slice_config(&slice, &slice_res));
+    try std.testing.expectEqual(@as(u32, 2), slice_res.code);
+
+    var tm = apps.DuHighTestModeValidateParams{
+        .ri = 1,
+        .i_1_3 = 0,
+        .i_2 = 1,
+        .dci_format_0_1_and_1_1 = 1,
+        .nof_antennas_dl = 1,
+    };
+    var tm_res: apps.DuHighTestModeValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_test_mode_config(&tm, &tm_res));
+    tm.ri = 2;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_test_mode_config(&tm, &tm_res));
+    try std.testing.expectEqual(@as(u32, 2), tm_res.code);
+    tm.nof_antennas_dl = 4;
+    tm.dci_format_0_1_and_1_1 = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_test_mode_config(&tm, &tm_res));
+    try std.testing.expectEqual(@as(u32, 1), tm_res.code);
+    tm.dci_format_0_1_and_1_1 = 1;
+    tm.ri = 1;
+    tm.i_1_3 = 1;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_test_mode_config(&tm, &tm_res));
+    try std.testing.expectEqual(@as(u32, 1), tm_res.warning_flags);
+    tm.i_2 = 2;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_test_mode_config(&tm, &tm_res));
+    try std.testing.expectEqual(@as(u32, 1), tm_res.warning_flags);
+    tm.ri = 2;
+    tm.i_2 = 2;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_test_mode_config(&tm, &tm_res));
+    try std.testing.expectEqual(@as(u32, 2), tm_res.warning_flags);
+}

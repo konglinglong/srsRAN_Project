@@ -2071,6 +2071,330 @@ pub export fn srsran_apps_zig_validate_du_high_qos_config(
 }
 
 // ---------------------------------------------------------------------------
+// DU-high TDD, SIB, slicing and test-mode configuration validation
+// ---------------------------------------------------------------------------
+
+pub const DuHighTddPatternParams = extern struct {
+    dl_ul_period_slots: u32,
+    nof_dl_slots: u32,
+    nof_dl_symbols: u32,
+    nof_ul_slots: u32,
+    nof_ul_symbols: u32,
+};
+
+pub const DuHighTddValidateParams = extern struct {
+    common_scs: u32,
+    pattern1: DuHighTddPatternParams,
+    has_pattern2: u32,
+    pattern2: DuHighTddPatternParams,
+    has_dmrs_add_pos: u32,
+    dmrs_add_pos: u32,
+};
+
+pub const DuHighTddValidateResult = extern struct {
+    code: u32,
+    pattern_index: u32,
+    period_msec: u32,
+    max_csi_rs_symbol: u32,
+    dmrs_add_pos: u32,
+};
+
+const valid_tdd_periods = [_]f32{ 0.5, 0.625, 1.0, 1.25, 2.0, 2.5, 3.0, 4.0, 5.0, 10.0 };
+
+fn validateTddPattern(
+    pattern: DuHighTddPatternParams,
+    scs: u32,
+    slots_per_subframe: u32,
+    has_dmrs_add_pos: bool,
+    dmrs_add_pos: u32,
+    pattern_index: u32,
+    out: *DuHighTddValidateResult,
+) bool {
+    out.pattern_index = pattern_index;
+    if (scs > 3) {
+        out.code = 1;
+        return false;
+    }
+    if (pattern.nof_ul_slots != 0) {
+        if (pattern.nof_dl_slots + pattern.nof_ul_slots > pattern.dl_ul_period_slots -% 1) {
+            out.code = 2;
+            return false;
+        }
+    } else {
+        if (pattern.nof_dl_slots < pattern.dl_ul_period_slots -% 1 or pattern.nof_dl_slots > pattern.dl_ul_period_slots) {
+            out.code = 3;
+            return false;
+        }
+    }
+    if (pattern.nof_dl_symbols + pattern.nof_ul_symbols > 12) {
+        out.code = 4;
+        return false;
+    }
+    const period_msec: u32 = pattern.dl_ul_period_slots / slots_per_subframe;
+    out.period_msec = period_msec;
+    const period_f: f32 = @floatFromInt(period_msec);
+    var period_valid = false;
+    for (valid_tdd_periods) |valid_period| {
+        if (@abs(period_f - valid_period) < 1e-3) {
+            period_valid = true;
+            break;
+        }
+    }
+    if (!period_valid) {
+        out.code = 5;
+        return false;
+    }
+    if (has_dmrs_add_pos) {
+        const max_csi_rs_symbol: u32 = if (dmrs_add_pos != 3) 8 else 10;
+        out.max_csi_rs_symbol = max_csi_rs_symbol;
+        out.dmrs_add_pos = dmrs_add_pos;
+        if (pattern.nof_dl_slots < 2 and pattern.nof_dl_symbols <= max_csi_rs_symbol) {
+            out.code = 6;
+            return false;
+        }
+    }
+    return true;
+}
+
+pub export fn srsran_apps_zig_validate_du_high_tdd_config(
+    params: ?*const DuHighTddValidateParams,
+    result: ?*DuHighTddValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0, .pattern_index = 0, .period_msec = 0, .max_csi_rs_symbol = 0, .dmrs_add_pos = 0 };
+    if (p.common_scs > 3) {
+        out.code = 1;
+        out.pattern_index = 1;
+        return 0;
+    }
+    const slots_per_subframe: u32 = @as(u32, 1) << @intCast(p.common_scs);
+    if (!validateTddPattern(
+        p.pattern1,
+        p.common_scs,
+        slots_per_subframe,
+        p.has_dmrs_add_pos != 0,
+        p.dmrs_add_pos,
+        1,
+        out,
+    )) return 0;
+    if (p.has_pattern2 != 0) {
+        if (!validateTddPattern(p.pattern2, p.common_scs, slots_per_subframe, false, 0, 2, out)) return 0;
+    }
+    const total_period_slots: u32 = p.pattern1.dl_ul_period_slots +
+        (if (p.has_pattern2 != 0) p.pattern2.dl_ul_period_slots else 0);
+    const total_period_msec: u32 = total_period_slots / slots_per_subframe;
+    out.period_msec = total_period_msec;
+    if (total_period_msec == 0 or @mod(20, total_period_msec) != 0) {
+        out.code = 7;
+        out.pattern_index = 0;
+        return 0;
+    }
+    return 1;
+}
+
+pub const DuHighSiMsgParams = extern struct {
+    si_period_rf: u32,
+    has_window_position: u32,
+    window_position: u32,
+    sib_mapping_offset: u32,
+    nof_sib_mappings: u32,
+};
+
+pub const DuHighSibValidateParams = extern struct {
+    slots_per_subframe: u32,
+    si_window_len_slots: u32,
+    has_ntn_cfg: u32,
+    messages: ?[*]const DuHighSiMsgParams,
+    nof_messages: u32,
+    sib_mappings: ?[*]const u8,
+    nof_sib_mappings: u32,
+};
+
+pub const DuHighSibValidateResult = extern struct {
+    code: u32,
+    msg_index: u32,
+    sib_value: u32,
+    prev_window: u32,
+    cur_window: u32,
+};
+
+pub export fn srsran_apps_zig_validate_du_high_sib_config(
+    params: ?*const DuHighSibValidateParams,
+    result: ?*DuHighSibValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0, .msg_index = 0, .sib_value = 0, .prev_window = 0, .cur_window = 0 };
+    if (p.nof_messages != 0 and p.messages == null) {
+        out.code = 255;
+        return 0;
+    }
+    if (p.nof_sib_mappings != 0 and p.sib_mappings == null) {
+        out.code = 255;
+        return 0;
+    }
+    const messages: []const DuHighSiMsgParams = if (p.nof_messages == 0) &.{} else p.messages.?[0..p.nof_messages];
+    const sib_mappings: []const u8 = if (p.nof_sib_mappings == 0) &.{} else p.sib_mappings.?[0..p.nof_sib_mappings];
+
+    for (messages, 0..) |msg, idx| {
+        if (!checkBounds(msg.sib_mapping_offset, msg.nof_sib_mappings, p.nof_sib_mappings)) {
+            out.code = 255;
+            return 0;
+        }
+        _ = idx;
+    }
+
+    const all_si_msg_slots: u64 = @as(u64, p.nof_messages) * @as(u64, p.si_window_len_slots);
+    for (messages, 0..) |msg, idx| {
+        const si_period_slots: u64 = @as(u64, msg.si_period_rf) * @as(u64, p.slots_per_subframe) * 10;
+        if (all_si_msg_slots > si_period_slots) {
+            out.code = 1;
+            out.msg_index = @intCast(idx);
+            return 0;
+        }
+        const msg_sibs = sib_mappings[msg.sib_mapping_offset .. msg.sib_mapping_offset + msg.nof_sib_mappings];
+        if (msg_sibs.len > 1) {
+            for (msg_sibs) |sib| {
+                if (sib == 19) {
+                    out.code = 2;
+                    out.msg_index = @intCast(idx);
+                    return 0;
+                }
+            }
+        }
+    }
+
+    for (messages, 0..) |msg, idx| {
+        const msg_sibs = sib_mappings[msg.sib_mapping_offset .. msg.sib_mapping_offset + msg.nof_sib_mappings];
+        for (msg_sibs) |sib| {
+            if (sib < 15 and msg.has_window_position != 0) {
+                out.code = 3;
+                out.msg_index = @intCast(idx);
+                out.sib_value = sib;
+                return 0;
+            }
+            if (sib >= 15 and msg.has_window_position == 0) {
+                out.code = 4;
+                out.msg_index = @intCast(idx);
+                out.sib_value = sib;
+                return 0;
+            }
+        }
+    }
+
+    // Duplicate SIBs: report the smallest duplicated SIB value, matching sorted adjacent_find.
+    var duplicate_sib: ?u32 = null;
+    var i: usize = 0;
+    while (i < sib_mappings.len) : (i += 1) {
+        var j: usize = i + 1;
+        while (j < sib_mappings.len) : (j += 1) {
+            if (sib_mappings[i] == sib_mappings[j]) {
+                const val: u32 = sib_mappings[i];
+                if (duplicate_sib == null or val < duplicate_sib.?) duplicate_sib = val;
+            }
+        }
+    }
+    if (duplicate_sib) |dup| {
+        out.code = 5;
+        out.sib_value = dup;
+        return 0;
+    }
+
+    var sib19_present = false;
+    for (sib_mappings) |sib| {
+        if (sib == 19) {
+            sib19_present = true;
+            break;
+        }
+    }
+    if (p.has_ntn_cfg != 0 and !sib19_present) {
+        out.code = 6;
+        return 0;
+    }
+
+    var has_prev = false;
+    var prev_window: u32 = 0;
+    for (messages) |msg| {
+        if (msg.has_window_position != 0) {
+            const cur = msg.window_position;
+            if (has_prev and prev_window > cur) {
+                out.code = 7;
+                out.prev_window = prev_window;
+                out.cur_window = cur;
+                return 0;
+            }
+            prev_window = cur;
+            has_prev = true;
+        }
+    }
+    return 1;
+}
+
+pub const DuHighSliceValidateParams = extern struct {
+    sst: u32,
+    sd: u32,
+    min_prb_policy_ratio: u32,
+    max_prb_policy_ratio: u32,
+    ded_prb_policy_ratio: u32,
+};
+
+pub const DuHighSliceValidateResult = extern struct {
+    code: u32,
+};
+
+pub export fn srsran_apps_zig_validate_du_high_slice_config(
+    params: ?*const DuHighSliceValidateParams,
+    result: ?*DuHighSliceValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0 };
+    if (p.min_prb_policy_ratio > p.max_prb_policy_ratio) {
+        out.code = 1;
+        return 0;
+    }
+    if (p.ded_prb_policy_ratio > p.min_prb_policy_ratio) {
+        out.code = 2;
+        return 0;
+    }
+    return 1;
+}
+
+pub const DuHighTestModeValidateParams = extern struct {
+    ri: u32,
+    i_1_3: u32,
+    i_2: u32,
+    dci_format_0_1_and_1_1: u32,
+    nof_antennas_dl: u32,
+};
+
+pub const DuHighTestModeValidateResult = extern struct {
+    code: u32,
+    warning_flags: u32,
+};
+
+pub export fn srsran_apps_zig_validate_du_high_test_mode_config(
+    params: ?*const DuHighTestModeValidateParams,
+    result: ?*DuHighTestModeValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0, .warning_flags = 0 };
+    if (p.ri > 1 and p.dci_format_0_1_and_1_1 == 0) {
+        out.code = 1;
+        return 0;
+    }
+    if (p.ri > p.nof_antennas_dl) {
+        out.code = 2;
+        return 0;
+    }
+    if (p.ri != 2 and p.i_1_3 != 0) out.warning_flags |= 1;
+    if (p.ri != 1 and p.i_2 > 1) out.warning_flags |= 2;
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

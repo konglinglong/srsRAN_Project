@@ -543,6 +543,97 @@ typedef struct {
 int32_t srsran_apps_zig_validate_du_high_qos_config(const srsran_apps_zig_du_high_qos_validate_params* params,
                                                     srsran_apps_zig_du_high_qos_validate_result*      result);
 
+/* DU-high TDD, SIB, slicing and test-mode configuration validation. */
+typedef struct {
+    uint32_t dl_ul_period_slots;
+    uint32_t nof_dl_slots;
+    uint32_t nof_dl_symbols;
+    uint32_t nof_ul_slots;
+    uint32_t nof_ul_symbols;
+} srsran_apps_zig_du_high_tdd_pattern_params;
+
+typedef struct {
+    uint32_t                                common_scs;
+    srsran_apps_zig_du_high_tdd_pattern_params pattern1;
+    uint32_t                                has_pattern2;
+    srsran_apps_zig_du_high_tdd_pattern_params pattern2;
+    uint32_t                                has_dmrs_add_pos;
+    uint32_t                                dmrs_add_pos;
+} srsran_apps_zig_du_high_tdd_validate_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t pattern_index;
+    uint32_t period_msec;
+    uint32_t max_csi_rs_symbol;
+    uint32_t dmrs_add_pos;
+} srsran_apps_zig_du_high_tdd_validate_result;
+
+int32_t srsran_apps_zig_validate_du_high_tdd_config(const srsran_apps_zig_du_high_tdd_validate_params* params,
+                                                    srsran_apps_zig_du_high_tdd_validate_result*      result);
+
+typedef struct {
+    uint32_t si_period_rf;
+    uint32_t has_window_position;
+    uint32_t window_position;
+    uint32_t sib_mapping_offset;
+    uint32_t nof_sib_mappings;
+} srsran_apps_zig_du_high_si_msg_params;
+
+typedef struct {
+    uint32_t                                     slots_per_subframe;
+    uint32_t                                     si_window_len_slots;
+    uint32_t                                     has_ntn_cfg;
+    const srsran_apps_zig_du_high_si_msg_params* messages;
+    uint32_t                                     nof_messages;
+    const uint8_t*                               sib_mappings;
+    uint32_t                                     nof_sib_mappings;
+} srsran_apps_zig_du_high_sib_validate_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t msg_index;
+    uint32_t sib_value;
+    uint32_t prev_window;
+    uint32_t cur_window;
+} srsran_apps_zig_du_high_sib_validate_result;
+
+int32_t srsran_apps_zig_validate_du_high_sib_config(const srsran_apps_zig_du_high_sib_validate_params* params,
+                                                    srsran_apps_zig_du_high_sib_validate_result*      result);
+
+typedef struct {
+    uint32_t sst;
+    uint32_t sd;
+    uint32_t min_prb_policy_ratio;
+    uint32_t max_prb_policy_ratio;
+    uint32_t ded_prb_policy_ratio;
+} srsran_apps_zig_du_high_slice_validate_params;
+
+typedef struct {
+    uint32_t code;
+} srsran_apps_zig_du_high_slice_validate_result;
+
+int32_t srsran_apps_zig_validate_du_high_slice_config(
+    const srsran_apps_zig_du_high_slice_validate_params* params,
+    srsran_apps_zig_du_high_slice_validate_result*       result);
+
+typedef struct {
+    uint32_t ri;
+    uint32_t i_1_3;
+    uint32_t i_2;
+    uint32_t dci_format_0_1_and_1_1;
+    uint32_t nof_antennas_dl;
+} srsran_apps_zig_du_high_test_mode_validate_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t warning_flags;
+} srsran_apps_zig_du_high_test_mode_validate_result;
+
+int32_t srsran_apps_zig_validate_du_high_test_mode_config(
+    const srsran_apps_zig_du_high_test_mode_validate_params* params,
+    srsran_apps_zig_du_high_test_mode_validate_result*       result);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 
