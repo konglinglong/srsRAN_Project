@@ -1269,6 +1269,16 @@ typedef void (*srsran_apps_zig_signal_handler)(int signal);
 int32_t srsran_apps_zig_register_interrupt_signal_handler(srsran_apps_zig_signal_handler handler);
 int32_t srsran_apps_zig_register_cleanup_signal_handler(srsran_apps_zig_signal_handler handler);
 
+/* M11 P5a app/unit/helper/service orchestration helpers. */
+uint32_t srsran_apps_zig_p5_factory_enabled(void);
+uint32_t srsran_apps_zig_p5_anchor(void);
+uint32_t srsran_apps_zig_p5_ptr_valid(const void* ptr);
+uint32_t srsran_apps_zig_p5_bool_identity(double value);
+uint32_t srsran_apps_zig_p5_nonzero_u32(uint32_t value);
+uint32_t srsran_apps_zig_p5_index_exceeds(uint32_t index, uint32_t size);
+uint32_t srsran_apps_zig_p5_eq_u32(uint32_t a, uint32_t b);
+uint32_t srsran_apps_zig_p5_clamp_u32(uint32_t value, uint32_t max_value);
+
 #ifdef __cplusplus
 }
 #endif

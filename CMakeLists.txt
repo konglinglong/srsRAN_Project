@@ -777,6 +777,12 @@ if (ENABLE_ZIG_PHY)
     link_libraries(srsran_phy_zig)
 endif()
 
+# M11 P5a: enable Zig app/unit/helper/service branches for all legacy app libraries when ON.
+if (ENABLE_ZIG_APPS)
+    add_compile_definitions(SRSRAN_USE_ZIG_APPS)
+    link_libraries(srsran_apps_zig)
+endif()
+
 add_subdirectory(apps)
 add_subdirectory(configs)
 add_subdirectory(docs)

@@ -2366,3 +2366,20 @@ test "M11 P1 remaining validator and worker config helpers" {
     try std.testing.expectEqual(@as(usize, 16), @sizeOf(apps.WorkerMainPoolConfig));
     try std.testing.expectEqual(@as(usize, 12), @offsetOf(apps.WorkerMainPoolConfig, "main_pool_backoff_period_us"));
 }
+
+test "M11 P5a app/unit/helper/service helpers" {
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_p5_factory_enabled());
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_p5_anchor());
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_p5_ptr_valid(&apps.srsran_apps_zig_p5_anchor));
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_p5_ptr_valid(null));
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_p5_bool_identity(1));
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_p5_bool_identity(0));
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_p5_nonzero_u32(3));
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_p5_nonzero_u32(0));
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_p5_index_exceeds(4, 4));
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_p5_index_exceeds(3, 4));
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_p5_eq_u32(7, 7));
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_p5_eq_u32(7, 8));
+    try std.testing.expectEqual(@as(u32, 5), apps.srsran_apps_zig_p5_clamp_u32(8, 5));
+    try std.testing.expectEqual(@as(u32, 3), apps.srsran_apps_zig_p5_clamp_u32(3, 5));
+}

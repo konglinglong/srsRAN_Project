@@ -3869,3 +3869,15 @@ pub export fn srsran_apps_zig_register_cleanup_signal_handler(
     cleanup_handler.store(value, .monotonic);
     return 1;
 }
+pub const srsran_apps_zig_p5_factory_enabled = @import("p5a.zig").srsran_apps_zig_p5_factory_enabled;
+pub const srsran_apps_zig_p5_anchor = @import("p5a.zig").srsran_apps_zig_p5_anchor;
+pub const srsran_apps_zig_p5_ptr_valid = @import("p5a.zig").srsran_apps_zig_p5_ptr_valid;
+pub const srsran_apps_zig_p5_bool_identity = @import("p5a.zig").srsran_apps_zig_p5_bool_identity;
+pub const srsran_apps_zig_p5_nonzero_u32 = @import("p5a.zig").srsran_apps_zig_p5_nonzero_u32;
+pub const srsran_apps_zig_p5_index_exceeds = @import("p5a.zig").srsran_apps_zig_p5_index_exceeds;
+pub const srsran_apps_zig_p5_eq_u32 = @import("p5a.zig").srsran_apps_zig_p5_eq_u32;
+pub const srsran_apps_zig_p5_clamp_u32 = @import("p5a.zig").srsran_apps_zig_p5_clamp_u32;
+
+comptime {
+    _ = @import("p5a.zig");
+}
