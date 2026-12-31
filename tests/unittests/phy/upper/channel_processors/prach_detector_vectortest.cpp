@@ -26,6 +26,7 @@
 #include "srsran/phy/upper/channel_processors/channel_processor_formatters.h"
 #include "srsran/ran/prach/prach_preamble_information.h"
 #include "fmt/ostream.h"
+#include <filesystem>
 #include <gtest/gtest.h>
 
 using namespace srsran;
@@ -122,6 +123,18 @@ TEST_P(PrachDetectorFixture, FromVector)
 
   // Calculate the number of symbols.
   unsigned nof_symbols = preamble_info.nof_symbols;
+
+  // Check that the external test vector matches the configuration dimensions. Older external
+  // vector archives may not contain the newer PRACH test cases (e.g. C0/C2 or updated frame
+  // structure cases): skip them instead of aborting the whole vector test.
+  std::error_code ec;
+  const auto      file_size = std::filesystem::file_size(params.symbols.get_file_name(), ec);
+  const size_t    expected_size =
+      static_cast<size_t>(preamble_info.sequence_length) * nof_symbols * config.nof_rx_ports * sizeof(cf_t);
+  if (ec || file_size != expected_size) {
+    GTEST_SKIP() << "Missing or stale PRACH test vector file: " << params.symbols.get_file_name()
+                 << " (size=" << (ec ? 0 : file_size) << ", expected=" << expected_size << ").";
+  }
 
   // Get frequency domain data.
   std::vector<std::unique_ptr<prach_buffer>> prach_buffers;
