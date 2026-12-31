@@ -512,7 +512,7 @@
 ### 2.82 M11 P8c 第三方与生成代码边界审计（`5d34f4d`）
 
 - **审计工具**：新增 `scripts/m11_p8c_third_party_audit.py`，对 `external/` 第三方目录逐组件统计文件数/字节/扩展名/tree SHA-256，并交叉校验 `M11_P8A_FINAL_WHITELIST.json`、`lib/asn1` 48 个生成文件与直接构建 manifest 的来源边界。
-- **结果**：`docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json` status=completed，5/5 checks 通过：48 个 generated ASN.1 全在白名单、self-developed unbranched=0、8 个 external 组件存在、direct manifest 中 어外源仅来自白名单组件、generated ASN.1 边界在 manifest 中保留 43 个源文件。
+- **结果**：`docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json` status=completed，5/5 checks 通过：48 个 generated ASN.1 全在白名单、self-developed unbranched=0、8 个 external 组件存在、direct manifest 中外部来源仅来自白名单组件、generated ASN.1 边界在 manifest 中保留 43 个源文件。
 - **冻结白名单**：external 组件 Backward/CLI11/TartanLlama/cameron314/fmt/nlohmann/rigtorp/uWebSockets + 系统 UHD/DPDK/ZeroMQ/yaml-cpp + generated `lib/asn1`；均不作为自研逻辑计进度。
 
 ## 3. 验证证据
