@@ -132,7 +132,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 | P8a | 最终边界与白名单冻结审计 | **已完成 `66b7b91`**：`M11_P8A_FINAL_WHITELIST.json` total=1143/migrated=1095/whitelist=48/unbranched=0/missing_calls=0 | M11 收口 |
 | P8b | 最终收口验证 | **已完成 `5c277b5`**：`M11_P8B_CLOSURE.json` status=completed，12/12 checks | M11 收口 |
 | P8c | 第三方/生成代码边界审计 | **已完成 `5d34f4d`**：`M11_P8C_THIRD_PARTY_AUDIT.json` status=completed，5/5 checks | M11 收口 |
-| P8d | C ABI 导出/头文件一致性审计 | **已完成 `500170c`**：975 Zig exports / 974 header decls，5/5 checks，missing=0/0 | M11 收口 |
+| P8d | C ABI 导出/头文件一致性审计 | **已完成 `500170c`**：979 Zig exports / 978 header decls，5/5 checks，missing=0/0 | M11 收口 |
 
 ### 4.3 批次验收建议
 - 批次定义：同一目录或同一公开接口组（建议 5–20 个相关文件/逻辑单元），统一 C ABI facade 与综合测试；
@@ -241,7 +241,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 
 ### 4.19 P8d C ABI 导出/头文件一致性审计（`500170c`）
 
-- `scripts/m11_p8d_abi_audit.py --verify` 通过（5/5 checks）：975 Zig C ABI exports、974 C header declarations、missing_in_zig=0、missing_in_header=0、仅 `main` 无 header 声明；`docs/migration/M11_P8D_ABI_AUDIT.json` status=completed。
+- `scripts/m11_p8d_abi_audit.py --verify` 通过（5/5 checks）：979 Zig C ABI exports、978 C header declarations、missing_in_zig=0、missing_in_header=0、仅 `main` 无 header 声明；`docs/migration/M11_P8D_ABI_AUDIT.json` status=completed。
 
 ### 4.20 M12 P9a OFH BFP 真实算法迁移（`37fd911`）
 
@@ -278,3 +278,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.28 M12 P13 OFH 发射端 C-Plane 调度 helper 迁移（`0e07ec1`）
 
 - `srsran_ofh_zig_cplane_prach_scs_convert` / `cplane_prach_frequency_offset` / `ecpri_control_seq_id` 实现 PRACH SCS 映射、PRACH 频率偏移与 eCPRI control seq_id 组装；`M11_P13_OFH_CPLANE_SCHEDULING_AUDIT.json` 6/6 checks；Zig 313/313、transmitter oracle Zig ON/fallback 各 21/21、M11 307/307、fallback 153/153、直接 gNB `15810139...`、ZeroMQ 51.7 Mbps/crc=OK 12068；证据 `results_zmq/m11_p13/`。
+
+### 4.29 M12 P14 OFH 发射端 uplink-request/downlink data-flow helper 迁移（`3fb4735`）
+
+- `srsran_ofh_zig_prach_cplane_filter_index` / `prach_start_symbol_offset` / `ecpri_data_seq_id` / `uplane_dl_bandwidth_mismatch` 实现 PRACH filter/start-symbol、eCPRI IQ seq_id 与 DL 带宽不匹配决策；`M11_P14_OFH_TX_DATAFLOW_AUDIT.json` 5/5 checks；Zig 314/314、transmitter oracle Zig ON/fallback 各 21/21、M11 307/307、fallback 153/153、直接 gNB `53bd0277...`、ZeroMQ 55.1 Mbps/crc=OK 12522；证据 `results_zmq/m11_p14/`。

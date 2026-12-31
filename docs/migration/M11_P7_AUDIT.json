@@ -4643,11 +4643,12 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/transmitter/ofh_data_flow_uplane_downlink_data_impl.cpp",
-      "lines": 238,
+      "lines": 248,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "768e05d3941750afccfd9c6b636af14fe42d7bd1521e0a246d720a1ec742639f",
+      "sha256": "daebf6856df735fa2645ac22e5daaac20e1a91293c3b12a9d0a2d212ccbf9a25",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ofh_zig_ecpri_data_seq_id",
+        "srsran_ofh_zig_uplane_dl_bandwidth_mismatch"
       ]
     },
     {
@@ -4705,11 +4706,12 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/transmitter/ofh_uplink_request_handler_impl.cpp",
-      "lines": 249,
+      "lines": 260,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "a08890c3ef87d091053adbd537c9ca58e7f63c26aa141e4290593d96c33257c8",
+      "sha256": "b72c235c7aecdae1166b4ebad90e696a604714e0918187c6c63037e5b6bd21b9",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ofh_zig_prach_cplane_filter_index",
+        "srsran_ofh_zig_prach_start_symbol_offset"
       ]
     },
     {
