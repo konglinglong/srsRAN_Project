@@ -132,7 +132,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 | P8a | 最终边界与白名单冻结审计 | **已完成 `66b7b91`**：`M11_P8A_FINAL_WHITELIST.json` total=1143/migrated=1095/whitelist=48/unbranched=0/missing_calls=0 | M11 收口 |
 | P8b | 最终收口验证 | **已完成 `5c277b5`**：`M11_P8B_CLOSURE.json` status=completed，12/12 checks | M11 收口 |
 | P8c | 第三方/生成代码边界审计 | **已完成 `5d34f4d`**：`M11_P8C_THIRD_PARTY_AUDIT.json` status=completed，5/5 checks | M11 收口 |
-| P8d | C ABI 导出/头文件一致性审计 | **已完成 `500170c`**：981 Zig exports / 980 header decls，5/5 checks，missing=0/0 | M11 收口 |
+| P8d | C ABI 导出/头文件一致性审计 | **已完成 `500170c`**：985 Zig exports / 984 header decls，5/5 checks，missing=0/0 | M11 收口 |
 
 ### 4.3 批次验收建议
 - 批次定义：同一目录或同一公开接口组（建议 5–20 个相关文件/逻辑单元），统一 C ABI facade 与综合测试；
@@ -241,7 +241,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 
 ### 4.19 P8d C ABI 导出/头文件一致性审计（`500170c`）
 
-- `scripts/m11_p8d_abi_audit.py --verify` 通过（5/5 checks）：981 Zig C ABI exports、980 C header declarations、missing_in_zig=0、missing_in_header=0、仅 `main` 无 header 声明；`docs/migration/M11_P8D_ABI_AUDIT.json` status=completed。
+- `scripts/m11_p8d_abi_audit.py --verify` 通过（5/5 checks）：985 Zig C ABI exports、984 C header declarations、missing_in_zig=0、missing_in_header=0、仅 `main` 无 header 声明；`docs/migration/M11_P8D_ABI_AUDIT.json` status=completed。
 
 ### 4.20 M12 P9a OFH BFP 真实算法迁移（`37fd911`）
 
@@ -286,3 +286,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.30 M12 P15 OFH 接收端报文过滤与分发 helper 迁移（`7687e5b`）
 
 - `srsran_ofh_zig_eth_frame_filter_status` / `ecpri_rx_filter_status` 实现 Ethernet MAC/type 与 eCPRI msg_type/eAxC 过滤，message receiver PRACH/uplink 分发改用 `uplane_filter_class`；`M11_P15_OFH_MESSAGE_RECEIVER_AUDIT.json` 5/5 checks；Zig 315/315、接收端 oracle Zig ON/fallback 各 64/64、M11 307/307、fallback 153/153、直接 gNB `aa9c4e02...`、ZeroMQ 52.8 Mbps/crc=OK 12216；证据 `results_zmq/m11_p15/`。
+
+### 4.31 M12 P16 OFH realtime timing worker 计算 helper 迁移（`25883c7`）
+
+- `srsran_ofh_zig_timing_symbol_index` / `timing_circular_distance` / `timing_slot_components` / `timing_poll_flags` 实现 timing worker 核心计算与 poll 分类；`M11_P16_OFH_TIMING_AUDIT.json` 4/4 checks；Zig 316/316、timing 相邻 oracle Zig ON/fallback 各 29/29、M11 307/307、fallback 153/153、直接 gNB `ec0e00be...`、ZeroMQ 53.6 Mbps/crc=OK 12406；证据 `results_zmq/m11_p16/`。

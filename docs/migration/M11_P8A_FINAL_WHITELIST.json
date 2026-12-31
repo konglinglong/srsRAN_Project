@@ -6441,15 +6441,19 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 8,
       "file": "lib/ofh/timing/realtime_timing_worker.cpp",
-      "lines": 234,
+      "lines": 284,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "bcd4b7c1feb687c8e1a38bb28aec77e2bf69cc4e7b2161a89accdcb54eb5a70d",
+      "sha256": "ce461d61dac872a582e675941de159e31e751938eb5cf6fb897927b67f32c1e1",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ofh_zig_timing_circular_distance",
+        "srsran_ofh_zig_timing_poll_flags",
+        "srsran_ofh_zig_timing_slot_components",
+        "srsran_ofh_zig_timing_symbol_index"
       ],
       "zig_macros": [
+        "SRSRAN_USE_ZIG_OFH",
         "SRSRAN_USE_ZIG_RAN"
       ]
     },

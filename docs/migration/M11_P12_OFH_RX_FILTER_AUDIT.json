@@ -21,8 +21,8 @@
   },
   "files": {
     "include/srsran/zig/ofh.h": {
-      "lines": 377,
-      "sha256": "6f7ea697463b987805ad9c8a327c3bd127a9f858e8d03e00e639154ee760d77b"
+      "lines": 392,
+      "sha256": "f9dc375d9eaf67ad44611622b1f81fe49a53c17e73a2bbd19b5136ccd9225842"
     },
     "lib/ofh/receiver/ofh_data_flow_uplane_uplink_data_impl.cpp": {
       "lines": 131,
@@ -37,12 +37,12 @@
       "sha256": "8706eda06ed80fd378f0c8ede2c092990d3273425e85498bf0cdf21d35e36248"
     },
     "zig/ofh/root.zig": {
-      "lines": 1212,
-      "sha256": "7b7cb50826c4ab30f0bf64575f8533dfcfed9d3097e0e5df2a7392b749d5d15f"
+      "lines": 1272,
+      "sha256": "0be40d40433aa62d8d2f25ea839999083b4eb681e0fb66b43e8791d235962618"
     },
     "zig/tests/ofh_tests.zig": {
-      "lines": 639,
-      "sha256": "6150c384865f4bdf306da3c2e058081e64bc3dc7cb97a3cb932954e02e678a7a"
+      "lines": 679,
+      "sha256": "7c8d0a881500d90cb4b7d1a8f9c451894079e55c815d5fb26d6057f369089b9b"
     }
   },
   "phase": "P12",

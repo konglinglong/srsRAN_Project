@@ -99,7 +99,7 @@
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
 
-- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 981 个 Zig C ABI 导出与 980 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 985 个 Zig C ABI 导出与 984 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
 
 
 ## P7/P8a 最终边界与第三方白名单冻结
@@ -132,3 +132,5 @@
 - P14（`3fb4735`）：OFH 发射端 PRACH filter index/start-symbol 偏移、eCPRI IQ seq_id 与 DL 带宽不匹配判定迁入 `zig/ofh/root.zig`，C++ 保留适配与 fallback；`M11_P14_OFH_TX_DATAFLOW_AUDIT.json` 5/5 checks，transmitter oracle Zig ON/fallback 各 21/21。
 
 - P15（`7687e5b`）：OFH receiver Ethernet/eCPRI 过滤决策与 PRACH/uplink 分发迁入 `zig/ofh/root.zig`，C++ 保留日志与 fallback；`M11_P15_OFH_MESSAGE_RECEIVER_AUDIT.json` 5/5 checks，接收端 oracle Zig ON/fallback 各 64/64。
+
+- P16（`25883c7`）：OFH realtime timing worker 的 symbol index、circular distance、GPS slot 分量与 poll 状态分类迁入 `zig/ofh/root.zig`，C++ 保留适配与 fallback；`M11_P16_OFH_TIMING_AUDIT.json` 4/4 checks，timing 相邻 oracle Zig ON/fallback 各 29/29。
