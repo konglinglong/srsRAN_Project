@@ -6451,15 +6451,19 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 4,
       "file": "lib/ofh/transmitter/ofh_data_flow_cplane_scheduling_commands_impl.cpp",
-      "lines": 318,
+      "lines": 336,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "582eb754f0ccf2770b4d3f6324ba82e86d803ff35a23ff88daa557e911b8c7a7",
+      "sha256": "81ab568cb88ebbdece59af09275da9571c47a030e0b97a7f8e6cb91387263398",
       "zig_calls": [
+        "srsran_ofh_zig_cplane_prach_frequency_offset",
+        "srsran_ofh_zig_cplane_prach_scs_convert",
+        "srsran_ofh_zig_ecpri_control_seq_id",
         "srsran_ran_zig_p7_bool_identity"
       ],
       "zig_macros": [
+        "SRSRAN_USE_ZIG_OFH",
         "SRSRAN_USE_ZIG_RAN"
       ]
     },

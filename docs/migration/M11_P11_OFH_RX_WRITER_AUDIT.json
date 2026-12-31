@@ -22,8 +22,8 @@
   },
   "files": {
     "include/srsran/zig/ofh.h": {
-      "lines": 349,
-      "sha256": "71f56027017c8e09ddcb1bd2632851771a47342c8af77228d4ee4a755703ecbd"
+      "lines": 357,
+      "sha256": "c480182825a9c0467c1045454ec74d84f6448a1414c581d2fb1e398c05824487"
     },
     "lib/ofh/receiver/ofh_uplane_prach_symbol_data_flow_writer.cpp": {
       "lines": 154,
@@ -34,12 +34,12 @@
       "sha256": "40bcd35b9d6590fbf2544c8d8e0c205e9be29862e9d65283db0a59b0d0e556c7"
     },
     "zig/ofh/root.zig": {
-      "lines": 1108,
-      "sha256": "e6360f843e1a457c730556c2c90b34d0757ccdf3347a79ec636debf8a5b2592a"
+      "lines": 1135,
+      "sha256": "38a3e816cc029a48b6df35fcb3be486143d432b989503c78d273db27fdc22a6d"
     },
     "zig/tests/ofh_tests.zig": {
-      "lines": 571,
-      "sha256": "08dee42f4ff2a62bbaae8bc781f663901cddd47129d6c22500aaf98a55c03ac9"
+      "lines": 591,
+      "sha256": "401ee31a65432de062f9be64e86c88169f1f0c6466e7f2eb70d8cdc1374cdf7b"
     }
   },
   "phase": "P11",

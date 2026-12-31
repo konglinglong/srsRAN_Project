@@ -1,0 +1,43 @@
+{
+  "audit_date": "2026-12-31",
+  "checks": {
+    "cpp_zig_calls_and_fallback": true,
+    "header_declarations": true,
+    "zig_ecpri_control_seq_id_export": true,
+    "zig_prach_frequency_offset_export": true,
+    "zig_prach_scs_convert_export": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "32/32 identical",
+    "direct_gnb_sha256": "1581013957bb2800e756a05503d5d4374d26d7239a7c9884e64b49e7d224192f",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "transmitter_tests_fallback": "21 tests (7+6+4+4), 0 failures",
+    "transmitter_tests_zig_on": "21 tests (7+6+4+4), 0 failures",
+    "zig_test_declarations": "313/313",
+    "zmq": "three-way ping 0% loss; TCP 51.7 Mbps; crc=OK 12068 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ofh.h": {
+      "lines": 357,
+      "sha256": "c480182825a9c0467c1045454ec74d84f6448a1414c581d2fb1e398c05824487"
+    },
+    "lib/ofh/transmitter/ofh_data_flow_cplane_scheduling_commands_impl.cpp": {
+      "lines": 336,
+      "sha256": "81ab568cb88ebbdece59af09275da9571c47a030e0b97a7f8e6cb91387263398"
+    },
+    "zig/ofh/root.zig": {
+      "lines": 1135,
+      "sha256": "38a3e816cc029a48b6df35fcb3be486143d432b989503c78d273db27fdc22a6d"
+    },
+    "zig/tests/ofh_tests.zig": {
+      "lines": 591,
+      "sha256": "401ee31a65432de062f9be64e86c88169f1f0c6466e7f2eb70d8cdc1374cdf7b"
+    }
+  },
+  "phase": "P13",
+  "schema_version": 1,
+  "scope": "M12 P13 OFH transmitter C-Plane scheduling PRACH SCS/frequency-offset and eCPRI control sequence-id logic",
+  "status": "completed"
+}
