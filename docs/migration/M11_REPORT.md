@@ -537,7 +537,7 @@
 - **审计工具**：新增 `scripts/m11_p8d_abi_audit.py`，扫描 `zig/**/*.zig` 中全部 `pub export fn` 与 `include/srsran/zig/*.h` 全部声明，校验导出符号与 C 头文件一一对应。
 - **结果**：`docs/migration/M11_P8D_ABI_AUDIT.json` status=completed，5/5 checks 通过：**953 个 Zig C ABI 导出**、**952 个 C 头文件声明**、`missing_in_zig=0`、`missing_in_header=0`；唯一无头文件的导出为运行时入口 `main`（预期）。所有 header 声明均有对应 Zig export，所有非 main 导出均有 header 声明；C ABI layout smoke 源与 `build.zig` 存在。
 
-### 2.84 M12 P9a OFH BFP 每 PRB 压缩/解压真实算法迁移（`PENDING`）
+### 2.84 M12 P9a OFH BFP 每 PRB 压缩/解压真实算法迁移（`37fd911`）
 
 - **真实算法迁移**：将 `lib/ofh/compression/iq_compression_bfp_impl.cpp` 中 `compress_prb_generic` 与 `decompress_prb_generic` 的完整 O-RAN.WG4.CUS Annex A.1.2/A.1.3 算法迁入 Zig：24 个量化 IQ 样本 max/min/max_abs 扫描、BFP exponent 计算、右移量化、bit 打包、exponent 字节写入、读取 exponent/scaler、宽度位解包与符号扩展、整数缩放、float 除法、bfloat16 round-to-nearest-even 打包全部由 `zig/ofh/root.zig` 实现。
 - **C ABI**：新增 `srsran_ofh_zig_bfp_compress_prb` 与 `srsran_ofh_zig_bfp_decompress_prb`（`include/srsran/zig/ofh.h`），C++ `#ifdef SRSRAN_USE_ZIG_OFH` 分支仅做 span/pointer 适配与断言，`#else` 保留完整 fallback。
