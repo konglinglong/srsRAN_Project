@@ -20,6 +20,11 @@
 
 add_library(srsran_pucch_processor STATIC factories.cpp pucch_processor_impl.cpp)
 
+if (ENABLE_ZIG_PHY)
+    target_compile_definitions(srsran_pucch_processor PRIVATE SRSRAN_USE_ZIG_PHY)
+    target_link_libraries(srsran_pucch_processor srsran_phy_zig)
+endif()
+
 add_library(srsran_pucch_detector STATIC
         factories.cpp
         pucch_detector_format0.cpp

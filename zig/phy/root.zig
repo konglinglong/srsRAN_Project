@@ -666,6 +666,113 @@ pub export fn srsran_phy_zig_pusch_validate(params: ?*const PuschValidatorParams
     return 0;
 }
 
+pub const PucchValidatorParams = extern struct {
+    bwp_start_rb: u32,
+    bwp_size_rb: u32,
+    starting_prb: u32,
+    second_hop_present: u32,
+    second_hop_prb: u32,
+    nof_prb: u32,
+    start_symbol_index: u32,
+    nof_symbols: u32,
+    cp_extended: u32,
+    ce_nof_prb: u32,
+    ce_nof_symbols: u32,
+    ce_nof_rx_ports: u32,
+    ports_count: u32,
+    nof_harq_ack: u32,
+    sr_opportunity: u32,
+    initial_cyclic_shift: u32,
+    n_id: u32,
+    nof_sr: u32,
+    nof_csi_part1: u32,
+    nof_csi_part2: u32,
+    occ_length: u32,
+    effective_code_rate: f32,
+};
+
+fn pucchSlotSymbols(cp_extended: u32) u32 {
+    return if (cp_extended != 0) 12 else 14;
+}
+
+fn pucchUciBits(p: *const PucchValidatorParams) u32 {
+    return p.nof_harq_ack + p.nof_sr + p.nof_csi_part1 + p.nof_csi_part2;
+}
+
+pub export fn srsran_phy_zig_pucch_validate_format0(params: ?*const PucchValidatorParams) callconv(.c) i32 {
+    const p = params orelse return 1;
+    if (p.bwp_start_rb + p.bwp_size_rb > 275) return 1;
+    if (p.starting_prb >= p.bwp_size_rb) return 2;
+    if (p.second_hop_present != 0 and p.second_hop_prb >= p.bwp_size_rb) return 3;
+    if (p.nof_symbols < 1 or p.nof_symbols > 2) return 4;
+    if (p.start_symbol_index + p.nof_symbols > pucchSlotSymbols(p.cp_extended)) return 5;
+    if (p.initial_cyclic_shift >= 12) return 6;
+    if (p.n_id >= 1024) return 7;
+    if (p.nof_harq_ack == 0 and p.sr_opportunity == 0) return 8;
+    if (p.nof_harq_ack > 2) return 9;
+    if (p.ports_count == 0) return 10;
+    return 0;
+}
+
+pub export fn srsran_phy_zig_pucch_validate_format1(params: ?*const PucchValidatorParams) callconv(.c) i32 {
+    const p = params orelse return 1;
+    if (p.bwp_start_rb + p.bwp_size_rb > p.ce_nof_prb) return 1;
+    if (p.starting_prb >= p.bwp_size_rb) return 2;
+    if (p.second_hop_present != 0 and p.second_hop_prb >= p.bwp_size_rb) return 3;
+    if (p.start_symbol_index + p.nof_symbols > pucchSlotSymbols(p.cp_extended)) return 4;
+    if (p.start_symbol_index + p.nof_symbols > p.ce_nof_symbols) return 5;
+    if (p.ports_count == 0) return 6;
+    if (p.ports_count > p.ce_nof_rx_ports) return 7;
+    return 0;
+}
+
+pub export fn srsran_phy_zig_pucch_validate_format2(params: ?*const PucchValidatorParams) callconv(.c) i32 {
+    const p = params orelse return 1;
+    if (p.bwp_start_rb + p.bwp_size_rb > p.ce_nof_prb) return 1;
+    if (p.starting_prb + p.nof_prb > p.bwp_size_rb) return 2;
+    if (p.start_symbol_index + p.nof_symbols > pucchSlotSymbols(p.cp_extended)) return 3;
+    if (p.start_symbol_index + p.nof_symbols > p.ce_nof_symbols) return 4;
+    if (p.ports_count == 0) return 5;
+    if (p.ports_count > p.ce_nof_rx_ports) return 6;
+    if (p.nof_csi_part2 != 0) return 7;
+    if (p.effective_code_rate > @as(f32, 0.80)) return 8;
+    const uci = pucchUciBits(p);
+    if (uci < 3 or uci > 1706) return 9;
+    return 0;
+}
+
+pub export fn srsran_phy_zig_pucch_validate_format3(params: ?*const PucchValidatorParams) callconv(.c) i32 {
+    const p = params orelse return 1;
+    if (p.bwp_start_rb + p.bwp_size_rb > p.ce_nof_prb) return 1;
+    if (p.starting_prb + p.nof_prb > p.bwp_size_rb) return 2;
+    if (p.start_symbol_index + p.nof_symbols > pucchSlotSymbols(p.cp_extended)) return 3;
+    if (p.start_symbol_index + p.nof_symbols > p.ce_nof_symbols) return 4;
+    if (p.ports_count == 0) return 5;
+    if (p.ports_count > p.ce_nof_rx_ports) return 6;
+    if (p.nof_csi_part2 != 0) return 7;
+    if (p.effective_code_rate > @as(f32, 0.80)) return 8;
+    const uci = pucchUciBits(p);
+    if (uci < 3 or uci > 1706) return 9;
+    if (p.nof_prb < 1 or p.nof_prb > 16) return 10;
+    return 0;
+}
+
+pub export fn srsran_phy_zig_pucch_validate_format4(params: ?*const PucchValidatorParams) callconv(.c) i32 {
+    const p = params orelse return 1;
+    if (p.bwp_start_rb + p.bwp_size_rb > p.ce_nof_prb) return 1;
+    if (p.starting_prb + 1 > p.bwp_size_rb) return 2;
+    if (p.start_symbol_index + p.nof_symbols > pucchSlotSymbols(p.cp_extended)) return 3;
+    if (p.start_symbol_index + p.nof_symbols > p.ce_nof_symbols) return 4;
+    if (p.ports_count == 0) return 5;
+    if (p.ports_count > p.ce_nof_rx_ports) return 6;
+    if (p.nof_csi_part2 != 0) return 7;
+    if (p.effective_code_rate > @as(f32, 0.80)) return 8;
+    const uci = pucchUciBits(p);
+    if (uci < 3 or uci > 1706) return 9;
+    if (p.occ_length != 2 and p.occ_length != 4) return 10;
+    return 0;
+}
+
 const polar_nmax: u32 = 1024;
 const polar_emax: u32 = 8192;
 

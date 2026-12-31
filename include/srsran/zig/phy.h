@@ -79,6 +79,37 @@ typedef struct {
 
 int32_t srsran_phy_zig_pusch_validate(const srsran_phy_zig_pusch_validator_params* params);
 
+typedef struct {
+    uint32_t bwp_start_rb;
+    uint32_t bwp_size_rb;
+    uint32_t starting_prb;
+    uint32_t second_hop_present;
+    uint32_t second_hop_prb;
+    uint32_t nof_prb;
+    uint32_t start_symbol_index;
+    uint32_t nof_symbols;
+    uint32_t cp_extended;
+    uint32_t ce_nof_prb;
+    uint32_t ce_nof_symbols;
+    uint32_t ce_nof_rx_ports;
+    uint32_t ports_count;
+    uint32_t nof_harq_ack;
+    uint32_t sr_opportunity;
+    uint32_t initial_cyclic_shift;
+    uint32_t n_id;
+    uint32_t nof_sr;
+    uint32_t nof_csi_part1;
+    uint32_t nof_csi_part2;
+    uint32_t occ_length;
+    float    effective_code_rate;
+} srsran_phy_zig_pucch_validator_params;
+
+int32_t srsran_phy_zig_pucch_validate_format0(const srsran_phy_zig_pucch_validator_params* params);
+int32_t srsran_phy_zig_pucch_validate_format1(const srsran_phy_zig_pucch_validator_params* params);
+int32_t srsran_phy_zig_pucch_validate_format2(const srsran_phy_zig_pucch_validator_params* params);
+int32_t srsran_phy_zig_pucch_validate_format3(const srsran_phy_zig_pucch_validator_params* params);
+int32_t srsran_phy_zig_pucch_validate_format4(const srsran_phy_zig_pucch_validator_params* params);
+
 int8_t   srsran_phy_zig_llr_saturated_sum(int8_t a, int8_t b);
 int8_t   srsran_phy_zig_llr_promotion_sum(int8_t a, int8_t b);
 int8_t   srsran_phy_zig_llr_quantize(float value, float range_limit);

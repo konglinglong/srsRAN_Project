@@ -24,6 +24,9 @@
 #include "srsran/phy/upper/pucch_formats3_4_helpers.h"
 #include "srsran/ran/pucch/pucch_info.h"
 #include "srsran/support/transform_optional.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 using namespace srsran;
 
@@ -398,6 +401,79 @@ pucch_processor_result pucch_processor_impl::process(const resource_grid_reader&
 
 error_type<std::string> pucch_pdu_validator_impl::is_valid(const pucch_processor::format0_configuration& config) const
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  srsran_phy_zig_pucch_validator_params params = {
+      .bwp_start_rb = config.bwp_start_rb,
+      .bwp_size_rb = config.bwp_size_rb,
+      .starting_prb = config.starting_prb,
+      .second_hop_present = config.second_hop_prb.has_value() ? 1U : 0U,
+      .second_hop_prb = config.second_hop_prb.has_value() ? *config.second_hop_prb : 0U,
+      .nof_prb = 0U,
+      .start_symbol_index = config.start_symbol_index,
+      .nof_symbols = config.nof_symbols,
+      .cp_extended = (config.cp == cyclic_prefix::EXTENDED) ? 1U : 0U,
+      .ce_nof_prb = 0U,
+      .ce_nof_symbols = 0U,
+      .ce_nof_rx_ports = 0U,
+      .ports_count = static_cast<uint32_t>(config.ports.size()),
+      .nof_harq_ack = config.nof_harq_ack,
+      .sr_opportunity = config.sr_opportunity ? 1U : 0U,
+      .initial_cyclic_shift = config.initial_cyclic_shift,
+      .n_id = config.n_id,
+      .nof_sr = 0U,
+      .nof_csi_part1 = 0U,
+      .nof_csi_part2 = 0U,
+      .occ_length = 0U,
+      .effective_code_rate = 0.0F};
+  int code = srsran_phy_zig_pucch_validate_format0(&params);
+  switch (code) {
+    case 0:
+      return default_success_t();
+    case 1:
+      return make_unexpected(
+          fmt::format("BWP allocation goes up to PRB {}, exceeding the configured maximum grid RB size, i.e., {}.",
+                    config.bwp_start_rb + config.bwp_size_rb,
+                    MAX_RB));
+    case 2:
+      return make_unexpected(fmt::format("PRB allocation within the BWP goes up to PRB {}, exceeding BWP size, i.e., {}.",
+                                         config.starting_prb + 1,
+                                         config.bwp_size_rb));
+    case 3:
+      return make_unexpected(
+          fmt::format("Second hop PRB allocation within the BWP goes up to PRB {}, exceeding BWP size, i.e., {}.",
+                      *config.second_hop_prb + 1,
+                      config.bwp_size_rb));
+    case 4:
+      return make_unexpected(fmt::format("Number of symbols (i.e., {}) is out of the range {}.",
+                                         config.nof_symbols,
+                                         pucch_constants::format0_nof_symbols_range));
+    case 5:
+      return make_unexpected(fmt::format(
+          "OFDM symbol allocation goes up to symbol {}, exceeding the number of symbols in the given slot with "
+          "{} CP, i.e., {}.",
+          config.start_symbol_index + config.nof_symbols,
+          config.cp.to_string(),
+          get_nsymb_per_slot(config.cp)));
+    case 6:
+      return make_unexpected(fmt::format("The initial cyclic shift (i.e., {}) is out of the range {}.",
+                                         config.initial_cyclic_shift,
+                                         pucch_constants::format0_initial_cyclic_shift_range));
+    case 7:
+      return make_unexpected(fmt::format("The sequence hopping identifier (i.e., {}) is out of the range {}.",
+                                         config.n_id,
+                                         pucch_constants::n_id_range));
+    case 8:
+      return make_unexpected(fmt::format("No payload."));
+    case 9:
+      return make_unexpected(fmt::format("The number of HARQ-ACK bits (i.e., {}) is out of the range {}.",
+                                         config.nof_harq_ack,
+                                         pucch_constants::format0_nof_harq_ack_range));
+    case 10:
+      return make_unexpected(fmt::format("The number of receive ports cannot be zero."));
+    default:
+      return default_success_t();
+  }
+#else
   // BWP PRB shall not exceed the maximum.
   if (config.bwp_start_rb + config.bwp_size_rb > MAX_RB) {
     return make_unexpected(
@@ -472,10 +548,77 @@ error_type<std::string> pucch_pdu_validator_impl::is_valid(const pucch_processor
   }
 
   return default_success_t();
+
+#endif
 }
 
 error_type<std::string> pucch_pdu_validator_impl::is_valid(const pucch_processor::format1_configuration& config) const
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  srsran_phy_zig_pucch_validator_params params = {
+      .bwp_start_rb = config.bwp_start_rb,
+      .bwp_size_rb = config.bwp_size_rb,
+      .starting_prb = config.starting_prb,
+      .second_hop_present = config.second_hop_prb.has_value() ? 1U : 0U,
+      .second_hop_prb = config.second_hop_prb.has_value() ? *config.second_hop_prb : 0U,
+      .nof_prb = 0U,
+      .start_symbol_index = config.start_symbol_index,
+      .nof_symbols = config.nof_symbols,
+      .cp_extended = (config.cp == cyclic_prefix::EXTENDED) ? 1U : 0U,
+      .ce_nof_prb = ce_dims.nof_prb,
+      .ce_nof_symbols = ce_dims.nof_symbols,
+      .ce_nof_rx_ports = ce_dims.nof_rx_ports,
+      .ports_count = static_cast<uint32_t>(config.ports.size()),
+      .nof_harq_ack = 0U,
+      .sr_opportunity = 0U,
+      .initial_cyclic_shift = 0U,
+      .n_id = 0U,
+      .nof_sr = 0U,
+      .nof_csi_part1 = 0U,
+      .nof_csi_part2 = 0U,
+      .occ_length = 0U,
+      .effective_code_rate = 0.0F};
+  int code = srsran_phy_zig_pucch_validate_format1(&params);
+  switch (code) {
+    case 0:
+      return default_success_t();
+    case 1:
+      return make_unexpected(
+          fmt::format("BWP allocation goes up to PRB {}, exceeding the configured maximum grid RB size, i.e., {}.",
+                    config.bwp_start_rb + config.bwp_size_rb,
+                    ce_dims.nof_prb));
+    case 2:
+      return make_unexpected(fmt::format("PRB allocation within the BWP goes up to PRB {}, exceeding BWP size, i.e., {}.",
+                                         config.starting_prb + 1,
+                                         config.bwp_size_rb));
+    case 3:
+      return make_unexpected(
+          fmt::format("Second hop PRB allocation within the BWP goes up to PRB {}, exceeding BWP size, i.e., {}.",
+                      *config.second_hop_prb + 1,
+                      config.bwp_size_rb));
+    case 4:
+      return make_unexpected(fmt::format(
+          "OFDM symbol allocation goes up to symbol {}, exceeding the number of symbols in the given slot with "
+          "{} CP, i.e., {}.",
+          config.start_symbol_index + config.nof_symbols,
+          config.cp.to_string(),
+          get_nsymb_per_slot(config.cp)));
+    case 5:
+      return make_unexpected(fmt::format("OFDM symbol allocation goes up to symbol {}, exceeding the configured maximum "
+                                         "number of slot symbols, i.e., {}.",
+                                         config.start_symbol_index + config.nof_symbols,
+                                         ce_dims.nof_symbols));
+    case 6:
+      return make_unexpected(fmt::format("The number of receive ports cannot be zero."));
+    case 7:
+      return make_unexpected(fmt::format(
+          "The number of receive ports, i.e. {}, exceeds the configured maximum number of receive ports, i.e., {}.",
+          config.ports.size(),
+          ce_dims.nof_rx_ports));
+    default:
+      return default_success_t();
+  }
+#else
   // The BWP size exceeds the grid dimensions.
   if ((config.bwp_start_rb + config.bwp_size_rb) > ce_dims.nof_prb) {
     return make_unexpected(
@@ -529,10 +672,86 @@ error_type<std::string> pucch_pdu_validator_impl::is_valid(const pucch_processor
   }
 
   return default_success_t();
+
+#endif
 }
 
 error_type<std::string> pucch_pdu_validator_impl::is_valid(const pucch_processor::format2_configuration& config) const
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+unsigned nof_uci_bits = config.nof_harq_ack + config.nof_sr + config.nof_csi_part1 + config.nof_csi_part2;
+float effective_code_rate = pucch_format2_code_rate(config.nof_prb, config.nof_symbols, nof_uci_bits);
+  srsran_phy_zig_pucch_validator_params params = {
+      .bwp_start_rb = config.bwp_start_rb,
+      .bwp_size_rb = config.bwp_size_rb,
+      .starting_prb = config.starting_prb,
+      .second_hop_present = config.second_hop_prb.has_value() ? 1U : 0U,
+      .second_hop_prb = config.second_hop_prb.has_value() ? *config.second_hop_prb : 0U,
+      .nof_prb = config.nof_prb,
+      .start_symbol_index = config.start_symbol_index,
+      .nof_symbols = config.nof_symbols,
+      .cp_extended = (config.cp == cyclic_prefix::EXTENDED) ? 1U : 0U,
+      .ce_nof_prb = ce_dims.nof_prb,
+      .ce_nof_symbols = ce_dims.nof_symbols,
+      .ce_nof_rx_ports = ce_dims.nof_rx_ports,
+      .ports_count = static_cast<uint32_t>(config.ports.size()),
+      .nof_harq_ack = config.nof_harq_ack,
+      .sr_opportunity = 0U,
+      .initial_cyclic_shift = 0U,
+      .n_id = 0U,
+      .nof_sr = config.nof_sr,
+      .nof_csi_part1 = config.nof_csi_part1,
+      .nof_csi_part2 = config.nof_csi_part2,
+      .occ_length = 0U,
+      .effective_code_rate = effective_code_rate};
+  int code = srsran_phy_zig_pucch_validate_format2(&params);
+  switch (code) {
+    case 0:
+      return default_success_t();
+    case 1:
+      return make_unexpected(
+          fmt::format("BWP allocation goes up to PRB {}, exceeding the configured maximum grid RB size, i.e., {}.",
+                    config.bwp_start_rb + config.bwp_size_rb,
+                    ce_dims.nof_prb));
+    case 2:
+      return make_unexpected(fmt::format("PRB allocation within the BWP goes up to PRB {}, exceeding BWP size, i.e., {}.",
+                                         config.starting_prb + config.nof_prb,
+                                         config.bwp_size_rb));
+    case 3:
+      return make_unexpected(fmt::format(
+          "OFDM symbol allocation goes up to symbol {}, exceeding the number of symbols in the given slot with "
+          "{} CP, i.e., {}.",
+          config.start_symbol_index + config.nof_symbols,
+          config.cp.to_string(),
+          get_nsymb_per_slot(config.cp)));
+    case 4:
+      return make_unexpected(fmt::format("OFDM symbol allocation goes up to symbol {}, exceeding the configured maximum "
+                                         "number of slot symbols, i.e., {}.",
+                                         config.start_symbol_index + config.nof_symbols,
+                                         ce_dims.nof_symbols));
+    case 5:
+      return make_unexpected(fmt::format("The number of receive ports cannot be zero."));
+    case 6:
+      return make_unexpected(fmt::format(
+          "The number of receive ports, i.e. {}, exceeds the configured maximum number of receive ports, i.e., {}.",
+          config.ports.size(),
+          ce_dims.nof_rx_ports));
+    case 7:
+      return make_unexpected(fmt::format("CSI Part 2 is not currently supported."));
+    case 8:
+      return make_unexpected(fmt::format("The effective code rate (i.e., {}) exceeds the maximum allowed {}.",
+                                         effective_code_rate,
+                                         static_cast<float>(pucch_constants::MAX_CODE_RATE)));
+    case 9:
+      return make_unexpected(
+          fmt::format("UCI Payload length, i.e., {} is not supported. Payload length must be {} to {} bits.",
+                      nof_uci_bits,
+                      pucch_constants::FORMAT2_MIN_UCI_NBITS,
+                      static_cast<unsigned>(pucch_constants::FORMATS_2_3_4_MAX_UCI_NBITS)));
+    default:
+      return default_success_t();
+  }
+#else
   // The BWP size exceeds the grid dimensions.
   if ((config.bwp_start_rb + config.bwp_size_rb) > ce_dims.nof_prb) {
     return make_unexpected(
@@ -606,10 +825,99 @@ error_type<std::string> pucch_pdu_validator_impl::is_valid(const pucch_processor
   }
 
   return default_success_t();
+
+#endif
 }
 
 error_type<std::string> pucch_pdu_validator_impl::is_valid(const pucch_processor::format3_configuration& config) const
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+unsigned nof_uci_bits = config.nof_harq_ack + config.nof_sr + config.nof_csi_part1 + config.nof_csi_part2;
+float effective_code_rate = 0.0F;
+if (config.nof_symbols >= 4 && config.nof_symbols <= 14) {
+  symbol_slot_mask dmrs_symb_mask = get_pucch_formats3_4_dmrs_symbol_mask(
+      config.nof_symbols, config.second_hop_prb.has_value(), config.additional_dmrs);
+  effective_code_rate = pucch_format3_code_rate(
+      config.nof_prb, config.nof_symbols - dmrs_symb_mask.count(), config.pi2_bpsk, nof_uci_bits);
+}
+  srsran_phy_zig_pucch_validator_params params = {
+      .bwp_start_rb = config.bwp_start_rb,
+      .bwp_size_rb = config.bwp_size_rb,
+      .starting_prb = config.starting_prb,
+      .second_hop_present = config.second_hop_prb.has_value() ? 1U : 0U,
+      .second_hop_prb = config.second_hop_prb.has_value() ? *config.second_hop_prb : 0U,
+      .nof_prb = config.nof_prb,
+      .start_symbol_index = config.start_symbol_index,
+      .nof_symbols = config.nof_symbols,
+      .cp_extended = (config.cp == cyclic_prefix::EXTENDED) ? 1U : 0U,
+      .ce_nof_prb = ce_dims.nof_prb,
+      .ce_nof_symbols = ce_dims.nof_symbols,
+      .ce_nof_rx_ports = ce_dims.nof_rx_ports,
+      .ports_count = static_cast<uint32_t>(config.ports.size()),
+      .nof_harq_ack = config.nof_harq_ack,
+      .sr_opportunity = 0U,
+      .initial_cyclic_shift = 0U,
+      .n_id = 0U,
+      .nof_sr = config.nof_sr,
+      .nof_csi_part1 = config.nof_csi_part1,
+      .nof_csi_part2 = config.nof_csi_part2,
+      .occ_length = 0U,
+      .effective_code_rate = effective_code_rate};
+  int code = srsran_phy_zig_pucch_validate_format3(&params);
+  switch (code) {
+    case 0:
+      return default_success_t();
+    case 1:
+      return make_unexpected(
+          fmt::format("BWP allocation goes up to PRB {}, exceeding the configured maximum grid RB size, i.e., {}.",
+                    config.bwp_start_rb + config.bwp_size_rb,
+                    ce_dims.nof_prb));
+    case 2:
+      return make_unexpected(fmt::format("PRB allocation within the BWP goes up to PRB {}, exceeding BWP size, i.e., {}.",
+                                         config.starting_prb + config.nof_prb,
+                                         config.bwp_size_rb));
+    case 3:
+      return make_unexpected(fmt::format(
+          "OFDM symbol allocation goes up to symbol {}, exceeding the number of symbols in the given slot with "
+          "{} CP, i.e., {}.",
+          config.start_symbol_index + config.nof_symbols,
+          config.cp.to_string(),
+          get_nsymb_per_slot(config.cp)));
+    case 4:
+      return make_unexpected(fmt::format("OFDM symbol allocation goes up to symbol {}, exceeding the configured maximum "
+                                         "number of slot symbols, i.e., {}.",
+                                         config.start_symbol_index + config.nof_symbols,
+                                         ce_dims.nof_symbols));
+    case 5:
+      return make_unexpected(fmt::format("The number of receive ports cannot be zero."));
+    case 6:
+      return make_unexpected(fmt::format(
+          "The number of receive ports, i.e. {}, exceeds the configured maximum number of receive ports, i.e., {}.",
+          config.ports.size(),
+          ce_dims.nof_rx_ports));
+    case 7:
+      return make_unexpected(fmt::format("CSI Part 2 is not currently supported."));
+    case 8:
+      return make_unexpected(fmt::format("The effective code rate (i.e., {}) exceeds the maximum allowed {}.",
+                                         effective_code_rate,
+                                         static_cast<float>(pucch_constants::MAX_CODE_RATE)));
+    case 9: {
+      interval<unsigned, true> nof_uci_bits_range(pucch_constants::FORMAT4_MIN_UCI_NBITS,
+                                                   pucch_constants::FORMATS_2_3_4_MAX_UCI_NBITS);
+      return make_unexpected(fmt::format(
+          "UCI Payload length (i.e., {}) is outside the supported range (i.e., {}).", nof_uci_bits, nof_uci_bits_range));
+    }
+    case 10: {
+      static constexpr interval<unsigned, true> nof_prb_range(1, 16);
+      return make_unexpected(
+          fmt::format("Number of PRBs (i.e., {}) is outside the allowed range for PUCCH Format 3 (i.e., {}).",
+                      config.nof_prb,
+                      nof_prb_range));
+    }
+    default:
+      return default_success_t();
+  }
+#else
   // The BWP size exceeds the grid dimensions.
   if ((config.bwp_start_rb + config.bwp_size_rb) > ce_dims.nof_prb) {
     return make_unexpected(
@@ -693,10 +1001,95 @@ error_type<std::string> pucch_pdu_validator_impl::is_valid(const pucch_processor
   }
 
   return default_success_t();
+
+#endif
 }
 
 error_type<std::string> pucch_pdu_validator_impl::is_valid(const pucch_processor::format4_configuration& config) const
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+unsigned nof_uci_bits = config.nof_harq_ack + config.nof_sr + config.nof_csi_part1 + config.nof_csi_part2;
+float effective_code_rate = 0.0F;
+if (config.nof_symbols >= 4 && config.nof_symbols <= 14) {
+  symbol_slot_mask dmrs_symb_mask = get_pucch_formats3_4_dmrs_symbol_mask(
+      config.nof_symbols, config.second_hop_prb.has_value(), config.additional_dmrs);
+  effective_code_rate = pucch_format4_code_rate(
+      config.occ_length, config.nof_symbols - dmrs_symb_mask.count(), config.pi2_bpsk, nof_uci_bits);
+}
+  srsran_phy_zig_pucch_validator_params params = {
+      .bwp_start_rb = config.bwp_start_rb,
+      .bwp_size_rb = config.bwp_size_rb,
+      .starting_prb = config.starting_prb,
+      .second_hop_present = config.second_hop_prb.has_value() ? 1U : 0U,
+      .second_hop_prb = config.second_hop_prb.has_value() ? *config.second_hop_prb : 0U,
+      .nof_prb = 0U,
+      .start_symbol_index = config.start_symbol_index,
+      .nof_symbols = config.nof_symbols,
+      .cp_extended = (config.cp == cyclic_prefix::EXTENDED) ? 1U : 0U,
+      .ce_nof_prb = ce_dims.nof_prb,
+      .ce_nof_symbols = ce_dims.nof_symbols,
+      .ce_nof_rx_ports = ce_dims.nof_rx_ports,
+      .ports_count = static_cast<uint32_t>(config.ports.size()),
+      .nof_harq_ack = config.nof_harq_ack,
+      .sr_opportunity = 0U,
+      .initial_cyclic_shift = 0U,
+      .n_id = 0U,
+      .nof_sr = config.nof_sr,
+      .nof_csi_part1 = config.nof_csi_part1,
+      .nof_csi_part2 = config.nof_csi_part2,
+      .occ_length = config.occ_length,
+      .effective_code_rate = effective_code_rate};
+  int code = srsran_phy_zig_pucch_validate_format4(&params);
+  switch (code) {
+    case 0:
+      return default_success_t();
+    case 1:
+      return make_unexpected(
+          fmt::format("BWP allocation goes up to PRB {}, exceeding the configured maximum grid RB size, i.e., {}.",
+                    config.bwp_start_rb + config.bwp_size_rb,
+                    ce_dims.nof_prb));
+    case 2:
+      return make_unexpected(fmt::format("PRB allocation within the BWP goes up to PRB {}, exceeding BWP size, i.e., {}.",
+                                         config.starting_prb + 1,
+                                         config.bwp_size_rb));
+    case 3:
+      return make_unexpected(fmt::format(
+          "OFDM symbol allocation goes up to symbol {}, exceeding the number of symbols in the given slot with "
+          "{} CP, i.e., {}.",
+          config.start_symbol_index + config.nof_symbols,
+          config.cp.to_string(),
+          get_nsymb_per_slot(config.cp)));
+    case 4:
+      return make_unexpected(fmt::format("OFDM symbol allocation goes up to symbol {}, exceeding the configured maximum "
+                                         "number of slot symbols, i.e., {}.",
+                                         config.start_symbol_index + config.nof_symbols,
+                                         ce_dims.nof_symbols));
+    case 5:
+      return make_unexpected(fmt::format("The number of receive ports cannot be zero."));
+    case 6:
+      return make_unexpected(fmt::format(
+          "The number of receive ports, i.e. {}, exceeds the configured maximum number of receive ports, i.e., {}.",
+          config.ports.size(),
+          ce_dims.nof_rx_ports));
+    case 7:
+      return make_unexpected(fmt::format("CSI Part 2 is not currently supported."));
+    case 8:
+      return make_unexpected(fmt::format("The effective code rate (i.e., {}) exceeds the maximum allowed {}.",
+                                         effective_code_rate,
+                                         static_cast<float>(pucch_constants::MAX_CODE_RATE)));
+    case 9: {
+      interval<unsigned, true> nof_uci_bits_range(pucch_constants::FORMAT4_MIN_UCI_NBITS,
+                                                   pucch_constants::FORMATS_2_3_4_MAX_UCI_NBITS);
+      return make_unexpected(fmt::format(
+          "UCI Payload length (i.e., {}) is outside the supported range (i.e., {}).", nof_uci_bits, nof_uci_bits_range));
+    }
+    case 10:
+      return make_unexpected(
+          fmt::format("Invalid OCC length value (i.e., {}). Valid values are 2 and 4.", config.occ_length));
+    default:
+      return default_success_t();
+  }
+#else
   // The BWP size exceeds the grid dimensions.
   if ((config.bwp_start_rb + config.bwp_size_rb) > ce_dims.nof_prb) {
     return make_unexpected(
@@ -777,4 +1170,6 @@ error_type<std::string> pucch_pdu_validator_impl::is_valid(const pucch_processor
   }
 
   return default_success_t();
+
+#endif
 }

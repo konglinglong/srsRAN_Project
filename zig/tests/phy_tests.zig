@@ -104,6 +104,156 @@ test "M9 PHY low-PAPR sequence argument helpers" {
     try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_low_papr_arg(31, 0, 0, &arg36, 31));
 }
 
+test "M9 PHY PUCCH validator helpers" {
+    const base = phy.PucchValidatorParams{
+        .bwp_start_rb = 0,
+        .bwp_size_rb = 52,
+        .starting_prb = 1,
+        .second_hop_present = 0,
+        .second_hop_prb = 0,
+        .nof_prb = 10,
+        .start_symbol_index = 2,
+        .nof_symbols = 4,
+        .cp_extended = 0,
+        .ce_nof_prb = 275,
+        .ce_nof_symbols = 14,
+        .ce_nof_rx_ports = 4,
+        .ports_count = 1,
+        .nof_harq_ack = 1,
+        .sr_opportunity = 0,
+        .initial_cyclic_shift = 0,
+        .n_id = 0,
+        .nof_sr = 0,
+        .nof_csi_part1 = 2,
+        .nof_csi_part2 = 0,
+        .occ_length = 2,
+        .effective_code_rate = 0.5,
+    };
+    var p = base;
+    p.nof_symbols = 1;
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_pucch_validate_format0(&p));
+    p.bwp_start_rb = 274;
+    p.bwp_size_rb = 2;
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_pucch_validate_format0(&p));
+    p = base;
+    p.nof_symbols = 1;
+    p.starting_prb = 52;
+    try std.testing.expectEqual(@as(i32, 2), phy.srsran_phy_zig_pucch_validate_format0(&p));
+    p = base;
+    p.nof_symbols = 1;
+    p.second_hop_present = 1;
+    p.second_hop_prb = 52;
+    try std.testing.expectEqual(@as(i32, 3), phy.srsran_phy_zig_pucch_validate_format0(&p));
+    p = base;
+    p.nof_symbols = 3;
+    try std.testing.expectEqual(@as(i32, 4), phy.srsran_phy_zig_pucch_validate_format0(&p));
+    p = base;
+    p.nof_symbols = 1;
+    p.start_symbol_index = 14;
+    try std.testing.expectEqual(@as(i32, 5), phy.srsran_phy_zig_pucch_validate_format0(&p));
+    p = base;
+    p.nof_symbols = 1;
+    p.initial_cyclic_shift = 12;
+    try std.testing.expectEqual(@as(i32, 6), phy.srsran_phy_zig_pucch_validate_format0(&p));
+    p = base;
+    p.nof_symbols = 1;
+    p.n_id = 1024;
+    try std.testing.expectEqual(@as(i32, 7), phy.srsran_phy_zig_pucch_validate_format0(&p));
+    p = base;
+    p.nof_symbols = 1;
+    p.nof_harq_ack = 0;
+    p.sr_opportunity = 0;
+    try std.testing.expectEqual(@as(i32, 8), phy.srsran_phy_zig_pucch_validate_format0(&p));
+    p = base;
+    p.nof_symbols = 1;
+    p.nof_harq_ack = 3;
+    try std.testing.expectEqual(@as(i32, 9), phy.srsran_phy_zig_pucch_validate_format0(&p));
+    p = base;
+    p.nof_symbols = 1;
+    p.ports_count = 0;
+    try std.testing.expectEqual(@as(i32, 10), phy.srsran_phy_zig_pucch_validate_format0(&p));
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_pucch_validate_format0(null));
+
+    p = base;
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_pucch_validate_format1(&p));
+    p.ce_nof_prb = 10;
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_pucch_validate_format1(&p));
+    p = base;
+    p.starting_prb = 52;
+    try std.testing.expectEqual(@as(i32, 2), phy.srsran_phy_zig_pucch_validate_format1(&p));
+    p = base;
+    p.second_hop_present = 1;
+    p.second_hop_prb = 52;
+    try std.testing.expectEqual(@as(i32, 3), phy.srsran_phy_zig_pucch_validate_format1(&p));
+    p = base;
+    p.start_symbol_index = 12;
+    p.nof_symbols = 4;
+    try std.testing.expectEqual(@as(i32, 4), phy.srsran_phy_zig_pucch_validate_format1(&p));
+    p = base;
+    p.ce_nof_symbols = 2;
+    try std.testing.expectEqual(@as(i32, 5), phy.srsran_phy_zig_pucch_validate_format1(&p));
+    p = base;
+    p.ports_count = 0;
+    try std.testing.expectEqual(@as(i32, 6), phy.srsran_phy_zig_pucch_validate_format1(&p));
+    p = base;
+    p.ports_count = 5;
+    try std.testing.expectEqual(@as(i32, 7), phy.srsran_phy_zig_pucch_validate_format1(&p));
+
+    p = base;
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_pucch_validate_format2(&p));
+    p.starting_prb = 43;
+    try std.testing.expectEqual(@as(i32, 2), phy.srsran_phy_zig_pucch_validate_format2(&p));
+    p = base;
+    p.start_symbol_index = 12;
+    try std.testing.expectEqual(@as(i32, 3), phy.srsran_phy_zig_pucch_validate_format2(&p));
+    p = base;
+    p.ce_nof_symbols = 2;
+    try std.testing.expectEqual(@as(i32, 4), phy.srsran_phy_zig_pucch_validate_format2(&p));
+    p = base;
+    p.ports_count = 0;
+    try std.testing.expectEqual(@as(i32, 5), phy.srsran_phy_zig_pucch_validate_format2(&p));
+    p = base;
+    p.ports_count = 5;
+    try std.testing.expectEqual(@as(i32, 6), phy.srsran_phy_zig_pucch_validate_format2(&p));
+    p = base;
+    p.nof_csi_part2 = 1;
+    try std.testing.expectEqual(@as(i32, 7), phy.srsran_phy_zig_pucch_validate_format2(&p));
+    p = base;
+    p.effective_code_rate = 0.81;
+    try std.testing.expectEqual(@as(i32, 8), phy.srsran_phy_zig_pucch_validate_format2(&p));
+    p = base;
+    p.nof_harq_ack = 0;
+    p.nof_sr = 0;
+    p.nof_csi_part1 = 0;
+    try std.testing.expectEqual(@as(i32, 9), phy.srsran_phy_zig_pucch_validate_format2(&p));
+
+    p = base;
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_pucch_validate_format3(&p));
+    p.nof_prb = 17;
+    try std.testing.expectEqual(@as(i32, 10), phy.srsran_phy_zig_pucch_validate_format3(&p));
+    p = base;
+    p.effective_code_rate = 0.81;
+    try std.testing.expectEqual(@as(i32, 8), phy.srsran_phy_zig_pucch_validate_format3(&p));
+    p = base;
+    p.nof_harq_ack = 2;
+    p.nof_sr = 0;
+    p.nof_csi_part1 = 0;
+    p.nof_csi_part2 = 0;
+    try std.testing.expectEqual(@as(i32, 9), phy.srsran_phy_zig_pucch_validate_format3(&p));
+
+    p = base;
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_pucch_validate_format4(&p));
+    p.occ_length = 3;
+    try std.testing.expectEqual(@as(i32, 10), phy.srsran_phy_zig_pucch_validate_format4(&p));
+    p = base;
+    p.effective_code_rate = 0.81;
+    try std.testing.expectEqual(@as(i32, 8), phy.srsran_phy_zig_pucch_validate_format4(&p));
+    p = base;
+    p.nof_harq_ack = 0;
+    p.nof_sr = 0;
+    try std.testing.expectEqual(@as(i32, 9), phy.srsran_phy_zig_pucch_validate_format4(&p));
+}
+
 test "M9 PHY PDSCH validator helpers" {
     const base = phy.PdschValidatorParams{
         .dmrs_symbol_mask = (1 << 2) | (1 << 7) | (1 << 11),
