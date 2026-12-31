@@ -928,6 +928,21 @@ int srsran_ran_zig_make_one_layer_two_ports(uint32_t i_codebook,
 int srsran_ran_zig_make_two_layer_two_ports(uint32_t i_codebook,
                                              struct srsran_ran_zig_precoding_matrix* out);
 
+/* TypeI-SinglePanel 4-port precoding beam constructors (TS38.214 5.2.2.2.1). */
+int srsran_ran_zig_make_one_layer_four_ports_type1_sp_mode1(uint32_t beam_azimuth_id,
+                                                              uint32_t pol_shift_id,
+                                                              struct srsran_ran_zig_precoding_matrix* out);
+int srsran_ran_zig_make_two_layer_four_ports_type1_sp_mode1(uint32_t beam_azimuth_id,
+                                                              uint32_t beam_offset_id,
+                                                              uint32_t pol_shift_id,
+                                                              struct srsran_ran_zig_precoding_matrix* out);
+int srsran_ran_zig_make_three_layer_four_ports_type1_sp(uint32_t beam_azimuth_id,
+                                                         uint32_t pol_shift_id,
+                                                         struct srsran_ran_zig_precoding_matrix* out);
+int srsran_ran_zig_make_four_layer_four_ports_type1_sp(uint32_t beam_azimuth_id,
+                                                        uint32_t pol_shift_id,
+                                                        struct srsran_ran_zig_precoding_matrix* out);
+
 #ifdef __cplusplus
 }
 #endif

@@ -1404,3 +1404,43 @@ test "M11 precoding codebook matrices" {
     try std.testing.expectEqual(@as(f32, -0.5), m.coef[3].imag);
     try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_make_two_layer_two_ports(2, &m));
 }
+
+test "M11 precoding 4-port TypeI codebooks" {
+    var m: ran.PrecodingMatrix = undefined;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_make_one_layer_four_ports_type1_sp_mode1(0, 0, &m));
+    try std.testing.expectEqual(@as(u32, 1), m.nof_layers);
+    try std.testing.expectEqual(@as(u32, 4), m.nof_ports);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.5), m.coef[0].real, 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.5), m.coef[3].real, 1e-6);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_make_one_layer_four_ports_type1_sp_mode1(4, 2, &m));
+    try std.testing.expectApproxEqAbs(@as(f32, 0.5), m.coef[0].real, 1e-5);
+    try std.testing.expectApproxEqAbs(@as(f32, -0.5), m.coef[1].real, 1e-5);
+    try std.testing.expectApproxEqAbs(@as(f32, -0.5), m.coef[2].real, 1e-5);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.5), m.coef[3].real, 1e-5);
+
+    const s2: f32 = 0.35355339;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_make_two_layer_four_ports_type1_sp_mode1(0, 0, 0, &m));
+    try std.testing.expectApproxEqAbs(s2, m.coef[0].real, 1e-5);
+    try std.testing.expectApproxEqAbs(s2, m.coef[1].real, 1e-5);
+    try std.testing.expectApproxEqAbs(s2, m.coef[2].real, 1e-5);
+    try std.testing.expectApproxEqAbs(s2, m.coef[3].real, 1e-5);
+    try std.testing.expectApproxEqAbs(s2, m.coef[4].real, 1e-5);
+    try std.testing.expectApproxEqAbs(-s2, m.coef[6].real, 1e-5);
+
+    const s3: f32 = 1.0 / @sqrt(@as(f32, 12.0));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_make_three_layer_four_ports_type1_sp(0, 0, &m));
+    try std.testing.expectEqual(@as(u32, 3), m.nof_layers);
+    try std.testing.expectApproxEqAbs(s3, m.coef[0].real, 1e-5);
+    try std.testing.expectApproxEqAbs(s3, m.coef[9].real, 1e-5); // layer2 port1
+    try std.testing.expectApproxEqAbs(-s3, m.coef[10].real, 1e-5); // layer2 port2
+    try std.testing.expectApproxEqAbs(s3, m.coef[4].real, 1e-5); // layer1 port0
+    try std.testing.expectApproxEqAbs(-s3, m.coef[5].real, 1e-5); // layer1 port1
+
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_make_four_layer_four_ports_type1_sp(0, 0, &m));
+    try std.testing.expectEqual(@as(u32, 4), m.nof_layers);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.25), m.coef[0].real, 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, -0.25), m.coef[5].real, 1e-6); // layer1 port1
+    try std.testing.expectApproxEqAbs(@as(f32, -0.25), m.coef[11].real, 1e-6); // layer2 port3 index 2*4+3=11
+    try std.testing.expectApproxEqAbs(@as(f32, 0.25), m.coef[15].real, 1e-6); // layer3 port3? wait check
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_make_one_layer_four_ports_type1_sp_mode1(8, 0, &m));
+}

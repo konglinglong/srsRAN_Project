@@ -245,6 +245,7 @@ precoding_weight_matrix srsran::make_two_layer_two_ports(unsigned i_codebook)
 #endif
 }
 
+#ifndef SRSRAN_USE_ZIG_RAN
 // Creates horizontal beam coefficients, given a phase increment between adjacent elements, an initial phase, and a
 // scaling factor.
 static void create_horizontal_beam(span<cf_t> beam, float phase_increment_rad, float initial_phase_rad, float scaling)
@@ -266,9 +267,31 @@ static void create_horizontal_beam(span<cf_t> beam, float phase_increment_rad, f
   }
 }
 
-precoding_weight_matrix srsran::make_one_layer_four_ports_type1_sp_mode1(unsigned beam_azimuth_id,
-                                                                         unsigned pol_shift_id)
+#endif
+
+precoding_weight_matrix srsran::make_one_layer_four_ports_type1_sp_mode1(unsigned beam_azimuth_id, unsigned pol_shift_id)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_precoding_matrix zig{};
+  const int rc = srsran_ran_zig_make_one_layer_four_ports_type1_sp_mode1(beam_azimuth_id, pol_shift_id, &zig);
+  if (rc == 1) {
+    static constexpr interval<unsigned, false> beam_azimuth_range(0, 8);
+    srsran_assert(false,
+                  "The given beam azimuth identifier i1_1 (i.e., {}) is out of the range {}",
+                  beam_azimuth_id,
+                  beam_azimuth_range);
+  }
+  if (rc == 2) {
+    static constexpr interval<unsigned, false> pol_phase_shift_range(0, 4);
+    srsran_assert(false,
+                  "The given polarization phase shift i2 (i.e., {}) is out of the range {}",
+                  pol_shift_id,
+                  pol_phase_shift_range);
+  }
+  srsran_assert(rc == 0, "Invalid one-layer four-port TypeI precoding parameters.");
+  return precoding_matrix_from_zig(zig);
+#else
+
   // Beam oversampling factor in the horizontal plane, from TS38.214 Section 5.2.2.2.1.
   static constexpr unsigned O_1 = 4;
   // Number of cross-polarized antenna elements, from TS38.214 Section 5.2.2.2.1.
@@ -319,12 +342,41 @@ precoding_weight_matrix srsran::make_one_layer_four_ports_type1_sp_mode1(unsigne
   result.set_coefficient(beam[1], 0, 3);
 
   return result;
+#endif
 }
 
 precoding_weight_matrix srsran::make_two_layer_four_ports_type1_sp_mode1(unsigned beam_azimuth_id,
                                                                          unsigned beam_offset_id,
                                                                          unsigned pol_shift_id)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_precoding_matrix zig{};
+  const int rc = srsran_ran_zig_make_two_layer_four_ports_type1_sp_mode1(beam_azimuth_id, beam_offset_id, pol_shift_id, &zig);
+  if (rc == 1) {
+    static constexpr interval<unsigned, false> beam_azimuth_range(0, 8);
+    srsran_assert(false,
+                  "The given beam azimuth identifier i1_1 (i.e., {}) is out of the range {}",
+                  beam_azimuth_id,
+                  beam_azimuth_range);
+  }
+  if (rc == 2) {
+    static constexpr interval<unsigned, false> beam_offset_range(0, 2);
+    srsran_assert(false,
+                  "The given beam offset identifier i1_3 (i.e., {}) is out of the range {}",
+                  beam_offset_id,
+                  beam_offset_range);
+  }
+  if (rc == 3) {
+    static constexpr interval<unsigned, false> pol_phase_shift_range(0, 2);
+    srsran_assert(false,
+                  "The given polarization phase shift i2 (i.e., {}) is out of the range {}",
+                  pol_shift_id,
+                  pol_phase_shift_range);
+  }
+  srsran_assert(rc == 0, "Invalid two-layer four-port TypeI precoding parameters.");
+  return precoding_matrix_from_zig(zig);
+#else
+
   // Beam oversampling factor in the horizontal plane, from TS38.214 Section 5.2.2.2.1.
   static constexpr unsigned O_1 = 4;
   // Number of cross-polarized antenna elements, from TS38.214 Section 5.2.2.2.1.
@@ -403,10 +455,32 @@ precoding_weight_matrix srsran::make_two_layer_four_ports_type1_sp_mode1(unsigne
   result.set_coefficient(beam[1], 1, 3);
 
   return result;
+#endif
 }
 
 precoding_weight_matrix srsran::make_three_layer_four_ports_type1_sp(unsigned beam_azimuth_id, unsigned pol_shift_id)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_precoding_matrix zig{};
+  const int rc = srsran_ran_zig_make_three_layer_four_ports_type1_sp(beam_azimuth_id, pol_shift_id, &zig);
+  if (rc == 1) {
+    static constexpr interval<unsigned, false> beam_azimuth_range(0, 8);
+    srsran_assert(false,
+                  "The given beam azimuth identifier i1_1 (i.e., {}) is out of the range {}",
+                  beam_azimuth_id,
+                  beam_azimuth_range);
+  }
+  if (rc == 2) {
+    static constexpr interval<unsigned, false> pol_phase_shift_range(0, 2);
+    srsran_assert(false,
+                  "The given polarization phase shift i2 (i.e., {}) is out of the range {}",
+                  pol_shift_id,
+                  pol_phase_shift_range);
+  }
+  srsran_assert(rc == 0, "Invalid three-layer four-port TypeI precoding parameters.");
+  return precoding_matrix_from_zig(zig);
+#else
+
   // Beam oversampling factor in the horizontal plane, from TS38.214 Section 5.2.2.2.1.
   static constexpr unsigned O_1 = 4;
   // Number of cross-polarized antenna elements, from TS38.214 Section 5.2.2.2.1.
@@ -495,10 +569,32 @@ precoding_weight_matrix srsran::make_three_layer_four_ports_type1_sp(unsigned be
   result.set_coefficient(beam[1], 1, 3);
 
   return result;
+#endif
 }
 
 precoding_weight_matrix srsran::make_four_layer_four_ports_type1_sp(unsigned beam_azimuth_id, unsigned pol_shift_id)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_precoding_matrix zig{};
+  const int rc = srsran_ran_zig_make_four_layer_four_ports_type1_sp(beam_azimuth_id, pol_shift_id, &zig);
+  if (rc == 1) {
+    static constexpr interval<unsigned, false> beam_azimuth_range(0, 8);
+    srsran_assert(false,
+                  "The given beam azimuth identifier i1_1 (i.e., {}) is out of the range {}",
+                  beam_azimuth_id,
+                  beam_azimuth_range);
+  }
+  if (rc == 2) {
+    static constexpr interval<unsigned, false> pol_phase_shift_range(0, 2);
+    srsran_assert(false,
+                  "The given polarization phase shift i2 (i.e., {}) is out of the range {}",
+                  pol_shift_id,
+                  pol_phase_shift_range);
+  }
+  srsran_assert(rc == 0, "Invalid four-layer four-port TypeI precoding parameters.");
+  return precoding_matrix_from_zig(zig);
+#else
+
   // Beam oversampling factor in the horizontal plane, from TS38.214 Section 5.2.2.2.1.
   static constexpr unsigned O_1 = 4;
   // Number of cross-polarized antenna elements, from TS38.214 Section 5.2.2.2.1.
@@ -603,4 +699,6 @@ precoding_weight_matrix srsran::make_four_layer_four_ports_type1_sp(unsigned bea
   result.set_coefficient(beam[1], 3, 3);
 
   return result;
+#endif
 }
+

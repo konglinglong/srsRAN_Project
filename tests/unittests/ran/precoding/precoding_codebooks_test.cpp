@@ -83,3 +83,49 @@ TEST(precoding_codebooks_test, two_port_codebooks)
   EXPECT_EQ(tl1.get_coefficient(1, 0), cf_t(0.0F, 0.5F));
   EXPECT_EQ(tl1.get_coefficient(1, 1), cf_t(0.0F, -0.5F));
 }
+
+TEST(precoding_codebooks_test, four_port_one_and_two_layers)
+{
+  const precoding_weight_matrix one = make_one_layer_four_ports_type1_sp_mode1(0, 0);
+  EXPECT_EQ(one.get_nof_layers(), 1U);
+  EXPECT_EQ(one.get_nof_ports(), 4U);
+  for (unsigned p = 0; p != 4; ++p) {
+    EXPECT_NEAR(one.get_coefficient(0, p).real(), 0.5F, 1e-6F);
+    EXPECT_NEAR(one.get_coefficient(0, p).imag(), 0.0F, 1e-6F);
+  }
+
+  const precoding_weight_matrix beam4 = make_one_layer_four_ports_type1_sp_mode1(4, 2);
+  EXPECT_NEAR(beam4.get_coefficient(0, 0).real(), 0.5F, 1e-5F);
+  EXPECT_NEAR(beam4.get_coefficient(0, 1).real(), -0.5F, 1e-5F);
+  EXPECT_NEAR(beam4.get_coefficient(0, 2).real(), -0.5F, 1e-5F);
+  EXPECT_NEAR(beam4.get_coefficient(0, 3).real(), 0.5F, 1e-5F);
+
+  const precoding_weight_matrix two = make_two_layer_four_ports_type1_sp_mode1(0, 0, 0);
+  EXPECT_EQ(two.get_nof_layers(), 2U);
+  EXPECT_EQ(two.get_nof_ports(), 4U);
+  const float s2 = 0.35355339F;
+  EXPECT_NEAR(two.get_coefficient(0, 0).real(), s2, 1e-5F);
+  EXPECT_NEAR(two.get_coefficient(0, 3).real(), s2, 1e-5F);
+  EXPECT_NEAR(two.get_coefficient(1, 0).real(), s2, 1e-5F);
+  EXPECT_NEAR(two.get_coefficient(1, 2).real(), -s2, 1e-5F);
+}
+
+TEST(precoding_codebooks_test, four_port_three_and_four_layers)
+{
+  const float s3 = 1.0F / std::sqrt(12.0F);
+  const precoding_weight_matrix three = make_three_layer_four_ports_type1_sp(0, 0);
+  EXPECT_EQ(three.get_nof_layers(), 3U);
+  EXPECT_EQ(three.get_nof_ports(), 4U);
+  EXPECT_NEAR(three.get_coefficient(0, 0).real(), s3, 1e-5F);
+  EXPECT_NEAR(three.get_coefficient(1, 0).real(), s3, 1e-5F);
+  EXPECT_NEAR(three.get_coefficient(1, 1).real(), -s3, 1e-5F);
+  EXPECT_NEAR(three.get_coefficient(2, 2).real(), -s3, 1e-5F);
+
+  const precoding_weight_matrix four = make_four_layer_four_ports_type1_sp(0, 0);
+  EXPECT_EQ(four.get_nof_layers(), 4U);
+  EXPECT_EQ(four.get_nof_ports(), 4U);
+  EXPECT_NEAR(four.get_coefficient(0, 0).real(), 0.25F, 1e-6F);
+  EXPECT_NEAR(four.get_coefficient(1, 1).real(), -0.25F, 1e-6F);
+  EXPECT_NEAR(four.get_coefficient(2, 3).real(), -0.25F, 1e-6F);
+  EXPECT_NEAR(four.get_coefficient(3, 3).real(), 0.25F, 1e-6F);
+}
