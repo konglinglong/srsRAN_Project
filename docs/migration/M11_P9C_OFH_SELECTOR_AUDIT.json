@@ -1,0 +1,52 @@
+{
+  "audit_date": "2026-12-31",
+  "checks": {
+    "factory_zig_branch_and_fallback": true,
+    "header_declarations": true,
+    "selector_zig_branches": true,
+    "zig_impl_select_export": true,
+    "zig_impl_type_class_export": true,
+    "zig_index_valid_export": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "32/32 identical",
+    "direct_gnb_sha256": "20bb62c6b1173f2dd8617dace994445920d830105a04d123cbd904cd05e084db",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "ofh_compression_helpers_test_fallback": "4/4 tests, 0 failures",
+    "ofh_compression_helpers_test_zig_on": "4/4 tests, 0 failures",
+    "zig_test_declarations": "307/307",
+    "zmq": "three-way ping 0% loss; TCP 54.6 Mbps; crc=OK 12476 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ofh.h": {
+      "lines": 294,
+      "sha256": "333d87311ca3e340e94c8b199ffdd8b61927f1e688c3576514cd8f0be5a05aab"
+    },
+    "lib/ofh/compression/compression_factory.cpp": {
+      "lines": 294,
+      "sha256": "279f825646a36a14746f9154e5c7f8bbd70a18a3356ec9ea87222395e818b343"
+    },
+    "lib/ofh/compression/iq_compressor_selector.cpp": {
+      "lines": 66,
+      "sha256": "d5cc2885b1af096306749ed4490d649df5f6b0e4488b4e526f105ed5055041bd"
+    },
+    "lib/ofh/compression/iq_decompressor_selector.cpp": {
+      "lines": 64,
+      "sha256": "1c39a71cd7e6faa7a5299f185d3f2599e299e56999ed04ffab1f76f6b92a4b76"
+    },
+    "zig/ofh/root.zig": {
+      "lines": 915,
+      "sha256": "4363361546516171d7eedb25d5789cd9267b0b967fe7c496358518eb4b94ae56"
+    },
+    "zig/tests/ofh_tests.zig": {
+      "lines": 459,
+      "sha256": "c4c28ef296548be4d454501c74745c6ff7cfcb22f6d421c6ecc7cd43bdb7f54f"
+    }
+  },
+  "phase": "P9c",
+  "schema_version": 1,
+  "scope": "M12 P9c OFH compression factory implementation selection and selector index validation",
+  "status": "completed"
+}
