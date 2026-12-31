@@ -1,0 +1,62 @@
+M9 validation summary (code commits d77b9a9, 3ec8986, b351007, 7cd176f)
+
+Zig test declarations: 188 tests
+  srsvec 44 + support 17 + srslog 8 + pcap 4 + config 4 + ran 17 + fapi 13 + proto 63 + up 7 + mac 6 + phy 5
+  ./scripts/zig-fast.sh build test-fast: exit 0
+
+1. ./scripts/zig-fast.sh build test
+   196/196 CTest passed (exit 0)
+
+2. PHY related CTest
+   ctest --test-dir build-zig/cmake-test -L 'phy' -E 'NOT_BUILT' \
+     --output-on-failure -j 8
+   121/121 passed
+   Includes polar_chain_test_bch/dci/uci.., crc_calculator_test, short_block_chain_test,
+   interpolator_test, re_pattern_test, DFT tests, lower/upper processor tests, pxsch_bler_test.
+   Optional phy vector archive targets (USE_PHY_TESTVECTORS=OFF in baseline) are not built.
+
+3. Direct checks
+   log_likelihood_ratio_test: PASSED 5 tests (rc 0)
+   hard_decision_test: PASSED 1 test (rc 0)
+   polar_interleaver_test: rc 0
+   crc_calculator_test -F generic: rc 0
+   short_block_chain_test: PASSED 22 tests (rc 0)
+   interpolator_test: PASSED 2 tests (rc 0)
+
+4. DFT benchmark (results_zmq/m9_final1/m9_dft_benchmark.txt)
+   dft_processor_benchmark -R 2
+   generic 1024 direct 477.8 MS/s, FFTW 956.1 MS/s, ci16 625.1 MS/s
+   generic/fftw/ci16 sizes 128..4096 completed.
+
+5. ./scripts/zig-fast.sh build gnb
+   exit 0
+
+6. ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu
+   exit 0
+
+7. C++ fallback build (all ENABLE_ZIG_*=OFF: SUPPORT/SRSLOG/PCAP/CONFIG/RAN/FAPI/PROTO/UP/MAC/PHY)
+   targets log_likelihood_ratio srsran_polar srsran_crc_calculator srsran_short_block
+   srsran_phy_support srsran_channel_coding: exit 0
+
+8. ZeroMQ smoke (results_zmq/m9_final1/zmq/)
+   配置：GNB_CONFIG_NAME=gnb_zmq_info.yaml, UE_CONFIG_NAME=ue_zmq.conf, SKIP_CORE=1
+   RACH Complete, RRC Connected, PDU Session 10.45.1.2, RRC NR reconfiguration successful
+   UE->gateway 5/5 0% loss; host->UE 5/5 0% loss; UE->host 5/5 0% loss
+   iPerf3 uplink UDP 10 Mbps: receiver 9.94 Mbps, 0/8632 lost (0%)
+   iPerf3 uplink TCP: receiver 66.1 Mbps
+   iPerf3 downlink UDP 10 Mbps: receiver 9.94 Mbps, 0/8632 lost (0%)
+   iPerf3 uplink UDP 3 Mbps capacity: receiver 2.98 Mbps, 0/2590 lost (0%)
+   PUSCH full info log: crc=OK 14021, crc=KO 0 (gnb_pusch_crc_summary.txt)
+   Evidence: results_zmq/m9_final1/zmq/ (gnb_info.log.gz, gnb_info.log tail, ue.log,
+   ping_*.txt, iperf3_*.log, run_stdout.log, gnb_zmq_info.yaml)
+
+9. Dual B210 RF gate (results_b210_m9_attempt4/)
+   B210 jiagui_11 (gNB) and jiagui_22 (srsUE) completed UHD initialization.
+   attempts 1-3 were blocked by RF timing; attempt 4:
+   - Random Access Complete, RRC Connected, PDU Session Establishment successful (IP 10.45.1.2),
+     RRC NR reconfiguration successful.
+   - UE->GW ping: 5/5 0% loss (extended 10/10 0% loss).
+   - host->UE ping: 5/5 0% loss (extended 10/10 0% loss).
+   - gNB "Real-time failure" count: 0.
+   Evidence: results_b210_m9_attempt4/ (gnb_stdout.log, gnb_b210.log, ue_stdout.log,
+   ping_*.log, run_stdout.log, run_b210_local_m9.sh, config copies).
