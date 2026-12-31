@@ -42,3 +42,26 @@ test "M9 PHY CRC generic byte and bit helpers" {
     try std.testing.expectEqual(@as(u32, 0xa), phy.srsran_phy_zig_crc_bit(0x61, 6, &bit_data, bit_data.len));
     try std.testing.expectEqual(@as(u32, 0), phy.srsran_phy_zig_crc_bit(0, 0, &bit_data, bit_data.len));
 }
+
+test "M9 PHY short block encoder helpers" {
+    var out1: [1]u8 = undefined;
+    const in1 = [_]u8{1};
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_short_block_encode(&out1, 1, &in1, 1, 1));
+    try std.testing.expectEqual(@as(u8, 1), out1[0]);
+
+    var out6: [6]u8 = undefined;
+    const in2 = [_]u8{ 1, 0 };
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_short_block_encode(&out6, 6, &in2, 2, 2));
+    try std.testing.expectEqualSlices(u8, &[_]u8{ 1, 0, 1, 1, 0, 1 }, &out6);
+
+    var out32: [32]u8 = undefined;
+    const in3 = [_]u8{ 1, 0, 1 };
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_short_block_encode(&out32, 32, &in3, 3, 1));
+    try std.testing.expectEqualSlices(
+        u8,
+        &[_]u8{ 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1 },
+        &out32,
+    );
+    try std.testing.expectEqual(@as(u32, 0), phy.srsran_phy_zig_short_block_encode(null, 32, &in3, 3, 1));
+    try std.testing.expectEqual(@as(u32, 0), phy.srsran_phy_zig_short_block_encode(&out32, 32, &in3, 0, 1));
+}

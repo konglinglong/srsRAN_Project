@@ -138,3 +138,72 @@ pub export fn srsran_phy_zig_crc_bit(
     }
     return @intCast(remainder & (highbit - 1));
 }
+
+const basis_sequences = [_][32]u8{
+    .{ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
+    .{ 1, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0 },
+    .{ 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0 },
+    .{ 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0 },
+    .{ 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0 },
+    .{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0 },
+    .{ 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0 },
+    .{ 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0 },
+    .{ 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0 },
+    .{ 0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 0 },
+    .{ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0 },
+};
+
+pub export fn srsran_phy_zig_short_block_encode(
+    out: ?[*]u8,
+    out_len: u32,
+    input: ?[*]const u8,
+    in_len: u32,
+    bits_per_symbol: u32,
+) callconv(.c) u32 {
+    if (out == null or input == null or out_len == 0 or in_len == 0 or in_len > 11 or bits_per_symbol == 0) return 0;
+    if (in_len > 2 and out_len <= in_len) return 0;
+    if (in_len <= 2 and out_len < bits_per_symbol) return 0;
+
+    var tmp: [32]u8 = undefined;
+    @memset(&tmp, 0);
+    var tmp_len: u32 = 32;
+
+    if (in_len == 1) {
+        tmp_len = bits_per_symbol;
+        if (tmp_len > 32) return 0;
+        for (0..tmp_len) |i| tmp[i] = 255;
+        tmp[0] = input.?[0];
+        if (tmp_len > 1) tmp[1] = 254;
+    } else if (in_len == 2) {
+        tmp_len = 3 * bits_per_symbol;
+        if (tmp_len > 32) return 0;
+        for (0..tmp_len) |i| tmp[i] = 255;
+        const c0 = input.?[0];
+        const c1 = input.?[1];
+        const c2 = c0 ^ c1;
+        tmp[0] = c0;
+        tmp[1] = c1;
+        if (tmp_len == 3) {
+            tmp[2] = c2;
+        } else {
+            const step = tmp_len / 3;
+            tmp[step] = c2;
+            tmp[step + 1] = c0;
+            tmp[2 * step] = c1;
+            tmp[2 * step + 1] = c2;
+        }
+    } else {
+        var c_i: u32 = 0;
+        while (c_i < in_len) : (c_i += 1) {
+            if (input.?[c_i] == 1) {
+                for (0..32) |i| tmp[i] ^= basis_sequences[c_i][i];
+            }
+        }
+    }
+
+    var idx: u32 = 0;
+    while (idx < out_len) : (idx += 1) {
+        out.?[idx] = tmp[idx % tmp_len];
+    }
+    return 1;
+}

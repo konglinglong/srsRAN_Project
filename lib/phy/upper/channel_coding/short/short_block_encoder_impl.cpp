@@ -21,6 +21,9 @@
  */
 
 #include "short_block_encoder_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/adt/static_vector.h"
 #include "srsran/srsvec/binary.h"
 #include "srsran/support/srsran_assert.h"
@@ -32,6 +35,7 @@ static constexpr unsigned MAX_IN_BITS = 11;
 // Maximum codeblock length.
 static constexpr unsigned MAX_BLOCK_BITS = 32;
 
+#ifndef SRSRAN_USE_ZIG_PHY
 static constexpr std::array<std::array<uint8_t, MAX_BLOCK_BITS>, MAX_IN_BITS> BASIS_SEQUENCES = {
     {{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
      {1, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0},
@@ -44,6 +48,8 @@ static constexpr std::array<std::array<uint8_t, MAX_BLOCK_BITS>, MAX_IN_BITS> BA
      {0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0},
      {0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 0},
      {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0}}};
+
+#endif
 
 static void validate_spans(span<uint8_t> output, span<const uint8_t> input, unsigned bits_per_symbol)
 {
@@ -61,6 +67,7 @@ static void validate_spans(span<uint8_t> output, span<const uint8_t> input, unsi
   }
 }
 
+#ifndef SRSRAN_USE_ZIG_PHY
 // Encoder function for a single bit.
 static void encode_1(span<uint8_t> output, span<const uint8_t> input)
 {
@@ -119,11 +126,22 @@ static void rate_match(span<uint8_t> output, span<const uint8_t> input)
   }
 }
 
+
+#endif
+
 void short_block_encoder_impl::encode(span<uint8_t> output, span<const uint8_t> input, modulation_scheme mod)
 {
   unsigned bits_per_symbol = get_bits_per_symbol(mod);
   validate_spans(output, input, bits_per_symbol);
-
+#ifdef SRSRAN_USE_ZIG_PHY
+  const uint32_t ok = srsran_phy_zig_short_block_encode(output.data(),
+                                                        static_cast<uint32_t>(output.size()),
+                                                        input.data(),
+                                                        static_cast<uint32_t>(input.size()),
+                                                        bits_per_symbol);
+  srsran_assert(ok != 0, "Invalid short block encoder inputs");
+  return;
+#else
   static_vector<uint8_t, MAX_BLOCK_BITS> tmp(0);
 
   switch (input.size()) {
@@ -140,6 +158,7 @@ void short_block_encoder_impl::encode(span<uint8_t> output, span<const uint8_t> 
       encode_3_11(tmp, input);
   }
   rate_match(output, tmp);
+#endif
 }
 
 std::unique_ptr<short_block_encoder> srsran::create_short_block_encoder()
