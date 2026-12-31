@@ -96,6 +96,23 @@ uint32_t srsran_up_zig_nru_pdu_type_matches(uint32_t actual_type, uint32_t expec
 
 
 /* M7 PSUP / F1-U helpers. */
+typedef struct {
+    uint32_t pdu_type;
+    uint32_t rqi;
+    uint32_t qos_flow_id;
+    uint32_t has_ppi;
+    uint32_t ppi;
+    uint32_t spare_first;
+    uint32_t spare_third;
+    uint32_t has_timestamp;
+    uint64_t timestamp;
+    uint32_t has_qfi_sn;
+    uint32_t qfi_sn;
+} srsran_up_zig_psup_dl_info;
+
+uint32_t srsran_up_zig_psup_encode_dl_header(const srsran_up_zig_psup_dl_info* info, uint8_t* out, size_t out_cap);
+uint32_t srsran_up_zig_psup_decode_dl_header(
+    const uint8_t* bytes, size_t len, uint32_t expected_pdu_type, srsran_up_zig_psup_dl_info* out);
 uint32_t srsran_up_zig_psup_pdu_type_matches(uint32_t actual_type, uint32_t expected_type);
 uint32_t srsran_up_zig_psup_padding_bytes(uint32_t payload_len);
 uint32_t srsran_up_zig_f1u_discard_block_action(uint32_t last_pdcp_sn_start,

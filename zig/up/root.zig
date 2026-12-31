@@ -342,6 +342,126 @@ pub export fn srsran_up_zig_nru_pdu_type_matches(actual_type: u32, expected_type
 }
 
 // M7 PSUP helpers.
+pub const PsupDlInfo = extern struct {
+    pdu_type: u32,
+    rqi: u32,
+    qos_flow_id: u32,
+    has_ppi: u32,
+    ppi: u32,
+    spare_first: u32,
+    spare_third: u32,
+    has_timestamp: u32,
+    timestamp: u64,
+    has_qfi_sn: u32,
+    qfi_sn: u32,
+};
+
+pub export fn srsran_up_zig_psup_encode_dl_header(
+    info: ?*const PsupDlInfo,
+    out: ?[*]u8,
+    out_cap: usize,
+) callconv(.c) u32 {
+    const i = info orelse return 0;
+    const o = out orelse return 0;
+    var needed: usize = 2;
+    if (i.has_ppi != 0) needed += 1;
+    if (i.has_timestamp != 0) needed += 8;
+    if (i.has_qfi_sn != 0) needed += 3;
+    while ((needed + 2) % 4 != 0) needed += 1;
+    if (needed > out_cap) return 0;
+
+    var len: usize = 2;
+    o[0] = @intCast(((i.pdu_type & 0x0f) << 4) |
+        (if (i.has_timestamp != 0) @as(u32, 0x08) else 0) |
+        (if (i.has_qfi_sn != 0) @as(u32, 0x04) else 0));
+    o[1] = @intCast((if (i.has_ppi != 0) @as(u32, 0x80) else 0) |
+        (if (i.rqi != 0) @as(u32, 0x40) else 0) |
+        (i.qos_flow_id & 0x3f));
+    if (i.has_ppi != 0) {
+        o[len] = @intCast((i.ppi & 0x07) << 5);
+        len += 1;
+    }
+    if (i.has_timestamp != 0) {
+        var k: usize = 0;
+        while (k < 8) : (k += 1) {
+            const shift: u6 = @intCast((7 - k) * 8);
+            o[len + k] = @intCast((i.timestamp >> shift) & 0xff);
+        }
+        len += 8;
+    }
+    if (i.has_qfi_sn != 0) {
+        const sn: u32 = i.qfi_sn & 0xffffff;
+        o[len] = @intCast((sn >> 16) & 0xff);
+        o[len + 1] = @intCast((sn >> 8) & 0xff);
+        o[len + 2] = @intCast(sn & 0xff);
+        len += 3;
+    }
+    while (len < needed) : (len += 1) o[len] = 0;
+    return @intCast(needed);
+}
+
+pub export fn srsran_up_zig_psup_decode_dl_header(
+    bytes: ?[*]const u8,
+    len: usize,
+    expected_pdu_type: u32,
+    out: ?*PsupDlInfo,
+) callconv(.c) u32 {
+    const o = out orelse return 2;
+    o.* = .{
+        .pdu_type = 0,
+        .rqi = 0,
+        .qos_flow_id = 0,
+        .has_ppi = 0,
+        .ppi = 0,
+        .spare_first = 0,
+        .spare_third = 0,
+        .has_timestamp = 0,
+        .timestamp = 0,
+        .has_qfi_sn = 0,
+        .qfi_sn = 0,
+    };
+    const b = bytes orelse return 2;
+    if (len == 0) return 2;
+
+    const b0 = b[0];
+    o.pdu_type = b0 >> 4;
+    if (o.pdu_type != expected_pdu_type) return 1;
+    if (len < 2) return 2;
+
+    const b1 = b[1];
+    o.has_timestamp = (b0 >> 3) & 1;
+    o.has_qfi_sn = (b0 >> 2) & 1;
+    o.spare_first = b0 & 0x03;
+    o.has_ppi = (b1 >> 7) & 1;
+    o.rqi = (b1 >> 6) & 1;
+    o.qos_flow_id = b1 & 0x3f;
+
+    var pos: usize = 2;
+    if (o.has_ppi != 0) {
+        if (pos >= len) return 2;
+        o.ppi = b[pos] >> 5;
+        o.spare_third = b[pos] & 0x1f;
+        pos += 1;
+    }
+    if (o.has_timestamp != 0) {
+        if (len - pos < 8) return 2;
+        var value: u64 = 0;
+        var k: usize = 0;
+        while (k < 8) : (k += 1) {
+            value = (value << 8) | @as(u64, b[pos + k]);
+        }
+        o.timestamp = value;
+        pos += 8;
+    }
+    if (o.has_qfi_sn != 0) {
+        if (len - pos < 3) return 2;
+        const value: u32 = (@as(u32, b[pos]) << 16) | (@as(u32, b[pos + 1]) << 8) | @as(u32, b[pos + 2]);
+        o.qfi_sn = value;
+        pos += 3;
+    }
+    return 0;
+}
+
 pub export fn srsran_up_zig_psup_pdu_type_matches(actual_type: u32, expected_type: u32) callconv(.c) u32 {
     return if (actual_type == expected_type) 1 else 0;
 }

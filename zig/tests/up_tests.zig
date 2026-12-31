@@ -138,3 +138,90 @@ test "M7 UP C ABI null output pointer guards" {
     try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_rlc_um_tx_si_action(0, 10, 10, 2, 2, 2, null, &hlen));
     try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_rlc_um_tx_si_action(0, 10, 10, 2, 2, 2, &si, null));
 }
+
+test "M11 PSUP DL header encode/decode" {
+    var info = up.PsupDlInfo{
+        .pdu_type = 0,
+        .rqi = 0,
+        .qos_flow_id = 0x13,
+        .has_ppi = 0,
+        .ppi = 0,
+        .spare_first = 0,
+        .spare_third = 0,
+        .has_timestamp = 0,
+        .timestamp = 0,
+        .has_qfi_sn = 0,
+        .qfi_sn = 0,
+    };
+    var buf = [_]u8{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    try std.testing.expectEqual(@as(u32, 2), up.srsran_up_zig_psup_encode_dl_header(&info, &buf, buf.len));
+    try std.testing.expectEqualSlices(u8, &.{ 0x00, 0x13 }, buf[0..2]);
+
+    var out: up.PsupDlInfo = undefined;
+    try std.testing.expectEqual(
+        @as(u32, 0),
+        up.srsran_up_zig_psup_decode_dl_header(buf[0..2], 2, 0, &out),
+    );
+    try std.testing.expectEqual(@as(u32, 0x13), out.qos_flow_id);
+    try std.testing.expectEqual(@as(u32, 0), out.has_ppi);
+    try std.testing.expectEqual(@as(u32, 0), out.has_timestamp);
+    try std.testing.expectEqual(@as(u32, 0), out.has_qfi_sn);
+
+    info.qos_flow_id = 0x18;
+    info.has_ppi = 1;
+    info.ppi = 1;
+    info.has_timestamp = 1;
+    info.timestamp = 0xffeeddccbbaa9988;
+    info.has_qfi_sn = 1;
+    info.qfi_sn = 0x996601;
+    try std.testing.expectEqual(@as(u32, 14), up.srsran_up_zig_psup_encode_dl_header(&info, &buf, buf.len));
+    try std.testing.expectEqualSlices(
+        u8,
+        &.{ 0x0c, 0x98, 0x20, 0xff, 0xee, 0xdd, 0xcc, 0xbb, 0xaa, 0x99, 0x88, 0x99, 0x66, 0x01 },
+        buf[0..14],
+    );
+
+    const packed_largest = [_]u8{
+        0x0c, 0x94, 0xa0, 0x99, 0xee, 0xdd, 0xcc, 0xbb, 0xaa, 0x55, 0x88, 0xcc, 0x66, 0x01,
+    };
+    try std.testing.expectEqual(
+        @as(u32, 0),
+        up.srsran_up_zig_psup_decode_dl_header(&packed_largest, packed_largest.len, 0, &out),
+    );
+    try std.testing.expectEqual(@as(u32, 0x14), out.qos_flow_id);
+    try std.testing.expectEqual(@as(u32, 1), out.has_ppi);
+    try std.testing.expectEqual(@as(u32, 5), out.ppi);
+    try std.testing.expectEqual(@as(u64, 0x99eeddccbbaa5588), out.timestamp);
+    try std.testing.expectEqual(@as(u32, 0xcc6601), out.qfi_sn);
+    try std.testing.expectEqual(@as(u32, 0), out.spare_first);
+    try std.testing.expectEqual(@as(u32, 0), out.spare_third);
+
+    info.has_timestamp = 0;
+    info.has_qfi_sn = 0;
+    info.ppi = 6;
+    info.qos_flow_id = 0x11;
+    try std.testing.expectEqual(@as(u32, 6), up.srsran_up_zig_psup_encode_dl_header(&info, &buf, buf.len));
+    try std.testing.expectEqualSlices(u8, &.{ 0x00, 0x91, 0xc0, 0x00, 0x00, 0x00 }, buf[0..6]);
+
+    const spare_pkt = [_]u8{ 0x01, 0x85, 0x45 };
+    try std.testing.expectEqual(
+        @as(u32, 0),
+        up.srsran_up_zig_psup_decode_dl_header(&spare_pkt, spare_pkt.len, 0, &out),
+    );
+    try std.testing.expectEqual(@as(u32, 1), out.spare_first);
+    try std.testing.expectEqual(@as(u32, 2), out.ppi);
+    try std.testing.expectEqual(@as(u32, 5), out.spare_third);
+
+    try std.testing.expectEqual(
+        @as(u32, 1),
+        up.srsran_up_zig_psup_decode_dl_header(&spare_pkt, spare_pkt.len, 1, &out),
+    );
+    try std.testing.expectEqual(
+        @as(u32, 2),
+        up.srsran_up_zig_psup_decode_dl_header(&spare_pkt, 1, 0, &out),
+    );
+    try std.testing.expectEqual(
+        @as(u32, 0),
+        up.srsran_up_zig_psup_encode_dl_header(&info, null, 0),
+    );
+}

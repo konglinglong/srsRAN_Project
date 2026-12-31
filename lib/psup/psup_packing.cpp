@@ -30,6 +30,47 @@ using namespace srsran;
 
 bool psup_packing::unpack(psup_dl_pdu_session_information& dl_pdu_session_information, byte_buffer_view container) const
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  uint8_t        header[14] = {};
+  const size_t   copy_len   = container.length() < sizeof(header) ? container.length() : sizeof(header);
+  for (size_t i = 0; i != copy_len; ++i) {
+    header[i] = container[i];
+  }
+  srsran_up_zig_psup_dl_info info{};
+  const uint32_t             rc = srsran_up_zig_psup_decode_dl_header(
+      header,
+      copy_len,
+      static_cast<uint32_t>(psup_pdu_type_to_uint(dl_pdu_session_information.pdu_type)),
+      &info);
+  if (rc == 1) {
+    logger.error(
+        "Invalid PDU type. unpacked={} expected={}", info.pdu_type, fmt::underlying(dl_pdu_session_information.pdu_type));
+    return false;
+  }
+  if (rc != 0) {
+    logger.error("Failed to unpack PSUP DL PDU session information: invalid length={}", container.length());
+    return false;
+  }
+  if (info.spare_first != 0) {
+    logger.warning("Spare bits set in first octet. value={:#x}", info.spare_first);
+  }
+  dl_pdu_session_information.rqi           = info.rqi != 0;
+  dl_pdu_session_information.qos_flow_id   = uint_to_qos_flow_id(static_cast<uint8_t>(info.qos_flow_id));
+  if (info.has_ppi != 0) {
+    dl_pdu_session_information.ppi = uint_to_psup_ppi(static_cast<uint8_t>(info.ppi));
+    if (info.spare_third != 0) {
+      logger.warning("Spare bits set in third octet. value={:#x}", info.spare_third);
+    }
+  }
+  if (info.has_timestamp != 0) {
+    dl_pdu_session_information.dl_sending_time_stamp = info.timestamp;
+  }
+  if (info.has_qfi_sn != 0) {
+    dl_pdu_session_information.dl_qfi_sn = info.qfi_sn;
+  }
+  return true;
+#else
+
   bit_decoder decoder{container};
 
   // PDU Type
@@ -106,10 +147,33 @@ bool psup_packing::unpack(psup_dl_pdu_session_information& dl_pdu_session_inform
   }
 
   return true;
+#endif
 }
 
 bool psup_packing::pack(byte_buffer& out_buf, const psup_dl_pdu_session_information& dl_pdu_session_information) const
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  srsran_up_zig_psup_dl_info info{};
+  info.pdu_type      = static_cast<uint32_t>(psup_pdu_type_to_uint(dl_pdu_session_information.pdu_type));
+  info.rqi           = dl_pdu_session_information.rqi ? 1U : 0U;
+  info.qos_flow_id   = qos_flow_id_to_uint(dl_pdu_session_information.qos_flow_id);
+  info.has_ppi       = dl_pdu_session_information.ppi.has_value() ? 1U : 0U;
+  info.ppi           = dl_pdu_session_information.ppi.has_value()
+                           ? psup_ppi_to_uint(dl_pdu_session_information.ppi.value())
+                           : 0U;
+  info.has_timestamp = dl_pdu_session_information.dl_sending_time_stamp.has_value() ? 1U : 0U;
+  info.timestamp     = dl_pdu_session_information.dl_sending_time_stamp.value_or(0);
+  info.has_qfi_sn    = dl_pdu_session_information.dl_qfi_sn.has_value() ? 1U : 0U;
+  info.qfi_sn        = dl_pdu_session_information.dl_qfi_sn.value_or(0);
+
+  uint8_t        header[16] = {};
+  const uint32_t header_len = srsran_up_zig_psup_encode_dl_header(&info, header, sizeof(header));
+  if (header_len == 0) {
+    return false;
+  }
+  return out_buf.append(span<const uint8_t>(header, header_len));
+#else
+
   size_t      start_len = out_buf.length();
   bit_encoder encoder{out_buf};
 
@@ -164,4 +228,5 @@ bool psup_packing::pack(byte_buffer& out_buf, const psup_dl_pdu_session_informat
     }
   }
   return true;
+#endif
 }
