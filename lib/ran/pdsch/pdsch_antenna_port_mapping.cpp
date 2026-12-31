@@ -21,6 +21,9 @@
  */
 
 #include "srsran/ran/pdsch/pdsch_antenna_ports_mapping.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include <array>
 
 using namespace srsran;
@@ -224,10 +227,42 @@ static const std::array<pdsch_antenna_ports_mapping, antenna_port_mapping_dmrs_t
         // clang-format on
     }};
 
+#ifdef SRSRAN_USE_ZIG_RAN
+static span<const pdsch_antenna_ports_mapping> get_pdsch_antenna_port_mapping_table_by_id(unsigned table_id)
+{
+  switch (table_id) {
+    case 0:
+      return antenna_port_mapping_dmrs_type1_max_length1;
+    case 1:
+      return antenna_port_mapping_dmrs_type1_max_length2_one_cw;
+    case 2:
+      return antenna_port_mapping_dmrs_type1_max_length2_two_cw;
+    case 3:
+      return antenna_port_mapping_dmrs_type2_max_length1_one_cw;
+    case 4:
+      return antenna_port_mapping_dmrs_type2_max_length1_two_cw;
+    case 5:
+      return antenna_port_mapping_dmrs_type2_max_length2_one_cw;
+    case 6:
+      return antenna_port_mapping_dmrs_type2_max_length2_two_cw;
+    default:
+      return {};
+  }
+}
+#endif
+
 span<const pdsch_antenna_ports_mapping> srsran::get_pdsch_antenna_port_mapping_table(dmrs_config_type dmrs_cfg_type,
                                                                                      dmrs_max_length  dmrs_max_len,
                                                                                      bool are_both_cws_enabled)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  const int table_id = srsran_ran_zig_get_pdsch_antenna_port_mapping_table_id(
+      static_cast<uint8_t>(dmrs_cfg_type), static_cast<uint8_t>(dmrs_max_len), are_both_cws_enabled ? 1 : 0);
+  if (table_id < 0) {
+    report_fatal_error("No PDSCH antenna ports mapping found for the given DMRS configuration.");
+  }
+  return get_pdsch_antenna_port_mapping_table_by_id(static_cast<unsigned>(table_id));
+#else
   if (dmrs_cfg_type == dmrs_config_type::type1 and dmrs_max_len == dmrs_max_length::len1) {
     return antenna_port_mapping_dmrs_type1_max_length1;
   }
@@ -250,6 +285,7 @@ span<const pdsch_antenna_ports_mapping> srsran::get_pdsch_antenna_port_mapping_t
     return antenna_port_mapping_dmrs_type2_max_length2_two_cw;
   }
   report_fatal_error("No PDSCH antenna ports mapping found for the given DMRS configuration.");
+#endif
 }
 
 // Helper function to fetch a row from the relevant PDSCH antenna ports mapping table based on input configuration.
@@ -259,6 +295,28 @@ static const pdsch_antenna_ports_mapping* get_pdsch_antenna_port_mapping_row(uns
                                                                              dmrs_max_length  dmrs_max_len,
                                                                              bool             are_both_cws_enabled)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_assert(nof_layers <= nof_dl_antenna_ports,
+                "Number of DL layers={} cannot be greater than number of DL antenna ports={} of the cell.",
+                nof_layers,
+                nof_dl_antenna_ports);
+  srsran_ran_zig_pdsch_antenna_port_mapping_row zig_row{};
+  const int rc = srsran_ran_zig_select_pdsch_antenna_port_mapping(static_cast<uint8_t>(dmrs_cfg_type),
+                                                                  static_cast<uint8_t>(dmrs_max_len),
+                                                                  are_both_cws_enabled ? 1 : 0,
+                                                                  nof_layers,
+                                                                  nof_dl_antenna_ports,
+                                                                  &zig_row);
+  if (rc == 1) {
+    report_fatal_error("No PDSCH antenna ports mapping found for the given DMRS configuration.");
+  }
+  if (rc != 0) {
+    srsran_assertion_failure("No matching PDSCH antenna ports mapping found in TS 38.212, tables 7.3.1.2.2-1/2/3/4");
+    return nullptr;
+  }
+  const auto mapping_table = get_pdsch_antenna_port_mapping_table_by_id(zig_row.table_id);
+  return &mapping_table[zig_row.row_index];
+#else
   srsran_assert(nof_layers <= nof_dl_antenna_ports,
                 "Number of DL layers={} cannot be greater than number of DL antenna ports={} of the cell.",
                 nof_layers,
@@ -275,6 +333,7 @@ static const pdsch_antenna_ports_mapping* get_pdsch_antenna_port_mapping_row(uns
     srsran_assertion_failure("No matching PDSCH antenna ports mapping found in TS 38.212, tables 7.3.1.2.2-1/2/3/4");
   }
   return it;
+#endif
 }
 
 const pdsch_antenna_ports_mapping& srsran::get_pdsch_antenna_port_mapping(unsigned         nof_layers,

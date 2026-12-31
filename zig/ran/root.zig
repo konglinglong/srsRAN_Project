@@ -3938,3 +3938,246 @@ pub export fn srsran_ran_zig_get_prach_preamble_short_info(
     };
     return 1;
 }
+
+const PdschAntennaPortMappingData = struct {
+    nof_cdm_groups_without_data: u8,
+    nof_front_load_symbols: u8,
+    ports: []const u8,
+};
+
+pub const PdschAntennaPortMappingRow = extern struct {
+    nof_dmrs_cdm_groups_without_data: u32,
+    nof_front_load_symbols: u32,
+    nof_ports: u32,
+    ports: [8]u8,
+    row_index: u32,
+    table_id: u32,
+};
+
+const pdsch_ant_type1_len1 = [_]PdschAntennaPortMappingData{
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 1, .ports = &[_]u8{0} },
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 1, .ports = &[_]u8{1} },
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{0} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{1} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{2} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{3} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 2, 3 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1, 2 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1, 2, 3 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 2 } },
+};
+
+const pdsch_ant_type1_len2_one_cw = [_]PdschAntennaPortMappingData{
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 1, .ports = &[_]u8{0} },
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 1, .ports = &[_]u8{1} },
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{0} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{1} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{2} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{3} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 2, 3 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1, 2 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1, 2, 3 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 2 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{0} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{1} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{2} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{3} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{4} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{5} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{6} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{7} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 1 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 2, 3 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 4, 5 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 6, 7 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 4 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 2, 6 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 1, 4 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 2, 3, 6 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 1, 4, 5 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 2, 3, 6, 7 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 2, 4, 6 } },
+};
+
+const pdsch_ant_type1_len2_two_cw = [_]PdschAntennaPortMappingData{
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 1, 2, 3, 4 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 1, 2, 3, 4, 6 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 1, 2, 3, 4, 5, 6 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 1, 2, 3, 4, 5, 6, 7 } },
+};
+
+const pdsch_ant_type2_len1_one_cw = [_]PdschAntennaPortMappingData{
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 1, .ports = &[_]u8{0} },
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 1, .ports = &[_]u8{1} },
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{0} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{1} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{2} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{3} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 2, 3 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1, 2 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1, 2, 3 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{0} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{1} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{2} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{3} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{4} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{5} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{ 2, 3 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{ 4, 5 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1, 2 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{ 3, 4, 5 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1, 2, 3 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 2 } },
+};
+
+const pdsch_ant_type2_len1_two_cw = [_]PdschAntennaPortMappingData{
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1, 2, 3, 4 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1, 2, 3, 4, 5 } },
+};
+
+const pdsch_ant_type2_len2_one_cw = [_]PdschAntennaPortMappingData{
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 1, .ports = &[_]u8{0} },
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 1, .ports = &[_]u8{1} },
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{0} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{1} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{2} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{3} },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 2, 3 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1, 2 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1, 2, 3 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{0} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{1} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{2} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{3} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{4} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{5} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{ 2, 3 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{ 4, 5 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1, 2 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{ 3, 4, 5 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1, 2, 3 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 2 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{0} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{1} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{2} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{3} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{4} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{5} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{6} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{7} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{8} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{9} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{10} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{11} },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 1 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{ 2, 3 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{ 4, 5 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{ 6, 7 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{ 8, 9 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{ 10, 11 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 1, 6 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{ 2, 3, 8 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{ 4, 5, 10 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 1, 6, 7 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{ 2, 3, 8, 9 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 2, .ports = &[_]u8{ 4, 5, 10, 11 } },
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 2, .ports = &[_]u8{0} },
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 2, .ports = &[_]u8{1} },
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 2, .ports = &[_]u8{6} },
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 2, .ports = &[_]u8{7} },
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 1 } },
+    .{ .nof_cdm_groups_without_data = 1, .nof_front_load_symbols = 2, .ports = &[_]u8{ 6, 7 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 1 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 2, 3 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 6, 7 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 8, 9 } },
+};
+
+const pdsch_ant_type2_len2_two_cw = [_]PdschAntennaPortMappingData{
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1, 2, 3, 4 } },
+    .{ .nof_cdm_groups_without_data = 3, .nof_front_load_symbols = 1, .ports = &[_]u8{ 0, 1, 2, 3, 4, 5 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 1, 2, 3, 6 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 1, 2, 3, 6, 8 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 1, 2, 3, 6, 7, 8 } },
+    .{ .nof_cdm_groups_without_data = 2, .nof_front_load_symbols = 2, .ports = &[_]u8{ 0, 1, 2, 3, 6, 7, 8, 9 } },
+};
+
+fn pdschAntennaPortMappingTableId(dmrs_cfg_type: u8, dmrs_max_len: u8, are_both_cws_enabled: bool) i32 {
+    if (dmrs_cfg_type == 1 and dmrs_max_len == 1) return 0;
+    if (dmrs_cfg_type == 1 and dmrs_max_len == 2) return if (are_both_cws_enabled) 2 else 1;
+    if (dmrs_cfg_type == 2 and dmrs_max_len == 1) return if (are_both_cws_enabled) 4 else 3;
+    if (dmrs_cfg_type == 2 and dmrs_max_len == 2) return if (are_both_cws_enabled) 6 else 5;
+    return -1;
+}
+
+fn pdschAntennaPortMappingTable(table_id: usize) []const PdschAntennaPortMappingData {
+    return switch (table_id) {
+        0 => pdsch_ant_type1_len1[0..],
+        1 => pdsch_ant_type1_len2_one_cw[0..],
+        2 => pdsch_ant_type1_len2_two_cw[0..],
+        3 => pdsch_ant_type2_len1_one_cw[0..],
+        4 => pdsch_ant_type2_len1_two_cw[0..],
+        5 => pdsch_ant_type2_len2_one_cw[0..],
+        6 => pdsch_ant_type2_len2_two_cw[0..],
+        else => unreachable,
+    };
+}
+
+pub export fn srsran_ran_zig_get_pdsch_antenna_port_mapping_table_id(
+    dmrs_cfg_type: u8,
+    dmrs_max_len: u8,
+    are_both_cws_enabled: u8,
+) callconv(.c) c_int {
+    const table_id = pdschAntennaPortMappingTableId(dmrs_cfg_type, dmrs_max_len, are_both_cws_enabled != 0);
+    if (table_id < 0) return -1;
+    return @intCast(table_id);
+}
+
+pub export fn srsran_ran_zig_select_pdsch_antenna_port_mapping(
+    dmrs_cfg_type: u8,
+    dmrs_max_len: u8,
+    are_both_cws_enabled: u8,
+    nof_layers: u32,
+    nof_dl_antenna_ports: u32,
+    out_opt: ?*PdschAntennaPortMappingRow,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 1;
+    out.* = std.mem.zeroes(PdschAntennaPortMappingRow);
+    if (nof_layers > nof_dl_antenna_ports) return 2;
+    const table_id = pdschAntennaPortMappingTableId(dmrs_cfg_type, dmrs_max_len, are_both_cws_enabled != 0);
+    if (table_id < 0) return 1;
+    const table = pdschAntennaPortMappingTable(@intCast(table_id));
+    for (table, 0..) |row, row_idx| {
+        if (@as(u32, @intCast(row.ports.len)) != nof_layers) continue;
+        var max_port: u8 = 0;
+        for (row.ports) |port| {
+            if (port > max_port) max_port = port;
+        }
+        if (@as(u32, max_port) < nof_dl_antenna_ports) {
+            var ports: [8]u8 = @splat(0);
+            for (row.ports, 0..) |port, port_idx| {
+                ports[port_idx] = port;
+            }
+            out.* = .{
+                .nof_dmrs_cdm_groups_without_data = row.nof_cdm_groups_without_data,
+                .nof_front_load_symbols = row.nof_front_load_symbols,
+                .nof_ports = @intCast(row.ports.len),
+                .ports = ports,
+                .row_index = @intCast(row_idx),
+                .table_id = @intCast(table_id),
+            };
+            return 0;
+        }
+    }
+    return 3;
+}

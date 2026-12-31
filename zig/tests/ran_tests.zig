@@ -808,3 +808,52 @@ test "M11 PRACH preamble information" {
     try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_prach_preamble_short_info(3, 0, 0, &info));
     try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_prach_preamble_short_info(4, 4, 0, &info));
 }
+
+test "M11 PDSCH antenna port mapping" {
+    var row: ran.PdschAntennaPortMappingRow = undefined;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_pdsch_antenna_port_mapping_table_id(1, 1, 0));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_pdsch_antenna_port_mapping_table_id(1, 2, 0));
+    try std.testing.expectEqual(@as(c_int, 2), ran.srsran_ran_zig_get_pdsch_antenna_port_mapping_table_id(1, 2, 1));
+    try std.testing.expectEqual(@as(c_int, 3), ran.srsran_ran_zig_get_pdsch_antenna_port_mapping_table_id(2, 1, 0));
+    try std.testing.expectEqual(@as(c_int, 4), ran.srsran_ran_zig_get_pdsch_antenna_port_mapping_table_id(2, 1, 1));
+    try std.testing.expectEqual(@as(c_int, 5), ran.srsran_ran_zig_get_pdsch_antenna_port_mapping_table_id(2, 2, 0));
+    try std.testing.expectEqual(@as(c_int, 6), ran.srsran_ran_zig_get_pdsch_antenna_port_mapping_table_id(2, 2, 1));
+    try std.testing.expectEqual(@as(c_int, -1), ran.srsran_ran_zig_get_pdsch_antenna_port_mapping_table_id(3, 1, 0));
+
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_select_pdsch_antenna_port_mapping(1, 1, 0, 2, 8, &row));
+    try std.testing.expectEqual(@as(u32, 0), row.table_id);
+    try std.testing.expectEqual(@as(u32, 2), row.row_index);
+    try std.testing.expectEqual(@as(u32, 1), row.nof_dmrs_cdm_groups_without_data);
+    try std.testing.expectEqual(@as(u32, 1), row.nof_front_load_symbols);
+    try std.testing.expectEqual(@as(u32, 2), row.nof_ports);
+    try std.testing.expectEqual(@as(u8, 0), row.ports[0]);
+    try std.testing.expectEqual(@as(u8, 1), row.ports[1]);
+
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_select_pdsch_antenna_port_mapping(2, 2, 1, 7, 12, &row));
+    try std.testing.expectEqual(@as(u32, 6), row.table_id);
+    try std.testing.expectEqual(@as(u32, 4), row.row_index);
+    try std.testing.expectEqual(@as(u32, 2), row.nof_dmrs_cdm_groups_without_data);
+    try std.testing.expectEqual(@as(u32, 2), row.nof_front_load_symbols);
+    try std.testing.expectEqual(@as(u32, 7), row.nof_ports);
+    try std.testing.expectEqual(@as(u8, 0), row.ports[0]);
+    try std.testing.expectEqual(@as(u8, 1), row.ports[1]);
+    try std.testing.expectEqual(@as(u8, 2), row.ports[2]);
+    try std.testing.expectEqual(@as(u8, 3), row.ports[3]);
+    try std.testing.expectEqual(@as(u8, 6), row.ports[4]);
+    try std.testing.expectEqual(@as(u8, 7), row.ports[5]);
+    try std.testing.expectEqual(@as(u8, 8), row.ports[6]);
+
+    try std.testing.expectEqual(@as(c_int, 3), ran.srsran_ran_zig_select_pdsch_antenna_port_mapping(1, 2, 1, 1, 4, &row));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_select_pdsch_antenna_port_mapping(2, 2, 0, 4, 4, &row));
+    try std.testing.expectEqual(@as(u32, 5), row.table_id);
+    try std.testing.expectEqual(@as(u32, 10), row.row_index);
+    try std.testing.expectEqual(@as(u32, 4), row.nof_ports);
+    try std.testing.expectEqual(@as(u32, 2), row.nof_dmrs_cdm_groups_without_data);
+    try std.testing.expectEqual(@as(u32, 1), row.nof_front_load_symbols);
+    try std.testing.expectEqual(@as(u8, 0), row.ports[0]);
+    try std.testing.expectEqual(@as(u8, 1), row.ports[1]);
+    try std.testing.expectEqual(@as(u8, 2), row.ports[2]);
+    try std.testing.expectEqual(@as(u8, 3), row.ports[3]);
+    try std.testing.expectEqual(@as(c_int, 2), ran.srsran_ran_zig_select_pdsch_antenna_port_mapping(1, 1, 0, 5, 4, &row));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_select_pdsch_antenna_port_mapping(3, 1, 0, 1, 4, &row));
+}

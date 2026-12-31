@@ -694,6 +694,26 @@ int srsran_ran_zig_get_prach_preamble_short_info(uint8_t format,
                                                    uint8_t last_occasion,
                                                    struct srsran_ran_zig_prach_preamble_info* out);
 
+/* PDSCH antenna port mapping tables/row selection (TS38.212 7.3.1.2.2). */
+struct srsran_ran_zig_pdsch_antenna_port_mapping_row {
+    uint32_t nof_dmrs_cdm_groups_without_data;
+    uint32_t nof_front_load_symbols;
+    uint32_t nof_ports;
+    uint8_t  ports[8];
+    uint32_t row_index;
+    uint32_t table_id;
+};
+int srsran_ran_zig_get_pdsch_antenna_port_mapping_table_id(uint8_t dmrs_cfg_type,
+                                                            uint8_t dmrs_max_len,
+                                                            uint8_t are_both_cws_enabled);
+/* Returns 0 on success, 1 invalid config, 2 nof_layers > nof_dl_antenna_ports, 3 no matching row. */
+int srsran_ran_zig_select_pdsch_antenna_port_mapping(uint8_t dmrs_cfg_type,
+                                                      uint8_t dmrs_max_len,
+                                                      uint8_t are_both_cws_enabled,
+                                                      uint32_t nof_layers,
+                                                      uint32_t nof_dl_antenna_ports,
+                                                      struct srsran_ran_zig_pdsch_antenna_port_mapping_row* out);
+
 #ifdef __cplusplus
 }
 #endif
