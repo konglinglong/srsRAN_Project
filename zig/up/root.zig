@@ -390,6 +390,117 @@ pub export fn srsran_up_zig_gtpu_decode_header(
     return 1;
 }
 
+pub export fn srsran_up_zig_gtpu_encode_ie_recovery(
+    restart_counter: u8,
+    out: ?[*]u8,
+    out_cap: usize,
+) callconv(.c) u32 {
+    const o = out orelse return 0;
+    if (out_cap < 2) return 0;
+    o[0] = 14;
+    o[1] = restart_counter;
+    return 2;
+}
+
+pub export fn srsran_up_zig_gtpu_encode_ie_private_extension(
+    extension_identifier: u16,
+    value: ?[*]const u8,
+    value_len: usize,
+    out: ?[*]u8,
+    out_cap: usize,
+) callconv(.c) u32 {
+    const o = out orelse return 0;
+    const total: usize = 1 + 2 + 2 + value_len;
+    if (total > out_cap or total > 0xffff or total > std.math.maxInt(u32)) return 0;
+    if (value_len > 0 and value == null) return 0;
+    o[0] = 255;
+    const length: u32 = @intCast(value_len + 2);
+    o[1] = @intCast((length >> 8) & 0xff);
+    o[2] = @intCast(length & 0xff);
+    o[3] = @intCast((extension_identifier >> 8) & 0xff);
+    o[4] = @intCast(extension_identifier & 0xff);
+    if (value) |v| {
+        @memcpy(o[5 .. 5 + value_len], v[0..value_len]);
+    }
+    return @intCast(total);
+}
+
+pub export fn srsran_up_zig_gtpu_read_teid(
+    bytes: ?[*]const u8,
+    len: usize,
+    out_teid: ?*u32,
+) callconv(.c) u32 {
+    const o = out_teid orelse return 0;
+    const b = bytes orelse return 0;
+    if (len < 8) return 0;
+    o.* = (@as(u32, b[4]) << 24) | (@as(u32, b[5]) << 16) | (@as(u32, b[6]) << 8) | @as(u32, b[7]);
+    return 1;
+}
+
+pub const GtpuErrorIndication = extern struct {
+    code: u32,
+    bad_ie_type: u32,
+    teid_i: u32,
+    peer_addr_len: u32,
+    peer_addr: [16]u8,
+};
+
+pub export fn srsran_up_zig_gtpu_decode_error_indication(
+    bytes: ?[*]const u8,
+    len: usize,
+    out: ?*GtpuErrorIndication,
+) callconv(.c) u32 {
+    const o = out orelse return 5;
+    o.* = .{
+        .code = 0,
+        .bad_ie_type = 0,
+        .teid_i = 0,
+        .peer_addr_len = 0,
+        .peer_addr = [_]u8{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+    };
+    const b = bytes orelse return 5;
+    if (len == 0) {
+        o.code = 1;
+        return 1;
+    }
+    if (b[0] != 16) {
+        o.bad_ie_type = b[0];
+        o.code = 1;
+        return 1;
+    }
+    if (len < 5) {
+        o.code = 2;
+        return 2;
+    }
+    o.teid_i = (@as(u32, b[1]) << 24) | (@as(u32, b[2]) << 16) | (@as(u32, b[3]) << 8) | @as(u32, b[4]);
+    if (len < 6) {
+        o.code = 1;
+        return 1;
+    }
+    if (b[5] != 133) {
+        o.bad_ie_type = b[5];
+        o.code = 1;
+        return 1;
+    }
+    if (len < 8) {
+        o.code = 3;
+        return 3;
+    }
+    const peer_len: u32 = (@as(u32, b[6]) << 8) | @as(u32, b[7]);
+    if (peer_len != 4 and peer_len != 16) {
+        o.peer_addr_len = peer_len;
+        o.code = 4;
+        return 4;
+    }
+    o.peer_addr_len = peer_len;
+    if (len < 8 + peer_len) {
+        o.code = 5;
+        return 5;
+    }
+    @memcpy(o.peer_addr[0..peer_len], b[8 .. 8 + peer_len]);
+    return 0;
+}
+
 pub export fn srsran_up_zig_gtpu_flags_valid(version: u32, protocol_type: u32, n_pdu: c_int) callconv(.c) u32 {
     return if (version == 1 and protocol_type == 1 and n_pdu == 0) 1 else 0;
 }

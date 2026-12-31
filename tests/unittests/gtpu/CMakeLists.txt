@@ -26,6 +26,10 @@ add_executable(gtpu_test gtpu_test.cpp)
 target_link_libraries(gtpu_test srsran_gtpu srsran_support srslog gtest gtest_main)
 gtest_discover_tests(gtpu_test)
 
+add_executable(gtpu_ie_test gtpu_ie_test.cpp)
+target_link_libraries(gtpu_ie_test srsran_gtpu srsran_support srslog gtest gtest_main)
+gtest_discover_tests(gtpu_ie_test)
+
 add_executable(gtpu_demux_test gtpu_demux_test.cpp)
 target_link_libraries(gtpu_demux_test srsran_gtpu srsran_support srslog gtest gtest_main)
 gtest_discover_tests(gtpu_demux_test)

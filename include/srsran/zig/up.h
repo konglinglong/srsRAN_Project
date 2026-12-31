@@ -156,6 +156,27 @@ uint32_t srsran_up_zig_gtpu_encode_header(const srsran_up_zig_gtpu_header_encode
                                           size_t   out_cap);
 uint32_t srsran_up_zig_gtpu_decode_header(const uint8_t* bytes, size_t len, srsran_up_zig_gtpu_header_info* out);
 
+/* GTP-U information elements and TEID/error-indication parsing. */
+uint32_t srsran_up_zig_gtpu_encode_ie_recovery(uint8_t restart_counter, uint8_t* out, size_t out_cap);
+uint32_t srsran_up_zig_gtpu_encode_ie_private_extension(uint16_t extension_identifier,
+                                                        const uint8_t* value,
+                                                        size_t         value_len,
+                                                        uint8_t*       out,
+                                                        size_t         out_cap);
+uint32_t srsran_up_zig_gtpu_read_teid(const uint8_t* bytes, size_t len, uint32_t* out_teid);
+
+typedef struct {
+    uint32_t code;
+    uint32_t bad_ie_type;
+    uint32_t teid_i;
+    uint32_t peer_addr_len;
+    uint8_t  peer_addr[16];
+} srsran_up_zig_gtpu_error_indication;
+
+uint32_t srsran_up_zig_gtpu_decode_error_indication(const uint8_t* bytes,
+                                                    size_t         len,
+                                                    srsran_up_zig_gtpu_error_indication* out);
+
 /* M7 gateway / CU-UP integration helpers. */
 uint32_t srsran_up_zig_gateway_udp_pdu_too_long(uint32_t pdu_len, uint32_t max_len);
 uint32_t srsran_up_zig_gateway_udp_segment_limit_reached(uint32_t segment_index, uint32_t max_segments);

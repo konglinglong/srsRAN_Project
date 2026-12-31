@@ -157,18 +157,42 @@ bool srsran::gtpu_write_header(byte_buffer& pdu, const gtpu_header& header, gtpu
 
 bool srsran::gtpu_write_ie_recovery(byte_buffer& pdu, gtpu_ie_recovery& ie_recovery, gtpu_tunnel_logger& logger)
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  uint8_t        bytes[2] = {};
+  const uint32_t len      = srsran_up_zig_gtpu_encode_ie_recovery(ie_recovery.restart_counter, bytes, sizeof(bytes));
+  if (len != 2) {
+    return false;
+  }
+  return pdu.append(span<const uint8_t>(bytes, len));
+#else
+
   logger.log_debug("Writing IE recovery. restart_counter={}", ie_recovery.restart_counter);
   bit_encoder enc{pdu};
   bool        pack_ok = true;
   pack_ok &= enc.pack(static_cast<uint8_t>(gtpu_information_element_type::recovery), 8); // type
   pack_ok &= enc.pack(ie_recovery.restart_counter, 8);                                   // restart counter
   return pack_ok;
+#endif
 }
 
 bool srsran::gtpu_write_ie_private_extension(byte_buffer&               pdu,
                                              gtpu_ie_private_extension& ie_priv_ext,
                                              gtpu_tunnel_logger&        logger)
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  const uint8_t* value     = ie_priv_ext.extension_value.empty() ? nullptr : ie_priv_ext.extension_value.data();
+  uint8_t        bytes[5 + GTPU_PRIVATE_EXTENSION_VALUE_LENGTH] = {};
+  const uint32_t len = srsran_up_zig_gtpu_encode_ie_private_extension(ie_priv_ext.extension_identifier,
+                                                                      value,
+                                                                      ie_priv_ext.extension_value.size(),
+                                                                      bytes,
+                                                                      sizeof(bytes));
+  if (len == 0) {
+    return false;
+  }
+  return pdu.append(span<const uint8_t>(bytes, len));
+#else
+
   logger.log_debug("Writing IE private extension.");
   bit_encoder enc{pdu};
   bool        pack_ok = true;
@@ -179,8 +203,10 @@ bool srsran::gtpu_write_ie_private_extension(byte_buffer&               pdu,
     pack_ok &= enc.pack(v, 8);
   }
   return pack_ok;
+#endif
 }
 
+#ifndef SRSRAN_USE_ZIG_UP
 static bool gtpu_read_ie_type(gtpu_information_element_type& ie_type, bit_decoder& dec, srslog::basic_logger& logger)
 {
   bool read_ok = true;
@@ -222,8 +248,27 @@ gtpu_read_ie_gtpu_peer_address(gtpu_ie_gtpu_peer_address& ie, bit_decoder& dec, 
   return read_ok;
 }
 
+#endif
+
 bool srsran::gtpu_read_teid(uint32_t& teid, const byte_buffer& pdu, srslog::basic_logger& logger)
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  if (pdu.length() < GTPU_BASE_HEADER_LEN) {
+    logger.error(pdu.begin(), pdu.end(), "GTP-U PDU is too small. pdu_len={}", pdu.length());
+    return false;
+  }
+  uint8_t  bytes[8] = {};
+  for (size_t i = 0; i != sizeof(bytes); ++i) {
+    bytes[i] = pdu[i];
+  }
+  uint32_t read_teid = 0;
+  if (srsran_up_zig_gtpu_read_teid(bytes, sizeof(bytes), &read_teid) == 0) {
+    return false;
+  }
+  teid = read_teid;
+  return true;
+#else
+
   if (pdu.length() < GTPU_BASE_HEADER_LEN) {
     logger.error(pdu.begin(), pdu.end(), "GTP-U PDU is too small. pdu_len={}", pdu.length());
     return false;
@@ -236,6 +281,7 @@ bool srsran::gtpu_read_teid(uint32_t& teid, const byte_buffer& pdu, srslog::basi
     ++pdu_reader;
   }
   return true;
+#endif
 }
 
 bool srsran::gtpu_dissect_pdu(gtpu_dissected_pdu& dissected_pdu, byte_buffer raw_pdu, gtpu_tunnel_logger& logger)
@@ -569,6 +615,48 @@ bool srsran::gtpu_read_msg_error_indication(gtpu_msg_error_indication& error_ind
                                             const byte_buffer&         pdu,
                                             srslog::basic_logger&      logger)
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  uint8_t bytes[24] = {};
+  const size_t copy_len = pdu.length() < sizeof(bytes) ? pdu.length() : sizeof(bytes);
+  for (size_t i = 0; i != copy_len; ++i) {
+    bytes[i] = pdu[i];
+  }
+  srsran_up_zig_gtpu_error_indication result{};
+  srsran_up_zig_gtpu_decode_error_indication(bytes, copy_len, &result);
+  switch (result.code) {
+    case 0:
+      break;
+    case 1:
+      logger.error("Unexpected or misplaced IE type in error indication. ie_type={}", result.bad_ie_type);
+      return false;
+    case 3:
+      logger.warning("Failed to read IE GTP-U peer address: Cannot read length.");
+      return false;
+    case 4:
+      logger.warning("Failed to read IE GTP-U peer address: Invalid length={}.", result.peer_addr_len);
+      return false;
+    default:
+      return false;
+  }
+  error_indication.teid_i.teid_i = result.teid_i;
+  if (result.peer_addr_len == 4) {
+    gtpu_ie_gtpu_peer_address::ipv4_addr_t addr = {};
+    for (size_t i = 0; i != 4; ++i) {
+      addr[i] = result.peer_addr[i];
+    }
+    error_indication.gtpu_peer_address.gtpu_peer_address = addr;
+  } else if (result.peer_addr_len == 16) {
+    gtpu_ie_gtpu_peer_address::ipv6_addr_t addr = {};
+    for (size_t i = 0; i != 16; ++i) {
+      addr[i] = result.peer_addr[i];
+    }
+    error_indication.gtpu_peer_address.gtpu_peer_address = addr;
+  } else {
+    return false;
+  }
+  return true;
+#else
+
   bool                          read_ok = true;
   bit_decoder                   decoder = bit_decoder{pdu};
   gtpu_information_element_type ie_type = {};
@@ -592,6 +680,7 @@ bool srsran::gtpu_read_msg_error_indication(gtpu_msg_error_indication& error_ind
   // TODO: Read optional private extension
 
   return read_ok;
+#endif
 }
 
 static uint16_t gtpu_get_length(const gtpu_header& header, const byte_buffer& sdu)

@@ -289,3 +289,68 @@ test "M11 GTP-U base and optional header encode/decode" {
     try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_decode_header(&buf, 7, &out));
     try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_encode_header(&info, &buf, 8));
 }
+
+test "M11 GTP-U IE recovery/private extension/error indication" {
+    var buf = [_]u8{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    try std.testing.expectEqual(@as(u32, 2), up.srsran_up_zig_gtpu_encode_ie_recovery(0, &buf, buf.len));
+    try std.testing.expectEqualSlices(u8, &.{ 0x0e, 0x00 }, buf[0..2]);
+    try std.testing.expectEqual(@as(u32, 2), up.srsran_up_zig_gtpu_encode_ie_recovery(7, &buf, buf.len));
+    try std.testing.expectEqualSlices(u8, &.{ 0x0e, 0x07 }, buf[0..2]);
+
+    const value = [_]u8{0xab};
+    try std.testing.expectEqual(
+        @as(u32, 6),
+        up.srsran_up_zig_gtpu_encode_ie_private_extension(0x1234, &value, value.len, &buf, buf.len),
+    );
+    try std.testing.expectEqualSlices(u8, &.{ 0xff, 0x00, 0x03, 0x12, 0x34, 0xab }, buf[0..6]);
+    try std.testing.expectEqual(
+        @as(u32, 0),
+        up.srsran_up_zig_gtpu_encode_ie_private_extension(0x1234, &value, value.len, &buf, 5),
+    );
+
+    const hdr = [_]u8{ 0x30, 0xff, 0x00, 0x00, 0x01, 0x02, 0x03, 0x04 };
+    var teid: u32 = 0;
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_gtpu_read_teid(&hdr, hdr.len, &teid));
+    try std.testing.expectEqual(@as(u32, 0x01020304), teid);
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_read_teid(&hdr, 7, &teid));
+
+    const err_v4 = [_]u8{
+        0x10, 0x01, 0x02, 0x03, 0x04, 0x85, 0x00, 0x04, 0x0a, 0x35, 0x01, 0x02,
+    };
+    var info: up.GtpuErrorIndication = undefined;
+    try std.testing.expectEqual(
+        @as(u32, 0),
+        up.srsran_up_zig_gtpu_decode_error_indication(&err_v4, err_v4.len, &info),
+    );
+    try std.testing.expectEqual(@as(u32, 0x01020304), info.teid_i);
+    try std.testing.expectEqual(@as(u32, 4), info.peer_addr_len);
+    try std.testing.expectEqualSlices(u8, &.{ 0x0a, 0x35, 0x01, 0x02 }, info.peer_addr[0..4]);
+
+    const err_v6 = [_]u8{
+        0x10, 0x00, 0x00, 0x00, 0x01, 0x85, 0x00, 0x10, 0x20, 0x01, 0x0d, 0xb8, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01,
+    };
+    try std.testing.expectEqual(
+        @as(u32, 0),
+        up.srsran_up_zig_gtpu_decode_error_indication(&err_v6, err_v6.len, &info),
+    );
+    try std.testing.expectEqual(@as(u32, 16), info.peer_addr_len);
+    try std.testing.expectEqualSlices(
+        u8,
+        &.{ 0x20, 0x01, 0x0d, 0xb8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01 },
+        info.peer_addr[0..16],
+    );
+
+    const bad_type = [_]u8{ 0x11, 0, 0, 0, 0 };
+    try std.testing.expectEqual(
+        @as(u32, 1),
+        up.srsran_up_zig_gtpu_decode_error_indication(&bad_type, bad_type.len, &info),
+    );
+    try std.testing.expectEqual(@as(u32, 0x11), info.bad_ie_type);
+    const bad_len = [_]u8{ 0x10, 0, 0, 0, 1, 0x85, 0x00, 0x03 };
+    try std.testing.expectEqual(
+        @as(u32, 4),
+        up.srsran_up_zig_gtpu_decode_error_indication(&bad_len, bad_len.len, &info),
+    );
+    try std.testing.expectEqual(@as(u32, 3), info.peer_addr_len);
+}
