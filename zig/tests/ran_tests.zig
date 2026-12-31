@@ -911,3 +911,30 @@ test "M11 UCI Part 2 size calculator" {
         ran.srsran_ran_zig_uci_part2_get_size(&payload_words, 1, 4, @as([*]const ran.UciPart2Entry, @ptrCast(&entry)), 1, &size),
     );
 }
+
+test "M11 DRX valid tables" {
+    var len: u32 = 0;
+    const long_cycle = ran.srsran_ran_zig_drx_valid_long_cycle_values(&len);
+    try std.testing.expectEqual(@as(u32, 20), len);
+    try std.testing.expectEqual(@as(u64, 10), long_cycle.?[0]);
+    try std.testing.expectEqual(@as(u64, 640), long_cycle.?[13]);
+    try std.testing.expectEqual(@as(u64, 10240), long_cycle.?[19]);
+
+    const on_duration = ran.srsran_ran_zig_drx_valid_on_duration_timer_values(&len);
+    try std.testing.expectEqual(@as(u32, 24), len);
+    try std.testing.expectEqual(@as(u64, 1), on_duration.?[0]);
+    try std.testing.expectEqual(@as(u64, 1600), on_duration.?[23]);
+
+    const inactivity = ran.srsran_ran_zig_drx_valid_inactivity_timer_values(&len);
+    try std.testing.expectEqual(@as(u32, 23), len);
+    try std.testing.expectEqual(@as(u64, 0), inactivity.?[0]);
+    try std.testing.expectEqual(@as(u64, 750), inactivity.?[19]);
+    try std.testing.expectEqual(@as(u64, 2560), inactivity.?[22]);
+
+    const retx = ran.srsran_ran_zig_drx_valid_retx_timer_values(&len);
+    try std.testing.expectEqual(@as(u32, 17), len);
+    try std.testing.expectEqual(@as(u64, 0), retx.?[0]);
+    try std.testing.expectEqual(@as(u64, 33), retx.?[8]);
+    try std.testing.expectEqual(@as(u64, 320), retx.?[16]);
+    try std.testing.expect(ran.srsran_ran_zig_drx_valid_long_cycle_values(null) == null);
+}

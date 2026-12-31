@@ -733,6 +733,12 @@ int srsran_ran_zig_uci_part2_get_size(const uint64_t* payload_words,
                                        uint32_t        nof_entries,
                                        uint32_t*       out_size);
 
+/* DRX valid timer/cycle value tables (TS38.331). Returned pointers have static lifetime. */
+const uint64_t* srsran_ran_zig_drx_valid_long_cycle_values(uint32_t* out_len);
+const uint64_t* srsran_ran_zig_drx_valid_on_duration_timer_values(uint32_t* out_len);
+const uint64_t* srsran_ran_zig_drx_valid_inactivity_timer_values(uint32_t* out_len);
+const uint64_t* srsran_ran_zig_drx_valid_retx_timer_values(uint32_t* out_len);
+
 #ifdef __cplusplus
 }
 #endif
