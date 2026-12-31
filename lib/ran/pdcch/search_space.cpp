@@ -25,6 +25,9 @@
 #include "srsran/ran/pdcch/aggregation_level.h"
 #include "srsran/ran/pdcch/pdcch_type0_css_coreset_config.h"
 #include "srsran/ran/pdcch/pdcch_type0_css_occasions.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -33,7 +36,8 @@ search_space_configuration::search_space_configuration(nr_band            band,
                                                        subcarrier_spacing ssb_scs,
                                                        unsigned           coreset0_index,
                                                        unsigned           search_space0_index) :
-  id(to_search_space_id(0)), cs_id(to_coreset_id(0)), dci_fmt(common_dci_format{.f0_0_and_f1_0 = true})
+  id(to_search_space_id(0)), cs_id(to_coreset_id(0)), dci_fmt(common_dci_format{
+.f0_0_and_f1_0 = true})
 {
   const pdcch_type0_css_coreset_description cset0_desc =
       pdcch_type0_css_coreset_get(band, ssb_scs, common_scs, coreset0_index, 0);
@@ -43,6 +47,38 @@ search_space_configuration::search_space_configuration(nr_band            band,
                                                       .ss_zero_index    = static_cast<uint8_t>(search_space0_index),
                                                       .nof_symb_coreset = cset0_desc.nof_symb_coreset});
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_search_space0_params params{};
+  params.numerology_mu       = static_cast<uint8_t>(to_numerology_value(common_scs));
+  params.coreset0_nof_rb     = cset0_desc.nof_rb_coreset;
+  params.coreset0_nof_symb   = cset0_desc.nof_symb_coreset;
+  params.ss0_offset          = static_cast<uint32_t>(ss0_occasion.offset);
+  params.ss0_m               = ss0_occasion.M;
+  for (unsigned i = 0; i != ss0_occasion.start_symbol.size(); ++i) {
+    params.ss0_start_symbol[i] = ss0_occasion.start_symbol[i];
+  }
+  params.nof_ss0_start_symbols = static_cast<uint8_t>(ss0_occasion.start_symbol.size());
+
+  srsran_ran_zig_search_space0_result result{};
+  const int rc = srsran_ran_zig_get_search_space0_config(&params, &result);
+  srsran_assert(rc != 0, "Invalid SearchSpace#0 configuration.");
+
+  nof_candidates = {result.nof_candidates[0],
+                    result.nof_candidates[1],
+                    result.nof_candidates[2],
+                    result.nof_candidates[3],
+                    result.nof_candidates[4]};
+  monitoring_slot_periodicity = result.monitoring_slot_periodicity;
+  duration = result.duration;
+  for (unsigned ssb_idx = 0; ssb_idx < MAX_NUM_BEAMS; ++ssb_idx) {
+    monitoring_slot_offset.push_back(slot_point{params.numerology_mu, result.monitoring_slot_offset[ssb_idx]});
+  }
+  for (unsigned ssb_idx = 0; ssb_idx < MAX_NUM_BEAMS; ++ssb_idx) {
+    search_space_configuration::monitoring_symbols_within_slot_t symbols_within_slot(NOF_OFDM_SYM_PER_SLOT_NORMAL_CP);
+    symbols_within_slot.set(result.monitoring_symbol[ssb_idx], true);
+    monitoring_symbols_within_slot.push_back(symbols_within_slot);
+  }
+#else
   // TS 38.213, Table 10.1-1 - CCE aggregation levels and maximum number of PDCCH candidates per CCE aggregation level
   // for CSS sets configured by searchSpace-SIB1.
   const unsigned cset0_nof_cces =
@@ -72,6 +108,7 @@ search_space_configuration::search_space_configuration(nr_band            band,
     symbols_within_slot.set(ss0_occasion.start_symbol[ssb_idx % ss0_occasion.start_symbol.size()], true);
     monitoring_symbols_within_slot.push_back(symbols_within_slot);
   }
+#endif
 }
 
 search_space_configuration::search_space_configuration(

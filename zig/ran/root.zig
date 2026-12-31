@@ -2893,6 +2893,61 @@ pub export fn srsran_ran_zig_get_ptrs_pattern(
     return 1;
 }
 
+pub const SearchSpace0Params = extern struct {
+    numerology_mu: u8,
+    coreset0_nof_rb: u8,
+    coreset0_nof_symb: u8,
+    ss0_offset: u32,
+    ss0_m: f64,
+    ss0_start_symbol: [2]u32,
+    nof_ss0_start_symbols: u8,
+};
+
+pub const SearchSpace0Result = extern struct {
+    nof_candidates: [5]u8,
+    monitoring_slot_periodicity: u32,
+    duration: u32,
+    monitoring_slot_offset: [8]u32,
+    monitoring_symbol: [8]u32,
+};
+
+pub export fn srsran_ran_zig_get_search_space0_config(
+    params: ?*const SearchSpace0Params,
+    out_opt: ?*SearchSpace0Result,
+) callconv(.c) c_int {
+    const p = params orelse return 0;
+    const out = out_opt orelse return 0;
+    out.* = .{
+        .nof_candidates = .{ 0, 0, 0, 0, 0 },
+        .monitoring_slot_periodicity = 0,
+        .duration = 0,
+        .monitoring_slot_offset = .{ 0, 0, 0, 0, 0, 0, 0, 0 },
+        .monitoring_symbol = .{ 0, 0, 0, 0, 0, 0, 0, 0 },
+    };
+    if (p.numerology_mu >= 5) return 0;
+    if (p.coreset0_nof_rb == 0 or p.coreset0_nof_symb == 0) return 0;
+    if (p.nof_ss0_start_symbols == 0 or p.nof_ss0_start_symbols > 2) return 0;
+
+    const nof_cces: u32 = (@as(u32, p.coreset0_nof_rb) * @as(u32, p.coreset0_nof_symb)) / 6;
+    var lidx: u32 = 2;
+    while (lidx < 5) : (lidx += 1) {
+        out.nof_candidates[lidx] = @intCast(nof_cces / (@as(u32, 1) << @intCast(lidx)));
+    }
+    out.monitoring_slot_periodicity = (@as(u32, 1) << @intCast(p.numerology_mu)) * 20;
+    out.duration = 2;
+    var ssb_idx: u32 = 0;
+    while (ssb_idx < 8) : (ssb_idx += 1) {
+        out.monitoring_slot_offset[ssb_idx] = srsran_ran_zig_get_type0_pdcch_css_n0(
+            @floatFromInt(p.ss0_offset),
+            p.ss0_m,
+            p.numerology_mu,
+            ssb_idx,
+        );
+        out.monitoring_symbol[ssb_idx] = p.ss0_start_symbol[ssb_idx % p.nof_ss0_start_symbols];
+    }
+    return 1;
+}
+
 pub const PdcchCoresetParams = extern struct {
     ssb_scs: u8,
     pdcch_scs: u8,

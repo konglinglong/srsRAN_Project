@@ -502,6 +502,26 @@ struct srsran_ran_zig_srs_information_result {
 int srsran_ran_zig_get_srs_information(const struct srsran_ran_zig_srs_information_params* params,
                                         struct srsran_ran_zig_srs_information_result* out);
 
+/* Type0-PDCCH CSS SearchSpace#0 derived configuration. */
+struct srsran_ran_zig_search_space0_params {
+    uint8_t numerology_mu;
+    uint8_t coreset0_nof_rb;
+    uint8_t coreset0_nof_symb;
+    uint32_t ss0_offset;
+    double   ss0_m;
+    uint32_t ss0_start_symbol[2];
+    uint8_t  nof_ss0_start_symbols;
+};
+struct srsran_ran_zig_search_space0_result {
+    uint8_t  nof_candidates[5];
+    uint32_t monitoring_slot_periodicity;
+    uint32_t duration;
+    uint32_t monitoring_slot_offset[8];
+    uint32_t monitoring_symbol[8];
+};
+int srsran_ran_zig_get_search_space0_config(const struct srsran_ran_zig_search_space0_params* params,
+                                             struct srsran_ran_zig_search_space0_result* out);
+
 /* Type0-PDCCH CSS CORESET configuration lookup. */
 struct srsran_ran_zig_pdcch_coreset_params {
     uint8_t ssb_scs;

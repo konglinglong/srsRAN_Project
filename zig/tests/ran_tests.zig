@@ -672,3 +672,35 @@ test "M11 SRS information calculation" {
     p.configuration_index = 64;
     try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_srs_information(&p, &r));
 }
+
+test "M11 SearchSpace#0 configuration" {
+    var p = ran.SearchSpace0Params{
+        .numerology_mu = 0,
+        .coreset0_nof_rb = 24,
+        .coreset0_nof_symb = 2,
+        .ss0_offset = 0,
+        .ss0_m = 1.0,
+        .ss0_start_symbol = .{ 0, 0 },
+        .nof_ss0_start_symbols = 1,
+    };
+    var r: ran.SearchSpace0Result = undefined;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_search_space0_config(&p, &r));
+    try std.testing.expectEqualSlices(u8, &.{ 0, 0, 2, 1, 0 }, r.nof_candidates[0..5]);
+    try std.testing.expectEqual(@as(u32, 20), r.monitoring_slot_periodicity);
+    try std.testing.expectEqual(@as(u32, 2), r.duration);
+    try std.testing.expectEqualSlices(u32, &.{ 0, 1, 2, 3, 4, 5, 6, 7 }, r.monitoring_slot_offset[0..8]);
+    try std.testing.expectEqualSlices(u32, &.{ 0, 0, 0, 0, 0, 0, 0, 0 }, r.monitoring_symbol[0..8]);
+
+    p.numerology_mu = 1;
+    p.ss0_m = 0.5;
+    p.ss0_start_symbol = .{ 0, 2 };
+    p.nof_ss0_start_symbols = 2;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_search_space0_config(&p, &r));
+    try std.testing.expectEqualSlices(u8, &.{ 0, 0, 2, 1, 0 }, r.nof_candidates[0..5]);
+    try std.testing.expectEqual(@as(u32, 40), r.monitoring_slot_periodicity);
+    try std.testing.expectEqualSlices(u32, &.{ 0, 0, 1, 1, 2, 2, 3, 3 }, r.monitoring_slot_offset[0..8]);
+    try std.testing.expectEqualSlices(u32, &.{ 0, 2, 0, 2, 0, 2, 0, 2 }, r.monitoring_symbol[0..8]);
+
+    p.numerology_mu = 5;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_search_space0_config(&p, &r));
+}
