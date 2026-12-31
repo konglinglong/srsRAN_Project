@@ -2912,6 +2912,146 @@ pub export fn srsran_apps_zig_validate_du_high_pdcch_coreset0(
 }
 
 // ---------------------------------------------------------------------------
+// DU-high PUCCH resource computation
+// ---------------------------------------------------------------------------
+
+pub const DuHighPucchResourceParams = extern struct {
+    has_srs_period: u32,
+    max_srs_symbols_per_slot: u32,
+    f0f1_format: u32,
+    f2f3f4_format: u32,
+    res_set_size: u32,
+    nof_cell_res_set_configs: u32,
+    nof_cell_sr_resources: u32,
+    nof_cell_csi_resources: u32,
+    f0_intraslot_freq_hopping: u32,
+    f1_enable_occ: u32,
+    f1_nof_cyclic_shifts: u32,
+    f1_intraslot_freq_hopping: u32,
+    f2_max_rbs: u32,
+    f2_max_payload: u32,
+    f2_intraslot_freq_hopping: u32,
+    f3_max_rbs: u32,
+    f3_max_payload: u32,
+    f3_intraslot_freq_hopping: u32,
+    f4_max_payload: u32,
+    f4_intraslot_freq_hopping: u32,
+    nof_antennas_dl: u32,
+    nof_crbs: u32,
+    skip_prb_usage_check: u32,
+};
+
+pub const DuHighPucchResourceResult = extern struct {
+    code: u32,
+};
+
+fn ceilF32ToU32(value: f32) u32 {
+    return @intFromFloat(@ceil(value));
+}
+
+pub export fn srsran_apps_zig_validate_du_high_pucch_resources(
+    params: ?*const DuHighPucchResourceParams,
+    result: ?*DuHighPucchResourceResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0 };
+    const max_srs_symbols: u32 = if (p.has_srs_period != 0) p.max_srs_symbols_per_slot else 0;
+    if (max_srs_symbols > 14) {
+        out.code = 255;
+        return 0;
+    }
+    const max_nof_pucch_symbols: u32 = 14 - max_srs_symbols;
+    const total_f0f1: u32 = p.res_set_size * p.nof_cell_res_set_configs + p.nof_cell_sr_resources;
+    var nof_f0_f1_rbs: u32 = 0;
+    if (p.f0f1_format == 0) {
+        const nof_f0_per_block: u32 = max_nof_pucch_symbols / 2;
+        if (nof_f0_per_block == 0) {
+            out.code = 255;
+            return 0;
+        }
+        nof_f0_f1_rbs = ceilF32ToU32(@as(f32, @floatFromInt(total_f0f1)) / @as(f32, @floatFromInt(nof_f0_per_block)));
+        if (p.f0_intraslot_freq_hopping != 0) {
+            nof_f0_f1_rbs = ceilF32ToU32(@as(f32, @floatFromInt(nof_f0_f1_rbs)) / 2.0) * 2;
+        }
+    } else {
+        const nof_occ_codes: u32 = if (p.f1_enable_occ != 0) max_nof_pucch_symbols / 2 else 1;
+        const nof_f1_per_block: u32 = nof_occ_codes * p.f1_nof_cyclic_shifts;
+        if (nof_f1_per_block == 0) {
+            out.code = 255;
+            return 0;
+        }
+        nof_f0_f1_rbs = ceilF32ToU32(@as(f32, @floatFromInt(total_f0f1)) / @as(f32, @floatFromInt(nof_f1_per_block)));
+        if (p.f1_intraslot_freq_hopping != 0) {
+            nof_f0_f1_rbs = ceilF32ToU32(@as(f32, @floatFromInt(nof_f0_f1_rbs)) / 2.0) * 2;
+        }
+    }
+
+    const nof_res_f2_f3_f4: u32 = p.res_set_size * p.nof_cell_res_set_configs + p.nof_cell_csi_resources;
+    var nof_f2_f3_f4_rbs: u32 = 0;
+    var max_payload: u32 = 0;
+    switch (p.f2f3f4_format) {
+        2 => {
+            const nof_blocks: u32 = max_nof_pucch_symbols / 2;
+            if (nof_blocks == 0) {
+                out.code = 255;
+                return 0;
+            }
+            nof_f2_f3_f4_rbs = ceilF32ToU32(@as(f32, @floatFromInt(nof_res_f2_f3_f4)) / @as(f32, @floatFromInt(nof_blocks))) *
+                p.f2_max_rbs;
+            if (p.f2_intraslot_freq_hopping != 0) {
+                nof_f2_f3_f4_rbs = ceilF32ToU32(@as(f32, @floatFromInt(nof_f2_f3_f4_rbs)) / 2.0) * 2;
+            }
+            max_payload = p.f2_max_payload;
+        },
+        3 => {
+            nof_f2_f3_f4_rbs = nof_res_f2_f3_f4 * p.f3_max_rbs;
+            if (p.f3_intraslot_freq_hopping != 0) {
+                nof_f2_f3_f4_rbs = ceilF32ToU32(@as(f32, @floatFromInt(nof_f2_f3_f4_rbs)) / 2.0) * 2;
+            }
+            max_payload = p.f3_max_payload;
+        },
+        4 => {
+            nof_f2_f3_f4_rbs = nof_res_f2_f3_f4;
+            if (p.f4_intraslot_freq_hopping != 0) {
+                nof_f2_f3_f4_rbs = ceilF32ToU32(@as(f32, @floatFromInt(nof_f2_f3_f4_rbs)) / 2.0) * 2;
+            }
+            max_payload = p.f4_max_payload;
+        },
+        else => {
+            out.code = 1;
+            return 0;
+        },
+    }
+
+    if (p.nof_antennas_dl == 1 and max_payload < 4) {
+        out.code = 2;
+        return 0;
+    }
+    if (p.nof_antennas_dl == 2 and max_payload < 7) {
+        out.code = 3;
+        return 0;
+    }
+    if (p.nof_antennas_dl == 4 and max_payload < 11) {
+        out.code = 4;
+        return 0;
+    }
+    if (p.skip_prb_usage_check == 0) {
+        if (p.nof_crbs == 0) {
+            out.code = 255;
+            return 0;
+        }
+        const used: f32 = @as(f32, @floatFromInt(nof_f0_f1_rbs + nof_f2_f3_f4_rbs));
+        const total: f32 = @as(f32, @floatFromInt(p.nof_crbs));
+        if (used / total >= 0.5) {
+            out.code = 5;
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

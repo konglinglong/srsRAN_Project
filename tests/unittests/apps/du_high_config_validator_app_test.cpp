@@ -557,3 +557,10 @@ TEST(du_high_config_validator_app_test, pucch_early_validation)
   config.cells_cfg[0].cell.pucch_cfg.pucch_resource_common = 3;
   EXPECT_TRUE(validate_du_high_config(config));
 }
+
+TEST(du_high_config_validator_app_test, pucch_resource_validation)
+{
+  du_high_unit_config config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.pucch_cfg.res_set_size = 50;
+  EXPECT_FALSE(validate_du_high_config(config));
+}

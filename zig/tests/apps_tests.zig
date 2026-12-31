@@ -1657,3 +1657,62 @@ test "M11 DU high PUCCH early and PDCCH CORESET#0 validation" {
     try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdcch_coreset0(&cs0, &cs0_res));
     try std.testing.expectEqual(@as(u32, 3), cs0_res.code);
 }
+
+test "M11 DU high PUCCH resource computation" {
+    var p = apps.DuHighPucchResourceParams{
+        .has_srs_period = 0,
+        .max_srs_symbols_per_slot = 0,
+        .f0f1_format = 1,
+        .f2f3f4_format = 2,
+        .res_set_size = 8,
+        .nof_cell_res_set_configs = 2,
+        .nof_cell_sr_resources = 8,
+        .nof_cell_csi_resources = 8,
+        .f0_intraslot_freq_hopping = 0,
+        .f1_enable_occ = 0,
+        .f1_nof_cyclic_shifts = 2,
+        .f1_intraslot_freq_hopping = 0,
+        .f2_max_rbs = 1,
+        .f2_max_payload = 10,
+        .f2_intraslot_freq_hopping = 0,
+        .f3_max_rbs = 1,
+        .f3_max_payload = 10,
+        .f3_intraslot_freq_hopping = 0,
+        .f4_max_payload = 10,
+        .f4_intraslot_freq_hopping = 0,
+        .nof_antennas_dl = 1,
+        .nof_crbs = 106,
+        .skip_prb_usage_check = 0,
+    };
+    var res: apps.DuHighPucchResourceResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_pucch_resources(&p, &res));
+    p.f2f3f4_format = 5;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pucch_resources(&p, &res));
+    try std.testing.expectEqual(@as(u32, 1), res.code);
+    p.f2f3f4_format = 2;
+    p.f2_max_payload = 3;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pucch_resources(&p, &res));
+    try std.testing.expectEqual(@as(u32, 2), res.code);
+    p.nof_antennas_dl = 2;
+    p.f2_max_payload = 6;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pucch_resources(&p, &res));
+    try std.testing.expectEqual(@as(u32, 3), res.code);
+    p.nof_antennas_dl = 4;
+    p.f2_max_payload = 10;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pucch_resources(&p, &res));
+    try std.testing.expectEqual(@as(u32, 4), res.code);
+    p.nof_antennas_dl = 1;
+    p.f2_max_payload = 10;
+    p.nof_crbs = 20;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pucch_resources(&p, &res));
+    try std.testing.expectEqual(@as(u32, 5), res.code);
+    p.skip_prb_usage_check = 1;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_pucch_resources(&p, &res));
+    p.skip_prb_usage_check = 0;
+    p.nof_crbs = 106;
+    p.has_srs_period = 1;
+    p.max_srs_symbols_per_slot = 2;
+    p.f0f1_format = 0;
+    p.f0_intraslot_freq_hopping = 1;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_pucch_resources(&p, &res));
+}

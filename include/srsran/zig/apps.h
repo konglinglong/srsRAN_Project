@@ -807,6 +807,41 @@ int32_t srsran_apps_zig_validate_du_high_pdcch_coreset0(
     const srsran_apps_zig_du_high_pdcch_coreset0_params* params,
     srsran_apps_zig_du_high_pdcch_coreset0_result*       result);
 
+/* DU-high PUCCH resource computation. */
+typedef struct {
+    uint32_t has_srs_period;
+    uint32_t max_srs_symbols_per_slot;
+    uint32_t f0f1_format;
+    uint32_t f2f3f4_format;
+    uint32_t res_set_size;
+    uint32_t nof_cell_res_set_configs;
+    uint32_t nof_cell_sr_resources;
+    uint32_t nof_cell_csi_resources;
+    uint32_t f0_intraslot_freq_hopping;
+    uint32_t f1_enable_occ;
+    uint32_t f1_nof_cyclic_shifts;
+    uint32_t f1_intraslot_freq_hopping;
+    uint32_t f2_max_rbs;
+    uint32_t f2_max_payload;
+    uint32_t f2_intraslot_freq_hopping;
+    uint32_t f3_max_rbs;
+    uint32_t f3_max_payload;
+    uint32_t f3_intraslot_freq_hopping;
+    uint32_t f4_max_payload;
+    uint32_t f4_intraslot_freq_hopping;
+    uint32_t nof_antennas_dl;
+    uint32_t nof_crbs;
+    uint32_t skip_prb_usage_check;
+} srsran_apps_zig_du_high_pucch_resource_params;
+
+typedef struct {
+    uint32_t code;
+} srsran_apps_zig_du_high_pucch_resource_result;
+
+int32_t srsran_apps_zig_validate_du_high_pucch_resources(
+    const srsran_apps_zig_du_high_pucch_resource_params* params,
+    srsran_apps_zig_du_high_pucch_resource_result*       result);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 

@@ -1066,6 +1066,115 @@ static bool validate_pucch_cell_unit_config(const du_high_unit_base_cell_config&
 
 #endif
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  const unsigned max_nof_srs_symbols =
+      config.srs_cfg.srs_period_ms.has_value() ? config.srs_cfg.max_nof_symbols_per_slot : 0U;
+  const unsigned max_nof_pucch_symbols = NOF_OFDM_SYM_PER_SLOT_NORMAL_CP - max_nof_srs_symbols;
+  const pucch_format f2f3f4_format    = pucch_f2f3f4_format(pucch_cfg.formats);
+  unsigned max_rbs     = 0;
+  unsigned max_payload = 0;
+  switch (f2f3f4_format) {
+    case pucch_format::FORMAT_2: {
+      constexpr unsigned pucch_f2_nof_symbols = 2U;
+      max_rbs =
+          pucch_cfg.f2_max_payload_bits.has_value()
+              ? get_pucch_format2_max_nof_prbs(pucch_cfg.f2_max_payload_bits.value(),
+                                               pucch_f2_nof_symbols,
+                                               to_max_code_rate_float(pucch_cfg.f2_max_code_rate))
+              : pucch_cfg.f2_max_nof_rbs;
+      max_payload = get_pucch_format2_max_payload(
+          max_rbs, pucch_f2_nof_symbols, to_max_code_rate_float(pucch_cfg.f2_max_code_rate));
+      break;
+    }
+    case pucch_format::FORMAT_3: {
+      const unsigned pucch_f3_nof_symbols = max_nof_pucch_symbols;
+      max_rbs =
+          pucch_cfg.f3_max_payload_bits.has_value()
+              ? get_pucch_format3_max_nof_prbs(pucch_cfg.f3_max_payload_bits.value(),
+                                               pucch_f3_nof_symbols,
+                                               to_max_code_rate_float(pucch_cfg.f3_max_code_rate),
+                                               false,
+                                               pucch_cfg.f3_additional_dmrs,
+                                               pucch_cfg.f3_pi2_bpsk)
+              : pucch_cfg.f3_max_nof_rbs;
+      max_payload = get_pucch_format3_max_payload(max_rbs,
+                                                  pucch_f3_nof_symbols,
+                                                  to_max_code_rate_float(pucch_cfg.f3_max_code_rate),
+                                                  false,
+                                                  pucch_cfg.f3_additional_dmrs,
+                                                  pucch_cfg.f3_pi2_bpsk);
+      break;
+    }
+    case pucch_format::FORMAT_4: {
+      const unsigned pucch_f4_nof_symbols = max_nof_pucch_symbols;
+      max_payload = get_pucch_format4_max_payload(pucch_f4_nof_symbols,
+                                                  to_max_code_rate_float(pucch_cfg.f4_max_code_rate),
+                                                  false,
+                                                  pucch_cfg.f4_additional_dmrs,
+                                                  pucch_cfg.f4_pi2_bpsk,
+                                                  static_cast<pucch_f4_occ_len>(pucch_cfg.f4_occ_length));
+      break;
+    }
+    default:
+      break;
+  }
+
+  const bool def_cfg_for_narrow_bw =
+      (config.channel_bw_mhz < bs_channel_bandwidth::MHz10 or
+       (config.tdd_ul_dl_cfg.has_value() and config.channel_bw_mhz <= bs_channel_bandwidth::MHz10)) and
+      pucch_cfg == du_high_unit_pucch_config{};
+
+  srsran_apps_zig_du_high_pucch_resource_params res_params{};
+  res_params.has_srs_period                  = config.srs_cfg.srs_period_ms.has_value() ? 1U : 0U;
+  res_params.max_srs_symbols_per_slot       = config.srs_cfg.max_nof_symbols_per_slot;
+  res_params.f0f1_format                    = static_cast<uint32_t>(pucch_f0f1_format(pucch_cfg.formats));
+  res_params.f2f3f4_format                  = static_cast<uint32_t>(f2f3f4_format);
+  res_params.res_set_size                   = pucch_cfg.res_set_size;
+  res_params.nof_cell_res_set_configs       = pucch_cfg.nof_cell_res_set_configs;
+  res_params.nof_cell_sr_resources          = pucch_cfg.nof_cell_sr_resources;
+  res_params.nof_cell_csi_resources         = pucch_cfg.nof_cell_csi_resources;
+  res_params.f0_intraslot_freq_hopping      = pucch_cfg.f0_intraslot_freq_hopping ? 1U : 0U;
+  res_params.f1_enable_occ                  = pucch_cfg.f1_enable_occ ? 1U : 0U;
+  res_params.f1_nof_cyclic_shifts           = pucch_cfg.f1_nof_cyclic_shifts;
+  res_params.f1_intraslot_freq_hopping      = pucch_cfg.f1_intraslot_freq_hopping ? 1U : 0U;
+  res_params.f2_max_rbs                     = f2f3f4_format == pucch_format::FORMAT_2 ? max_rbs : 0U;
+  res_params.f2_max_payload                 = f2f3f4_format == pucch_format::FORMAT_2 ? max_payload : 0U;
+  res_params.f2_intraslot_freq_hopping      = pucch_cfg.f2_intraslot_freq_hopping ? 1U : 0U;
+  res_params.f3_max_rbs                     = f2f3f4_format == pucch_format::FORMAT_3 ? max_rbs : 0U;
+  res_params.f3_max_payload                 = f2f3f4_format == pucch_format::FORMAT_3 ? max_payload : 0U;
+  res_params.f3_intraslot_freq_hopping      = pucch_cfg.f3_intraslot_freq_hopping ? 1U : 0U;
+  res_params.f4_max_payload                 = f2f3f4_format == pucch_format::FORMAT_4 ? max_payload : 0U;
+  res_params.f4_intraslot_freq_hopping      = pucch_cfg.f4_intraslot_freq_hopping ? 1U : 0U;
+  res_params.nof_antennas_dl                = config.nof_antennas_dl;
+  res_params.nof_crbs                       = nof_crbs;
+  res_params.skip_prb_usage_check           = def_cfg_for_narrow_bw ? 1U : 0U;
+
+  srsran_apps_zig_du_high_pucch_resource_result res_result{};
+  if (srsran_apps_zig_validate_du_high_pucch_resources(&res_params, &res_result) != 0) {
+    return true;
+  }
+  switch (res_result.code) {
+    case 1:
+      fmt::print("Invalid PUCCH format for Set Id 1.\n");
+      break;
+    case 2:
+      fmt::print("With the given parameters and 1 DL antenna, PUCCH F2 max payload must be at least 4 bits.\n");
+      break;
+    case 3:
+      fmt::print("With the given parameters and 2 DL antennas, PUCCH F2 max payload must be at least 7 bits.\n");
+      break;
+    case 4:
+      fmt::print("With the given parameters and 4 DL antennas, PUCCH F2 max payload must be at least 11 bits.\n");
+      break;
+    case 5:
+      fmt::print("With the given parameters, the number of PRBs for PUCCH exceeds the 50% of the BWP PRBs.\n");
+      break;
+    default:
+      break;
+  }
+  return false;
+}
+#else
   // The number of symbols reserved for PUCCH depends on whether the GNB uses (periodic) Sounding Reference Signals
   // (SRS).
   const unsigned max_nof_srs_symbols =
@@ -1218,6 +1327,8 @@ static bool validate_pucch_cell_unit_config(const du_high_unit_base_cell_config&
 
   return true;
 }
+
+#endif
 
 #ifdef SRSRAN_USE_ZIG_APPS
 static bool validate_srs_cell_unit_config(const du_high_unit_srs_config& config,
