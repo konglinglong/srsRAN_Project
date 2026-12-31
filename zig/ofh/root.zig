@@ -156,6 +156,83 @@ pub export fn srsran_ofh_zig_bfp_decompress_prb(
     return 1;
 }
 
+fn ofhRoundClampI16(value: f32) i16 {
+    const rounded = @round(value);
+    if (rounded >= 32767.0) return std.math.maxInt(i16);
+    if (rounded <= -32768.0) return std.math.minInt(i16);
+    return @intFromFloat(rounded);
+}
+
+pub export fn srsran_ofh_zig_none_compress(
+    out: ?[*]u8,
+    out_len: u32,
+    iq_data: ?[*]const u16,
+    iq_data_u16_len: u32,
+    nof_prbs: u32,
+    data_width: u32,
+    iq_scaling: f32,
+) callconv(.c) i32 {
+    if (out == null or iq_data == null or data_width == 0 or data_width > 16) return 0;
+    if (nof_prbs == 0) return 1;
+    const nof_u16_per_prb: u32 = ofh_nof_subcarriers_per_rb * 2;
+    if (iq_data_u16_len < nof_prbs * nof_u16_per_prb) return 0;
+    const prb_size: u32 = (ofh_nof_samples_per_prb * data_width + 7) / 8;
+    if (out_len < nof_prbs * prb_size) return 0;
+    const gain: f32 = @floatFromInt((@as(u32, 1) << @intCast(data_width - 1)) - 1);
+    const scale: f32 = gain * iq_scaling;
+    var rb: u32 = 0;
+    while (rb < nof_prbs) : (rb += 1) {
+        var conv: [ofh_nof_samples_per_prb]i16 = undefined;
+        var sample: u32 = 0;
+        while (sample < ofh_nof_samples_per_prb) : (sample += 1) {
+            const u16_idx: u32 = rb * nof_u16_per_prb + sample;
+            const bf16_bits: u16 = iq_data.?[u16_idx];
+            const f32_bits: u32 = @as(u32, bf16_bits) << 16;
+            const value: f32 = @bitCast(f32_bits);
+            conv[sample] = ofhRoundClampI16(value * scale);
+        }
+        const dst = out.? + rb * prb_size;
+        if (srsran_ofh_zig_pack_bits(dst, prb_size, &conv, ofh_nof_samples_per_prb, data_width) != 1) return 0;
+    }
+    return 1;
+}
+
+pub export fn srsran_ofh_zig_none_decompress(
+    out: ?[*]u16,
+    out_len_u16: u32,
+    input: ?[*]const u8,
+    input_len: u32,
+    nof_prbs: u32,
+    data_width: u32,
+) callconv(.c) i32 {
+    if (out == null or input == null or data_width == 0 or data_width > 16) return 0;
+    if (nof_prbs == 0) return 1;
+    const nof_u16_per_prb: u32 = ofh_nof_subcarriers_per_rb * 2;
+    if (out_len_u16 < nof_prbs * nof_u16_per_prb) return 0;
+    const prb_size: u32 = (ofh_nof_samples_per_prb * data_width + 7) / 8;
+    if (input_len < nof_prbs * prb_size) return 0;
+    const gain: f32 = @floatFromInt((@as(u32, 1) << @intCast(data_width - 1)) - 1);
+    var rb: u32 = 0;
+    while (rb < nof_prbs) : (rb += 1) {
+        const src = input.? + rb * prb_size;
+        var i: u32 = 0;
+        while (i < ofh_nof_subcarriers_per_rb) : (i += 1) {
+            const read_pos: u32 = i * data_width * 2;
+            const re_raw: i32 = srsran_ofh_zig_unpack_bits(src, prb_size, read_pos, data_width);
+            const im_raw: i32 = srsran_ofh_zig_unpack_bits(src, prb_size, read_pos + data_width, data_width);
+            if (re_raw < 0 or im_raw < 0) return 0;
+            const re: i32 = ofhSignExtend(re_raw, data_width);
+            const im: i32 = ofhSignExtend(im_raw, data_width);
+            const re_scaled: f32 = @as(f32, @floatFromInt(re)) / gain;
+            const im_scaled: f32 = @as(f32, @floatFromInt(im)) / gain;
+            const out_idx: u32 = (rb * ofh_nof_subcarriers_per_rb + i) * 2;
+            out.?[out_idx] = ofhFloatToBf16Bits(re_scaled);
+            out.?[out_idx + 1] = ofhFloatToBf16Bits(im_scaled);
+        }
+    }
+    return 1;
+}
+
 pub export fn srsran_ofh_zig_prb_data_size(compr_type: u32, data_width: u32) callconv(.c) i32 {
     if (data_width > 16) return -1;
     const base: u32 = data_width * 3;

@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 #include "packing_utils_generic.h"
 #include "quantizer.h"
 #include "srsran/ofh/compression/compression_properties.h"
@@ -38,7 +41,9 @@ void iq_compression_none_impl::compress(span<uint8_t>                buffer,
                                         const ru_compression_params& params)
 {
   // Quantizer object.
+#ifndef SRSRAN_USE_ZIG_OFH
   quantizer q(params.data_width);
+#endif
 
   // Number of input PRBs.
   unsigned nof_prbs = (iq_data.size() / NOF_SUBCARRIERS_PER_RB);
@@ -48,6 +53,16 @@ void iq_compression_none_impl::compress(span<uint8_t>                buffer,
 
   srsran_assert(buffer.size() >= prb_size * nof_prbs, "Output buffer doesn't have enough space to decompress PRBs");
 
+#ifdef SRSRAN_USE_ZIG_OFH
+  const int32_t status = srsran_ofh_zig_none_compress(buffer.data(),
+                                                      static_cast<uint32_t>(buffer.size()),
+                                                      reinterpret_cast<const uint16_t*>(iq_data.data()),
+                                                      static_cast<uint32_t>(iq_data.size() * 2U),
+                                                      nof_prbs,
+                                                      params.data_width,
+                                                      iq_scaling);
+  srsran_assert(status == 1, "Zig OFH none compress failed with status {}", status);
+#else
   span<const bf16_t> float_samples(reinterpret_cast<const bf16_t*>(iq_data.data()), iq_data.size() * 2);
 
   unsigned in_sample_idx = 0;
@@ -66,6 +81,7 @@ void iq_compression_none_impl::compress(span<uint8_t>                buffer,
 
     in_sample_idx += (NOF_SUBCARRIERS_PER_RB * 2);
   }
+#endif
 }
 
 void iq_compression_none_impl::decompress(span<cbf16_t>                output,
@@ -73,7 +89,9 @@ void iq_compression_none_impl::decompress(span<cbf16_t>                output,
                                           const ru_compression_params& params)
 {
   // Quantizer object.
+#ifndef SRSRAN_USE_ZIG_OFH
   quantizer q(params.data_width);
+#endif
 
   // Number of output PRBs.
   unsigned nof_prbs = output.size() / NOF_SUBCARRIERS_PER_RB;
@@ -84,6 +102,15 @@ void iq_compression_none_impl::decompress(span<cbf16_t>                output,
   srsran_assert(
       input.size() >= nof_prbs * prb_size, "Input does not contain enough bytes to decompress {} PRBs", nof_prbs);
 
+#ifdef SRSRAN_USE_ZIG_OFH
+  const int32_t status = srsran_ofh_zig_none_decompress(reinterpret_cast<uint16_t*>(output.data()),
+                                                        static_cast<uint32_t>(output.size() * 2U),
+                                                        input.data(),
+                                                        static_cast<uint32_t>(input.size()),
+                                                        nof_prbs,
+                                                        params.data_width);
+  srsran_assert(status == 1, "Zig OFH none decompress failed with status {}", status);
+#else
   unsigned out_idx = 0;
   for (unsigned c_prb_idx = 0, e = nof_prbs; c_prb_idx != e; ++c_prb_idx) {
     span<const uint8_t> c_prb(&input[c_prb_idx * prb_size], prb_size);
@@ -96,6 +123,7 @@ void iq_compression_none_impl::decompress(span<cbf16_t>                output,
       output[out_idx++] = {q.to_float(re), q.to_float(im)};
     }
   }
+#endif
 }
 
 void iq_compression_none_impl::log_post_quantization_rms(span<const int16_t> samples)

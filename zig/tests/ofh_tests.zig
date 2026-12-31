@@ -421,3 +421,22 @@ test "M12 P9a OFH BFP per-PRB compress and decompress" {
     try std.testing.expect(dec_one[0] != 0);
     for (dec_one[2..24]) |v| try std.testing.expectEqual(@as(u16, 0), v);
 }
+
+test "M12 P9b OFH no-compression per-PRB compress and decompress" {
+    var input: [24]u16 = @splat(0);
+    input[0] = 0x3f80; // +1.0 bf16 real for sample 0
+    input[1] = 0x0000;
+    var out_buf: [64]u8 = @splat(0xAA);
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_none_compress(null, out_buf.len, &input, input.len, 1, 8, 1.0));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_none_compress(&out_buf, 23, &input, input.len, 1, 8, 1.0));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_none_compress(&out_buf, 24, &input, input.len, 1, 8, 1.0));
+    try std.testing.expectEqual(@as(u8, 0x7f), out_buf[0]);
+    for (out_buf[1..24]) |b| try std.testing.expectEqual(@as(u8, 0), b);
+
+    var dec: [24]u16 = @splat(0xAAAA);
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_none_decompress(null, dec.len, &out_buf, 24, 1, 8));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_none_decompress(&dec, dec.len, &out_buf, 24, 1, 8));
+    try std.testing.expectEqual(@as(u16, 0x3f80), dec[0]);
+    try std.testing.expectEqual(@as(u16, 0), dec[1]);
+    for (dec[2..24]) |v| try std.testing.expectEqual(@as(u16, 0), v);
+}

@@ -41,6 +41,21 @@ int32_t srsran_ofh_zig_bfp_decompress_prb(uint16_t*      out,
                                           uint32_t       comp_prb_len,
                                           uint32_t       data_width);
 
+/* No-compression per-PRB compress/decompress (quantize bf16 IQ to data_width bits or expand back). Return 1 on success. */
+int32_t srsran_ofh_zig_none_compress(uint8_t*        out,
+                                     uint32_t        out_len,
+                                     const uint16_t* iq_data,
+                                     uint32_t        iq_data_u16_len,
+                                     uint32_t        nof_prbs,
+                                     uint32_t        data_width,
+                                     float           iq_scaling);
+int32_t srsran_ofh_zig_none_decompress(uint16_t*      out,
+                                       uint32_t       out_len_u16,
+                                       const uint8_t* input,
+                                       uint32_t       input_len,
+                                       uint32_t       nof_prbs,
+                                       uint32_t       data_width);
+
 /* Returns number of bytes for one PRB (fragment calculator definition), or -1 on invalid arguments. */
 int32_t srsran_ofh_zig_prb_data_size(uint32_t compr_type, uint32_t data_width);
 
