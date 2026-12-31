@@ -46,3 +46,33 @@
 - 不要用 `zig build test -Dcmake=false` 取代提交前的 `zig build test`；前者只用于快速本地循环。
 - `build/`、`build-zig/`、`zig-out/`、`.zig-cache/` 是构建产物，不入库。
 - CI/其他机器如果 `/dev/shm` 较小或不可用，仍应能使用默认缓存路径；如需清理可删除 `/dev/shm/srsran-zig-*`。
+
+
+## 5. M11 批次化迁移与加速工作流建议
+
+当前 M11 已完成大量小切片，但剩余 1143 个自研 `.cpp` / 1061 个直接构建 C++ 对象仍未减少；建议后续从“单 helper 切片”切换为“模块批次 + 分层门禁 + cutover”。
+
+### 5.1 批次工作流
+1. 选一个目录/公开接口组（建议 5–20 个相关逻辑单元，而不是单个 helper）；
+2. 先列出该批次 C++ 测试 oracle、输入/输出 ABI、例外/错误语义与已知坑（位序、维度、截断、别名）；
+3. 统一设计一个精简 C ABI facade（优先 `(ptr,len)`/POD/句柄，避免 STL 与复杂布局）；
+4. Zig 侧实现 + 边界/属性测试；C++ 侧保留薄适配和 `#else` fallback；
+5. 批次内快速验证：`zig fmt --check`、`test-fast`（Debug/ReleaseSafe）、目标 Zig/C++ 测试、目标 fallback 构建；
+6. 批次完成后再跑完整门禁并单独提交文档/证据。
+
+### 5.2 加速手段
+- 用脚本自动抽取 C++ lookup 表/常量到 Zig，并保存输入 hash；
+- 优先复用既有 C++ 测试套件，不必要为每个 helper 新建 C++ 测试可执行文件；
+- 对数值/表/位图/解析器采用随机差分测试（Zig vs fallback）；
+- 将 `zig/ran/root.zig`、`zig/mac/root.zig` 按域拆分，公共逻辑放入共享 Zig 模块（参考 `zig/ran/tbs.zig`），避免重复表与链接顺序问题；
+- C ABI 结构体加入 `sizeof/offsetof` 静态检查，防止字段顺序/对齐/shadow 回归；
+- 文档证据按批次汇总，避免每微切片更新 6 份文档。
+
+### 5.3 门禁分层
+- 批次提交：快速门禁 + 受影响测试/fallback；
+- 模块/里程碑：M11 CTest、全 `ENABLE_ZIG_*=OFF` 全量相关测试、直接 `zig build gnb`、32 配置矩阵、aarch64 交叉 + native 恢复、ZeroMQ smoke；
+- 最终：全部自研逻辑迁移并完成 fallback cutover 后执行最终双 B210 32 分钟长稳（中间迭代不跑双 B210，保持 2026-12-31 策略）。
+
+### 5.4 退出与 cutover
+- 每个模块通过等价验证后，安排 cutover：移除或排除旧 C++ fallback 完整实现，只保留最小 ABI 适配（或按冻结白名单保留第三方/薄层），并记录 `direct_cpp_objects` 与 `unbranched_cpp` 下降；
+- 不以“是否有 `#ifdef` 分支”或“Zig 导出数”单独宣称进度；以真实迁入 Zig 的逻辑、覆盖测试与可观测的 C++ 对象/fallback 收敛为准。
