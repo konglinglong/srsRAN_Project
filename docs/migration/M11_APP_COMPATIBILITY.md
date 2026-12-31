@@ -5,8 +5,8 @@
 - 当前构建入口：
   - `./scripts/zig-fast.sh build test-fast`：Zig fmt + Zig 单测（253 测试声明）+ C++ ABI smoke。
   - `./scripts/zig-fast.sh build test`：CMake/C++ oracle 子集（196/196）。
-  - `./scripts/zig-fast.sh build gnb`：自 `1d4a537` 起**不调用 CMake**，由 `scripts/build_gnb_direct.py` 按 `zig/apps/cpp_build_manifest.txt` 直接调用系统 `ccache`/`c++`/`cc`/`ar` 编译剩余 C++ 并链接 Zig 静态库；主入口由 `zig/apps/gnb_main.zig` 经 C ABI `srsran_gnb_app_main` 调用。当前产物 1044 个 C++ 对象/192 个归档。
-  - 产物路径：`zig-out/bin/gnb`；同时复制到兼容路径 `build/apps/gnb/gnb`，保持 ZeroMQ/B210 脚本既有路径不变。M11 当前验证二进制 sha256 `ccd8646e...`。
+  - `./scripts/zig-fast.sh build gnb`：自 `1d4a537` 起**不调用 CMake**，由 `scripts/build_gnb_direct.py` 按 `zig/apps/cpp_build_manifest.txt` 直接调用系统 `ccache`/`c++`/`cc`/`ar` 编译剩余 C++ 并链接 Zig 静态库；主入口由 `zig/apps/gnb_main.zig` 经 C ABI `srsran_gnb_app_main` 调用。当前产物 1043 个 C++ 对象/192 个归档。
+  - 产物路径：`zig-out/bin/gnb`；同时复制到兼容路径 `build/apps/gnb/gnb`，保持 ZeroMQ/B210 脚本既有路径不变。M11 当前验证二进制 sha256 `e777f246...`。
 - Manifest 生成：`scripts/gen_cpp_build_manifest.py` 从 `ENABLE_ZIG_*=ON` 的 `build-zig/cmake/compile_commands.json` 与 gnb `link.txt` 生成 `zig/apps/cpp_build_manifest.txt`（当前 71 个 flags 组、1067 个 target-source、192 个归档）。构建目录产物仍不入库。
 - 静态 Zig 库：`zig-out/lib/libsrsran_apps_zig.a`（另有既有 `srsvec_zig`、`srsran_support_zig`、`srslog_zig`、`pcap_zig`、`config_zig`、`ran_zig`、`fapi_zig`、`proto_zig`、`up_zig`、`mac_zig`、`phy_zig`、`ofh_zig`、`radio_zig`）。
 - 当前仍保留自研 C++ 模块与第三方/生成代码；`zig build` 无 CMake 直接构建只解决了编排路径，物理删除 C++ 装配与全部自研 C++ 尚未完成。全 `ENABLE_ZIG_*=OFF` 的 CMake 回退构建路径继续保留。
@@ -31,8 +31,8 @@
   - Split 6 O-DU low：SDR RU variant 禁止 `zmq` driver；
   - CU-CP：AMF IP/TA/PLMN 唯一性与 slice 列表非空；mobility report config、cell/SSB、periodic report、external/local 字段集合与 neighbor 检查；PDCP 与 RLC AM/UM QoS 字段、timer 值表、window_size 边界检查；
   - DU-high：PCAP antenna/DLT、CSI-RS 周期、PDSCH/PUSCH MCS/RV/RB/rank/NTN/transform precoding、SRS 周期/符号/comb、UL common grant/PRB 距离检查；SRB1/2/3 与 QoS RLC AM/UM 字段、timer 值表、queue_size_bytes、window_size 边界检查；TDD pattern/总周期/CSI-RS 拟合、SIB scheduling/window/SIB19、slice PRB ratio、test-mode RI/DCI/告警检查、PRACH CFRA/preambles/port、NTN ECEF 检查、cell aggregation TAC/sector/RA window 与 cell pair 冲突检查；base-cell 标量、ARFCN/band 有效性、PDCCH dedicated CORESET#1/CSS DCI、CORESET#0 决策、PUCCH early SR/CSI/resource/common-format 以及 PUCCH F0/F1/F2/F3/F4 RB 资源/payload/PRB 使用率检查。
-- DU-low 配置翻译：cell pipeline 资源计算与 HAL bbdev 并发覆盖选择迁入 Zig，输出字段/原 warning 与 fallback 等价；CU-CP event-trigger report 分类/阈值映射与 QoS→PDCP/RLC 翻译迁入 Zig，C++ 保留诊断文本、默认列表与 fallback；PSUP DL PDU Session Information 头编解码与 GTP-U base/optional header 编解码迁入 `zig/up`，C++ 保留日志、extension container 读写、byte_buffer 追加及 fallback；RAN TDD active-symbol/find-next 计算、PDCCH CCE→PRB 映射、SCH segmentation、SRS bandwidth 配置表、VRB→PRB 交织映射、PT-RS pattern、Type0-PDCCH CSS occasion/n0、CORESET#0 配置查表、SRS information 与 SearchSpace#0 派生配置与 CSI report 配置 helper、PUSCH antenna port mapping、PRACH frequency mapping、PUSCH UCI beta offset、PRACH cyclic shifts、CSI-RS frequency allocation、SRS bandwidth configuration、resource allocation frequency、PBCH MIB pack、SSB mapping、SSB GSCN、PUSCH MCS config、PDSCH MCS config、SCH segmentation、CSI-RS config helpers、SSB frequency position generator、PDCCH CCE-to-PRB mapping 与 Type0-PDCCH CSS occasions 迁入 `zig/ran`（后十七者已物理删除对应 `.cpp`），C++ 保留结果映射与 fallback；DU-high RLC AM/NTN t-poll 阶梯、QoS item、PCCH、slice RRM 与 SRB 配置翻译迁入 `zig/apps`，C++ 保留诊断、NTN 最大 koffset 扫描、AM 子翻译与 fallback。
-- 配置解析中 `zig/config` 既有迁移与 M11 `zig/apps` 迁移叠加后，`configs/*` 全量样本 dryrun 退出码与 stdout/stderr 与 fallback 一致（32/32，`results_zmq/m11_final54/config_matrix.txt`）。
+- DU-low 配置翻译：cell pipeline 资源计算与 HAL bbdev 并发覆盖选择迁入 Zig，输出字段/原 warning 与 fallback 等价；CU-CP event-trigger report 分类/阈值映射与 QoS→PDCP/RLC 翻译迁入 Zig，C++ 保留诊断文本、默认列表与 fallback；PSUP DL PDU Session Information 头编解码与 GTP-U base/optional header 编解码迁入 `zig/up`，C++ 保留日志、extension container 读写、byte_buffer 追加及 fallback；RAN TDD active-symbol/find-next 计算、PDCCH CCE→PRB 映射、SCH segmentation、SRS bandwidth 配置表、VRB→PRB 交织映射、PT-RS pattern、Type0-PDCCH CSS occasion/n0、CORESET#0 配置查表、SRS information 与 SearchSpace#0 派生配置与 CSI report 配置 helper、PUSCH antenna port mapping、PRACH frequency mapping、PUSCH UCI beta offset、PRACH cyclic shifts、CSI-RS frequency allocation、SRS bandwidth configuration、resource allocation frequency、PBCH MIB pack、SSB mapping、SSB GSCN、PUSCH MCS config、PDSCH MCS config、SCH segmentation、CSI-RS config helpers、SSB frequency position generator、PDCCH CCE-to-PRB mapping、Type0-PDCCH CSS occasions 与 PDCCH candidates 迁入 `zig/ran`（后十八者已物理删除对应 `.cpp`），C++ 保留结果映射与 fallback；DU-high RLC AM/NTN t-poll 阶梯、QoS item、PCCH、slice RRM 与 SRB 配置翻译迁入 `zig/apps`，C++ 保留诊断、NTN 最大 koffset 扫描、AM 子翻译与 fallback。
+- 配置解析中 `zig/config` 既有迁移与 M11 `zig/apps` 迁移叠加后，`configs/*` 全量样本 dryrun 退出码与 stdout/stderr 与 fallback 一致（32/32，`results_zmq/m11_final55/config_matrix.txt`）。
 
 ## 4. 日志与指标兼容
 
@@ -43,7 +43,7 @@
 
 ## 5. 保留边界
 
-- C++：`main` 进程装配、CLI11 schema/YAML writer、app unit factories、事件循环/executor/timer、第三方 UHD/DPDK/ZeroMQ 适配，以及 gNB 日志初始化与组件启动顺序；直接构建仍编译剩余自研 C++ 对象（约 1126 个自研 `.cpp`，已物理删除 17 个 RAN `.cpp` 单元）。
+- C++：`main` 进程装配、CLI11 schema/YAML writer、app unit factories、事件循环/executor/timer、第三方 UHD/DPDK/ZeroMQ 适配，以及 gNB 日志初始化与组件启动顺序；直接构建仍编译剩余自研 C++ 对象（约 1125 个自研 `.cpp`，已物理删除 18 个 RAN `.cpp` 单元）。
 - 第三方/生成代码：CLI11、yaml-cpp、nlohmann::json、fmt、UHD、DPDK、ZeroMQ、ASN.1 生成代码。
-- 下游脚本：`run_zero_zmq_e2e.sh`、`run_b210_stability_m11.sh` 使用兼容路径 `build/apps/gnb/gnb` 与 `srsRAN_4G/build/srsue/src/srsue`。当前 ZeroMQ 证据在 `results_zmq/m11_final54/`；历史双 B210 32 分钟证据在 `results_b210_m11_stability_13669a3/`。
+- 下游脚本：`run_zero_zmq_e2e.sh`、`run_b210_stability_m11.sh` 使用兼容路径 `build/apps/gnb/gnb` 与 `srsRAN_4G/build/srsue/src/srsue`。当前 ZeroMQ 证据在 `results_zmq/m11_final55/`；历史双 B210 32 分钟证据在 `results_b210_m11_stability_13669a3/`。
 - 双 B210 长稳策略（2026-12-31）：中间迁移迭代不跑双 B210 长稳，仅保留 ZeroMQ 快速回归；最终双 B210 长稳在全部自研代码迁移到 Zig 后执行。
