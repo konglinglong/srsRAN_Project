@@ -23,6 +23,9 @@
 #include "vlan_ethernet_frame_decoder_impl.h"
 #include "../support/network_order_binary_deserializer.h"
 #include "ethernet_constants.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 
 using namespace srsran;
 using namespace ether;
@@ -31,6 +34,24 @@ static constexpr unsigned MIN_ETH_LEN = 64;
 
 span<const uint8_t> vlan_frame_decoder_impl::decode(span<const uint8_t> frame, vlan_frame_params& eth_params)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  srsran_ofh_zig_eth_header hdr = {};
+  if (srsran_ofh_zig_decode_eth_header(frame.data(), frame.size(), &hdr) == 0) {
+    logger.debug("Sector #{}: Dropped received Ethernet frame of size '{}' bytes as it is below the minimum allowed "
+                 "size of '{}' bytes",
+                 sector_id,
+                 frame.size(),
+                 MIN_ETH_LEN);
+    return {};
+  }
+
+  for (unsigned i = 0; i != ETH_ADDR_LEN; ++i) {
+    eth_params.mac_dst_address[i] = hdr.dst_mac[i];
+    eth_params.mac_src_address[i] = hdr.src_mac[i];
+  }
+  eth_params.eth_type = static_cast<uint16_t>(hdr.eth_type);
+  return frame.last(frame.size() - hdr.payload_offset);
+#else
   // Ethernet frames should include padding bytes up to the minimum length.
   if (SRSRAN_UNLIKELY(frame.size() < MIN_ETH_LEN)) {
     logger.debug("Sector #{}: Dropped received Ethernet frame of size '{}' bytes as it is below the minimum allowed "
@@ -51,4 +72,5 @@ span<const uint8_t> vlan_frame_decoder_impl::decode(span<const uint8_t> frame, v
   eth_params.eth_type = deserializer.read<uint16_t>();
 
   return frame.last(frame.size() - deserializer.get_offset());
+#endif
 }

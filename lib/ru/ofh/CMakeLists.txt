@@ -33,3 +33,7 @@ set(SOURCES
 
 add_library(srsran_ru_ofh STATIC ${SOURCES})
 target_link_libraries(srsran_ru_ofh srsran_ofh srsran_ofh_ethernet srsran_ofh_ecpri)
+if (ENABLE_ZIG_OFH)
+    target_compile_definitions(srsran_ru_ofh PRIVATE SRSRAN_USE_ZIG_OFH)
+    target_link_libraries(srsran_ru_ofh srsran_ofh_zig)
+endif()

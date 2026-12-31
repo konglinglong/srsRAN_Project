@@ -29,6 +29,10 @@ set(SOURCES
 
 add_library(srsran_ofh_ethernet STATIC ${SOURCES})
 target_link_libraries(srsran_ofh_ethernet srslog srsran_instrumentation)
+if (ENABLE_ZIG_OFH)
+    target_compile_definitions(srsran_ofh_ethernet PRIVATE SRSRAN_USE_ZIG_OFH)
+    target_link_libraries(srsran_ofh_ethernet srsran_ofh_zig)
+endif()
 
 if (DPDK_FOUND)
     add_subdirectory(dpdk)

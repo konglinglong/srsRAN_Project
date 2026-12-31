@@ -22,9 +22,15 @@
 
 #include "srsran/ofh/ofh_constants.h"
 #include "srsran/ru/ofh/ru_ofh_configuration.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/support/srsran_assert.h"
+#include "srsran/zig/ofh.h"
+#include <array>
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_OFH
 static bool check_compression_params(const ofh::ru_compression_params& params)
 {
   if (!(params.type == ofh::compression_type::none) && !(params.type == ofh::compression_type::BFP)) {
@@ -78,9 +84,52 @@ static bool check_eaxcs_id(const ofh::sector_configuration& config)
 
   return true;
 }
+#endif
 
 bool srsran::is_valid_ru_ofh_config(const ru_ofh_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  for (const auto& sector : config.sector_configs) {
+    const uint32_t compr_types[3] = {ofh::to_value(sector.ul_compression_params.type),
+                                     ofh::to_value(sector.dl_compression_params.type),
+                                     ofh::to_value(sector.prach_compression_params.type)};
+    const uint32_t compr_widths[3] = {sector.ul_compression_params.data_width,
+                                      sector.dl_compression_params.data_width,
+                                      sector.prach_compression_params.data_width};
+    std::array<uint32_t, 3 * ofh::MAX_NOF_SUPPORTED_EAXC> eaxcs{};
+    unsigned                                              nof_eaxcs = 0;
+    auto append = [&eaxcs, &nof_eaxcs](const auto& list) {
+      for (auto eaxc : list) {
+        srsran_assert(nof_eaxcs < eaxcs.size(), "Too many eAxC identifiers");
+        eaxcs[nof_eaxcs++] = eaxc;
+      }
+    };
+    append(sector.prach_eaxc);
+    append(sector.ul_eaxc);
+    append(sector.dl_eaxc);
+
+    uint32_t bad_value = 0;
+    int32_t  status = srsran_ofh_zig_ru_ofh_validate_sector(
+        compr_types, compr_widths, 3, eaxcs.data(), nof_eaxcs, &bad_value);
+    if (status == 1) {
+      fmt::println("Compression method '{}' is not supported. Valid values are [none,bfp]",
+                   to_string(static_cast<ofh::compression_type>(bad_value)));
+      return false;
+    }
+    if (status == 2) {
+      fmt::println("BFP compression bit width '{}' is not supported. Valid values are [8,9,12,14,16]", bad_value);
+      return false;
+    }
+    if (status == 3) {
+      fmt::println("Configured eAxC id '{}' is out of range. Valid range is [0-{}]",
+                   bad_value,
+                   ofh::MAX_SUPPORTED_EAXC_ID_VALUE - 1U);
+      return false;
+    }
+    srsran_assert(status == 0, "Invalid arguments passed to Zig RU OFH validator");
+  }
+  return true;
+#else
   for (const auto& sector : config.sector_configs) {
     if (!check_compression_params(sector.ul_compression_params)) {
       return false;
@@ -100,4 +149,5 @@ bool srsran::is_valid_ru_ofh_config(const ru_ofh_configuration& config)
   }
 
   return true;
+#endif
 }

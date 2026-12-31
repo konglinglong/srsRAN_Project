@@ -19,6 +19,9 @@
 #
 
 set_directory_properties(PROPERTIES LABELS "ofh")
+if (ENABLE_ZIG_OFH)
+    add_compile_definitions(SRSRAN_USE_ZIG_OFH)
+endif()
 
 add_executable(ofh_integration_test ofh_integration_test.cpp)
 target_link_libraries(ofh_integration_test

@@ -27,3 +27,7 @@ if (USE_PHY_TESTVECTORS)
   add_test_vector(ofh_compression_test ofh_compression_test_data.tar.gz "")
   gtest_discover_tests(ofh_compression_test)
 endif (USE_PHY_TESTVECTORS)
+
+add_executable(ofh_compression_helpers_test ofh_compression_helpers_test.cpp)
+target_link_libraries(ofh_compression_helpers_test srsran_ofh_compression srsvec srslog srsran_support gtest gtest_main)
+gtest_discover_tests(ofh_compression_helpers_test)

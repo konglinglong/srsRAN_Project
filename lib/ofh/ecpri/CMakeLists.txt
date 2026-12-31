@@ -25,3 +25,7 @@ set(SOURCES
 
 add_library(srsran_ofh_ecpri STATIC ${SOURCES})
 target_link_libraries(srsran_ofh_ecpri srslog)
+if (ENABLE_ZIG_OFH)
+    target_compile_definitions(srsran_ofh_ecpri PRIVATE SRSRAN_USE_ZIG_OFH)
+    target_link_libraries(srsran_ofh_ecpri srsran_ofh_zig)
+endif()

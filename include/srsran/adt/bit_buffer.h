@@ -148,6 +148,9 @@ public:
     return buffer[i_byte];
   }
 
+  /// Returns a read-only view over the underlying byte span.
+  span<const word_t> get_buffer() const { return buffer; }
+
 private:
   /// Data storage.
   span<const word_t> buffer;

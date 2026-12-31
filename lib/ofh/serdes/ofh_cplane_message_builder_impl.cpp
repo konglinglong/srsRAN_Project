@@ -23,9 +23,118 @@
 #include "ofh_cplane_message_builder_impl.h"
 #include "../support/network_order_binary_serializer.h"
 #include "ofh_cuplane_constants.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 
 using namespace srsran;
 using namespace ofh;
+
+/// Converts subcarrier spacing to one of the values defined in O-RAN.WG4.CUS, Table 7.5.2.13-3.
+static cplane_scs to_cplane_scs_value(subcarrier_spacing scs)
+{
+  switch (scs) {
+    case subcarrier_spacing::kHz15:
+      return cplane_scs::kHz15;
+    case subcarrier_spacing::kHz30:
+      return cplane_scs::kHz30;
+    case subcarrier_spacing::kHz60:
+      return cplane_scs::kHz60;
+    case subcarrier_spacing::kHz120:
+      return cplane_scs::kHz120;
+    default:
+      return cplane_scs::reserved;
+  }
+}
+
+#ifdef SRSRAN_USE_ZIG_OFH
+
+unsigned
+cplane_message_builder_impl::build_dl_ul_radio_channel_message(span<uint8_t>                          buffer,
+                                                               const cplane_section_type1_parameters& msg_params)
+{
+  uint8_t                       compr_buf[4] = {};
+  network_order_binary_serializer compr_serializer(compr_buf);
+  serialize_compression_header(compr_serializer, msg_params.compr_params, msg_params.radio_hdr.direction);
+
+  const cplane_common_section_0_1_3_5_fields& section = msg_params.section_fields.common_fields;
+  srsran_ofh_zig_cplane_type1_params          params{};
+  params.direction    = to_value(msg_params.radio_hdr.direction);
+  params.filter_index = to_value(msg_params.radio_hdr.filter_index);
+  params.sfn          = msg_params.radio_hdr.slot.sfn();
+  params.subframe     = msg_params.radio_hdr.slot.subframe_index();
+  params.slot_subframe = msg_params.radio_hdr.slot.subframe_slot_index();
+  params.start_symbol = msg_params.radio_hdr.start_symbol;
+  params.section_id   = section.section_id;
+  params.prb_start    = section.prb_start;
+  params.nof_prb      = section.nof_prb;
+  params.re_mask      = section.re_mask;
+  params.nof_symbols  = section.nof_symbols;
+  params.compr_hdr    = compr_buf[0];
+
+  int32_t written = srsran_ofh_zig_cplane_build_type1(buffer.data(), buffer.size(), &params);
+  srsran_assert(written > 0, "Zig C-Plane type 1 build failed");
+  return static_cast<unsigned>(written);
+}
+
+unsigned cplane_message_builder_impl::build_idle_guard_period_message(span<uint8_t>                          buffer,
+                                                                      const cplane_section_type0_parameters& msg_params)
+{
+  const cplane_common_section_0_1_3_5_fields& section = msg_params.section_fields.common_fields;
+  srsran_ofh_zig_cplane_type0_params          params{};
+  params.direction     = to_value(msg_params.radio_hdr.direction);
+  params.filter_index  = to_value(msg_params.radio_hdr.filter_index);
+  params.sfn           = msg_params.radio_hdr.slot.sfn();
+  params.subframe      = msg_params.radio_hdr.slot.subframe_index();
+  params.slot_subframe = msg_params.radio_hdr.slot.subframe_slot_index();
+  params.start_symbol  = msg_params.radio_hdr.start_symbol;
+  params.time_offset   = msg_params.time_offset;
+  params.scs           = to_value(to_cplane_scs_value(msg_params.scs));
+  params.section_id    = section.section_id;
+  params.prb_start     = section.prb_start;
+  params.nof_prb       = section.nof_prb;
+  params.re_mask       = section.re_mask;
+  params.nof_symbols   = section.nof_symbols;
+
+  int32_t written = srsran_ofh_zig_cplane_build_type0(buffer.data(), buffer.size(), &params);
+  srsran_assert(written > 0, "Zig C-Plane type 0 build failed");
+  return static_cast<unsigned>(written);
+}
+
+unsigned
+cplane_message_builder_impl::build_prach_mixed_numerology_message(span<uint8_t>                          buffer,
+                                                                  const cplane_section_type3_parameters& msg_params)
+{
+  uint8_t                          compr_buf[4] = {};
+  network_order_binary_serializer   compr_serializer(compr_buf);
+  serialize_compression_header(compr_serializer, msg_params.compr_params, msg_params.radio_hdr.direction);
+
+  const cplane_common_section_0_1_3_5_fields& section = msg_params.section_fields.common_fields;
+  srsran_ofh_zig_cplane_type3_params          params{};
+  params.direction        = to_value(msg_params.radio_hdr.direction);
+  params.filter_index     = to_value(msg_params.radio_hdr.filter_index);
+  params.sfn              = msg_params.radio_hdr.slot.sfn();
+  params.subframe         = msg_params.radio_hdr.slot.subframe_index();
+  params.slot_subframe    = msg_params.radio_hdr.slot.subframe_slot_index();
+  params.start_symbol     = msg_params.radio_hdr.start_symbol;
+  params.time_offset      = msg_params.time_offset;
+  params.scs              = to_value(msg_params.scs);
+  params.fft_size         = to_value(msg_params.fft_size);
+  params.cp_length        = msg_params.cpLength;
+  params.compr_hdr        = compr_buf[0];
+  params.section_id       = section.section_id;
+  params.prb_start        = section.prb_start;
+  params.nof_prb          = section.nof_prb;
+  params.re_mask          = section.re_mask;
+  params.nof_symbols      = section.nof_symbols;
+  params.frequency_offset = msg_params.section_fields.frequency_offset;
+
+  int32_t written = srsran_ofh_zig_cplane_build_type3(buffer.data(), buffer.size(), &params);
+  srsran_assert(written > 0, "Zig C-Plane type 3 build failed");
+  return static_cast<unsigned>(written);
+}
+
+#else
 
 /// Encodes and returns the frame structure field. It is comprised by 4 LSB bits storing subcarrier spacing and 4 MSB
 /// bits storing the FFT/iFFT size.
@@ -173,23 +282,6 @@ cplane_message_builder_impl::build_dl_ul_radio_channel_message(span<uint8_t>    
   return serializer.get_offset();
 }
 
-/// Converts subcarrier spacing to one of the values defined in O-RAN.WG4.CUS, Table 7.5.2.13-3.
-static cplane_scs to_cplane_scs_value(subcarrier_spacing scs)
-{
-  switch (scs) {
-    case subcarrier_spacing::kHz15:
-      return cplane_scs::kHz15;
-    case subcarrier_spacing::kHz30:
-      return cplane_scs::kHz30;
-    case subcarrier_spacing::kHz60:
-      return cplane_scs::kHz60;
-    case subcarrier_spacing::kHz120:
-      return cplane_scs::kHz120;
-    default:
-      return cplane_scs::reserved;
-  }
-}
-
 /// Encodes and returns the cpLength field as defined in O-RAN.WG4.CUS, 7.5.2.14. Returns 0 in case CP is configured via
 /// M-Plane.
 static uint16_t encode_cp_length(subcarrier_spacing scs, cyclic_prefix cp)
@@ -322,3 +414,5 @@ cplane_message_builder_impl::build_prach_mixed_numerology_message(span<uint8_t> 
 
   return serializer.get_offset();
 }
+
+#endif

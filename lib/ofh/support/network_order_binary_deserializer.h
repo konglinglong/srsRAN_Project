@@ -96,6 +96,9 @@ public:
   /// Returns the current offset.
   unsigned get_offset() const { return offset; }
 
+  /// Returns a view over the unconsumed bytes of the buffer without advancing the offset.
+  span<const uint8_t> get_view() const { return {ptr, size - offset}; }
+
   /// Returns the number of unconsumed bytes of the buffer.
   unsigned remaining_bytes() const { return size - offset; }
 

@@ -39,3 +39,7 @@ target_link_libraries(srsran_ofh_transmitter
         srsran_instrumentation
         srslog
         srsvec)
+if (ENABLE_ZIG_OFH)
+    target_compile_definitions(srsran_ofh_transmitter PRIVATE SRSRAN_USE_ZIG_OFH)
+    target_link_libraries(srsran_ofh_transmitter srsran_ofh_zig)
+endif()

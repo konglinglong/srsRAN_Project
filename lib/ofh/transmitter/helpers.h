@@ -25,6 +25,10 @@
 #include "srsran/ofh/transmitter/ofh_transmitter_configuration.h"
 #include "srsran/ran/cyclic_prefix.h"
 #include "srsran/ran/subcarrier_spacing.h"
+#include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 
 namespace srsran {
 namespace ofh {
@@ -41,12 +45,23 @@ inline unsigned calculate_nof_symbols_before_ota(cyclic_prefix                  
                                                  std::chrono::microseconds         processing_time,
                                                  const tx_window_timing_parameters tx_timing_params)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  int32_t result = srsran_ofh_zig_symbols_before_ota(get_nsymb_per_slot(cp),
+                                                     get_nof_slots_per_subframe(scs),
+                                                     static_cast<unsigned>(processing_time.count()),
+                                                     tx_timing_params.sym_cp_dl_end,
+                                                     tx_timing_params.sym_cp_ul_end,
+                                                     tx_timing_params.sym_up_dl_end);
+  srsran_assert(result >= 0, "Zig OFH symbols-before-OTA calculation failed");
+  return static_cast<unsigned>(result);
+#else
   unsigned nof_symbols = get_nsymb_per_slot(cp);
   auto     symbol_duration_ns =
       std::chrono::duration<double, std::nano>(1e6 / (nof_symbols * get_nof_slots_per_subframe(scs)));
   unsigned processing_time_in_symbols = std::max(1u, unsigned(std::floor(processing_time / symbol_duration_ns)));
 
   return processing_time_in_symbols + get_biggest_min_tx_parameter(tx_timing_params);
+#endif
 }
 
 } // namespace ofh

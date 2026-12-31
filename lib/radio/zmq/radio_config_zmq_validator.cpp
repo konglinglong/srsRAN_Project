@@ -23,9 +23,13 @@
 #include "radio_config_zmq_validator.h"
 #include "fmt/format.h"
 #include <regex>
+#ifdef SRSRAN_USE_ZIG_RADIO
+#include "../radio_zig_validation.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_RADIO
 static bool validate_clock_sources(const radio_configuration::clock_sources& sources)
 {
   if (sources.clock != radio_configuration::clock_sources::source::DEFAULT) {
@@ -133,9 +137,70 @@ static bool validate_otw_format(radio_configuration::over_the_wire_format otw_fo
 
   return true;
 }
+#endif
 
 bool radio_config_zmq_config_validator::is_configuration_valid(const radio_configuration::radio& config) const
 {
+#ifdef SRSRAN_USE_ZIG_RADIO
+  radio_zig_detail::flattened_config flat;
+  radio_zig_detail::flatten_config(config, flat);
+  srsran_radio_zig_result result = {};
+  int32_t                code = srsran_radio_zig_validate_zmq(&flat.config, &result);
+  switch (code) {
+    case 0:
+      return true;
+    case 1:
+      fmt::print("Only 'default' clock source is available.\n");
+      return false;
+    case 2:
+      fmt::print("Only 'default' sync source is available.\n");
+      return false;
+    case 3:
+      fmt::print("Transmit and receive number of streams must be equal.\n");
+      return false;
+    case 4:
+      fmt::print("At least one transmit and one receive stream must be configured.\n");
+      return false;
+    case 5:
+      fmt::print("Streams must contain at least one channel.\n");
+      return false;
+    case 6:
+      fmt::print("The center frequency must be non-zero, NAN nor infinite.\n");
+      return false;
+    case 7:
+      fmt::print("The custom LO frequency is not currently supported.\n");
+      return false;
+    case 8:
+      fmt::print("Channel gain must not be NAN nor infinite.\n");
+      return false;
+    case 9: {
+      std::string args(result.args ? result.args : "", result.args_len);
+      fmt::print("Channel arguments {} does not describe a valid TCP socket.\n", args);
+      return false;
+    }
+    case 10:
+      fmt::print("Stream arguments are not currently supported.\n");
+      return false;
+    case 11:
+      fmt::print("The sampling rate must be non-zero, NAN nor infinite.\n");
+      return false;
+    case 12:
+      fmt::print("The sampling rate must be greater than zero.\n");
+      return false;
+    case 13:
+      fmt::print("Only default OTW format is currently supported.\n");
+      return false;
+    case 14:
+      fmt::print("Discontinuous transmission modes are not supported by the ZMQ radio.\n");
+      return false;
+    case 15:
+      fmt::print("Power ramping is not supported by the ZMQ radio.\n");
+      return false;
+    default:
+      return false;
+  }
+#else
+
   if (!validate_clock_sources(config.clock)) {
     return false;
   }
@@ -181,4 +246,6 @@ bool radio_config_zmq_config_validator::is_configuration_valid(const radio_confi
   }
 
   return true;
+
+#endif
 }

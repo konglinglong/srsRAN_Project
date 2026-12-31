@@ -48,3 +48,7 @@ endif (${CMAKE_SYSTEM_PROCESSOR} MATCHES "aarch64")
 
 add_library(srsran_ofh_compression STATIC ${SOURCES})
 target_link_libraries(srsran_ofh_compression srsvec)
+if (ENABLE_ZIG_OFH)
+    target_compile_definitions(srsran_ofh_compression PRIVATE SRSRAN_USE_ZIG_OFH)
+    target_link_libraries(srsran_ofh_compression srsran_ofh_zig)
+endif()

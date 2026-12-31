@@ -26,9 +26,73 @@
 #include "srsran/ofh/compression/compression_properties.h"
 #include "srsran/ofh/compression/iq_compressor.h"
 #include "srsran/ran/resource_block.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 
 using namespace srsran;
 using namespace ofh;
+
+#ifdef SRSRAN_USE_ZIG_OFH
+
+unsigned uplane_message_builder_impl::build_message(span<uint8_t>                buffer,
+                                                    span<const cbf16_t>          iq_data,
+                                                    const uplane_message_params& params)
+{
+  srsran_assert(params.sect_type == section_type::type_1, "Unsupported section type");
+  srsran_assert(iq_data.size() == params.nof_prb * NOF_SUBCARRIERS_PER_RB,
+                "The number of PRBs derived from the IQ samples is '{}' and requested number of PRBs to pack is '{}'",
+                iq_data.size() / NOF_SUBCARRIERS_PER_RB,
+                params.nof_prb);
+
+  if (SRSRAN_UNLIKELY(logger.debug.enabled())) {
+    logger.debug("Packing '{}' PRBs inside a User-Plane message using compression type '{}' and bitwidth '{}'",
+                 params.nof_prb,
+                 to_string(params.compression_params.type),
+                 params.compression_params.data_width);
+  }
+
+  uint8_t                          compr_buf[4] = {};
+  network_order_binary_serializer  compr_serializer(compr_buf);
+  serialize_compression_header(compr_serializer, params.compression_params);
+  unsigned compr_len = compr_serializer.get_offset();
+  srsran_assert(compr_len <= 2, "Unsupported user compression header length");
+
+  bool     has_ud_comp_len =
+      ud_comp_length_support && (params.compression_params.type == compression_type::bfp_selective ||
+                                 params.compression_params.type == compression_type::mod_selective);
+  uint32_t ud_comp_len = 0;
+  if (has_ud_comp_len) {
+    units::bits prb_iq_data_size_bits(NOF_SUBCARRIERS_PER_RB * 2U * params.compression_params.data_width);
+    ud_comp_len = prb_iq_data_size_bits.round_up_to_bytes().value();
+  }
+
+  srsran_ofh_zig_uplane_header_params hdr_params{};
+  hdr_params.direction        = to_value(params.direction);
+  hdr_params.sfn              = params.slot.sfn();
+  hdr_params.subframe         = params.slot.subframe_index();
+  hdr_params.slot_subframe    = params.slot.subframe_slot_index();
+  hdr_params.symbol_id        = params.symbol_id;
+  hdr_params.start_prb        = params.start_prb;
+  hdr_params.nof_prb          = params.nof_prb;
+  hdr_params.compr_hdr_len    = compr_len;
+  hdr_params.compr_hdr[0]     = compr_buf[0];
+  hdr_params.compr_hdr[1]     = compr_buf[1];
+  hdr_params.has_ud_comp_len  = has_ud_comp_len ? 1U : 0U;
+  hdr_params.ud_comp_len      = ud_comp_len;
+
+  int32_t header_bytes = srsran_ofh_zig_uplane_build_header(buffer.data(), buffer.size(), &hdr_params);
+  srsran_assert(header_bytes > 0, "Zig U-Plane header build failed");
+
+  units::bytes prb_size           = get_compressed_prb_size(params.compression_params);
+  units::bytes bytes_to_serialize = prb_size * params.nof_prb;
+  span<uint8_t> iq_view           = buffer.subspan(static_cast<size_t>(header_bytes), bytes_to_serialize.value());
+  compressor.compress(iq_view, iq_data, params.compression_params);
+
+  return static_cast<unsigned>(header_bytes) + bytes_to_serialize.value();
+}
+
+#else
 
 /// Encodes data direction, payload version and filter index.
 static uint8_t encode_data_direction()
@@ -159,3 +223,5 @@ unsigned uplane_message_builder_impl::build_message(span<uint8_t>               
 
   return serializer.get_offset();
 }
+
+#endif

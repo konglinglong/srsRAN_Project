@@ -31,3 +31,7 @@ add_library(srsran_radio_zmq STATIC ${SOURCES_ZMQ})
 target_link_libraries(srsran_radio_zmq ${ZEROMQ_LIBRARIES} fmt srslog srsvec srsran_support)
 
 add_to_exported_libs(srsran_radio_zmq)
+if (ENABLE_ZIG_RADIO)
+    target_compile_definitions(srsran_radio_zmq PRIVATE SRSRAN_USE_ZIG_RADIO)
+    target_link_libraries(srsran_radio_zmq srsran_radio_zig)
+endif()

@@ -51,6 +51,14 @@ private:
   /// \return A span to the eCPRI payload on success, otherwise an empty span.
   virtual span<const uint8_t> decode_payload(span<const uint8_t> packet, packet_parameters& params) = 0;
 
+#ifdef SRSRAN_USE_ZIG_OFH
+  /// Decodes the packet using the Zig implementation. Returns an empty span on failure.
+  span<const uint8_t> decode_zig(span<const uint8_t> packet, packet_parameters& params);
+
+  /// Returns true when the decoder uses the payload size field from the eCPRI header.
+  virtual bool use_header_payload_size_field() const { return true; }
+#endif
+
 protected:
   srslog::basic_logger& logger;
   const unsigned        sector;
@@ -83,6 +91,9 @@ public:
 private:
   // See interface for documentation.
   span<const uint8_t> decode_payload(span<const uint8_t> packet, packet_parameters& params) override;
+#ifdef SRSRAN_USE_ZIG_OFH
+  bool use_header_payload_size_field() const override { return false; }
+#endif
 };
 
 } // namespace ecpri

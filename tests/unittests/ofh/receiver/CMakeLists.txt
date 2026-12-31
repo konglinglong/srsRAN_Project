@@ -55,4 +55,6 @@ gtest_discover_tests(ofh_uplane_rx_symbol_data_flow_writer_test)
 add_executable(ofh_sequence_id_checker_test ofh_sequence_id_checker_impl_test.cpp)
 target_link_libraries(ofh_sequence_id_checker_test srsran_support gtest gtest_main)
 gtest_discover_tests(ofh_sequence_id_checker_test)
-
+if (ENABLE_ZIG_OFH)
+    target_link_libraries(ofh_sequence_id_checker_test srsran_ofh_zig)
+endif()

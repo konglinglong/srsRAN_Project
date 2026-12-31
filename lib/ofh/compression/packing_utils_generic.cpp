@@ -21,12 +21,22 @@
  */
 
 #include "packing_utils_generic.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 
 using namespace srsran;
 using namespace ofh;
 
 void srsran::ofh::pack_bytes(bit_buffer& buffer, span<const int16_t> compressed_iq, unsigned iq_width)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  span<uint8_t> dst = buffer.get_buffer();
+  int32_t        status =
+      srsran_ofh_zig_pack_bits(dst.data(), dst.size(), compressed_iq.data(), compressed_iq.size(), iq_width);
+  srsran_assert(status == 1, "Zig OFH pack_bits failed with status {}", status);
+  return;
+#else
   static constexpr unsigned NUM_BITS_IN_BYTE = units::bytes(1).to_bits().value();
 
   unsigned start_pos = 0;
@@ -51,10 +61,17 @@ void srsran::ofh::pack_bytes(bit_buffer& buffer, span<const int16_t> compressed_
     unsigned nbits = NUM_BITS_IN_BYTE - start_pos % NUM_BITS_IN_BYTE;
     buffer.insert(uint8_t(0), start_pos, nbits);
   }
+#endif
 }
 
 int16_t srsran::ofh::unpack_bits(const bit_buffer_reader& buffer, unsigned offset, unsigned length)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  span<const uint8_t> src = buffer.get_buffer();
+  int32_t             value = srsran_ofh_zig_unpack_bits(src.data(), src.size(), offset, length);
+  srsran_assert(value >= 0, "Zig OFH unpack_bits failed with status {}", value);
+  return static_cast<int16_t>(value);
+#else
   static constexpr unsigned NUM_BITS_IN_BYTE = units::bytes(1).to_bits().value();
 
   int16_t  value             = 0;
@@ -73,4 +90,5 @@ int16_t srsran::ofh::unpack_bits(const bit_buffer_reader& buffer, unsigned offse
     bits_left_to_read = 0;
   }
   return value;
+#endif
 }

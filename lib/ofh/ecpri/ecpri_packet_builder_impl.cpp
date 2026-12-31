@@ -24,6 +24,9 @@
 #include "../support/network_order_binary_serializer.h"
 #include "srsran/ofh/ecpri/ecpri_constants.h"
 #include "srsran/ofh/ecpri/ecpri_packet_properties.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 
 using namespace srsran;
 using namespace ecpri;
@@ -40,6 +43,7 @@ units::bytes packet_builder_impl::get_header_size(message_type msg_type) const
   return ECPRI_COMMON_HEADER_SIZE;
 }
 
+#ifndef SRSRAN_USE_ZIG_OFH
 /// Returns the first byte in the eCPRI Common Header.
 static uint8_t get_first_byte_in_common_header(bool concatenate = false)
 {
@@ -54,12 +58,23 @@ static uint8_t get_first_byte_in_common_header(bool concatenate = false)
 
   return header;
 }
+#endif
 
 void packet_builder_impl::build_control_packet(span<uint8_t> buffer, const realtime_control_parameters& msg_params)
 {
   // The payload is already appended in the buffer, so payload size equals buffer size - eCPRI header size.
   units::bytes payload_size(buffer.size());
   payload_size -= ECPRI_COMMON_HEADER_SIZE;
+#ifdef SRSRAN_USE_ZIG_OFH
+  int32_t written = srsran_ofh_zig_ecpri_build_header(buffer.data(),
+                                                       buffer.size(),
+                                                       static_cast<uint8_t>(message_type::rt_control_data),
+                                                       payload_size.value(),
+                                                       msg_params.rtc_id,
+                                                       msg_params.seq_id);
+  srsran_assert(written == static_cast<int32_t>((ECPRI_COMMON_HEADER_SIZE + ECPRI_REALTIME_CONTROL_PACKET_FIELDS_SIZE).value()),
+                "Zig eCPRI header build failed");
+#else
   ofh::network_order_binary_serializer serializer(buffer.data());
 
   // Write eCPRI version and concatenation fields (1 Byte).
@@ -76,6 +91,7 @@ void packet_builder_impl::build_control_packet(span<uint8_t> buffer, const realt
 
   // Write SEQ_ID (2 Byte).
   serializer.write(msg_params.seq_id);
+#endif
 }
 
 void packet_builder_impl::build_data_packet(span<uint8_t> buffer, const iq_data_parameters& msg_params)
@@ -83,6 +99,17 @@ void packet_builder_impl::build_data_packet(span<uint8_t> buffer, const iq_data_
   // The payload is already appended in the buffer, so payload size equals buffer size - eCPRI header size.
   units::bytes payload_size(buffer.size());
   payload_size -= ECPRI_COMMON_HEADER_SIZE;
+#ifdef SRSRAN_USE_ZIG_OFH
+  int32_t written = srsran_ofh_zig_ecpri_build_header(buffer.data(),
+                                                       buffer.size(),
+                                                       static_cast<uint8_t>(message_type::iq_data),
+                                                       payload_size.value(),
+                                                       msg_params.pc_id,
+                                                       msg_params.seq_id);
+  srsran_assert(
+      written == static_cast<int32_t>((ECPRI_COMMON_HEADER_SIZE + ECPRI_IQ_DATA_PACKET_FIELDS_SIZE).value()),
+      "Zig eCPRI header build failed");
+#else
   ofh::network_order_binary_serializer serializer(buffer.data());
 
   // Write eCPRI version and concatenation fields (1 Byte).
@@ -99,4 +126,5 @@ void packet_builder_impl::build_data_packet(span<uint8_t> buffer, const iq_data_
 
   // Write SEQ_ID (2 Bytes).
   serializer.write(msg_params.seq_id);
+#endif
 }

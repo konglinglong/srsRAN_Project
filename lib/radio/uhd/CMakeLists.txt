@@ -29,3 +29,7 @@ add_library(srsran_radio_uhd STATIC ${SOURCES_UHD})
 target_link_libraries(srsran_radio_uhd ${UHD_LIBRARIES} fmt srslog srsran_support)
 
 add_to_exported_libs(srsran_radio_uhd)
+if (ENABLE_ZIG_RADIO)
+    target_compile_definitions(srsran_radio_uhd PRIVATE SRSRAN_USE_ZIG_RADIO)
+    target_link_libraries(srsran_radio_uhd srsran_radio_zig)
+endif()

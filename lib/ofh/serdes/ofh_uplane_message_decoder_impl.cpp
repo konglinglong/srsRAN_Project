@@ -27,6 +27,9 @@
 #include "srsran/ofh/compression/compression_properties.h"
 #include "srsran/ofh/compression/iq_decompressor.h"
 #include "srsran/support/units.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 
 using namespace srsran;
 using namespace ofh;
@@ -54,6 +57,7 @@ bool uplane_message_decoder_impl::decode(uplane_message_decoder_results& results
   return true;
 }
 
+#ifndef SRSRAN_USE_ZIG_OFH
 /// Checks the Open Fronthaul User-Plane header and returns true on success, otherwise false.
 static bool is_header_valid(const uplane_message_params& params,
                             srslog::basic_logger&        logger,
@@ -97,10 +101,74 @@ static bool is_header_valid(const uplane_message_params& params,
 
   return true;
 }
+#endif
 
 bool uplane_message_decoder_impl::decode_header(uplane_message_params&             params,
                                                 network_order_binary_deserializer& deserializer)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  srsran_ofh_zig_uplane_decoded_header decoded = {};
+  span<const uint8_t>                 remaining = deserializer.get_view();
+  int32_t                              status    = srsran_ofh_zig_uplane_decode_header(
+      remaining.data(),
+      remaining.size(),
+      slot_point(scs, 0).nof_slots_per_subframe(),
+      nof_symbols,
+      &decoded);
+  if (SRSRAN_UNLIKELY(status != 0)) {
+    switch (status) {
+      case 1:
+        logger.info("Sector#{}: dropped received Open Fronthaul message as its size is '{}' bytes and it is smaller "
+                    "than the message header size",
+                    sector_id,
+                    remaining.size());
+        break;
+      case 2:
+        logger.info("Sector#{}: dropped received Open Fronthaul message as it is not an uplink message", sector_id);
+        break;
+      case 3:
+        logger.info("Sector#{}: dropped received Open Fronthaul message as its payload version is '{}' but only "
+                    "version '{}' is supported",
+                    sector_id,
+                    decoded.version,
+                    OFH_PAYLOAD_VERSION);
+        break;
+      case 4:
+        logger.info("Sector#{}: dropped received Open Fronthaul message as its filter index value is reserved",
+                    sector_id);
+        break;
+      case 5:
+        logger.info("Sector#{}: dropped received Open Fronthaul message as the decoded subframe property '{}' is "
+                    "invalid",
+                    sector_id,
+                    decoded.subframe);
+        break;
+      case 6:
+        logger.info("Sector#{}: dropped received Open Fronthaul message as the decoded slot property '{}' is invalid",
+                    sector_id,
+                    decoded.slot_id);
+        break;
+      case 7:
+        logger.info("Sector#{}: dropped received Open Fronthaul message as its symbol index is '{}' and this decoder "
+                    "supports a maximum of '{}' symbols",
+                    sector_id,
+                    decoded.symbol_id,
+                    nof_symbols);
+        break;
+      default:
+        logger.info("Sector#{}: dropped received Open Fronthaul message as its header is invalid", sector_id);
+        break;
+    }
+    return false;
+  }
+
+  params.direction    = static_cast<data_direction>(decoded.direction);
+  params.filter_index = to_filter_index_type(decoded.filter_index);
+  params.symbol_id    = decoded.symbol_id;
+  params.slot         = slot_point(to_numerology_value(scs), decoded.sfn, decoded.subframe, decoded.slot_id);
+  deserializer.advance(NOF_BYTES_UP_HEADER);
+  return true;
+#else
   if (SRSRAN_UNLIKELY(deserializer.remaining_bytes() < NOF_BYTES_UP_HEADER)) {
     logger.info("Sector#{}: dropped received Open Fronthaul message as its size is '{}' bytes and it is smaller than "
                 "the message header size",
@@ -148,6 +216,7 @@ bool uplane_message_decoder_impl::decode_header(uplane_message_params&          
   params.slot = slot_point(to_numerology_value(scs), frame, subframe, slot_id);
 
   return is_header_valid(params, logger, sector_id, nof_symbols, version);
+#endif
 }
 
 bool uplane_message_decoder_impl::decode_all_sections(uplane_message_decoder_results&    results,
@@ -289,6 +358,26 @@ uplane_message_decoder_impl::decoded_section_status
 uplane_message_decoder_impl::decode_section_header(decoder_uplane_section_params&     results,
                                                    network_order_binary_deserializer& deserializer)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  span<const uint8_t>               remaining = deserializer.get_view();
+  srsran_ofh_zig_uplane_section_header decoded = {};
+  int32_t status = srsran_ofh_zig_uplane_decode_section_header(remaining.data(), remaining.size(), ru_nof_prbs, &decoded);
+  if (SRSRAN_UNLIKELY(status != 0)) {
+    logger.info(
+        "Sector#{}: received Open Fronthaul message size is '{}' bytes and is smaller than the section header size",
+        sector_id,
+        remaining.size());
+    return decoded_section_status::incomplete;
+  }
+
+  deserializer.advance(SECTION_ID_HEADER_NO_COMPRESSION_SIZE);
+  results.section_id                = decoded.section_id;
+  results.is_every_rb_used          = decoded.is_every_rb_used != 0;
+  results.use_current_symbol_number = decoded.use_current_symbol_number != 0;
+  results.start_prb                 = decoded.start_prb;
+  results.nof_prbs                  = decoded.nof_prbs;
+  return decoded_section_status::ok;
+#else
   if (SRSRAN_UNLIKELY(deserializer.remaining_bytes() < SECTION_ID_HEADER_NO_COMPRESSION_SIZE)) {
     logger.info(
         "Sector#{}: received Open Fronthaul message size is '{}' bytes and is smaller than the section header size",
@@ -319,6 +408,7 @@ uplane_message_decoder_impl::decode_section_header(decoder_uplane_section_params
   }
 
   return decoded_section_status::ok;
+#endif
 }
 
 uplane_message_decoder_impl::decoded_section_status
@@ -371,18 +461,44 @@ void uplane_message_decoder_impl::decode_iq_data(uplane_section_params&         
 
 std::optional<filter_index_type> srsran::ofh::uplane_peeker::peek_filter_index(span<const uint8_t> message)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  uint32_t filter_index = 0;
+  if (srsran_ofh_zig_uplane_peek_filter_index(message.data(), message.size(), &filter_index) == 0) {
+    return std::nullopt;
+  }
+  return std::make_optional<filter_index_type>(static_cast<filter_index_type>(filter_index));
+#else
   if (SRSRAN_UNLIKELY(message.empty())) {
     return std::nullopt;
   }
 
   // Filter index is codified in the first byte, the 4 LSB.
   return std::make_optional<filter_index_type>(to_filter_index_type(message[0] & 0xf));
+#endif
 }
 
 std::optional<slot_symbol_point> srsran::ofh::uplane_peeker::peek_slot_symbol_point(span<const uint8_t> message,
                                                                                     unsigned            nof_symbols,
                                                                                     subcarrier_spacing  scs)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  uint32_t frame = 0;
+  uint32_t subframe = 0;
+  uint32_t slot_id = 0;
+  uint32_t symbol_id = 0;
+  if (srsran_ofh_zig_uplane_peek_slot_symbol(message.data(),
+                                             message.size(),
+                                             nof_symbols,
+                                             slot_point(scs, 0).nof_slots_per_subframe(),
+                                             &frame,
+                                             &subframe,
+                                             &slot_id,
+                                             &symbol_id) == 0) {
+    return std::nullopt;
+  }
+  return std::make_optional<slot_symbol_point>(
+      slot_point(to_numerology_value(scs), frame, subframe, slot_id), symbol_id, nof_symbols);
+#else
   // Slot is codified in the first 4 bytes of the Open Fronthaul message.
   if (SRSRAN_UNLIKELY(message.size() < 4)) {
     return std::nullopt;
@@ -418,4 +534,5 @@ std::optional<slot_symbol_point> srsran::ofh::uplane_peeker::peek_slot_symbol_po
 
   return std::make_optional<slot_symbol_point>(
       slot_point(to_numerology_value(scs), frame, subframe, slot_id), symbol_id, nof_symbols);
+#endif
 }

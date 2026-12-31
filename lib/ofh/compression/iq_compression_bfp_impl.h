@@ -23,6 +23,9 @@
 #pragma once
 
 #include "quantizer.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 #include "srsran/ofh/compression/iq_compressor.h"
 #include "srsran/ofh/compression/iq_decompressor.h"
 #include "srsran/ran/resource_block.h"
@@ -66,6 +69,11 @@ protected:
     srsran_assert(data_width != 0, "Invalid data width");
     srsran_assert(data_width <= MAX_IQ_WIDTH, "Passed IQ data width exceeds 16 bits");
 
+#ifdef SRSRAN_USE_ZIG_OFH
+    int32_t exponent = srsran_ofh_zig_bfp_determine_exponent(x, data_width);
+    srsran_assert(exponent >= 0, "Zig OFH BFP exponent calculation failed");
+    return static_cast<unsigned>(exponent);
+#else
     unsigned max_shift       = MAX_IQ_WIDTH - data_width;
     unsigned lz_without_sign = max_shift;
 
@@ -75,6 +83,7 @@ protected:
     }
     int raw_exp = std::min(max_shift, lz_without_sign);
     return std::max(0, static_cast<int>(MAX_IQ_WIDTH - data_width) - raw_exp);
+#endif
   }
 
   /// \brief Compresses one resource block using the generic implementation of the algorithm

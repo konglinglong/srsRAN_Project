@@ -32,3 +32,7 @@ set(SOURCES
 
 add_library(srsran_ofh_message_serdes STATIC ${SOURCES})
 target_link_libraries(srsran_ofh_message_serdes srslog)
+if (ENABLE_ZIG_OFH)
+    target_compile_definitions(srsran_ofh_message_serdes PRIVATE SRSRAN_USE_ZIG_OFH)
+    target_link_libraries(srsran_ofh_message_serdes srsran_ofh_zig)
+endif()

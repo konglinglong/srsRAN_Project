@@ -32,3 +32,7 @@ target_link_libraries(srsran_ofh srsran_ofh_receiver srsran_ofh_timing srsran_of
 if (DPDK_FOUND)
     add_definitions(-DDPDK_FOUND)
 endif (DPDK_FOUND)
+if (ENABLE_ZIG_OFH)
+    target_compile_definitions(srsran_ofh PRIVATE SRSRAN_USE_ZIG_OFH)
+    target_link_libraries(srsran_ofh srsran_ofh_zig)
+endif()

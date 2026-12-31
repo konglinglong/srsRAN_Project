@@ -22,9 +22,24 @@
 
 #include "ofh_uplane_fragment_size_calculator.h"
 #include "srsran/ran/resource_block.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 
 using namespace srsran;
 using namespace ofh;
+
+#ifdef SRSRAN_USE_ZIG_OFH
+
+/// Builds and returns an index of the PRB data size lookup table with the given bitwidth.
+static units::bytes get_prb_data_size(const ru_compression_params& compr_params)
+{
+  int32_t prb_size = srsran_ofh_zig_prb_data_size(to_value(compr_params.type), compr_params.data_width);
+  srsran_assert(prb_size >= 0, "Invalid compression parameters");
+  return units::bytes(static_cast<unsigned>(prb_size));
+}
+
+#else
 
 /// Builds and returns an index of the PRB data size lookup table with the given bitwidth.
 static constexpr unsigned build_prb_data_size_lut_index(unsigned bitwidth)
@@ -60,6 +75,8 @@ static units::bytes get_prb_data_size(const ru_compression_params& compr_params)
                           : prb_data_size[compr_params.data_width] + 1U);
 }
 
+#endif
+
 ofh_uplane_fragment_size_calculator::ofh_uplane_fragment_size_calculator(unsigned                     start_prb_,
                                                                          unsigned                     nof_prbs_,
                                                                          const ru_compression_params& compr_params) :
@@ -74,6 +91,17 @@ bool ofh_uplane_fragment_size_calculator::calculate_fragment_size(unsigned& frag
                                                                   unsigned& fragment_nof_prbs,
                                                                   unsigned  frame_size)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  int32_t result = srsran_ofh_zig_uplane_fragment_next(start_prb,
+                                                       nof_prbs,
+                                                       prb_size.value(),
+                                                       frame_size,
+                                                       &next_fragment_start_prb_index,
+                                                       &fragment_start_prb,
+                                                       &fragment_nof_prbs);
+  srsran_assert(result >= 0, "Zig OFH fragment calculation failed");
+  return result == 1;
+#else
   units::bytes frame_sz(frame_size);
 
   if (frame_sz.value() < prb_size.value()) {
@@ -100,6 +128,7 @@ bool ofh_uplane_fragment_size_calculator::calculate_fragment_size(unsigned& frag
   next_fragment_start_prb_index += nof_prbs_fit_in_frame;
 
   return false;
+#endif
 }
 
 unsigned ofh_uplane_fragment_size_calculator::calculate_nof_segments(units::bytes                 frame_size,
@@ -107,9 +136,19 @@ unsigned ofh_uplane_fragment_size_calculator::calculate_nof_segments(units::byte
                                                                      const ru_compression_params& compr_params,
                                                                      units::bytes                 headers_size)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  int32_t segments = srsran_ofh_zig_uplane_nof_segments(frame_size.value(),
+                                                        nof_prbs,
+                                                        to_value(compr_params.type),
+                                                        compr_params.data_width,
+                                                        headers_size.value());
+  srsran_assert(segments >= 0, "Zig OFH segment calculation failed");
+  return static_cast<unsigned>(segments);
+#else
   units::bytes prb_size              = get_prb_data_size(compr_params);
   units::bytes frame_size_data       = frame_size - headers_size;
   unsigned     nof_prbs_fit_in_frame = frame_size_data.value() / prb_size.value();
 
   return std::ceil(static_cast<float>(nof_prbs) / nof_prbs_fit_in_frame);
+#endif
 }

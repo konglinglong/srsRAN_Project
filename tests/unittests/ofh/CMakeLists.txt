@@ -19,6 +19,9 @@
 #
 
 set_directory_properties(PROPERTIES LABELS "ofh")
+if (ENABLE_ZIG_OFH)
+    add_compile_definitions(SRSRAN_USE_ZIG_OFH)
+endif()
 
 add_subdirectory(compression)
 add_subdirectory(ecpri)
@@ -31,3 +34,7 @@ add_subdirectory(transmitter)
 add_executable(slot_symbol_point_test slot_symbol_point_test.cpp)
 target_link_libraries(slot_symbol_point_test srslog gtest gtest_main)
 gtest_discover_tests(slot_symbol_point_test)
+
+add_executable(ru_ofh_config_validator_test ru_ofh_config_validator_test.cpp)
+target_link_libraries(ru_ofh_config_validator_test srsran_ru_ofh srsran_support gtest gtest_main)
+gtest_discover_tests(ru_ofh_config_validator_test)

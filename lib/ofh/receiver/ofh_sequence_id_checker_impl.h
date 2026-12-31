@@ -26,6 +26,10 @@
 #include "srsran/adt/circular_map.h"
 #include "srsran/ofh/ofh_constants.h"
 #include "srsran/ofh/receiver/ofh_sequence_id_checker.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#include <array>
+#endif
 
 namespace srsran {
 namespace ofh {
@@ -36,10 +40,37 @@ class sequence_id_checker_impl : public sequence_id_checker
   static constexpr int NOF_SEQUENCES_IDENTIFIERS      = 1u << 8;
   static constexpr int HALF_NOF_SEQUENCES_IDENTIFIERS = NOF_SEQUENCES_IDENTIFIERS / 2;
 
+#ifdef SRSRAN_USE_ZIG_OFH
+  std::array<uint8_t, MAX_SUPPORTED_EAXC_ID_VALUE> counters{};
+  std::array<uint8_t, MAX_SUPPORTED_EAXC_ID_VALUE> initialized{};
+#else
   bounded_bitset<MAX_SUPPORTED_EAXC_ID_VALUE>                        initialized;
   static_circular_map<uint8_t, uint8_t, MAX_SUPPORTED_EAXC_ID_VALUE> counters;
+#endif
 
 public:
+#ifdef SRSRAN_USE_ZIG_OFH
+  /// Default constructor.
+  sequence_id_checker_impl() = default;
+
+  // See interface for documentation.
+  int update_and_compare_seq_id(unsigned eaxc, uint8_t seq_id) override
+  {
+    srsran_assert(eaxc < MAX_SUPPORTED_EAXC_ID_VALUE,
+                  "Invalid eAxC value '{}'. Maximum eAxC value is '{}'",
+                  eaxc,
+                  MAX_SUPPORTED_EAXC_ID_VALUE);
+
+    int32_t result = srsran_ofh_zig_sequence_id_update(counters.data(),
+                                                       counters.size(),
+                                                       initialized.data(),
+                                                       initialized.size(),
+                                                       eaxc,
+                                                       seq_id);
+    srsran_assert(result != -32768, "Invalid sequence identifier checker arguments");
+    return result;
+  }
+#else
   /// Default constructor.
   sequence_id_checker_impl() : initialized(MAX_SUPPORTED_EAXC_ID_VALUE)
   {
@@ -84,6 +115,7 @@ public:
 
     return nof_skipped_seq_id;
   }
+#endif
 
 private:
   /// \brief Returns the number of skipped sequence identifiers using the given sequence identifier and expected

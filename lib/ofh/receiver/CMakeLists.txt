@@ -37,3 +37,7 @@ add_library(srsran_ofh_receiver STATIC ${SOURCES})
 target_include_directories(srsran_ofh_receiver PRIVATE ${CMAKE_SOURCE_DIR}/lib/ofh)
 target_link_libraries(srsran_ofh_receiver PRIVATE srsran_ran srsran_ofh_message_serdes srsran_ofh_compression
         srsran_ofh_ethernet srsran_ofh_ecpri srslog srsran_instrumentation)
+if (ENABLE_ZIG_OFH)
+    target_compile_definitions(srsran_ofh_receiver PRIVATE SRSRAN_USE_ZIG_OFH)
+    target_link_libraries(srsran_ofh_receiver PRIVATE srsran_ofh_zig)
+endif()

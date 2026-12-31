@@ -23,6 +23,9 @@
 #include "vlan_ethernet_frame_builder_impl.h"
 #include "../support/network_order_binary_serializer.h"
 #include "ethernet_constants.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 
 using namespace srsran;
 using namespace ether;
@@ -40,6 +43,17 @@ units::bytes vlan_frame_builder_impl::get_header_size() const
 
 void vlan_frame_builder_impl::build_frame(span<uint8_t> buffer)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  int32_t written = srsran_ofh_zig_build_eth_header(buffer.data(),
+                                                   buffer.size(),
+                                                   eth_params.mac_dst_address.data(),
+                                                   eth_params.mac_src_address.data(),
+                                                   1,
+                                                   *eth_params.tci,
+                                                   eth_params.eth_type);
+  srsran_assert(written == static_cast<int32_t>((ETH_HEADER_SIZE + ETH_VLAN_TAG_SIZE).value()),
+                "Zig Ethernet header build failed");
+#else
   ofh::network_order_binary_serializer serializer(buffer.data());
 
   // Write destination MAC address (6 Bytes).
@@ -56,4 +70,5 @@ void vlan_frame_builder_impl::build_frame(span<uint8_t> buffer)
 
   // Write Ethernet Type (2 Bytes).
   serializer.write(eth_params.eth_type);
+#endif
 }

@@ -24,9 +24,89 @@
 #include "../support/network_order_binary_deserializer.h"
 #include "srsran/ofh/ecpri/ecpri_constants.h"
 #include "srsran/ofh/ecpri/ecpri_packet_properties.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 
 using namespace srsran;
 using namespace ecpri;
+
+#ifdef SRSRAN_USE_ZIG_OFH
+
+span<const uint8_t> packet_decoder_impl::decode(span<const uint8_t> packet, packet_parameters& params)
+{
+  return decode_zig(packet, params);
+}
+
+span<const uint8_t> packet_decoder_impl::decode_zig(span<const uint8_t> packet, packet_parameters& params)
+{
+  srsran_ofh_zig_ecpri_decoded decoded = {};
+  int32_t status = srsran_ofh_zig_ecpri_decode(
+      packet.data(), packet.size(), use_header_payload_size_field() ? 1U : 0U, &decoded);
+  if (status != 0) {
+    switch (status) {
+      case 1:
+        logger.info("Sector #{}: dropped received eCPRI packet as its size is '{}' bytes which is smaller than the "
+                    "eCPRI common header size",
+                    sector,
+                    packet.size());
+        break;
+      case 2:
+        logger.info("Sector #{}: dropped received eCPRI packet as the detected eCPRI protocol revision is not supported",
+                    sector);
+        break;
+      case 3:
+        logger.info("Sector #{}: dropped received eCPRI packet as concatenation is not supported", sector);
+        break;
+      case 4:
+        logger.info("Sector #{}: dropped received eCPRI packet as the payload size field is larger than the packet",
+                    sector);
+        break;
+      case 5:
+        logger.info("Sector #{}: dropped received eCPRI packet as its message type is not supported", sector);
+        break;
+      case 6:
+        logger.info("Sector #{}: dropped received eCPRI packet as it does not contain eCPRI type fields", sector);
+        break;
+      default:
+        logger.info("Sector #{}: dropped received eCPRI packet as it is malformed", sector);
+        break;
+    }
+    return {};
+  }
+
+  params.header.revision       = decoded.revision;
+  params.header.is_last_packet = decoded.is_last_packet != 0;
+  params.header.msg_type       = static_cast<message_type>(decoded.msg_type);
+  params.header.payload_size   = units::bytes(decoded.payload_size);
+  if (decoded.msg_type == static_cast<uint32_t>(message_type::iq_data)) {
+    params.type_params = iq_data_parameters{
+        static_cast<uint16_t>(decoded.id), static_cast<uint16_t>(decoded.seq_id)};
+  } else if (decoded.msg_type == static_cast<uint32_t>(message_type::rt_control_data)) {
+    params.type_params = realtime_control_parameters{
+        static_cast<uint16_t>(decoded.id), static_cast<uint16_t>(decoded.seq_id)};
+  }
+  if (decoded.payload_len == 0) {
+    return {};
+  }
+  return span<const uint8_t>(packet.data() + decoded.payload_offset, decoded.payload_len);
+}
+
+// The Zig decoder handles the complete packet in decode_zig(). Keep out-of-line definitions so the derived
+// vtables have a key function in the Zig configuration.
+span<const uint8_t> packet_decoder_use_header_payload_size::decode_payload(span<const uint8_t>,
+                                                                           packet_parameters&)
+{
+  return {};
+}
+
+span<const uint8_t> packet_decoder_ignore_header_payload_size::decode_payload(span<const uint8_t>,
+                                                                              packet_parameters&)
+{
+  return {};
+}
+
+#else
 
 /// Extracts an eCPRI common header from the deserializer.
 static void deserialize_header(ofh::network_order_binary_deserializer& deserializer, common_header& header)
@@ -170,3 +250,5 @@ span<const uint8_t> packet_decoder_ignore_header_payload_size::decode_payload(sp
 
   return {};
 }
+
+#endif

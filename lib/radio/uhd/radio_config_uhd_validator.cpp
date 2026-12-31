@@ -25,9 +25,13 @@
 #include "fmt/format.h"
 #include <regex>
 #include <set>
+#ifdef SRSRAN_USE_ZIG_RADIO
+#include "../radio_zig_validation.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_RADIO
 static bool validate_clock_sources(const radio_configuration::clock_sources& sources)
 {
   static const std::set<radio_configuration::clock_sources::source> valid_clock_sources = {
@@ -147,9 +151,67 @@ static bool validate_otw_format(radio_configuration::over_the_wire_format otw_fo
 
   return true;
 }
+#endif
 
 bool radio_config_uhd_config_validator::is_configuration_valid(const radio_configuration::radio& config) const
 {
+#ifdef SRSRAN_USE_ZIG_RADIO
+  radio_zig_detail::flattened_config flat;
+  radio_zig_detail::flatten_config(config, flat);
+  srsran_radio_zig_result result = {};
+  int32_t                code = srsran_radio_zig_validate_uhd(&flat.config, &result);
+  switch (code) {
+    case 0:
+      return true;
+    case 1:
+      fmt::print("Invalid clock source.\n");
+      return false;
+    case 2:
+      fmt::print("Invalid sync source.\n");
+      return false;
+    case 3:
+      fmt::print("Transmit and receive number of streams must be equal.\n");
+      return false;
+    case 4:
+      fmt::print("At least one transmit and one receive stream must be configured.\n");
+      return false;
+    case 5:
+      fmt::print("Streams must contain at least one channel.\n");
+      return false;
+    case 6:
+      fmt::print("TX center frequency must be non-zero, NAN nor infinite.\n");
+      return false;
+    case 7:
+      fmt::print("RX center frequency must be non-zero, NAN nor infinite.\n");
+      return false;
+    case 8:
+      fmt::print("Channel gain must not be NAN nor infinite.\n");
+      return false;
+    case 9: {
+      std::string args(result.args ? result.args : "", result.args_len);
+      fmt::print("Arguments '{}' format is invalid.\n", args);
+      return false;
+    }
+    case 10:
+      fmt::print("B2x0 devices do not support different number of transmit and receive antennas.\n");
+      return false;
+    case 11:
+      fmt::print("The sampling rate must be non-zero, NAN nor infinite.\n");
+      return false;
+    case 12:
+      fmt::print("The sampling rate must be greater than zero.\n");
+      return false;
+    case 13:
+      fmt::print("The selected over the wire format is not supported.\n");
+      return false;
+    case 14:
+      fmt::print("Power ramping time, i.e., {:.1f} us, must be positive or zero.\n", config.power_ramping_us);
+      return false;
+    default:
+      return false;
+  }
+#else
+
   if (!validate_clock_sources(config.clock)) {
     return false;
   }
@@ -204,4 +266,6 @@ bool radio_config_uhd_config_validator::is_configuration_valid(const radio_confi
   }
 
   return true;
+
+#endif
 }

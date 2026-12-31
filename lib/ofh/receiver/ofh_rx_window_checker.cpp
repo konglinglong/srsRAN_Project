@@ -23,6 +23,9 @@
 #include "ofh_rx_window_checker.h"
 #include "support/metrics_helpers.h"
 #include "srsran/ofh/receiver/ofh_receiver_metrics.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 
 using namespace srsran;
 using namespace ofh;
@@ -45,6 +48,7 @@ static slot_symbol_point calculate_ofh_slot_symbol_point(slot_symbol_point symbo
   return {ofh_slot, symbol_point.get_symbol_index(), symbol_point.get_nof_symbols()};
 }
 
+#ifndef SRSRAN_USE_ZIG_OFH
 /// Calculate the distance between the given slot symbol points in symbols.
 static int calculate_slot_symbol_point_distance(slot_symbol_point lhs, slot_symbol_point rhs)
 {
@@ -66,6 +70,7 @@ static int calculate_slot_symbol_point_distance(slot_symbol_point lhs, slot_symb
   }
   return a;
 }
+#endif
 
 void rx_window_checker::on_new_symbol(const slot_symbol_point_context& symbol_point_context)
 {
@@ -90,6 +95,29 @@ void rx_window_checker::update_rx_window_statistics(slot_symbol_point symbol_poi
   slot_symbol_point ota_point(
       symbol_point.get_numerology(), slot_raw_value.load(std::memory_order_relaxed), symbol_point.get_nof_symbols());
 
+#ifdef SRSRAN_USE_ZIG_OFH
+  const unsigned nof_symbols_per_slot_wrap = OFH_MAX_NOF_SFN * NOF_SUBFRAMES_PER_FRAME *
+                                             get_nof_slots_per_subframe(to_subcarrier_spacing(symbol_point.get_numerology())) *
+                                             symbol_point.get_nof_symbols();
+  int diff = srsran_ofh_zig_rx_window_distance(
+      ota_point.to_uint(), symbol_point.to_uint(), nof_symbols_per_slot_wrap);
+  statistics.update_rx_timing_stats(diff);
+
+  int classification = srsran_ofh_zig_rx_window_classify(ota_point.to_uint(),
+                                                         symbol_point.to_uint(),
+                                                         nof_symbols_per_slot_wrap,
+                                                         static_cast<int32_t>(timing_parameters.sym_start),
+                                                         static_cast<int32_t>(timing_parameters.sym_end));
+  if (classification == 2) {
+    statistics.increment_late_counter();
+    return;
+  }
+  if (classification == 1) {
+    statistics.increment_early_counter();
+    return;
+  }
+  statistics.increment_on_time_counter();
+#else
   // Calculate the distance between the 2 slot symbol points in symbols.
   int diff = calculate_slot_symbol_point_distance(ota_point, symbol_point);
   // Update earliest and latest
@@ -111,6 +139,7 @@ void rx_window_checker::update_rx_window_statistics(slot_symbol_point symbol_poi
 
   // On time detected.
   statistics.increment_on_time_counter();
+#endif
 }
 
 void rx_window_checker::collect_metrics(received_messages_metrics& metrics)

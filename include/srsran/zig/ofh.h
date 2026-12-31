@@ -1,0 +1,258 @@
+/*
+ * Copyright 2021-2026 Software Radio Systems Limited
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+#pragma once
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* M10 Open Fronthaul / RU helpers backed by Zig. */
+
+/* Compression packing helpers. Return 1 on success, 0 on invalid arguments. */
+int32_t srsran_ofh_zig_pack_bits(uint8_t*       out,
+                                 uint32_t       out_len,
+                                 const int16_t* samples,
+                                 uint32_t       nof_samples,
+                                 uint32_t       iq_width);
+
+/* Extracts up to 16 bits in MSB-first order starting at bit offset. Returns -1 on invalid arguments. */
+int32_t srsran_ofh_zig_unpack_bits(const uint8_t* data,
+                                   uint32_t       data_len,
+                                   uint32_t       offset,
+                                   uint32_t       length);
+
+/* Returns the BFP exponent for a sample and bit width, or -1 on invalid arguments. */
+int32_t srsran_ofh_zig_bfp_determine_exponent(uint32_t sample, uint32_t data_width);
+
+/* Returns number of bytes for one PRB (fragment calculator definition), or -1 on invalid arguments. */
+int32_t srsran_ofh_zig_prb_data_size(uint32_t compr_type, uint32_t data_width);
+
+/* eCPRI packet header construction and decoding. */
+int32_t srsran_ofh_zig_ecpri_build_header(uint8_t* out,
+                                          uint32_t out_len,
+                                          uint32_t msg_type,
+                                          uint32_t payload_size,
+                                          uint32_t id,
+                                          uint32_t seq_id);
+
+typedef struct {
+    uint32_t revision;
+    uint32_t is_last_packet;
+    uint32_t msg_type;
+    uint32_t payload_size;
+    uint32_t payload_offset;
+    uint32_t payload_len;
+    uint32_t id;
+    uint32_t seq_id;
+} srsran_ofh_zig_ecpri_decoded;
+
+/* Returns 0 on success, positive error code on decoding failure. */
+int32_t srsran_ofh_zig_ecpri_decode(const uint8_t*                 packet,
+                                    uint32_t                       packet_len,
+                                    uint32_t                       use_header_payload_size,
+                                    srsran_ofh_zig_ecpri_decoded*  out);
+
+/* Ethernet frame header construction and decoding. */
+int32_t srsran_ofh_zig_build_eth_header(uint8_t*       out,
+                                        uint32_t       out_len,
+                                        const uint8_t* dst_mac,
+                                        const uint8_t* src_mac,
+                                        uint32_t       has_vlan,
+                                        uint32_t       tci,
+                                        uint32_t       eth_type);
+
+typedef struct {
+    uint8_t  dst_mac[6];
+    uint8_t  src_mac[6];
+    uint32_t eth_type;
+    uint32_t payload_offset;
+} srsran_ofh_zig_eth_header;
+
+int32_t srsran_ofh_zig_decode_eth_header(const uint8_t*          frame,
+                                         uint32_t                frame_len,
+                                         srsran_ofh_zig_eth_header* out);
+
+/* Control-Plane message builders. Return number of bytes written, or 0 on error. */
+typedef struct {
+    uint32_t direction;
+    uint32_t filter_index;
+    uint32_t sfn;
+    uint32_t subframe;
+    uint32_t slot_subframe;
+    uint32_t start_symbol;
+    uint32_t section_id;
+    uint32_t prb_start;
+    uint32_t nof_prb;
+    uint32_t re_mask;
+    uint32_t nof_symbols;
+    uint32_t compr_hdr;
+} srsran_ofh_zig_cplane_type1_params;
+
+int32_t srsran_ofh_zig_cplane_build_type1(uint8_t*                              out,
+                                         uint32_t                              out_len,
+                                         const srsran_ofh_zig_cplane_type1_params* params);
+
+typedef struct {
+    uint32_t direction;
+    uint32_t filter_index;
+    uint32_t sfn;
+    uint32_t subframe;
+    uint32_t slot_subframe;
+    uint32_t start_symbol;
+    uint32_t time_offset;
+    uint32_t scs;
+    uint32_t section_id;
+    uint32_t prb_start;
+    uint32_t nof_prb;
+    uint32_t re_mask;
+    uint32_t nof_symbols;
+} srsran_ofh_zig_cplane_type0_params;
+
+int32_t srsran_ofh_zig_cplane_build_type0(uint8_t*                              out,
+                                         uint32_t                              out_len,
+                                         const srsran_ofh_zig_cplane_type0_params* params);
+
+typedef struct {
+    uint32_t direction;
+    uint32_t filter_index;
+    uint32_t sfn;
+    uint32_t subframe;
+    uint32_t slot_subframe;
+    uint32_t start_symbol;
+    uint32_t time_offset;
+    uint32_t scs;
+    uint32_t fft_size;
+    uint32_t cp_length;
+    uint32_t compr_hdr;
+    uint32_t section_id;
+    uint32_t prb_start;
+    uint32_t nof_prb;
+    uint32_t re_mask;
+    uint32_t nof_symbols;
+    int32_t  frequency_offset;
+} srsran_ofh_zig_cplane_type3_params;
+
+int32_t srsran_ofh_zig_cplane_build_type3(uint8_t*                              out,
+                                         uint32_t                              out_len,
+                                         const srsran_ofh_zig_cplane_type3_params* params);
+
+/* User-Plane header builder. Returns number of header bytes written, or 0 on error. */
+typedef struct {
+    uint32_t direction;
+    uint32_t sfn;
+    uint32_t subframe;
+    uint32_t slot_subframe;
+    uint32_t symbol_id;
+    uint32_t start_prb;
+    uint32_t nof_prb;
+    uint32_t compr_hdr_len;
+    uint8_t  compr_hdr[2];
+    uint32_t has_ud_comp_len;
+    uint32_t ud_comp_len;
+} srsran_ofh_zig_uplane_header_params;
+
+int32_t srsran_ofh_zig_uplane_build_header(uint8_t*                               out,
+                                          uint32_t                               out_len,
+                                          const srsran_ofh_zig_uplane_header_params* params);
+
+/* User-Plane header/section decoders. Return 0 on success, positive error code otherwise. */
+typedef struct {
+    uint32_t direction;
+    uint32_t filter_index;
+    uint32_t version;
+    uint32_t symbol_id;
+    uint32_t sfn;
+    uint32_t subframe;
+    uint32_t slot_id;
+} srsran_ofh_zig_uplane_decoded_header;
+
+int32_t srsran_ofh_zig_uplane_decode_header(const uint8_t*                     msg,
+                                            uint32_t                           msg_len,
+                                            uint32_t                           nof_slots_per_subframe,
+                                            uint32_t                           nof_symbols,
+                                            srsran_ofh_zig_uplane_decoded_header* out);
+
+typedef struct {
+    uint32_t section_id;
+    uint32_t is_every_rb_used;
+    uint32_t use_current_symbol_number;
+    uint32_t start_prb;
+    uint32_t nof_prbs;
+} srsran_ofh_zig_uplane_section_header;
+
+int32_t srsran_ofh_zig_uplane_decode_section_header(const uint8_t*                       msg,
+                                                    uint32_t                             msg_len,
+                                                    uint32_t                             ru_nof_prbs,
+                                                    srsran_ofh_zig_uplane_section_header* out);
+
+int32_t srsran_ofh_zig_uplane_peek_filter_index(const uint8_t* msg,
+                                                uint32_t       msg_len,
+                                                uint32_t*      out_filter_index);
+
+int32_t srsran_ofh_zig_uplane_peek_slot_symbol(const uint8_t* msg,
+                                               uint32_t       msg_len,
+                                               uint32_t       nof_symbols,
+                                               uint32_t       nof_slots_per_subframe,
+                                               uint32_t*      out_sfn,
+                                               uint32_t*      out_subframe,
+                                               uint32_t*      out_slot_id,
+                                               uint32_t*      out_symbol_id);
+
+/* U-Plane fragment size calculations. */
+int32_t srsran_ofh_zig_uplane_fragment_next(uint32_t start_prb,
+                                            uint32_t nof_prbs,
+                                            uint32_t prb_size,
+                                            uint32_t frame_size,
+                                            uint32_t* next_prb,
+                                            uint32_t* fragment_start_prb,
+                                            uint32_t* fragment_nof_prbs);
+
+int32_t srsran_ofh_zig_uplane_nof_segments(uint32_t frame_size,
+                                           uint32_t nof_prbs,
+                                           uint32_t compr_type,
+                                           uint32_t data_width,
+                                           uint32_t headers_size);
+
+/* eAxC sequence identifier checker state transition. Returns skipped sequence count. */
+int32_t srsran_ofh_zig_sequence_id_update(uint8_t* counters,
+                                          uint32_t counters_len,
+                                          uint8_t* initialized,
+                                          uint32_t initialized_len,
+                                          uint32_t eaxc,
+                                          uint32_t seq_id);
+
+/* Reception window timing classification. Return 0 on time, 1 early, 2 late. */
+int32_t srsran_ofh_zig_rx_window_distance(uint32_t lhs, uint32_t rhs, uint32_t wrap);
+int32_t srsran_ofh_zig_rx_window_classify(uint32_t ota,
+                                          uint32_t msg,
+                                          uint32_t wrap,
+                                          int32_t  sym_start,
+                                          int32_t  sym_end);
+
+/* OFH processing symbols before OTA. */
+int32_t srsran_ofh_zig_symbols_before_ota(uint32_t nof_symbols_per_slot,
+                                         uint32_t nof_slots_per_subframe,
+                                         uint32_t processing_time_us,
+                                         uint32_t sym_cp_dl_end,
+                                         uint32_t sym_cp_ul_end,
+                                         uint32_t sym_up_dl_end);
+
+/* RU OFH configuration validation. Returns 0 valid, 1 invalid compression type,
+ * 2 invalid BFP width, 3 invalid eAxC. out_bad_value receives the offending value. */
+int32_t srsran_ofh_zig_ru_ofh_validate_sector(const uint32_t* compr_types,
+                                               const uint32_t* compr_widths,
+                                               uint32_t        nof_compr,
+                                               const uint32_t* eaxcs,
+                                               uint32_t        nof_eaxcs,
+                                               uint32_t*       out_bad_value);
+
+/* M10 RAII HAL note: DPDK backends remain optional third-party C API wrappers. */
+
+#ifdef __cplusplus
+}
+#endif

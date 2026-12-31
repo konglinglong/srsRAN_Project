@@ -21,3 +21,7 @@
 if (ZEROMQ_FOUND AND ENABLE_ZEROMQ)
     add_subdirectory(zmq)
 endif (ZEROMQ_FOUND AND ENABLE_ZEROMQ)
+
+if (UHD_FOUND AND ENABLE_UHD)
+    add_subdirectory(uhd)
+endif()
