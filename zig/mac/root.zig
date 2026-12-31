@@ -3,6 +3,8 @@
 
 const std = @import("std");
 
+const tbs_impl = @import("tbs");
+
 const invalid_u32: u32 = 0xffffffff;
 
 const cqi_to_mcs_table = [_][16]i32{
@@ -480,4 +482,152 @@ pub export fn srsran_mac_zig_pdsch_dmrs_type_a_single_mask(
     mask |= @as(u32, 1) << 8;
     mask |= @as(u32, 1) << 11;
     return mask;
+}
+
+const PrbsConfig = struct {
+    payload_size_bytes: u32,
+    nof_symb_sh: u32,
+    nof_dmrs_prb: u32,
+    nof_oh_prb: u32,
+    modulation_order: u32,
+    target_code_rate: f32,
+    nof_layers: u32,
+    tb_scaling_field: u32,
+};
+
+pub const PrbsTbs = extern struct {
+    nof_prbs: u32,
+    tbs_bytes: u32,
+};
+
+fn prbsBitsPerSymbol(modulation_order: u32) u32 {
+    return if (modulation_order == 0) 1 else modulation_order;
+}
+
+fn prbsEstimateNofInfoHigh3824(payload_bits: u32, tcr: f32) f32 {
+    const nof_info_prime_estim: u32 = @max(@as(u32, 3840), payload_bits + 24);
+    var c: u32 = 1;
+    if (tcr <= 0.25) {
+        c = (nof_info_prime_estim + 24) / 3816;
+    } else if (nof_info_prime_estim > 8424) {
+        c = (nof_info_prime_estim + 24) / 8424;
+    }
+    return @floatFromInt(8 * c * ((nof_info_prime_estim + 24) / (8 * c)) - 24);
+}
+
+fn prbsEstimateRequiredNofPrbs(cfg: PrbsConfig, max_nof_available_rbs: u32) u32 {
+    const nof_bits_per_byte: u32 = 8;
+    const payload_size = cfg.payload_size_bytes * nof_bits_per_byte;
+    var nof_info_estimate: f32 = undefined;
+    if (payload_size >= 3824) {
+        nof_info_estimate = prbsEstimateNofInfoHigh3824(payload_size, cfg.target_code_rate);
+    } else {
+        nof_info_estimate = @floatFromInt(tbs_impl.tableFind(payload_size));
+    }
+    const nof_bit_per_symbol = prbsBitsPerSymbol(cfg.modulation_order);
+    const norm_tcr = cfg.target_code_rate * (1.0 / 1024.0);
+    const scaling = tbs_impl.scalingFactor(cfg.tb_scaling_field);
+    var nof_re = nof_info_estimate / (norm_tcr * @as(f32, @floatFromInt(nof_bit_per_symbol)) *
+        @as(f32, @floatFromInt(cfg.nof_layers)) * scaling);
+    nof_re = @max(nof_re, 1.0);
+    const nof_re_prime_i32: i32 = 12 * @as(i32, @intCast(cfg.nof_symb_sh)) -
+        @as(i32, @intCast(cfg.nof_dmrs_prb)) - @as(i32, @intCast(cfg.nof_oh_prb));
+    if (nof_re_prime_i32 <= 0) return 0;
+    const nof_re_prime: u32 = @intCast(nof_re_prime_i32);
+    const nof_re_uint: u32 = @intFromFloat(nof_re);
+    const denom = @min(nof_re_prime, @as(u32, 156));
+    const nof_prbs = (nof_re_uint + denom - 1) / denom;
+    return @min(max_nof_available_rbs, nof_prbs);
+}
+
+fn prbsTbsCalculate(cfg: PrbsConfig, n_prb: u32) u32 {
+    return tbs_impl.calculate(
+        cfg.nof_symb_sh,
+        cfg.nof_dmrs_prb,
+        cfg.nof_oh_prb,
+        cfg.modulation_order,
+        cfg.target_code_rate,
+        cfg.nof_layers,
+        cfg.tb_scaling_field,
+        n_prb,
+    );
+}
+
+fn prbsLinearSearchUpperBound(cfg: PrbsConfig, nof_prbs_estimate: u32, max_nof_available_rbs: u32) PrbsTbs {
+    const nof_bits_per_byte: u32 = 8;
+    const payload_size_bits = cfg.payload_size_bytes * nof_bits_per_byte;
+    var n_prb = nof_prbs_estimate;
+    var tbs_bits_ub = prbsTbsCalculate(cfg, n_prb);
+    var tbs_bits_lb = tbs_bits_ub;
+    var nof_prb_dec: u32 = 1;
+    while (nof_prb_dec < n_prb and tbs_bits_lb >= payload_size_bits) : (nof_prb_dec += 1) {
+        n_prb = nof_prbs_estimate - nof_prb_dec;
+        tbs_bits_lb = prbsTbsCalculate(cfg, n_prb);
+        if (tbs_bits_lb < payload_size_bits) {
+            return .{ .nof_prbs = n_prb + 1, .tbs_bytes = tbs_bits_ub / nof_bits_per_byte };
+        }
+        tbs_bits_ub = tbs_bits_lb;
+    }
+    var nof_prb_inc: u32 = 1;
+    while (nof_prb_inc < 5 and tbs_bits_ub < payload_size_bits and n_prb < max_nof_available_rbs) : (nof_prb_inc += 1) {
+        n_prb = nof_prbs_estimate + nof_prb_inc;
+        tbs_bits_ub = prbsTbsCalculate(cfg, n_prb);
+    }
+    return .{ .nof_prbs = n_prb, .tbs_bytes = tbs_bits_ub / nof_bits_per_byte };
+}
+
+fn prbsGetNofPrbs(cfg: PrbsConfig, max_nof_available_rbs: u32) PrbsTbs {
+    const estimate = prbsEstimateRequiredNofPrbs(cfg, max_nof_available_rbs);
+    return prbsLinearSearchUpperBound(cfg, estimate, max_nof_available_rbs);
+}
+
+pub export fn srsran_mac_zig_estimate_required_nof_prbs(
+    payload_size_bytes: u32,
+    nof_symb_sh: u32,
+    nof_dmrs_prb: u32,
+    nof_oh_prb: u32,
+    modulation_order: u32,
+    target_code_rate: f32,
+    nof_layers: u32,
+    tb_scaling_field: u32,
+    max_nof_available_rbs: u32,
+) callconv(.c) u32 {
+    if (max_nof_available_rbs > 275) return 0;
+    return prbsEstimateRequiredNofPrbs(.{
+        .payload_size_bytes = payload_size_bytes,
+        .nof_symb_sh = nof_symb_sh,
+        .nof_dmrs_prb = nof_dmrs_prb,
+        .nof_oh_prb = nof_oh_prb,
+        .modulation_order = modulation_order,
+        .target_code_rate = target_code_rate,
+        .nof_layers = nof_layers,
+        .tb_scaling_field = tb_scaling_field,
+    }, max_nof_available_rbs);
+}
+
+pub export fn srsran_mac_zig_get_nof_prbs(
+    payload_size_bytes: u32,
+    nof_symb_sh: u32,
+    nof_dmrs_prb: u32,
+    nof_oh_prb: u32,
+    modulation_order: u32,
+    target_code_rate: f32,
+    nof_layers: u32,
+    tb_scaling_field: u32,
+    max_nof_available_rbs: u32,
+    out_opt: ?*PrbsTbs,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 1;
+    if (max_nof_available_rbs > 275) return 2;
+    out.* = prbsGetNofPrbs(.{
+        .payload_size_bytes = payload_size_bytes,
+        .nof_symb_sh = nof_symb_sh,
+        .nof_dmrs_prb = nof_dmrs_prb,
+        .nof_oh_prb = nof_oh_prb,
+        .modulation_order = modulation_order,
+        .target_code_rate = target_code_rate,
+        .nof_layers = nof_layers,
+        .tb_scaling_field = tb_scaling_field,
+    }, max_nof_available_rbs);
+    return 0;
 }

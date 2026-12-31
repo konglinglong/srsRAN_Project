@@ -201,11 +201,28 @@ pub fn build(b: *std.Build) void {
     });
     const run_config_tests = b.addRunArtifact(config_tests);
 
+    const tbs_mod = b.addModule("tbs", .{
+        .root_source_file = b.path("zig/ran/tbs.zig"),
+        .target = target,
+        .optimize = optimize,
+        .pic = true,
+    });
+
+    const tbs_test_impl_mod = b.createModule(.{
+        .root_source_file = b.path("zig/ran/tbs.zig"),
+        .target = target,
+        .optimize = test_optimize,
+        .pic = true,
+    });
+
     const ran_mod = b.addModule("ran", .{
         .root_source_file = b.path("zig/ran/root.zig"),
         .target = target,
         .optimize = optimize,
         .pic = true,
+        .imports = &.{
+            .{ .name = "tbs", .module = tbs_mod },
+        },
     });
 
     const ran_lib = b.addLibrary(.{
@@ -221,6 +238,9 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = test_optimize,
         .pic = true,
+        .imports = &.{
+            .{ .name = "tbs", .module = tbs_test_impl_mod },
+        },
     });
     const ran_test_mod = b.createModule(.{
         .root_source_file = b.path("zig/tests/ran_tests.zig"),
@@ -350,6 +370,9 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
         .pic = true,
+        .imports = &.{
+            .{ .name = "tbs", .module = tbs_mod },
+        },
     });
 
     const mac_lib = b.addLibrary(.{
@@ -365,6 +388,9 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = test_optimize,
         .pic = true,
+        .imports = &.{
+            .{ .name = "tbs", .module = tbs_test_impl_mod },
+        },
     });
     const mac_test_mod = b.createModule(.{
         .root_source_file = b.path("zig/tests/mac_tests.zig"),

@@ -75,6 +75,31 @@ uint32_t srsran_mac_zig_pdsch_dmrs_type_a_single_mask(uint32_t type_a_pos,
                                                        uint32_t lte_crs_match_around,
                                                        uint32_t ue_capable_additional_dmrs_dl_alt);
 
+/* TS38.214 PDSCH PRB/TBS inverse calculation helpers. */
+struct srsran_mac_zig_prbs_tbs {
+    uint32_t nof_prbs;
+    uint32_t tbs_bytes;
+};
+uint32_t srsran_mac_zig_estimate_required_nof_prbs(uint32_t payload_size_bytes,
+                                                     uint32_t nof_symb_sh,
+                                                     uint32_t nof_dmrs_prb,
+                                                     uint32_t nof_oh_prb,
+                                                     uint32_t modulation_order,
+                                                     float    target_code_rate,
+                                                     uint32_t nof_layers,
+                                                     uint32_t tb_scaling_field,
+                                                     uint32_t max_nof_available_rbs);
+int srsran_mac_zig_get_nof_prbs(uint32_t payload_size_bytes,
+                                 uint32_t nof_symb_sh,
+                                 uint32_t nof_dmrs_prb,
+                                 uint32_t nof_oh_prb,
+                                 uint32_t modulation_order,
+                                 float    target_code_rate,
+                                 uint32_t nof_layers,
+                                 uint32_t tb_scaling_field,
+                                 uint32_t max_nof_available_rbs,
+                                 struct srsran_mac_zig_prbs_tbs* out);
+
 #ifdef __cplusplus
 }
 #endif

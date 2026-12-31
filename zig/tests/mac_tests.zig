@@ -189,3 +189,20 @@ test "M11 scheduler PUSCH/PDSCH DMRS TypeA symbol masks" {
     try std.testing.expectEqual(@as(u32, (1 << 2) | (1 << 6) | (1 << 9)), mac.srsran_mac_zig_pdsch_dmrs_type_a_single_mask(2, 2, 12, 0, 0));
     try std.testing.expectEqual(@as(u32, (1 << 2) | (1 << 5) | (1 << 8) | (1 << 11)), mac.srsran_mac_zig_pdsch_dmrs_type_a_single_mask(2, 3, 14, 0, 0));
 }
+
+test "M11 scheduler PRBS/TBS calculation" {
+    var out: mac.PrbsTbs = undefined;
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_get_nof_prbs(39, 12, 36, 0, 2, 379.0, 1, 0, 273, &out));
+    try std.testing.expectEqual(@as(u32, 4), out.nof_prbs);
+    try std.testing.expectEqual(@as(u32, 40), out.tbs_bytes);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_get_nof_prbs(2, 13, 36, 0, 8, 948.0, 4, 0, 273, &out));
+    try std.testing.expectEqual(@as(u32, 1), out.nof_prbs);
+    try std.testing.expectEqual(@as(u32, 453), out.tbs_bytes);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_get_nof_prbs(478, 12, 36, 0, 2, 379.0, 1, 0, 273, &out));
+    try std.testing.expectEqual(@as(u32, 48), out.nof_prbs);
+    try std.testing.expectEqual(@as(u32, 480), out.tbs_bytes);
+    const est39 = mac.srsran_mac_zig_estimate_required_nof_prbs(39, 12, 36, 0, 2, 379.0, 1, 0, 273);
+    try std.testing.expect(est39 > 0 and est39 <= out.nof_prbs);
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_estimate_required_nof_prbs(39, 12, 36, 0, 2, 379.0, 1, 0, 276));
+    try std.testing.expectEqual(@as(c_int, 1), mac.srsran_mac_zig_get_nof_prbs(39, 12, 36, 0, 2, 379.0, 1, 0, 273, null));
+}

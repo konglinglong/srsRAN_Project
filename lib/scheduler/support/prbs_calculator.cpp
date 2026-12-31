@@ -22,9 +22,14 @@
 
 #include "prbs_calculator.h"
 #include "srsran/ran/sch/tbs_calculator.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#include "srsran/support/srsran_assert.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_MAC
 static constexpr unsigned NOF_BITS_PER_BYTE = 8U;
 
 /// \brief Estimation of the N_info for payloads above 3824 bits.
@@ -45,9 +50,22 @@ static float estimate_nof_info_payload_higher_3824_bits(unsigned payload_bits, f
 }
 
 /// \brief Obtain an initial estimate for the minimum number of PRBs needed so that the TBS >= payload size.
+#endif
+
 unsigned srsran::estimate_required_nof_prbs(const prbs_calculator_sch_config& sch_config,
                                             unsigned                          max_nof_available_rbs)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_estimate_required_nof_prbs(sch_config.payload_size_bytes,
+                                                     sch_config.nof_symb_sh,
+                                                     sch_config.nof_dmrs_prb,
+                                                     sch_config.nof_oh_prb,
+                                                     static_cast<uint32_t>(sch_config.mcs_descr.modulation),
+                                                     sch_config.mcs_descr.target_code_rate,
+                                                     sch_config.nof_layers,
+                                                     sch_config.tb_scaling_field,
+                                                     max_nof_available_rbs);
+#else
   // Convert size into bits, as per TS procedures for TBS.
   const unsigned payload_size = sch_config.payload_size_bytes * NOF_BITS_PER_BYTE;
 
@@ -82,8 +100,10 @@ unsigned srsran::estimate_required_nof_prbs(const prbs_calculator_sch_config& sc
   // FR1.
   return std::min(max_nof_available_rbs,
                   divide_ceil(static_cast<unsigned>(nof_re), std::min(static_cast<unsigned>(nof_re_prime), 156U)));
+#endif
 }
 
+#ifndef SRSRAN_USE_ZIG_MAC
 /// \brief Linearly searches an upper-bound for the number of PRBs, such that the TBS >= payload size, starting from
 /// an initial estimate \c nof_prbs_estimate.
 ///
@@ -138,9 +158,25 @@ static sch_prbs_tbs linear_search_nof_prbs_upper_bound(const prbs_calculator_sch
 
   return {tbs_cfg.n_prb, tbs_bits_ub / NOF_BITS_PER_BYTE};
 }
+#endif
 
 sch_prbs_tbs srsran::get_nof_prbs(const prbs_calculator_sch_config& sch_config, unsigned max_nof_available_rbs)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  srsran_mac_zig_prbs_tbs out{};
+  const int rc = srsran_mac_zig_get_nof_prbs(sch_config.payload_size_bytes,
+                                              sch_config.nof_symb_sh,
+                                              sch_config.nof_dmrs_prb,
+                                              sch_config.nof_oh_prb,
+                                              static_cast<uint32_t>(sch_config.mcs_descr.modulation),
+                                              sch_config.mcs_descr.target_code_rate,
+                                              sch_config.nof_layers,
+                                              sch_config.tb_scaling_field,
+                                              max_nof_available_rbs,
+                                              &out);
+  srsran_assert(rc == 0, "Invalid PRBS calculator configuration (error code {}).", rc);
+  return {out.nof_prbs, out.tbs_bytes};
+#else
   srsran_assert(max_nof_available_rbs <= MAX_NOF_PRBS, "Invalid number of RBs provided");
 
   // Get a first estimate for the number of PRBs.
@@ -148,4 +184,5 @@ sch_prbs_tbs srsran::get_nof_prbs(const prbs_calculator_sch_config& sch_config, 
 
   // Linearly search for the optimal number of PRBs using "nof_prbs_estimate" as initial guess.
   return linear_search_nof_prbs_upper_bound(sch_config, nof_prbs_estimate, max_nof_available_rbs);
+#endif
 }
