@@ -176,3 +176,16 @@ test "M8 scheduler policy and PUCCH grant helpers" {
     const counts_sat = [_]u32{ 0, 4, 0, 0, 0, 0, 0, 0 };
     try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_csi_offset_exceeds_grant_cnt(1, 4, 8, 2, &counts_sat, counts_sat.len));
 }
+
+test "M11 scheduler PUSCH/PDSCH DMRS TypeA symbol masks" {
+    try std.testing.expectEqual(@as(u32, (1 << 2) | (1 << 7)), mac.srsran_mac_zig_pusch_dmrs_type_a_single_mask(2, 1, 8));
+    try std.testing.expectEqual(@as(u32, (1 << 3) | (1 << 6) | (1 << 9)), mac.srsran_mac_zig_pusch_dmrs_type_a_single_mask(3, 2, 10));
+    try std.testing.expectEqual(@as(u32, (1 << 2) | (1 << 5) | (1 << 8) | (1 << 11)), mac.srsran_mac_zig_pusch_dmrs_type_a_single_mask(2, 3, 13));
+    try std.testing.expectEqual(@as(u32, 1 << 2), mac.srsran_mac_zig_pusch_dmrs_type_a_single_mask(2, 3, 7));
+
+    try std.testing.expectEqual(@as(u32, (1 << 2) | (1 << 11)), mac.srsran_mac_zig_pdsch_dmrs_type_a_single_mask(2, 1, 13, 0, 0));
+    try std.testing.expectEqual(@as(u32, (1 << 3) | (1 << 12)), mac.srsran_mac_zig_pdsch_dmrs_type_a_single_mask(3, 1, 13, 1, 1));
+    try std.testing.expectEqual(@as(u32, (1 << 3) | (1 << 11)), mac.srsran_mac_zig_pdsch_dmrs_type_a_single_mask(3, 1, 13, 1, 0));
+    try std.testing.expectEqual(@as(u32, (1 << 2) | (1 << 6) | (1 << 9)), mac.srsran_mac_zig_pdsch_dmrs_type_a_single_mask(2, 2, 12, 0, 0));
+    try std.testing.expectEqual(@as(u32, (1 << 2) | (1 << 5) | (1 << 8) | (1 << 11)), mac.srsran_mac_zig_pdsch_dmrs_type_a_single_mask(2, 3, 14, 0, 0));
+}

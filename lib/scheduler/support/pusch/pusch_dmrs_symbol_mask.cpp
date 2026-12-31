@@ -21,12 +21,27 @@
  */
 
 #include "pusch_dmrs_symbol_mask.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 
 dmrs_symbol_mask srsran::pusch_dmrs_symbol_mask_mapping_type_A_single_get(
     const pusch_dmrs_symbol_mask_mapping_type_A_single_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const uint32_t bits = srsran_mac_zig_pusch_dmrs_type_a_single_mask(static_cast<uint32_t>(config.typeA_pos),
+                                                                     static_cast<uint32_t>(config.additional_position),
+                                                                     config.last_symbol.to_uint());
+  dmrs_symbol_mask mask(14);
+  for (unsigned i_symbol = 0; i_symbol != 14; ++i_symbol) {
+    if ((bits & (1U << i_symbol)) != 0) {
+      mask.set(i_symbol);
+    }
+  }
+  return mask;
+#else
   unsigned l0 = static_cast<unsigned>(config.typeA_pos);
 
   dmrs_symbol_mask mask(14);
@@ -59,4 +74,5 @@ dmrs_symbol_mask srsran::pusch_dmrs_symbol_mask_mapping_type_A_single_get(
   }
 
   return mask;
+#endif
 }

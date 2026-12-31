@@ -416,3 +416,68 @@ pub export fn srsran_mac_zig_csi_offset_exceeds_grant_cnt(
     }
     return 0;
 }
+
+pub export fn srsran_mac_zig_pusch_dmrs_type_a_single_mask(
+    type_a_pos: u32,
+    additional_position: u32,
+    last_symbol: u32,
+) callconv(.c) u32 {
+    const l0: u5 = @intCast(type_a_pos);
+    var mask: u32 = @as(u32, 1) << l0;
+    if (last_symbol < 8 or additional_position == 0) return mask;
+    if (last_symbol < 10) return mask | (@as(u32, 1) << 7);
+    if (last_symbol < 13 and (last_symbol != 12 or additional_position < 3)) {
+        mask |= @as(u32, 1) << 9;
+        if (additional_position >= 2) mask |= @as(u32, 1) << 6;
+        return mask;
+    }
+    mask |= @as(u32, 1) << 11;
+    if (additional_position == 2) {
+        mask |= @as(u32, 1) << 7;
+    } else if (additional_position == 3) {
+        mask |= @as(u32, 1) << 5;
+        mask |= @as(u32, 1) << 8;
+    }
+    return mask;
+}
+
+pub export fn srsran_mac_zig_pdsch_dmrs_type_a_single_mask(
+    type_a_pos: u32,
+    additional_position: u32,
+    last_symbol: u32,
+    lte_crs_match_around: u32,
+    ue_capable_additional_dmrs_dl_alt: u32,
+) callconv(.c) u32 {
+    const l0: u5 = @intCast(type_a_pos);
+    const l1: u5 = if (lte_crs_match_around != 0 and additional_position == 1 and type_a_pos == 3 and
+        ue_capable_additional_dmrs_dl_alt != 0)
+        12
+    else
+        11;
+    var mask: u32 = @as(u32, 1) << l0;
+    if (last_symbol < 8 or additional_position == 0) return mask;
+    if (last_symbol < 10) return mask | (@as(u32, 1) << 7);
+    if (additional_position == 1) {
+        if (last_symbol < 13) return mask | (@as(u32, 1) << 9);
+        return mask | (@as(u32, 1) << l1);
+    }
+    if (additional_position == 2) {
+        if (last_symbol < 13) {
+            mask |= @as(u32, 1) << 6;
+            mask |= @as(u32, 1) << 9;
+            return mask;
+        }
+        mask |= @as(u32, 1) << 7;
+        mask |= @as(u32, 1) << 11;
+        return mask;
+    }
+    if (last_symbol < 12) {
+        mask |= @as(u32, 1) << 6;
+        mask |= @as(u32, 1) << 9;
+        return mask;
+    }
+    mask |= @as(u32, 1) << 5;
+    mask |= @as(u32, 1) << 8;
+    mask |= @as(u32, 1) << 11;
+    return mask;
+}

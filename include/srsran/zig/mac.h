@@ -65,6 +65,16 @@ uint32_t srsran_mac_zig_csi_offset_exceeds_grant_cnt(uint32_t        offset_cand
                                                      const uint32_t* counts,
                                                      uint32_t        counts_len);
 
+/* TS38.211 TypeA single-duration DMRS symbol masks (14-bit slot mask). */
+uint32_t srsran_mac_zig_pusch_dmrs_type_a_single_mask(uint32_t type_a_pos,
+                                                       uint32_t additional_position,
+                                                       uint32_t last_symbol);
+uint32_t srsran_mac_zig_pdsch_dmrs_type_a_single_mask(uint32_t type_a_pos,
+                                                       uint32_t additional_position,
+                                                       uint32_t last_symbol,
+                                                       uint32_t lte_crs_match_around,
+                                                       uint32_t ue_capable_additional_dmrs_dl_alt);
+
 #ifdef __cplusplus
 }
 #endif
