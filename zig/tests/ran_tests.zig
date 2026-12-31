@@ -356,3 +356,34 @@ test "M11 TDD UL/DL active symbol and next-slot helpers" {
     try std.testing.expectEqual(@as(i32, 1), ran.srsran_ran_zig_tdd_find_next(&cfg2, 1, 3, &slot));
     try std.testing.expectEqual(@as(u32, 10), slot);
 }
+
+test "M11 PDCCH CCE to PRB mapping helpers" {
+    var out = [_]u16{ 0, 0, 0, 0, 0, 0, 0, 0 };
+    var out_len: u32 = 0;
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_cce_to_prb_mapping_coreset0(0, 12, 2, 0, 1, 0, &out, out.len, &out_len),
+    );
+    try std.testing.expectEqual(@as(u32, 3), out_len);
+    try std.testing.expectEqualSlices(u16, &.{ 0, 1, 2 }, out[0..3]);
+
+    const freq = [_]u32{ 0, 1 };
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_cce_to_prb_mapping_non_interleaved(10, &freq, freq.len, 2, 2, 1, &out, out.len, &out_len),
+    );
+    try std.testing.expectEqual(@as(u32, 6), out_len);
+    try std.testing.expectEqualSlices(u16, &.{ 13, 14, 15, 16, 17, 18 }, out[0..6]);
+
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_cce_to_prb_mapping_interleaved(10, &freq, freq.len, 2, 6, 2, 0, 1, 1, &out, out.len, &out_len),
+    );
+    try std.testing.expectEqual(@as(u32, 3), out_len);
+    try std.testing.expectEqualSlices(u16, &.{ 16, 17, 18 }, out[0..3]);
+
+    try std.testing.expectEqual(
+        @as(c_int, 1),
+        ran.srsran_ran_zig_cce_to_prb_mapping_coreset0(0, 12, 0, 0, 1, 0, &out, out.len, &out_len),
+    );
+}

@@ -21,12 +21,34 @@
  */
 
 #include "srsran/ran/pdcch/cce_to_prb_mapping.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
 // Describes a REG index list of unsigned 16 bit indicating the REG index.
 using reg_index_list = static_vector<uint16_t, pdcch_constants::MAX_NOF_RB_PDCCH>;
 
+#ifdef SRSRAN_USE_ZIG_RAN
+static uint32_t flatten_freq_resources(const freq_resource_bitmap& freq_resources, uint32_t* out_indices)
+{
+  const auto positions = freq_resources.get_bit_positions();
+  for (unsigned i = 0; i != positions.size(); ++i) {
+    out_indices[i] = static_cast<uint32_t>(positions[i]);
+  }
+  return static_cast<uint32_t>(positions.size());
+}
+
+static prb_index_list to_prb_index_list(const uint16_t* prbs, uint32_t len)
+{
+  prb_index_list result;
+  for (uint32_t i = 0; i != len; ++i) {
+    result.push_back(prbs[i]);
+  }
+  return result;
+}
+#else
 static reg_index_list cce_to_reg_mapping_non_interleaved(unsigned aggregation_level, unsigned cce_index)
 {
   reg_index_list result;
@@ -149,6 +171,8 @@ static prb_index_list reg_to_prb_mapping_other(unsigned              N_bwp_start
   return result;
 }
 
+#endif
+
 prb_index_list srsran::cce_to_prb_mapping_coreset0(unsigned N_coreset0_start,
                                                    unsigned N_coreset0_size,
                                                    unsigned N_symb_coreset,
@@ -156,11 +180,29 @@ prb_index_list srsran::cce_to_prb_mapping_coreset0(unsigned N_coreset0_start,
                                                    unsigned aggregation_level,
                                                    unsigned cce_index)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint16_t out_prbs[pdcch_constants::MAX_NOF_RB_PDCCH] = {};
+  uint32_t out_len                                      = 0;
+  if (srsran_ran_zig_cce_to_prb_mapping_coreset0(N_coreset0_start,
+                                                 N_coreset0_size,
+                                                 N_symb_coreset,
+                                                 N_id_cell,
+                                                 aggregation_level,
+                                                 cce_index,
+                                                 out_prbs,
+                                                 pdcch_constants::MAX_NOF_RB_PDCCH,
+                                                 &out_len) != 0) {
+    return {};
+  }
+  return to_prb_index_list(out_prbs, out_len);
+#else
+
   // Calculate the REG indexes.
   reg_index_list reg_indexes =
       cce_to_reg_mapping_interleaved(N_coreset0_size, N_symb_coreset, 6, 2, N_id_cell, aggregation_level, cce_index);
 
   return reg_to_prb_mapping_coreset0(N_coreset0_start, N_coreset0_size, N_symb_coreset, reg_indexes);
+#endif
 }
 
 prb_index_list srsran::cce_to_prb_mapping_non_interleaved(unsigned                    N_bwp_start,
@@ -169,11 +211,31 @@ prb_index_list srsran::cce_to_prb_mapping_non_interleaved(unsigned              
                                                           unsigned                    aggregation_level,
                                                           unsigned                    cce_index)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint32_t freq_indices[pdcch_constants::MAX_NOF_FREQ_RESOURCES] = {};
+  const uint32_t nof_freq_resources = flatten_freq_resources(freq_resources, freq_indices);
+  uint16_t out_prbs[pdcch_constants::MAX_NOF_RB_PDCCH] = {};
+  uint32_t out_len                                     = 0;
+  if (srsran_ran_zig_cce_to_prb_mapping_non_interleaved(N_bwp_start,
+                                                        freq_indices,
+                                                        nof_freq_resources,
+                                                        N_symb_coreset,
+                                                        aggregation_level,
+                                                        cce_index,
+                                                        out_prbs,
+                                                        pdcch_constants::MAX_NOF_RB_PDCCH,
+                                                        &out_len) != 0) {
+    return {};
+  }
+  return to_prb_index_list(out_prbs, out_len);
+#else
+
   // Calculate the REG indexes.
   reg_index_list reg_indexes = cce_to_reg_mapping_non_interleaved(aggregation_level, cce_index);
 
   // Map REG indexes to PRB.
   return reg_to_prb_mapping_other(N_bwp_start, freq_resources, N_symb_coreset, reg_indexes);
+#endif
 }
 
 prb_index_list srsran::cce_to_prb_mapping_interleaved(unsigned                    N_bwp_start,
@@ -185,6 +247,28 @@ prb_index_list srsran::cce_to_prb_mapping_interleaved(unsigned                  
                                                       unsigned                    aggregation_level,
                                                       unsigned                    cce_index)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint32_t freq_indices[pdcch_constants::MAX_NOF_FREQ_RESOURCES] = {};
+  const uint32_t nof_freq_resources = flatten_freq_resources(freq_resources, freq_indices);
+  uint16_t out_prbs[pdcch_constants::MAX_NOF_RB_PDCCH] = {};
+  uint32_t out_len                                     = 0;
+  if (srsran_ran_zig_cce_to_prb_mapping_interleaved(N_bwp_start,
+                                                    freq_indices,
+                                                    nof_freq_resources,
+                                                    N_symb_coreset,
+                                                    reg_bundle_size,
+                                                    interleaver_size,
+                                                    shift_index,
+                                                    aggregation_level,
+                                                    cce_index,
+                                                    out_prbs,
+                                                    pdcch_constants::MAX_NOF_RB_PDCCH,
+                                                    &out_len) != 0) {
+    return {};
+  }
+  return to_prb_index_list(out_prbs, out_len);
+#else
+
   // Calculate the REG indexes.
   reg_index_list reg_indexes = cce_to_reg_mapping_interleaved(freq_resources.count() * 6,
                                                               N_symb_coreset,
@@ -196,4 +280,5 @@ prb_index_list srsran::cce_to_prb_mapping_interleaved(unsigned                  
 
   // Map REG indexes to PRB.
   return reg_to_prb_mapping_other(N_bwp_start, freq_resources, N_symb_coreset, reg_indexes);
+#endif
 }

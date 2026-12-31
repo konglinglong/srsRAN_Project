@@ -477,6 +477,38 @@ int32_t srsran_ran_zig_tdd_find_next(const struct srsran_ran_zig_tdd_config* cfg
                                      uint32_t start_slot,
                                      uint32_t* out_slot);
 
+/* PDCCH CCE to PRB mapping. */
+int srsran_ran_zig_cce_to_prb_mapping_coreset0(unsigned N_coreset0_start,
+                                               unsigned N_coreset0_size,
+                                               unsigned N_symb_coreset,
+                                               unsigned N_id_cell,
+                                               unsigned aggregation_level,
+                                               unsigned cce_index,
+                                               uint16_t* out_prbs,
+                                               uint32_t  out_cap,
+                                               uint32_t* out_len);
+int srsran_ran_zig_cce_to_prb_mapping_non_interleaved(unsigned        N_bwp_start,
+                                                      const uint32_t* freq_indices,
+                                                      uint32_t        nof_freq_resources,
+                                                      unsigned        N_symb_coreset,
+                                                      unsigned        aggregation_level,
+                                                      unsigned        cce_index,
+                                                      uint16_t*       out_prbs,
+                                                      uint32_t        out_cap,
+                                                      uint32_t*       out_len);
+int srsran_ran_zig_cce_to_prb_mapping_interleaved(unsigned        N_bwp_start,
+                                                  const uint32_t* freq_indices,
+                                                  uint32_t        nof_freq_resources,
+                                                  unsigned        N_symb_coreset,
+                                                  unsigned        reg_bundle_size,
+                                                  unsigned        interleaver_size,
+                                                  unsigned        shift_index,
+                                                  unsigned        aggregation_level,
+                                                  unsigned        cce_index,
+                                                  uint16_t*       out_prbs,
+                                                  uint32_t        out_cap,
+                                                  uint32_t*       out_len);
+
 /// General (non-special table) DL/UL ARFCN validation.
 /// DL status: 0 valid, 1 interval mismatch (first/last/step set), 2 band not valid.
 /// UL status: 0 valid, 1 asymmetric UL/DL violation (last set), 2 interval mismatch, 3 band not valid.
