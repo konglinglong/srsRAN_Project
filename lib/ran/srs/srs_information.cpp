@@ -25,18 +25,66 @@
 #include "srsran/ran/srs/srs_resource_configuration.h"
 #include "srsran/support/srsran_assert.h"
 #include <cmath>
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_RAN
 static constexpr unsigned N_RB_SC = 12;
 
 static constexpr unsigned get_sequence_length(unsigned m_srs_b, srs_resource_configuration::comb_size_enum comb_size)
 {
   return (m_srs_b * N_RB_SC) / static_cast<unsigned>(comb_size);
 }
+#endif
 
 srs_information srsran::get_srs_information(const srs_resource_configuration& resource, unsigned i_antenna_port)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  // Select BW configuration.
+  std::optional<srs_configuration> srs_bw_config =
+      srs_configuration_get(resource.configuration_index.value(), resource.bandwidth_index.value());
+  srsran_assert(srs_bw_config.has_value(),
+                "Invalid combination of c-SRS (i.e., {}) and b-SRS (i.e., {})",
+                resource.configuration_index,
+                resource.bandwidth_index);
+
+  // Assert configuration parameters.
+  srsran_assert(resource.hopping == srs_resource_configuration::group_or_sequence_hopping_enum::neither,
+                "No sequence nor group hopping supported.");
+  srsran_assert(!resource.has_frequency_hopping(), "Frequency hopping is not supported.");
+  for (unsigned b = 0; b <= resource.bandwidth_index; ++b) {
+    srsran_assert(srs_configuration_get(resource.configuration_index.value(), b),
+                  "Invalid configuration.");
+  }
+
+  srsran_ran_zig_srs_information_params params{};
+  params.configuration_index = resource.configuration_index.value();
+  params.bandwidth_index     = resource.bandwidth_index.value();
+  params.comb_size           = static_cast<uint8_t>(resource.comb_size);
+  params.sequence_id         = resource.sequence_id.value();
+  params.cyclic_shift        = resource.cyclic_shift.value();
+  params.nof_antenna_ports   = static_cast<uint8_t>(resource.nof_antenna_ports);
+  params.comb_offset         = resource.comb_offset.value();
+  params.freq_shift          = resource.freq_shift.value();
+  params.freq_position       = resource.freq_position.value();
+  params.i_antenna_port      = i_antenna_port;
+
+  srsran_ran_zig_srs_information_result result{};
+  const int rc = srsran_ran_zig_get_srs_information(&params, &result);
+  srsran_assert(rc != 0, "Invalid SRS resource configuration.");
+
+  return srs_information{.sequence_length            = result.sequence_length,
+                         .sequence_group             = result.sequence_group,
+                         .sequence_number            = result.sequence_number,
+                         .n_cs                       = result.n_cs,
+                         .n_cs_max                   = result.n_cs_max,
+                         .mapping_initial_subcarrier = result.mapping_initial_subcarrier,
+                         .comb_size                  = result.comb_size};
+#else
+
   // Select BW configuration.
   std::optional<srs_configuration> srs_bw_config =
       srs_configuration_get(resource.configuration_index.value(), resource.bandwidth_index.value());
@@ -100,4 +148,5 @@ srs_information srsran::get_srs_information(const srs_resource_configuration& re
                           .comb_size                  = comb_size};
 
   return info;
+#endif
 }

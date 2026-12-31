@@ -477,6 +477,31 @@ int32_t srsran_ran_zig_tdd_find_next(const struct srsran_ran_zig_tdd_config* cfg
                                      uint32_t start_slot,
                                      uint32_t* out_slot);
 
+/* SRS information calculation. */
+struct srsran_ran_zig_srs_information_params {
+    uint8_t  configuration_index;
+    uint8_t  bandwidth_index;
+    uint8_t  comb_size;
+    uint32_t sequence_id;
+    uint8_t  cyclic_shift;
+    uint8_t  nof_antenna_ports;
+    uint8_t  comb_offset;
+    uint32_t freq_shift;
+    uint8_t  freq_position;
+    uint32_t i_antenna_port;
+};
+struct srsran_ran_zig_srs_information_result {
+    uint32_t sequence_length;
+    uint32_t sequence_group;
+    uint32_t sequence_number;
+    uint32_t n_cs;
+    uint32_t n_cs_max;
+    uint32_t mapping_initial_subcarrier;
+    uint32_t comb_size;
+};
+int srsran_ran_zig_get_srs_information(const struct srsran_ran_zig_srs_information_params* params,
+                                        struct srsran_ran_zig_srs_information_result* out);
+
 /* Type0-PDCCH CSS CORESET configuration lookup. */
 struct srsran_ran_zig_pdcch_coreset_params {
     uint8_t ssb_scs;

@@ -3310,6 +3310,83 @@ pub export fn srsran_ran_zig_vrb_to_prb_interleaved_indices(
     return 1;
 }
 
+pub const SrsInformationParams = extern struct {
+    configuration_index: u8,
+    bandwidth_index: u8,
+    comb_size: u8,
+    sequence_id: u32,
+    cyclic_shift: u8,
+    nof_antenna_ports: u8,
+    comb_offset: u8,
+    freq_shift: u32,
+    freq_position: u8,
+    i_antenna_port: u32,
+};
+
+pub const SrsInformationResult = extern struct {
+    sequence_length: u32,
+    sequence_group: u32,
+    sequence_number: u32,
+    n_cs: u32,
+    n_cs_max: u32,
+    mapping_initial_subcarrier: u32,
+    comb_size: u32,
+};
+
+pub export fn srsran_ran_zig_get_srs_information(
+    params: ?*const SrsInformationParams,
+    out_opt: ?*SrsInformationResult,
+) callconv(.c) c_int {
+    const p = params orelse return 0;
+    const out = out_opt orelse return 0;
+    if (p.comb_size != 2 and p.comb_size != 4) return 0;
+    if (p.nof_antenna_ports == 0) return 0;
+
+    var top: SrsBandwidthConfig = undefined;
+    if (srsran_ran_zig_srs_configuration_get(p.configuration_index, p.bandwidth_index, &top) == 0) {
+        return 0;
+    }
+
+    const comb_size: u32 = p.comb_size;
+    const sequence_length: u32 = (top.m_srs * 12) / comb_size;
+    const sequence_group: u32 = p.sequence_id % 30;
+    const sequence_number: u32 = 0;
+    const n_cs_max: u32 = if (p.comb_size == 4) 12 else 8;
+    const cyclic_shift_port: u32 =
+        (@as(u32, p.cyclic_shift) + (n_cs_max * p.i_antenna_port) / p.nof_antenna_ports) % n_cs_max;
+
+    var k_tc: u32 = p.comb_offset;
+    if (@as(u32, p.cyclic_shift) >= n_cs_max / 2 and
+        @as(u32, p.cyclic_shift) < n_cs_max and
+        p.nof_antenna_ports == 4 and
+        (p.i_antenna_port == 1 or p.i_antenna_port == 3))
+    {
+        k_tc = (k_tc + comb_size / 2) % comb_size;
+    }
+    const k0_bar: u32 = p.freq_shift * 12 + k_tc;
+    var sum: u32 = 0;
+    var b: u32 = 0;
+    while (b <= p.bandwidth_index) : (b += 1) {
+        var bw: SrsBandwidthConfig = undefined;
+        if (srsran_ran_zig_srs_configuration_get(p.configuration_index, @intCast(b), &bw) == 0) {
+            return 0;
+        }
+        const m_srs: u32 = (bw.m_srs * 12) / comb_size;
+        const n_b: u32 = ((4 * @as(u32, p.freq_position)) / bw.m_srs) % bw.n;
+        sum += comb_size * m_srs * n_b;
+    }
+    out.* = .{
+        .sequence_length = sequence_length,
+        .sequence_group = sequence_group,
+        .sequence_number = sequence_number,
+        .n_cs = cyclic_shift_port,
+        .n_cs_max = n_cs_max,
+        .mapping_initial_subcarrier = k0_bar + sum,
+        .comb_size = comb_size,
+    };
+    return 1;
+}
+
 pub export fn srsran_ran_zig_srs_configuration_get(
     c_srs: u8,
     b_srs: u8,

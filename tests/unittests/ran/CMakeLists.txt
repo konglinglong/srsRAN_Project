@@ -113,6 +113,10 @@ add_executable(pdcch_type0_css_occasions_test pdcch_type0_css_occasions_test.cpp
 target_link_libraries(pdcch_type0_css_occasions_test srsran_ran gtest gtest_main)
 gtest_discover_tests(pdcch_type0_css_occasions_test)
 
+add_executable(srs_information_test srs/srs_information_test.cpp)
+target_link_libraries(srs_information_test srsran_ran gtest gtest_main)
+gtest_discover_tests(srs_information_test)
+
 add_executable(ptrs_pattern_test ptrs_pattern_test.cpp)
 target_link_libraries(ptrs_pattern_test srsran_ran gtest gtest_main)
 gtest_discover_tests(ptrs_pattern_test)

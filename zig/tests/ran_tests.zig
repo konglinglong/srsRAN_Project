@@ -619,3 +619,56 @@ test "M11 Type0-PDCCH CSS CORESET config" {
     try std.testing.expectEqual(@as(u8, 1), d.nof_symb_coreset);
     try std.testing.expectEqual(@as(i8, -42), d.offset);
 }
+
+test "M11 SRS information calculation" {
+    var p = ran.SrsInformationParams{
+        .configuration_index = 0,
+        .bandwidth_index = 0,
+        .comb_size = 2,
+        .sequence_id = 5,
+        .cyclic_shift = 3,
+        .nof_antenna_ports = 2,
+        .comb_offset = 1,
+        .freq_shift = 2,
+        .freq_position = 0,
+        .i_antenna_port = 1,
+    };
+    var r: ran.SrsInformationResult = undefined;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_srs_information(&p, &r));
+    try std.testing.expectEqual(@as(u32, 24), r.sequence_length);
+    try std.testing.expectEqual(@as(u32, 5), r.sequence_group);
+    try std.testing.expectEqual(@as(u32, 0), r.sequence_number);
+    try std.testing.expectEqual(@as(u32, 7), r.n_cs);
+    try std.testing.expectEqual(@as(u32, 8), r.n_cs_max);
+    try std.testing.expectEqual(@as(u32, 25), r.mapping_initial_subcarrier);
+    try std.testing.expectEqual(@as(u32, 2), r.comb_size);
+
+    p = .{
+        .configuration_index = 1,
+        .bandwidth_index = 1,
+        .comb_size = 4,
+        .sequence_id = 31,
+        .cyclic_shift = 6,
+        .nof_antenna_ports = 4,
+        .comb_offset = 2,
+        .freq_shift = 1,
+        .freq_position = 1,
+        .i_antenna_port = 1,
+    };
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_srs_information(&p, &r));
+    try std.testing.expectEqual(@as(u32, 12), r.sequence_length);
+    try std.testing.expectEqual(@as(u32, 1), r.sequence_group);
+    try std.testing.expectEqual(@as(u32, 9), r.n_cs);
+    try std.testing.expectEqual(@as(u32, 12), r.n_cs_max);
+    try std.testing.expectEqual(@as(u32, 60), r.mapping_initial_subcarrier);
+    try std.testing.expectEqual(@as(u32, 4), r.comb_size);
+
+    p.configuration_index = 63;
+    p.bandwidth_index = 3;
+    p.comb_size = 4;
+    p.nof_antenna_ports = 4;
+    p.freq_position = 2;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_srs_information(&p, &r));
+    p.configuration_index = 64;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_srs_information(&p, &r));
+}
