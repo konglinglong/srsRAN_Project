@@ -25,3 +25,8 @@ set(SOURCES
 
 add_library(srsran_fapi_app_unit STATIC ${SOURCES})
 target_include_directories(srsran_fapi_app_unit PRIVATE ${CMAKE_SOURCE_DIR})
+
+if (ENABLE_ZIG_APPS)
+    target_compile_definitions(srsran_fapi_app_unit PRIVATE SRSRAN_USE_ZIG_APPS)
+    target_link_libraries(srsran_fapi_app_unit PRIVATE srsran_apps_zig)
+endif()

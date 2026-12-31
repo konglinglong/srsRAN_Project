@@ -34,3 +34,9 @@ target_link_libraries(srsran_flexible_o_du_split_6
                                                     srsran_o_du_high_unit_helpers
                                                     srsran_split6_plugin
                                                     srsran_metrics_json_generators)
+
+if (ENABLE_ZIG_APPS)
+    target_compile_definitions(srsran_flexible_o_du_split_6 PRIVATE SRSRAN_USE_ZIG_APPS)
+    target_link_libraries(srsran_flexible_o_du_split_6 srsran_apps_zig)
+    target_link_libraries(srsran_flexible_o_du_split_6 srsran_ran)
+endif()

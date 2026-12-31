@@ -26,10 +26,20 @@
 #include "apps/services/worker_manager/worker_manager_appconfig_validator.h"
 #include "cu_up_appconfig.h"
 
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
+
 using namespace srsran;
 
 bool srsran::validate_cu_up_appconfig(const cu_up_appconfig& config)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  const bool logger_ok = validate_logger_appconfig(config.log_cfg);
+  const bool expert_ok = logger_ok && validate_expert_execution_appconfig(config.expert_execution_cfg);
+  const bool f1u_ok    = expert_ok && validate_f1u_sockets_appconfig(config.f1u_cfg);
+  return srsran_apps_zig_validate_compose3(logger_ok ? 1U : 0U, expert_ok ? 1U : 0U, f1u_ok ? 1U : 0U) != 0;
+#else
   if (!validate_logger_appconfig(config.log_cfg)) {
     return false;
   }
@@ -43,4 +53,5 @@ bool srsran::validate_cu_up_appconfig(const cu_up_appconfig& config)
   }
 
   return true;
+#endif
 }

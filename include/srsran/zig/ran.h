@@ -980,6 +980,22 @@ int srsran_ran_zig_pusch_tpmi_select(uint32_t nof_rx_ports,
                                        uint32_t codebook_subset,
                                        struct srsran_ran_zig_pusch_tpmi_select_info* out);
 
+/* Combined PRACH configuration + preamble validation info helper. */
+typedef struct {
+    uint8_t  format;
+    uint32_t preamble_scs;
+    uint32_t sequence_length;
+    uint32_t nof_symbols;
+    uint32_t cp_kappa;
+    uint8_t  support_restricted_sets;
+} srsran_ran_zig_prach_validation_info_result;
+
+int srsran_ran_zig_prach_validation_info(uint8_t                      frequency_range,
+                                        uint8_t                      duplex_mode,
+                                        uint8_t                      prach_config_index,
+                                        uint8_t                      common_scs,
+                                        srsran_ran_zig_prach_validation_info_result* out);
+
 #ifdef __cplusplus
 }
 #endif

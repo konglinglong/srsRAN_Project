@@ -23,13 +23,22 @@
 #include "split6_o_du_unit_config_validator.h"
 #include "apps/units/flexible_o_du/o_du_high/o_du_high_unit_config_validator.h"
 
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
+
 using namespace srsran;
 
 bool srsran::validate_split6_o_du_unit_config(const split6_o_du_unit_config& config)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  const bool high_ok = validate_o_du_high_config(config.odu_high_cfg);
+  return srsran_apps_zig_validate_compose1(high_ok ? 1U : 0U) != 0;
+#else
   if (!validate_o_du_high_config(config.odu_high_cfg)) {
     return false;
   }
 
   return true;
+#endif
 }

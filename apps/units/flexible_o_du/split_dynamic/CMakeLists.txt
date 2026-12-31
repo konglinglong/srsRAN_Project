@@ -33,3 +33,9 @@ target_link_libraries(srsran_flexible_o_du_split_dynamic
         srsran_split_8_app_unit_helpers
         srsran_split_7_2_app_unit_helpers
         srsran_flexible_o_du_helpers)
+
+if (ENABLE_ZIG_APPS)
+    target_compile_definitions(srsran_flexible_o_du_split_dynamic PRIVATE SRSRAN_USE_ZIG_APPS)
+    target_link_libraries(srsran_flexible_o_du_split_dynamic srsran_apps_zig)
+    target_link_libraries(srsran_flexible_o_du_split_dynamic srsran_ran)
+endif()

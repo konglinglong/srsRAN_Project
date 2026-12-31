@@ -369,3 +369,35 @@ pub export fn srsran_apps_zig_dynamic_worker_blocking_mode(
 ) callconv(.c) u32 {
     return if (ru_is_sdr != 0 and ru_is_zmq != 0) 1 else 0;
 }
+
+pub export fn srsran_apps_zig_validate_compose3(a: u32, b: u32, c: u32) callconv(.c) u32 {
+    return if (a != 0 and b != 0 and c != 0) 1 else 0;
+}
+
+pub export fn srsran_apps_zig_validate_compose1(a: u32) callconv(.c) u32 {
+    return if (a != 0) 1 else 0;
+}
+
+pub const WorkerMainPoolConfig = extern struct {
+    has_nof_main_pool_threads: u32,
+    nof_main_pool_threads: u32,
+    main_pool_task_queue_size: u32,
+    main_pool_backoff_period_us: u32,
+};
+
+pub export fn srsran_apps_zig_translate_worker_main_pool_config(
+    has_nof_threads: u32,
+    nof_threads: u32,
+    task_queue_size: u32,
+    backoff_period_us: u32,
+    out_opt: ?*WorkerMainPoolConfig,
+) callconv(.c) u32 {
+    const out = out_opt orelse return 1;
+    out.* = .{
+        .has_nof_main_pool_threads = if (has_nof_threads != 0) 1 else 0,
+        .nof_main_pool_threads = if (has_nof_threads != 0) nof_threads else 0,
+        .main_pool_task_queue_size = task_queue_size,
+        .main_pool_backoff_period_us = backoff_period_us,
+    };
+    return 0;
+}

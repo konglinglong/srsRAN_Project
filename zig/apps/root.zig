@@ -3804,6 +3804,10 @@ pub const srsran_apps_zig_fapi_worker_config = config_batch.srsran_apps_zig_fapi
 pub const RuDummyConfigParams = config_batch.RuDummyConfigParams;
 pub const srsran_apps_zig_ru_dummy_config = config_batch.srsran_apps_zig_ru_dummy_config;
 pub const srsran_apps_zig_dynamic_worker_blocking_mode = config_batch.srsran_apps_zig_dynamic_worker_blocking_mode;
+pub const srsran_apps_zig_validate_compose3 = config_batch.srsran_apps_zig_validate_compose3;
+pub const srsran_apps_zig_validate_compose1 = config_batch.srsran_apps_zig_validate_compose1;
+pub const WorkerMainPoolConfig = config_batch.WorkerMainPoolConfig;
+pub const srsran_apps_zig_translate_worker_main_pool_config = config_batch.srsran_apps_zig_translate_worker_main_pool_config;
 
 // ---------------------------------------------------------------------------
 // Signal handling

@@ -94,6 +94,13 @@ SRSRAN_ABI_OFF(srsran_apps_zig_e2_config_flags_result, pcap_e2ap_enabled, 12);
 SRSRAN_ABI_SIZE(srsran_apps_zig_ru_dummy_config_result, 24);
 SRSRAN_ABI_OFF(srsran_apps_zig_ru_dummy_config_result, time_scaling, 20);
 
+SRSRAN_ABI_SIZE(srsran_apps_zig_worker_main_pool_config_result, 16);
+SRSRAN_ABI_OFF(srsran_apps_zig_worker_main_pool_config_result, nof_main_pool_threads, 4);
+SRSRAN_ABI_OFF(srsran_apps_zig_worker_main_pool_config_result, main_pool_backoff_period_us, 12);
+SRSRAN_ABI_SIZE(srsran_ran_zig_prach_validation_info_result, 24);
+SRSRAN_ABI_OFF(srsran_ran_zig_prach_validation_info_result, preamble_scs, 4);
+SRSRAN_ABI_OFF(srsran_ran_zig_prach_validation_info_result, support_restricted_sets, 20);
+
 #undef SRSRAN_ABI_SIZE
 #undef SRSRAN_ABI_OFF
 

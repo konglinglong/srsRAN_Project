@@ -43,3 +43,8 @@ add_backward(srscuup)
 
 target_include_directories(srscuup PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/external)
 notify_binary_target(srscuup)
+
+if (ENABLE_ZIG_APPS)
+    target_compile_definitions(srscuup PRIVATE SRSRAN_USE_ZIG_APPS)
+    target_link_libraries(srscuup PRIVATE srsran_apps_zig)
+endif()

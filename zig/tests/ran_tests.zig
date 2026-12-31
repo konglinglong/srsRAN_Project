@@ -1554,3 +1554,17 @@ test "M11 RAN C ABI struct layout static checks" {
     try std.testing.expectEqual(@as(usize, 12), @sizeOf(ran.DciField));
     try std.testing.expectEqual(@as(usize, 8), @offsetOf(ran.DciField, "present"));
 }
+
+test "M11 RAN PRACH validation info helper" {
+    var info: ran.PrachValidationInfo = undefined;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_prach_validation_info(0, 0, 0, 0, &info));
+    try std.testing.expectEqual(@as(u8, 0), info.format);
+    try std.testing.expectEqual(@as(u32, 4), info.preamble_scs);
+    try std.testing.expectEqual(@as(u32, 839), info.sequence_length);
+    try std.testing.expectEqual(@as(u32, 1), info.nof_symbols);
+    try std.testing.expectEqual(@as(u32, 3168), info.cp_kappa);
+    try std.testing.expectEqual(@as(u8, 1), info.support_restricted_sets);
+    try std.testing.expectEqual(@as(usize, 24), @sizeOf(ran.PrachValidationInfo));
+    try std.testing.expectEqual(@as(usize, 4), @offsetOf(ran.PrachValidationInfo, "preamble_scs"));
+    try std.testing.expectEqual(@as(usize, 20), @offsetOf(ran.PrachValidationInfo, "support_restricted_sets"));
+}

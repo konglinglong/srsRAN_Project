@@ -24,6 +24,9 @@
 #include "apps/services/worker_manager/worker_manager_config.h"
 #include "du_appconfig.h"
 
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 using namespace srsran;
 using namespace std::chrono_literals;
 
@@ -31,9 +34,26 @@ void srsran::fill_du_worker_manager_config(worker_manager_config& config, const 
 {
   srsran_assert(config.du_hi_cfg, "DU high worker config does not exist");
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  srsran_apps_zig_worker_main_pool_config_result zig_worker_cfg{};
+  const auto& mp = app_cfg.expert_execution_cfg.threads.main_pool;
+  (void)srsran_apps_zig_translate_worker_main_pool_config(
+      mp.nof_threads.has_value() ? 1U : 0U,
+      mp.nof_threads.value_or(0),
+      mp.task_queue_size,
+      mp.backoff_period,
+      &zig_worker_cfg);
+  if (zig_worker_cfg.has_nof_main_pool_threads != 0) {
+    config.nof_main_pool_threads = zig_worker_cfg.nof_main_pool_threads;
+  }
+  config.main_pool_task_queue_size = zig_worker_cfg.main_pool_task_queue_size;
+  config.main_pool_backoff_period   = std::chrono::microseconds{zig_worker_cfg.main_pool_backoff_period_us};
+  config.main_pool_affinity_cfg    = app_cfg.expert_execution_cfg.affinities.main_pool_cpu_cfg;
+#else
   config.nof_main_pool_threads     = app_cfg.expert_execution_cfg.threads.main_pool.nof_threads;
   config.main_pool_task_queue_size = app_cfg.expert_execution_cfg.threads.main_pool.task_queue_size;
   config.main_pool_backoff_period =
       std::chrono::microseconds{app_cfg.expert_execution_cfg.threads.main_pool.backoff_period};
   config.main_pool_affinity_cfg = app_cfg.expert_execution_cfg.affinities.main_pool_cpu_cfg;
+#endif
 }

@@ -46,3 +46,8 @@ target_include_directories(srsdu_low PRIVATE ${CMAKE_SOURCE_DIR})
 install(TARGETS srsdu_low RUNTIME)
 target_link_libraries(srsdu_low PRIVATE srsdu_low_base srsran_flexible_o_du_low_split_6)
 notify_binary_target(srsdu_low)
+
+if (ENABLE_ZIG_APPS)
+    target_compile_definitions(srsdu_low_base PRIVATE SRSRAN_USE_ZIG_APPS)
+    target_link_libraries(srsdu_low_base PRIVATE srsran_apps_zig)
+endif()

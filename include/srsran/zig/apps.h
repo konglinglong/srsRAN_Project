@@ -1246,6 +1246,23 @@ uint32_t srsran_apps_zig_ru_dummy_config(uint32_t metrics_enabled,
                                           srsran_apps_zig_ru_dummy_config_result* out);
 uint32_t srsran_apps_zig_dynamic_worker_blocking_mode(uint32_t ru_is_sdr, uint32_t ru_is_zmq);
 
+uint32_t srsran_apps_zig_validate_compose3(uint32_t a, uint32_t b, uint32_t c);
+uint32_t srsran_apps_zig_validate_compose1(uint32_t a);
+
+typedef struct {
+    uint32_t has_nof_main_pool_threads;
+    uint32_t nof_main_pool_threads;
+    uint32_t main_pool_task_queue_size;
+    uint32_t main_pool_backoff_period_us;
+} srsran_apps_zig_worker_main_pool_config_result;
+
+uint32_t srsran_apps_zig_translate_worker_main_pool_config(
+    uint32_t has_nof_threads,
+    uint32_t nof_threads,
+    uint32_t task_queue_size,
+    uint32_t backoff_period_us,
+    srsran_apps_zig_worker_main_pool_config_result* out);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 

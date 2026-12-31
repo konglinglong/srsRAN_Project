@@ -2350,3 +2350,19 @@ test "M11 P1 app C ABI struct layout static checks" {
     try std.testing.expectEqual(@as(usize, 24), @sizeOf(apps.RuDummyConfigParams));
     try std.testing.expectEqual(@as(usize, 20), @offsetOf(apps.RuDummyConfigParams, "time_scaling"));
 }
+
+test "M11 P1 remaining validator and worker config helpers" {
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_validate_compose3(1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_validate_compose3(1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_validate_compose1(1));
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_validate_compose1(0));
+
+    var wp: apps.WorkerMainPoolConfig = undefined;
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_translate_worker_main_pool_config(1, 4, 128, 50, &wp));
+    try std.testing.expectEqual(@as(u32, 1), wp.has_nof_main_pool_threads);
+    try std.testing.expectEqual(@as(u32, 4), wp.nof_main_pool_threads);
+    try std.testing.expectEqual(@as(u32, 128), wp.main_pool_task_queue_size);
+    try std.testing.expectEqual(@as(u32, 50), wp.main_pool_backoff_period_us);
+    try std.testing.expectEqual(@as(usize, 16), @sizeOf(apps.WorkerMainPoolConfig));
+    try std.testing.expectEqual(@as(usize, 12), @offsetOf(apps.WorkerMainPoolConfig, "main_pool_backoff_period_us"));
+}

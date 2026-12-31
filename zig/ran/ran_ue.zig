@@ -332,3 +332,38 @@ pub export fn srsran_ran_zig_select_pdsch_antenna_port_mapping(
     }
     return 3;
 }
+
+pub const PrachValidationInfo = extern struct {
+    format: u8,
+    preamble_scs: u32,
+    sequence_length: u32,
+    nof_symbols: u32,
+    cp_kappa: u32,
+    support_restricted_sets: u8,
+};
+
+pub export fn srsran_ran_zig_prach_validation_info(
+    frequency_range: u8,
+    duplex_mode: u8,
+    prach_config_index: u8,
+    common_scs: u8,
+    out_opt: ?*PrachValidationInfo,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 0;
+    out.* = .{ .format = 0, .preamble_scs = 0, .sequence_length = 0, .nof_symbols = 0, .cp_kappa = 0, .support_restricted_sets = 0 };
+    var prach_cfg: root.PrachConfigurationZig = undefined;
+    _ = root.srsran_ran_zig_prach_configuration_get(frequency_range, duplex_mode, prach_config_index, &prach_cfg);
+    out.format = prach_cfg.format;
+    var pre: PrachPreambleInfo = undefined;
+    if (prach_cfg.format < 4) {
+        if (srsran_ran_zig_get_prach_preamble_long_info(prach_cfg.format, &pre) == 0) return 0;
+    } else {
+        if (srsran_ran_zig_get_prach_preamble_short_info(prach_cfg.format, common_scs, 0, &pre) == 0) return 0;
+    }
+    out.preamble_scs = pre.scs;
+    out.sequence_length = pre.sequence_length;
+    out.nof_symbols = pre.nof_symbols;
+    out.cp_kappa = pre.cp_kappa;
+    out.support_restricted_sets = pre.support_restricted_sets;
+    return 1;
+}

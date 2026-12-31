@@ -34,3 +34,9 @@ target_include_directories(srsran_flexible_o_du_split_8 PRIVATE ${CMAKE_SOURCE_D
 target_link_libraries(srsran_flexible_o_du_split_8
         srsran_split_8_app_unit_helpers
         srsran_flexible_o_du_helpers)
+
+if (ENABLE_ZIG_APPS)
+    target_compile_definitions(srsran_flexible_o_du_split_8 PRIVATE SRSRAN_USE_ZIG_APPS)
+    target_link_libraries(srsran_flexible_o_du_split_8 srsran_apps_zig)
+    target_link_libraries(srsran_flexible_o_du_split_8 srsran_ran)
+endif()

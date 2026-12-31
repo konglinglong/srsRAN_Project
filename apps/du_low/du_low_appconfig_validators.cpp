@@ -24,13 +24,22 @@
 #include "apps/helpers/logger/logger_appconfig_validator.h"
 #include "du_low_appconfig.h"
 
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
+
 using namespace srsran;
 
 bool srsran::validate_du_low_appconfig(const du_low_appconfig& config)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  const bool logger_ok = validate_logger_appconfig(config.log_cfg);
+  return srsran_apps_zig_validate_compose1(logger_ok ? 1U : 0U) != 0;
+#else
   if (!validate_logger_appconfig(config.log_cfg)) {
     return false;
   }
 
   return true;
+#endif
 }
