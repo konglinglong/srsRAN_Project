@@ -109,7 +109,7 @@ Zig test declarations: 197 tests
 
 13. Dual B210 RF gate (results_b210_m9_attempt7/)
    B210 jiagui_11 (gNB) and jiagui_22 (srsUE) completed UHD initialization.
-   attempts 1-5 were blocked by RF timing/attach; attempt 6:
+   attempts 1-5 were blocked by RF timing/attach; attempt 7 (current code):
    - Random Access Complete, RRC Connected, PDU Session Establishment successful (IP 10.45.1.2),
      RRC NR reconfiguration successful.
    - UE->GW ping: 5/5 0% loss (extended 10/10 0% loss).
