@@ -857,3 +857,57 @@ test "M11 PDSCH antenna port mapping" {
     try std.testing.expectEqual(@as(c_int, 2), ran.srsran_ran_zig_select_pdsch_antenna_port_mapping(1, 1, 0, 5, 4, &row));
     try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_select_pdsch_antenna_port_mapping(3, 1, 0, 1, 4, &row));
 }
+
+test "M11 UCI Part 2 size calculator" {
+    const payload_words = [_]u64{0b1011};
+    var entry = ran.UciPart2Entry{
+        .nof_parameters = 2,
+        .parameters = .{
+            .{ .offset = 0, .width = 2 },
+            .{ .offset = 2, .width = 2 },
+        },
+        .nof_map = 16,
+        .map = .{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 },
+    };
+    // payload bits [0..3] = 1,1,0,1 -> params: offset0 bit-reversed(11)=3, offset2 bit-reversed(10)=1 -> index 13.
+    var size: u32 = 0;
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_uci_part2_get_size(&payload_words, 1, 4, @as([*]const ran.UciPart2Entry, @ptrCast(&entry)), 1, &size),
+    );
+    try std.testing.expectEqual(@as(u32, 13), size);
+
+    // Fixed-size entry (zero-width parameter) plus a second entry.
+    var entries = [_]ran.UciPart2Entry{
+        .{
+            .nof_parameters = 1,
+            .parameters = .{ .{ .offset = 0, .width = 0 }, .{ .offset = 0, .width = 0 } },
+            .nof_map = 1,
+            .map = .{ 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+        },
+        .{
+            .nof_parameters = 1,
+            .parameters = .{ .{ .offset = 0, .width = 1 }, .{ .offset = 0, .width = 0 } },
+            .nof_map = 2,
+            .map = .{ 5, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+        },
+    };
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_uci_part2_get_size(&payload_words, 1, 4, entries[0..].ptr, 2, &size),
+    );
+    try std.testing.expectEqual(@as(u32, 12), size);
+
+    var bad = entry;
+    bad.parameters[0].offset = 4;
+    bad.parameters[0].width = 1;
+    try std.testing.expectEqual(
+        @as(c_int, 2),
+        ran.srsran_ran_zig_uci_part2_get_size(&payload_words, 1, 4, @as([*]const ran.UciPart2Entry, @ptrCast(&bad)), 1, &size),
+    );
+    entry.nof_map = 15;
+    try std.testing.expectEqual(
+        @as(c_int, 3),
+        ran.srsran_ran_zig_uci_part2_get_size(&payload_words, 1, 4, @as([*]const ran.UciPart2Entry, @ptrCast(&entry)), 1, &size),
+    );
+}

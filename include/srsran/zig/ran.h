@@ -714,6 +714,25 @@ int srsran_ran_zig_select_pdsch_antenna_port_mapping(uint8_t dmrs_cfg_type,
                                                       uint32_t nof_dl_antenna_ports,
                                                       struct srsran_ran_zig_pdsch_antenna_port_mapping_row* out);
 
+/* UCI Part 2 size calculator (TS38.212 CSI Part 1/Part 2 size mapping). */
+struct srsran_ran_zig_uci_part2_parameter {
+    uint32_t offset;
+    uint32_t width;
+};
+struct srsran_ran_zig_uci_part2_entry {
+    uint32_t nof_parameters;
+    struct srsran_ran_zig_uci_part2_parameter parameters[2];
+    uint32_t nof_map;
+    uint16_t map[16];
+};
+/* Returns 0 on success; 1 invalid input/pointer, 2 payload range, 3 map size, 4 index, 5 width/count. */
+int srsran_ran_zig_uci_part2_get_size(const uint64_t* payload_words,
+                                       uint32_t        nof_payload_words,
+                                       uint32_t        payload_nof_bits,
+                                       const struct srsran_ran_zig_uci_part2_entry* entries,
+                                       uint32_t        nof_entries,
+                                       uint32_t*       out_size);
+
 #ifdef __cplusplus
 }
 #endif
