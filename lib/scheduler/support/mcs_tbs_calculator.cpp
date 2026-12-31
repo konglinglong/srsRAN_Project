@@ -29,8 +29,27 @@
 #include "srsran/ran/sch/tbs_calculator.h"
 #include "srsran/ran/uci/uci_info.h"
 #include "srsran/ran/uci/uci_mapping.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
+
+#ifdef SRSRAN_USE_ZIG_MAC
+static unsigned tbs_calculator_calculate_zig(const tbs_calculator_configuration& cfg)
+{
+  return srsran_mac_zig_tbs_calculate_from_mcs(get_bits_per_symbol(cfg.mcs_descr.modulation),
+                                               cfg.mcs_descr.target_code_rate,
+                                               cfg.nof_symb_sh,
+                                               cfg.nof_dmrs_prb,
+                                               cfg.nof_oh_prb,
+                                               cfg.nof_layers,
+                                               cfg.tb_scaling_field,
+                                               cfg.n_prb);
+}
+#define tbs_calculator_calculate tbs_calculator_calculate_zig
+#endif
+
 
 static constexpr unsigned NOF_BITS_PER_BYTE = 8U;
 

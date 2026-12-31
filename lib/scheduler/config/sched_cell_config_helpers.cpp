@@ -25,6 +25,9 @@
 #include "srsran/scheduler/config/pucch_resource_generator.h"
 #include "srsran/scheduler/config/serving_cell_config.h"
 #include <map>
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 
@@ -69,9 +72,10 @@ srsran::config_helpers::compute_tot_nof_monitored_pdcch_candidates_per_slot(cons
   // NOTE: After performing the DCI size alignment mentioned in TS 38.212 (release 16), clause 7.3.1.0. The size of DCI
   // 1_0 scrambled by C-RNTI, TC-RNTI, P-RNTI, SI-RNTI and RA-RNTI will be same. And, the size of DCI 0_0 scrambled by
   // C-RNTI will be same as size of DCI 1_0 scrambled by C-RNTI.
+#ifndef SRSRAN_USE_ZIG_MAC
   static const unsigned nof_fallback_dci_sizes_to_be_monitored = 1;
-  // UE needs to monitor PDCCH candidates for both DCI 1_1 and 0_1, which have different sizes.
   static const unsigned nof_non_fallback_dci_sizes_to_be_monitored_in_uss = 2;
+#endif
 
   std::map<search_space_id, unsigned> nof_monitored_pdcch_candidates_per_ss;
 
@@ -85,6 +89,13 @@ srsran::config_helpers::compute_tot_nof_monitored_pdcch_candidates_per_slot(cons
         std::get<search_space_configuration::ue_specific_dci_format>(dci_format_variant) ==
             search_space_configuration::ue_specific_dci_format::f0_1_and_1_1;
 
+#ifdef SRSRAN_USE_ZIG_MAC
+    unsigned nof_monitored_pdcch_candidates = srsran_mac_zig_monitored_pdcch_candidates(
+        static_cast<uint32_t>(
+            std::accumulate(ss.get_nof_candidates().begin(), ss.get_nof_candidates().end(), 0)),
+        ss.is_common_search_space() ? 1U : 0U,
+        non_fallback_dci_fmt ? 1U : 0U);
+#else
     unsigned nof_monitored_pdcch_candidates;
     if (ss.is_common_search_space() or not non_fallback_dci_fmt) {
       nof_monitored_pdcch_candidates =
@@ -95,6 +106,7 @@ srsran::config_helpers::compute_tot_nof_monitored_pdcch_candidates_per_slot(cons
           std::accumulate(ss.get_nof_candidates().begin(), ss.get_nof_candidates().end(), 0) *
           nof_non_fallback_dci_sizes_to_be_monitored_in_uss;
     }
+#endif
 
     for (const auto& entry : nof_monitored_pdcch_candidates_per_ss) {
       const auto it = std::find_if(
@@ -127,6 +139,13 @@ srsran::config_helpers::compute_tot_nof_monitored_pdcch_candidates_per_slot(cons
         std::get<search_space_configuration::ue_specific_dci_format>(dci_format_variant) ==
             search_space_configuration::ue_specific_dci_format::f0_1_and_1_1;
 
+#ifdef SRSRAN_USE_ZIG_MAC
+    unsigned nof_monitored_pdcch_candidates = srsran_mac_zig_monitored_pdcch_candidates(
+        static_cast<uint32_t>(
+            std::accumulate(ss.get_nof_candidates().begin(), ss.get_nof_candidates().end(), 0)),
+        ss.is_common_search_space() ? 1U : 0U,
+        non_fallback_dci_fmt ? 1U : 0U);
+#else
     unsigned nof_monitored_pdcch_candidates;
     if (ss.is_common_search_space() or not non_fallback_dci_fmt) {
       nof_monitored_pdcch_candidates =
@@ -137,6 +156,7 @@ srsran::config_helpers::compute_tot_nof_monitored_pdcch_candidates_per_slot(cons
           std::accumulate(ss.get_nof_candidates().begin(), ss.get_nof_candidates().end(), 0) *
           nof_non_fallback_dci_sizes_to_be_monitored_in_uss;
     }
+#endif
 
     for (const auto& entry : nof_monitored_pdcch_candidates_per_ss) {
       const auto it = std::find_if(

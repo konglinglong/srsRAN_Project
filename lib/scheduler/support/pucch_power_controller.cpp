@@ -23,8 +23,21 @@
 #include "pucch_power_controller.h"
 #include "../config/ue_configuration.h"
 #include "srsran/srslog/srslog.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
+
+static unsigned tpc_prohibit_slots(unsigned prohibit_time_ms, subcarrier_spacing scs)
+{
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_tpc_adjust_prohibit_time_slots(prohibit_time_ms,
+                                                       static_cast<uint32_t>(to_numerology_value(scs)));
+#else
+  return prohibit_time_ms << to_numerology_value(scs);
+#endif
+}
 
 pucch_power_controller::pucch_power_controller(const ue_cell_configuration& ue_cell_cfg) :
   rnti(ue_cell_cfg.crnti),
@@ -32,10 +45,8 @@ pucch_power_controller::pucch_power_controller(const ue_cell_configuration& ue_c
   pucch_f0_sinr_target_dB(ue_cell_cfg.cell_cfg_common.expert_cfg.ue.ul_power_ctrl.pucch_f0_sinr_target_dB),
   pucch_f2_sinr_target_dB(ue_cell_cfg.cell_cfg_common.expert_cfg.ue.ul_power_ctrl.pucch_f2_sinr_target_dB),
   pucch_f3_sinr_target_dB(ue_cell_cfg.cell_cfg_common.expert_cfg.ue.ul_power_ctrl.pucch_f3_sinr_target_dB),
-  tpc_adjust_prohibit_time_sl([&ue_cell_cfg]() -> unsigned {
-    return tpc_adjust_prohibit_time_ms << to_numerology_value(
-               ue_cell_cfg.cell_cfg_common.ul_cfg_common.init_ul_bwp.generic_params.scs);
-  }()),
+  tpc_adjust_prohibit_time_sl(tpc_prohibit_slots(
+      tpc_adjust_prohibit_time_ms, ue_cell_cfg.cell_cfg_common.ul_cfg_common.init_ul_bwp.generic_params.scs)),
   pucch_f0_f1_sinr_dB(alpha_ema_sinr),
   pucch_f2_f3_f4_sinr_dB(alpha_ema_sinr),
   logger(srslog::fetch_basic_logger("SCHED"))
@@ -118,8 +129,12 @@ void pucch_power_controller::update_pucch_sinr_f2_f3_f4(slot_point slor_rx,
 uint8_t pucch_power_controller::compute_tpc_command(slot_point pucch_slot)
 {
   // Dummy function. This feature is only available in the SRSRAN 5G Enterprise version.
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_default_tpc_command();
+#else
   static constexpr uint8_t default_tpc = 1;
   return default_tpc;
+#endif
 }
 
 #endif // SRSRAN_HAS_ENTERPRISE

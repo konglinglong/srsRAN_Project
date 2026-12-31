@@ -472,3 +472,112 @@ test "M11 MAC C ABI struct layout static checks" {
     try std.testing.expectEqual(@as(usize, 8), @sizeOf(mac.PrbsTbs));
     try std.testing.expectEqual(@as(usize, 4), @offsetOf(mac.PrbsTbs, "tbs_bytes"));
 }
+
+test "M11 P2 scheduler/MAC config pure helpers" {
+    var p: mac.MacCellGroupParams = std.mem.zeroes(mac.MacCellGroupParams);
+    p.periodic_timer = 10;
+    p.retx_timer = 80;
+    p.has_lc_sr_delay_timer = 1;
+    p.lc_sr_delay_timer = 64;
+    p.has_sr_prohibit_timer = 1;
+    p.sr_prohibit_timer = 8;
+    p.max_tx = 64;
+    p.phr_prohibit_timer = 50;
+    var d: mac.MacCellGroupDefaults = undefined;
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_make_initial_mac_cell_group_config(&p, &d));
+    try std.testing.expectEqual(@as(u32, 1), d.has_sr_prohibit_timer);
+    try std.testing.expectEqual(@as(u32, 8), d.sr_prohibit_timer);
+    try std.testing.expectEqual(@as(u32, 64), d.max_tx);
+    try std.testing.expectEqual(@as(u32, 1), d.has_lc_sr_delay_timer);
+    try std.testing.expectEqual(@as(u32, 64), d.lc_sr_delay_timer);
+    try std.testing.expectEqual(@as(u32, 10), d.phr_periodic_timer);
+    try std.testing.expectEqual(@as(u32, 50), d.phr_prohibit_timer);
+    try std.testing.expectEqual(@as(u32, 1), d.nof_sr_config);
+
+    // FR1 15kHz, offset 0, M=1, ssb_index 1 => slot 1.
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_type0_css_n0_slot(0.0, 1.0, 0, 1));
+    var pd: mac.PdschConfigDefaults = undefined;
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_pdsch_config_defaults(1, 1, 3, 1, 2, &pd));
+    try std.testing.expectEqual(@as(u32, 3), pd.nof_oh_prb);
+    try std.testing.expectEqual(@as(u32, 2), pd.nof_layers);
+    try std.testing.expectEqual(@as(u32, 2), pd.max_nof_cws_scheduled_by_dci);
+    try std.testing.expectEqual(@as(u32, 800), mac.srsran_mac_zig_tpc_adjust_prohibit_time_slots(100, 3));
+    try std.testing.expectEqual(@as(i32, 0), mac.srsran_mac_zig_pusch_latest_f_cl(0, 7));
+    try std.testing.expectEqual(@as(i32, 7), mac.srsran_mac_zig_pusch_latest_f_cl(1, 7));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_pusch_handle_phr_needed(1));
+    try std.testing.expectEqual(@as(u8, 1), mac.srsran_mac_zig_default_tpc_command());
+
+    // FDD: k2 <= min_k1 selected.
+    const k2 = [_]u32{ 1, 2, 3, 4 };
+    var out: [4]u32 = undefined;
+    try std.testing.expectEqual(@as(u32, 3), mac.srsran_mac_zig_pusch_td_resource_indices(0, 3, 0, 4, &k2, null, &out, 4));
+    try std.testing.expectEqual(@as(u32, 0), out[0]);
+    try std.testing.expectEqual(@as(u32, 2), out[2]);
+    // TDD DL-heavy: partial UL skip and stop on different k2.
+    const k2_tdd = [_]u32{ 2, 2, 3 };
+    const partial = [_]u8{ 0, 1, 0 };
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_pusch_td_resource_indices(1, 3, 1, 3, &k2_tdd, &partial, &out, 4));
+
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_paging_slot_in_ss0_match(1, 1, 0, 0, 1));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_paging_slot_in_ss0_match(1, 1, 1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_paging_slot_in_ss_gt0_match(5, 4, 1));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_dci_1_0_harq_timing_indicator(1));
+    const k1s = [_]u8{ 2, 4, 6 };
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_dci_1_1_harq_timing_indicator(4, &k1s, 3));
+    try std.testing.expectEqual(@as(u32, 0xffffffff), mac.srsran_mac_zig_dci_1_1_harq_timing_indicator(7, &k1s, 3));
+    try std.testing.expectEqual(@as(u32, 100), mac.srsran_mac_zig_pdsch_scrambling_id(100, 0, 55, 0, 1));
+    try std.testing.expectEqual(@as(u32, 55), mac.srsran_mac_zig_pdsch_scrambling_id(100, 1, 55, 0, 1));
+    try std.testing.expectEqual(@as(u32, 100), mac.srsran_mac_zig_pdsch_scrambling_id(100, 1, 55, 1, 1));
+    try std.testing.expectEqual(@as(u8, 2), mac.srsran_mac_zig_rlm_n_rlm(4));
+    const flags: [5]u8 = @splat(1);
+    var sel: [8]u32 = undefined;
+    try std.testing.expectEqual(@as(u32, 3), mac.srsran_mac_zig_rlm_select_csi_indices(5, &flags, 1, 4, &sel, 8));
+    try std.testing.expectEqual(@as(u32, 1), sel[0]);
+    try std.testing.expectEqual(@as(u32, 3), sel[2]);
+    try std.testing.expectEqual(@as(u32, 4), mac.srsran_mac_zig_rlm_select_csi_indices(5, &flags, 0, 4, &sel, 8));
+    try std.testing.expectEqual(@as(u32, 1), sel[0]);
+    try std.testing.expectEqual(@as(usize, 32), @sizeOf(mac.MacCellGroupParams));
+    try std.testing.expectEqual(@as(usize, 76), @sizeOf(mac.MacCellGroupDefaults));
+    try std.testing.expectEqual(@as(usize, 20), @sizeOf(mac.PdschConfigDefaults));
+}
+
+test "M11 P2 scheduler config helpers" {
+    try std.testing.expectEqual(@as(u32, 10), mac.srsran_mac_zig_nof_slots_per_frame(0));
+    try std.testing.expectEqual(@as(u32, 20), mac.srsran_mac_zig_nof_slots_per_frame(1));
+    try std.testing.expectEqual(@as(u32, 80), mac.srsran_mac_zig_csi_max_rs_period(0));
+    try std.testing.expectEqual(@as(u32, 640), mac.srsran_mac_zig_csi_max_rs_period(3));
+    try std.testing.expectEqual(@as(u32, 640), mac.srsran_mac_zig_csi_max_rs_period(4));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_csi_rs_period_valid(80, 20, 0));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_csi_rs_period_valid(80, 30, 0));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_csi_rs_period_valid(10, 10, 0));
+    try std.testing.expectEqual(@as(u32, 80), mac.srsran_mac_zig_csi_find_valid_period(16, 0));
+    try std.testing.expectEqual(@as(u32, 64), mac.srsran_mac_zig_csi_find_valid_period(64, 0));
+    try std.testing.expectEqual(@as(u32, 32), mac.srsran_mac_zig_csi_freq_occupation_rbs(30, 100));
+    try std.testing.expectEqual(@as(u32, 24), mac.srsran_mac_zig_csi_freq_occupation_rbs(10, 100));
+    try std.testing.expectEqual(@as(u32, 3), mac.srsran_mac_zig_occ_cs_to_cs(1, 4));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_occ_cs_to_cs(4, 4));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_occ_cs_to_occ(4, 4));
+    try std.testing.expectEqual(@as(u32, 8), mac.srsran_mac_zig_monitored_pdcch_candidates(4, 0, 1));
+    try std.testing.expectEqual(@as(u32, 4), mac.srsran_mac_zig_monitored_pdcch_candidates(4, 1, 1));
+    try std.testing.expectEqual(@as(u32, 6), mac.srsran_mac_zig_max_nof_pdcch_candidates(7, 6, 6));
+    try std.testing.expectEqual(@as(u32, 8), mac.srsran_mac_zig_max_nof_pdcch_candidates(12, 6, 6));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_csi_sr_collision(0, 0, 10, 20));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_csi_sr_collision(1, 0, 10, 20));
+    const k2 = [_]u32{ 1, 1, 2 };
+    const lens = [_]u32{ 6, 4, 7 };
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_pusch_td_list_sorted(&k2, &lens, 3));
+    const lens_bad = [_]u32{ 4, 6, 7 };
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_pusch_td_list_sorted(&k2, &lens_bad, 3));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_le_u32(11, 11));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_le_u32(12, 11));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_cells_present(1, 2));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_cells_present(1, 0));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_cell_index_valid(0, 1));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_cell_index_valid(1, 1));
+    const ports = [_]u32{ 1, 2, 4, 2 };
+    try std.testing.expectEqual(@as(u32, 4), mac.srsran_mac_zig_max_csi_dl_ports(&ports, 4));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_optional_all_present(1, 1));
+    try std.testing.expect(MAC_TBS_NONZERO > 0);
+}
+
+const MAC_TBS_NONZERO = mac.srsran_mac_zig_tbs_calculate_from_mcs(2, 120.0, 14, 0, 0, 1, 0, 10);

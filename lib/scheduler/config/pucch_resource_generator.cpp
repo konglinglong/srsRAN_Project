@@ -21,6 +21,9 @@
  */
 
 #include "srsran/scheduler/config/pucch_resource_generator.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/ran/pucch/pucch_info.h"
 #include "srsran/ran/pucch/pucch_mapping.h"
 #include "srsran/ran/resource_allocation/ofdm_symbol_range.h"
@@ -51,9 +54,13 @@ static unsigned occ_cs_index_to_cyclic_shift(unsigned occ_cs_idx, unsigned nof_c
   // ii)  occ_cs_idx = 0, 1, 2, ...  => (CS = 0, OCC=0), (CS = CS_step, OCC=0), (CS = 2*CS_step, OCC=0), ...
   // iii) occ_cs_idx = nof_css, nof_css+1, ...  => (CS = 0, OCC=1), (CS = CS_step, OCC=1), ...
   // iv)  occ_cs_idx = 2*nof_css, (2*nof_css)+1, ...  => (CS = 0, OCC=2), (CS = CS_step, OCC=2), ...
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_occ_cs_to_cs(occ_cs_idx, nof_css);
+#else
   const unsigned max_nof_css = format1_cp_step_to_uint(pucch_nof_cyclic_shifts::twelve);
   const unsigned cs_step     = max_nof_css / nof_css;
   return (occ_cs_idx * cs_step) % max_nof_css;
+#endif
 }
 
 /// Given the OCC-CS index (implementation-defined), maps and returns the \c timeDomainOCC, defined as per
@@ -65,7 +72,11 @@ static unsigned occ_cs_index_to_occ(unsigned occ_cs_idx, unsigned nof_css)
   // ii)  occ_cs_idx = 0, 1, 2, ...  => (CS = 0, OCC=0), (CS = CS_step, OCC=0), (CS = 2*CS_step, OCC=0), ...
   // iii) occ_cs_idx = nof_css, nof_css+1, ...  => (CS = 0, OCC=1), (CS = CS_step, OCC=1), ...
   // iv)  occ_cs_idx = 2*nof_css, (2*nof_css)+1, ...  => (CS = 0, OCC=2), (CS = CS_step, OCC=2), ...
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_occ_cs_to_occ(occ_cs_idx, nof_css);
+#else
   return occ_cs_idx / nof_css;
+#endif
 }
 
 /// Given the OCC-CS index (implementation-defined), maps and returns the \c OCC-Index, defined as per

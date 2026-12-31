@@ -23,8 +23,21 @@
 #include "pusch_power_controller.h"
 #include "../config/ue_configuration.h"
 #include "srsran/srslog/srslog.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
+
+static unsigned tpc_prohibit_slots(unsigned prohibit_time_ms, subcarrier_spacing scs)
+{
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_tpc_adjust_prohibit_time_slots(prohibit_time_ms,
+                                                       static_cast<uint32_t>(to_numerology_value(scs)));
+#else
+  return prohibit_time_ms << to_numerology_value(scs);
+#endif
+}
 
 pusch_power_controller::pusch_power_controller(const ue_cell_configuration&    ue_cell_cfg,
                                                const ue_channel_state_manager& ch_state_manager) :
@@ -37,10 +50,8 @@ pusch_power_controller::pusch_power_controller(const ue_cell_configuration&    u
   pusch_sinr_target_dB(ue_cell_cfg.cell_cfg_common.expert_cfg.ue.ul_power_ctrl.target_pusch_sinr),
   ref_path_loss_for_target_sinr(
       ue_cell_cfg.cell_cfg_common.expert_cfg.ue.ul_power_ctrl.path_loss_for_target_pusch_sinr),
-  tpc_adjust_prohibit_time_sl([&ue_cell_cfg]() -> unsigned {
-    return tpc_adjust_prohibit_time_ms << to_numerology_value(
-               ue_cell_cfg.cell_cfg_common.ul_cfg_common.init_ul_bwp.generic_params.scs);
-  }()),
+  tpc_adjust_prohibit_time_sl(tpc_prohibit_slots(
+      tpc_adjust_prohibit_time_ms, ue_cell_cfg.cell_cfg_common.ul_cfg_common.init_ul_bwp.generic_params.scs)),
   logger(srslog::fetch_basic_logger("SCHED"))
 {
   // Save the PUSCH power control configuration.
@@ -72,8 +83,14 @@ void pusch_power_controller::reconfigure(const ue_cell_configuration& ue_cell_cf
 
 void pusch_power_controller::update_pusch_pw_ctrl_state(slot_point slot_rx, unsigned nof_prbs)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const int latest_f_cl_pw_control = srsran_mac_zig_pusch_latest_f_cl(
+      latest_pusch_pw_control.has_value() ? 1U : 0U,
+      latest_pusch_pw_control.has_value() ? latest_pusch_pw_control.value().f_cl_pw_control : 0);
+#else
   const int latest_f_cl_pw_control =
       latest_pusch_pw_control.has_value() ? latest_pusch_pw_control.value().f_cl_pw_control : 0;
+#endif
   const unsigned grid_idx      = slot_rx.to_uint();
   pusch_pw_ctrl_grid[grid_idx] = {slot_rx, nof_prbs, latest_f_cl_pw_control};
 }
@@ -82,9 +99,15 @@ void pusch_power_controller::update_pusch_pw_ctrl_state(slot_point slot_rx, unsi
 
 void pusch_power_controller::handle_phr(const cell_ph_report& phr, slot_point slot_rx)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_pusch_handle_phr_needed(pusch_pwr_ctrl.has_value() ? 1U : 0U) == 0) {
+    return;
+  }
+#else
   if (not pusch_pwr_ctrl.has_value()) {
     return;
   }
+#endif
   latest_phr.emplace(ue_phr_report{phr, std::nullopt});
 }
 
@@ -97,8 +120,12 @@ unsigned pusch_power_controller::adapt_pusch_prbs_to_phr(unsigned nof_prbs) cons
 uint8_t pusch_power_controller::compute_tpc_command(slot_point pusch_slot)
 {
   // Dummy function. This feature is only available in the SRSRAN 5G Enterprise version.
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_default_tpc_command();
+#else
   static constexpr uint8_t default_tpc = 1;
   return default_tpc;
+#endif
 }
 
 #endif // SRSRAN_HAS_ENTERPRISE

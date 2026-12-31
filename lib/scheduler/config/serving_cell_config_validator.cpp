@@ -21,6 +21,9 @@
  */
 
 #include "srsran/scheduler/config/serving_cell_config_validator.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/ran/csi_report/csi_report_config_helpers.h"
 #include "srsran/ran/csi_report/csi_report_on_pucch_helpers.h"
 #include "srsran/ran/csi_rs/csi_rs_config_helpers.h"
@@ -42,6 +45,9 @@ using namespace srsran;
 static bool
 csi_offset_colliding_with_sr(unsigned sr_offset, unsigned csi_offset, unsigned sr_period, unsigned csi_period)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_csi_sr_collision(sr_offset, csi_offset, sr_period, csi_period) != 0;
+#else
   unsigned lcm_csi_sr_period = std::lcm(sr_period, csi_period);
   for (unsigned csi_off = csi_offset; csi_off < lcm_csi_sr_period; csi_off += csi_period) {
     for (unsigned sr_off = sr_offset; sr_off < lcm_csi_sr_period; sr_off += sr_period) {
@@ -50,8 +56,8 @@ csi_offset_colliding_with_sr(unsigned sr_offset, unsigned csi_offset, unsigned s
       }
     }
   }
-
   return false;
+#endif
 }
 
 validator_result config_validators::validate_pdcch_cfg(const serving_cell_config& ue_cell_cfg,

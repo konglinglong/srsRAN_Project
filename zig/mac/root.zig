@@ -6,6 +6,7 @@ comptime {
     _ = @import("mac_common.zig");
     _ = @import("mac_sched.zig");
     _ = @import("mac_pdu.zig");
+    _ = @import("sched_p2.zig");
 }
 
 pub const invalid_u32 = @import("mac_common.zig").invalid_u32;
@@ -118,3 +119,39 @@ pub const srsran_mac_zig_dl_sch_add_sdu = @import("mac_pdu.zig").srsran_mac_zig_
 pub const srsran_mac_zig_dl_sch_add_ue_con_res_id = @import("mac_pdu.zig").srsran_mac_zig_dl_sch_add_ue_con_res_id;
 pub const srsran_mac_zig_dl_sch_add_tag_cmd = @import("mac_pdu.zig").srsran_mac_zig_dl_sch_add_tag_cmd;
 pub const srsran_mac_zig_dl_sch_add_padding = @import("mac_pdu.zig").srsran_mac_zig_dl_sch_add_padding;
+
+pub const MacCellGroupParams = @import("sched_p2.zig").MacCellGroupParams;
+pub const MacCellGroupDefaults = @import("sched_p2.zig").MacCellGroupDefaults;
+pub const srsran_mac_zig_make_initial_mac_cell_group_config = @import("sched_p2.zig").srsran_mac_zig_make_initial_mac_cell_group_config;
+pub const srsran_mac_zig_type0_css_n0_slot = @import("sched_p2.zig").srsran_mac_zig_type0_css_n0_slot;
+pub const PdschConfigDefaults = @import("sched_p2.zig").PdschConfigDefaults;
+pub const srsran_mac_zig_pdsch_config_defaults = @import("sched_p2.zig").srsran_mac_zig_pdsch_config_defaults;
+pub const srsran_mac_zig_tpc_adjust_prohibit_time_slots = @import("sched_p2.zig").srsran_mac_zig_tpc_adjust_prohibit_time_slots;
+pub const srsran_mac_zig_pusch_latest_f_cl = @import("sched_p2.zig").srsran_mac_zig_pusch_latest_f_cl;
+pub const srsran_mac_zig_pusch_handle_phr_needed = @import("sched_p2.zig").srsran_mac_zig_pusch_handle_phr_needed;
+pub const srsran_mac_zig_default_tpc_command = @import("sched_p2.zig").srsran_mac_zig_default_tpc_command;
+pub const srsran_mac_zig_pusch_td_resource_indices = @import("sched_p2.zig").srsran_mac_zig_pusch_td_resource_indices;
+pub const srsran_mac_zig_paging_slot_in_ss0_match = @import("sched_p2.zig").srsran_mac_zig_paging_slot_in_ss0_match;
+pub const srsran_mac_zig_paging_slot_in_ss_gt0_match = @import("sched_p2.zig").srsran_mac_zig_paging_slot_in_ss_gt0_match;
+pub const srsran_mac_zig_dci_1_0_harq_timing_indicator = @import("sched_p2.zig").srsran_mac_zig_dci_1_0_harq_timing_indicator;
+pub const srsran_mac_zig_dci_1_1_harq_timing_indicator = @import("sched_p2.zig").srsran_mac_zig_dci_1_1_harq_timing_indicator;
+pub const srsran_mac_zig_pdsch_scrambling_id = @import("sched_p2.zig").srsran_mac_zig_pdsch_scrambling_id;
+pub const srsran_mac_zig_rlm_n_rlm = @import("sched_p2.zig").srsran_mac_zig_rlm_n_rlm;
+pub const srsran_mac_zig_rlm_select_csi_indices = @import("sched_p2.zig").srsran_mac_zig_rlm_select_csi_indices;
+pub const srsran_mac_zig_nof_slots_per_frame = @import("sched_p2.zig").srsran_mac_zig_nof_slots_per_frame;
+pub const srsran_mac_zig_csi_max_rs_period = @import("sched_p2.zig").srsran_mac_zig_csi_max_rs_period;
+pub const srsran_mac_zig_csi_rs_period_valid = @import("sched_p2.zig").srsran_mac_zig_csi_rs_period_valid;
+pub const srsran_mac_zig_csi_find_valid_period = @import("sched_p2.zig").srsran_mac_zig_csi_find_valid_period;
+pub const srsran_mac_zig_csi_freq_occupation_rbs = @import("sched_p2.zig").srsran_mac_zig_csi_freq_occupation_rbs;
+pub const srsran_mac_zig_occ_cs_to_cs = @import("sched_p2.zig").srsran_mac_zig_occ_cs_to_cs;
+pub const srsran_mac_zig_occ_cs_to_occ = @import("sched_p2.zig").srsran_mac_zig_occ_cs_to_occ;
+pub const srsran_mac_zig_monitored_pdcch_candidates = @import("sched_p2.zig").srsran_mac_zig_monitored_pdcch_candidates;
+pub const srsran_mac_zig_max_nof_pdcch_candidates = @import("sched_p2.zig").srsran_mac_zig_max_nof_pdcch_candidates;
+pub const srsran_mac_zig_csi_sr_collision = @import("sched_p2.zig").srsran_mac_zig_csi_sr_collision;
+pub const srsran_mac_zig_pusch_td_list_sorted = @import("sched_p2.zig").srsran_mac_zig_pusch_td_list_sorted;
+pub const srsran_mac_zig_le_u32 = @import("sched_p2.zig").srsran_mac_zig_le_u32;
+pub const srsran_mac_zig_cells_present = @import("sched_p2.zig").srsran_mac_zig_cells_present;
+pub const srsran_mac_zig_max_csi_dl_ports = @import("sched_p2.zig").srsran_mac_zig_max_csi_dl_ports;
+pub const srsran_mac_zig_cell_index_valid = @import("sched_p2.zig").srsran_mac_zig_cell_index_valid;
+pub const srsran_mac_zig_tbs_calculate_from_mcs = @import("sched_p2.zig").srsran_mac_zig_tbs_calculate_from_mcs;
+pub const srsran_mac_zig_optional_all_present = @import("sched_p2.zig").srsran_mac_zig_optional_all_present;

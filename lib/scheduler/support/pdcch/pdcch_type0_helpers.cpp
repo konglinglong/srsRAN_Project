@@ -22,6 +22,9 @@
 
 #include "pdcch_type0_helpers.h"
 #include "srsran/ran/band_helper.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 
@@ -50,8 +53,16 @@ slot_point srsran::precompute_type0_pdcch_css_n0(uint8_t                   searc
       pdcch_type0_css_occasions_get_pattern1(pdcch_type0_css_occasion_pattern1_configuration{
           .is_fr2 = is_fr2, .ss_zero_index = searchspace0, .nof_symb_coreset = nof_symb_coreset0});
 
-  const auto pdcch_slot = get_type0_pdcch_css_n0(
+  slot_point pdcch_slot{to_numerology_value(scs_common), 0};
+#ifdef SRSRAN_USE_ZIG_MAC
+  pdcch_slot += srsran_mac_zig_type0_css_n0_slot(static_cast<double>(ss0_config_occasion_param.offset),
+                                                 ss0_config_occasion_param.M,
+                                                 static_cast<uint8_t>(to_numerology_value(scs_common)),
+                                                 ssb_index);
+#else
+  pdcch_slot = get_type0_pdcch_css_n0(
       static_cast<unsigned>(ss0_config_occasion_param.offset), ss0_config_occasion_param.M, scs_common, ssb_index);
+#endif
 
   report_fatal_error_if_not(cell_cfg.is_dl_enabled(pdcch_slot), "PDCCH slot is not DL enabled.");
 

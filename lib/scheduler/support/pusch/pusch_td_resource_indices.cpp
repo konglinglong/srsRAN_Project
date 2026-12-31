@@ -25,6 +25,9 @@
 #include "pusch_default_time_allocation.h"
 #include "srsran/srslog/logger.h"
 #include "srsran/srslog/srslog.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 
@@ -68,6 +71,38 @@ pusch_index_list srsran::get_pusch_td_resource_indices(const cell_configuration&
                                                        slot_point                pdcch_slot,
                                                        const search_space_info*  ss_info)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const unsigned min_k1                 = get_min_k1(cell_cfg, ss_info);
+  auto           pusch_time_domain_list = get_pusch_time_domain_resource_table(cell_cfg, ss_info);
+  const bool     is_tdd                 = cell_cfg.is_tdd();
+  const bool     is_dl_heavy =
+      is_tdd and (nof_dl_slots_per_tdd_period(cell_cfg.tdd_cfg_common.value()) >=
+                  nof_full_ul_slots_per_tdd_period(cell_cfg.tdd_cfg_common.value()));
+  static_vector<uint32_t, pusch_constants::MAX_NOF_PUSCH_TD_RES_ALLOCS> k2_list;
+  static_vector<uint8_t, pusch_constants::MAX_NOF_PUSCH_TD_RES_ALLOCS>  partial_ul_list;
+  for (const auto& td : pusch_time_domain_list) {
+    k2_list.push_back(td.k2);
+    partial_ul_list.push_back(is_tdd and is_tdd_partial_ul_slot(cell_cfg.tdd_cfg_common.value(),
+                                                                 (pdcch_slot + td.k2).slot_index())
+                                   ? 1U
+                                   : 0U);
+  }
+  std::array<uint32_t, pusch_constants::MAX_NOF_PUSCH_TD_RES_ALLOCS> out{};
+  const unsigned count = srsran_mac_zig_pusch_td_resource_indices(is_tdd ? 1U : 0U,
+                                                                  min_k1,
+                                                                  is_dl_heavy ? 1U : 0U,
+                                                                  static_cast<uint32_t>(k2_list.size()),
+                                                                  k2_list.data(),
+                                                                  partial_ul_list.data(),
+                                                                  out.data(),
+                                                                  static_cast<uint32_t>(out.size()));
+  pusch_index_list result;
+  for (unsigned i = 0; i != count; ++i) {
+    result.push_back(out[i]);
+  }
+  return result;
+#else
+
   if (not cell_cfg.is_tdd()) {
     // FDD case.
     return get_fdd_pusch_td_resource_indices(cell_cfg, ss_info);
@@ -111,6 +146,7 @@ pusch_index_list srsran::get_pusch_td_resource_indices(const cell_configuration&
     }
   }
   return result;
+#endif
 }
 
 std::vector<pusch_index_list> srsran::get_pusch_td_resource_indices_per_slot(const cell_configuration& cell_cfg,

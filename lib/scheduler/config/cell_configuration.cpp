@@ -24,6 +24,9 @@
 #include "srsran/ran/band_helper.h"
 #include "srsran/ran/resource_block.h"
 #include "srsran/ran/ssb/ssb_mapping.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 
@@ -40,8 +43,13 @@ cell_configuration::cell_configuration(const scheduler_expert_config&           
       get_max_Nprb(msg.dl_carrier.carrier_bw_mhz, scs_common, band_helper::get_freq_range(msg.dl_carrier.band))),
   nof_ul_prbs(
       get_max_Nprb(msg.ul_carrier.carrier_bw_mhz, scs_common, band_helper::get_freq_range(msg.dl_carrier.band))),
+#ifdef SRSRAN_USE_ZIG_MAC
+  nof_slots_per_frame(
+      srsran_mac_zig_nof_slots_per_frame(static_cast<uint32_t>(msg.dl_cfg_common.init_dl_bwp.generic_params.scs))),
+#else
   nof_slots_per_frame(get_nof_slots_per_subframe(msg.dl_cfg_common.init_dl_bwp.generic_params.scs) *
                       NOF_SUBFRAMES_PER_FRAME),
+#endif
   dl_cfg_common(msg.dl_cfg_common),
   ul_cfg_common(msg.ul_cfg_common),
   tdd_cfg_common(msg.tdd_ul_dl_cfg_common),

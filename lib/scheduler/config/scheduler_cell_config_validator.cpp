@@ -21,6 +21,9 @@
  */
 
 #include "srsran/scheduler/config/scheduler_cell_config_validator.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../support/dmrs_helpers.h"
 #include "../support/pdsch/pdsch_default_time_allocation.h"
 #include "../support/prbs_calculator.h"
@@ -132,6 +135,7 @@ static error_type<std::string> validate_rach_cfg_common(const sched_cell_configu
 static error_type<std::string> validate_pusch_cfg_common(const sched_cell_configuration_request_message& msg)
 {
   using res_t = pusch_time_domain_resource_allocation;
+  static_cast<void>(sizeof(res_t));
 
   if (not msg.ul_cfg_common.init_ul_bwp.pusch_cfg_common.has_value()) {
     return {};
@@ -140,13 +144,30 @@ static error_type<std::string> validate_pusch_cfg_common(const sched_cell_config
   const auto& pusch_lst = msg.ul_cfg_common.init_ul_bwp.pusch_cfg_common.value().pusch_td_alloc_list;
 
   // Verify that PUSCH TD resource list is sorted by k2.
+#ifdef SRSRAN_USE_ZIG_MAC
+  std::vector<uint32_t> k2_list(pusch_lst.size());
+  std::vector<uint32_t> symbols_len_list(pusch_lst.size());
+  for (size_t i = 0; i != pusch_lst.size(); ++i) {
+    k2_list[i]          = pusch_lst[i].k2;
+    symbols_len_list[i] = static_cast<uint32_t>(pusch_lst[i].symbols.length());
+  }
+  const bool sorted = srsran_mac_zig_pusch_td_list_sorted(
+                          k2_list.empty() ? nullptr : k2_list.data(),
+                          symbols_len_list.empty() ? nullptr : symbols_len_list.data(),
+                          static_cast<uint32_t>(k2_list.size())) != 0;
+#else
   bool sorted = std::is_sorted(pusch_lst.begin(), pusch_lst.end(), [](const res_t& l, const res_t& r) {
     return l.k2 < r.k2 or (l.k2 == r.k2 and l.symbols.length() >= r.symbols.length());
   });
+#endif
   VERIFY(sorted, "List of PUSCH TD resources should be sorted by k2 values");
 
   for (const auto& pusch : pusch_lst) {
+#ifdef SRSRAN_USE_ZIG_MAC
+    VERIFY(srsran_mac_zig_le_u32(pusch.k2, SCHEDULER_MAX_K2) != 0, "k2={} value exceeds maximum supported k2", pusch.k2);
+#else
     VERIFY(pusch.k2 <= SCHEDULER_MAX_K2, "k2={} value exceeds maximum supported k2", pusch.k2);
+#endif
   }
 
   if (msg.tdd_ul_dl_cfg_common.has_value()) {

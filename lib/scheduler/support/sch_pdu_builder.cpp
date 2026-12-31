@@ -28,6 +28,9 @@
 #include "srsran/ran/csi_report/csi_report_on_pusch_helpers.h"
 #include "srsran/ran/csi_report/csi_report_size.h"
 #include "srsran/scheduler/config/serving_cell_config.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 
@@ -35,12 +38,22 @@ using namespace srsran;
 static unsigned
 get_pdsch_n_id(pci_t pci, const bwp_downlink_dedicated* bwp_dl_ded, dci_dl_format dci_fmt, bool is_common_ss)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const bool has_dedicated_id = bwp_dl_ded != nullptr and bwp_dl_ded->pdsch_cfg.has_value() and
+                                bwp_dl_ded->pdsch_cfg->data_scrambling_id_pdsch.has_value();
+  return srsran_mac_zig_pdsch_scrambling_id(pci,
+                                            has_dedicated_id ? 1U : 0U,
+                                            has_dedicated_id ? *bwp_dl_ded->pdsch_cfg->data_scrambling_id_pdsch : 0U,
+                                            dci_fmt == dci_dl_format::f1_0 ? 1U : 0U,
+                                            is_common_ss ? 1U : 0U);
+#else
   if (bwp_dl_ded != nullptr and bwp_dl_ded->pdsch_cfg.has_value() and
       bwp_dl_ded->pdsch_cfg->data_scrambling_id_pdsch.has_value() and
       (dci_fmt != dci_dl_format::f1_0 or not is_common_ss)) {
     return *bwp_dl_ded->pdsch_cfg->data_scrambling_id_pdsch;
   }
   return pci;
+#endif
 }
 
 pusch_config_params srsran::get_pusch_config_f0_0_tc_rnti(const cell_configuration&                    cell_cfg,

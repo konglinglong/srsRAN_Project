@@ -298,6 +298,125 @@ uint32_t srsran_mac_zig_dl_sch_add_padding(uint8_t* pdu,
                                            uint32_t* offset,
                                            uint32_t len);
 
+/* P2 scheduler/MAC configuration pure-logic helpers. */
+typedef struct {
+    uint32_t periodic_timer;
+    uint32_t retx_timer;
+    uint32_t has_lc_sr_delay_timer;
+    uint32_t lc_sr_delay_timer;
+    uint32_t has_sr_prohibit_timer;
+    uint32_t sr_prohibit_timer;
+    uint32_t max_tx;
+    uint32_t phr_prohibit_timer;
+} srsran_mac_zig_mac_cell_group_params;
+
+typedef struct {
+    uint32_t has_sr_prohibit_timer;
+    uint32_t sr_prohibit_timer;
+    uint32_t max_tx;
+    uint32_t periodic_timer;
+    uint32_t retx_timer;
+    uint32_t has_lc_sr_delay_timer;
+    uint32_t lc_sr_delay_timer;
+    uint32_t tag_id;
+    uint32_t ta_timer;
+    uint32_t phr_periodic_timer;
+    uint32_t phr_prohibit_timer;
+    uint32_t phr_power_factor_change;
+    uint32_t phr_multiple;
+    uint32_t phr_dummy;
+    uint32_t phr_type_to_other_cell;
+    uint32_t phr_mode;
+    uint32_t skip_uplink_tx_dynamic;
+    uint32_t nof_sr_config;
+    uint32_t nof_tag_config;
+} srsran_mac_zig_mac_cell_group_defaults;
+
+uint32_t srsran_mac_zig_make_initial_mac_cell_group_config(
+    const srsran_mac_zig_mac_cell_group_params* params,
+    srsran_mac_zig_mac_cell_group_defaults* out);
+uint32_t srsran_mac_zig_type0_css_n0_slot(double o, double m, uint8_t scs_common, uint32_t ssb_index);
+
+typedef struct {
+    uint32_t mcs_table;
+    uint32_t nof_oh_prb;
+    uint32_t tb_scaling_field;
+    uint32_t nof_layers;
+    uint32_t max_nof_cws_scheduled_by_dci;
+} srsran_mac_zig_pdsch_config_defaults_result;
+
+uint32_t srsran_mac_zig_pdsch_config_defaults(uint32_t is_f1_1,
+                                              uint32_t has_serving,
+                                              uint32_t x_overhead,
+                                              uint32_t is_max_cw_two,
+                                              uint32_t nof_layers,
+                                              srsran_mac_zig_pdsch_config_defaults_result* out);
+uint32_t srsran_mac_zig_tpc_adjust_prohibit_time_slots(uint32_t prohibit_time_ms, uint32_t scs);
+int32_t  srsran_mac_zig_pusch_latest_f_cl(uint32_t has_value, int32_t value);
+uint32_t srsran_mac_zig_pusch_handle_phr_needed(uint32_t has_pwr_ctrl);
+uint8_t  srsran_mac_zig_default_tpc_command(void);
+uint32_t srsran_mac_zig_pusch_td_resource_indices(uint32_t        is_tdd,
+                                                   uint32_t        min_k1,
+                                                   uint32_t        is_dl_heavy,
+                                                   uint32_t        nof_td,
+                                                   const uint32_t* td_k2,
+                                                   const uint8_t*  partial_ul,
+                                                   uint32_t*       out,
+                                                   uint32_t        out_cap);
+
+uint32_t srsran_mac_zig_paging_slot_in_ss0_match(uint32_t pdcch_slot_uint,
+                                                   uint32_t nof_slots_per_subframe,
+                                                   uint32_t is_odd_hrf,
+                                                   uint32_t i_s,
+                                                   uint32_t type0_slot_uint);
+uint32_t srsran_mac_zig_paging_slot_in_ss_gt0_match(uint32_t pdcch_slot_uint,
+                                                      uint32_t periodicity_in_slots,
+                                                      uint32_t type2_slot_uint);
+uint32_t srsran_mac_zig_dci_1_0_harq_timing_indicator(uint32_t k1);
+uint32_t srsran_mac_zig_dci_1_1_harq_timing_indicator(uint32_t k1, const uint8_t* values, uint32_t count);
+uint32_t srsran_mac_zig_pdsch_scrambling_id(uint32_t pci,
+                                             uint32_t has_dedicated_id,
+                                             uint32_t dedicated_id,
+                                             uint32_t is_f1_0,
+                                             uint32_t is_common_ss);
+uint8_t  srsran_mac_zig_rlm_n_rlm(uint8_t l_max);
+uint32_t srsran_mac_zig_rlm_select_csi_indices(uint32_t        nof_csi,
+                                                const uint8_t*  is_candidate,
+                                                uint32_t        start_rlm_idx,
+                                                uint32_t        max_n_rlm,
+                                                uint32_t*       out,
+                                                uint32_t        out_cap);
+
+uint32_t srsran_mac_zig_nof_slots_per_frame(uint32_t scs);
+uint32_t srsran_mac_zig_csi_max_rs_period(uint32_t scs);
+uint32_t srsran_mac_zig_csi_rs_period_valid(uint32_t period_slots, uint32_t tdd_period_slots, uint32_t ref_scs);
+uint32_t srsran_mac_zig_csi_find_valid_period(uint32_t tdd_period_slots, uint32_t ref_scs);
+uint32_t srsran_mac_zig_csi_freq_occupation_rbs(uint32_t nof_crbs, uint32_t bwp_nof_rbs);
+uint32_t srsran_mac_zig_occ_cs_to_cs(uint32_t occ_cs_idx, uint32_t nof_css);
+uint32_t srsran_mac_zig_occ_cs_to_occ(uint32_t occ_cs_idx, uint32_t nof_css);
+uint32_t srsran_mac_zig_monitored_pdcch_candidates(uint32_t nof_candidates_sum,
+                                                    uint32_t is_common_ss,
+                                                    uint32_t is_non_fallback_f01_11);
+uint32_t srsran_mac_zig_max_nof_pdcch_candidates(uint32_t coreset_freq_resources,
+                                                  uint32_t coreset_duration,
+                                                  uint32_t nof_cces_per_candidate);
+
+uint32_t srsran_mac_zig_csi_sr_collision(uint32_t sr_offset, uint32_t csi_offset, uint32_t sr_period, uint32_t csi_period);
+uint32_t srsran_mac_zig_pusch_td_list_sorted(const uint32_t* k2, const uint32_t* symbols_len, uint32_t count);
+uint32_t srsran_mac_zig_le_u32(uint32_t value, uint32_t limit);
+uint32_t srsran_mac_zig_cells_present(uint32_t has_value, uint32_t size);
+uint32_t srsran_mac_zig_max_csi_dl_ports(const uint32_t* ports, uint32_t count);
+uint32_t srsran_mac_zig_cell_index_valid(uint32_t cell_index, uint32_t max_cells);
+uint32_t srsran_mac_zig_tbs_calculate_from_mcs(uint32_t mod_order,
+                                                float    target_code_rate,
+                                                uint32_t nof_symbols,
+                                                uint32_t dmrs_prbs,
+                                                uint32_t nof_oh_prb,
+                                                uint32_t nof_layers,
+                                                uint32_t tb_scaling,
+                                                uint32_t nof_prbs);
+
+uint32_t srsran_mac_zig_optional_all_present(uint32_t a, uint32_t b);
 #ifdef __cplusplus
 }
 #endif

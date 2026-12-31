@@ -21,6 +21,9 @@
  */
 
 #include "srsran/scheduler/config/serving_cell_config_factory.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/ran/duplex_mode.h"
 #include "srsran/ran/pdcch/pdcch_candidates.h"
 #include "srsran/ran/pdcch/pdcch_type0_css_coreset_config.h"
@@ -869,17 +872,19 @@ srsran::config_helpers::create_default_initial_ue_spcell_cell_config(const cell_
 uint8_t srsran::config_helpers::compute_max_nof_candidates(aggregation_level            aggr_lvl,
                                                            const coreset_configuration& cs_cfg)
 {
-  // 1 REG = 1 RB and 1 symbol.
-  // 1 CCE = 6 {PRB, symbol}. e.g. 3 PRBs over 2 symbols or 6 PRBs over 1 symbol, etc.
-  // Example: 3 Frequency domain resources, 2 symbol duration contains 6 CCEs.
+#ifdef SRSRAN_USE_ZIG_MAC
+  return static_cast<uint8_t>(srsran_mac_zig_max_nof_pdcch_candidates(
+      static_cast<uint32_t>(cs_cfg.freq_domain_resources().count()),
+      cs_cfg.duration,
+      static_cast<uint32_t>(to_nof_cces(aggr_lvl))));
+#else
   const unsigned max_coreset_cces   = cs_cfg.freq_domain_resources().count() * cs_cfg.duration;
   unsigned       max_nof_candidates = max_coreset_cces / to_nof_cces(aggr_lvl);
-  // See TS 38.331, SearchSpace IE.
-  // aggregationLevelX - ENUMERATED {n0, n1, n2, n3, n4, n5, n6, n8}.
   if (max_nof_candidates == 7) {
     max_nof_candidates = 6;
   }
   return max_nof_candidates > PDCCH_MAX_NOF_CANDIDATES_SS ? PDCCH_MAX_NOF_CANDIDATES_SS : max_nof_candidates;
+#endif
 }
 
 std::vector<pdsch_time_domain_resource_allocation>

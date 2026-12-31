@@ -21,6 +21,9 @@
  */
 
 #include "srsran/scheduler/config/csi_helper.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 using namespace csi_helper;
@@ -36,50 +39,65 @@ static crb_interval get_csi_freq_occupation_rbs(unsigned nof_crbs, unsigned bwp_
   // - The smallest configurable number is the MIN(24, BWP_width).
   // Note: If the configured value is larger than the width of the corresponding BWP, the UE shall assume that the
   // actual CSI-RS bandwidth is equal to the width of the BWP.
+#ifdef SRSRAN_USE_ZIG_MAC
+  return {0, srsran_mac_zig_csi_freq_occupation_rbs(nof_crbs, bwp_nof_rbs)};
+#else
   const unsigned nof_rbs_in_multiples_of_4 = 4 * divide_ceil(nof_crbs, 4);
-
   return {0, std::max(nof_rbs_in_multiples_of_4, std::min(24U, bwp_nof_rbs))};
+#endif
 }
 
 /// \brief Compute default CSI-RS signalling period to use, while constrained by TS 38.214, 5.1.6.1.1.
 csi_resource_periodicity srsran::csi_helper::get_max_csi_rs_period(subcarrier_spacing pdsch_scs)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  return static_cast<csi_resource_periodicity>(
+      srsran_mac_zig_csi_max_rs_period(static_cast<uint32_t>(pdsch_scs)));
+#else
   const csi_resource_periodicity max_csi_period =
       static_cast<csi_resource_periodicity>(std::min(80U * get_nof_slots_per_subframe(pdsch_scs), 640U));
   return max_csi_period;
+#endif
 }
 
 bool srsran::csi_helper::is_csi_rs_period_valid(csi_resource_periodicity       csi_rs_period,
                                                 const tdd_ul_dl_config_common& tdd_cfg)
 {
-  // The CSI-RS period must be multiple of the TDD period.
   const unsigned tdd_period = nof_slots_per_tdd_period(tdd_cfg);
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_csi_rs_period_valid(static_cast<uint32_t>(csi_rs_period),
+                                            tdd_period,
+                                            static_cast<uint32_t>(to_numerology_value(tdd_cfg.ref_scs))) != 0;
+#else
   if (static_cast<unsigned>(csi_rs_period) % tdd_period != 0) {
     return false;
   }
-
-  // According to TS 38.214, Section 5.1.6.1.1, a UE expects periods of 10, 20, 40, or 80 milliseconds in CSI-RS for
-  // tracking.
   unsigned                      nof_slots_per_subframe = get_nof_slots_per_subframe(tdd_cfg.ref_scs);
   const std::array<unsigned, 4> csi_opt_msec           = {10 * nof_slots_per_subframe,
                                                           20 * nof_slots_per_subframe,
                                                           40 * nof_slots_per_subframe,
                                                           80 * nof_slots_per_subframe};
-
   return std::find(csi_opt_msec.begin(), csi_opt_msec.end(), csi_resource_periodicity_to_uint(csi_rs_period)) !=
          csi_opt_msec.end();
+#endif
 }
 
 std::optional<csi_resource_periodicity>
 srsran::csi_helper::find_valid_csi_rs_period(const tdd_ul_dl_config_common& tdd_cfg)
 {
   const unsigned tdd_period = nof_slots_per_tdd_period(tdd_cfg);
-
+#ifdef SRSRAN_USE_ZIG_MAC
+  const uint32_t period = srsran_mac_zig_csi_find_valid_period(
+      tdd_period, static_cast<uint32_t>(to_numerology_value(tdd_cfg.ref_scs)));
+  if (period == 0) {
+    return std::nullopt;
+  }
+  return static_cast<csi_resource_periodicity>(period);
+#else
   csi_resource_periodicity csi_rs_period = get_max_csi_rs_period(tdd_cfg.ref_scs);
   if (static_cast<unsigned>(csi_rs_period) % tdd_period == 0) {
     return csi_rs_period;
   }
-
   span<const csi_resource_periodicity> csi_options = csi_resource_periodicity_options();
   auto                                 rit         = std::find(csi_options.rbegin(), csi_options.rend(), csi_rs_period);
   auto found_rit = std::find_if(++rit, csi_options.rend(), [tdd_period](csi_resource_periodicity period) {
@@ -89,6 +107,7 @@ srsran::csi_helper::find_valid_csi_rs_period(const tdd_ul_dl_config_common& tdd_
     return std::nullopt;
   }
   return *rit;
+#endif
 }
 
 // Verifies whether a CSI-RS slot offset falls in an UL slot and does not collide with SIB1 and SSB.

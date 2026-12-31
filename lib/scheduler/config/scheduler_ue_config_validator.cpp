@@ -21,6 +21,9 @@
  */
 
 #include "srsran/scheduler/config/scheduler_ue_config_validator.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "cell_configuration.h"
 #include "srsran/scheduler/config/serving_cell_config_validator.h"
 #include "srsran/support/config/validator_helpers.h"
@@ -33,7 +36,14 @@ srsran::config_validators::validate_sched_ue_creation_request_message(const sche
                                                                       const cell_configuration&                cell_cfg)
 {
   // Verify the list of ServingCellConfig contains spCellConfig.
+#ifdef SRSRAN_USE_ZIG_MAC
+  VERIFY(srsran_mac_zig_cells_present(msg.cfg.cells.has_value() ? 1U : 0U,
+                                      msg.cfg.cells.has_value() ? static_cast<uint32_t>(msg.cfg.cells->size()) : 0U) !=
+             0,
+         "Empty list of ServingCellConfig");
+#else
   VERIFY(msg.cfg.cells.has_value() and not msg.cfg.cells->empty(), "Empty list of ServingCellConfig");
+#endif
 
   for (const cell_config_dedicated& cell : *msg.cfg.cells) {
     HANDLE_ERROR(validate_pdcch_cfg(cell.serv_cell_cfg, cell_cfg.dl_cfg_common));

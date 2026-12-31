@@ -36,3 +36,13 @@ add_library(sched_config_manager OBJECT
         du_cell_group_config_pool.cpp
 )
 target_link_libraries(sched_config_manager srsran_ran)
+
+if (ENABLE_ZIG_MAC)
+    target_compile_definitions(sched_config PRIVATE SRSRAN_USE_ZIG_MAC)
+    target_link_libraries(sched_config srsran_mac_zig)
+endif()
+
+if (ENABLE_ZIG_MAC)
+    target_compile_definitions(sched_config_manager PRIVATE SRSRAN_USE_ZIG_MAC)
+    target_link_libraries(sched_config_manager srsran_mac_zig)
+endif()

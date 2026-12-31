@@ -21,6 +21,9 @@
  */
 
 #include "sched_config_manager.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../logging/scheduler_metrics_handler.h"
 #include "srsran/scheduler/config/scheduler_cell_config_validator.h"
 #include "srsran/scheduler/config/scheduler_ue_config_validator.h"
@@ -93,7 +96,13 @@ sched_config_manager::sched_config_manager(const scheduler_config&    sched_cfg,
 
 const cell_configuration* sched_config_manager::add_cell(const sched_cell_configuration_request_message& msg)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  srsran_assert(srsran_mac_zig_cell_index_valid(static_cast<uint32_t>(msg.cell_index), MAX_NOF_DU_CELLS) != 0,
+                "cell index={} is not valid",
+                fmt::underlying(msg.cell_index));
+#else
   srsran_assert(msg.cell_index < MAX_NOF_DU_CELLS, "cell index={} is not valid", fmt::underlying(msg.cell_index));
+#endif
   srsran_assert(not added_cells.contains(msg.cell_index), "cell={} already exists", fmt::underlying(msg.cell_index));
 
   // Ensure the common cell config is valid.

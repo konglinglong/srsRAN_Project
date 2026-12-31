@@ -25,12 +25,64 @@
 #include "srsran/mac/phr_config.h"
 #include "srsran/ran/sr_configuration.h"
 #include "srsran/ran/time_alignment_config.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 
 mac_cell_group_config
 config_helpers::make_initial_mac_cell_group_config(const srs_du::mac_cell_group_params& mcg_params)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  srsran_mac_zig_mac_cell_group_params params{};
+  params.periodic_timer        = static_cast<uint32_t>(mcg_params.periodic_timer);
+  params.retx_timer            = static_cast<uint32_t>(mcg_params.retx_timer);
+  params.has_lc_sr_delay_timer = mcg_params.lc_sr_delay_timer.has_value() ? 1U : 0U;
+  params.lc_sr_delay_timer     = mcg_params.lc_sr_delay_timer.has_value()
+                                     ? static_cast<uint32_t>(*mcg_params.lc_sr_delay_timer)
+                                     : 0U;
+  params.has_sr_prohibit_timer = mcg_params.sr_prohibit_timer.has_value() ? 1U : 0U;
+  params.sr_prohibit_timer     = mcg_params.sr_prohibit_timer.has_value()
+                                     ? static_cast<uint32_t>(*mcg_params.sr_prohibit_timer)
+                                     : 0U;
+  params.max_tx                = static_cast<uint32_t>(mcg_params.max_tx);
+  params.phr_prohibit_timer    = static_cast<uint32_t>(mcg_params.phr_prohib_timer);
+
+  srsran_mac_zig_mac_cell_group_defaults d{};
+  (void)srsran_mac_zig_make_initial_mac_cell_group_config(&params, &d);
+
+  mac_cell_group_config        mcg_cfg{};
+  scheduling_request_to_addmod sr_0{};
+  sr_0.sr_id = scheduling_request_id::SR_ID_MIN;
+  if (d.has_sr_prohibit_timer != 0) {
+    sr_0.prohibit_timer = static_cast<sr_prohib_timer>(d.sr_prohibit_timer);
+  }
+  sr_0.max_tx = static_cast<sr_max_tx>(d.max_tx);
+  mcg_cfg.scheduling_request_config.emplace_back(sr_0);
+
+  mcg_cfg.bsr_cfg.emplace();
+  mcg_cfg.bsr_cfg.value().periodic_timer = static_cast<periodic_bsr_timer>(d.periodic_timer);
+  mcg_cfg.bsr_cfg.value().retx_timer     = static_cast<retx_bsr_timer>(d.retx_timer);
+  if (d.has_lc_sr_delay_timer != 0) {
+    mcg_cfg.bsr_cfg.value().lc_sr_delay_timer = static_cast<logical_channel_sr_delay_timer>(d.lc_sr_delay_timer);
+  }
+
+  mcg_cfg.tag_config.emplace_back(time_alignment_group{
+      .tag_id   = time_alignment_group::id_t{static_cast<uint8_t>(d.tag_id)},
+      .ta_timer = static_cast<time_alignment_timer>(d.ta_timer)});
+
+  mcg_cfg.phr_cfg.emplace();
+  mcg_cfg.phr_cfg.value().periodic_timer         = static_cast<phr_periodic_timer>(d.phr_periodic_timer);
+  mcg_cfg.phr_cfg.value().prohibit_timer         = static_cast<phr_prohibit_timer>(d.phr_prohibit_timer);
+  mcg_cfg.phr_cfg.value().power_factor_change    = static_cast<phr_tx_power_factor_change>(d.phr_power_factor_change);
+  mcg_cfg.phr_cfg.value().multiple_phr           = d.phr_multiple != 0;
+  mcg_cfg.phr_cfg.value().dummy                  = d.phr_dummy != 0;
+  mcg_cfg.phr_cfg.value().phr_type_to_other_cell = d.phr_type_to_other_cell != 0;
+  mcg_cfg.phr_cfg.value().phr_mode               = static_cast<phr_mode_other_cg>(d.phr_mode);
+  mcg_cfg.skip_uplink_tx_dynamic                 = d.skip_uplink_tx_dynamic != 0;
+  return mcg_cfg;
+#else
   mac_cell_group_config        mcg_cfg{};
   scheduling_request_to_addmod sr_0{.sr_id          = scheduling_request_id::SR_ID_MIN,
                                     .prohibit_timer = mcg_params.sr_prohibit_timer,
@@ -59,4 +111,6 @@ config_helpers::make_initial_mac_cell_group_config(const srs_du::mac_cell_group_
   mcg_cfg.skip_uplink_tx_dynamic = false;
 
   return mcg_cfg;
+#endif
 }
+

@@ -23,6 +23,9 @@
 #include "srsran/scheduler/config/rlm_helper.h"
 #include "srsran/ran/ssb/ssb_mapping.h"
 #include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 using namespace rlm_helper;
@@ -41,6 +44,14 @@ srsran::rlm_helper::make_radio_link_monitoring_config(const rlm_builder_params& 
 
   auto get_N_RLM = [](uint8_t l_max) -> uint8_t {
     // Defines N_RLM values in Table 5-1, TS 38.213.
+#ifdef SRSRAN_USE_ZIG_MAC
+    const uint8_t n_rlm = srsran_mac_zig_rlm_n_rlm(l_max);
+    if (n_rlm == 0) {
+      srsran_assertion_failure("Invalid L_max value");
+      return 2;
+    }
+    return n_rlm;
+#else
     switch (l_max) {
       case 4:
         return 2;
@@ -52,6 +63,7 @@ srsran::rlm_helper::make_radio_link_monitoring_config(const rlm_builder_params& 
         srsran_assertion_failure("Invalid L_max value");
         return 2;
     }
+#endif
   };
 
   const unsigned max_nof_rlm_resources = get_N_RLM(params.L_max);
@@ -75,11 +87,35 @@ srsran::rlm_helper::make_radio_link_monitoring_config(const rlm_builder_params& 
   // [Implementation-defined] We build the RLM resource list with the maximum allowed number of resources N_RLM, as per
   // Table 5-1.
   if (params.resource_type == rlm_resource_type::csi_rs or params.resource_type == rlm_resource_type::ssb_and_csi_rs) {
+#ifdef SRSRAN_USE_ZIG_MAC
+    static_vector<uint8_t, 32> candidate_flags;
+    for (const auto& csi_rs : csi_rs_resources) {
+      candidate_flags.push_back(
+          (csi_rs.res_mapping.nof_ports == 1U and csi_rs.res_mapping.cdm == csi_rs_cdm_type::no_CDM and
+           (csi_rs.res_mapping.freq_density == csi_rs_freq_density_type::one or
+            csi_rs.res_mapping.freq_density == csi_rs_freq_density_type::three))
+              ? 1U
+              : 0U);
+    }
+    std::array<uint32_t, 32> selected{};
+    const unsigned nof_selected =
+        srsran_mac_zig_rlm_select_csi_indices(static_cast<uint32_t>(csi_rs_resources.size()),
+                                              candidate_flags.data(),
+                                              rlm_rs_idx,
+                                              max_nof_rlm_resources,
+                                              selected.data(),
+                                              static_cast<uint32_t>(selected.size()));
+    for (unsigned sel_idx = 0; sel_idx != nof_selected; ++sel_idx) {
+      if (rlm_cfg.rlm_resources.full()) {
+        break;
+      }
+      auto& rlm_rs  = rlm_cfg.rlm_resources.emplace_back();
+      rlm_rs.res_id = to_rlm_res_id(rlm_rs_idx++);
+      rlm_rs.resource_purpose = radio_link_monitoring_config::radio_link_monitoring_rs::purpose::rlf;
+      rlm_rs.detection_resource.emplace<nzp_csi_rs_res_id_t>(csi_rs_resources[selected[sel_idx]].res_id);
+    }
+#else
     auto csi_rs_res = csi_rs_resources.begin();
-
-    // In the CSI configuration, there are 5 CSI-RS resources, 1 for measurement, 4 for tracking. While all 4 CSI-RS are
-    // candidates for being used for RLM, the CSI-RS resource for measurement can be a candidate only when configured
-    // with 1 port. For the RLM config, we want to be consistent and use always the tracking CSI-RS resources.
     const bool all_csi_res_are_candidates =
         std::all_of(csi_rs_resources.begin(), csi_rs_resources.end(), [&](const auto& csi_rs) {
           return csi_rs.res_mapping.nof_ports == 1U and csi_rs.res_mapping.cdm == csi_rs_cdm_type::no_CDM and
@@ -89,26 +125,20 @@ srsran::rlm_helper::make_radio_link_monitoring_config(const rlm_builder_params& 
     if (all_csi_res_are_candidates and csi_rs_resources.size() == 5U) {
       csi_rs_res++;
     }
-
     for (; rlm_rs_idx != max_nof_rlm_resources; ++rlm_rs_idx, csi_rs_res++) {
-      // Stop creating resources if there are no more CSI-RS resources to iterate over or the RLM config has reached its
-      // maximum number of resources.
       if (csi_rs_res == csi_rs_resources.end() or rlm_cfg.rlm_resources.full()) {
         break;
       }
-      // As per TS 38.213, Section 5, "For a CSI-RS resource configuration, powerControlOffsetSS is not applicable and a
-      // UE expects to be provided only 'noCDM' from cdm-Type, only 'one' and 'three' from density, and only '1 port'
-      // from nrofPorts".
       if (csi_rs_res->res_mapping.nof_ports == 1U and csi_rs_res->res_mapping.cdm == csi_rs_cdm_type::no_CDM and
           (csi_rs_res->res_mapping.freq_density == csi_rs_freq_density_type::one or
            csi_rs_res->res_mapping.freq_density == csi_rs_freq_density_type::three)) {
         auto& rlm_rs  = rlm_cfg.rlm_resources.emplace_back();
         rlm_rs.res_id = to_rlm_res_id(rlm_rs_idx);
-        // [Implementation-defined] This is the only supported option at the moment.
         rlm_rs.resource_purpose = radio_link_monitoring_config::radio_link_monitoring_rs::purpose::rlf;
         rlm_rs.detection_resource.emplace<nzp_csi_rs_res_id_t>(csi_rs_res->res_id);
       }
     }
+#endif
   }
 
   return rlm_cfg;

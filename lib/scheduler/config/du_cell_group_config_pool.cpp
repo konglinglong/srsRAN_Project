@@ -21,6 +21,9 @@
  */
 
 #include "du_cell_group_config_pool.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/scheduler/scheduler_configurator.h"
 
 using namespace srsran;
@@ -34,9 +37,21 @@ ue_cell_config_ptr du_cell_config_pool::update_ue(const serving_cell_config& ue_
 {
   ue_cell_res_config ret;
   ret.cell_index = ue_cell.cell_index;
+#ifdef SRSRAN_USE_ZIG_MAC
+  const bool has_pusch_serv_cell =
+      srsran_mac_zig_optional_all_present(ue_cell.ul_config.has_value() ? 1U : 0U,
+                                          (ue_cell.ul_config.has_value() and
+                                           ue_cell.ul_config.value().pusch_serv_cell_cfg.has_value())
+                                              ? 1U
+                                              : 0U) != 0;
+  if (has_pusch_serv_cell) {
+    ret.pusch_serv_cell_cfg.emplace(pusch_serv_cell_pool.create(ue_cell.ul_config.value().pusch_serv_cell_cfg.value()));
+  }
+#else
   if (ue_cell.ul_config.has_value() and ue_cell.ul_config.value().pusch_serv_cell_cfg.has_value()) {
     ret.pusch_serv_cell_cfg.emplace(pusch_serv_cell_pool.create(ue_cell.ul_config.value().pusch_serv_cell_cfg.value()));
   }
+#endif
   if (ue_cell.pdsch_serv_cell_cfg.has_value()) {
     ret.pdsch_serv_cell_cfg = pdsch_serv_cell_pool.create(ue_cell.pdsch_serv_cell_cfg.value());
   }

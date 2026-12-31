@@ -101,6 +101,13 @@ SRSRAN_ABI_SIZE(srsran_ran_zig_prach_validation_info_result, 24);
 SRSRAN_ABI_OFF(srsran_ran_zig_prach_validation_info_result, preamble_scs, 4);
 SRSRAN_ABI_OFF(srsran_ran_zig_prach_validation_info_result, support_restricted_sets, 20);
 
+SRSRAN_ABI_SIZE(srsran_mac_zig_mac_cell_group_params, 32);
+SRSRAN_ABI_OFF(srsran_mac_zig_mac_cell_group_params, phr_prohibit_timer, 28);
+SRSRAN_ABI_SIZE(srsran_mac_zig_mac_cell_group_defaults, 76);
+SRSRAN_ABI_OFF(srsran_mac_zig_mac_cell_group_defaults, phr_mode, 60);
+SRSRAN_ABI_SIZE(srsran_mac_zig_pdsch_config_defaults_result, 20);
+SRSRAN_ABI_OFF(srsran_mac_zig_pdsch_config_defaults_result, max_nof_cws_scheduled_by_dci, 16);
+
 #undef SRSRAN_ABI_SIZE
 #undef SRSRAN_ABI_OFF
 

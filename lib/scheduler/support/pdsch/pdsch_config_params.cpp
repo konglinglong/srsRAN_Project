@@ -22,33 +22,59 @@
 
 #include "pdsch_config_params.h"
 #include "../dmrs_helpers.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 using namespace sched_helper;
+
+#ifdef SRSRAN_USE_ZIG_MAC
+static void apply_zig_pdsch_defaults(pdsch_config_params& pdsch,
+                                     bool                 is_f1_1,
+                                     bool                 has_serving,
+                                     unsigned             x_overhead,
+                                     bool                 is_max_cw_two,
+                                     unsigned             nof_layers)
+{
+  srsran_mac_zig_pdsch_config_defaults_result d{};
+  (void)srsran_mac_zig_pdsch_config_defaults(
+      is_f1_1 ? 1U : 0U, has_serving ? 1U : 0U, x_overhead, is_max_cw_two ? 1U : 0U, nof_layers, &d);
+  if (not is_f1_1) {
+    pdsch.mcs_table = static_cast<pdsch_mcs_table>(d.mcs_table);
+  }
+  pdsch.nof_oh_prb                   = d.nof_oh_prb;
+  pdsch.tb_scaling_field             = d.tb_scaling_field;
+  pdsch.nof_layers                   = d.nof_layers;
+  pdsch.max_nof_cws_scheduled_by_dci = d.max_nof_cws_scheduled_by_dci;
+}
+#endif
 
 pdsch_config_params
 sched_helper::get_pdsch_config_f1_0_tc_rnti(const cell_configuration&                    cell_cfg_common,
                                             const pdsch_time_domain_resource_allocation& pdsch_td_cfg)
 {
+#ifndef SRSRAN_USE_ZIG_MAC
   static constexpr pdsch_mcs_table mcs_table = pdsch_mcs_table::qam64;
-  // As per TS 38.214, Section 5.1.3.2, TB scaling field can be different to 0 only for DCI 1_0 with P-RNTI, or RA-RNTI.
   static constexpr unsigned tb_scaling_field = 0;
-  // As per TS 38.214, Section 5.1.3.2, nof_oh_prb by \c xOverhead, defined in \c PDSCH-ServingCellConfig, TS 38.331; it
-  // is in the dedicated resources, configured the after DCI Format 1-0 TC-RNTI is used. Hence, nof_oh_prb is here set
-  // as 0.
   static constexpr unsigned nof_oh_prb = 0;
+#endif
   static constexpr unsigned nof_layers = 1;
 
   pdsch_config_params pdsch;
 
   pdsch.dmrs = make_dmrs_info_common(pdsch_td_cfg, cell_cfg_common.pci, cell_cfg_common.dmrs_typeA_pos);
 
+#ifdef SRSRAN_USE_ZIG_MAC
+  apply_zig_pdsch_defaults(pdsch, false, false, 0, false, nof_layers);
+#else
   pdsch.nof_oh_prb                   = nof_oh_prb;
-  pdsch.symbols                      = pdsch_td_cfg.symbols;
   pdsch.mcs_table                    = mcs_table;
   pdsch.tb_scaling_field             = tb_scaling_field;
   pdsch.nof_layers                   = nof_layers;
   pdsch.max_nof_cws_scheduled_by_dci = 1;
+#endif
+  pdsch.symbols = pdsch_td_cfg.symbols;
 
   return pdsch;
 }
@@ -57,21 +83,26 @@ pdsch_config_params
 sched_helper::get_pdsch_config_f1_0_c_rnti(const cell_configuration&                    cell_cfg_common,
                                            const pdsch_time_domain_resource_allocation& pdsch_td_cfg)
 {
-  // As per TS 38.214, Section 5.1.3.2, TB scaling filed can be different to 0 only for DCI 1_0 with P-RNTI, or RA-RNTI.
+#ifndef SRSRAN_USE_ZIG_MAC
   static constexpr unsigned        tb_scaling_field = 0;
-  static constexpr unsigned        nof_layers       = 1;
   static constexpr pdsch_mcs_table mcs_table        = pdsch_mcs_table::qam64;
+#endif
+  static constexpr unsigned        nof_layers       = 1;
 
   pdsch_config_params pdsch;
 
   pdsch.dmrs = make_dmrs_info_common(pdsch_td_cfg, cell_cfg_common.pci, cell_cfg_common.dmrs_typeA_pos);
   // NOTE: x_overhead::not_set is mapped to 0.
+#ifdef SRSRAN_USE_ZIG_MAC
+  apply_zig_pdsch_defaults(pdsch, false, false, 0, false, nof_layers);
+#else
   pdsch.nof_oh_prb                   = static_cast<unsigned>(0);
-  pdsch.symbols                      = pdsch_td_cfg.symbols;
   pdsch.mcs_table                    = mcs_table;
   pdsch.tb_scaling_field             = tb_scaling_field;
   pdsch.nof_layers                   = nof_layers;
   pdsch.max_nof_cws_scheduled_by_dci = 1;
+#endif
+  pdsch.symbols = pdsch_td_cfg.symbols;
 
   return pdsch;
 }
@@ -82,10 +113,18 @@ sched_helper::get_pdsch_config_f1_0_c_rnti(const cell_configuration&            
                                            const pdsch_time_domain_resource_allocation& pdsch_td_cfg)
 {
   pdsch_config_params params = get_pdsch_config_f1_0_c_rnti(cell_cfg_common, pdsch_td_cfg);
+#ifdef SRSRAN_USE_ZIG_MAC
+  apply_zig_pdsch_defaults(params,
+                           false,
+                           pdsch_serv_cfg != nullptr,
+                           pdsch_serv_cfg != nullptr ? static_cast<unsigned>(pdsch_serv_cfg->x_ov_head) : 0U,
+                           false,
+                           1);
+#else
   if (pdsch_serv_cfg != nullptr) {
-    // According to TS 38.214, Section 5.1.3.2, nof_oh_prb is set equal to xOverhead, when set; else nof_oh_prb = 0.
     params.nof_oh_prb = static_cast<unsigned>(pdsch_serv_cfg->x_ov_head);
   }
+#endif
   return params;
 }
 
@@ -96,8 +135,9 @@ sched_helper::get_pdsch_config_f1_1_c_rnti(const cell_configuration&            
                                            const pdsch_time_domain_resource_allocation& pdsch_td_cfg,
                                            unsigned                                     nof_layers)
 {
-  // As per TS 38.214, Section 5.1.3.2, TB scaling filed can be different to 0 only for DCI 1_0 with P-RNTI, or RA-RNTI.
+#ifndef SRSRAN_USE_ZIG_MAC
   static constexpr unsigned tb_scaling_field = 0;
+#endif
 
   // TODO: Update the value based on nof. CWs enabled.
   static const bool are_both_cws_enabled = false;
@@ -112,15 +152,23 @@ sched_helper::get_pdsch_config_f1_1_c_rnti(const cell_configuration&            
                                         cell_cfg_common.dl_carrier.nof_ant,
                                         are_both_cws_enabled);
 
-  // According to TS 38.214, Section 5.1.3.2, nof_oh_prb is set equal to xOverhead, when set; else nof_oh_prb = 0.
-  // NOTE: x_overhead::not_set is mapped to 0.
+#ifdef SRSRAN_USE_ZIG_MAC
+  apply_zig_pdsch_defaults(pdsch,
+                           true,
+                           pdsch_serv_cfg != nullptr,
+                           pdsch_serv_cfg != nullptr ? static_cast<unsigned>(pdsch_serv_cfg->x_ov_head)
+                                                     : static_cast<unsigned>(x_overhead::not_set),
+                           pdsch_cfg.is_max_cw_sched_by_dci_is_two,
+                           nof_layers);
+#else
   pdsch.nof_oh_prb                   = pdsch_serv_cfg != nullptr ? static_cast<unsigned>(pdsch_serv_cfg->x_ov_head)
                                                                  : static_cast<unsigned>(x_overhead::not_set);
-  pdsch.symbols                      = pdsch_td_cfg.symbols;
-  pdsch.mcs_table                    = pdsch_cfg.mcs_table;
   pdsch.tb_scaling_field             = tb_scaling_field;
   pdsch.nof_layers                   = nof_layers;
   pdsch.max_nof_cws_scheduled_by_dci = pdsch_cfg.is_max_cw_sched_by_dci_is_two ? 2 : 1;
+#endif
+  pdsch.symbols   = pdsch_td_cfg.symbols;
+  pdsch.mcs_table = pdsch_cfg.mcs_table;
 
   return pdsch;
 }

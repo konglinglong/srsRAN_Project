@@ -21,6 +21,9 @@
  */
 
 #include "ue_configuration.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../support/pdcch/pdcch_mapping.h"
 #include "../support/pdsch/pdsch_default_time_allocation.h"
 #include "../support/pdsch/pdsch_resource_allocation.h"
@@ -387,11 +390,20 @@ static dci_size_config get_dci_size_config(const ue_cell_configuration& ue_cell_
 /// Find the number of DL ports for a given UE serving cell configuration.
 static unsigned compute_nof_dl_ports(const csi_meas_config& csi_meas)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  std::vector<uint32_t> ports(csi_meas.nzp_csi_rs_res_list.size());
+  for (size_t i = 0; i != csi_meas.nzp_csi_rs_res_list.size(); ++i) {
+    ports[i] = csi_meas.nzp_csi_rs_res_list[i].res_mapping.nof_ports;
+  }
+  return srsran_mac_zig_max_csi_dl_ports(ports.empty() ? nullptr : ports.data(),
+                                         static_cast<uint32_t>(ports.size()));
+#else
   unsigned max_ports = 1;
   for (const auto& nzp : csi_meas.nzp_csi_rs_res_list) {
     max_ports = std::max(max_ports, nzp.res_mapping.nof_ports);
   }
   return max_ports;
+#endif
 }
 
 static units::bits get_dl_dci_size(const search_space_info& ss_info)

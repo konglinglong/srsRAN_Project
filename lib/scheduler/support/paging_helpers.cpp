@@ -1,6 +1,9 @@
 #include "paging_helpers.h"
 #include "pdcch/pdcch_type0_helpers.h"
 #include "ssb_helpers.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 
@@ -95,10 +98,18 @@ bool paging_slot_helper::is_paging_slot_in_search_space_id_gt_0(slot_point pdcch
     // TODO: Support multi-beam operations. As per TS 38.304, clause 7.1, In multi-beam operations, the same paging
     //  message are repeated in all transmitted beams.
 
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_paging_slot_in_ss_gt0_match(pdcch_slot.to_uint(),
+                                                    periodicity_in_slots,
+                                                    type2_pdcch_css_slots[ssb_idx][i_s].to_uint()) != 0) {
+      return true;
+    }
+#else
     if (pdcch_slot.to_uint() % periodicity_in_slots == type2_pdcch_css_slots[ssb_idx][i_s].to_uint()) {
       // All conditions are satisfied.
       return true;
     }
+#endif
   }
 
   return false;
@@ -117,14 +128,13 @@ bool paging_slot_helper::is_paging_slot_in_search_space0(slot_point pdcch_slot, 
     return false;
   }
 
+#ifndef SRSRAN_USE_ZIG_MAC
   // SearchSpace#0 periodicity is always 20 ms when using multiplexing pattern 1. See TS 38.213, clause 13.
   // TODO: Populate SS#0 periodicity based on config when other multiplexing patterns are supported.
   static const unsigned ss0_periodicity_in_ms = 20;
-
-  // The paging_period_slots is expressed in unit of slots.
-  // NOTE: As paging_period_slots is expressed in milliseconds or subframes, we need to convert them into slots.
   const unsigned paging_period_slots =
       ss0_periodicity_in_ms * static_cast<unsigned>(pdcch_slot.nof_slots_per_subframe());
+#endif
 
   // For each beam, check if the paging needs to be allocated in this slot.
   for (unsigned ssb_idx = 0; ssb_idx < MAX_NUM_BEAMS; ssb_idx++) {
@@ -136,10 +146,20 @@ bool paging_slot_helper::is_paging_slot_in_search_space0(slot_point pdcch_slot, 
     // TODO: Support multi-beam operations. As per TS 38.304, clause 7.1, In multi-beam operations, the same paging
     //  message are repeated in all transmitted beams.
 
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_paging_slot_in_ss0_match(pdcch_slot.to_uint(),
+                                                static_cast<uint32_t>(pdcch_slot.nof_slots_per_subframe()),
+                                                pdcch_slot.is_odd_hrf() ? 1U : 0U,
+                                                i_s,
+                                                type0_pdcch_css_slots[ssb_idx].to_uint()) != 0) {
+      return true;
+    }
+#else
     if (pdcch_slot.to_uint() % paging_period_slots == type0_pdcch_css_slots[ssb_idx].to_uint()) {
       // All conditions are satisfied.
       return true;
     }
+#endif
   }
 
   return false;

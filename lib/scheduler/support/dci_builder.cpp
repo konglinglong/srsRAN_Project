@@ -30,6 +30,9 @@
 #include "srsran/ran/pusch/pusch_configuration.h"
 #include "srsran/scheduler/config/bwp_configuration.h"
 #include <algorithm>
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 
@@ -38,17 +41,28 @@ static unsigned get_dci_1_0_pdsch_to_harq_timing_indicator(unsigned k1)
 {
   // PDSCH-to-HARQ-timing-indicator maps to {1,2,3,4,5,6,7,8} for DCI 1_0.
   srsran_assert(k1 <= 8, "Invalid k1 value");
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_dci_1_0_harq_timing_indicator(k1);
+#else
   return k1 - 1;
+#endif
 }
 
 /// Get PDSCH-to-HARQ-timing-indicator field as per TS38.213, 9.2.3.
 static unsigned get_dci_1_1_pdsch_to_harq_timing_indicator(unsigned k1, span<const uint8_t> dl_data_to_ul_ack)
 {
   // PDSCH-to-HARQ-timing-indicator maps to dl-DataToUL-ACK for DCI 1_1.
+#ifdef SRSRAN_USE_ZIG_MAC
+  const uint32_t idx = srsran_mac_zig_dci_1_1_harq_timing_indicator(
+      k1, dl_data_to_ul_ack.data(), static_cast<uint32_t>(dl_data_to_ul_ack.size()));
+  srsran_assert(idx != 0xffffffffU, "Invalid k1 value");
+  return idx;
+#else
   const auto* it = std::find_if(
       dl_data_to_ul_ack.begin(), dl_data_to_ul_ack.end(), [k1](const auto& k1_cfg) { return k1 == k1_cfg; });
   srsran_assert(it != dl_data_to_ul_ack.end(), "Invalid k1 value");
   return it - dl_data_to_ul_ack.begin();
+#endif
 }
 
 void srsran::build_dci_f1_0_si_rnti(dci_dl_info&               dci,
