@@ -1354,3 +1354,219 @@ pub export fn srsran_mac_zig_parse_ul_sch_subpdu(
     out.total_length = header_length + payload_len;
     return 0;
 }
+
+pub const MacDlSduEncoderPlan = extern struct {
+    valid: u32,
+    subheader_len: u32,
+    max_sdu_size: u32,
+    payload_offset: u32,
+};
+
+fn macDlSduSubheaderSize(payload: u32) u32 {
+    if (payload == 0) return 0;
+    if (payload >= 256) return 3;
+    return 2;
+}
+
+fn macDlSduPayloadSize(mac_sdu_size: u32) u32 {
+    if (mac_sdu_size <= 257) {
+        if (mac_sdu_size < 2) return 0;
+        return mac_sdu_size - 2;
+    }
+    return mac_sdu_size - 3;
+}
+
+fn macDlEncodeSubheader(
+    pdu: []u8,
+    offset_ptr: *u32,
+    f_bit: bool,
+    lcid: u32,
+    header_len: u32,
+    payload_len: u32,
+) bool {
+    var off = offset_ptr.*;
+    if (off >= pdu.len) return false;
+    const f: u8 = if (f_bit) 0x40 else 0x00;
+    pdu[off] = f | @as(u8, @intCast(lcid & 0x3f));
+    off += 1;
+    if (header_len == 3) {
+        if (off + 2 > pdu.len) return false;
+        pdu[off] = @intCast((payload_len >> 8) & 0xff);
+        pdu[off + 1] = @intCast(payload_len & 0xff);
+        off += 2;
+    } else if (header_len == 2) {
+        if (off + 1 > pdu.len) return false;
+        pdu[off] = @intCast(payload_len & 0xff);
+        off += 1;
+    } else if (header_len != 1) {
+        return false;
+    }
+    offset_ptr.* = off;
+    return true;
+}
+
+pub export fn srsran_mac_zig_dl_sch_sdu_subheader_size(payload: u32) callconv(.c) u32 {
+    return macDlSduSubheaderSize(payload);
+}
+
+pub export fn srsran_mac_zig_dl_sch_get_sdu_encoder(
+    capacity: u32,
+    byte_offset: u32,
+    lcid: u32,
+    estimate: u32,
+    out_max_sdu_size: ?*u32,
+) callconv(.c) u32 {
+    const out = out_max_sdu_size orelse return 0;
+    out.* = 0;
+    if (estimate == 0) return 0;
+    if (byte_offset > capacity) return 0;
+    const rem = capacity - byte_offset;
+    const min_required: u32 = 2 + 1 + (if (lcid != 0) @as(u32, 2) else 0);
+    if (rem < min_required) return 0;
+    const required = estimate + macDlSduSubheaderSize(estimate);
+    const space_estim = @min(rem, required);
+    out.* = macDlSduPayloadSize(space_estim);
+    return 1;
+}
+
+pub export fn srsran_mac_zig_dl_sch_encode_subheader(
+    pdu_ptr: ?[*]u8,
+    capacity: u32,
+    offset_ptr: ?*u32,
+    f_bit: u32,
+    lcid: u32,
+    header_len: u32,
+    payload_len: u32,
+) callconv(.c) u32 {
+    const pdu = pdu_ptr orelse return 1;
+    const off = offset_ptr orelse return 1;
+    const slice = pdu[0..@as(usize, @intCast(capacity))];
+    if (!macDlEncodeSubheader(slice, off, f_bit != 0, lcid, header_len, payload_len)) return 1;
+    return 0;
+}
+
+pub export fn srsran_mac_zig_dl_sch_encode_sdu(
+    pdu_ptr: ?[*]u8,
+    capacity: u32,
+    offset_ptr: ?*u32,
+    lcid: u32,
+    subheader_len_ptr: ?*u32,
+    max_sdu_size: u32,
+    sdu_bytes_written: u32,
+) callconv(.c) u32 {
+    const pdu = pdu_ptr orelse return 0;
+    const offset = offset_ptr orelse return 0;
+    const subhr_ptr = subheader_len_ptr orelse return 0;
+    if (sdu_bytes_written == 0 or sdu_bytes_written > max_sdu_size) return 0;
+    const slice = pdu[0..@as(usize, @intCast(capacity))];
+    var subhr = subhr_ptr.*;
+    if (macDlSduSubheaderSize(sdu_bytes_written) != subhr) {
+        if (subhr != 3) return 0;
+        const new_start = offset.* + 2;
+        if (new_start + 1 + sdu_bytes_written > capacity) return 0;
+        const src = new_start + 1;
+        std.mem.copyForwards(
+            u8,
+            slice[new_start .. new_start + sdu_bytes_written],
+            slice[src .. src + sdu_bytes_written],
+        );
+        subhr = 2;
+    }
+    if (offset.* + subhr + sdu_bytes_written > capacity) return 0;
+    var cur = offset.*;
+    if (!macDlEncodeSubheader(slice, &cur, subhr > 2, lcid, subhr, sdu_bytes_written)) return 0;
+    cur += sdu_bytes_written;
+    offset.* = cur;
+    subhr_ptr.* = subhr;
+    return subhr + sdu_bytes_written;
+}
+
+pub export fn srsran_mac_zig_dl_sch_add_sdu(
+    pdu_ptr: ?[*]u8,
+    capacity: u32,
+    offset_ptr: ?*u32,
+    lcid: u32,
+    sdu_ptr: ?[*]const u8,
+    sdu_len: u32,
+) callconv(.c) u32 {
+    const pdu = pdu_ptr orelse return 0;
+    const offset = offset_ptr orelse return 0;
+    const sdu = sdu_ptr orelse return 0;
+    if (sdu_len == 0) return 0;
+    const slice = pdu[0..@as(usize, @intCast(capacity))];
+    var max_sdu_size: u32 = 0;
+    if (srsran_mac_zig_dl_sch_get_sdu_encoder(capacity, offset.*, lcid, sdu_len, &max_sdu_size) == 0) return 0;
+    if (sdu_len > max_sdu_size) return 0;
+    var subhr = macDlSduSubheaderSize(max_sdu_size);
+    const payload_offset = offset.* + subhr;
+    if (payload_offset + sdu_len > capacity) return 0;
+    @memcpy(slice[payload_offset .. payload_offset + sdu_len], sdu[0..sdu_len]);
+    return srsran_mac_zig_dl_sch_encode_sdu(
+        pdu,
+        capacity,
+        offset,
+        lcid,
+        &subhr,
+        max_sdu_size,
+        sdu_len,
+    );
+}
+
+pub export fn srsran_mac_zig_dl_sch_add_ue_con_res_id(
+    pdu_ptr: ?[*]u8,
+    capacity: u32,
+    offset_ptr: ?*u32,
+    payload_ptr: ?[*]const u8,
+    payload_len: u32,
+) callconv(.c) u32 {
+    const pdu = pdu_ptr orelse return 1;
+    const offset = offset_ptr orelse return 1;
+    const payload = payload_ptr orelse return 1;
+    const slice = pdu[0..@as(usize, @intCast(capacity))];
+    var cur = offset.*;
+    if (!macDlEncodeSubheader(slice, &cur, false, 62, 1, payload_len)) return 1;
+    if (cur + payload_len > capacity) return 1;
+    @memcpy(slice[cur .. cur + payload_len], payload[0..payload_len]);
+    cur += payload_len;
+    offset.* = cur;
+    return 0;
+}
+
+pub export fn srsran_mac_zig_dl_sch_add_tag_cmd(
+    pdu_ptr: ?[*]u8,
+    capacity: u32,
+    offset_ptr: ?*u32,
+    tag_id: u32,
+    ta_cmd: u32,
+) callconv(.c) u32 {
+    const pdu = pdu_ptr orelse return 0;
+    const offset = offset_ptr orelse return 0;
+    const slice = pdu[0..@as(usize, @intCast(capacity))];
+    var cur = offset.*;
+    if (!macDlEncodeSubheader(slice, &cur, false, 61, 1, 1)) return 0;
+    if (cur >= capacity) return 0;
+    slice[cur] = @intCast((tag_id & 0xc0) | (ta_cmd & 0x3f));
+    cur += 1;
+    offset.* = cur;
+    return 1;
+}
+
+pub export fn srsran_mac_zig_dl_sch_add_padding(
+    pdu_ptr: ?[*]u8,
+    capacity: u32,
+    offset_ptr: ?*u32,
+    len: u32,
+) callconv(.c) u32 {
+    const pdu = pdu_ptr orelse return 0;
+    const offset = offset_ptr orelse return 0;
+    if (len == 0) return 0;
+    const sdu_len = len - 1;
+    const slice = pdu[0..@as(usize, @intCast(capacity))];
+    var cur = offset.*;
+    if (!macDlEncodeSubheader(slice, &cur, false, 63, 1, sdu_len)) return 0;
+    if (cur + sdu_len > capacity) return 0;
+    @memset(slice[cur .. cur + sdu_len], 0);
+    cur += sdu_len;
+    offset.* = cur;
+    return 1;
+}

@@ -250,6 +250,54 @@ int srsran_mac_zig_parse_ul_sch_subpdu(uint8_t head0,
                                         uint32_t subpdu_len,
                                         struct srsran_mac_zig_mac_ul_subpdu_parse* out);
 
+/* MAC DL-SCH PDU encoder helpers. */
+struct srsran_mac_zig_mac_dl_sdu_encoder_plan {
+    uint32_t valid;
+    uint32_t subheader_len;
+    uint32_t max_sdu_size;
+    uint32_t payload_offset;
+};
+uint32_t srsran_mac_zig_dl_sch_sdu_subheader_size(uint32_t payload);
+uint32_t srsran_mac_zig_dl_sch_get_sdu_encoder(uint32_t capacity,
+                                               uint32_t byte_offset,
+                                               uint32_t lcid,
+                                               uint32_t estimate,
+                                               uint32_t* out_max_sdu_size);
+uint32_t srsran_mac_zig_dl_sch_encode_subheader(uint8_t* pdu,
+                                                uint32_t capacity,
+                                                uint32_t* offset,
+                                                uint32_t f_bit,
+                                                uint32_t lcid,
+                                                uint32_t header_len,
+                                                uint32_t payload_len);
+uint32_t srsran_mac_zig_dl_sch_encode_sdu(uint8_t* pdu,
+                                          uint32_t capacity,
+                                          uint32_t* offset,
+                                          uint32_t lcid,
+                                          uint32_t* subheader_len,
+                                          uint32_t max_sdu_size,
+                                          uint32_t sdu_bytes_written);
+uint32_t srsran_mac_zig_dl_sch_add_sdu(uint8_t* pdu,
+                                       uint32_t capacity,
+                                       uint32_t* offset,
+                                       uint32_t lcid,
+                                       const uint8_t* sdu,
+                                       uint32_t sdu_len);
+uint32_t srsran_mac_zig_dl_sch_add_ue_con_res_id(uint8_t* pdu,
+                                                 uint32_t capacity,
+                                                 uint32_t* offset,
+                                                 const uint8_t* payload,
+                                                 uint32_t payload_len);
+uint32_t srsran_mac_zig_dl_sch_add_tag_cmd(uint8_t* pdu,
+                                           uint32_t capacity,
+                                           uint32_t* offset,
+                                           uint32_t tag_id,
+                                           uint32_t ta_cmd);
+uint32_t srsran_mac_zig_dl_sch_add_padding(uint8_t* pdu,
+                                           uint32_t capacity,
+                                           uint32_t* offset,
+                                           uint32_t len);
+
 #ifdef __cplusplus
 }
 #endif

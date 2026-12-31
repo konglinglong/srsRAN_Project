@@ -22,6 +22,10 @@ set_directory_properties(PROPERTIES LABELS "mac")
 
 include_directories(../../..)
 
+add_executable(mac_dl_sch_pdu_helpers_test mac_dl_sch_pdu_helpers_test.cpp)
+target_link_libraries(mac_dl_sch_pdu_helpers_test srsran_mac srslog gtest gtest_main)
+add_test(mac_dl_sch_pdu_helpers_test mac_dl_sch_pdu_helpers_test)
+
 add_executable(mac_ul_subpdu_parse_helpers_test mac_ul_subpdu_parse_helpers_test.cpp)
 target_link_libraries(mac_ul_subpdu_parse_helpers_test srsran_mac srslog gtest gtest_main)
 add_test(mac_ul_subpdu_parse_helpers_test mac_ul_subpdu_parse_helpers_test)

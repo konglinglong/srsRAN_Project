@@ -27,6 +27,9 @@
 #include "srsran/scheduler/result/pdsch_info.h"
 #include "srsran/support/error_handling.h"
 #include "srsran/support/format/fmt_to_c_str.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 
@@ -41,14 +44,16 @@ static constexpr size_t min_mac_subhdr_and_sdu_space_required(lcid_t lcid)
 }
 
 dl_sch_pdu::mac_sdu_encoder::mac_sdu_encoder(dl_sch_pdu& pdu_, lcid_t lcid_, unsigned max_sdu_size_) :
-  pdu(&pdu_),
-  lcid(lcid_),
+  pdu(&pdu_), lcid(lcid_), max_sdu_size(max_sdu_size_)
+{
+#ifdef SRSRAN_USE_ZIG_MAC
+  subhr_len = srsran_mac_zig_dl_sch_sdu_subheader_size(max_sdu_size);
+#else
   // Predict whether a MAC subheader with 8-bit or 16-bit L field is required based on the MAC opportunity size.
   // Note: This L value may be revisited later, if the opportunity was larger than 256 bytes and the actual SDU
   // provided by upper layers is shorter than 256 bytes.
-  subhr_len(get_mac_sdu_subheader_size(max_sdu_size_)),
-  max_sdu_size(max_sdu_size_)
-{
+  subhr_len = get_mac_sdu_subheader_size(max_sdu_size);
+#endif
 }
 
 span<uint8_t> dl_sch_pdu::mac_sdu_encoder::sdu_buffer() const
@@ -63,6 +68,20 @@ span<uint8_t> dl_sch_pdu::mac_sdu_encoder::sdu_buffer() const
 unsigned dl_sch_pdu::mac_sdu_encoder::encode_sdu(unsigned sdu_bytes_written)
 {
   srsran_assert(pdu != nullptr, "encode_sdu called for invalid MAC grant");
+#ifdef SRSRAN_USE_ZIG_MAC
+  uint32_t off   = pdu->byte_offset;
+  uint32_t subhr = subhr_len;
+  const unsigned written = srsran_mac_zig_dl_sch_encode_sdu(pdu->pdu.data(),
+                                                             static_cast<unsigned>(pdu->pdu.size()),
+                                                             &off,
+                                                             static_cast<unsigned>(lcid),
+                                                             &subhr,
+                                                             max_sdu_size,
+                                                             sdu_bytes_written);
+  pdu->byte_offset = off;
+  subhr_len        = subhr;
+  return written;
+#else
   if (sdu_bytes_written == 0 or sdu_bytes_written > max_sdu_size) {
     return 0;
   }
@@ -90,10 +109,25 @@ unsigned dl_sch_pdu::mac_sdu_encoder::encode_sdu(unsigned sdu_bytes_written)
   pdu->byte_offset += sdu_bytes_written;
 
   return subhr_len + sdu_bytes_written;
+#endif
 }
 
 dl_sch_pdu::mac_sdu_encoder dl_sch_pdu::get_sdu_encoder(lcid_t lcid, unsigned sdu_payload_len_estimate)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (sdu_payload_len_estimate == 0) {
+    return mac_sdu_encoder{};
+  }
+  uint32_t sdu_space_estim = 0;
+  if (srsran_mac_zig_dl_sch_get_sdu_encoder(static_cast<unsigned>(pdu.size()),
+                                            byte_offset,
+                                            static_cast<unsigned>(lcid),
+                                            sdu_payload_len_estimate,
+                                            &sdu_space_estim) == 0) {
+    return mac_sdu_encoder{};
+  }
+  return mac_sdu_encoder{*this, lcid, sdu_space_estim};
+#else
   if (sdu_payload_len_estimate == 0) {
     return mac_sdu_encoder{};
   }
@@ -110,12 +144,23 @@ dl_sch_pdu::mac_sdu_encoder dl_sch_pdu::get_sdu_encoder(lcid_t lcid, unsigned sd
   unsigned sdu_space_estim = get_mac_sdu_payload_size(space_estim);
 
   return mac_sdu_encoder{*this, lcid, sdu_space_estim};
+#endif
 }
 
 unsigned dl_sch_pdu::add_sdu(lcid_t lcid, span<uint8_t> sdu)
 {
   srsran_assert(not sdu.empty(), "Trying to add an empty SDU");
-
+#ifdef SRSRAN_USE_ZIG_MAC
+  uint32_t off     = byte_offset;
+  unsigned written = srsran_mac_zig_dl_sch_add_sdu(pdu.data(),
+                                                    static_cast<unsigned>(pdu.size()),
+                                                    &off,
+                                                    static_cast<unsigned>(lcid),
+                                                    sdu.data(),
+                                                    static_cast<unsigned>(sdu.size()));
+  byte_offset      = off;
+  return written;
+#else
   mac_sdu_encoder sdu_enc = get_sdu_encoder(lcid, sdu.size());
   if (not sdu_enc.valid()) {
     return 0;
@@ -126,6 +171,7 @@ unsigned dl_sch_pdu::add_sdu(lcid_t lcid, span<uint8_t> sdu)
 
   // Encode subheader.
   return sdu_enc.encode_sdu(sdu.size());
+#endif
 }
 
 unsigned dl_sch_pdu::add_sdu(lcid_t lcid, const byte_buffer& sdu)
@@ -154,6 +200,16 @@ unsigned dl_sch_pdu::add_sdu(lcid_t lcid, const byte_buffer& sdu)
 
 void dl_sch_pdu::add_ue_con_res_id(const ue_con_res_id_t& con_res_payload)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  uint32_t off = byte_offset;
+  const int rc = srsran_mac_zig_dl_sch_add_ue_con_res_id(pdu.data(),
+                                                         static_cast<unsigned>(pdu.size()),
+                                                         &off,
+                                                         con_res_payload.data(),
+                                                         static_cast<unsigned>(con_res_payload.size()));
+  srsran_assert(rc == 0, "DL-SCH PDU buffer overflow while adding UE ConRes ID");
+  byte_offset = off;
+#else
   lcid_dl_sch_t lcid        = lcid_dl_sch_t::UE_CON_RES_ID;
   unsigned      header_len  = 1;
   unsigned      payload_len = lcid.sizeof_ce();
@@ -164,10 +220,20 @@ void dl_sch_pdu::add_ue_con_res_id(const ue_con_res_id_t& con_res_payload)
   // Encode UE ConRes ID.
   std::copy(con_res_payload.begin(), con_res_payload.end(), pdu.data() + byte_offset);
   byte_offset += con_res_payload.size();
+#endif
 }
 
 void dl_sch_pdu::add_tag_cmd(const ta_cmd_ce_payload& ce_payload)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  uint32_t off = byte_offset;
+  (void)srsran_mac_zig_dl_sch_add_tag_cmd(pdu.data(),
+                                          static_cast<unsigned>(pdu.size()),
+                                          &off,
+                                          static_cast<unsigned>(ce_payload.tag_id.value()),
+                                          static_cast<unsigned>(ce_payload.ta_cmd));
+  byte_offset = off;
+#else
   const lcid_dl_sch_t lcid        = lcid_dl_sch_t::TA_CMD;
   const unsigned      header_len  = 1;
   const unsigned      payload_len = lcid.sizeof_ce();
@@ -177,10 +243,16 @@ void dl_sch_pdu::add_tag_cmd(const ta_cmd_ce_payload& ce_payload)
 
   // Encode Timing Advance Command.
   pdu[byte_offset++] = (ce_payload.tag_id.value() & 0xc0U) | (ce_payload.ta_cmd & 0x3fU);
+#endif
 }
 
 void dl_sch_pdu::add_padding(unsigned len)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  uint32_t off = byte_offset;
+  (void)srsran_mac_zig_dl_sch_add_padding(pdu.data(), static_cast<unsigned>(pdu.size()), &off, len);
+  byte_offset = off;
+#else
   // 1 Byte R/LCID MAC subheader.
   unsigned header_len = 1;
   unsigned sdu_len    = len - 1;
@@ -189,10 +261,26 @@ void dl_sch_pdu::add_padding(unsigned len)
   // Padding bits.
   std::fill(pdu.data() + byte_offset, pdu.data() + byte_offset + sdu_len, 0);
   byte_offset += sdu_len;
+#endif
 }
 
 void dl_sch_pdu::encode_subheader(bool F_bit, lcid_dl_sch_t lcid, unsigned header_len, unsigned payload_len)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  uint32_t off = byte_offset;
+  const int rc = srsran_mac_zig_dl_sch_encode_subheader(pdu.data(),
+                                                        static_cast<unsigned>(pdu.size()),
+                                                        &off,
+                                                        F_bit ? 1U : 0U,
+                                                        lcid.value(),
+                                                        header_len,
+                                                        payload_len);
+  if (rc != 0 and header_len > 3) {
+    report_fatal_error("Error while packing PDU. Unsupported header length ({})", header_len);
+  }
+  srsran_assert(rc == 0, "DL-SCH PDU buffer overflow while encoding subheader");
+  byte_offset = off;
+#else
   pdu[byte_offset++] = ((F_bit ? 1U : 0U) << 6U) | (lcid.value() & 0x3fU);
   if (header_len == 3) {
     // 3 Byte R/F/LCID/L MAC subheader with 16-bit L field.
@@ -210,6 +298,7 @@ void dl_sch_pdu::encode_subheader(bool F_bit, lcid_dl_sch_t lcid, unsigned heade
     return;
   }
   report_fatal_error("Error while packing PDU. Unsupported header length ({})", header_len);
+#endif
 }
 
 // /////////////////////////

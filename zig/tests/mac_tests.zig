@@ -412,3 +412,48 @@ test "M11 MAC UL-SCH subPDU parser" {
     try std.testing.expectEqual(@as(c_int, 5), mac.srsran_mac_zig_parse_ul_sch_subpdu(0x3a, 0x46, 0, 2, &p));
     try std.testing.expectEqual(@as(c_int, 1), mac.srsran_mac_zig_parse_ul_sch_subpdu(0, 0, 0, 0, &p));
 }
+
+test "M11 MAC DL-SCH PDU encoder helpers" {
+    var buf: [512]u8 = @splat(0);
+    var off: u32 = 0;
+    var max_sdu: u32 = 0;
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_dl_sch_get_sdu_encoder(4, 0, 1, 10, &max_sdu));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_dl_sch_get_sdu_encoder(512, 0, 1, 10, &max_sdu));
+    try std.testing.expectEqual(@as(u32, 10), max_sdu);
+    const payload = [_]u8{ 0xaa, 0xbb, 0xcc, 0xdd, 0xee };
+    const written = mac.srsran_mac_zig_dl_sch_add_sdu(&buf, buf.len, &off, 1, &payload, payload.len);
+    try std.testing.expectEqual(@as(u32, 7), written);
+    try std.testing.expectEqual(@as(u32, 7), off);
+    try std.testing.expectEqual(@as(u8, 0x01), buf[0]);
+    try std.testing.expectEqual(@as(u8, 5), buf[1]);
+    try std.testing.expectEqual(@as(u8, 0xaa), buf[2]);
+
+    // Force 16-bit subheader prediction and then encode a short SDU (left shift path).
+    var off2: u32 = 0;
+    var max2: u32 = 0;
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_dl_sch_get_sdu_encoder(512, 0, 1, 300, &max2));
+    try std.testing.expectEqual(@as(u32, 300), max2);
+    var subhr: u32 = 3;
+    @memcpy(buf[3 .. 3 + 5], payload[0..5]);
+    const written2 = mac.srsran_mac_zig_dl_sch_encode_sdu(&buf, buf.len, &off2, 1, &subhr, max2, 5);
+    try std.testing.expectEqual(@as(u32, 7), written2);
+    try std.testing.expectEqual(@as(u32, 2), subhr);
+    try std.testing.expectEqual(@as(u8, 0x01), buf[0]);
+    try std.testing.expectEqual(@as(u8, 5), buf[1]);
+    try std.testing.expectEqual(@as(u8, 0xaa), buf[2]);
+
+    // UE ConRes ID, TA command and padding.
+    const conres = [_]u8{ 1, 2, 3, 4, 5, 6 };
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_dl_sch_add_ue_con_res_id(&buf, buf.len, &off2, &conres, conres.len));
+    try std.testing.expectEqual(@as(u32, 14), off2);
+    try std.testing.expectEqual(@as(u8, 0x3e), buf[7]);
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_dl_sch_add_tag_cmd(&buf, buf.len, &off2, 0x80, 0x2a));
+    try std.testing.expectEqual(@as(u32, 16), off2);
+    try std.testing.expectEqual(@as(u8, 0x3d), buf[14]);
+    try std.testing.expectEqual(@as(u8, 0xaa), buf[15]);
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_dl_sch_add_padding(&buf, buf.len, &off2, 4));
+    try std.testing.expectEqual(@as(u32, 20), off2);
+    try std.testing.expectEqual(@as(u8, 0x3f), buf[16]);
+    try std.testing.expectEqual(@as(u8, 0), buf[17]);
+    try std.testing.expectEqual(@as(u8, 0), buf[19]);
+}
