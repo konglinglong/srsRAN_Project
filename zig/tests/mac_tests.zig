@@ -154,3 +154,25 @@ test "M8 MAC timing, RACH and UCI helpers" {
     try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_coreset0_validation(1, 1, 16, 0));
     try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_coreset0_validation(1, 0, 99, 99));
 }
+
+test "M8 scheduler policy and PUCCH grant helpers" {
+    try std.testing.expectEqual(@as(f64, 0), mac.srsran_mac_zig_pf_metric(0, 100, 1));
+    try std.testing.expectEqual(@as(f64, 1.0e12), mac.srsran_mac_zig_pf_metric(10, 0, 1));
+    try std.testing.expectEqual(@as(f64, 0.01), mac.srsran_mac_zig_pf_metric(10, 1000, 1));
+    try std.testing.expectEqual(@as(f64, 0.01), mac.srsran_mac_zig_pf_metric(10, 100, 10));
+    try std.testing.expectEqual(@as(f64, 0.1), mac.srsran_mac_zig_pf_metric(1, 100, 0.5));
+
+    try std.testing.expectEqual(@as(f64, 24), mac.srsran_mac_zig_combine_qos_metrics(0.5, 2, 3, 4, 1));
+    try std.testing.expectEqual(@as(f64, 12), mac.srsran_mac_zig_combine_qos_metrics(0.5, 2, 3, 4, 0));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_clamp_slot_elapsed(0, 50));
+    try std.testing.expectEqual(@as(u32, 5), mac.srsran_mac_zig_clamp_slot_elapsed(1, 5));
+    try std.testing.expectEqual(@as(u32, 20), mac.srsran_mac_zig_clamp_slot_elapsed(1, 50));
+
+    const counts = [_]u32{ 0, 2, 3, 0 };
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_csi_offset_exceeds_grant_cnt(1, 3, 4, 1, &counts, counts.len));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_csi_offset_exceeds_grant_cnt(0, 3, 4, 4, &counts, counts.len));
+    const counts8 = [_]u32{ 0, 2, 3, 0, 0, 0, 0, 0 };
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_csi_offset_exceeds_grant_cnt(1, 4, 8, 2, &counts8, counts8.len));
+    const counts_sat = [_]u32{ 0, 4, 0, 0, 0, 0, 0, 0 };
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_csi_offset_exceeds_grant_cnt(1, 4, 8, 2, &counts_sat, counts_sat.len));
+}

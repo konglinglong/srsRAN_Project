@@ -370,3 +370,49 @@ pub export fn srsran_mac_zig_coreset0_validation(
     }
     return 0;
 }
+
+pub export fn srsran_mac_zig_pf_metric(estim_rate: f64, avg_rate: f64, fairness_coeff: f64) callconv(.c) f64 {
+    const max_metric_weight: f64 = 1.0e12;
+    if (estim_rate <= 0) return 0;
+    if (avg_rate != 0) {
+        if (fairness_coeff >= 10.0) return 1.0 / avg_rate;
+        return estim_rate / std.math.pow(f64, avg_rate, fairness_coeff);
+    }
+    return max_metric_weight;
+}
+
+pub export fn srsran_mac_zig_combine_qos_metrics(
+    pf_weight: f64,
+    gbr_weight: f64,
+    prio_weight: f64,
+    delay_weight: f64,
+    gbr_prioritized: c_int,
+) callconv(.c) f64 {
+    var pf = pf_weight;
+    if (gbr_prioritized != 0 and gbr_weight > 1.0) {
+        pf = @max(1.0, pf);
+    }
+    return gbr_weight * pf * prio_weight * delay_weight;
+}
+
+pub export fn srsran_mac_zig_clamp_slot_elapsed(valid_prev: c_int, slot_diff: u32) callconv(.c) u32 {
+    if (valid_prev == 0) return 1;
+    return @min(slot_diff, 20);
+}
+
+pub export fn srsran_mac_zig_csi_offset_exceeds_grant_cnt(
+    offset_candidate: u32,
+    max_pucch_grants_per_slot: u32,
+    lcm_csi_sr_period: u32,
+    csi_period_slots: u32,
+    counts: ?[*]const u32,
+    counts_len: u32,
+) callconv(.c) u32 {
+    if (counts == null or csi_period_slots == 0) return 0;
+    var csi_off = offset_candidate;
+    while (csi_off < lcm_csi_sr_period) : (csi_off += csi_period_slots) {
+        if (csi_off >= counts_len) return 1;
+        if (counts.?[csi_off] >= max_pucch_grants_per_slot) return 1;
+    }
+    return 0;
+}

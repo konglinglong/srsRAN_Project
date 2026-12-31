@@ -56,5 +56,6 @@ add_library(srsran_sched STATIC ${SOURCES}
 target_link_libraries(srsran_sched srsran_ran sched_config sched_ue_context sched_support scheduler_logger)
 
 if (ENABLE_ZIG_MAC)
+    target_compile_definitions(srsran_sched PRIVATE SRSRAN_USE_ZIG_MAC)
     target_link_libraries(srsran_sched srsran_mac_zig)
 endif()

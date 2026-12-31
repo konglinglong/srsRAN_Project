@@ -21,6 +21,9 @@
  */
 
 #include "du_pucch_resource_manager.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/ran/csi_report/csi_report_config_helpers.h"
 #include "srsran/ran/csi_report/csi_report_on_pucch_helpers.h"
 #include "srsran/ran/pucch/pucch_info.h"
@@ -38,6 +41,14 @@ static bool csi_offset_exceeds_grant_cnt(unsigned                     offset_can
                                          unsigned                     csi_period_slots,
                                          const std::vector<unsigned>& pucch_grants_per_slot_cnt)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_csi_offset_exceeds_grant_cnt(offset_candidate,
+                                                     max_pucch_grants_per_slot,
+                                                     lcm_csi_sr_period,
+                                                     csi_period_slots,
+                                                     pucch_grants_per_slot_cnt.data(),
+                                                     static_cast<uint32_t>(pucch_grants_per_slot_cnt.size())) != 0;
+#else
   for (unsigned csi_off = offset_candidate; csi_off < lcm_csi_sr_period; csi_off += csi_period_slots) {
     if (pucch_grants_per_slot_cnt[csi_off] >= max_pucch_grants_per_slot) {
       return true;
@@ -45,6 +56,7 @@ static bool csi_offset_exceeds_grant_cnt(unsigned                     offset_can
   }
 
   return false;
+#endif
 }
 
 // Helper that updates the starting PUCCH config with user-defined parameters.

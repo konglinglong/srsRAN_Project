@@ -51,6 +51,20 @@ uint32_t srsran_mac_zig_drb_setup_precheck(int qos_exists, int rlc_mode_match, i
 uint32_t srsran_mac_zig_drb_mod_precheck(int drb_exists, int ul_tnl_empty);
 uint32_t srsran_mac_zig_coreset0_validation(uint32_t scs_common, uint32_t ssb_scs, uint32_t coreset0_idx, uint32_t searchspace0_idx);
 
+double   srsran_mac_zig_pf_metric(double estim_rate, double avg_rate, double fairness_coeff);
+double   srsran_mac_zig_combine_qos_metrics(double pf_weight,
+                                            double gbr_weight,
+                                            double prio_weight,
+                                            double delay_weight,
+                                            int    gbr_prioritized);
+uint32_t srsran_mac_zig_clamp_slot_elapsed(int valid_prev, uint32_t slot_diff);
+uint32_t srsran_mac_zig_csi_offset_exceeds_grant_cnt(uint32_t        offset_candidate,
+                                                     uint32_t        max_pucch_grants_per_slot,
+                                                     uint32_t        lcm_csi_sr_period,
+                                                     uint32_t        csi_period_slots,
+                                                     const uint32_t* counts,
+                                                     uint32_t        counts_len);
+
 #ifdef __cplusplus
 }
 #endif

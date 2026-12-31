@@ -21,6 +21,9 @@
  */
 
 #include "scheduler_time_qos.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../slicing/slice_ue_repository.h"
 #include "../support/csi_report_helpers.h"
 #include "../ue_scheduling/grant_params_selector.h"
@@ -30,10 +33,14 @@ using namespace srsran;
 
 // [Implementation-defined] Limit for the coefficient of the proportional fair metric to avoid issues with double
 // imprecision.
+#ifndef SRSRAN_USE_ZIG_MAC
 static constexpr unsigned MAX_PF_COEFF = 10;
+#endif
 
 // [Implementation-defined] Maximum number of slots skipped between scheduling opportunities.
+#ifndef SRSRAN_USE_ZIG_MAC
 static constexpr unsigned MAX_SLOT_SKIPPED = 20;
+#endif
 
 scheduler_time_qos::scheduler_time_qos(const scheduler_ue_expert_config& expert_cfg_, du_cell_index_t cell_index_) :
   params(std::get<time_qos_scheduler_config>(expert_cfg_.policy_cfg)), cell_index(cell_index_)
@@ -55,8 +62,14 @@ void scheduler_time_qos::compute_ue_dl_priorities(slot_point               pdcch
                                                   slot_point               pdsch_slot,
                                                   span<ue_newtx_candidate> ue_candidates)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const unsigned nof_slots_elapsed = srsran_mac_zig_clamp_slot_elapsed(
+      last_pdsch_slot.valid() ? 1 : 0,
+      last_pdsch_slot.valid() ? static_cast<uint32_t>(pdsch_slot - last_pdsch_slot) : 0);
+#else
   unsigned nof_slots_elapsed = std::min(last_pdsch_slot.valid() ? pdsch_slot - last_pdsch_slot : 1U, MAX_SLOT_SKIPPED);
-  last_pdsch_slot            = pdsch_slot;
+#endif
+  last_pdsch_slot = pdsch_slot;
 
   // Compute UE candidate priorities.
   for (auto& u : ue_candidates) {
@@ -70,8 +83,14 @@ void scheduler_time_qos::compute_ue_ul_priorities(slot_point               pdcch
                                                   slot_point               pusch_slot,
                                                   span<ue_newtx_candidate> ue_candidates)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const unsigned nof_slots_elapsed = srsran_mac_zig_clamp_slot_elapsed(
+      last_pusch_slot.valid() ? 1 : 0,
+      last_pusch_slot.valid() ? static_cast<uint32_t>(pusch_slot - last_pusch_slot) : 0);
+#else
   unsigned nof_slots_elapsed = std::min(last_pusch_slot.valid() ? pusch_slot - last_pusch_slot : 1U, MAX_SLOT_SKIPPED);
-  last_pusch_slot            = pusch_slot;
+#endif
+  last_pusch_slot = pusch_slot;
 
   // Compute UE candidate priorities.
   for (auto& u : ue_candidates) {
@@ -105,6 +124,9 @@ static constexpr double max_metric_weight = 1.0e12;
 
 static double compute_pf_metric(double estim_rate, double avg_rate, double fairness_coeff)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_pf_metric(estim_rate, avg_rate, fairness_coeff);
+#else
   double pf_weight = 0.0;
   if (estim_rate > 0) {
     if (avg_rate != 0) {
@@ -122,6 +144,7 @@ static double compute_pf_metric(double estim_rate, double avg_rate, double fairn
     }
   }
   return pf_weight;
+#endif
 }
 
 static double combine_qos_metrics(double                           pf_weight,
@@ -130,6 +153,12 @@ static double combine_qos_metrics(double                           pf_weight,
                                   double                           delay_weight,
                                   const time_qos_scheduler_config& policy_params)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const bool gbr_prioritized =
+      policy_params.combine_function == time_qos_scheduler_config::combine_function_type::gbr_prioritized;
+  return srsran_mac_zig_combine_qos_metrics(
+      pf_weight, gbr_weight, prio_weight, delay_weight, gbr_prioritized ? 1 : 0);
+#else
   if (policy_params.combine_function == time_qos_scheduler_config::combine_function_type::gbr_prioritized and
       gbr_weight > 1.0) {
     // GBR target has not been met and we prioritize GBR over PF.
@@ -138,6 +167,7 @@ static double combine_qos_metrics(double                           pf_weight,
 
   // The return is a combination of QoS priority, ARP priority, GBR and PF weight functions.
   return gbr_weight * pf_weight * prio_weight * delay_weight;
+#endif
 }
 
 /// \brief Computes DL rate weight used in computation of DL priority value for a UE in a slot.
