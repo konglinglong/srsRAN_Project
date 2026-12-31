@@ -1784,3 +1784,12 @@ Zig test declarations: 213 tests
    scripts/m11_p17_ofh_simd_boundary_audit.py --verify: OK checks=5 passed=5
    Direct gnb: 1060 objects/192 archives; sha256 bc6ded98e4c50a00bb2a45b405f76d17f63f3fa6fe6ae4c8412771794565135c
    Config matrix 32/32; aarch64 cross/native restore exit 0; ZeroMQ TCP 56.2 Mbps/crc=OK 12684 KO 0
+
+106. Slice 556fa8a (M12 P18 OFH closure audit and classification)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 317/317; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m12_ofh_closure_audit.py --verify: OK checks=8 passed=8
+   OFH files: total=66 real=29 simd_routed=6 transport_boundary=7 error_stub=1 thin_orchestration=23 unmigrated_real_logic=0
+   Direct gnb: 1060 objects/192 archives; sha256 fbeda058eafe46373a462b6504bdd85be4a4a681111cecd49021b5a465ad9453
+   Config matrix 32/32; aarch64 cross/native restore exit 0; ZeroMQ TCP 52.8 Mbps/crc=OK 12198 KO 0
+   B210 policy: intermediate OFH closure, no dual B210 long stability rerun

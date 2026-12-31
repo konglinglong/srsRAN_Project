@@ -294,3 +294,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.32 M12 P17 OFH SIMD 压缩路径边界收口（`262a30d`）
 
 - AVX2/AVX512/NEON BFP/none 入口在 `SRSRAN_USE_ZIG_OFH` 下委托 Zig-backed generic 实现，原 SIMD 代码保留在 `#else` fallback；`M12_OFH_SIMD_BOUNDARY.md` 记录决策与回退边界；`M11_P17_OFH_SIMD_BOUNDARY_AUDIT.json` 5/5 checks；Zig 317/317、compression/integration CTest Zig ON/fallback 各 5/5、M11 307/307、fallback 153/153、直接 gNB `bc6ded98...`、ZeroMQ 56.2 Mbps/crc=OK 12684；证据 `results_zmq/m11_p17/`。
+
+### 4.33 M12 P18 OFH 收口审计（`556fa8a`）
+
+- 66 个 `lib/ofh/**/*.cpp` 全部分类：29 `zig_real_logic` + 6 `zig_generic_routed_simd_boundary` + 7 `posix_or_dpdk_transport_boundary` + 1 `error_stub_boundary` + 23 `thin_orchestration_or_factory`；`unmigrated_real_logic=0`；`M12_OFH_CLOSURE.json` 8/8 checks；Zig 317/317、M11 307/307、fallback 153/153、直接 gNB `fbeda058...`、ZeroMQ 52.8 Mbps/crc=OK 12198；证据 `results_zmq/m11_p18/`。

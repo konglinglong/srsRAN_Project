@@ -1,0 +1,680 @@
+{
+  "audit_date": "2026-12-31",
+  "checks": {
+    "all_ofh_cpp_classified": true,
+    "closure_document_present": true,
+    "real_logic_direct_zig_calls": true,
+    "simd_boundary_routing_valid": true,
+    "thin_orchestration_marked": true,
+    "transport_and_error_boundaries_marked": true,
+    "unmigrated_real_logic_zero": true,
+    "upstream_audits_present": true
+  },
+  "counts": {
+    "error_stub_boundary": 1,
+    "posix_or_dpdk_transport_boundary": 7,
+    "thin_orchestration_or_factory": 23,
+    "zig_generic_routed_simd_boundary": 6,
+    "zig_real_logic": 29
+  },
+  "evidence": {
+    "aarch64_cross": "exit 0",
+    "b210_policy": "intermediate OFH closure does not rerun dual B210 long stability; final dual B210 long stability only after all self-developed code is migrated",
+    "config_matrix": "32/32 identical",
+    "direct_gnb_sha256": "fbeda058eafe46373a462b6504bdd85be4a4a681111cecd49021b5a465ad9453",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "317/317",
+    "zmq": "three-way ping 0% loss; TCP 52.8 Mbps; crc=OK 12198 / KO 0"
+  },
+  "files": {
+    "lib/ofh/compression/compression_factory.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 294,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "279f825646a36a14746f9154e5c7f8bbd70a18a3356ec9ea87222395e818b343",
+      "zig_calls": [
+        "srsran_ofh_zig_compression_impl_select",
+        "srsran_ofh_zig_impl_type_class"
+      ]
+    },
+    "lib/ofh/compression/iq_compression_bfp_avx2.cpp": {
+      "category": "zig_generic_routed_simd_boundary",
+      "has_zig_marker": true,
+      "lines": 190,
+      "reason": "P17 decision: SRSRAN_USE_ZIG_OFH routes AVX2/AVX512/NEON entries to Zig-backed generic; original SIMD retained in #else",
+      "sha256": "dd73ed4897baa9ed8cc2bad3b0b32d79351fafcc4ff660e8959d4c63997965d7",
+      "zig_calls": []
+    },
+    "lib/ofh/compression/iq_compression_bfp_avx512.cpp": {
+      "category": "zig_generic_routed_simd_boundary",
+      "has_zig_marker": true,
+      "lines": 241,
+      "reason": "P17 decision: SRSRAN_USE_ZIG_OFH routes AVX2/AVX512/NEON entries to Zig-backed generic; original SIMD retained in #else",
+      "sha256": "1133fe1afc7886df27201b6d1157293b38231303b5a5379b6e494b3fb6e3cfd7",
+      "zig_calls": []
+    },
+    "lib/ofh/compression/iq_compression_bfp_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 188,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "7ddd5c0e67468079c8138180b7de4bc010e29c6c76ca14324d5a20276eaa9416",
+      "zig_calls": [
+        "srsran_ofh_zig_bfp_compress_prb",
+        "srsran_ofh_zig_bfp_decompress_prb"
+      ]
+    },
+    "lib/ofh/compression/iq_compression_bfp_neon.cpp": {
+      "category": "zig_generic_routed_simd_boundary",
+      "has_zig_marker": true,
+      "lines": 289,
+      "reason": "P17 decision: SRSRAN_USE_ZIG_OFH routes AVX2/AVX512/NEON entries to Zig-backed generic; original SIMD retained in #else",
+      "sha256": "379f3e0840baba3b51b35c3210e2b1a0a658edcc89335a81bdcabfd3395cede5",
+      "zig_calls": []
+    },
+    "lib/ofh/compression/iq_compression_death_impl.cpp": {
+      "category": "error_stub_boundary",
+      "has_zig_marker": true,
+      "lines": 49,
+      "reason": "intentional error/death stub; no compression algorithm",
+      "sha256": "9ad90464d07f52d5731e57d48955f99381dc8c98d4fb7c5c58c22511c6cad927",
+      "zig_calls": []
+    },
+    "lib/ofh/compression/iq_compression_none_avx2.cpp": {
+      "category": "zig_generic_routed_simd_boundary",
+      "has_zig_marker": true,
+      "lines": 161,
+      "reason": "P17 decision: SRSRAN_USE_ZIG_OFH routes AVX2/AVX512/NEON entries to Zig-backed generic; original SIMD retained in #else",
+      "sha256": "e2201ab2e678c04c7220c1778e30549b8aa2e6a986c3f07fdf5d811140720c17",
+      "zig_calls": []
+    },
+    "lib/ofh/compression/iq_compression_none_avx512.cpp": {
+      "category": "zig_generic_routed_simd_boundary",
+      "has_zig_marker": true,
+      "lines": 139,
+      "reason": "P17 decision: SRSRAN_USE_ZIG_OFH routes AVX2/AVX512/NEON entries to Zig-backed generic; original SIMD retained in #else",
+      "sha256": "7ba4052393513790bc12127e1c2f3a0f9858d96fc8d1a2973db0fd1380f369b4",
+      "zig_calls": []
+    },
+    "lib/ofh/compression/iq_compression_none_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 143,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "76205c874fd0c2b2bb234484cf9ae8cdf36044baafd99cc50c0c67b4fc3166b8",
+      "zig_calls": [
+        "srsran_ofh_zig_none_compress",
+        "srsran_ofh_zig_none_decompress"
+      ]
+    },
+    "lib/ofh/compression/iq_compression_none_neon.cpp": {
+      "category": "zig_generic_routed_simd_boundary",
+      "has_zig_marker": true,
+      "lines": 166,
+      "reason": "P17 decision: SRSRAN_USE_ZIG_OFH routes AVX2/AVX512/NEON entries to Zig-backed generic; original SIMD retained in #else",
+      "sha256": "833d77c0f5f012a1720895abc03751e3ad58dc11b5863cc89f1e3680700c3567",
+      "zig_calls": []
+    },
+    "lib/ofh/compression/iq_compressor_selector.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 66,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "d5cc2885b1af096306749ed4490d649df5f6b0e4488b4e526f105ed5055041bd",
+      "zig_calls": [
+        "srsran_ofh_zig_type_index_valid"
+      ]
+    },
+    "lib/ofh/compression/iq_decompressor_selector.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 64,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "1c39a71cd7e6faa7a5299f185d3f2599e299e56999ed04ffab1f76f6b92a4b76",
+      "zig_calls": [
+        "srsran_ofh_zig_type_index_valid"
+      ]
+    },
+    "lib/ofh/compression/packing_utils_generic.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 94,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "666ac91cb7ba98ef0cbb364612e4beea757c82b9b1b2dd85c853ea83a80348b5",
+      "zig_calls": [
+        "srsran_ofh_zig_pack_bits",
+        "srsran_ofh_zig_unpack_bits"
+      ]
+    },
+    "lib/ofh/ecpri/ecpri_factories.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 53,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "60a098c83b409a4ac190d4153f9e7f1a66021b17429d7de924eaef5cb25c1693",
+      "zig_calls": []
+    },
+    "lib/ofh/ecpri/ecpri_packet_builder_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 130,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "bb0272908ed0a09806cd20758619110d915a3502ba556ac0c08b975d493a79ac",
+      "zig_calls": [
+        "srsran_ofh_zig_ecpri_build_header"
+      ]
+    },
+    "lib/ofh/ecpri/ecpri_packet_decoder_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 254,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "0a7bbfa5e960551a5d6e9ef22c95a659ae22d4ff62abb2daab4257e256cff5d1",
+      "zig_calls": [
+        "srsran_ofh_zig_ecpri_decode",
+        "srsran_ofh_zig_ecpri_decoded"
+      ]
+    },
+    "lib/ofh/ethernet/dpdk/dpdk_ethernet_factories.cpp": {
+      "category": "posix_or_dpdk_transport_boundary",
+      "has_zig_marker": true,
+      "lines": 60,
+      "reason": "POSIX socket/DPDK transport and buffer orchestration boundary; no OFH algorithm logic",
+      "sha256": "ae94830eb46eae1eb9b60e63b4b009e702eefd00aaed9d49e5ccb6f4d0a2a0c8",
+      "zig_calls": []
+    },
+    "lib/ofh/ethernet/dpdk/dpdk_ethernet_port_context.cpp": {
+      "category": "posix_or_dpdk_transport_boundary",
+      "has_zig_marker": true,
+      "lines": 216,
+      "reason": "POSIX socket/DPDK transport and buffer orchestration boundary; no OFH algorithm logic",
+      "sha256": "79303092bf9fff3aac4d0055475f274a3b3d1a28f1aa97b40dfbddc2742b91bf",
+      "zig_calls": []
+    },
+    "lib/ofh/ethernet/dpdk/dpdk_ethernet_receiver.cpp": {
+      "category": "posix_or_dpdk_transport_boundary",
+      "has_zig_marker": true,
+      "lines": 144,
+      "reason": "POSIX socket/DPDK transport and buffer orchestration boundary; no OFH algorithm logic",
+      "sha256": "86a75eb2cb0cd9b06370ca3718dd8fc11552c653bf897cdd9fa02eb020426433",
+      "zig_calls": []
+    },
+    "lib/ofh/ethernet/dpdk/dpdk_ethernet_transmitter.cpp": {
+      "category": "posix_or_dpdk_transport_boundary",
+      "has_zig_marker": true,
+      "lines": 107,
+      "reason": "POSIX socket/DPDK transport and buffer orchestration boundary; no OFH algorithm logic",
+      "sha256": "e8d7adb155e7d292124f73bc495c6133522cb5b67c9be9b7142840b031031f1d",
+      "zig_calls": []
+    },
+    "lib/ofh/ethernet/ethernet_factories.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 67,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "1f40f8aa85b2f044a5c2971609a797a3b0490bef519d8456d1d9d661d0c27adf",
+      "zig_calls": []
+    },
+    "lib/ofh/ethernet/ethernet_frame_builder_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 63,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "b2bfe59ca43d6183ac42a4e2e693f3215e0d8c2219d0593a13f19c2a4e838852",
+      "zig_calls": [
+        "srsran_ofh_zig_build_eth_header"
+      ]
+    },
+    "lib/ofh/ethernet/ethernet_receiver_impl.cpp": {
+      "category": "posix_or_dpdk_transport_boundary",
+      "has_zig_marker": true,
+      "lines": 192,
+      "reason": "POSIX socket/DPDK transport and buffer orchestration boundary; no OFH algorithm logic",
+      "sha256": "0b6dec7c6f4659dfc6a96414d82ff32d7e52e3eca124f1b74f328fb60d87a5d6",
+      "zig_calls": []
+    },
+    "lib/ofh/ethernet/ethernet_rx_buffer_impl.cpp": {
+      "category": "posix_or_dpdk_transport_boundary",
+      "has_zig_marker": true,
+      "lines": 82,
+      "reason": "POSIX socket/DPDK transport and buffer orchestration boundary; no OFH algorithm logic",
+      "sha256": "c7386052b0aac6dd2136396feb67525b94d727bb70f1f9c1aa2fce8f1abbcf3c",
+      "zig_calls": []
+    },
+    "lib/ofh/ethernet/ethernet_transmitter_impl.cpp": {
+      "category": "posix_or_dpdk_transport_boundary",
+      "has_zig_marker": true,
+      "lines": 125,
+      "reason": "POSIX socket/DPDK transport and buffer orchestration boundary; no OFH algorithm logic",
+      "sha256": "4b14fe49bd4ed9606050befe94dfbfe3a365d455d8387dd62d82f89608a355e9",
+      "zig_calls": []
+    },
+    "lib/ofh/ethernet/vlan_ethernet_frame_builder_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 74,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "d049e9aec490bfdc87a196d37b85a5d886b83c5918cd7eaafa74789b5308cb78",
+      "zig_calls": [
+        "srsran_ofh_zig_build_eth_header"
+      ]
+    },
+    "lib/ofh/ethernet/vlan_ethernet_frame_decoder_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 76,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "f2df12dfc8d48d253aec022f54092be8057ba70956492551d610f1d520778595",
+      "zig_calls": [
+        "srsran_ofh_zig_decode_eth_header",
+        "srsran_ofh_zig_eth_header"
+      ]
+    },
+    "lib/ofh/ofh_factories.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 248,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "154afb078cf8c044cfed0c49e6965a78b673a88d8b7bf3f6d64f5514083eff05",
+      "zig_calls": []
+    },
+    "lib/ofh/ofh_metrics_collector_impl.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 64,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "5550e804b7b8fb35a9e65ffe0d80573165d1c8b949a46608c067619e65a85f63",
+      "zig_calls": []
+    },
+    "lib/ofh/ofh_sector_controller.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 49,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "e47e29e9a1cdcf5c6f724dba5f0f8f1f88fee66c2508e0fe33a2430857cb1599",
+      "zig_calls": []
+    },
+    "lib/ofh/ofh_sector_impl.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 54,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "1beaf7b1dc8aab5a554110bbf832ff53b6441f6d830d873735124b7f3e48baee",
+      "zig_calls": []
+    },
+    "lib/ofh/receiver/ofh_closed_rx_window_handler.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 149,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "dc67008531820c326673de7f7bb4e1818305bc2a16332a779168cefcccc3b65f",
+      "zig_calls": []
+    },
+    "lib/ofh/receiver/ofh_data_flow_uplane_uplink_data_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 131,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "a9309023967b1640d667ee940af292ef4c2bb5351c548cfbaeed94a914c0f1b9",
+      "zig_calls": [
+        "srsran_ofh_zig_uplane_filter_class"
+      ]
+    },
+    "lib/ofh/receiver/ofh_data_flow_uplane_uplink_prach_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 150,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "9451558b543fa6ec0490ec6f7277ffb10e2970e8c31f1e2eb4c4a780b3ea6723",
+      "zig_calls": [
+        "srsran_ofh_zig_prach_start_symbol_valid",
+        "srsran_ofh_zig_uplane_filter_class"
+      ]
+    },
+    "lib/ofh/receiver/ofh_message_receiver_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 277,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "7e09960b2d4b215ff40655c501be3220b7c1150900efeee39fe48e3ae78625e3",
+      "zig_calls": [
+        "srsran_ofh_zig_ecpri_rx_filter_status",
+        "srsran_ofh_zig_eth_frame_filter_status",
+        "srsran_ofh_zig_uplane_filter_class"
+      ]
+    },
+    "lib/ofh/receiver/ofh_receiver_controller.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 46,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "724996466a2845dd2d16b771ebb84c9f5c0b612de32056a0a788896601a9a2a9",
+      "zig_calls": []
+    },
+    "lib/ofh/receiver/ofh_receiver_factories.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 205,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "7e11c7f6b80c0e06e4dc2cdc409b1b30eef72d8b9b9f89a4140f690df9ff9603",
+      "zig_calls": []
+    },
+    "lib/ofh/receiver/ofh_receiver_impl.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 162,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "f84d862921db4d21e12f8ee3be7b71edbe5b0f7a14fc6c2517d3610222ae51a0",
+      "zig_calls": []
+    },
+    "lib/ofh/receiver/ofh_rx_symbol_reorderer.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 53,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "184e376d4714179c8ebaeccd52527a6a5e1a77949d7757604b9fbc1c92e36ea5",
+      "zig_calls": []
+    },
+    "lib/ofh/receiver/ofh_rx_window_checker.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 178,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "f6ea4186b03194941faecadb25e9c062a000059e05e5f8219cd911076fb118b2",
+      "zig_calls": [
+        "srsran_ofh_zig_rx_window_classify",
+        "srsran_ofh_zig_rx_window_distance"
+      ]
+    },
+    "lib/ofh/receiver/ofh_uplane_prach_data_flow_notifier.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 52,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "051900660b62af22da23eb00454fd4ce168488b7d82b4537ec3e65d2ecdf9b43",
+      "zig_calls": []
+    },
+    "lib/ofh/receiver/ofh_uplane_prach_symbol_data_flow_writer.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 154,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "0fc67ea4dc6242910ecd544c1bd5dba60150a3f213c91566969cf2c4507f7833",
+      "zig_calls": [
+        "srsran_ofh_zig_prach_section_window"
+      ]
+    },
+    "lib/ofh/receiver/ofh_uplane_rx_symbol_data_flow_notifier.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 55,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "dcc3f702667460f3e7b00405e69837a4a6ad9214eece3285c516559d5a884de3",
+      "zig_calls": []
+    },
+    "lib/ofh/receiver/ofh_uplane_rx_symbol_data_flow_writer.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 120,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "40bcd35b9d6590fbf2544c8d8e0c205e9be29862e9d65283db0a59b0d0e556c7",
+      "zig_calls": [
+        "srsran_ofh_zig_uplane_rg_section_clip"
+      ]
+    },
+    "lib/ofh/serdes/ofh_cplane_message_builder_dynamic_compression_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 61,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "5d6562ab7db3ddcff966aa148f611545acb32e7c0ea481424ca882acaba8409d",
+      "zig_calls": [
+        "srsran_ofh_zig_cplane_dynamic_compr_header"
+      ]
+    },
+    "lib/ofh/serdes/ofh_cplane_message_builder_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 418,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "2946f5053c24eb141878b7e40bf44fc890644d05c407c910873daf18355c989f",
+      "zig_calls": [
+        "srsran_ofh_zig_cplane_build_type0",
+        "srsran_ofh_zig_cplane_build_type1",
+        "srsran_ofh_zig_cplane_build_type3",
+        "srsran_ofh_zig_cplane_type0_params",
+        "srsran_ofh_zig_cplane_type1_params",
+        "srsran_ofh_zig_cplane_type3_params"
+      ]
+    },
+    "lib/ofh/serdes/ofh_cplane_message_builder_static_compression_impl.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 45,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "e14b7d60c42febd3b9ea144def2cd0b0e9aee79d5c398ef7c4915173c397afe2",
+      "zig_calls": []
+    },
+    "lib/ofh/serdes/ofh_serdes_factories.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 89,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "d2c71f9cbd21fdc75ede0d3720785876fc82e39e14b02421bfcb51e0ba33ba95",
+      "zig_calls": []
+    },
+    "lib/ofh/serdes/ofh_uplane_message_builder_dynamic_compression_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 67,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "29b78fdb299b315d8e1828fff7ccfafd9b618f0bafe7623cfa3ee02d6c882b9f",
+      "zig_calls": [
+        "srsran_ofh_zig_uplane_compr_header_size",
+        "srsran_ofh_zig_uplane_dynamic_compr_header"
+      ]
+    },
+    "lib/ofh/serdes/ofh_uplane_message_builder_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 230,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "ec02f98c4dd1a3496d0c6091e4658b030abf9e19f04b658040984bbb61038cc9",
+      "zig_calls": [
+        "srsran_ofh_zig_uplane_build_header",
+        "srsran_ofh_zig_uplane_header_params",
+        "srsran_ofh_zig_uplane_prb_iq_data_size",
+        "srsran_ofh_zig_uplane_ud_comp_len",
+        "srsran_ofh_zig_uplane_ud_comp_len_present"
+      ]
+    },
+    "lib/ofh/serdes/ofh_uplane_message_builder_static_compression_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 53,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "adf0b88361f46a50f8197ccba7b31b010b73e795b944014513e060a253668ffe",
+      "zig_calls": [
+        "srsran_ofh_zig_uplane_compr_header_size"
+      ]
+    },
+    "lib/ofh/serdes/ofh_uplane_message_decoder_dynamic_compression_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 89,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "f41eb65a86e49779009b7252f516e9f9624542a3cc10dc0134037560b6054a8b",
+      "zig_calls": [
+        "srsran_ofh_zig_compr_header_decoded",
+        "srsran_ofh_zig_decode_dynamic_compr_header"
+      ]
+    },
+    "lib/ofh/serdes/ofh_uplane_message_decoder_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 568,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "d753b62bde2abdc038a2980b408e1b89aa7a69cb20c9c4ef46330d4e165e8215",
+      "zig_calls": [
+        "srsran_ofh_zig_uplane_compr_length_present",
+        "srsran_ofh_zig_uplane_decode_header",
+        "srsran_ofh_zig_uplane_decode_section_header",
+        "srsran_ofh_zig_uplane_decoded_header",
+        "srsran_ofh_zig_uplane_peek_filter_index",
+        "srsran_ofh_zig_uplane_peek_slot_symbol",
+        "srsran_ofh_zig_uplane_prb_iq_data_size",
+        "srsran_ofh_zig_uplane_section_header"
+      ]
+    },
+    "lib/ofh/serdes/ofh_uplane_message_decoder_static_compression_impl.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 59,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "89271f4b062d071a58353e07b51d715f12a3e854ba9c42bd60696a19bfa51aad",
+      "zig_calls": []
+    },
+    "lib/ofh/timing/ofh_timing_manager_impl.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 49,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "c405a3a2e07c595cca27681866d7849b5b54b13f905da5b56440d1a847ef3890",
+      "zig_calls": []
+    },
+    "lib/ofh/timing/ofh_timing_metrics_collector_impl.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 71,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "462d7ba156247e77fcc8048d7fc2a1a536d81722c7a9d29a3e5c3c00f87fba2d",
+      "zig_calls": []
+    },
+    "lib/ofh/timing/realtime_timing_worker.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 284,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "ce461d61dac872a582e675941de159e31e751938eb5cf6fb897927b67f32c1e1",
+      "zig_calls": [
+        "srsran_ofh_zig_timing_circular_distance",
+        "srsran_ofh_zig_timing_poll_flags",
+        "srsran_ofh_zig_timing_slot_components",
+        "srsran_ofh_zig_timing_symbol_index"
+      ]
+    },
+    "lib/ofh/transmitter/ofh_data_flow_cplane_scheduling_commands_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 336,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "81ab568cb88ebbdece59af09275da9571c47a030e0b97a7f8e6cb91387263398",
+      "zig_calls": [
+        "srsran_ofh_zig_cplane_prach_frequency_offset",
+        "srsran_ofh_zig_cplane_prach_scs_convert",
+        "srsran_ofh_zig_ecpri_control_seq_id"
+      ]
+    },
+    "lib/ofh/transmitter/ofh_data_flow_uplane_downlink_data_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 248,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "daebf6856df735fa2645ac22e5daaac20e1a91293c3b12a9d0a2d212ccbf9a25",
+      "zig_calls": [
+        "srsran_ofh_zig_ecpri_data_seq_id",
+        "srsran_ofh_zig_uplane_dl_bandwidth_mismatch"
+      ]
+    },
+    "lib/ofh/transmitter/ofh_downlink_handler_impl.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 148,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "d83651c5534789cedf70aa99ccaceb606fa2bb93f323b597be417bb959c454f2",
+      "zig_calls": []
+    },
+    "lib/ofh/transmitter/ofh_message_transmitter_impl.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 151,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "eeae1fb37e26c7686256fa51d5f4994c092c0826f793b6bff56ad2fa6d46b8e8",
+      "zig_calls": []
+    },
+    "lib/ofh/transmitter/ofh_transmitter_factories.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 274,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "e8632711093b67c49efb0ade327df828ee1aaf06dd6b547fe671e916ec1cec0a",
+      "zig_calls": []
+    },
+    "lib/ofh/transmitter/ofh_transmitter_impl.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 156,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "b43fcafa5d8eed36359dc59d3309f62ed2442dfd4a57f6a1103530d8508d6b27",
+      "zig_calls": []
+    },
+    "lib/ofh/transmitter/ofh_uplane_fragment_size_calculator.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 154,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "80a16676990fcb001df114a76aa01fa41e7eb2d675c1bc617658dd7050af4cdf",
+      "zig_calls": [
+        "srsran_ofh_zig_prb_data_size",
+        "srsran_ofh_zig_uplane_fragment_next",
+        "srsran_ofh_zig_uplane_nof_segments"
+      ]
+    },
+    "lib/ofh/transmitter/ofh_uplink_request_handler_impl.cpp": {
+      "category": "zig_real_logic",
+      "has_zig_marker": true,
+      "lines": 260,
+      "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
+      "sha256": "b72c235c7aecdae1166b4ebad90e696a604714e0918187c6c63037e5b6bd21b9",
+      "zig_calls": [
+        "srsran_ofh_zig_prach_cplane_filter_index",
+        "srsran_ofh_zig_prach_start_symbol_offset"
+      ]
+    },
+    "lib/ofh/transmitter/ofh_uplink_request_handler_task_dispatcher.cpp": {
+      "category": "thin_orchestration_or_factory",
+      "has_zig_marker": true,
+      "lines": 83,
+      "reason": "factory/lifecycle/notifier/task orchestration or trivial static-header forwarding; no independent algorithm",
+      "sha256": "7d24eb4898432d7151d593c27c6c4c301fac4b67f26b54ae21cc2bbd9167cd39",
+      "zig_calls": []
+    }
+  },
+  "phase": "P18",
+  "schema_version": 1,
+  "scope": "M12 OFH closure audit across all lib/ofh .cpp files",
+  "status": "completed",
+  "total_files": 66,
+  "unmigrated_real_logic": [],
+  "upstream_audits": [
+    "docs/migration/M11_P7_AUDIT.json",
+    "docs/migration/M11_P8A_FINAL_WHITELIST.json",
+    "docs/migration/M11_P8D_ABI_AUDIT.json",
+    "docs/migration/M11_P9A_OFH_BFP_AUDIT.json",
+    "docs/migration/M11_P9B_OFH_NONE_AUDIT.json",
+    "docs/migration/M11_P9C_OFH_SELECTOR_AUDIT.json",
+    "docs/migration/M11_P10A_OFH_SERDES_AUDIT.json",
+    "docs/migration/M11_P10B_OFH_UPLANE_DECODE_AUDIT.json",
+    "docs/migration/M11_P10C_OFH_UPLANE_BUILDER_AUDIT.json",
+    "docs/migration/M11_P11_OFH_RX_WRITER_AUDIT.json",
+    "docs/migration/M11_P12_OFH_RX_FILTER_AUDIT.json",
+    "docs/migration/M11_P13_OFH_CPLANE_SCHEDULING_AUDIT.json",
+    "docs/migration/M11_P14_OFH_TX_DATAFLOW_AUDIT.json",
+    "docs/migration/M11_P15_OFH_MESSAGE_RECEIVER_AUDIT.json",
+    "docs/migration/M11_P16_OFH_TIMING_AUDIT.json",
+    "docs/migration/M11_P17_OFH_SIMD_BOUNDARY_AUDIT.json"
+  ]
+}

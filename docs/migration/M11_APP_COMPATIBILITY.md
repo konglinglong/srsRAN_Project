@@ -136,3 +136,5 @@
 - P16（`25883c7`）：OFH realtime timing worker 的 symbol index、circular distance、GPS slot 分量与 poll 状态分类迁入 `zig/ofh/root.zig`，C++ 保留适配与 fallback；`M11_P16_OFH_TIMING_AUDIT.json` 4/4 checks，timing 相邻 oracle Zig ON/fallback 各 29/29。
 
 - P17（`262a30d`）：OFH AVX2/AVX512/NEON BFP/none 压缩入口在 Zig OFH 下统一路由到 Zig-backed generic 实现，原 SIMD 实现保留为 `ENABLE_ZIG_OFH=OFF` fallback；`M11_P17_OFH_SIMD_BOUNDARY_AUDIT.json` 5/5 checks，compression/integration CTest Zig ON/fallback 各 5/5。
+
+- P18（`556fa8a`）：OFH 66 个 `.cpp` 收口分类完成，未迁移真实逻辑 0；分类清单 `docs/migration/M12_OFH_CLOSURE.json`，8/8 checks；证据 `results_zmq/m11_p18/`。

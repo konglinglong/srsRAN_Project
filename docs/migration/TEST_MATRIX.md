@@ -86,3 +86,5 @@
 - M12 P16：OFH realtime timing worker 计算逻辑迁移（`25883c7`），`M11_P16_OFH_TIMING_AUDIT.json` 4/4 checks、Zig 316/316、timing 相邻 oracle Zig ON/fallback 各 29/29、直接 gNB `ec0e00be...`、ZeroMQ 53.6 Mbps/crc=OK 12406。
 
 - M12 P17：OFH SIMD 压缩路径收口决策与 Zig generic 路由（`262a30d`），`M11_P17_OFH_SIMD_BOUNDARY_AUDIT.json` 5/5 checks、Zig 317/317、compression/integration CTest Zig ON/fallback 各 5/5、直接 gNB `bc6ded98...`、ZeroMQ 56.2 Mbps/crc=OK 12684。
+
+- M12 P18：OFH 收口审计（`556fa8a`），`M12_OFH_CLOSURE.json` 8/8 checks（66 文件：29 real / 6 SIMD routed / 7 transport / 1 error stub / 23 thin orchestration；unmigrated_real_logic=0）、Zig 317/317、M11 307/307、fallback 153/153、直接 gNB `fbeda058...`、ZeroMQ 52.8 Mbps/crc=OK 12198；证据 `results_zmq/m11_p18/`。
