@@ -862,3 +862,189 @@ test "M11 CU-CP QoS configuration validation" {
 
     try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_qos_config(null, &result));
 }
+
+test "M11 DU high cell configuration validation helpers" {
+    // PCAP cell antenna checks.
+    var pcap_cells = [_]apps.DuHighPcapCellParams{
+        .{ .nof_antennas_dl = 1, .nof_antennas_ul = 1 },
+        .{ .nof_antennas_dl = 2, .nof_antennas_ul = 2 },
+    };
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pcap_configs(1, "dlt", 3, &pcap_cells, pcap_cells.len));
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_pcap_configs(1, "udp", 3, &pcap_cells, pcap_cells.len));
+    pcap_cells[1].nof_antennas_dl = 1;
+    try std.testing.expectEqual(@as(i32, 2), apps.srsran_apps_zig_validate_du_high_pcap_configs(1, "udp", 3, &pcap_cells, pcap_cells.len));
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pcap_configs(0, null, 0, null, 0));
+
+    // PDSCH validation and RV checks.
+    var rv = [_]u32{ 0, 2, 3, 1 };
+    var pdsch = apps.DuHighPdschValidateParams{
+        .min_ue_mcs = 0,
+        .max_ue_mcs = 28,
+        .is_qam256 = 1,
+        .rv_sequence = &rv,
+        .rv_sequence_len = rv.len,
+        .start_rb = 0,
+        .end_rb = 275,
+        .min_rb_size = 1,
+        .max_rb_size = 275,
+        .cell_bw_crbs = 106,
+        .nof_antennas_dl = 1,
+        .has_max_rank = 0,
+        .max_rank = 0,
+        .nof_harqs = 16,
+        .is_ntn_band = 0,
+        .harq_mode_b = 0,
+    };
+    var pdsch_res: apps.DuHighPdschValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_pdsch_config(&pdsch, &pdsch_res));
+    pdsch.min_ue_mcs = 20;
+    pdsch.max_ue_mcs = 10;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdsch_config(&pdsch, &pdsch_res));
+    try std.testing.expectEqual(@as(u32, 1), pdsch_res.code);
+    pdsch.min_ue_mcs = 28;
+    pdsch.max_ue_mcs = 28;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdsch_config(&pdsch, &pdsch_res));
+    try std.testing.expectEqual(@as(u32, 2), pdsch_res.code);
+    pdsch.min_ue_mcs = 0;
+    pdsch.rv_sequence_len = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdsch_config(&pdsch, &pdsch_res));
+    try std.testing.expectEqual(@as(u32, 3), pdsch_res.code);
+    pdsch.rv_sequence_len = rv.len;
+    rv[0] = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdsch_config(&pdsch, &pdsch_res));
+    try std.testing.expectEqual(@as(u32, 4), pdsch_res.code);
+    rv[0] = 0;
+    pdsch.end_rb = pdsch.start_rb;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdsch_config(&pdsch, &pdsch_res));
+    try std.testing.expectEqual(@as(u32, 5), pdsch_res.code);
+    pdsch.end_rb = 275;
+    pdsch.min_rb_size = 10;
+    pdsch.max_rb_size = 5;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdsch_config(&pdsch, &pdsch_res));
+    try std.testing.expectEqual(@as(u32, 6), pdsch_res.code);
+    pdsch.min_rb_size = 1;
+    pdsch.max_rb_size = 275;
+    pdsch.start_rb = 106;
+    pdsch.end_rb = 200;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdsch_config(&pdsch, &pdsch_res));
+    try std.testing.expectEqual(@as(u32, 7), pdsch_res.code);
+    pdsch.start_rb = 0;
+    pdsch.end_rb = 275;
+    pdsch.has_max_rank = 1;
+    pdsch.max_rank = 2;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdsch_config(&pdsch, &pdsch_res));
+    try std.testing.expectEqual(@as(u32, 8), pdsch_res.code);
+    pdsch.max_rank = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdsch_config(&pdsch, &pdsch_res));
+    try std.testing.expectEqual(@as(u32, 9), pdsch_res.code);
+    pdsch.has_max_rank = 0;
+    pdsch.nof_harqs = 32;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdsch_config(&pdsch, &pdsch_res));
+    try std.testing.expectEqual(@as(u32, 10), pdsch_res.code);
+    pdsch.nof_harqs = 16;
+    pdsch.harq_mode_b = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdsch_config(&pdsch, &pdsch_res));
+    try std.testing.expectEqual(@as(u32, 11), pdsch_res.code);
+
+    // CSI and PUSCH validation including transform precoding bounds.
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_csi_config(10, 53));
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_csi_config(10, 52));
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_csi_config(20, 106));
+
+    var rv_pusch = [_]u32{0};
+    var pusch = apps.DuHighPuschValidateParams{
+        .min_ue_mcs = 0,
+        .max_ue_mcs = 28,
+        .is_qam256 = 1,
+        .enable_transform_precoding = 0,
+        .rv_sequence = &rv_pusch,
+        .rv_sequence_len = rv_pusch.len,
+        .min_rb_size = 1,
+        .max_rb_size = 275,
+        .start_rb = 0,
+        .end_rb = 275,
+        .cell_crbs = 106,
+        .min_k1 = 4,
+        .min_k2 = 4,
+        .nof_harqs = 16,
+        .is_ntn_band = 0,
+        .harq_mode_b = 0,
+    };
+    var pusch_res: apps.DuHighPuschValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_pusch_config(&pusch, &pusch_res));
+    pusch.min_ue_mcs = 28;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pusch_config(&pusch, &pusch_res));
+    try std.testing.expectEqual(@as(u32, 2), pusch_res.code);
+    pusch.min_ue_mcs = 0;
+    pusch.enable_transform_precoding = 1;
+    pusch.min_rb_size = 7;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pusch_config(&pusch, &pusch_res));
+    try std.testing.expectEqual(@as(u32, 6), pusch_res.code);
+    try std.testing.expectEqual(@as(u32, 1), pusch_res.has_lower_bound);
+    try std.testing.expectEqual(@as(u32, 6), pusch_res.lower_bound);
+    try std.testing.expectEqual(@as(u32, 1), pusch_res.has_upper_bound);
+    try std.testing.expectEqual(@as(u32, 8), pusch_res.upper_bound);
+    pusch.enable_transform_precoding = 0;
+    pusch.min_rb_size = 1;
+    pusch.min_k1 = 4;
+    pusch.min_k2 = 5;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pusch_config(&pusch, &pusch_res));
+    try std.testing.expectEqual(@as(u32, 9), pusch_res.code);
+    pusch.min_k2 = 4;
+    pusch.nof_harqs = 32;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pusch_config(&pusch, &pusch_res));
+    try std.testing.expectEqual(@as(u32, 10), pusch_res.code);
+
+    // SRS and UL common validation.
+    var srs = apps.DuHighSrsValidateParams{
+        .has_srs_period = 0,
+        .srs_period_ms = 0.0,
+        .slots_per_subframe = 1,
+        .is_scs30khz = 0,
+        .nof_symbols = 1,
+        .max_nof_symbols_per_slot = 2,
+        .tx_comb = 4,
+        .nof_ul_ports = 1,
+        .cyclic_shift_reuse_factor = 1,
+    };
+    var srs_res: apps.DuHighSrsValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_srs_config(&srs, &srs_res));
+    srs.has_srs_period = 1;
+    srs.srs_period_ms = 2.5;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_srs_config(&srs, &srs_res));
+    try std.testing.expectEqual(@as(u32, 1), srs_res.code);
+    srs.srs_period_ms = 1281.0;
+    srs.slots_per_subframe = 2;
+    srs.is_scs30khz = 1;
+    srs.has_srs_period = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_srs_config(&srs, &srs_res));
+    try std.testing.expectEqual(@as(u32, 2), srs_res.code);
+    srs.has_srs_period = 0;
+    srs.is_scs30khz = 0;
+    srs.slots_per_subframe = 1;
+    srs.nof_symbols = 3;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_srs_config(&srs, &srs_res));
+    try std.testing.expectEqual(@as(u32, 3), srs_res.code);
+    srs.nof_symbols = 1;
+    srs.tx_comb = 2;
+    srs.nof_ul_ports = 2;
+    srs.cyclic_shift_reuse_factor = 3;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_srs_config(&srs, &srs_res));
+    try std.testing.expectEqual(@as(u32, 4), srs_res.code);
+
+    var ul_common = apps.DuHighUlCommonValidateParams{
+        .max_ul_grants_per_slot = 32,
+        .max_pucchs_per_slot = 31,
+        .min_pucch_pusch_prb_distance = 1,
+        .nof_crbs = 106,
+    };
+    var ul_res: apps.DuHighUlCommonValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_ul_common_config(&ul_common, &ul_res));
+    ul_common.max_ul_grants_per_slot = 31;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_ul_common_config(&ul_common, &ul_res));
+    try std.testing.expectEqual(@as(u32, 1), ul_res.code);
+    ul_common.max_ul_grants_per_slot = 32;
+    ul_common.min_pucch_pusch_prb_distance = 53;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_ul_common_config(&ul_common, &ul_res));
+    try std.testing.expectEqual(@as(u32, 2), ul_res.code);
+}

@@ -1550,6 +1550,343 @@ pub export fn srsran_apps_zig_validate_cu_cp_qos_config(
 }
 
 // ---------------------------------------------------------------------------
+// DU-high cell configuration validation
+// ---------------------------------------------------------------------------
+
+pub const DuHighPcapCellParams = extern struct {
+    nof_antennas_dl: u32,
+    nof_antennas_ul: u32,
+};
+
+pub export fn srsran_apps_zig_validate_du_high_pcap_configs(
+    mac_enabled: u32,
+    mac_type: ?[*]const u8,
+    mac_type_len: u32,
+    cells: ?[*]const DuHighPcapCellParams,
+    nof_cells: u32,
+) callconv(.c) i32 {
+    if (mac_enabled == 0) return 0;
+    const pcap_type = sliceOrNull(mac_type, mac_type_len) orelse return 3;
+    if (nof_cells != 0 and cells == null) return 3;
+    const cell_slice: []const DuHighPcapCellParams = if (nof_cells == 0) &.{} else cells.?[0..nof_cells];
+    for (cell_slice) |cell| {
+        if (cell.nof_antennas_dl >= 2 and !std.mem.eql(u8, pcap_type, "dlt")) return 1;
+        if (cell.nof_antennas_ul >= 2 and !std.mem.eql(u8, pcap_type, "dlt")) return 2;
+    }
+    return 0;
+}
+
+fn validateRvSequence(seq: ?[*]const u32, len: u32) ?u32 {
+    if (len != 0 and seq == null) return 255;
+    if (len == 0) return 1;
+    if (seq.?[0] != 0) return 2;
+    return null;
+}
+
+pub const DuHighPdschValidateParams = extern struct {
+    min_ue_mcs: u32,
+    max_ue_mcs: u32,
+    is_qam256: u32,
+    rv_sequence: ?[*]const u32,
+    rv_sequence_len: u32,
+    start_rb: u32,
+    end_rb: u32,
+    min_rb_size: u32,
+    max_rb_size: u32,
+    cell_bw_crbs: u32,
+    nof_antennas_dl: u32,
+    has_max_rank: u32,
+    max_rank: u32,
+    nof_harqs: u32,
+    is_ntn_band: u32,
+    harq_mode_b: u32,
+};
+
+pub const DuHighPdschValidateResult = extern struct {
+    code: u32,
+};
+
+pub export fn srsran_apps_zig_validate_du_high_pdsch_config(
+    params: ?*const DuHighPdschValidateParams,
+    result: ?*DuHighPdschValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0 };
+    if (p.min_ue_mcs > p.max_ue_mcs) {
+        out.code = 1;
+        return 0;
+    }
+    const max_ue_mcs: u32 = if (p.is_qam256 != 0) 27 else 28;
+    if (p.min_ue_mcs > max_ue_mcs) {
+        out.code = 2;
+        return 0;
+    }
+    if (validateRvSequence(p.rv_sequence, p.rv_sequence_len)) |rv_code| {
+        out.code = switch (rv_code) {
+            1 => 3,
+            2 => 4,
+            else => 255,
+        };
+        return 0;
+    }
+    if (p.end_rb <= p.start_rb) {
+        out.code = 5;
+        return 0;
+    }
+    if (p.max_rb_size < p.min_rb_size) {
+        out.code = 6;
+        return 0;
+    }
+    if (p.start_rb >= p.cell_bw_crbs) {
+        out.code = 7;
+        return 0;
+    }
+    if (p.has_max_rank != 0) {
+        if (p.max_rank > p.nof_antennas_dl) {
+            out.code = 8;
+            return 0;
+        }
+        if (p.max_rank == 0) {
+            out.code = 9;
+            return 0;
+        }
+    }
+    if (p.nof_harqs == 32 and p.is_ntn_band == 0) {
+        out.code = 10;
+        return 0;
+    }
+    if (p.harq_mode_b != 0 and p.is_ntn_band == 0) {
+        out.code = 11;
+        return 0;
+    }
+    return 1;
+}
+
+pub const DuHighPuschValidateParams = extern struct {
+    min_ue_mcs: u32,
+    max_ue_mcs: u32,
+    is_qam256: u32,
+    enable_transform_precoding: u32,
+    rv_sequence: ?[*]const u32,
+    rv_sequence_len: u32,
+    min_rb_size: u32,
+    max_rb_size: u32,
+    start_rb: u32,
+    end_rb: u32,
+    cell_crbs: u32,
+    min_k1: u32,
+    min_k2: u32,
+    nof_harqs: u32,
+    is_ntn_band: u32,
+    harq_mode_b: u32,
+};
+
+pub const DuHighPuschValidateResult = extern struct {
+    code: u32,
+    has_lower_bound: u32,
+    lower_bound: u32,
+    has_upper_bound: u32,
+    upper_bound: u32,
+};
+
+const MAX_NOF_PRBS: u32 = 275;
+
+fn isNofPrbsValid(nof_prb: u32) bool {
+    if (nof_prb == 0 or nof_prb > MAX_NOF_PRBS) return false;
+    var value = nof_prb;
+    while (@mod(value, 2) == 0) value /= 2;
+    while (@mod(value, 3) == 0) value /= 3;
+    while (@mod(value, 5) == 0) value /= 5;
+    return value == 1;
+}
+
+fn nofPrbsLowerBound(nof_prb: u32) ?u32 {
+    if (nof_prb > MAX_NOF_PRBS) return null;
+    var candidate = nof_prb;
+    while (true) {
+        if (isNofPrbsValid(candidate)) return candidate;
+        if (candidate == 0) return null;
+        candidate -= 1;
+    }
+}
+
+fn nofPrbsUpperBound(nof_prb: u32) ?u32 {
+    if (nof_prb > MAX_NOF_PRBS) return null;
+    var candidate = nof_prb;
+    while (candidate <= MAX_NOF_PRBS) : (candidate += 1) {
+        if (isNofPrbsValid(candidate)) return candidate;
+    }
+    return null;
+}
+
+pub export fn srsran_apps_zig_validate_du_high_pusch_config(
+    params: ?*const DuHighPuschValidateParams,
+    result: ?*DuHighPuschValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0, .has_lower_bound = 0, .lower_bound = 0, .has_upper_bound = 0, .upper_bound = 0 };
+    if (p.min_ue_mcs > p.max_ue_mcs) {
+        out.code = 1;
+        return 0;
+    }
+    const max_ue_mcs: u32 = if (p.is_qam256 != 0 or p.enable_transform_precoding != 0) 27 else 28;
+    if (p.min_ue_mcs > max_ue_mcs) {
+        out.code = 2;
+        return 0;
+    }
+    if (validateRvSequence(p.rv_sequence, p.rv_sequence_len)) |rv_code| {
+        out.code = switch (rv_code) {
+            1 => 3,
+            2 => 4,
+            else => 255,
+        };
+        return 0;
+    }
+    if (p.max_rb_size < p.min_rb_size) {
+        out.code = 5;
+        return 0;
+    }
+    if (p.enable_transform_precoding != 0 and !isNofPrbsValid(p.min_rb_size)) {
+        if (nofPrbsLowerBound(p.min_rb_size)) |v| {
+            out.has_lower_bound = 1;
+            out.lower_bound = v;
+        }
+        if (nofPrbsUpperBound(p.min_rb_size)) |v| {
+            out.has_upper_bound = 1;
+            out.upper_bound = v;
+        }
+        out.code = 6;
+        return 0;
+    }
+    if (p.end_rb <= p.start_rb) {
+        out.code = 7;
+        return 0;
+    }
+    if (p.start_rb >= p.cell_crbs) {
+        out.code = 8;
+        return 0;
+    }
+    if (p.min_k1 < p.min_k2) {
+        out.code = 9;
+        return 0;
+    }
+    if (p.nof_harqs == 32 and p.is_ntn_band == 0) {
+        out.code = 10;
+        return 0;
+    }
+    if (p.harq_mode_b != 0 and p.is_ntn_band == 0) {
+        out.code = 11;
+        return 0;
+    }
+    return 1;
+}
+
+pub export fn srsran_apps_zig_validate_du_high_csi_config(
+    csi_rs_period_msec: u32,
+    cell_bw_crbs: u32,
+) callconv(.c) i32 {
+    if (csi_rs_period_msec == 10 and cell_bw_crbs > 52) return 0;
+    return 1;
+}
+
+pub const DuHighSrsValidateParams = extern struct {
+    has_srs_period: u32,
+    srs_period_ms: f32,
+    slots_per_subframe: u32,
+    is_scs30khz: u32,
+    nof_symbols: u32,
+    max_nof_symbols_per_slot: u32,
+    tx_comb: u32,
+    nof_ul_ports: u32,
+    cyclic_shift_reuse_factor: u32,
+};
+
+pub const DuHighSrsValidateResult = extern struct {
+    code: u32,
+};
+
+pub export fn srsran_apps_zig_validate_du_high_srs_config(
+    params: ?*const DuHighSrsValidateParams,
+    result: ?*DuHighSrsValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0 };
+    if (p.has_srs_period != 0) {
+        const slots_f: f32 = @floatFromInt(p.slots_per_subframe);
+        const raw: f32 = slots_f * p.srs_period_ms;
+        if (!std.math.isFinite(raw) or raw < 0.0 or raw > 4294967295.0) {
+            out.code = 1;
+            return 0;
+        }
+        const sr_slots: u32 = @intFromFloat(raw);
+        if (raw != @as(f32, @floatFromInt(sr_slots))) {
+            out.code = 1;
+            return 0;
+        }
+        if (p.is_scs30khz != 0 and p.srs_period_ms > 1280.0) {
+            out.code = 2;
+            return 0;
+        }
+    }
+    if (p.nof_symbols > p.max_nof_symbols_per_slot) {
+        out.code = 3;
+        return 0;
+    }
+    if (p.tx_comb == 2) {
+        if (p.nof_ul_ports == 2 and (p.cyclic_shift_reuse_factor == 3 or p.cyclic_shift_reuse_factor == 6)) {
+            out.code = 4;
+            return 0;
+        }
+        if (p.nof_ul_ports == 4 and (p.cyclic_shift_reuse_factor == 3 or p.cyclic_shift_reuse_factor == 4 or
+            p.cyclic_shift_reuse_factor == 6))
+        {
+            out.code = 5;
+            return 0;
+        }
+    } else {
+        if (p.nof_ul_ports == 4 and (p.cyclic_shift_reuse_factor == 2 or p.cyclic_shift_reuse_factor == 4 or
+            p.cyclic_shift_reuse_factor == 6))
+        {
+            out.code = 6;
+            return 0;
+        }
+    }
+    return 1;
+}
+
+pub const DuHighUlCommonValidateParams = extern struct {
+    max_ul_grants_per_slot: u32,
+    max_pucchs_per_slot: u32,
+    min_pucch_pusch_prb_distance: u32,
+    nof_crbs: u32,
+};
+
+pub const DuHighUlCommonValidateResult = extern struct {
+    code: u32,
+};
+
+pub export fn srsran_apps_zig_validate_du_high_ul_common_config(
+    params: ?*const DuHighUlCommonValidateParams,
+    result: ?*DuHighUlCommonValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0 };
+    if (p.max_ul_grants_per_slot <= p.max_pucchs_per_slot) {
+        out.code = 1;
+        return 0;
+    }
+    if (p.min_pucch_pusch_prb_distance >= p.nof_crbs / 2) {
+        out.code = 2;
+        return 0;
+    }
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

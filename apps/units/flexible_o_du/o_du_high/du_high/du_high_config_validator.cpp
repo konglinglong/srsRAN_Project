@@ -32,9 +32,43 @@
 #include "srsran/ran/transform_precoding/transform_precoding_helpers.h"
 #include "srsran/rlc/rlc_config.h"
 #include <algorithm>
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#include <vector>
+#endif
 
 using namespace srsran;
 
+#ifdef SRSRAN_USE_ZIG_APPS
+static bool validate_pcap_configs(const du_high_unit_config& config)
+{
+  if (!config.pcaps.mac.enabled) {
+    return true;
+  }
+  std::vector<srsran_apps_zig_du_high_pcap_cell_params> cells(config.cells_cfg.size());
+  for (unsigned i = 0, e = config.cells_cfg.size(); i != e; ++i) {
+    cells[i].nof_antennas_dl = config.cells_cfg[i].cell.nof_antennas_dl;
+    cells[i].nof_antennas_ul = config.cells_cfg[i].cell.nof_antennas_ul;
+  }
+  int rc = srsran_apps_zig_validate_du_high_pcap_configs(
+      1,
+      config.pcaps.mac.type.data(),
+      static_cast<uint32_t>(config.pcaps.mac.type.size()),
+      cells.empty() ? nullptr : cells.data(),
+      static_cast<uint32_t>(cells.size()));
+  if (rc == 0) {
+    return true;
+  }
+  if (rc == 1) {
+    fmt::print("Using more than two DL antennas might make the MAC PDU larger than what is supported in the UDP "
+               "wrapper. Use PCAP DLT type to avoid pcap corruption.\n");
+  } else if (rc == 2) {
+    fmt::print("Using more than two UL antennas might make the MAC PDU larger than what is supported in the UDP "
+               "wrapper. Use PCAP DLT type to avoid pcap corruption.\n");
+  }
+  return false;
+}
+#else
 static bool validate_pcap_configs(const du_high_unit_config& config)
 {
   if (config.pcaps.mac.enabled) {
@@ -54,6 +88,8 @@ static bool validate_pcap_configs(const du_high_unit_config& config)
   }
   return true;
 }
+
+#endif
 
 template <typename id_type>
 static bool validate_rlc_am_unit_config(id_type id, const du_high_unit_rlc_am_config& config)
@@ -241,6 +277,7 @@ static bool validate_pdcch_unit_config(const du_high_unit_base_cell_config& base
   return true;
 }
 
+#ifndef SRSRAN_USE_ZIG_APPS
 static bool validate_rv_sequence(span<const unsigned> rv_sequence)
 {
   if (rv_sequence.empty()) {
@@ -254,6 +291,88 @@ static bool validate_rv_sequence(span<const unsigned> rv_sequence)
   return true;
 }
 
+#endif
+
+#ifdef SRSRAN_USE_ZIG_APPS
+/// Validates the given PDSCH cell application configuration. Returns true on success, otherwise false.
+static bool validate_pdsch_cell_unit_config(const du_high_unit_pdsch_config& config,
+                                            unsigned                         cell_bw_crbs,
+                                            unsigned                         nof_antennas_dl,
+                                            bool                             is_ntn_band)
+{
+  srsran_apps_zig_du_high_pdsch_validate_params params{};
+  params.min_ue_mcs      = config.min_ue_mcs;
+  params.max_ue_mcs      = config.max_ue_mcs;
+  params.is_qam256       = config.mcs_table == pdsch_mcs_table::qam256 ? 1U : 0U;
+  params.rv_sequence     = config.rv_sequence.empty() ? nullptr : config.rv_sequence.data();
+  params.rv_sequence_len = static_cast<uint32_t>(config.rv_sequence.size());
+  params.start_rb        = config.start_rb;
+  params.end_rb          = config.end_rb;
+  params.min_rb_size     = config.min_rb_size;
+  params.max_rb_size     = config.max_rb_size;
+  params.cell_bw_crbs    = cell_bw_crbs;
+  params.nof_antennas_dl = nof_antennas_dl;
+  params.has_max_rank    = config.max_rank.has_value() ? 1U : 0U;
+  params.max_rank        = config.max_rank.value_or(0);
+  params.nof_harqs       = config.nof_harqs;
+  params.is_ntn_band     = is_ntn_band ? 1U : 0U;
+  params.harq_mode_b     = config.harq_mode_b ? 1U : 0U;
+
+  srsran_apps_zig_du_high_pdsch_validate_result result{};
+  if (srsran_apps_zig_validate_du_high_pdsch_config(&params, &result) != 0) {
+    return true;
+  }
+  switch (result.code) {
+    case 1:
+      fmt::print("Invalid UE MCS range (i.e., [{}, {}]). The min UE MCS must be less than or equal to the max UE "
+                 "MCS.\n",
+                 config.min_ue_mcs,
+                 config.max_ue_mcs);
+      return false;
+    case 2:
+      fmt::print("Invalid PDSCH min_ue_mcs (i.e., {}) for the selected MCS table (i.e., {}).\n",
+                 config.min_ue_mcs,
+                 (config.mcs_table == pdsch_mcs_table::qam256) ? "qam256" : "qam64");
+      return false;
+    case 3:
+      fmt::print("Invalid RV sequence. The RV sequence cannot be empty.\n");
+      return false;
+    case 4:
+      fmt::print("Invalid RV sequence. The first RV must be 0.\n");
+      return false;
+    case 5:
+      fmt::print("Invalid RB allocation range [{}, {}) for UE PDSCHs. The start_rb must be less than the end_rb.\n",
+                 config.start_rb,
+                 config.end_rb);
+      return false;
+    case 6:
+      fmt::print("Invalid UE PDSCH RB range [{}, {}). The min_rb_size must be less or equal to the max_rb_size.\n",
+                 config.min_rb_size,
+                 config.max_rb_size);
+      return false;
+    case 7:
+      fmt::print("Invalid start RB {} for UE PDSCHs. The start_rb must be less than the cell BW", config.start_rb);
+      return false;
+    case 8:
+      fmt::print("Invalid maximum rank value (i.e., {}). It cannot be greater than number of available downlink "
+                 "antennas (i.e., {}).\n",
+                 *config.max_rank,
+                 nof_antennas_dl);
+      return false;
+    case 9:
+      fmt::print("Invalid maximum rank value (i.e., {}). It must be a positive non-zero value.\n", *config.max_rank);
+      return false;
+    case 10:
+      fmt::print("Number of UE DL HARQ processes can be equal to 32 only in NTN cells.\n");
+      return false;
+    case 11:
+      fmt::print("DL HARQ Mode B can be used only in NTN cells.\n");
+      return false;
+    default:
+      return false;
+  }
+}
+#else
 /// Validates the given PDSCH cell application configuration. Returns true on success, otherwise false.
 static bool validate_pdsch_cell_unit_config(const du_high_unit_pdsch_config& config,
                                             unsigned                         cell_bw_crbs,
@@ -330,6 +449,20 @@ static bool validate_pdsch_cell_unit_config(const du_high_unit_pdsch_config& con
   return true;
 }
 
+#endif
+
+#ifdef SRSRAN_USE_ZIG_APPS
+/// Validates the given CSI cell application configuration. Returns true on success, otherwise false.
+static bool validate_csi_cell_unit_config(const du_high_unit_csi_config& config, unsigned cell_bw_crbs)
+{
+  if (srsran_apps_zig_validate_du_high_csi_config(config.csi_rs_period_msec, cell_bw_crbs) != 0) {
+    return true;
+  }
+  fmt::print("Invalid CSI-RS period. UEs are not expected to be configured with CSI-RS period of 10ms when the "
+             "bandwidth exceeds 52 resource blocks.\n");
+  return false;
+}
+#else
 /// Validates the given CSI cell application configuration. Returns true on success, otherwise false.
 static bool validate_csi_cell_unit_config(const du_high_unit_csi_config& config, unsigned cell_bw_crbs)
 {
@@ -345,6 +478,98 @@ static bool validate_csi_cell_unit_config(const du_high_unit_csi_config& config,
   return true;
 }
 
+#endif
+
+#ifdef SRSRAN_USE_ZIG_APPS
+/// Validates the given PUSCH cell application configuration. Returns true on success, otherwise false.
+static bool validate_pusch_cell_unit_config(const du_high_unit_pusch_config& config,
+                                            unsigned                         cell_crbs,
+                                            unsigned                         min_k1,
+                                            bool                             is_ntn_band)
+{
+  srsran_apps_zig_du_high_pusch_validate_params params{};
+  params.min_ue_mcs               = config.min_ue_mcs;
+  params.max_ue_mcs               = config.max_ue_mcs;
+  params.is_qam256                = config.mcs_table == pusch_mcs_table::qam256 ? 1U : 0U;
+  params.enable_transform_precoding = config.enable_transform_precoding ? 1U : 0U;
+  params.rv_sequence              = config.rv_sequence.empty() ? nullptr : config.rv_sequence.data();
+  params.rv_sequence_len          = static_cast<uint32_t>(config.rv_sequence.size());
+  params.min_rb_size              = config.min_rb_size;
+  params.max_rb_size              = config.max_rb_size;
+  params.start_rb                 = config.start_rb;
+  params.end_rb                   = config.end_rb;
+  params.cell_crbs                = cell_crbs;
+  params.min_k1                   = min_k1;
+  params.min_k2                   = config.min_k2;
+  params.nof_harqs                = config.nof_harqs;
+  params.is_ntn_band              = is_ntn_band ? 1U : 0U;
+  params.harq_mode_b              = config.harq_mode_b ? 1U : 0U;
+
+  srsran_apps_zig_du_high_pusch_validate_result result{};
+  if (srsran_apps_zig_validate_du_high_pusch_config(&params, &result) != 0) {
+    return true;
+  }
+  switch (result.code) {
+    case 1:
+      fmt::print("Invalid UE MCS range (i.e., [{}, {}]). The min UE MCS must be less than or equal to the max UE "
+                 "MCS.\n",
+                 config.min_ue_mcs,
+                 config.max_ue_mcs);
+      return false;
+    case 2:
+      fmt::print(
+          "Invalid PUSCH min_ue_mcs (i.e., {}) for the selected MCS table (i.e., {}) with transform precoding {}.\n",
+          config.min_ue_mcs,
+          (config.mcs_table == pusch_mcs_table::qam256) ? "qam256" : "qam64",
+          config.enable_transform_precoding ? "enabled" : "disabled");
+      return false;
+    case 3:
+      fmt::print("Invalid RV sequence. The RV sequence cannot be empty.\n");
+      return false;
+    case 4:
+      fmt::print("Invalid RV sequence. The first RV must be 0.\n");
+      return false;
+    case 5:
+      fmt::print("Invalid UE PUSCH RB range [{}, {}). The min_rb_size must be less or equal to the max_rb_size.\n",
+                 config.min_rb_size,
+                 config.max_rb_size);
+      return false;
+    case 6: {
+      const std::optional<unsigned> lower =
+          result.has_lower_bound != 0 ? std::optional<unsigned>{result.lower_bound} : std::nullopt;
+      const std::optional<unsigned> upper =
+          result.has_upper_bound != 0 ? std::optional<unsigned>{result.upper_bound} : std::nullopt;
+      fmt::print("Invalid minimum UE PUSCH RB (i.e., {}) with transform precoding. The nearest lower number of PRB is "
+                 "{} and the higher is {}.\n",
+                 config.min_rb_size,
+                 lower,
+                 upper);
+      return false;
+    }
+    case 7:
+      fmt::print("Invalid RB allocation range [{}, {}) for UE PUSCHs. The start_rb must be less than the end_rb.\n",
+                 config.start_rb,
+                 config.end_rb);
+      return false;
+    case 8:
+      fmt::print("Invalid start RB {} for UE PUSCHs. The start_rb must be less than the cell BW.\n", config.start_rb);
+      return false;
+    case 9:
+      fmt::print("The value min_k2 {} set for PUSCH cannot be greater than the min_k1 {} set for PUCCH config.\n",
+                 config.min_k2,
+                 min_k1);
+      return false;
+    case 10:
+      fmt::print("Number of UE UL HARQ processes can be equal to 32 only in NTN cells.\n");
+      return false;
+    case 11:
+      fmt::print("UL HARQ Mode B can be used only in NTN cells.\n");
+      return false;
+    default:
+      return false;
+  }
+}
+#else
 /// Validates the given PUSCH cell application configuration. Returns true on success, otherwise false.
 static bool validate_pusch_cell_unit_config(const du_high_unit_pusch_config& config,
                                             unsigned                         cell_crbs,
@@ -424,6 +649,8 @@ static bool validate_pusch_cell_unit_config(const du_high_unit_pusch_config& con
 
   return true;
 }
+
+#endif
 
 static bool validate_ntn_config(const ntn_config& ntn_cfg)
 {
@@ -670,6 +897,64 @@ static bool validate_pucch_cell_unit_config(const du_high_unit_base_cell_config&
   return true;
 }
 
+#ifdef SRSRAN_USE_ZIG_APPS
+static bool validate_srs_cell_unit_config(const du_high_unit_srs_config& config,
+                                          subcarrier_spacing             scs_common,
+                                          unsigned                       nof_ul_ports)
+{
+  srsran_apps_zig_du_high_srs_validate_params params{};
+  params.has_srs_period            = config.srs_period_ms.has_value() ? 1U : 0U;
+  params.srs_period_ms             = config.srs_period_ms.value_or(0.0F);
+  params.slots_per_subframe        = get_nof_slots_per_subframe(scs_common);
+  params.is_scs30khz               = scs_common == subcarrier_spacing::kHz30 ? 1U : 0U;
+  params.nof_symbols               = config.nof_symbols;
+  params.max_nof_symbols_per_slot  = config.max_nof_symbols_per_slot;
+  params.tx_comb                   = config.tx_comb;
+  params.nof_ul_ports              = nof_ul_ports;
+  params.cyclic_shift_reuse_factor = config.cyclic_shift_reuse_factor;
+
+  srsran_apps_zig_du_high_srs_validate_result result{};
+  if (srsran_apps_zig_validate_du_high_srs_config(&params, &result) != 0) {
+    return true;
+  }
+  switch (result.code) {
+    case 1:
+      fmt::print(
+          "SRS period (i.e., {}ms) times the number of slots per subframe (i.e., {}) must be an integer number of "
+          "slots\n",
+          config.srs_period_ms.has_value(),
+          get_nof_slots_per_subframe(scs_common));
+      return false;
+    case 2:
+      fmt::print("With 30kHz SCS the maximum SRS period is 1280ms\n");
+      return false;
+    case 3:
+      fmt::print("The number of symbols per SRS resource ({}) should be less than or equal to the maximum number of "
+                 "SRS symbols per slot"
+                 "({})\n",
+                 config.nof_symbols,
+                 config.max_nof_symbols_per_slot);
+      return false;
+    case 4:
+      fmt::print("With TX comb n2 and 2 UL antenna ports, valid cyclic-reuse-factor values are 1, 2, 4\n",
+                 config.nof_symbols,
+                 config.max_nof_symbols_per_slot);
+      return false;
+    case 5:
+      fmt::print("With TX comb n2 and 4 UL antenna ports, valid cyclic-reuse-factor values are 1, 2\n",
+                 config.nof_symbols,
+                 config.max_nof_symbols_per_slot);
+      return false;
+    case 6:
+      fmt::print("With TX comb n4 and 4 UL antenna ports, valid cyclic-reuse-factor values are 1, 3\n",
+                 config.nof_symbols,
+                 config.max_nof_symbols_per_slot);
+      return false;
+    default:
+      return false;
+  }
+}
+#else
 static bool validate_srs_cell_unit_config(const du_high_unit_srs_config& config,
                                           subcarrier_spacing             scs_common,
                                           unsigned                       nof_ul_ports)
@@ -731,7 +1016,34 @@ static bool validate_srs_cell_unit_config(const du_high_unit_srs_config& config,
   return true;
 }
 
+#endif
+
 /// Validates the given PUCCH cell application configuration. Returns true on success, otherwise false.
+#ifdef SRSRAN_USE_ZIG_APPS
+static bool validate_ul_common_unit_config(const du_high_unit_ul_common_config& config, unsigned nof_crbs)
+{
+  srsran_apps_zig_du_high_ul_common_validate_params params{};
+  params.max_ul_grants_per_slot         = config.max_ul_grants_per_slot;
+  params.max_pucchs_per_slot            = config.max_pucchs_per_slot;
+  params.min_pucch_pusch_prb_distance   = config.min_pucch_pusch_prb_distance;
+  params.nof_crbs                       = nof_crbs;
+
+  srsran_apps_zig_du_high_ul_common_validate_result result{};
+  if (srsran_apps_zig_validate_du_high_ul_common_config(&params, &result) != 0) {
+    return true;
+  }
+  if (result.code == 1) {
+    fmt::print("The max number of UL grants per slot should be greater than the maximum number of PUCCH grants.\n");
+  } else if (result.code == 2) {
+    fmt::print("The minimum distance between PUCCH and PUSCH PRBs ({}) should be less than half of the BWP size "
+               "({}/2 = {}).\n",
+               config.min_pucch_pusch_prb_distance,
+               nof_crbs,
+               nof_crbs / 2);
+  }
+  return false;
+}
+#else
 static bool validate_ul_common_unit_config(const du_high_unit_ul_common_config& config, unsigned nof_crbs)
 {
   if (config.max_ul_grants_per_slot <= config.max_pucchs_per_slot) {
@@ -750,6 +1062,8 @@ static bool validate_ul_common_unit_config(const du_high_unit_ul_common_config& 
 
   return true;
 }
+
+#endif
 
 /// Validates that the given ports are not duplicated. Returns true on success, otherwise false.
 template <typename T>

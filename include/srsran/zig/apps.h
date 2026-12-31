@@ -377,6 +377,110 @@ typedef struct {
 int32_t srsran_apps_zig_validate_cu_cp_qos_config(const srsran_apps_zig_cu_cp_qos_validate_params* params,
                                                   srsran_apps_zig_cu_cp_qos_validate_result*      result);
 
+/* DU-high cell configuration validation. */
+typedef struct {
+    uint32_t nof_antennas_dl;
+    uint32_t nof_antennas_ul;
+} srsran_apps_zig_du_high_pcap_cell_params;
+
+int32_t srsran_apps_zig_validate_du_high_pcap_configs(uint32_t                       mac_enabled,
+                                                      const char*                    mac_type,
+                                                      uint32_t                       mac_type_len,
+                                                      const srsran_apps_zig_du_high_pcap_cell_params* cells,
+                                                      uint32_t                       nof_cells);
+
+typedef struct {
+    uint32_t        min_ue_mcs;
+    uint32_t        max_ue_mcs;
+    uint32_t        is_qam256;
+    const uint32_t* rv_sequence;
+    uint32_t        rv_sequence_len;
+    uint32_t        start_rb;
+    uint32_t        end_rb;
+    uint32_t        min_rb_size;
+    uint32_t        max_rb_size;
+    uint32_t        cell_bw_crbs;
+    uint32_t        nof_antennas_dl;
+    uint32_t        has_max_rank;
+    uint32_t        max_rank;
+    uint32_t        nof_harqs;
+    uint32_t        is_ntn_band;
+    uint32_t        harq_mode_b;
+} srsran_apps_zig_du_high_pdsch_validate_params;
+
+typedef struct {
+    uint32_t code;
+} srsran_apps_zig_du_high_pdsch_validate_result;
+
+int32_t srsran_apps_zig_validate_du_high_pdsch_config(const srsran_apps_zig_du_high_pdsch_validate_params* params,
+                                                      srsran_apps_zig_du_high_pdsch_validate_result*      result);
+
+typedef struct {
+    uint32_t        min_ue_mcs;
+    uint32_t        max_ue_mcs;
+    uint32_t        is_qam256;
+    uint32_t        enable_transform_precoding;
+    const uint32_t* rv_sequence;
+    uint32_t        rv_sequence_len;
+    uint32_t        min_rb_size;
+    uint32_t        max_rb_size;
+    uint32_t        start_rb;
+    uint32_t        end_rb;
+    uint32_t        cell_crbs;
+    uint32_t        min_k1;
+    uint32_t        min_k2;
+    uint32_t        nof_harqs;
+    uint32_t        is_ntn_band;
+    uint32_t        harq_mode_b;
+} srsran_apps_zig_du_high_pusch_validate_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t has_lower_bound;
+    uint32_t lower_bound;
+    uint32_t has_upper_bound;
+    uint32_t upper_bound;
+} srsran_apps_zig_du_high_pusch_validate_result;
+
+int32_t srsran_apps_zig_validate_du_high_pusch_config(const srsran_apps_zig_du_high_pusch_validate_params* params,
+                                                      srsran_apps_zig_du_high_pusch_validate_result*      result);
+
+int32_t srsran_apps_zig_validate_du_high_csi_config(uint32_t csi_rs_period_msec, uint32_t cell_bw_crbs);
+
+typedef struct {
+    uint32_t has_srs_period;
+    float    srs_period_ms;
+    uint32_t slots_per_subframe;
+    uint32_t is_scs30khz;
+    uint32_t nof_symbols;
+    uint32_t max_nof_symbols_per_slot;
+    uint32_t tx_comb;
+    uint32_t nof_ul_ports;
+    uint32_t cyclic_shift_reuse_factor;
+} srsran_apps_zig_du_high_srs_validate_params;
+
+typedef struct {
+    uint32_t code;
+} srsran_apps_zig_du_high_srs_validate_result;
+
+int32_t srsran_apps_zig_validate_du_high_srs_config(const srsran_apps_zig_du_high_srs_validate_params* params,
+                                                    srsran_apps_zig_du_high_srs_validate_result*      result);
+
+typedef struct {
+    uint32_t max_ul_grants_per_slot;
+    uint32_t max_pucchs_per_slot;
+    uint32_t min_pucch_pusch_prb_distance;
+    uint32_t nof_crbs;
+} srsran_apps_zig_du_high_ul_common_validate_params;
+
+typedef struct {
+    uint32_t code;
+} srsran_apps_zig_du_high_ul_common_validate_result;
+
+int32_t srsran_apps_zig_validate_du_high_ul_common_config(
+    const srsran_apps_zig_du_high_ul_common_validate_params* params,
+    srsran_apps_zig_du_high_ul_common_validate_result*       result);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 

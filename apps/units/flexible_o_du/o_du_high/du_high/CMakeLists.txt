@@ -36,3 +36,7 @@ target_link_libraries(srsran_du_high_unit_helpers
         srsran_cpu_affinities_helper
         srsran_du_high_unit_metrics_helpers
         srsran_pusch_processor)
+if (ENABLE_ZIG_APPS)
+    target_compile_definitions(srsran_du_high_unit_helpers PRIVATE SRSRAN_USE_ZIG_APPS)
+    target_link_libraries(srsran_du_high_unit_helpers srsran_apps_zig)
+endif()
