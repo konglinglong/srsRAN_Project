@@ -519,3 +519,41 @@ TEST(du_high_config_validator_app_test, base_cell_arfcn_pdcch_validation)
   config.cells_cfg[0].cell.pdcch_cfg.dedicated.dci_format_0_1_and_1_1 = true;
   EXPECT_FALSE(validate_du_high_config(config));
 }
+
+TEST(du_high_config_validator_app_test, pucch_early_validation)
+{
+  du_high_unit_config config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.csi_cfg.csi_rs_enabled = false;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.pucch_cfg.nof_cell_csi_resources = 0;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.pucch_cfg.sr_period_msec = 2.5F;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.pucch_cfg.sr_period_msec = 3.0F;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.pucch_cfg.res_set_size = 100;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.pucch_cfg.formats = pucch_formats::f0_and_f2;
+  config.cells_cfg[0].cell.pucch_cfg.pucch_resource_common = 3;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.pucch_cfg.formats = pucch_formats::f1_and_f2;
+  config.cells_cfg[0].cell.pucch_cfg.pucch_resource_common = 2;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.pucch_cfg.formats = pucch_formats::f1_and_f2;
+  config.cells_cfg[0].cell.pucch_cfg.pucch_resource_common = 3;
+  EXPECT_TRUE(validate_du_high_config(config));
+}

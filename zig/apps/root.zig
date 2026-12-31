@@ -2771,6 +2771,147 @@ pub export fn srsran_apps_zig_validate_du_high_pdcch_dedicated(
 }
 
 // ---------------------------------------------------------------------------
+// DU-high PUCCH early and PDCCH CORESET#0 validation
+// ---------------------------------------------------------------------------
+
+pub const DuHighPucchEarlyParams = extern struct {
+    csi_rs_enabled: u32,
+    nof_cell_csi_resources: u32,
+    slots_per_subframe: u32,
+    sr_period_msec: f32,
+    has_ntn_cfg: u32,
+    ntn_is_ecef: u32,
+    ntn_position_x: f64,
+    ntn_position_y: f64,
+    ntn_position_z: f64,
+    ntn_velocity_vx: f64,
+    ntn_velocity_vy: f64,
+    ntn_velocity_vz: f64,
+    scs: u32,
+    res_set_size: u32,
+    nof_cell_res_set_configs: u32,
+    nof_cell_sr_resources: u32,
+    has_pucch_resource_common: u32,
+    pucch_resource_common: u32,
+    f0f1_format: u32,
+};
+
+pub const DuHighPucchEarlyResult = extern struct {
+    code: u32,
+    sr_period_slots: u32,
+};
+
+const valid_sr_period_slots_mu0 = [_]u32{ 1, 2, 4, 5, 8, 10, 16, 20, 40, 80 };
+const valid_sr_period_slots_mu1 = [_]u32{ 1, 2, 4, 8, 10, 16, 20, 40, 80, 160 };
+const valid_sr_period_slots_mu2 = [_]u32{ 1, 2, 4, 8, 16, 20, 40, 80, 160, 320 };
+const valid_sr_period_slots_mu3 = [_]u32{ 1, 2, 4, 8, 16, 40, 80, 160, 320, 640 };
+
+pub export fn srsran_apps_zig_validate_du_high_pucch_early(
+    params: ?*const DuHighPucchEarlyParams,
+    result: ?*DuHighPucchEarlyResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0, .sr_period_slots = 0 };
+    if (p.csi_rs_enabled == 0 and p.nof_cell_csi_resources > 0) {
+        out.code = 1;
+        return 0;
+    }
+    if (p.csi_rs_enabled != 0 and p.nof_cell_csi_resources == 0) {
+        out.code = 2;
+        return 0;
+    }
+    const raw: f32 = @as(f32, @floatFromInt(p.slots_per_subframe)) * p.sr_period_msec;
+    if (!std.math.isFinite(raw) or raw < 0.0 or raw > 4294967295.0) {
+        out.code = 3;
+        return 0;
+    }
+    const sr_period_slots: u32 = @intFromFloat(raw);
+    if (raw != @as(f32, @floatFromInt(sr_period_slots))) {
+        out.code = 3;
+        return 0;
+    }
+    out.sr_period_slots = sr_period_slots;
+    if (p.has_ntn_cfg != 0) {
+        if (p.ntn_is_ecef != 0 and
+            p.ntn_position_x == 0.0 and p.ntn_position_y == 0.0 and p.ntn_position_z == 0.0 and
+            p.ntn_velocity_vx == 0.0 and p.ntn_velocity_vy == 0.0 and p.ntn_velocity_vz == 0.0)
+        {
+            out.code = 4;
+            return 0;
+        }
+    } else {
+        const list: []const u32 = switch (p.scs) {
+            0 => &valid_sr_period_slots_mu0,
+            1 => &valid_sr_period_slots_mu1,
+            2 => &valid_sr_period_slots_mu2,
+            3 => &valid_sr_period_slots_mu3,
+            else => {
+                out.code = 255;
+                return 0;
+            },
+        };
+        if (std.mem.indexOfScalar(u32, list, sr_period_slots) == null) {
+            out.code = 5;
+            return 0;
+        }
+    }
+    const total_resources: u64 = @as(u64, p.res_set_size) * 2 * @as(u64, p.nof_cell_res_set_configs) +
+        @as(u64, p.nof_cell_sr_resources) + @as(u64, p.nof_cell_csi_resources);
+    if (total_resources > 256) {
+        out.code = 6;
+        return 0;
+    }
+    if (p.has_pucch_resource_common != 0) {
+        if (p.f0f1_format == 0 and p.pucch_resource_common > 2) {
+            out.code = 7;
+            return 0;
+        }
+        if (p.f0f1_format == 1 and p.pucch_resource_common <= 2) {
+            out.code = 8;
+            return 0;
+        }
+    }
+    return 1;
+}
+
+pub const DuHighPdcchCoreset0Params = extern struct {
+    has_freq_loc: u32,
+    has_max_coreset0_duration: u32,
+    max_coreset0_duration: u32,
+    desc_not_reserved: u32,
+    desc_nof_symb_coreset: u32,
+};
+
+pub const DuHighPdcchCoreset0Result = extern struct {
+    code: u32,
+};
+
+pub export fn srsran_apps_zig_validate_du_high_pdcch_coreset0(
+    params: ?*const DuHighPdcchCoreset0Params,
+    result: ?*DuHighPdcchCoreset0Result,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0 };
+    if (p.has_freq_loc == 0) {
+        out.code = 1;
+        return 0;
+    }
+    if (p.desc_not_reserved != 0 and p.desc_nof_symb_coreset == 3) {
+        out.code = 2;
+        return 0;
+    }
+    if (p.has_max_coreset0_duration != 0 and p.desc_not_reserved != 0 and
+        p.desc_nof_symb_coreset > p.max_coreset0_duration)
+    {
+        out.code = 3;
+        return 0;
+    }
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

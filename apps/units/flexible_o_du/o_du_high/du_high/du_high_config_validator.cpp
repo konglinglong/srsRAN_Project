@@ -377,28 +377,46 @@ static bool validate_pdcch_unit_config(const du_high_unit_base_cell_config& base
     const unsigned cs0_idx               = base_cell.pdcch_cfg.common.coreset0_index.value();
     const auto     ssb_coreset0_freq_loc = band_helper::get_ssb_coreset0_freq_location_for_cset0_idx(
         base_cell.dl_f_ref_arfcn, band, nof_crbs, base_cell.common_scs, base_cell.common_scs, ss0_idx, cs0_idx);
-    if (not ssb_coreset0_freq_loc.has_value()) {
-      fmt::print("Unable to derive a valid SSB pointA and k_SSB for CORESET#0 index={}, SearchSpace#0 index={} and "
-                 "cell bandwidth={}Mhz\n",
-                 cs0_idx,
-                 ss0_idx,
-                 fmt::underlying(base_cell.channel_bw_mhz));
-      return false;
+    const bool has_loc = ssb_coreset0_freq_loc.has_value();
+    bool       desc_not_reserved = false;
+    unsigned   desc_nof_symb     = 0;
+    if (has_loc) {
+      const pdcch_type0_css_coreset_description desc = srsran::pdcch_type0_css_coreset_get(
+          band, base_cell.common_scs, base_cell.common_scs, cs0_idx, ssb_coreset0_freq_loc->k_ssb.to_uint());
+      desc_not_reserved = desc.pattern != PDCCH_TYPE0_CSS_CORESET_RESERVED.pattern;
+      desc_nof_symb     = desc.nof_symb_coreset;
     }
-    const pdcch_type0_css_coreset_description desc = srsran::pdcch_type0_css_coreset_get(
-        band, base_cell.common_scs, base_cell.common_scs, cs0_idx, ssb_coreset0_freq_loc->k_ssb.to_uint());
-    if (desc.pattern != PDCCH_TYPE0_CSS_CORESET_RESERVED.pattern and desc.nof_symb_coreset == 3) {
-      fmt::print("CORESET duration of 3 OFDM symbols corresponding to CORESET#0 index={} is not supported\n", cs0_idx);
-      return false;
-    }
-    if (base_cell.pdcch_cfg.common.max_coreset0_duration.has_value() and
-        desc.pattern != PDCCH_TYPE0_CSS_CORESET_RESERVED.pattern and
-        desc.nof_symb_coreset > base_cell.pdcch_cfg.common.max_coreset0_duration.value()) {
-      fmt::print("Configured CORESET#0 index={} results in duration={} > maximum CORESET#0 duration configured={}. "
-                 "Try increasing maximum CORESET#0 duration or pick another CORESET#0 index\n",
-                 cs0_idx,
-                 desc.nof_symb_coreset,
-                 base_cell.pdcch_cfg.common.max_coreset0_duration.value());
+    srsran_apps_zig_du_high_pdcch_coreset0_params cs0_params{};
+    cs0_params.has_freq_loc              = has_loc ? 1U : 0U;
+    cs0_params.has_max_coreset0_duration =
+        base_cell.pdcch_cfg.common.max_coreset0_duration.has_value() ? 1U : 0U;
+    cs0_params.max_coreset0_duration     = base_cell.pdcch_cfg.common.max_coreset0_duration.value_or(0);
+    cs0_params.desc_not_reserved         = desc_not_reserved ? 1U : 0U;
+    cs0_params.desc_nof_symb_coreset     = desc_nof_symb;
+    srsran_apps_zig_du_high_pdcch_coreset0_result cs0_result{};
+    if (srsran_apps_zig_validate_du_high_pdcch_coreset0(&cs0_params, &cs0_result) == 0) {
+      switch (cs0_result.code) {
+        case 1:
+          fmt::print("Unable to derive a valid SSB pointA and k_SSB for CORESET#0 index={}, SearchSpace#0 index={} and "
+                     "cell bandwidth={}Mhz\n",
+                     cs0_idx,
+                     ss0_idx,
+                     fmt::underlying(base_cell.channel_bw_mhz));
+          break;
+        case 2:
+          fmt::print("CORESET duration of 3 OFDM symbols corresponding to CORESET#0 index={} is not supported\n",
+                     cs0_idx);
+          break;
+        case 3:
+          fmt::print("Configured CORESET#0 index={} results in duration={} > maximum CORESET#0 duration configured={}. "
+                     "Try increasing maximum CORESET#0 duration or pick another CORESET#0 index\n",
+                     cs0_idx,
+                     desc_nof_symb,
+                     base_cell.pdcch_cfg.common.max_coreset0_duration.value());
+          break;
+        default:
+          break;
+      }
       return false;
     }
   }
@@ -883,26 +901,7 @@ static bool validate_pusch_cell_unit_config(const du_high_unit_pusch_config& con
 
 #endif
 
-#ifdef SRSRAN_USE_ZIG_APPS
-static bool validate_ntn_config(const ntn_config& ntn_cfg)
-{
-  const auto* ecef = std::get_if<ecef_coordinates_t>(&ntn_cfg.ephemeris_info);
-  if (ecef == nullptr) {
-    return true;
-  }
-  if (srsran_apps_zig_validate_du_high_ntn_config(1,
-                                                  ecef->position_x,
-                                                  ecef->position_y,
-                                                  ecef->position_z,
-                                                  ecef->velocity_vx,
-                                                  ecef->velocity_vy,
-                                                  ecef->velocity_vz) != 0) {
-    return true;
-  }
-  fmt::print("Ephemeris info has to be provided (in ECEF State Vector or ECI Orbital Elements format).\n");
-  return false;
-}
-#else
+#ifndef SRSRAN_USE_ZIG_APPS
 static bool validate_ntn_config(const ntn_config& ntn_cfg)
 {
   bool valid = true;
@@ -926,6 +925,74 @@ static bool validate_pucch_cell_unit_config(const du_high_unit_base_cell_config&
                                             unsigned                             nof_crbs)
 {
   const du_high_unit_pucch_config& pucch_cfg = config.pucch_cfg;
+#ifdef SRSRAN_USE_ZIG_APPS
+  srsran_apps_zig_du_high_pucch_early_params params{};
+  params.csi_rs_enabled                  = config.csi_cfg.csi_rs_enabled ? 1U : 0U;
+  params.nof_cell_csi_resources          = pucch_cfg.nof_cell_csi_resources;
+  params.slots_per_subframe              = get_nof_slots_per_subframe(scs_common);
+  params.sr_period_msec                  = pucch_cfg.sr_period_msec;
+  params.has_ntn_cfg                     = config.ntn_cfg.has_value() ? 1U : 0U;
+  if (config.ntn_cfg.has_value()) {
+    if (const auto* ecef = std::get_if<ecef_coordinates_t>(&config.ntn_cfg->ephemeris_info)) {
+      params.ntn_is_ecef    = 1U;
+      params.ntn_position_x = ecef->position_x;
+      params.ntn_position_y = ecef->position_y;
+      params.ntn_position_z = ecef->position_z;
+      params.ntn_velocity_vx = ecef->velocity_vx;
+      params.ntn_velocity_vy = ecef->velocity_vy;
+      params.ntn_velocity_vz = ecef->velocity_vz;
+    }
+  }
+  params.scs                          = static_cast<uint32_t>(scs_common);
+  params.res_set_size                 = pucch_cfg.res_set_size;
+  params.nof_cell_res_set_configs     = pucch_cfg.nof_cell_res_set_configs;
+  params.nof_cell_sr_resources        = pucch_cfg.nof_cell_sr_resources;
+  params.has_pucch_resource_common    = pucch_cfg.pucch_resource_common.has_value() ? 1U : 0U;
+  params.pucch_resource_common        = pucch_cfg.pucch_resource_common.value_or(0);
+  params.f0f1_format                  = static_cast<uint32_t>(pucch_f0f1_format(pucch_cfg.formats));
+
+  srsran_apps_zig_du_high_pucch_early_result result{};
+  if (srsran_apps_zig_validate_du_high_pucch_early(&params, &result) == 0) {
+    switch (result.code) {
+      case 1:
+        fmt::print("Number of PUCCH Format 2/3/4 cell resources for CSI must be zero when CSI-RS and CSI report are "
+                   "disabled.\n");
+        break;
+      case 2:
+        fmt::print("Number of PUCCH Format 2/3/4 cell resources for CSI must be greater than 0 when CSI-RS and CSI "
+                   "report are enabled.\n");
+        break;
+      case 3:
+        fmt::print("SR period (i.e., {}ms) times the number of slots per subframe (i.e., {}) must be an integer number "
+                   "of slots.\n",
+                   pucch_cfg.sr_period_msec,
+                   get_nof_slots_per_subframe(scs_common));
+        break;
+      case 4:
+        fmt::print("Ephemeris info has to be provided (in ECEF State Vector or ECI Orbital Elements format).\n");
+        break;
+      case 5:
+        fmt::print("SR period of {}ms (i.e. {} slots) is not valid for {}kHz SCS.\n",
+                   pucch_cfg.sr_period_msec,
+                   result.sr_period_slots,
+                   scs_to_khz(scs_common));
+        break;
+      case 6:
+        fmt::print("With the given PUCCH parameters, the number of PUCCH resources per cell exceeds the limit={}.\n",
+                   pucch_constants::MAX_NOF_CELL_PUCCH_RESOURCES);
+        break;
+      case 7:
+        fmt::print("When using PUCCH Format 0, the valid values for pucch_resource_common are {{0, 1, 2}}.\n");
+        break;
+      case 8:
+        fmt::print("When using PUCCH Format 1, the valid values for pucch_resource_common are {{3, ..., 15}}.\n");
+        break;
+      default:
+        break;
+    }
+    return false;
+  }
+#else
   if (not config.csi_cfg.csi_rs_enabled and pucch_cfg.nof_cell_csi_resources > 0) {
     fmt::print(
         "Number of PUCCH Format 2/3/4 cell resources for CSI must be zero when CSI-RS and CSI report are disabled.\n");
@@ -996,6 +1063,8 @@ static bool validate_pucch_cell_unit_config(const du_high_unit_base_cell_config&
       return false;
     }
   }
+
+#endif
 
   // The number of symbols reserved for PUCCH depends on whether the GNB uses (periodic) Sounding Reference Signals
   // (SRS).

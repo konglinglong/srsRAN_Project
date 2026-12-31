@@ -760,6 +760,53 @@ int32_t srsran_apps_zig_validate_du_high_pdcch_dedicated(
     const srsran_apps_zig_du_high_pdcch_dedicated_params* params,
     srsran_apps_zig_du_high_pdcch_dedicated_result*       result);
 
+/* DU-high PUCCH early and PDCCH CORESET#0 validation. */
+typedef struct {
+    uint32_t csi_rs_enabled;
+    uint32_t nof_cell_csi_resources;
+    uint32_t slots_per_subframe;
+    float    sr_period_msec;
+    uint32_t has_ntn_cfg;
+    uint32_t ntn_is_ecef;
+    double   ntn_position_x;
+    double   ntn_position_y;
+    double   ntn_position_z;
+    double   ntn_velocity_vx;
+    double   ntn_velocity_vy;
+    double   ntn_velocity_vz;
+    uint32_t scs;
+    uint32_t res_set_size;
+    uint32_t nof_cell_res_set_configs;
+    uint32_t nof_cell_sr_resources;
+    uint32_t has_pucch_resource_common;
+    uint32_t pucch_resource_common;
+    uint32_t f0f1_format;
+} srsran_apps_zig_du_high_pucch_early_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t sr_period_slots;
+} srsran_apps_zig_du_high_pucch_early_result;
+
+int32_t srsran_apps_zig_validate_du_high_pucch_early(const srsran_apps_zig_du_high_pucch_early_params* params,
+                                                     srsran_apps_zig_du_high_pucch_early_result*      result);
+
+typedef struct {
+    uint32_t has_freq_loc;
+    uint32_t has_max_coreset0_duration;
+    uint32_t max_coreset0_duration;
+    uint32_t desc_not_reserved;
+    uint32_t desc_nof_symb_coreset;
+} srsran_apps_zig_du_high_pdcch_coreset0_params;
+
+typedef struct {
+    uint32_t code;
+} srsran_apps_zig_du_high_pdcch_coreset0_result;
+
+int32_t srsran_apps_zig_validate_du_high_pdcch_coreset0(
+    const srsran_apps_zig_du_high_pdcch_coreset0_params* params,
+    srsran_apps_zig_du_high_pdcch_coreset0_result*       result);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 

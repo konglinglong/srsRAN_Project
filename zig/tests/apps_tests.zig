@@ -1575,3 +1575,85 @@ test "M11 DU high base-cell, ARFCN and PDCCH validation" {
     pdcch.dci_format_0_1_and_1_1 = 0;
     try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_pdcch_dedicated(&pdcch, &pdcch_res));
 }
+
+test "M11 DU high PUCCH early and PDCCH CORESET#0 validation" {
+    var pucch = apps.DuHighPucchEarlyParams{
+        .csi_rs_enabled = 1,
+        .nof_cell_csi_resources = 8,
+        .slots_per_subframe = 1,
+        .sr_period_msec = 20.0,
+        .has_ntn_cfg = 0,
+        .ntn_is_ecef = 0,
+        .ntn_position_x = 0.0,
+        .ntn_position_y = 0.0,
+        .ntn_position_z = 0.0,
+        .ntn_velocity_vx = 0.0,
+        .ntn_velocity_vy = 0.0,
+        .ntn_velocity_vz = 0.0,
+        .scs = 0,
+        .res_set_size = 8,
+        .nof_cell_res_set_configs = 2,
+        .nof_cell_sr_resources = 8,
+        .has_pucch_resource_common = 1,
+        .pucch_resource_common = 3,
+        .f0f1_format = 1,
+    };
+    var pucch_res: apps.DuHighPucchEarlyResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_pucch_early(&pucch, &pucch_res));
+    try std.testing.expectEqual(@as(u32, 20), pucch_res.sr_period_slots);
+    pucch.csi_rs_enabled = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pucch_early(&pucch, &pucch_res));
+    try std.testing.expectEqual(@as(u32, 1), pucch_res.code);
+    pucch.csi_rs_enabled = 1;
+    pucch.nof_cell_csi_resources = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pucch_early(&pucch, &pucch_res));
+    try std.testing.expectEqual(@as(u32, 2), pucch_res.code);
+    pucch.nof_cell_csi_resources = 8;
+    pucch.sr_period_msec = 2.5;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pucch_early(&pucch, &pucch_res));
+    try std.testing.expectEqual(@as(u32, 3), pucch_res.code);
+    pucch.sr_period_msec = 3.0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pucch_early(&pucch, &pucch_res));
+    try std.testing.expectEqual(@as(u32, 5), pucch_res.code);
+    pucch.sr_period_msec = 20.0;
+    pucch.has_ntn_cfg = 1;
+    pucch.ntn_is_ecef = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pucch_early(&pucch, &pucch_res));
+    try std.testing.expectEqual(@as(u32, 4), pucch_res.code);
+    pucch.has_ntn_cfg = 0;
+    pucch.ntn_is_ecef = 0;
+    pucch.res_set_size = 100;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pucch_early(&pucch, &pucch_res));
+    try std.testing.expectEqual(@as(u32, 6), pucch_res.code);
+    pucch.res_set_size = 8;
+    pucch.f0f1_format = 0;
+    pucch.pucch_resource_common = 3;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pucch_early(&pucch, &pucch_res));
+    try std.testing.expectEqual(@as(u32, 7), pucch_res.code);
+    pucch.f0f1_format = 1;
+    pucch.pucch_resource_common = 2;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pucch_early(&pucch, &pucch_res));
+    try std.testing.expectEqual(@as(u32, 8), pucch_res.code);
+
+    var cs0 = apps.DuHighPdcchCoreset0Params{
+        .has_freq_loc = 1,
+        .has_max_coreset0_duration = 0,
+        .max_coreset0_duration = 0,
+        .desc_not_reserved = 1,
+        .desc_nof_symb_coreset = 2,
+    };
+    var cs0_res: apps.DuHighPdcchCoreset0Result = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_pdcch_coreset0(&cs0, &cs0_res));
+    cs0.has_freq_loc = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdcch_coreset0(&cs0, &cs0_res));
+    try std.testing.expectEqual(@as(u32, 1), cs0_res.code);
+    cs0.has_freq_loc = 1;
+    cs0.desc_nof_symb_coreset = 3;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdcch_coreset0(&cs0, &cs0_res));
+    try std.testing.expectEqual(@as(u32, 2), cs0_res.code);
+    cs0.desc_nof_symb_coreset = 4;
+    cs0.has_max_coreset0_duration = 1;
+    cs0.max_coreset0_duration = 2;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdcch_coreset0(&cs0, &cs0_res));
+    try std.testing.expectEqual(@as(u32, 3), cs0_res.code);
+}
