@@ -104,6 +104,19 @@ test "M9 PHY low-PAPR sequence argument helpers" {
     try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_low_papr_arg(31, 0, 0, &arg36, 31));
 }
 
+test "M9 PHY PRACH threshold flag helpers" {
+    // rx=1, scs=kHz1_25(4), format=zero(0), zcz=0, combine=true -> orange (1)
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_prach_threshold_flag(1, 4, 0, 0, 1));
+    // rx=1, same format/zcz=14 -> red (0)
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_prach_threshold_flag(1, 4, 0, 14, 1));
+    // rx=2, same -> green (2)
+    try std.testing.expectEqual(@as(i32, 2), phy.srsran_phy_zig_prach_threshold_flag(2, 4, 0, 0, 1));
+    // Unsupported rx ports or combine_symbols=false -> red.
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_prach_threshold_flag(3, 4, 0, 0, 1));
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_prach_threshold_flag(1, 4, 0, 0, 0));
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_prach_threshold_flag(1000, 4, 0, 0, 1));
+}
+
 test "M9 PHY PUCCH validator helpers" {
     const base = phy.PucchValidatorParams{
         .bwp_start_rb = 0,

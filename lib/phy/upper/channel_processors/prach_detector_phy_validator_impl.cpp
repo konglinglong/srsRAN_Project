@@ -31,6 +31,9 @@
 #include "prach_detector_generic_thresholds.h"
 #include "srsran/phy/upper/channel_processors/prach_detector_phy_validator.h"
 #include "fmt/format.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 using namespace srsran;
 
@@ -39,6 +42,22 @@ error_type<std::string> srsran::validate_prach_detector_phy(prach_format_type   
                                                             unsigned                 zero_correlation_zone,
                                                             unsigned                 nof_rx_ports)
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  int flag = srsran_phy_zig_prach_threshold_flag(nof_rx_ports,
+                                                 static_cast<uint32_t>(scs),
+                                                 static_cast<uint32_t>(format),
+                                                 zero_correlation_zone,
+                                                 1);
+  if (flag == 0) {
+    return make_unexpected(fmt::format(
+        "The PRACH detector does not support the configuration {{Format {}, ZCZ {}, SCS {}, Rx ports {}}}.\n",
+        to_string(format),
+        zero_correlation_zone,
+        to_string(scs),
+        nof_rx_ports));
+  }
+  return default_success_t();
+#else
   detail::threshold_params th_params;
   th_params.nof_rx_ports          = nof_rx_ports;
   th_params.scs                   = scs;
@@ -58,4 +77,5 @@ error_type<std::string> srsran::validate_prach_detector_phy(prach_format_type   
   }
 
   return default_success_t();
+#endif
 }

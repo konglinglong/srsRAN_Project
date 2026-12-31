@@ -32,6 +32,11 @@ add_library(srsran_prach_detector STATIC
         prach_detector_phy_validator_impl.cpp)
 target_link_libraries(srsran_prach_detector srsran_ran srsvec)
 
+if (ENABLE_ZIG_PHY)
+    target_compile_definitions(srsran_prach_detector PRIVATE SRSRAN_USE_ZIG_PHY)
+    target_link_libraries(srsran_prach_detector srsran_phy_zig)
+endif()
+
 add_library(srsran_channel_processors STATIC channel_processor_factories.cpp)
 target_link_libraries(srsran_channel_processors
         srsran_channel_coding

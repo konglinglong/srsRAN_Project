@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 const std = @import("std");
+const prach_thresholds = @import("prach_thresholds.zig");
 
 const llr_max: i32 = 120;
 const llr_inf: i32 = 127;
@@ -664,6 +665,22 @@ pub export fn srsran_phy_zig_pusch_validate(params: ?*const PuschValidatorParams
     }
     if (p.dc_position_present != 0 and p.dc_position >= p.ce_nof_prb * 12) return 18;
     return 0;
+}
+
+pub export fn srsran_phy_zig_prach_threshold_flag(
+    nof_rx_ports: u32,
+    scs: u32,
+    format: u32,
+    zero_correlation_zone: u32,
+    combine_symbols: c_int,
+) callconv(.c) i32 {
+    return @intCast(prach_thresholds.thresholdFlag(
+        nof_rx_ports,
+        scs,
+        format,
+        zero_correlation_zone,
+        combine_symbols != 0,
+    ));
 }
 
 pub const PucchValidatorParams = extern struct {

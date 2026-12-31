@@ -104,6 +104,12 @@ typedef struct {
     float    effective_code_rate;
 } srsran_phy_zig_pucch_validator_params;
 
+int32_t srsran_phy_zig_prach_threshold_flag(uint32_t nof_rx_ports,
+                                            uint32_t scs,
+                                            uint32_t format,
+                                            uint32_t zero_correlation_zone,
+                                            int      combine_symbols);
+
 int32_t srsran_phy_zig_pucch_validate_format0(const srsran_phy_zig_pucch_validator_params* params);
 int32_t srsran_phy_zig_pucch_validate_format1(const srsran_phy_zig_pucch_validator_params* params);
 int32_t srsran_phy_zig_pucch_validate_format2(const srsran_phy_zig_pucch_validator_params* params);
