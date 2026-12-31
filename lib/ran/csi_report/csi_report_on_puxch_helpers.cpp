@@ -27,6 +27,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -150,6 +153,7 @@ ri_li_cqi_cri_sizes srsran::get_ri_li_cqi_cri_sizes(pmi_codebook_type        pmi
 #endif
 }
 
+#ifndef SRSRAN_USE_ZIG_RAN
 namespace {
 
 /// Collects PMI sizes.
@@ -189,6 +193,8 @@ csi_report_get_pmi_sizes_typeI_single_panel_mode1(unsigned                 N1,
 
   report_error("Unhandled case with ri={} nof_csi_rs_antenna_ports={} N2={}.", ri, nof_csi_rs_antenna_ports, N2);
 }
+
+#endif
 
 #ifndef SRSRAN_USE_ZIG_RAN
 /// Gets PMI field bit-width for TypeI-SinglePanel and two port.
@@ -262,14 +268,32 @@ unsigned srsran::csi_report_get_size_pmi(pmi_codebook_type codebook, csi_report_
 csi_report_data::wideband_cqi_type srsran::csi_report_unpack_wideband_cqi(csi_report_packed packed)
 {
   srsran_assert(packed.size() == 4, "Packed size (i.e., {}) must be 4 bits.", packed.size());
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint32_t  value = 0;
+  const int rc    = srsran_ran_zig_csi_report_extract_bits(packed.to_uint64(), static_cast<uint32_t>(packed.size()), 0, 4, &value);
+  srsran_assert(rc == 0, "Invalid CSI wideband CQI unpack.");
+  return value;
+#else
   return packed.extract(0, 4);
+#endif
 }
 
 /// Unpacks PMI for TypeI-SinglePort and two ports.
 static csi_report_pmi csi_report_unpack_pmi_two_antenna_port(const csi_report_packed& packed)
 {
   csi_report_pmi::two_antenna_port result;
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint32_t  pmi_size = 0;
+  const int rc = srsran_ran_zig_csi_report_extract_bits(packed.to_uint64(),
+                                                        static_cast<uint32_t>(packed.size()),
+                                                        0,
+                                                        static_cast<uint32_t>(packed.size()),
+                                                        &pmi_size);
+  srsran_assert(rc == 0, "Invalid two-port PMI unpack.");
+  result.pmi = pmi_size;
+#else
   result.pmi = packed.extract(0, packed.size());
+#endif
 
   return csi_report_pmi{result};
 }
@@ -279,6 +303,34 @@ static csi_report_pmi csi_report_unpack_pmi_typeI_single_panel_4ports_mode1(cons
                                                                             unsigned nof_csi_rs_antenna_ports,
                                                                             csi_report_data::ri_type ri)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_csi_pmi_typeI_unpack_result zig_result{};
+  const int rc = srsran_ran_zig_csi_report_unpack_pmi_typeI_4ports(packed.to_uint64(),
+                                                                   static_cast<uint32_t>(packed.size()),
+                                                                   static_cast<uint8_t>(ri.value()),
+                                                                   &zig_result);
+  if (rc == 2) {
+    srsran_assert(false,
+                  "Packet input size (i.e., {}) does not match with the fields size (i.e., {}).",
+                  packed.size(),
+                  zig_result.field_size);
+  }
+  if (rc == 3) {
+    report_error("Unhandled case with ri={} nof_csi_rs_antenna_ports={} N2={}.",
+                 ri,
+                 nof_csi_rs_antenna_ports,
+                 1U);
+  }
+  srsran_assert(rc == 0, "Invalid TypeI PMI unpack (error code {}).", rc);
+  csi_report_pmi::typeI_single_panel_4ports_mode1 result;
+  result.i_1_1 = zig_result.i_1_1;
+  if (zig_result.has_i_1_3 != 0) {
+    result.i_1_3.emplace(zig_result.i_1_3);
+  }
+  result.i_2 = zig_result.i_2;
+  return csi_report_pmi{result};
+#else
+
   unsigned                                        count = 0;
   csi_report_pmi::typeI_single_panel_4ports_mode1 result;
 
@@ -310,6 +362,7 @@ static csi_report_pmi csi_report_unpack_pmi_typeI_single_panel_4ports_mode1(cons
                 count);
 
   return csi_report_pmi{result};
+#endif
 }
 
 /// Unpacks PMI.
@@ -333,6 +386,31 @@ srsran::csi_report_unpack_pmi(const csi_report_packed& packed, pmi_codebook_type
 csi_report_data::ri_type srsran::csi_report_unpack_ri(const csi_report_packed&   ri_packed,
                                                       const ri_restriction_type& ri_restriction)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint8_t restriction_mask = 0;
+  for (unsigned i = 0; i != ri_restriction.size() && i != 8; ++i) {
+    if (ri_restriction.test(i)) {
+      restriction_mask |= static_cast<uint8_t>(1U << i);
+    }
+  }
+  uint8_t   ri        = 1;
+  uint32_t  packed_ri = 0;
+  const uint64_t raw_bits = ri_packed.empty() ? 0ULL : ri_packed.to_uint64();
+  const int rc = srsran_ran_zig_csi_report_unpack_ri(raw_bits,
+                                                     static_cast<uint32_t>(ri_packed.size()),
+                                                            restriction_mask,
+                                                            static_cast<uint32_t>(ri_restriction.count()),
+                                                            &ri,
+                                                            &packed_ri);
+  if (rc == 1) {
+    srsran_assert(false,
+                  "Packed RI, i.e., {}, is out of bounds given the number of allowed rank values, i.e., {}.",
+                  packed_ri,
+                  ri_restriction.count());
+  }
+  srsran_assert(rc == 0, "Invalid CSI RI unpack (error code {}).", rc);
+  return ri;
+#else
   unsigned ri = 1;
   if (!ri_packed.empty()) {
     ri = ri_packed.extract(0, ri_packed.size());
@@ -345,4 +423,5 @@ csi_report_data::ri_type srsran::csi_report_unpack_ri(const csi_report_packed&  
     ri = ri_restriction.get_bit_positions()[ri] + 1;
   }
   return ri;
+#endif
 }

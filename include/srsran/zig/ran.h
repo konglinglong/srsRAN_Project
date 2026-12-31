@@ -827,6 +827,30 @@ int srsran_ran_zig_csi_report_pusch_size(uint8_t pmi_codebook,
                                           uint32_t nof_csi_rs_resources,
                                           struct srsran_ran_zig_csi_report_pusch_size_result* out);
 
+/* CSI report on PUXCH unpack helpers (TS38.212 6.3.1.1.2). */
+struct srsran_ran_zig_csi_pmi_typeI_unpack_result {
+    uint32_t i_1_1;
+    uint32_t i_1_3;
+    uint32_t i_2;
+    uint32_t has_i_1_3;
+    uint32_t field_size;
+};
+int srsran_ran_zig_csi_report_extract_bits(uint64_t raw_bits,
+                                            uint32_t packed_size,
+                                            uint32_t start,
+                                            uint32_t nof_bits,
+                                            uint32_t* out_value);
+int srsran_ran_zig_csi_report_unpack_pmi_typeI_4ports(uint64_t raw_bits,
+                                                       uint32_t packed_size,
+                                                       uint8_t ri,
+                                                       struct srsran_ran_zig_csi_pmi_typeI_unpack_result* out);
+int srsran_ran_zig_csi_report_unpack_ri(uint64_t raw_bits,
+                                         uint32_t packed_size,
+                                         uint8_t restriction_mask,
+                                         uint32_t restriction_count,
+                                         uint8_t* out_ri,
+                                         uint32_t* out_packed_ri);
+
 #ifdef __cplusplus
 }
 #endif

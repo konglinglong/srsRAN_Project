@@ -4792,3 +4792,114 @@ pub export fn srsran_ran_zig_csi_report_pusch_size(
     }
     return 0;
 }
+
+fn csiExtractBits(raw_bits: u64, start: u32, nof_bits: u32) u32 {
+    if (nof_bits == 0) return 0;
+    var value: u32 = 0;
+    var bit_index: u32 = 0;
+    while (bit_index < nof_bits) : (bit_index += 1) {
+        const raw_pos = start + bit_index;
+        if (((raw_bits >> @intCast(raw_pos)) & 1) != 0) {
+            value |= @as(u32, 1) << @intCast(nof_bits - 1 - bit_index);
+        }
+    }
+    return value;
+}
+
+/// Returns 0 success, 1 range error.
+pub export fn srsran_ran_zig_csi_report_extract_bits(
+    raw_bits: u64,
+    packed_size: u32,
+    start: u32,
+    nof_bits: u32,
+    out_opt: ?*u32,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 1;
+    if (nof_bits > 32) return 1;
+    if (@as(u64, start) + @as(u64, nof_bits) > packed_size) return 1;
+    out.* = csiExtractBits(raw_bits, start, nof_bits);
+    return 0;
+}
+
+pub const CsiPmiTypeIUnpackResult = extern struct {
+    i_1_1: u32,
+    i_1_3: u32,
+    i_2: u32,
+    has_i_1_3: u32,
+    field_size: u32,
+};
+
+/// Returns 0 success, 2 packed size mismatch, 3 invalid/unhandled RI.
+pub export fn srsran_ran_zig_csi_report_unpack_pmi_typeI_4ports(
+    raw_bits: u64,
+    packed_size: u32,
+    ri: u8,
+    out_opt: ?*CsiPmiTypeIUnpackResult,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 3;
+    out.* = std.mem.zeroes(CsiPmiTypeIUnpackResult);
+    var i13_width: u32 = 0;
+    var i2_width: u32 = 1;
+    var has_i13 = false;
+    if (ri == 1) {
+        i2_width = 2;
+    } else if (ri == 2) {
+        i13_width = 1;
+        i2_width = 1;
+        has_i13 = true;
+    } else if (ri == 3 or ri == 4) {
+        i13_width = 0;
+        i2_width = 1;
+        has_i13 = true;
+    } else {
+        return 3;
+    }
+    var count: u32 = 0;
+    const i_1_1 = csiExtractBits(raw_bits, count, 3);
+    count += 3;
+    const i_1_3 = csiExtractBits(raw_bits, count, i13_width);
+    count += i13_width;
+    const i_2 = csiExtractBits(raw_bits, count, i2_width);
+    count += i2_width;
+    out.field_size = count;
+    if (count != packed_size) return 2;
+    out.i_1_1 = i_1_1;
+    out.i_1_3 = i_1_3;
+    out.i_2 = i_2;
+    out.has_i_1_3 = if (has_i13) 1 else 0;
+    return 0;
+}
+
+/// Unpacks RI given packed RI bits and RI restriction mask. Returns 0 success, 1 packed RI out of bounds.
+pub export fn srsran_ran_zig_csi_report_unpack_ri(
+    raw_bits: u64,
+    packed_size: u32,
+    restriction_mask: u8,
+    restriction_count: u32,
+    out_ri_opt: ?*u8,
+    out_packed_ri_opt: ?*u32,
+) callconv(.c) c_int {
+    const out_ri = out_ri_opt orelse return 1;
+    const out_packed_ri = out_packed_ri_opt orelse return 1;
+    if (packed_size == 0) {
+        out_ri.* = 1;
+        out_packed_ri.* = 0;
+        return 0;
+    }
+    if (packed_size > 32) return 1;
+    const packed_ri = csiExtractBits(raw_bits, 0, packed_size);
+    out_packed_ri.* = packed_ri;
+    if (packed_ri >= restriction_count) return 1;
+    var seen: u32 = 0;
+    var bit_pos: u32 = 0;
+    while (bit_pos < 8) : (bit_pos += 1) {
+        if (((restriction_mask >> @intCast(bit_pos)) & 1) != 0) {
+            if (seen == packed_ri) {
+                out_ri.* = @intCast(bit_pos + 1);
+                return 0;
+            }
+            seen += 1;
+        }
+    }
+    return 1;
+}

@@ -1231,3 +1231,44 @@ test "M11 CSI report PUSCH size" {
     try std.testing.expectEqual(@as(u32, 8), res.part1_size);
     try std.testing.expectEqual(@as(u32, 0), res.has_part2_entry);
 }
+
+test "M11 CSI report PUXCH unpack helpers" {
+    var value: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_extract_bits(0b0101, 4, 0, 4, &value));
+    try std.testing.expectEqual(@as(u32, 10), value);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_extract_bits(0b1110, 4, 1, 2, &value));
+    try std.testing.expectEqual(@as(u32, 3), value);
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_csi_report_extract_bits(0b1010, 4, 3, 2, &value));
+
+    var pmi: ran.CsiPmiTypeIUnpackResult = undefined;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_unpack_pmi_typeI_4ports(13, 5, 1, &pmi));
+    try std.testing.expectEqual(@as(u32, 5), pmi.i_1_1);
+    try std.testing.expectEqual(@as(u32, 0), pmi.has_i_1_3);
+    try std.testing.expectEqual(@as(u32, 2), pmi.i_2);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_unpack_pmi_typeI_4ports(14, 5, 2, &pmi));
+    try std.testing.expectEqual(@as(u32, 3), pmi.i_1_1);
+    try std.testing.expectEqual(@as(u32, 1), pmi.has_i_1_3);
+    try std.testing.expectEqual(@as(u32, 1), pmi.i_1_3);
+    try std.testing.expectEqual(@as(u32, 0), pmi.i_2);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_unpack_pmi_typeI_4ports(10, 4, 3, &pmi));
+    try std.testing.expectEqual(@as(u32, 2), pmi.i_1_1);
+    try std.testing.expectEqual(@as(u32, 1), pmi.has_i_1_3);
+    try std.testing.expectEqual(@as(u32, 0), pmi.i_1_3);
+    try std.testing.expectEqual(@as(u32, 1), pmi.i_2);
+    try std.testing.expectEqual(@as(c_int, 2), ran.srsran_ran_zig_csi_report_unpack_pmi_typeI_4ports(13, 4, 1, &pmi));
+    try std.testing.expectEqual(@as(c_int, 3), ran.srsran_ran_zig_csi_report_unpack_pmi_typeI_4ports(0, 0, 5, &pmi));
+
+    var ri: u8 = 0;
+    var packed_ri: u32 = 0;
+    // restriction mask bits 0,2,3 -> mask 0b1101, count 3
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_unpack_ri(0, 2, 0b1101, 3, &ri, &packed_ri));
+    try std.testing.expectEqual(@as(u8, 1), ri);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_unpack_ri(0b0010, 2, 0b1101, 3, &ri, &packed_ri));
+    try std.testing.expectEqual(@as(u8, 3), ri);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_unpack_ri(0b0001, 2, 0b1101, 3, &ri, &packed_ri));
+    try std.testing.expectEqual(@as(u8, 4), ri);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_unpack_ri(0, 0, 0, 0, &ri, &packed_ri));
+    try std.testing.expectEqual(@as(u8, 1), ri);
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_csi_report_unpack_ri(0b0011, 2, 0b1101, 3, &ri, &packed_ri));
+    try std.testing.expectEqual(@as(u32, 3), packed_ri);
+}
