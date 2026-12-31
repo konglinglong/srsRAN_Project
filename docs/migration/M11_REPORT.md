@@ -1,15 +1,15 @@
 # M11 完成报告：应用装配与 C++ 下线（应用层迁移切片）
 
-- 状态：**In Progress（未完成 M11 退出条件）**：应用层纯逻辑、配置准入（RU OFH/DU low/SDR RU/CU-UP/Split 6 O-DU low/CU-CP AMF 与 mobility、CU-CP QoS/PDCP/RLC 与安全算法偏好列/event-trigger report 转换、PSUP DL header 编解码、DU-low 配置翻译流水线计算与并发覆盖、DU-high cell/SRB/QoS RLC/TDD/SIB/slicing/test-mode/PRACH/NTN/cell aggregation/base-cell scalar/ARFCN-band/PDCCH/PUCCH early/resource computation/CORESET#0）、指标 helper、信号处理、进程生命周期 stop 循环与 cmdline 列表切分已迁入 Zig；`zig build gnb` 已改为不调用 CMake 的直接 C++/Zig 链接路径。但自研 C++ 应用装配/main/CLI11/YAML/unit 编排与核心 C++ 模块仍保留（约 1143 个自研 `.cpp`），尚未物理删除自研 C++ 模块。按 2026-12-31 策略，中间迭代不跑双 B210 长稳；当前 ZeroMQ/测试/回退/配置矩阵已通过，历史 `13669a3` 切片双 B210 32 分钟证据归档于 `results_b210_m11_stability_13669a3/`，最终双 B210 长稳待全部自研代码迁移到 Zig 后执行。
+- 状态：**In Progress（未完成 M11 退出条件）**：应用层纯逻辑、配置准入（RU OFH/DU low/SDR RU/CU-UP/Split 6 O-DU low/CU-CP AMF 与 mobility、CU-CP QoS/PDCP/RLC 校验与 QoS→PDCP/RLC 配置翻译、安全算法偏好列/event-trigger report 转换、PSUP DL header 编解码、DU-low 配置翻译流水线计算与并发覆盖、DU-high cell/SRB/QoS RLC/TDD/SIB/slicing/test-mode/PRACH/NTN/cell aggregation/base-cell scalar/ARFCN-band/PDCCH/PUCCH early/resource computation/CORESET#0）、指标 helper、信号处理、进程生命周期 stop 循环与 cmdline 列表切分已迁入 Zig；`zig build gnb` 已改为不调用 CMake 的直接 C++/Zig 链接路径。但自研 C++ 应用装配/main/CLI11/YAML/unit 编排与核心 C++ 模块仍保留（约 1143 个自研 `.cpp`），尚未物理删除自研 C++ 模块。按 2026-12-31 策略，中间迭代不跑双 B210 长稳；当前 ZeroMQ/测试/回退/配置矩阵已通过，历史 `13669a3` 切片双 B210 32 分钟证据归档于 `results_b210_m11_stability_13669a3/`，最终双 B210 长稳待全部自研代码迁移到 Zig 后执行。
 - 日期：2026-12-31
 - 分支：`zig-migration`
-- 代码提交：`13669a3`、`7f92e59`、`0b6d964`、`1d4a537`、`d2765a2`、`5463fef`、`9d539f4`、`5968a0b`、`53d0ec9`、`87f9690`、`686dd24`、`f54f536`、`9faf8a8`、`7d871bb`、`9d1a411`、`d553b1a`、`ebea6de`、`9db3f1b`、`5d2217d`（文档与验证证据单独提交）
-- 范围：CPU affinity 解析、RU OFH 应用配置校验与时序窗口转换、DU low/SDR RU/CU-UP/Split 6 O-DU low/CU-CP AMF/mobility/QoS(PDCP/RLC) 与安全算法偏好列/event-trigger report 转换、PSUP DL header 编解码、DU-low 配置翻译流水线计算与并发覆盖、DU-high cell/SRB/QoS RLC/TDD/SIB/slicing/test-mode/PRACH/NTN/cell aggregation/base-cell scalar/ARFCN-band/PDCCH/PUCCH early/resource computation/CORESET#0 应用配置校验、MAC 地址解析、gNB slicing 自动推导、应用资源使用/能耗指标计算、信号处理注册与状态机、生命周期 stop 循环、cmdline 列表切分，以及无 CMake 直接构建 gNB 的 manifest 构建驱动；新增 `zig/apps` 模块与 `srsran_apps_zig` 静态库
+- 代码提交：`13669a3`、`7f92e59`、`0b6d964`、`1d4a537`、`d2765a2`、`5463fef`、`9d539f4`、`5968a0b`、`53d0ec9`、`87f9690`、`686dd24`、`f54f536`、`9faf8a8`、`7d871bb`、`9d1a411`、`d553b1a`、`ebea6de`、`9db3f1b`、`5d2217d`、`dbc67cd`（文档与验证证据单独提交）
+- 范围：CPU affinity 解析、RU OFH 应用配置校验与时序窗口转换、DU low/SDR RU/CU-UP/Split 6 O-DU low/CU-CP AMF/mobility/QoS(PDCP/RLC) 校验与 QoS→PDCP/RLC 配置翻译、安全算法偏好列/event-trigger report 转换、PSUP DL header 编解码、DU-low 配置翻译流水线计算与并发覆盖、DU-high cell/SRB/QoS RLC/TDD/SIB/slicing/test-mode/PRACH/NTN/cell aggregation/base-cell scalar/ARFCN-band/PDCCH/PUCCH early/resource computation/CORESET#0 应用配置校验、MAC 地址解析、gNB slicing 自动推导、应用资源使用/能耗指标计算、信号处理注册与状态机、生命周期 stop 循环、cmdline 列表切分，以及无 CMake 直接构建 gNB 的 manifest 构建驱动；新增 `zig/apps` 模块与 `srsran_apps_zig` 静态库
 - 说明：M11 仍处于绞杀者迁移阶段；C++ 仍保留 `main`/CLI11、YAML 序列化、app unit 装配、第三方 UHD/DPDK/ZeroMQ 与 gNB 启动管线薄适配；这些保留项在 `M11_COVERAGE_REVIEW.md` 中逐项列明。M11 退出条件（仓库无自研 C++、最终双 B210 长稳等）**尚未满足**，不可宣称 M11 完成。
 
 ## 1. 边界与接线
 
-- 新增扁平 C ABI：`include/srsran/zig/apps.h`（50 个导出）；Zig 实现：`zig/apps/root.zig`；Zig 测试：`zig/tests/apps_tests.zig`；静态库：`libsrsran_apps_zig.a`。
+- 新增扁平 C ABI：`include/srsran/zig/apps.h`（51 个导出）；Zig 实现：`zig/apps/root.zig`；Zig 测试：`zig/tests/apps_tests.zig`；静态库：`libsrsran_apps_zig.a`。
 - 顶层 CMake 新增 `ENABLE_ZIG_APPS` / `SRSRAN_ZIG_APPS_LIB`；`build.zig` 增加 `apps` module/library/test、`test-fast`/`test` 依赖，以及 CMake configure 参数与库路径。
 - 目标接线：
   - `srsran_cpu_affinities_helper`、`srsran_split_7_2_app_unit_helpers`、`srsran_split_8_app_unit_helpers`、`srsran_o_du_low_unit_helpers`、`srsran_cu_up_app_unit`、`srsran_flexible_o_du_low_split_6`、`srsran_cu_cp_app_unit`、`srsran_du_high_unit_helpers`、`srsran_resource_usage_app_service`、`gnb`/`gnb_split_*`、`srsran_support` 通过 `SRSRAN_USE_ZIG_APPS` 接入，原 C++ 逻辑保留在 `#else`；
@@ -138,31 +138,37 @@
 - `lib/psup/psup_packing.cpp` 通过固定 14-byte 本地 header 与 Zig 导出交互，保留 `#else` 原始 `bit_encoder`/`bit_decoder` 实现；C++ 继续负责日志诊断与 `byte_buffer` 追加；
 - 新增 2 个 `srsran_up_zig_psup_*` 导出与 Zig 1 组测试；`psup_packing_test` 6/6 在 Zig ON 与 `ENABLE_ZIG_UP=OFF` fallback 均通过。
 
+### 2.20 CU-CP QoS→PDCP/RLC 配置翻译切片（`dbc67cd`）
+
+- **CU-CP QoS 配置翻译**：将 `am`/`um-bidir`/`um-unidir-ul`/`um-unidir-dl` RLC mode 映射、`tm` 及非法 mode 拒绝、PDCP TX/RX SN 大表校验（12/18）、discard timer 值表（10..1500/-1）、t-Reordering 值表（0..3000/-1）与状态标志/out-of-order 投影迁入 Zig；
+- C++ 适配器保留重复 5QI 检查与原 `report_error` 文本，使用 Zig 校验映射结果填充 `pdcp_config` 并保留 `#else` 原始实现；空 `qos_cfg` 默认列表路径暂留 C++ inline helper；
+- 新增 C ABI `srsran_apps_zig_translate_cu_cp_qos_item`；Zig 新增 1 组测试（apps 测试组 25），`cu_cp_config_validator_app_test` 追加 `qos_translation` C++ oracle（该目标共 11 项，Zig ON/fallback 均通过）。
+
 ## 3. 验证证据
 
 ### Zig 与 C++ 单测
 
 - `./scripts/zig-fast.sh build test-fast`：exit 0（Debug 与 `-Dtest-optimize=ReleaseSafe` 均通过）
-  - Zig 测试声明：**234/234**（原有 208 + `apps_tests.zig` 24 个测试组覆盖 50 个 apps 导出 + `config_tests.zig` 安全算法偏好列转换测试 + `up_tests.zig` PSUP DL header 编解码测试）
+  - Zig 测试声明：**235/235**（原有 208 + `apps_tests.zig` 25 个测试组覆盖 51 个 apps 导出 + `config_tests.zig` 安全算法偏好列转换测试 + `up_tests.zig` PSUP DL header 编解码测试）
 - `./scripts/zig-fast.sh build test`：**196/196** 通过
-- M11 回归 CTest（Zig ON）：**210/210** 通过（M10 OFH/RU/radio 159 项 + 既有 app 测试 7 项 + `du_low_and_ru_sdr_config_validator_test` 14 项（含 `du_low_config_translator_app_test` 2 项）+ `cu_up_and_split6_config_validator_test` 5 项 + `cu_cp_config_validator_app_test` 10 项 + `du_high_config_validator_app_test` 15 项）；另有 `psup_packing_test` 6/6 在 Zig ON/fallback 均通过
+- M11 回归 CTest（Zig ON）：**211/211** 通过（M10 OFH/RU/radio 159 项 + 既有 app 测试 7 项 + `du_low_and_ru_sdr_config_validator_test` 14 项（含 `du_low_config_translator_app_test` 2 项）+ `cu_up_and_split6_config_validator_test` 5 项 + `cu_cp_config_validator_app_test` 11 项 + `du_high_config_validator_app_test` 15 项）；另有 `psup_packing_test` 6/6 在 Zig ON/fallback 均通过
 - 回退路径（全 `ENABLE_ZIG_*=OFF`，含 `ENABLE_ZIG_APPS=OFF`）：
   - 受影响目标（`srsran_support`、`srsran_cpu_affinities_helper`、`srsran_split_7_2_app_unit_helpers`、`srsran_split_8_app_unit_helpers`、`srsran_o_du_low_unit_helpers`、`srsran_cu_up_app_unit`、`srsran_flexible_o_du_low_split_6`、`srsran_cu_cp_app_unit`、`srsran_du_high_unit_helpers`、`srsran_resource_usage_app_service`、`gnb`、新测试目标等）构建 **exit 0**；
-  - app 相关测试在 fallback 下 **50/50** 通过。
-- 配置解析兼容：`zig-out/bin/gnb`（直接构建）与 `build-zig/cmake-fallback/apps/gnb/gnb`（all Zig OFF）对 `configs/*.yml|yaml` + `gnb_zmq_info.yaml` + `gnb_b210_n3.yaml` 共 **32/32** 运行 `--dryrun`，退出码与 stdout/stderr 完全一致（`results_zmq/m11_final19/config_matrix.txt`）。
+  - app 相关测试在 fallback 下 **51/51** 通过（叠加 PSUP 后合计 57/57）。
+- 配置解析兼容：`zig-out/bin/gnb`（直接构建）与 `build-zig/cmake-fallback/apps/gnb/gnb`（all Zig OFF）对 `configs/*.yml|yaml` + `gnb_zmq_info.yaml` + `gnb_b210_n3.yaml` 共 **32/32** 运行 `--dryrun`，退出码与 stdout/stderr 完全一致（`results_zmq/m11_final20/config_matrix.txt`）。
 - 信号处理分发：独立 C 驱动测试注册 interrupt 处理后 `raise(SIGTERM)`，接收 `received_signal=15 expected=15`，exit 0（`results_zmq/m11_final1/signal_dispatch.log`）。
 - ASAN+UBSAN（`build-zig/cmake-asan`）：早期新增 `worker_manager_cpu_affinity_test` 与 `ru_ofh_config_validator_app_test` rc=0、无 sanitizer 输出（`results_zmq/m11_final1/asan/`）；本轮新增配置校验 oracle 为纯标量/POD 路径，未重跑 sanitizer 套件。
 
 ### 构建与跨架构
 
-- `./scripts/zig-fast.sh build gnb`（`1d4a537` 起不再调用 CMake）：**exit 0**（1061 个 C++ 对象、192 个归档，gNB sha256 `0144bdb2...`，`zig-out/bin/gnb` 与 `build/apps/gnb/gnb` 一致）
+- `./scripts/zig-fast.sh build gnb`（`1d4a537` 起不再调用 CMake）：**exit 0**（1061 个 C++ 对象、192 个归档，gNB sha256 `a34886ed...`，`zig-out/bin/gnb` 与 `build/apps/gnb/gnb` 一致）
 - `./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu`：**exit 0**（交叉安装不触发 host 直接 gnb 构建）
 - 原生库恢复与 `build-zig/cmake-test` 重配置通过。
 
 ### 系统验证
 
-- ZeroMQ（`/data/workspace/srs/results_zmq/m11_final19/zmq/`，当前直接构建二进制 sha256 `0144bdb2...`）：通过：RACH、RRC Connected、PDU Session `10.45.1.2`、RRC NR reconfiguration 成功；三向 ping 5/5 0% 丢包；iPerf3 上行/下行 UDP 与 3 Mbps capacity 0% 丢包，上行 TCP receiver 51.4 Mbps；PUSCH `crc=OK 12072`、`crc=KO 0`。
-- 早期 ZeroMQ 回归保留：`results_zmq/m11_final1/zmq/`（crc=OK 11971、TCP 51.2 Mbps）、`results_zmq/m11_final2/zmq/`（7f92e59，crc=OK 12055、TCP 51.3 Mbps）、`results_zmq/m11_final4/zmq/`（0b6d964/1d4a537，crc=OK 12246、TCP 52.6 Mbps）与 `results_zmq/m11_final5/zmq/`（d2765a2，crc=OK 12171、TCP 51.7 Mbps）与 `results_zmq/m11_final6/zmq/`（5463fef，crc=OK 11958、TCP 50.7 Mbps）与 `results_zmq/m11_final7/zmq/`（9d539f4，crc=OK 11999、TCP 51.2 Mbps）与 `results_zmq/m11_final8/zmq/`（5968a0b，crc=OK 12069、TCP 51.3 Mbps）与 `results_zmq/m11_final9/zmq/`（53d0ec9，crc=OK 11962、TCP 50.8 Mbps）与 `results_zmq/m11_final10/zmq/`（87f9690，crc=OK 12054、TCP 51.1 Mbps）与 `results_zmq/m11_final11/zmq/`（686dd24，crc=OK 12292、TCP 52.6 Mbps）与 `results_zmq/m11_final12/zmq/`（f54f536，crc=OK 12325、TCP 53.0 Mbps）与 `results_zmq/m11_final13/zmq/`（9faf8a8，crc=OK 11820、TCP 49.9 Mbps）与 `results_zmq/m11_final14/zmq/`（7d871bb，crc=OK 12271、TCP 52.8 Mbps）与 `results_zmq/m11_final15/zmq/`（9d1a411，crc=OK 12191、TCP 52.0 Mbps）与 `results_zmq/m11_final16/zmq/`（d553b1a，crc=OK 11874、TCP 50.1 Mbps）与 `results_zmq/m11_final17/zmq/`（ebea6de，crc=OK 11938、TCP 50.5 Mbps）与 `results_zmq/m11_final18/zmq/`（9db3f1b，crc=OK 12538、TCP 54.8 Mbps）。
+- ZeroMQ（`/data/workspace/srs/results_zmq/m11_final20/zmq/`，当前直接构建二进制 sha256 `a34886ed...`）：通过：RACH、RRC Connected、PDU Session `10.45.1.2`、RRC NR reconfiguration 成功；三向 ping 5/5 0% 丢包；iPerf3 上行/下行 UDP 与 3 Mbps capacity 0% 丢包，上行 TCP receiver 53.0 Mbps；PUSCH `crc=OK 12331`、`crc=KO 0`。
+- 早期 ZeroMQ 回归保留：`results_zmq/m11_final1/zmq/`（crc=OK 11971、TCP 51.2 Mbps）、`results_zmq/m11_final2/zmq/`（7f92e59，crc=OK 12055、TCP 51.3 Mbps）、`results_zmq/m11_final4/zmq/`（0b6d964/1d4a537，crc=OK 12246、TCP 52.6 Mbps）与 `results_zmq/m11_final5/zmq/`（d2765a2，crc=OK 12171、TCP 51.7 Mbps）与 `results_zmq/m11_final6/zmq/`（5463fef，crc=OK 11958、TCP 50.7 Mbps）与 `results_zmq/m11_final7/zmq/`（9d539f4，crc=OK 11999、TCP 51.2 Mbps）与 `results_zmq/m11_final8/zmq/`（5968a0b，crc=OK 12069、TCP 51.3 Mbps）与 `results_zmq/m11_final9/zmq/`（53d0ec9，crc=OK 11962、TCP 50.8 Mbps）与 `results_zmq/m11_final10/zmq/`（87f9690，crc=OK 12054、TCP 51.1 Mbps）与 `results_zmq/m11_final11/zmq/`（686dd24，crc=OK 12292、TCP 52.6 Mbps）与 `results_zmq/m11_final12/zmq/`（f54f536，crc=OK 12325、TCP 53.0 Mbps）与 `results_zmq/m11_final13/zmq/`（9faf8a8，crc=OK 11820、TCP 49.9 Mbps）与 `results_zmq/m11_final14/zmq/`（7d871bb，crc=OK 12271、TCP 52.8 Mbps）与 `results_zmq/m11_final15/zmq/`（9d1a411，crc=OK 12191、TCP 52.0 Mbps）与 `results_zmq/m11_final16/zmq/`（d553b1a，crc=OK 11874、TCP 50.1 Mbps）与 `results_zmq/m11_final17/zmq/`（ebea6de，crc=OK 11938、TCP 50.5 Mbps）与 `results_zmq/m11_final18/zmq/`（9db3f1b，crc=OK 12538、TCP 54.8 Mbps）与 `results_zmq/m11_final19/zmq/`（5d2217d，crc=OK 12072、TCP 51.4 Mbps）。
 - 双 B210 32 分钟长稳（历史 `/data/workspace/srs/results_b210_m11_stability_13669a3/`，`13669a3` 切片）：通过：连续运行 **1920 s（32 分钟）**；持续双向 ping 各 **1919/1919 0% 丢包**；65 个检查点全程存活，RF failure 计数 0；最终二进制 sha256 `8e354038...`。
 - **策略更新（2026-12-31）**：后续所有中间迁移迭代均不跑双 B210 长稳测试；仅保留 ZeroMQ 快速回归。最终双 B210 长稳待全部自研代码迁移到 Zig 后执行（本轮终止了一次进行中的长稳尝试，未作为证据保留）。
 
@@ -170,8 +176,8 @@
 
 | 退出条件 | 结果 |
 |---|---|
-| 迁移并下线自研 C++ 应用装配/main/CLI11/YAML/unit 编排 | **未完成**：应用层 50 个导出与信号/生命周期/cmdline/配置校验/配置翻译/核心 PSUP 协议编解码切片已迁移；自研 C++ 约 1143 个 `.cpp`，应用装配/main/CLI11/YAML/unit 编排与核心模块仍保留 |
-| 全量相关单测、集成测试与配置矩阵 | 通过：Zig 234/234；M11 CTest 210/210；PSUP 6/6；fallback app 50/50；配置矩阵 32/32 输出一致 |
+| 迁移并下线自研 C++ 应用装配/main/CLI11/YAML/unit 编排 | **未完成**：应用层 51 个导出与信号/生命周期/cmdline/配置校验/配置翻译/核心 PSUP 协议编解码切片已迁移；自研 C++ 约 1143 个 `.cpp`，应用装配/main/CLI11/YAML/unit 编排与核心模块仍保留 |
+| 全量相关单测、集成测试与配置矩阵 | 通过：Zig 235/235；M11 CTest 211/211；PSUP 6/6；fallback app 51/51；配置矩阵 32/32 输出一致 |
 | `zig build` 独立生成最终 gnb 且不调用 CMake 构建自研 C++ | **构建编排子条件通过**：`zig build gnb` 使用 manifest + 系统编译器直接编译并链接，不调用 CMake；但仍编译剩余自研 C++ 对象 |
-| ZeroMQ 快速回归 | 通过：`results_zmq/m11_final19/zmq/` |
+| ZeroMQ 快速回归 | 通过：`results_zmq/m11_final20/zmq/` |
 | 最终双 B210 端到端与长稳 | **待最终执行**：历史 `results_b210_m11_stability_13669a3/` 通过；按策略中间迭代不重跑，待全部自研代码迁移到 Zig 后执行最终门禁 |
