@@ -253,3 +253,188 @@ test "M11 metrics and signal helpers" {
 fn dummySignal(sig: c_int) callconv(.c) void {
     _ = sig;
 }
+
+test "M11 SDR Radio Unit configuration validation" {
+    var cell = apps.RuSdrCellParams{
+        .common_scs = 0,
+        .prach_format = 4,
+        .channel_bw_mhz = 20,
+        .is_fdd = 0,
+        .cp_length_tc = 1024,
+    };
+    var params = apps.RuSdrValidateParams{
+        .nof_cell_affinities = 1,
+        .nof_cells = 1,
+        .cells = @ptrCast(&cell),
+        .srate_mhz = 23.04,
+        .transmission_mode = "continuous",
+        .transmission_mode_len = 10,
+        .device_driver = "uhd",
+        .device_driver_len = 3,
+        .lphy_dl_throttling = 0.5,
+        .power_ramping_time_us = 0.0,
+        .gain_backoff_db = 12.0,
+        .power_ceiling_dbfs = -0.1,
+    };
+    var result: apps.RuSdrValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_ru_sdr_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 0), result.code);
+    try std.testing.expectApproxEqAbs(@as(f32, 1000.0), result.slot_duration_us, 1e-3);
+
+    // Cell affinity count mismatch.
+    params.nof_cell_affinities = 2;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_sdr_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 1), result.code);
+    params.nof_cell_affinities = 1;
+
+    // Reference time sample accuracy.
+    params.srate_mhz = 23.045;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_sdr_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 2), result.code);
+    params.srate_mhz = 23.04;
+
+    // Same-port transmission with FDD cell.
+    params.transmission_mode = "same-port";
+    params.transmission_mode_len = 9;
+    cell.is_fdd = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_sdr_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 3), result.code);
+    params.transmission_mode = "continuous";
+    params.transmission_mode_len = 10;
+    cell.is_fdd = 0;
+
+    // PRACH preamble sample accuracy with alternative sampling rate list.
+    cell.cp_length_tc = 256;
+    params.srate_mhz = 11.52;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_sdr_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 4), result.code);
+    try std.testing.expectEqual(@as(u32, 0), result.cell_index);
+    try std.testing.expectEqual(@as(u32, 6), result.nof_valid_rates);
+    try std.testing.expectApproxEqAbs(@as(f64, 23.04), result.valid_rates[0], 1e-9);
+    try std.testing.expectApproxEqAbs(@as(f64, 184.32), result.valid_rates[5], 1e-9);
+    cell.cp_length_tc = 1024;
+    params.srate_mhz = 23.04;
+
+    // Discontinuous transmission power ramping limit.
+    params.transmission_mode = "discontinuous";
+    params.transmission_mode_len = 13;
+    params.power_ramping_time_us = 2000.5;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_sdr_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 5), result.code);
+    try std.testing.expectApproxEqAbs(@as(f32, 1000.0), result.slot_duration_us, 1e-3);
+    params.power_ramping_time_us = 0.0;
+
+    // Lower PHY throttling range [0, 1).
+    params.transmission_mode = "continuous";
+    params.transmission_mode_len = 10;
+    params.lphy_dl_throttling = 1.0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_sdr_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 6), result.code);
+    params.lphy_dl_throttling = std.math.nan(f32);
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_sdr_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 6), result.code);
+    params.lphy_dl_throttling = 0.0;
+
+    // Discontinuous transmission with ZMQ driver.
+    params.transmission_mode = "same-port";
+    params.transmission_mode_len = 9;
+    params.device_driver = "zmq";
+    params.device_driver_len = 3;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_sdr_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 7), result.code);
+    params.transmission_mode = "continuous";
+    params.transmission_mode_len = 10;
+    params.device_driver = "uhd";
+    params.device_driver_len = 3;
+
+    // Negative power ramping time.
+    params.power_ramping_time_us = -1.0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_sdr_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 8), result.code);
+    params.power_ramping_time_us = 0.0;
+
+    // Amplitude control constraints report both invalid values.
+    params.gain_backoff_db = -1.0;
+    params.power_ceiling_dbfs = 0.1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_sdr_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 9), result.code);
+    try std.testing.expectEqual(@as(u32, 3), result.amplitude_flags);
+    params.gain_backoff_db = 0.0;
+    params.power_ceiling_dbfs = 0.0;
+    params.power_ceiling_dbfs = 0.1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_sdr_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 9), result.code);
+    try std.testing.expectEqual(@as(u32, 2), result.amplitude_flags);
+    params.gain_backoff_db = 12.0;
+    params.power_ceiling_dbfs = -0.1;
+
+    // Sampling rate below channel bandwidth.
+    params.srate_mhz = 15.36;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_sdr_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 10), result.code);
+    try std.testing.expectEqual(@as(u32, 20), result.channel_bw_mhz);
+
+    // Null input validation.
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_sdr_config(null, &result));
+}
+
+test "M11 DU low configuration validation" {
+    var params = apps.DuLowValidateParams{
+        .max_pucch_concurrency = 0,
+        .max_pusch_and_srs_concurrency = 1,
+        .max_pdsch_concurrency = 0,
+        .max_concurrency = 8,
+        .pdsch_processor_type = "auto",
+        .pdsch_processor_type_len = 4,
+        .pusch_sinr_calc_method = "post_equalization",
+        .pusch_sinr_calc_method_len = 17,
+        .pusch_decoder_max_iterations = 6,
+        .phy_rx_symbols_filename_len = 0,
+        .has_phy_rx_symbols_port = 1,
+        .phy_rx_symbols_port = 0,
+        .nof_antennas_ul_first_cell = 1,
+    };
+    var result: apps.DuLowValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_low_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 0), result.code);
+
+    // IQ dump port out of range.
+    params.phy_rx_symbols_filename_len = 1;
+    params.has_phy_rx_symbols_port = 1;
+    params.phy_rx_symbols_port = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_low_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 1), result.code);
+    params.phy_rx_symbols_filename_len = 0;
+
+    // Expert PHY validation reports both invalid fields.
+    params.pusch_sinr_calc_method = "bad";
+    params.pusch_sinr_calc_method_len = 3;
+    params.pusch_decoder_max_iterations = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_low_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 2), result.code);
+    try std.testing.expectEqual(@as(u32, 3), result.flags);
+    params.pusch_sinr_calc_method = "evm";
+    params.pusch_sinr_calc_method_len = 3;
+    params.pusch_decoder_max_iterations = 1;
+
+    // Thread configuration validation reports all invalid fields.
+    params.max_pucch_concurrency = 9;
+    params.max_pusch_and_srs_concurrency = 9;
+    params.pdsch_processor_type = "bad";
+    params.pdsch_processor_type_len = 3;
+    params.max_pdsch_concurrency = 9;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_low_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 3), result.code);
+    try std.testing.expectEqual(@as(u32, 15), result.flags);
+
+    // Boundary values equal to max concurrency are accepted.
+    params.max_pucch_concurrency = 8;
+    params.max_pusch_and_srs_concurrency = 8;
+    params.pdsch_processor_type = "flexible";
+    params.pdsch_processor_type_len = 8;
+    params.max_pdsch_concurrency = 8;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_low_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 0), result.code);
+
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_low_config(null, &result));
+}

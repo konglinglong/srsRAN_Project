@@ -138,6 +138,68 @@ int32_t srsran_apps_zig_split_command_list(const char* input,
                                            uint32_t    max_tokens,
                                            uint32_t*   out_count);
 
+/* SDR Radio Unit application configuration validation. */
+typedef struct {
+    uint32_t common_scs;
+    uint32_t prach_format;
+    uint32_t channel_bw_mhz;
+    uint32_t is_fdd;
+    int64_t  cp_length_tc;
+} srsran_apps_zig_ru_sdr_cell_params;
+
+typedef struct {
+    uint32_t                              nof_cell_affinities;
+    uint32_t                              nof_cells;
+    const srsran_apps_zig_ru_sdr_cell_params* cells;
+    double                                srate_mhz;
+    const char*                           transmission_mode;
+    uint32_t                              transmission_mode_len;
+    const char*                           device_driver;
+    uint32_t                              device_driver_len;
+    float                                 lphy_dl_throttling;
+    float                                 power_ramping_time_us;
+    float                                 gain_backoff_db;
+    float                                 power_ceiling_dbfs;
+} srsran_apps_zig_ru_sdr_validate_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t cell_index;
+    uint32_t channel_bw_mhz;
+    uint32_t amplitude_flags;
+    float    slot_duration_us;
+    uint32_t nof_valid_rates;
+    double   valid_rates[10];
+} srsran_apps_zig_ru_sdr_validate_result;
+
+int32_t srsran_apps_zig_validate_ru_sdr_config(const srsran_apps_zig_ru_sdr_validate_params* params,
+                                               srsran_apps_zig_ru_sdr_validate_result*      result);
+
+/* DU low application configuration validation. */
+typedef struct {
+    uint32_t    max_pucch_concurrency;
+    uint32_t    max_pusch_and_srs_concurrency;
+    uint32_t    max_pdsch_concurrency;
+    uint32_t    max_concurrency;
+    const char* pdsch_processor_type;
+    uint32_t    pdsch_processor_type_len;
+    const char* pusch_sinr_calc_method;
+    uint32_t    pusch_sinr_calc_method_len;
+    uint32_t    pusch_decoder_max_iterations;
+    uint32_t    phy_rx_symbols_filename_len;
+    uint32_t    has_phy_rx_symbols_port;
+    uint32_t    phy_rx_symbols_port;
+    uint32_t    nof_antennas_ul_first_cell;
+} srsran_apps_zig_du_low_validate_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t flags;
+} srsran_apps_zig_du_low_validate_result;
+
+int32_t srsran_apps_zig_validate_du_low_config(const srsran_apps_zig_du_low_validate_params* params,
+                                               srsran_apps_zig_du_low_validate_result*      result);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 

@@ -42,3 +42,7 @@ if (DPDK_FOUND)
 endif (DPDK_FOUND)
 
 target_link_libraries(srsran_o_du_low_unit_helpers PUBLIC ${DU_LOW_UNIT_HELPERS_LIBRARIES})
+if (ENABLE_ZIG_APPS)
+    target_compile_definitions(srsran_o_du_low_unit_helpers PRIVATE SRSRAN_USE_ZIG_APPS)
+    target_link_libraries(srsran_o_du_low_unit_helpers PRIVATE srsran_apps_zig)
+endif()

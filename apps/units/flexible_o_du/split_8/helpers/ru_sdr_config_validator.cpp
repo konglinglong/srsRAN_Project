@@ -22,9 +22,114 @@
 
 #include "ru_sdr_config_validator.h"
 #include "srsran/adt/interval.h"
+#include "srsran/adt/span.h"
 #include "srsran/ran/phy_time_unit.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#include <vector>
+#endif
 
 using namespace srsran;
+
+#ifdef SRSRAN_USE_ZIG_APPS
+
+bool srsran::validate_ru_sdr_config(const ru_sdr_unit_config&                 config,
+                                    span<const ru_sdr_cell_validation_config> cell_config)
+{
+  std::vector<srsran_apps_zig_ru_sdr_cell_params> cells(cell_config.size());
+  for (unsigned i = 0, e = cell_config.size(); i != e; ++i) {
+    const auto& cell        = cell_config[i];
+    cells[i].common_scs     = static_cast<uint32_t>(cell.common_scs);
+    cells[i].prach_format   = static_cast<uint32_t>(cell.prach_format);
+    cells[i].channel_bw_mhz = bs_channel_bandwidth_to_MHz(cell.channel_bw_mhz);
+    cells[i].is_fdd         = cell.dplx_mode == duplex_mode::FDD ? 1U : 0U;
+    cells[i].cp_length_tc   = cell.preamble_info.cp_length.to_Tc();
+  }
+
+  srsran_apps_zig_ru_sdr_validate_params params{};
+  params.nof_cell_affinities   = static_cast<uint32_t>(config.expert_execution_cfg.cell_affinities.size());
+  params.nof_cells              = static_cast<uint32_t>(cell_config.size());
+  params.cells                  = cells.empty() ? nullptr : cells.data();
+  params.srate_mhz              = config.srate_MHz;
+  params.transmission_mode      = config.expert_cfg.transmission_mode.data();
+  params.transmission_mode_len  = static_cast<uint32_t>(config.expert_cfg.transmission_mode.size());
+  params.device_driver          = config.device_driver.data();
+  params.device_driver_len      = static_cast<uint32_t>(config.device_driver.size());
+  params.lphy_dl_throttling     = config.expert_cfg.lphy_dl_throttling;
+  params.power_ramping_time_us  = config.expert_cfg.power_ramping_time_us;
+  params.gain_backoff_db        = config.amplitude_cfg.gain_backoff_dB;
+  params.power_ceiling_dbfs     = config.amplitude_cfg.power_ceiling_dBFS;
+
+  srsran_apps_zig_ru_sdr_validate_result result{};
+  if (srsran_apps_zig_validate_ru_sdr_config(&params, &result) != 0) {
+    return true;
+  }
+
+  switch (result.code) {
+    case 1:
+      fmt::println("Using different number of cells for SDR expert execution '{}' than the number of defined cells "
+                   "'{}'",
+                   config.expert_execution_cfg.cell_affinities.size(),
+                   cell_config.size());
+      return false;
+    case 2: {
+      static constexpr phy_time_unit reference_time = phy_time_unit::from_units_of_kappa(16);
+      fmt::print("The sampling rate must be multiple of {:.2f} MHz.\n", 1e-6 / reference_time.to_seconds());
+      return false;
+    }
+    case 3:
+      fmt::print("same-port transmission mode cannot be used with FDD cell configurations.\n");
+      return false;
+    case 4: {
+      const auto& cell = cell_config[result.cell_index];
+      fmt::print("PRACH Format {} with subcarrier spacing of {} is not compatible with {:.2f}MHz sampling rate. "
+                 "Valid sampling rates are {:,} MHz.\n",
+                 to_string(cell.prach_format),
+                 to_string(cell.common_scs),
+                 config.srate_MHz,
+                 span<const double>(result.valid_rates, result.nof_valid_rates));
+      return false;
+    }
+    case 5:
+      fmt::print("Power ramping time, i.e., {:.1f} us, cannot exceed the duration of two NR slots, i.e., {:.1f} us.\n",
+                 config.expert_cfg.power_ramping_time_us,
+                 2 * result.slot_duration_us);
+      return false;
+    case 6: {
+      static constexpr interval<float> lphy_dl_throttling_range(0.0F, 1.0F);
+      fmt::print("Lower PHY throttling (i.e., {}) must be in range {}.\n",
+                 config.expert_cfg.lphy_dl_throttling,
+                 lphy_dl_throttling_range);
+      return false;
+    }
+    case 7:
+      fmt::print("Discontinuous transmission modes cannot be used with ZMQ.\n");
+      return false;
+    case 8:
+      fmt::print("Power ramping time, i.e., {:.1f} us, must be positive or zero.\n",
+                 config.expert_cfg.power_ramping_time_us);
+      return false;
+    case 9:
+      if ((result.amplitude_flags & 1U) != 0) {
+        fmt::print("Invalid gain backoff (i.e., {:.1f} dB). Must be positive or zero.\n",
+                   config.amplitude_cfg.gain_backoff_dB);
+      }
+      if ((result.amplitude_flags & 2U) != 0) {
+        fmt::print("Invalid power ceiling (i.e., {:.1f} dBFS). Must be negative or zero.\n",
+                   config.amplitude_cfg.power_ceiling_dBFS);
+      }
+      return false;
+    case 10:
+      fmt::print("Sampling rate (i.e. {} MHz) is too low for the requested channel bandwidth (i.e. {} MHz).\n",
+                 config.srate_MHz,
+                 result.channel_bw_mhz);
+      return false;
+    default:
+      return false;
+  }
+}
+
+#else
 
 /// Validates the given amplitude control application configuration. Returns true on success, otherwise false.
 static bool validate_amplitude_control_unit_config(const amplitude_control_unit_config& config)
@@ -144,3 +249,5 @@ bool srsran::validate_ru_sdr_config(const ru_sdr_unit_config&                 co
 
   return true;
 }
+
+#endif

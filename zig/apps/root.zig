@@ -606,6 +606,261 @@ pub export fn srsran_apps_zig_split_command_list(
 }
 
 // ---------------------------------------------------------------------------
+// DU low and SDR Radio Unit configuration validation
+// ---------------------------------------------------------------------------
+
+pub const RuSdrCellParams = extern struct {
+    common_scs: u32,
+    prach_format: u32,
+    channel_bw_mhz: u32,
+    is_fdd: u32,
+    cp_length_tc: i64,
+};
+
+pub const RuSdrValidateParams = extern struct {
+    nof_cell_affinities: u32,
+    nof_cells: u32,
+    cells: ?[*]const RuSdrCellParams,
+    srate_mhz: f64,
+    transmission_mode: ?[*]const u8,
+    transmission_mode_len: u32,
+    device_driver: ?[*]const u8,
+    device_driver_len: u32,
+    lphy_dl_throttling: f32,
+    power_ramping_time_us: f32,
+    gain_backoff_db: f32,
+    power_ceiling_dbfs: f32,
+};
+
+pub const RuSdrValidateResult = extern struct {
+    code: u32,
+    cell_index: u32,
+    channel_bw_mhz: u32,
+    amplitude_flags: u32,
+    slot_duration_us: f32,
+    nof_valid_rates: u32,
+    valid_rates: [10]f64,
+};
+
+fn sampleRateHzFromMHz(mhz: f64) ?i64 {
+    if (!std.math.isFinite(mhz)) return null;
+    const hz = mhz * 1e6;
+    if (!(hz >= -9223372036854775808.0) or !(hz < 9223372036854775808.0)) return null;
+    return @intFromFloat(hz);
+}
+
+fn isSampleAccurate(time_tc: i64, sampling_rate_hz: i64) bool {
+    const abs_time: i128 = if (time_tc < 0) -@as(i128, time_tc) else @as(i128, time_tc);
+    const product: i128 = abs_time * @as(i128, sampling_rate_hz);
+    const denominator: i128 = 15_000 * 2_048 * 64;
+    return @mod(product, denominator) == 0;
+}
+
+fn sliceOrNull(ptr: ?[*]const u8, len: u32) ?[]const u8 {
+    if (len == 0) return "";
+    const p = ptr orelse return null;
+    return p[0..len];
+}
+
+pub export fn srsran_apps_zig_validate_ru_sdr_config(
+    params: ?*const RuSdrValidateParams,
+    result: ?*RuSdrValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{
+        .code = 0,
+        .cell_index = 0,
+        .channel_bw_mhz = 0,
+        .amplitude_flags = 0,
+        .slot_duration_us = 0.0,
+        .nof_valid_rates = 0,
+        .valid_rates = .{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 },
+    };
+    const mode = sliceOrNull(p.transmission_mode, p.transmission_mode_len) orelse {
+        out.code = 11;
+        return 0;
+    };
+    const driver = sliceOrNull(p.device_driver, p.device_driver_len) orelse {
+        out.code = 11;
+        return 0;
+    };
+    if (p.nof_cells != 0 and p.cells == null) {
+        out.code = 11;
+        return 0;
+    }
+    const cells: []const RuSdrCellParams = if (p.nof_cells == 0) &.{} else p.cells.?[0..p.nof_cells];
+    if (cells.len == 0) {
+        out.code = 11;
+        return 0;
+    }
+    out.channel_bw_mhz = cells[0].channel_bw_mhz;
+
+    if (p.nof_cell_affinities != p.nof_cells) {
+        out.code = 1;
+        return 0;
+    }
+
+    const srate_hz = sampleRateHzFromMHz(p.srate_mhz) orelse {
+        out.code = 11;
+        return 0;
+    };
+    const reference_tc: i64 = 16 * 64;
+    if (!isSampleAccurate(reference_tc, srate_hz)) {
+        out.code = 2;
+        return 0;
+    }
+
+    const discontinuous = !std.mem.eql(u8, mode, "continuous");
+    for (cells, 0..) |cell, idx| {
+        if (std.mem.eql(u8, mode, "same-port") and cell.is_fdd != 0) {
+            out.cell_index = @intCast(idx);
+            out.code = 3;
+            return 0;
+        }
+
+        if (!isSampleAccurate(cell.cp_length_tc, srate_hz)) {
+            const sampling_rates = [_]f64{
+                7.68, 11.52, 15.36, 23.04, 30.76, 46.08, 61.44, 92.16, 122.88, 184.32,
+            };
+            var count: u32 = 0;
+            for (sampling_rates) |sr| {
+                const sr_hz = sampleRateHzFromMHz(sr) orelse continue;
+                const bw_mhz: f64 = @floatFromInt(cell.channel_bw_mhz);
+                if (sr > bw_mhz and isSampleAccurate(cell.cp_length_tc, sr_hz)) {
+                    out.valid_rates[count] = sr;
+                    count += 1;
+                }
+            }
+            out.nof_valid_rates = count;
+            out.cell_index = @intCast(idx);
+            out.code = 4;
+            return 0;
+        }
+
+        if (cell.common_scs >= 31) {
+            out.cell_index = @intCast(idx);
+            out.code = 11;
+            return 0;
+        }
+        const slots_per_subframe: f32 = @floatFromInt(@as(u32, 1) << @intCast(cell.common_scs));
+        const slot_duration_us: f32 = @as(f32, 1e3) / slots_per_subframe;
+        out.slot_duration_us = slot_duration_us;
+        if (discontinuous and p.power_ramping_time_us > 2.0 * slot_duration_us) {
+            out.cell_index = @intCast(idx);
+            out.code = 5;
+            return 0;
+        }
+    }
+
+    // interval<float>(0.0F, 1.0F) is [0, 1).
+    if (!(p.lphy_dl_throttling >= 0.0 and p.lphy_dl_throttling < 1.0)) {
+        out.code = 6;
+        return 0;
+    }
+
+    if (discontinuous and std.mem.eql(u8, driver, "zmq")) {
+        out.code = 7;
+        return 0;
+    }
+
+    if (p.power_ramping_time_us < 0.0) {
+        out.code = 8;
+        return 0;
+    }
+
+    var amp_flags: u32 = 0;
+    if (p.gain_backoff_db < 0.0) amp_flags |= 1;
+    if (p.power_ceiling_dbfs > 0.0) amp_flags |= 2;
+    if (amp_flags != 0) {
+        out.amplitude_flags = amp_flags;
+        out.code = 9;
+        return 0;
+    }
+
+    if (p.srate_mhz < @as(f64, @floatFromInt(cells[0].channel_bw_mhz))) {
+        out.code = 10;
+        return 0;
+    }
+    return 1;
+}
+
+pub const DuLowValidateParams = extern struct {
+    max_pucch_concurrency: u32,
+    max_pusch_and_srs_concurrency: u32,
+    max_pdsch_concurrency: u32,
+    max_concurrency: u32,
+    pdsch_processor_type: ?[*]const u8,
+    pdsch_processor_type_len: u32,
+    pusch_sinr_calc_method: ?[*]const u8,
+    pusch_sinr_calc_method_len: u32,
+    pusch_decoder_max_iterations: u32,
+    phy_rx_symbols_filename_len: u32,
+    has_phy_rx_symbols_port: u32,
+    phy_rx_symbols_port: u32,
+    nof_antennas_ul_first_cell: u32,
+};
+
+pub const DuLowValidateResult = extern struct {
+    code: u32,
+    flags: u32,
+};
+
+fn oneOf(value: []const u8, options: []const []const u8) bool {
+    for (options) |option| {
+        if (std.mem.eql(u8, value, option)) return true;
+    }
+    return false;
+}
+
+pub export fn srsran_apps_zig_validate_du_low_config(
+    params: ?*const DuLowValidateParams,
+    result: ?*DuLowValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0, .flags = 0 };
+
+    if (p.phy_rx_symbols_filename_len != 0 and p.has_phy_rx_symbols_port != 0 and
+        p.phy_rx_symbols_port >= p.nof_antennas_ul_first_cell)
+    {
+        out.code = 1;
+        return 0;
+    }
+
+    const sinr = sliceOrNull(p.pusch_sinr_calc_method, p.pusch_sinr_calc_method_len) orelse {
+        out.code = 11;
+        return 0;
+    };
+    const pdsch_type = sliceOrNull(p.pdsch_processor_type, p.pdsch_processor_type_len) orelse {
+        out.code = 11;
+        return 0;
+    };
+
+    var phy_flags: u32 = 0;
+    if (!oneOf(sinr, &.{ "channel_estimator", "post_equalization", "evm" })) phy_flags |= 1;
+    if (p.pusch_decoder_max_iterations == 0) phy_flags |= 2;
+    if (phy_flags != 0) {
+        out.code = 2;
+        out.flags = phy_flags;
+        return 0;
+    }
+
+    var thread_flags: u32 = 0;
+    if (p.max_pucch_concurrency > p.max_concurrency) thread_flags |= 1;
+    if (p.max_pusch_and_srs_concurrency > p.max_concurrency) thread_flags |= 2;
+    if (!oneOf(pdsch_type, &.{ "auto", "flexible", "generic" })) thread_flags |= 4;
+    if (p.max_pdsch_concurrency > p.max_concurrency) thread_flags |= 8;
+    if (thread_flags != 0) {
+        out.code = 3;
+        out.flags = thread_flags;
+        return 0;
+    }
+
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 
