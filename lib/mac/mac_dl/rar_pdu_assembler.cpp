@@ -22,8 +22,15 @@
 
 #include "rar_pdu_assembler.h"
 #include "srsran/scheduler/result/pdsch_info.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#include "srsran/support/srsran_assert.h"
+#include <array>
+#endif
 
 using namespace srsran;
+
+#ifndef SRSRAN_USE_ZIG_MAC
 
 namespace {
 
@@ -50,7 +57,9 @@ private:
 };
 
 } // namespace
+#endif // !SRSRAN_USE_ZIG_MAC
 
+#ifndef SRSRAN_USE_ZIG_MAC
 void rar_pdu_encoder::encode(span<uint8_t> output_buf)
 {
   // See TS38.321, Section 6.2.3.
@@ -120,6 +129,7 @@ void rar_pdu_encoder::encode_rar_grant_payload(const rar_ul_grant& grant)
   *ptr = to_value(grant.temp_crnti) & 0xffU;
   ++ptr;
 }
+#endif // !SRSRAN_USE_ZIG_MAC
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -133,8 +143,27 @@ span<const uint8_t> rar_pdu_assembler::encode_rar_pdu(const rar_information& rar
   span<uint8_t> pdu_bytes = pdu_pool.allocate_buffer(rar.pdsch_cfg.codewords[0].tb_size_bytes);
 
   // Encode RAR PDU.
+#ifdef SRSRAN_USE_ZIG_MAC
+  std::array<srsran_mac_zig_rar_ul_grant, MAX_RAR_PDUS_PER_SLOT> zig_grants{};
+  for (unsigned i = 0; i != rar.grants.size(); ++i) {
+    const rar_ul_grant& g = rar.grants[i];
+    zig_grants[i].rapid                    = g.rapid;
+    zig_grants[i].temp_crnti               = to_value(g.temp_crnti);
+    zig_grants[i].ta                       = g.ta;
+    zig_grants[i].freq_resource_assignment = g.freq_resource_assignment;
+    zig_grants[i].time_resource_assignment = g.time_resource_assignment;
+    zig_grants[i].mcs                      = g.mcs.to_uint();
+    zig_grants[i].tpc                      = static_cast<int32_t>(g.tpc);
+    zig_grants[i].csi_req                  = g.csi_req ? 1U : 0U;
+    zig_grants[i].freq_hop_flag            = g.freq_hop_flag ? 1U : 0U;
+  }
+  const int rc = srsran_mac_zig_encode_rar_pdu(
+      zig_grants.data(), static_cast<uint32_t>(rar.grants.size()), pdu_bytes.data(), pdu_bytes.size());
+  srsran_assert(rc == 0, "Invalid RAR PDU encoding configuration (error code {}).", rc);
+#else
   rar_pdu_encoder pdu_encoder{rar};
   pdu_encoder.encode(pdu_bytes);
+#endif
 
   return pdu_bytes;
 }

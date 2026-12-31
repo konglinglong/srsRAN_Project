@@ -1208,3 +1208,51 @@ pub export fn srsran_mac_zig_make_non_gbr_drb_mac_lc_config(
     macLcDefaultsSet(out, 5, 2, 8, 300);
     return 0;
 }
+
+pub const RarUlGrantZig = extern struct {
+    rapid: u32,
+    temp_crnti: u32,
+    ta: u32,
+    freq_resource_assignment: u32,
+    time_resource_assignment: u32,
+    mcs: u32,
+    tpc: i32,
+    csi_req: u32,
+    freq_hop_flag: u32,
+};
+
+pub export fn srsran_mac_zig_encode_rar_pdu(
+    grants_opt: ?[*]const RarUlGrantZig,
+    nof_grants: u32,
+    out_opt: ?[*]u8,
+    out_len: u32,
+) callconv(.c) c_int {
+    if (nof_grants == 0) return 1;
+    const grants = grants_opt orelse return 1;
+    const out = out_opt orelse return 1;
+    const required = nof_grants * 8;
+    if (out_len < required) return 2;
+    @memset(out[0..out_len], 0);
+
+    var i: u32 = 0;
+    while (i < nof_grants) : (i += 1) {
+        const g = grants[i];
+        const base = i * 8;
+        const is_last = (i + 1 == nof_grants);
+        out[base] = (if (is_last) @as(u8, 0) else @as(u8, 0x80)) |
+            @as(u8, 0x40) | @as(u8, @intCast(g.rapid & 0x3f));
+        out[base + 1] = @intCast((g.ta >> 5) & 0x7f);
+        out[base + 2] = @intCast(((g.ta & 0x1f) << 3) |
+            (if (g.freq_hop_flag != 0) @as(u32, 1) << 2 else @as(u32, 0)) |
+            ((g.freq_resource_assignment >> 12) & 0x3));
+        out[base + 3] = @intCast((g.freq_resource_assignment >> 4) & 0xff);
+        out[base + 4] = @intCast(((g.freq_resource_assignment & 0xf) << 4) |
+            (g.time_resource_assignment & 0xf));
+        out[base + 5] = @intCast(((g.mcs & 0xf) << 4) |
+            ((@as(u32, @bitCast(g.tpc)) & 0x7) << 1) |
+            (if (g.csi_req != 0) @as(u32, 1) else @as(u32, 0)));
+        out[base + 6] = @intCast((g.temp_crnti >> 8) & 0xff);
+        out[base + 7] = @intCast(g.temp_crnti & 0xff);
+    }
+    return 0;
+}

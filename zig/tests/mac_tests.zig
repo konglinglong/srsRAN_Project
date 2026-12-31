@@ -366,3 +366,29 @@ test "M11 MAC LC default config and PBR ceiling" {
     try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_make_non_gbr_drb_mac_lc_config(&cfg));
     try std.testing.expectEqual(@as(u32, 8), cfg.pbr);
 }
+
+test "M11 MAC RAR PDU encoder" {
+    const grant = mac.RarUlGrantZig{
+        .rapid = 0x2A,
+        .temp_crnti = 0x1234,
+        .ta = 0x123,
+        .freq_resource_assignment = 0x2ABC,
+        .time_resource_assignment = 5,
+        .mcs = 7,
+        .tpc = 3,
+        .csi_req = 1,
+        .freq_hop_flag = 1,
+    };
+    var out: [8]u8 = undefined;
+    var single = [_]mac.RarUlGrantZig{grant};
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_encode_rar_pdu(&single, 1, &out, out.len));
+    try std.testing.expectEqualSlices(u8, &.{ 0x6A, 0x09, 0x1E, 0xAB, 0xC5, 0x77, 0x12, 0x34 }, &out);
+
+    var grants = [_]mac.RarUlGrantZig{ grant, grant };
+    var out20: [20]u8 = undefined;
+    grants[1].rapid = 2;
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_encode_rar_pdu(&grants, 2, &out20, out20.len));
+    try std.testing.expectEqual(@as(u8, 0x80), out20[0] & 0x80);
+    try std.testing.expectEqual(@as(u8, 0), out20[8] & 0x80);
+    try std.testing.expectEqual(@as(u8, 0), out20[19]);
+}

@@ -218,6 +218,23 @@ int srsran_mac_zig_make_default_drb_mac_lc_config(struct srsran_mac_zig_mac_lc_d
 int srsran_mac_zig_make_gbr_drb_mac_lc_config(uint64_t gbr_ul_bps, struct srsran_mac_zig_mac_lc_defaults* out);
 int srsran_mac_zig_make_non_gbr_drb_mac_lc_config(struct srsran_mac_zig_mac_lc_defaults* out);
 
+/* MAC RAR PDU encoder (TS38.321 6.2.2/6.2.3). */
+struct srsran_mac_zig_rar_ul_grant {
+    uint32_t rapid;
+    uint32_t temp_crnti;
+    uint32_t ta;
+    uint32_t freq_resource_assignment;
+    uint32_t time_resource_assignment;
+    uint32_t mcs;
+    int32_t  tpc;
+    uint32_t csi_req;
+    uint32_t freq_hop_flag;
+};
+int srsran_mac_zig_encode_rar_pdu(const struct srsran_mac_zig_rar_ul_grant* grants,
+                                   uint32_t nof_grants,
+                                   uint8_t* out,
+                                   uint32_t out_len);
+
 #ifdef __cplusplus
 }
 #endif
