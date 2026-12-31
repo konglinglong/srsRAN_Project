@@ -1,0 +1,48 @@
+{
+  "audit_date": "2026-12-31",
+  "b210_stability_summary": [
+    "stability_seconds=1920",
+    "rf_failures=0",
+    "ue_to_gw_initial: 5 packets transmitted, 5 received, 0% packet loss, time 4004ms",
+    "host_to_ue_initial: 5 packets transmitted, 5 received, 0% packet loss, time 4004ms",
+    "ue_to_gw_extended: 10 packets transmitted, 10 received, 0% packet loss, time 9010ms",
+    "host_to_ue_extended: 10 packets transmitted, 10 received, 0% packet loss, time 9009ms",
+    "ue_to_gw_stability: 1919 packets transmitted, 1919 received, 0% packet loss, time 1919547ms",
+    "host_to_ue_stability: 1919 packets transmitted, 1919 received, 0% packet loss, time 1919531ms",
+    "ue_to_gw_final: 5 packets transmitted, 5 received, 0% packet loss, time 4004ms",
+    "host_to_ue_final: 5 packets transmitted, 5 received, 0% packet loss, time 4005ms"
+  ],
+  "binary_sha256": "7324fba6b12b3024bd1eb115ef15b14cc9c782db8a3770d70f20bda0b0986f04",
+  "checks": {
+    "b210_32min": true,
+    "b210_pdu_session": true,
+    "b210_zero_rf_failures": true,
+    "binary_sha": true,
+    "config_matrix_32": true,
+    "fallback_153": true,
+    "m11_ctest_307": true,
+    "p7_audit_totals": true,
+    "psup_6": true,
+    "whitelist_totals": true,
+    "zig_build_test_196": true,
+    "zmq_crc": true
+  },
+  "evidence": {
+    "b210": "results_b210_m11_stability_p6/",
+    "p7_audit": "docs/migration/M11_P7_AUDIT.json",
+    "p7_p8a": "results_zmq/m11_p7/",
+    "p8a_whitelist": "docs/migration/M11_P8A_FINAL_WHITELIST.json"
+  },
+  "phase": "P8b",
+  "schema_version": 1,
+  "status": "completed",
+  "totals": {
+    "direct_cpp_objects": 1060,
+    "fallback_retained_off_cpp": 1095,
+    "migrated_without_zig_calls": 0,
+    "third_party_binding_whitelist": 48,
+    "total_cpp_lib_apps": 1143,
+    "unbranched_self_developed": 0,
+    "zig_migrated_with_fallback": 1095
+  }
+}

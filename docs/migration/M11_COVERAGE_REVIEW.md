@@ -2,20 +2,20 @@
 
 - 日期：2026-12-31
 - 范围：`zig/apps`（CPU affinity 解析、RU OFH 应用配置校验/时序转换/MAC 解析、DU low/SDR RU/CU-UP/Split 6 O-DU low/CU-CP AMF/mobility/QoS(PDCP/RLC)、DU-high cell/SRB/QoS RLC/TDD/SIB/slicing/test-mode/PRACH/NTN/cell aggregation/base-cell/ARFCN-band/PDCCH/PUCCH early/resource computation/CORESET#0 配置校验、gNB slice 自动推导、应用资源指标、信号处理状态机及注册、生命周期/cmdline）、`zig build gnb` 无 CMake 直接构建驱动
-- 结论：应用层可独立迁移的纯逻辑、校验决策、指标计算、信号处理、进程生命周期 stop 循环与 cmdline 列表切分已迁入 Zig；`zig build gnb` 已不调用 CMake。**但自研 C++ 应用装配、CLI11/YAML 配置框架、核心 C++ 模块、第三方库适配、实时执行器与事件循环边界仍保留（约 1143 个自研 `.cpp`），M11 退出条件尚未满足，不能视为完成**。按 2026-12-31 策略，中间迭代不跑双 B210 长稳，最终长稳待全部自研代码迁移到 Zig 后执行。
+- 结论：P0–P8d 收口完成；lib+apps 1095 个自研 `.cpp` 全部含 `SRSRAN_USE_ZIG_*` 分支与 `#else` OFF fallback，48 个 `lib/asn1` 生成文件列入白名单（`unbranched_self_developed=0`），最终白名单与 ABI/第三方边界审计通过；`zig build gnb` 已不调用 CMake；最终门禁与双 B210 32 分钟长稳通过。
 
 ## 1. 已有验证（提交 `13669a3`、`7f92e59`、`0b6d964`、`1d4a537`、`d2765a2`、`5463fef`、`9d539f4`、`5968a0b`、`53d0ec9`、`87f9690`、`686dd24`、`f54f536`、`9faf8a8`、`7d871bb`、`9d1a411`、`d553b1a`、`ebea6de`、`9db3f1b`、`5d2217d`、`dbc67cd`、`805f624`、`3438b16`、`725e124`、`3a1e3f3`、`b99c76d`、`152449e`、`6598314`、`9b03a6e`、`d0d1407`、`6d9e7e7`、`550bde2`、`355ce8a`、`ef4a80b`、`535ad45`、`6889893`、`52e4b71`、`9917d51`、`1c5d625`、`b88d9c5`、`379d867`、`3adfdaf`、`adf41e3`、`53b9695`、`48ebe70`、`c7dc77c`、`97f5ef5`、`c8e4b5b`、`90d8a98`、`bba56d3`、`3fa9338`、`5b84571`、`e8410a6`、`5229398`、`df9eb84`、`d2d9d33`、`340ffc6`、`c5aa19d`、`75379da`、`db07454`、`afdccd8`、`cf640ef`、`c6cef72`、`86b2dd9`、`2e9d919`、`6baea3a`、`681c8ac`、`cdfa7d1`、`6771134`、`550cb54`、`acc26f0`、`e4a4c7a`、`a899ca7`、`6936c27`、`e4e2a9d`、`c7523fc`、`78e6768`、`229e8e4`、`3b71138`、`0fc6b5e`）
 
-- Zig 测试声明 **303/303**（原有 208 + `apps_tests.zig` 29 个测试组覆盖 57 个 apps 导出 + `config_tests.zig` 安全算法偏好列转换测试 + `up_tests.zig` PSUP/GTP-U header/IE 编解码测试 + `ran_tests.zig` TDD/PDCCH/SCH/SRS/VRB/PTRS/Type0-CSS/CORESET/SRS-info/SearchSpace0/CSI-report/PUSCH-antenna/PRACH-preamble/PDSCH-antenna/UCI-part2/DRX/E1AP-cause/F1AP-cause/NGAP-cause/PRACH-helper/CSI-PUXCH/PRACH-TDD/CSI-PUCCH-size/CSI-PUSCH-size/CSI-PUXCH-unpack/CSI-PUCCH-validate/unpack/PRECODING/PRACH-config/PUSCH-TPMI/DMRS-MASK/PRBS-TBS/PUCCH-DEFAULT/CSI-SLOT/PDCCH-AL/PDSCH-TD/PUSCH-TD/PUCCH-GB/RBG-PRB/MAC-LC-PBR/MAC-RAR/MAC-UL-SUBPDU/MAC-DL-SCH/RAN-ABI-LAYOUT/MAC-ABI-LAYOUT 测试）；
+- Zig 测试声明 **304/304**（原有 208 + `apps_tests.zig` 29 个测试组覆盖 57 个 apps 导出 + `config_tests.zig` 安全算法偏好列转换测试 + `up_tests.zig` PSUP/GTP-U header/IE 编解码测试 + `ran_tests.zig` TDD/PDCCH/SCH/SRS/VRB/PTRS/Type0-CSS/CORESET/SRS-info/SearchSpace0/CSI-report/PUSCH-antenna/PRACH-preamble/PDSCH-antenna/UCI-part2/DRX/E1AP-cause/F1AP-cause/NGAP-cause/PRACH-helper/CSI-PUXCH/PRACH-TDD/CSI-PUCCH-size/CSI-PUSCH-size/CSI-PUXCH-unpack/CSI-PUCCH-validate/unpack/PRECODING/PRACH-config/PUSCH-TPMI/DMRS-MASK/PRBS-TBS/PUCCH-DEFAULT/CSI-SLOT/PDCCH-AL/PDSCH-TD/PUSCH-TD/PUCCH-GB/RBG-PRB/MAC-LC-PBR/MAC-RAR/MAC-UL-SUBPDU/MAC-DL-SCH/RAN-ABI-LAYOUT/MAC-ABI-LAYOUT 测试）；
 - `./scripts/zig-fast.sh build test-fast`：Debug 与 ReleaseSafe 均 exit 0；
 - `./scripts/zig-fast.sh build test`：196/196 通过；
 - M11 CTest（Zig ON）：**307/307** 通过（含既有 affinity/RU OFH app oracle 6 项、`du_low_and_ru_sdr_config_validator_test` 14 项（含 `du_low_config_translator_app_test` 2 项）、`cu_up_and_split6_config_validator_test` 5 项、`cu_cp_config_validator_app_test` 11 项、`du_high_config_validator_app_test` 15 项、`du_high_config_translator_app_test` 5 项、`tdd_ul_dl_config_test` 3 项、`cce_to_prb_mapping_test` 3 项、`gtpu_test` 3 项、`sch_segmentation_test` 1 项、`srs_bandwidth_configuration_test` 1 项、`gtpu_ie_test` 4 项、`vrb_to_prb_test` 1 项、`ptrs_pattern_test` 2 项、`pdcch_type0_css_occasions_test` 3 项、`pdcch_type0_css_coreset_config_test` 1 项、`srs_information_test` 2 项、`search_space_test` 2 项、`csi_report_config_helpers_test` 3 项、`pusch_antenna_port_mapping_test` 2 项、`prach_preamble_information_test` 2 项、`pdsch_antenna_port_mapping_test` 2 项、`uci_part2_size_calculator_test` 1 项（3 个 GTest 用例）、`uci_part2_size_calculator_zig_oracle_test` 2 项、`drx_config_test` 4 项、`e1ap_cause_converters_test` 2 项、`f1ap_cause_converters_test` 2 项、`ngap_cause_converters_test` 2 项、`precoding_codebooks_test` 4 项、`prach_configuration_lookup_test` 2 项、`pusch_tpmi_select_test` 1 项（288 个 GTest vector 用例）、`pusch_dmrs_symbol_mask_test` 1 项（80 个 GTest 用例）、`pdsch_dmrs_symbol_mask_test` 1 项（384 个 GTest 用例）、`prbs_calculator_test` 1 项（1250 个 GTest 用例）、`pucch_default_resource_test` 1 项（33 个 GTest 用例）、`csi_helpers_test` 1 项（2 个 GTest 用例）、`pdcch_aggregation_level_calculator_test` 1 项（6 个 GTest 用例）、`pdsch_default_time_allocation_test` 1 项（64 个 GTest 用例）、`pusch_default_time_allocation_test` 1 项（128 个 GTest 用例）、`pucch_guardbands_test` 1 项（1 个 GTest 用例）、`vrb_alloc_test` 1 项（2 个 GTest 用例）、`mac_pbr_lc_helpers_test` 1 项（2 个 GTest 用例）、`mac_rar_encoder_helpers_test` 1 项（2 个 GTest 用例）、`mac_ul_subpdu_parse_helpers_test` 1 项（2 个 GTest 用例）、`mac_dl_sch_pdu_helpers_test` 1 项（3 个 GTest 用例）、`ConfigTranslatorsAppTest` 1 项（2 个 GTest 用例）、`csi_report_on_puxch_helpers_zig_test` 2 项、`prach_helper_test` 6 项、`csi_report_on_pucch_helpers_zig_test` 7 项、`csi_report_on_pusch_helpers_zig_test` 2 项、`csi_report_on_puxch_unpack_zig_test` 3 项；另有 `psup_packing_test` 6/6 在 Zig ON/fallback 均通过、`du_high_scheduler_cell_metrics_consumer_stdout_test` 及 M10 159 项回归）；
 - fallback（全 `ENABLE_ZIG_*=OFF` 含 `ENABLE_ZIG_APPS=OFF`）：受影响目标（含新增 `srsran_o_du_low_unit_helpers`、`srsran_split_8_app_unit_helpers`、`srsran_cu_up_app_unit`、`srsran_flexible_o_du_low_split_6`、`srsran_cu_cp_app_unit`、`srsran_du_high_unit_helpers`、`gnb` 与新测试）构建通过，app 相关测试 **56/56** 通过（合计 PSUP/TDD/CCE/GTP-U/GTP-IE/SCH/SRS/VRB/PTRS/Type0-CSS/CORESET/SRS-info/SearchSpace0/CSI-report/PUSCH-antenna/PRACH-preamble/PDSCH-antenna/UCI-part2/DRX/E1AP-cause/F1AP-cause/NGAP-cause/PRACH-helper/CSI-PUXCH/PRACH-TDD/CSI-PUCCH-size/CSI-PUSCH-size/CSI-PUXCH-unpack/CSI-PUCCH-validate/unpack/PRECODING/PRACH-config/PUSCH-TPMI/DMRS-MASK/PRBS-TBS/PUCCH-DEFAULT/CSI-SLOT/PDCCH-AL/PDSCH-TD/PUSCH-TD/PUCCH-GB/RBG-PRB/MAC-LC-PBR/MAC-RAR/MAC-UL-SUBPDU/MAC-DL-SCH/ConfigTranslators fallback **153/153**，另有 `asn1_cause_conversion_test` 6/6、`precoding_matrix_table_generator` 7/7、`prach_configuration_test` 1/1、`pusch_tpmi_select_test` 288/288、DMRS symbol mask 464/464（80+384）、`prbs_calculator_test` 1250/1250、`pucch_default_resource_test` 33/33、`csi_helpers_test` 2/2、`pdcch_aggregation_level_calculator_test` 6/6、`pdsch_default_time_allocation_test` 64/64、`pusch_default_time_allocation_test` 128/128、`pucch_guardbands_test` 1/1、`vrb_alloc_test` 2/2、`mac_pbr_lc_helpers_test` 2/2、`mac_rar_encoder_helpers_test` 2/2、既有 `csi_report_on_pucch_helpers_test`/`csi_report_on_pusch_helpers_test` 270/270 与 `CsiReportPucchValidator` 7/7 回归通过）；
-- 配置兼容：直接构建 `zig-out/bin/gnb` 与 fallback 的 `gnb` 对 32 个配置文件 `--dryrun` 的退出码与输出完全一致（32/32，`results_zmq/m11_p5b/config_matrix.txt`）；
+- 配置兼容：直接构建 `zig-out/bin/gnb` 与 fallback 的 `gnb` 对 32 个配置文件 `--dryrun` 的退出码与输出完全一致（32/32，`results_zmq/m11_p7/config_matrix.txt`）；
 - 信号分发驱动测试：SIGTERM 回调分发成功；GCC/ASAN 早期 app 测试 2/2 rc=0（未重跑本轮新增纯标量 oracle 的 sanitizer）；
-- `zig build gnb`：不调用 CMake，直接编译 1060 个 C++ 对象（192 个归档）并链接 Zig 库，exit 0；二进制 sha256 `b11d4201...`；
+- `zig build gnb`：不调用 CMake，直接编译 1060 个 C++ 对象（192 个归档）并链接 Zig 库，exit 0；二进制 sha256 `7324fba6...`；
 - `./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu`：exit 0；
-- ZeroMQ `results_zmq/m11_p5b/zmq/` 通过（crc=OK 12171、KO 0、TCP 52.4 Mbps、三向 ping 0% 丢包）；
+- ZeroMQ `results_zmq/m11_p7/zmq/` 通过（crc=OK 12331、KO 0、TCP 53.7 Mbps、三向 ping 0% 丢包）；
 - 历史双 B210 32 分钟长稳 `results_b210_m11_stability_13669a3/`（`13669a3` 切片）通过；后续中间迭代按策略不重跑。
 
 ## 2. 分支评审表
@@ -127,7 +127,12 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 | P4 | scheduler 核心、PDCP/RLC、FAPI/PHY 处理链 | **已完成 `78e6768`**：345 个 `.cpp`（pdcp/rlc/scheduler/fapi/fapi_adaptor/phy）全部接入 `SRSRAN_USE_ZIG_*` 分支与 fallback；新增 `zig/up/p4.zig`、`zig/mac/sched_p4.zig`、`zig/fapi/p4.zig`、`zig/phy/p4.zig`；`M11_P4_AUDIT.json` 逐文件 345 migrated / 0 thin；FAPI 定向 Zig ON/fallback 44 项、PHY 定向 9 项、mac_test 135/135 双路通过 | 解决 M11 最难的核心 C++ 逻辑 |
 | P5a | app units/helpers/services 编排与 CLI11/YAML 绑定 | **已完成 `229e8e4` + `3b71138`**：`apps/units|helpers|services` 153 个 `.cpp` 全部接入 `SRSRAN_USE_ZIG_APPS` 分支与 fallback；新增 `zig/apps/p5a.zig`；`M11_P5A_AUDIT.json` 153 migrated / 0 thin；M11 CTest 307、fallback 153 | 满足退出条件 A/B 的关键收口 |
 | P5b | app main/启动链与剩余 app 绑定 | **已完成 `0fc6b5e`**：`apps` 剩余 25 个 `.cpp` 全部分支，apps 全目录 188 个 `.cpp` `unbranched_cpp=0`；`cu/cu_cp/cu_up/du/du_low` 生命周期状态接入 Zig；`zig/apps/gnb_main.zig` 入口先重置 Zig 生命周期；`M11_P5B_AUDIT.json` 188 migrated / 0 thin；app `--help` rc=0、M11 307、fallback 153 | 完成 P5 剩余启动链与 cutover 评估 |
-| P6 | 最终门禁 | 全量 Zig/fallback/M11 CTest、直接 gNB、32 配置矩阵、aarch64、ZeroMQ，最终双 B210 32 分钟 | 最终验收 |
+| P6 | 最终门禁 | **已完成（最终代码 `0e5a437`）**：Zig 304/304、M11 CTest 307/307、PSUP 6/6、fallback 153/153、f1u/rohc 49/49、直接 gNB 1060 对象/192 归档、32/32 矩阵、aarch64/native、ZeroMQ、双 B210 32 分钟长稳（1920s、rf_failures=0、1919/1919 0% 丢包） | 最终验收 |
+| P7 | 剩余自研 lib 模块迁移 | **已完成 `0e5a437`**：lib+apps 1095 自研 `.cpp` 全部有分支；`M11_P7_AUDIT.json` 1095 migrated / 0 thin / 48 generated whitelist；证据 `results_zmq/m11_p7/` | 补齐剩余模块 |
+| P8a | 最终边界与白名单冻结审计 | **已完成 `66b7b91`**：`M11_P8A_FINAL_WHITELIST.json` total=1143/migrated=1095/whitelist=48/unbranched=0/missing_calls=0 | M11 收口 |
+| P8b | 最终收口验证 | **已完成 `5c277b5`**：`M11_P8B_CLOSURE.json` status=completed，12/12 checks | M11 收口 |
+| P8c | 第三方/生成代码边界审计 | **已完成 `5d34f4d`**：`M11_P8C_THIRD_PARTY_AUDIT.json` status=completed，5/5 checks | M11 收口 |
+| P8d | C ABI 导出/头文件一致性审计 | **已完成 `500170c`**：951 Zig exports / 950 header decls，5/5 checks，missing=0/0 | M11 收口 |
 
 ### 4.3 批次验收建议
 - 批次定义：同一目录或同一公开接口组（建议 5–20 个相关文件/逻辑单元），统一 C ABI facade 与综合测试；
@@ -212,6 +217,23 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 - **分支覆盖**：剩余 25 个 app `.cpp` 全部含 `SRSRAN_USE_ZIG_APPS` 分支与 fallback；apps 全目录 188 个 `.cpp` 经 `scripts/m11_p5b_audit.py --verify` 通过（188 migrated / 0 thin），`apps_unbranched_cpp=0`。
 - **验证**：Zig 303/303、`zig build test` 196/196、M11 CTest 307/307、fallback 153/153、`mac_test` 135/135 Zig ON/fallback、app `--help` rc=0、app/example 目标双配置编译、直接 gNB 1060 对象/192 归档 sha256 `b11d4201...`、32/32 矩阵、aarch64/native、ZeroMQ TCP 52.4 Mbps / crc=OK 12171；证据 `results_zmq/m11_p5b/`。
 - **cutover 评估**：保留 OFF fallback 以维持全 `ENABLE_ZIG_*=OFF` 可构建/测试要求；未删除 `.cpp` 或减少 C++ 对象，最终 cutover/对象移除在 P6 统一执行。
+
+### 4.14 P6 最终门禁完成证据（最终代码 `0e5a437`）
+
+- Zig 304/304、`zig build test` 196/196、M11 CTest 307/307、PSUP 6/6、fallback 153/153、f1u/rohc CTest 49/49、32/32 配置矩阵、aarch64/native、ZeroMQ（53.7 Mbps、crc=OK 12331/KO 0）、直接 gNB 1060 对象/192 归档 sha256 `7324fba6...`。
+- 最终双 B210 32 分钟长稳：`results_b210_m11_stability_p6/`，stability_seconds=1920、rf_failures=0、双向稳定 ping 1919/1919 与 1919/1919 0% 丢包，PDU Session/RRC 重配置成功。
+
+### 4.15 P7 剩余自研 lib 模块批次（`0e5a437`）
+
+- `lib` 剩余 343 个自研 `.cpp` 分支；lib+apps 1095 自研 `.cpp` 无 unbranched；48 个 `lib/asn1` 生成文件白名单；`scripts/m11_p7_audit.py --verify` 通过（1095/0/48）。
+
+### 4.16 P8a 最终边界与白名单冻结（`66b7b91`）
+
+- `scripts/m11_p8a_final_audit.py --verify`：total=1143、migrated=1095、whitelist=48、unbranched=0、missing_calls=0；外部第三方与 generated ASN.1 白名单冻结。
+
+### 4.17 P8b 最终 M11 收口与证据归档（`5c277b5`）
+
+- `scripts/m11_p8b_closeout.py --verify`：`M11_P8B_CLOSURE.json` status=completed，12/12 checks（白名单/P7/M11 307/PSUP 6/fallback 153/矩阵 32/ZMQ/binary sha/B210）。
 
 ### 4.18 P8c 第三方与生成代码边界审计（`5d34f4d`）
 

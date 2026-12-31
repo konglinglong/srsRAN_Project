@@ -1665,3 +1665,22 @@ Zig test declarations: 213 tests
 92. Slice 500170c (M11 P8d C ABI export/header consistency audit)
    scripts/m11_p8d_abi_audit.py --verify: P8d ABI audit verify OK checks=5 passed=5 exports=951 headers=950
    docs/migration/M11_P8D_ABI_AUDIT.json status=completed; missing_in_zig=0; missing_in_header=0; only main no header
+
+87. P6 final gate (final code 0e5a437)
+   Zig tests: 304/304 (Debug/ReleaseSafe test-fast); zig build test: 196/196
+   M11 CTest: 307/307; PSUP: 6/6; fallback CTest: 153/153; f1u/rohc CTest: 49/49
+   Direct gnb: 1060 objects/192 archives; sha256 7324fba6b12b3024bd1eb115ef15b14cc9c782db8a3770d70f20bda0b0986f04
+   Config matrix: 32/32 identical; aarch64 cross/native restore: exit 0
+   ZeroMQ: three-way ping 0% loss; TCP 53.7 Mbps; PUSCH crc=OK 12331 crc=KO 0
+   Dual B210 32-min stability: results_b210_m11_stability_p6/ stability_seconds=1920, rf_failures=0, stability pings 1919/1919 and 1919/1919 0% packet loss
+88. Slice 0e5a437 (M11 P7 remaining self-developed lib modules to Zig)
+   Remaining 343 lib .cpp branched; lib+apps 1095 self-developed .cpp all branched; 48 generated ASN.1 whitelisted
+   scripts/m11_p7_audit.py --verify: migrated=1095 thin=0 whitelist=48
+   Evidence: results_zmq/m11_p7/
+89. Slice 66b7b91 (M11 P8a final Zig/C++ boundary and whitelist audit)
+   scripts/m11_p8a_final_audit.py --verify: OK total=1143 migrated=1095 whitelist=48 unbranched=0 missing_calls=0
+   Whitenlist frozen: docs/migration/M11_P8A_FINAL_WHITELIST.json; evidence results_zmq/m11_p7/ and results_b210_m11_stability_p6/
+90. Slice 5c277b5 (M11 P8b final M11 closeout and evidence)
+   scripts/m11_p8b_closeout.py --verify: P8b closeout verify OK checks=12 passed=12
+   docs/migration/M11_P8B_CLOSURE.json status=completed; final binary sha256 7324fba6...
+   Evidence: results_zmq/m11_p7/, results_b210_m11_stability_p6/
