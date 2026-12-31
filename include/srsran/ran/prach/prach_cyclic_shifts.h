@@ -24,7 +24,11 @@
 
 #include "srsran/ran/prach/prach_subcarrier_spacing.h"
 #include "srsran/ran/prach/restricted_set_config.h"
+#include <array>
 #include <cstdint>
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 namespace srsran {
 
@@ -46,8 +50,110 @@ constexpr uint16_t PRACH_CYCLIC_SHIFTS_RESERVED = 430;
 /// \param[in] zero_correlation_zone \brief Zero correlation zone (see \e zeroCorrelationZoneConfig in TS38.331
 ///                                  Section 6.3.2, Information Element \e RACH-ConfigGeneric).
 /// \return The number of cyclic shifts if the input parameters are valid. Otherwise, PRACH_CYCLIC_SHIFTS_RESERVED.
-uint16_t prach_cyclic_shifts_get(prach_subcarrier_spacing prach_scs,
-                                 restricted_set_config    restricted_set,
-                                 unsigned                 zero_correlation_zone);
+inline uint16_t prach_cyclic_shifts_get(prach_subcarrier_spacing prach_scs,
+                                        restricted_set_config    restricted_set,
+                                        unsigned                 zero_correlation_zone)
+{
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_prach_cyclic_shifts(
+      static_cast<unsigned>(prach_scs), static_cast<unsigned>(restricted_set), zero_correlation_zone);
+#else
+  // TS38.211 Table 6.3.3.1-5 First column.
+  static const std::array<uint16_t, 16> NOF_CYCLIC_SHIFTS_1_25_UNRESTRICTED = {
+      0, 13, 15, 18, 22, 26, 32, 38, 46, 59, 76, 93, 119, 167, 279, 419};
+  // TS38.211 Table 6.3.3.1-5 Second column.
+  static const std::array<uint16_t, 16> NOF_CYCLIC_SHIFTS_1_25_TYPE_A = {
+      15, 18, 22, 26, 32, 38, 46, 55, 68, 82, 100, 128, 158, 202, 237, PRACH_CYCLIC_SHIFTS_RESERVED};
+  // TS38.211 Table 6.3.3.1-5 Third column.
+  static const std::array<uint16_t, 16> NOF_CYCLIC_SHIFTS_1_25_TYPE_B = {15,
+                                                                         18,
+                                                                         22,
+                                                                         26,
+                                                                         32,
+                                                                         38,
+                                                                         46,
+                                                                         55,
+                                                                         68,
+                                                                         82,
+                                                                         100,
+                                                                         118,
+                                                                         137,
+                                                                         PRACH_CYCLIC_SHIFTS_RESERVED,
+                                                                         PRACH_CYCLIC_SHIFTS_RESERVED,
+                                                                         PRACH_CYCLIC_SHIFTS_RESERVED};
+
+  // TS38.211 Table 6.3.3.1-6 First column.
+  static const std::array<uint16_t, 16> NOF_CYCLIC_SHIFTS_5_UNRESTRICTED = {
+      0, 13, 26, 33, 38, 41, 49, 55, 64, 76, 93, 119, 139, 209, 279, 419};
+  // TS38.211 Table 6.3.3.1-6 Second column.
+  static const std::array<uint16_t, 16> NOF_CYCLIC_SHIFTS_5_TYPE_A = {
+      36, 57, 72, 81, 89, 94, 103, 112, 121, 132, 137, 152, 173, 195, 216, 237};
+  // TS38.211 Table 6.3.3.1-6 Third column.
+  static const std::array<uint16_t, 16> NOF_CYCLIC_SHIFTS_5_TYPE_B = {36,
+                                                                      57,
+                                                                      60,
+                                                                      63,
+                                                                      65,
+                                                                      68,
+                                                                      71,
+                                                                      77,
+                                                                      81,
+                                                                      85,
+                                                                      97,
+                                                                      109,
+                                                                      122,
+                                                                      137,
+                                                                      PRACH_CYCLIC_SHIFTS_RESERVED,
+                                                                      PRACH_CYCLIC_SHIFTS_RESERVED};
+
+  // TS38.211 Table 6.3.3.1-7 First column.
+  static const std::array<uint16_t, 16> NOF_CYCLIC_SHIFTS_OTHER_UNRESTRICTED = {
+      0, 2, 4, 6, 8, 10, 12, 13, 15, 17, 19, 23, 27, 34, 46, 69};
+
+  const uint16_t* table      = nullptr;
+  size_t          table_size = 0;
+
+  if (prach_scs == prach_subcarrier_spacing::kHz1_25) {
+    switch (restricted_set) {
+      case restricted_set_config::UNRESTRICTED:
+        table      = NOF_CYCLIC_SHIFTS_1_25_UNRESTRICTED.data();
+        table_size = NOF_CYCLIC_SHIFTS_1_25_UNRESTRICTED.size();
+        break;
+      case restricted_set_config::TYPE_A:
+        table      = NOF_CYCLIC_SHIFTS_1_25_TYPE_A.data();
+        table_size = NOF_CYCLIC_SHIFTS_1_25_TYPE_A.size();
+        break;
+      case restricted_set_config::TYPE_B:
+        table      = NOF_CYCLIC_SHIFTS_1_25_TYPE_B.data();
+        table_size = NOF_CYCLIC_SHIFTS_1_25_TYPE_B.size();
+        break;
+    }
+  } else if (prach_scs == prach_subcarrier_spacing::kHz5) {
+    switch (restricted_set) {
+      case restricted_set_config::UNRESTRICTED:
+        table      = NOF_CYCLIC_SHIFTS_5_UNRESTRICTED.data();
+        table_size = NOF_CYCLIC_SHIFTS_5_UNRESTRICTED.size();
+        break;
+      case restricted_set_config::TYPE_A:
+        table      = NOF_CYCLIC_SHIFTS_5_TYPE_A.data();
+        table_size = NOF_CYCLIC_SHIFTS_5_TYPE_A.size();
+        break;
+      case restricted_set_config::TYPE_B:
+        table      = NOF_CYCLIC_SHIFTS_5_TYPE_B.data();
+        table_size = NOF_CYCLIC_SHIFTS_5_TYPE_B.size();
+        break;
+    }
+  } else if (restricted_set == restricted_set_config::UNRESTRICTED) {
+    table      = NOF_CYCLIC_SHIFTS_OTHER_UNRESTRICTED.data();
+    table_size = NOF_CYCLIC_SHIFTS_OTHER_UNRESTRICTED.size();
+  }
+
+  if (zero_correlation_zone >= table_size) {
+    return PRACH_CYCLIC_SHIFTS_RESERVED;
+  }
+
+  return table[zero_correlation_zone];
+#endif
+}
 
 } // namespace srsran

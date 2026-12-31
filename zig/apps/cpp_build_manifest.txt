@@ -1059,7 +1059,6 @@ SRC lib/ran/libsrsran_ran.a lib/ran/pdsch/dlsch_info.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/pdsch/pdsch_mcs.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/pdsch/pdsch_antenna_port_mapping.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/prach/prach_configuration.cpp 62
-SRC lib/ran/libsrsran_ran.a lib/ran/prach/prach_cyclic_shifts.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/prach/prach_preamble_information.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/prach/prach_helper.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/precoding/precoding_codebooks.cpp 62

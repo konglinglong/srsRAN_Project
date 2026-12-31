@@ -39,7 +39,6 @@ add_library(srsran_ran
         pdsch/pdsch_mcs.cpp
         pdsch/pdsch_antenna_port_mapping.cpp
         prach/prach_configuration.cpp
-        prach/prach_cyclic_shifts.cpp
         prach/prach_preamble_information.cpp
         prach/prach_helper.cpp
         precoding/precoding_codebooks.cpp
