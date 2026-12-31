@@ -202,6 +202,22 @@ int srsran_mac_zig_convert_rbgs_to_prbs(uint32_t rbgs_mask,
                                          uint8_t* out_bits,
                                          uint32_t out_bits_len);
 
+/* MAC logical channel default configuration / PBR ceiling helpers. */
+struct srsran_mac_zig_mac_lc_defaults {
+    uint32_t priority;
+    uint32_t lcg_id;
+    uint32_t pbr;
+    uint32_t bsd;
+    uint32_t lc_sr_mask;
+    uint32_t lc_sr_delay_applied;
+    uint32_t sr_id;
+};
+uint32_t srsran_mac_zig_get_pbr_ceil(uint64_t bitrate_bps);
+int srsran_mac_zig_make_default_srb_mac_lc_config(uint32_t lcid, struct srsran_mac_zig_mac_lc_defaults* out);
+int srsran_mac_zig_make_default_drb_mac_lc_config(struct srsran_mac_zig_mac_lc_defaults* out);
+int srsran_mac_zig_make_gbr_drb_mac_lc_config(uint64_t gbr_ul_bps, struct srsran_mac_zig_mac_lc_defaults* out);
+int srsran_mac_zig_make_non_gbr_drb_mac_lc_config(struct srsran_mac_zig_mac_lc_defaults* out);
+
 #ifdef __cplusplus
 }
 #endif

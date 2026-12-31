@@ -346,3 +346,23 @@ test "M11 scheduler RBG to PRB conversion" {
     try std.testing.expectEqual(@as(u8, 0), bits[16]);
     try std.testing.expectEqual(@as(u8, 0), bits[271]);
 }
+
+test "M11 MAC LC default config and PBR ceiling" {
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_get_pbr_ceil(0));
+    try std.testing.expectEqual(@as(u32, 16), mac.srsran_mac_zig_get_pbr_ceil(128000));
+    try std.testing.expectEqual(@as(u32, 64), mac.srsran_mac_zig_get_pbr_ceil(484000));
+    try std.testing.expectEqual(@as(u32, 65537), mac.srsran_mac_zig_get_pbr_ceil(1000000000));
+    var cfg: mac.MacLcDefaultsZig = undefined;
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_make_default_srb_mac_lc_config(1, &cfg));
+    try std.testing.expectEqual(@as(u32, 1), cfg.priority);
+    try std.testing.expectEqual(@as(u32, 65537), cfg.pbr);
+    try std.testing.expectEqual(@as(u32, 5), cfg.bsd);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_make_default_srb_mac_lc_config(2, &cfg));
+    try std.testing.expectEqual(@as(u32, 3), cfg.priority);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_make_gbr_drb_mac_lc_config(2048000, &cfg));
+    try std.testing.expectEqual(@as(u32, 4), cfg.priority);
+    try std.testing.expectEqual(@as(u32, 1), cfg.lcg_id);
+    try std.testing.expectEqual(@as(u32, 256), cfg.pbr);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_make_non_gbr_drb_mac_lc_config(&cfg));
+    try std.testing.expectEqual(@as(u32, 8), cfg.pbr);
+}

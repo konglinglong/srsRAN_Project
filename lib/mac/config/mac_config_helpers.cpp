@@ -22,8 +22,29 @@
 
 #include "srsran/mac/config/mac_config_helpers.h"
 #include "srsran/du/du_cell_config_helpers.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#include "srsran/support/srsran_assert.h"
+#endif
 
 using namespace srsran;
+
+#ifdef SRSRAN_USE_ZIG_MAC
+namespace {
+mac_lc_config mac_lc_from_zig(const srsran_mac_zig_mac_lc_defaults& in)
+{
+  mac_lc_config cfg{};
+  cfg.priority            = static_cast<uint8_t>(in.priority);
+  cfg.lcg_id              = uint_to_lcg_id(in.lcg_id);
+  cfg.pbr                 = static_cast<prioritized_bit_rate>(in.pbr);
+  cfg.bsd                 = static_cast<bucket_size_duration>(in.bsd);
+  cfg.lc_sr_mask          = in.lc_sr_mask != 0;
+  cfg.lc_sr_delay_applied = in.lc_sr_delay_applied != 0;
+  cfg.sr_id               = uint_to_sched_req_id(in.sr_id);
+  return cfg;
+}
+} // namespace
+#endif
 
 /// Derives MAC Cell Configuration from DU Cell Configuration.
 mac_cell_creation_request srsran::make_mac_cell_config(du_cell_index_t                                 cell_index,
@@ -52,6 +73,12 @@ mac_cell_creation_request srsran::make_mac_cell_config(du_cell_index_t          
 
 mac_lc_config srsran::make_default_srb_mac_lc_config(lcid_t lcid)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  srsran_mac_zig_mac_lc_defaults zig_cfg{};
+  const int rc = srsran_mac_zig_make_default_srb_mac_lc_config(static_cast<uint32_t>(lcid), &zig_cfg);
+  srsran_assert(rc == 0, "Invalid SRB LC config request (error code {}).", rc);
+  return mac_lc_from_zig(zig_cfg);
+#else
   mac_lc_config mac_cfg{};
   // See TS 38.331, 9.2.1 Default SRB configurations.
   mac_cfg.priority            = lcid == LCID_SRB2 ? 3 : 1;
@@ -62,10 +89,17 @@ mac_lc_config srsran::make_default_srb_mac_lc_config(lcid_t lcid)
   mac_cfg.lc_sr_delay_applied = false;
   mac_cfg.sr_id               = uint_to_sched_req_id(0);
   return mac_cfg;
+#endif
 }
 
 mac_lc_config srsran::make_default_drb_mac_lc_config()
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  srsran_mac_zig_mac_lc_defaults zig_cfg{};
+  const int rc = srsran_mac_zig_make_default_drb_mac_lc_config(&zig_cfg);
+  srsran_assert(rc == 0, "Invalid DRB LC config request (error code {}).", rc);
+  return mac_lc_from_zig(zig_cfg);
+#else
   mac_lc_config mac_cfg{};
   // [Implementation-Defined] Setting priority higher than the least priority among SRBs.
   mac_cfg.priority = 5;
@@ -78,10 +112,14 @@ mac_lc_config srsran::make_default_drb_mac_lc_config()
   mac_cfg.lc_sr_delay_applied = false;
   mac_cfg.sr_id               = uint_to_sched_req_id(0);
   return mac_cfg;
+#endif
 }
 
 prioritized_bit_rate srsran::get_pbr_ceil(uint64_t bitrate_bps)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  return static_cast<prioritized_bit_rate>(srsran_mac_zig_get_pbr_ceil(bitrate_bps));
+#else
   // Convert given bitrate (bps) to kilo Bytes per second.
   const float given_bitrate_kBps = bitrate_bps / (1000 * 8);
   // Prioritized bitrate values as per TS 38.331, \c prioritisedBitRate.
@@ -94,10 +132,17 @@ prioritized_bit_rate srsran::get_pbr_ceil(uint64_t bitrate_bps)
     }
   }
   return prioritized_bit_rate::infinity;
+#endif
 }
 
 mac_lc_config srsran::make_gbr_drb_mac_lc_config(const gbr_qos_flow_information& gbr_qos_flow_info)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  srsran_mac_zig_mac_lc_defaults zig_cfg{};
+  const int rc = srsran_mac_zig_make_gbr_drb_mac_lc_config(gbr_qos_flow_info.gbr_ul, &zig_cfg);
+  srsran_assert(rc == 0, "Invalid GBR DRB LC config request (error code {}).", rc);
+  return mac_lc_from_zig(zig_cfg);
+#else
   mac_lc_config mac_cfg{make_default_drb_mac_lc_config()};
   // [Implementation-Defined] Setting priority higher than the non-GBR DRBs.
   mac_cfg.priority = 4;
@@ -106,14 +151,22 @@ mac_lc_config srsran::make_gbr_drb_mac_lc_config(const gbr_qos_flow_information&
   // Set PBR based on the given GBR QoS flow information.
   mac_cfg.pbr = get_pbr_ceil(gbr_qos_flow_info.gbr_ul);
   return mac_cfg;
+#endif
 }
 
 mac_lc_config srsran::make_non_gbr_drb_mac_lc_config()
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  srsran_mac_zig_mac_lc_defaults zig_cfg{};
+  const int rc = srsran_mac_zig_make_non_gbr_drb_mac_lc_config(&zig_cfg);
+  srsran_assert(rc == 0, "Invalid non-GBR DRB LC config request (error code {}).", rc);
+  return mac_lc_from_zig(zig_cfg);
+#else
   mac_lc_config mac_cfg{make_default_drb_mac_lc_config()};
   // [Implementation-Defined] Value of PBR is set such that the final value of B_j (computed before applying
   // logical channel prioritization procedure) is small (non-zero) for non-GBR DRBs. See TS 38.321, 5.4.3.1.1-3, for
   // computation of B_j and logical channel prioritization procedure.
   mac_cfg.pbr = prioritized_bit_rate::kBps8;
   return mac_cfg;
+#endif
 }

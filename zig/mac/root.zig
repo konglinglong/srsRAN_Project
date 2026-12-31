@@ -1137,3 +1137,74 @@ pub export fn srsran_mac_zig_convert_rbgs_to_prbs(
     }
     return 0;
 }
+
+pub const MacLcDefaultsZig = extern struct {
+    priority: u32,
+    lcg_id: u32,
+    pbr: u32,
+    bsd: u32,
+    lc_sr_mask: u32,
+    lc_sr_delay_applied: u32,
+    sr_id: u32,
+};
+
+fn macLcDefaultsSet(
+    out: *MacLcDefaultsZig,
+    priority: u32,
+    lcg_id: u32,
+    pbr: u32,
+    bsd: u32,
+) void {
+    out.* = .{
+        .priority = priority,
+        .lcg_id = lcg_id,
+        .pbr = pbr,
+        .bsd = bsd,
+        .lc_sr_mask = 0,
+        .lc_sr_delay_applied = 0,
+        .sr_id = 0,
+    };
+}
+
+pub export fn srsran_mac_zig_get_pbr_ceil(bitrate_bps: u64) callconv(.c) u32 {
+    const given_bitrate_kbps: f32 = @floatFromInt(bitrate_bps / 8000);
+    const pbr_kbps = [_]u32{ 0, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536 };
+    for (pbr_kbps) |pbr| {
+        if (given_bitrate_kbps <= @as(f32, @floatFromInt(pbr))) return pbr;
+    }
+    return 65537;
+}
+
+pub export fn srsran_mac_zig_make_default_srb_mac_lc_config(
+    lcid: u32,
+    out_opt: ?*MacLcDefaultsZig,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 1;
+    macLcDefaultsSet(out, if (lcid == 2) 3 else 1, 0, 65537, 5);
+    return 0;
+}
+
+pub export fn srsran_mac_zig_make_default_drb_mac_lc_config(
+    out_opt: ?*MacLcDefaultsZig,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 1;
+    macLcDefaultsSet(out, 5, 2, 0, 300);
+    return 0;
+}
+
+pub export fn srsran_mac_zig_make_gbr_drb_mac_lc_config(
+    gbr_ul_bps: u64,
+    out_opt: ?*MacLcDefaultsZig,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 1;
+    macLcDefaultsSet(out, 4, 1, srsran_mac_zig_get_pbr_ceil(gbr_ul_bps), 300);
+    return 0;
+}
+
+pub export fn srsran_mac_zig_make_non_gbr_drb_mac_lc_config(
+    out_opt: ?*MacLcDefaultsZig,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 1;
+    macLcDefaultsSet(out, 5, 2, 8, 300);
+    return 0;
+}
