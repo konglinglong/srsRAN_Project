@@ -40,7 +40,10 @@ Zig test declarations: 170 tests
    crc=OK 45, crc=KO 0
 
 9. B210 attempts (environment-blocked)
-   results_b210_m6/, results_b210_m6_retry/, results_b210_m6_final/, results_b210_m6_attempt4/ and results_b210_m6_attempt5/:
+   results_b210_m6/, results_b210_m6_retry/, results_b210_m6_final/, results_b210_m6_attempt4/, results_b210_m6_attempt5/, results_b210_m6_attempt6/ and results_b210_m6_attempt7/:
    B210 detected, RACH/RRC Connected reached, then continuous
    "Real-time failure in RF: underflow" / "late" and Scheduling request failed; no PDU Session.
+   After B210 re-power on 2026-12-31, WestBridge-mode device firmware was loaded and
+   QEMU USB remounted; attempt7 reached RACH/RRC Connected but recorded 42 RF
+   underflow/late failures, Scheduling request failed and RRC Release, no PDU Session.
    Same lab underflow observed in results_b210_m4/gnb_b210.log; M3 success archived in results_b210_m3/.

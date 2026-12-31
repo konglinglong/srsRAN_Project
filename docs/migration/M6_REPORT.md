@@ -1,7 +1,7 @@
 # M6 完成报告：协议栈与控制面
 
-- 状态：Completed（实现与全部可运行门禁通过；双 B210 本轮受实验环境 underflow/late 阻塞，见第 4 节）
-- 日期：2026-12-30
+- 状态：Incomplete（实现持续增量迁移；双 B210 重上电后的重试仍受实验环境 underflow/late 阻塞，见第 4 节）
+- 日期：2026-12-31
 - 分支：`zig-migration`
 - 代码提交：`0669620`、`329487a`、`4d96f5f`、`d203949`、`0f262ba`、`79ee1fe`、`3c87298`、`9c773b8`、`8bfc9aa`、`87dc8f5`、`8510a90`、`90c4b69`、`39f19e9`、`29b45f3`、`81eaaf0`、`08bc3a3`、`3977173`、`771aea9`、`b47c665`、`68e2960`、`09c8c14`、`2abfcc2`、`4ce8d26`、`d702fc7`、`dee5c4b`、`132d4d9`、`e2065c8`、`234815f`、`cc8e07d`、`0153372`、`e92c076`、`b34ceac`、`e1c883c`、`a0a9920`
 - 范围：`security`、`ngap`、`f1ap`、`e1ap`、`e2`、`rrc`、`cu_cp`、`cu_up` 的协议/控制面纯逻辑与转换；ASN.1 生成代码保留
@@ -79,8 +79,9 @@ ctest --test-dir build-zig/cmake-test \
   - UE→网关、VM→UE ping 均 **5/5、0% 丢包**；
   - PUSCH **`crc=OK 45`、`crc=KO 0`**。
 - 双 B210 尝试：
-  - 结果目录：`/data/workspace/srs/results_b210_m6/`、`results_b210_m6_retry/`、`results_b210_m6_final/`、`results_b210_m6_attempt4/`、`results_b210_m6_attempt5/`；
-  - 五次尝试均检测到 B210 并完成 UHD 初始化，实验室主机持续出现 `Real-time failure in RF: underflow` / `late`，未建立 PDU Session（attempt5 归档了 `gnb_b210.log` 与 `run_stdout.log`）；同环境 M4 也出现相同 underflow（`results_b210_m4/gnb_b210.log`），M3 曾成功（`results_b210_m3`）。判定为外部 B210/QEMU USB 实时环境退化，而非 M6 迁移逻辑差异，需实验室 RF 环境恢复后补跑正式 M6 B210 门禁。
+  - 结果目录：`/data/workspace/srs/results_b210_m6/`、`results_b210_m6_retry/`、`results_b210_m6_final/`、`results_b210_m6_attempt4/`、`results_b210_m6_attempt5/`、`results_b210_m6_attempt6/`、`results_b210_m6_attempt7/`；
+  - 前五次尝试均检测到 B210 并完成 UHD 初始化，实验室主机持续出现 `Real-time failure in RF: underflow` / `late`，未建立 PDU Session（attempt5 归档了 `gnb_b210.log` 与 `run_stdout.log`）；
+  - 2026-12-31 两块 B210 重新上电后，先恢复 WestBridge 模式设备的 UHD firmware 并重挂 QEMU USB：attempt6 仅完成 UHD 初始化且 srsUE 未进入 PDU Session；attempt7 达到 RACH/RRC Connected，但 gNB 仍记录 42 次 `underflow` / `late`，srsUE 出现 `Scheduling request failed` 并收到 `RRC Release`，仍未建立 PDU Session（归档 `/data/workspace/srs/results_b210_m6_attempt7/gnb_b210.log`、`ue_stdout_tail.log`、`run_stdout.log`）；同环境 M4 也出现相同 underflow（`results_b210_m4/gnb_b210.log`），M3 曾成功（`results_b210_m3`）。判定为外部 B210/QEMU USB 实时环境退化，而非 M6 迁移逻辑差异，需实验室 RF 环境恢复后补跑正式 M6 B210 门禁。
 
 ## 4. 退出条件核对
 
