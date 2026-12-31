@@ -30,7 +30,6 @@ add_library(srsran_ran
         pdcch/dci_packing.cpp
         pdcch/pdcch_candidates.cpp
         pdcch/pdcch_type0_css_coreset_config.cpp
-        pdcch/pdcch_type0_css_occasions.cpp
         pdcch/search_space.cpp
         pdsch/dlsch_info.cpp
         pdsch/pdsch_antenna_port_mapping.cpp
