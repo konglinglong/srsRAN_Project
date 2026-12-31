@@ -18,6 +18,10 @@
 # and at http://www.gnu.org/licenses/.
 #
 
+add_executable(vrb_alloc_test vrb_alloc_test.cpp)
+target_link_libraries(vrb_alloc_test srsran_sched srslog gtest gtest_main)
+add_test(vrb_alloc_test vrb_alloc_test)
+
 add_executable(scheduler_cell_resource_test
         sched_prb_test.cpp
         cell_resource_grid_test.cpp

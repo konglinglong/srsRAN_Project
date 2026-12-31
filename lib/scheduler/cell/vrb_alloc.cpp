@@ -21,11 +21,41 @@
  */
 
 #include "srsran/scheduler/result/vrb_alloc.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#include "srsran/support/srsran_assert.h"
+#include <array>
+#endif
 
 using namespace srsran;
 
 prb_bitmap srsran::convert_rbgs_to_prbs(const rbg_bitmap& rbgs, crb_interval bwp_rbs, nominal_rbg_size P)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  srsran_assert(rbgs.size() <= 32, "RBG bitmap size exceeds helper capacity.");
+  uint32_t rbgs_mask = 0;
+  for (unsigned i = 0; i != rbgs.size(); ++i) {
+    if (rbgs.test(i)) {
+      rbgs_mask |= 1U << i;
+    }
+  }
+  std::array<uint8_t, MAX_NOF_PRBS> bits{};
+  const int rc = srsran_mac_zig_convert_rbgs_to_prbs(rbgs_mask,
+                                                      rbgs.size(),
+                                                      bwp_rbs.start(),
+                                                      bwp_rbs.stop(),
+                                                      to_nominal_rbg_size_value(P),
+                                                      bits.data(),
+                                                      bits.size());
+  srsran_assert(rc == 0, "Invalid RBG->PRB conversion configuration (error code {}).", rc);
+  prb_bitmap prbs(bwp_rbs.length());
+  for (unsigned i = 0; i != bwp_rbs.length(); ++i) {
+    if (bits[i] != 0) {
+      prbs.set(i);
+    }
+  }
+  return prbs;
+#else
   int      idx            = 0;
   unsigned first_rbg_size = get_rbg_size(bwp_rbs, P, 0);
 
@@ -42,4 +72,5 @@ prb_bitmap srsran::convert_rbgs_to_prbs(const rbg_bitmap& rbgs, crb_interval bwp
     idx++;
   } while (idx != static_cast<int>(prbs.size()));
   return prbs;
+#endif
 }

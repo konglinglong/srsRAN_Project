@@ -331,3 +331,18 @@ test "M11 scheduler PUCCH guardband bitmap" {
     try std.testing.expectEqual(@as(u8, 0), bits[5]);
     try std.testing.expectEqual(@as(u8, 0), bits[30]);
 }
+
+test "M11 scheduler RBG to PRB conversion" {
+    var bits: [275]u8 = undefined;
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_convert_rbgs_to_prbs((1 << 1) | (1 << 3), 13, 0, 52, 4, &bits, bits.len));
+    for (4..8) |i| try std.testing.expectEqual(@as(u8, 1), bits[i]);
+    for (12..16) |i| try std.testing.expectEqual(@as(u8, 1), bits[i]);
+    try std.testing.expectEqual(@as(u8, 0), bits[0]);
+    try std.testing.expectEqual(@as(u8, 0), bits[8]);
+
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_convert_rbgs_to_prbs((1 << 0) | (1 << 17), 18, 0, 275, 16, &bits, bits.len));
+    for (0..16) |i| try std.testing.expectEqual(@as(u8, 1), bits[i]);
+    for (272..275) |i| try std.testing.expectEqual(@as(u8, 1), bits[i]);
+    try std.testing.expectEqual(@as(u8, 0), bits[16]);
+    try std.testing.expectEqual(@as(u8, 0), bits[271]);
+}

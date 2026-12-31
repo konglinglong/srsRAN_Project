@@ -1094,3 +1094,46 @@ pub export fn srsran_mac_zig_compute_pucch_crbs(
     }
     return 0;
 }
+
+pub export fn srsran_mac_zig_convert_rbgs_to_prbs(
+    rbgs_mask: u32,
+    rbgs_size: u32,
+    bwp_start: u32,
+    bwp_stop: u32,
+    nominal_p: u32,
+    out_bits_opt: ?[*]u8,
+    out_bits_len: u32,
+) callconv(.c) c_int {
+    const out_bits = out_bits_opt orelse return 1;
+    if (bwp_stop < bwp_start or nominal_p == 0) return 2;
+    const prbs_size = bwp_stop - bwp_start;
+    if (prbs_size > 275 or out_bits_len < prbs_size) return 2;
+    var i: u32 = 0;
+    while (i < out_bits_len) : (i += 1) out_bits[i] = 0;
+    const first_rbg_size = srsran_mac_zig_rbg_size(bwp_start, bwp_stop, nominal_p, 0);
+
+    var idx: i32 = 0;
+    while (true) {
+        var found: i32 = -1;
+        var bit: u32 = if (idx < 0) 0 else @intCast(idx);
+        while (bit < rbgs_size and bit < 32) : (bit += 1) {
+            if ((rbgs_mask & (@as(u32, 1) << @intCast(bit))) != 0) {
+                found = @intCast(bit);
+                break;
+            }
+        }
+        if (found < 0) break;
+        idx = found;
+        const idx_minus_1: u32 = if (idx == 0) 0xffffffff else @intCast(idx - 1);
+        const prb_idx = idx_minus_1 *% nominal_p +% first_rbg_size;
+        const add_len = if (idx == 0) first_rbg_size else nominal_p;
+        const prb_end = @min(prb_idx +% add_len, prbs_size);
+        if (prb_idx < prb_end and prb_idx < prbs_size) {
+            var p: u32 = prb_idx;
+            while (p < prb_end) : (p += 1) out_bits[p] = 1;
+        }
+        idx += 1;
+        if (idx == @as(i32, @intCast(prbs_size))) break;
+    }
+    return 0;
+}

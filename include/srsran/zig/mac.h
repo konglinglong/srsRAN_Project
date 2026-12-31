@@ -193,6 +193,15 @@ int srsran_mac_zig_compute_pucch_crbs(uint32_t size_ul_bwp,
                                        uint8_t* out_bits,
                                        uint32_t out_bits_len);
 
+/* Scheduler RBG bitmap to PRB bitmap conversion. */
+int srsran_mac_zig_convert_rbgs_to_prbs(uint32_t rbgs_mask,
+                                         uint32_t rbgs_size,
+                                         uint32_t bwp_start,
+                                         uint32_t bwp_stop,
+                                         uint32_t nominal_p,
+                                         uint8_t* out_bits,
+                                         uint32_t out_bits_len);
+
 #ifdef __cplusplus
 }
 #endif
