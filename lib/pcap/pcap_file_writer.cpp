@@ -72,7 +72,7 @@ bool pcap_file_writer::open(uint32_t dlt_, const std::string& filename_)
   }
   logger.debug("Opened file {} for writing. DLT={}", filename, dlt);
 
-  pcap_fstream.write((char*)file_header, sizeof(file_header));
+  pcap_fstream.write((char*)&file_header, sizeof(file_header));
   if (pcap_fstream.fail()) {
     logger.error("Failed to write to PCAP: {}", ::strerror(errno));
     return false;
@@ -121,7 +121,7 @@ void pcap_file_writer::write_pdu_header(uint32_t length, const std::string& diss
   packet_header.orig_len      = length + exp_pdu_sz;
 #endif
 
-  pcap_fstream.write((char*)packet_header, sizeof(packet_header));
+  pcap_fstream.write((char*)&packet_header, sizeof(packet_header));
   if (pcap_fstream.fail()) {
     logger.error("Failed to write to PCAP: {}", ::strerror(errno));
     return;
