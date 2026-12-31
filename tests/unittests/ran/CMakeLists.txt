@@ -69,6 +69,10 @@ add_executable(pdcch_type0_css_coreset_config_test pdcch/pdcch_type0_css_coreset
 target_link_libraries(pdcch_type0_css_coreset_config_test srsran_ran srslog)
 add_test(pdcch_type0_css_coreset_config_test pdcch_type0_css_coreset_config_test)
 
+add_executable(dlsch_info_test dlsch_info_test.cpp)
+target_link_libraries(dlsch_info_test srsran_ran gtest gtest_main)
+gtest_discover_tests(dlsch_info_test)
+
 add_executable(csi_rs_config_helpers_test csi_rs_config_helpers_test.cpp)
 target_link_libraries(csi_rs_config_helpers_test srsran_ran gtest gtest_main)
 gtest_discover_tests(csi_rs_config_helpers_test)

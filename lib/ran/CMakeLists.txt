@@ -27,7 +27,6 @@ add_library(srsran_ran
         csi_report/csi_report_on_puxch_helpers.cpp
         csi_rs/csi_rs_pattern.cpp
         pdcch/dci_packing.cpp
-        pdsch/dlsch_info.cpp
         pdsch/pdsch_antenna_port_mapping.cpp
         prach/prach_configuration.cpp
         prach/prach_preamble_information.cpp
