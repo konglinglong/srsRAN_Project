@@ -680,6 +680,20 @@ int srsran_ran_zig_band_validate_ul_arfcn(unsigned band, unsigned arfcn,
 uint32_t srsran_ran_zig_get_pusch_antenna_port_mapping_row_index(uint8_t transform_precoder);
 uint32_t srsran_ran_zig_get_pusch_precoding_info_row_index(uint32_t tpmi);
 
+/* PRACH preamble information tables (TS38.211 6.3.3.1). */
+struct srsran_ran_zig_prach_preamble_info {
+    uint32_t sequence_length;
+    uint32_t scs;
+    uint32_t nof_symbols;
+    uint32_t cp_kappa;
+    uint8_t  support_restricted_sets;
+};
+int srsran_ran_zig_get_prach_preamble_long_info(uint8_t format, struct srsran_ran_zig_prach_preamble_info* out);
+int srsran_ran_zig_get_prach_preamble_short_info(uint8_t format,
+                                                   uint8_t ra_scs,
+                                                   uint8_t last_occasion,
+                                                   struct srsran_ran_zig_prach_preamble_info* out);
+
 #ifdef __cplusplus
 }
 #endif

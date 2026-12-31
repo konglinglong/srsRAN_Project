@@ -3863,3 +3863,78 @@ pub export fn srsran_ran_zig_get_pusch_antenna_port_mapping_row_index(transform_
 pub export fn srsran_ran_zig_get_pusch_precoding_info_row_index(tpmi: u32) callconv(.c) u32 {
     return tpmi;
 }
+
+pub const PrachPreambleInfo = extern struct {
+    sequence_length: u32,
+    scs: u32,
+    nof_symbols: u32,
+    cp_kappa: u32,
+    support_restricted_sets: u8,
+};
+
+pub export fn srsran_ran_zig_get_prach_preamble_long_info(
+    format: u8,
+    out_opt: ?*PrachPreambleInfo,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 0;
+    out.* = .{ .sequence_length = 0, .scs = 0, .nof_symbols = 0, .cp_kappa = 0, .support_restricted_sets = 0 };
+    switch (format) {
+        0 => out.* = .{ .sequence_length = 839, .scs = 4, .nof_symbols = 1, .cp_kappa = 3168, .support_restricted_sets = 1 },
+        1 => out.* = .{ .sequence_length = 839, .scs = 4, .nof_symbols = 2, .cp_kappa = 21024, .support_restricted_sets = 1 },
+        2 => out.* = .{ .sequence_length = 839, .scs = 4, .nof_symbols = 4, .cp_kappa = 4688, .support_restricted_sets = 1 },
+        3 => out.* = .{ .sequence_length = 839, .scs = 5, .nof_symbols = 4, .cp_kappa = 3168, .support_restricted_sets = 1 },
+        else => return 0,
+    }
+    return 1;
+}
+
+pub export fn srsran_ran_zig_get_prach_preamble_short_info(
+    format: u8,
+    ra_scs: u8,
+    last_occasion: u8,
+    out_opt: ?*PrachPreambleInfo,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 0;
+    out.* = .{ .sequence_length = 0, .scs = 0, .nof_symbols = 0, .cp_kappa = 0, .support_restricted_sets = 0 };
+    if (format < 4 or format >= 14) return 0;
+    if (ra_scs >= 4) return 0;
+    const mu: u5 = @intCast(ra_scs);
+    const a1: u32 = @as(u32, 288) >> mu;
+    const a2: u32 = @as(u32, 576) >> mu;
+    const a3: u32 = @as(u32, 864) >> mu;
+    const b1: u32 = @as(u32, 216) >> mu;
+    const b2: u32 = @as(u32, 360) >> mu;
+    const b3: u32 = @as(u32, 504) >> mu;
+    const b4: u32 = @as(u32, 936) >> mu;
+    const c0: u32 = @as(u32, 1240) >> mu;
+    const c2: u32 = @as(u32, 2048) >> mu;
+    const nof_symbols: u32 = switch (format) {
+        4, 7, 11 => 2,
+        5, 10, 12 => 4,
+        6, 13 => 6,
+        8 => 12,
+        9 => 1,
+        else => return 0,
+    };
+    const cp_kappa: u32 = switch (format) {
+        4 => a1,
+        5 => a2,
+        6 => a3,
+        7 => b1,
+        8 => b4,
+        9 => c0,
+        10 => c2,
+        11 => if (last_occasion != 0) b1 else a1,
+        12 => if (last_occasion != 0) b2 else a2,
+        13 => if (last_occasion != 0) b3 else a3,
+        else => return 0,
+    };
+    out.* = .{
+        .sequence_length = 139,
+        .scs = ra_scs,
+        .nof_symbols = nof_symbols,
+        .cp_kappa = cp_kappa,
+        .support_restricted_sets = 0,
+    };
+    return 1;
+}

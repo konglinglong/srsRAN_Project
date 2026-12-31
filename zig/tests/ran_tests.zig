@@ -780,3 +780,31 @@ test "M11 PUSCH antenna port and precoding info row index" {
     try std.testing.expectEqual(@as(u32, 7), ran.srsran_ran_zig_get_pusch_precoding_info_row_index(7));
     try std.testing.expectEqual(@as(u32, 27), ran.srsran_ran_zig_get_pusch_precoding_info_row_index(27));
 }
+
+test "M11 PRACH preamble information" {
+    var info: ran.PrachPreambleInfo = undefined;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_prach_preamble_long_info(1, &info));
+    try std.testing.expectEqual(@as(u32, 839), info.sequence_length);
+    try std.testing.expectEqual(@as(u32, 4), info.scs);
+    try std.testing.expectEqual(@as(u32, 2), info.nof_symbols);
+    try std.testing.expectEqual(@as(u32, 21024), info.cp_kappa);
+    try std.testing.expectEqual(@as(u8, 1), info.support_restricted_sets);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_prach_preamble_long_info(4, &info));
+
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_prach_preamble_short_info(4, 1, 0, &info));
+    try std.testing.expectEqual(@as(u32, 139), info.sequence_length);
+    try std.testing.expectEqual(@as(u32, 1), info.scs);
+    try std.testing.expectEqual(@as(u32, 2), info.nof_symbols);
+    try std.testing.expectEqual(@as(u32, 144), info.cp_kappa);
+    try std.testing.expectEqual(@as(u8, 0), info.support_restricted_sets);
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_prach_preamble_short_info(11, 0, 1, &info));
+    try std.testing.expectEqual(@as(u32, 216), info.cp_kappa);
+    try std.testing.expectEqual(@as(u32, 2), info.nof_symbols);
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_prach_preamble_short_info(11, 0, 0, &info));
+    try std.testing.expectEqual(@as(u32, 288), info.cp_kappa);
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_prach_preamble_short_info(8, 3, 0, &info));
+    try std.testing.expectEqual(@as(u32, 117), info.cp_kappa);
+    try std.testing.expectEqual(@as(u32, 12), info.nof_symbols);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_prach_preamble_short_info(3, 0, 0, &info));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_prach_preamble_short_info(4, 4, 0, &info));
+}

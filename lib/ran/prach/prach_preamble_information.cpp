@@ -24,12 +24,25 @@
 #include "srsran/ran/frame_types.h"
 #include "srsran/ran/prach/prach_configuration.h"
 #include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
 prach_preamble_information srsran::get_prach_preamble_long_info(prach_format_type format)
 {
   srsran_assert(is_long_preamble(format), "Invalid preamble format. It must be a long preamble.");
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_prach_preamble_info zig_info{};
+  const int rc = srsran_ran_zig_get_prach_preamble_long_info(static_cast<uint8_t>(format), &zig_info);
+  srsran_assert(rc != 0, "Invalid long PRACH preamble format.");
+  return {zig_info.sequence_length,
+          static_cast<prach_subcarrier_spacing>(zig_info.scs),
+          zig_info.nof_symbols,
+          phy_time_unit::from_units_of_kappa(zig_info.cp_kappa),
+          zig_info.support_restricted_sets != 0};
+#else
   switch (format) {
     case prach_format_type::zero:
       return {839U, prach_subcarrier_spacing::kHz1_25, 1, phy_time_unit::from_units_of_kappa(3168), true};
@@ -41,6 +54,7 @@ prach_preamble_information srsran::get_prach_preamble_long_info(prach_format_typ
     default:
       return {839U, prach_subcarrier_spacing::kHz5, 4, phy_time_unit::from_units_of_kappa(3168), true};
   }
+#endif
 }
 
 prach_preamble_information
@@ -52,6 +66,17 @@ srsran::get_prach_preamble_short_info(prach_format_type format, prach_subcarrier
                 to_string(format),
                 to_string(ra_scs));
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_prach_preamble_info zig_info{};
+  const int rc = srsran_ran_zig_get_prach_preamble_short_info(
+      static_cast<uint8_t>(format), static_cast<uint8_t>(ra_scs), last_occasion ? 1 : 0, &zig_info);
+  srsran_assert(rc != 0, "Invalid short PRACH preamble format or SCS.");
+  return {zig_info.sequence_length,
+          static_cast<prach_subcarrier_spacing>(zig_info.scs),
+          zig_info.nof_symbols,
+          phy_time_unit::from_units_of_kappa(zig_info.cp_kappa),
+          zig_info.support_restricted_sets != 0};
+#else
   prach_preamble_information info;
   info.sequence_length         = 139U;
   info.scs                     = ra_scs;
@@ -112,6 +137,7 @@ srsran::get_prach_preamble_short_info(prach_format_type format, prach_subcarrier
       break;
   }
   return info;
+#endif
 }
 
 phy_time_unit srsran::get_prach_window_duration(prach_format_type  format,
