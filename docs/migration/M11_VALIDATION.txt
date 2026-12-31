@@ -1637,3 +1637,23 @@ Zig test declarations: 213 tests
      three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 51.3 Mbps;
      PUSCH crc=OK 12052 crc=KO 0; binary sha256 a139e2cc...
    .cpp count stays 1143; dual B210 stability intentionally not run (policy).
+86. Slice 0fc6b5e (M11 P5b app main lifecycle and remaining app bindings to Zig)
+   zig fmt --check build.zig zig: exit 0
+   ./scripts/zig-fast.sh build test-fast (Debug, --summary all): exit 0
+   ./scripts/zig-fast.sh build test-fast -Dtest-optimize=ReleaseSafe (--summary all): exit 0
+   Zig test declarations: 303/303 (adds P5b app main/startup helper test group)
+   ./scripts/zig-fast.sh build test: 196/196 CTest passed (exit 0)
+   M11 CTest (Zig ON): 307/307 passed (results_zmq/m11_p5b/m11_ctest.log)
+   C++ fallback (all ENABLE_ZIG_*=OFF): affected targets + app/example targets + gnb exit 0; fallback CTest 153/153 passed
+   mac_test oracle Zig ON 135/0 failures; fallback 135/0 failures (results_zmq/m11_p5b/p5b_mac_test_summary.txt)
+   App main executables Zig ON --help: srscu/srscucp/srscuup/srsdu/srsdu_low rc=0 (results_zmq/m11_p5b/p5b_apps_help.log)
+   scripts/m11_p5b_audit.py --verify: P5b audit verify OK migrated=188 thin=0 (results_zmq/m11_p5b/p5b_audit_verify.log)
+   Direct gnb build exit 0 (1060 C++ objects, 192 archives; manifest regenerated 61 combos/1067 target-sources); gNB sha256
+     b11d4201ce8ec3b92450900af43b18fac4047764bf6c252b6ec7a7348009eba7
+   ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu: exit 0
+   ./scripts/zig-fast.sh build -Dcmake=false (native restore): exit 0
+   Config matrix (direct gnb vs fallback gnb): 32/32 identical (results_zmq/m11_p5b/config_matrix.txt)
+   ZeroMQ smoke (results_zmq/m11_p5b/zmq/): RACH/RRC/PDU Session 10.45.1.2/RRC reconfiguration;
+     three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 52.4 Mbps;
+     PUSCH crc=OK 12171 crc=KO 0; binary sha256 b11d4201...
+   .cpp count stays 1143; apps_unbranched_cpp=0; dual B210 stability intentionally not run (policy).
