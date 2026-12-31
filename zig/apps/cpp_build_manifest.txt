@@ -1056,7 +1056,6 @@ SRC lib/ran/libsrsran_ran.a lib/ran/prach/prach_configuration.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/prach/prach_preamble_information.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/prach/prach_helper.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/precoding/precoding_codebooks.cpp 62
-SRC lib/ran/libsrsran_ran.a lib/ran/ptrs/ptrs_pattern.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/pucch/pucch_info.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/pusch/pusch_tpmi_select.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/pusch/ulsch_info.cpp 62

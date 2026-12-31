@@ -36,7 +36,6 @@ add_library(srsran_ran
         prach/prach_preamble_information.cpp
         prach/prach_helper.cpp
         precoding/precoding_codebooks.cpp
-        ptrs/ptrs_pattern.cpp
         pucch/pucch_info.cpp
         pusch/pusch_tpmi_select.cpp
         pusch/ulsch_info.cpp
