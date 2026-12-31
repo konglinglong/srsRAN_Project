@@ -1029,6 +1029,7 @@ static void ntn_augment_rlc_config(const ntn_config& ntn_cfg, rlc_config& rlc)
 #endif
 }
 
+#ifndef SRSRAN_USE_ZIG_APPS
 static void ntn_augment_du_srb_config(const ntn_config& ntn_cfg, std::map<srb_id_t, srs_du::du_srb_config>& srb_cfgs)
 {
   // NTN is enabled, so we need to augment the RLC parameters for the NTN cell.
@@ -1036,6 +1037,7 @@ static void ntn_augment_du_srb_config(const ntn_config& ntn_cfg, std::map<srb_id
     ntn_augment_rlc_config(ntn_cfg, srb.second.rlc);
   }
 }
+#endif
 
 static void ntn_augment_du_qos_config(const ntn_config& ntn_cfg, std::map<five_qi_t, srs_du::du_qos_config>& qos_cfgs)
 {
@@ -1240,6 +1242,82 @@ static std::map<five_qi_t, srs_du::du_qos_config> generate_du_qos_config(const d
 
 static std::map<srb_id_t, srs_du::du_srb_config> generate_du_srb_config(const du_high_unit_config& config)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  std::map<srb_id_t, srs_du::du_srb_config> srb_cfg;
+  uint32_t                                  max_ntn_koffset = 0;
+  bool                                      has_ntn         = false;
+  for (const auto& cell : config.cells_cfg) {
+    if (cell.cell.ntn_cfg.has_value()) {
+      has_ntn         = true;
+      max_ntn_koffset = std::max(max_ntn_koffset, cell.cell.ntn_cfg->cell_specific_koffset);
+    }
+  }
+
+  auto translate_srb = [&](srb_id_t srb_id) -> srs_du::du_srb_config {
+    srs_du::du_srb_config                             out_cfg{};
+    const bool                                        has_custom = config.srb_cfg.find(srb_id) != config.srb_cfg.end();
+    srsran_apps_zig_du_high_srb_translate_params      params{};
+    params.has_custom       = has_custom ? 1U : 0U;
+    params.has_ntn_koffset  = has_ntn ? 1U : 0U;
+    params.max_ntn_koffset  = max_ntn_koffset;
+    if (has_custom) {
+      const du_high_unit_rlc_am_config& in_rlc = config.srb_cfg.at(srb_id).rlc;
+      params.tx_sn_field_length   = in_rlc.tx.sn_field_length;
+      params.tx_t_poll_retx       = in_rlc.tx.t_poll_retx;
+      params.tx_max_retx_thresh   = in_rlc.tx.max_retx_thresh;
+      params.tx_poll_pdu          = in_rlc.tx.poll_pdu;
+      params.tx_poll_byte         = in_rlc.tx.poll_byte;
+      params.tx_max_window        = in_rlc.tx.max_window;
+      params.tx_queue_size        = in_rlc.tx.queue_size;
+      params.tx_queue_size_bytes  = in_rlc.tx.queue_size_bytes;
+      params.rx_sn_field_length   = in_rlc.rx.sn_field_length;
+      params.rx_t_reassembly      = in_rlc.rx.t_reassembly;
+      params.rx_t_status_prohibit = in_rlc.rx.t_status_prohibit;
+      params.rx_max_sn_per_status = in_rlc.rx.max_sn_per_status;
+    }
+    srsran_apps_zig_du_high_srb_translate_result result{};
+    srsran_apps_zig_translate_du_high_srb_config(&params, &result);
+    switch (result.code) {
+      case 0:
+        break;
+      case 1:
+        report_error("Invalid RLC AM TX SN: SN={}\n", config.srb_cfg.at(srb_id).rlc.tx.sn_field_length);
+        break;
+      case 2:
+        report_error(
+            "Invalid RLC AM RX SN: SN={}\n", config.srb_cfg.at(srb_id).rlc.rx.sn_field_length);
+        break;
+      default:
+        report_error("Invalid SRB RLC configuration\n");
+        break;
+    }
+
+    out_cfg.rlc.mode                     = static_cast<rlc_mode>(result.rlc_mode);
+    out_cfg.rlc.am.tx.sn_field_length    = static_cast<rlc_am_sn_size>(result.tx_sn_field_length);
+    out_cfg.rlc.am.tx.pdcp_sn_len        = static_cast<pdcp_sn_size>(result.pdcp_sn_len);
+    out_cfg.rlc.am.tx.t_poll_retx        = result.tx_t_poll_retx;
+    out_cfg.rlc.am.tx.max_retx_thresh    = result.tx_max_retx_thresh;
+    out_cfg.rlc.am.tx.poll_pdu           = result.tx_poll_pdu;
+    out_cfg.rlc.am.tx.poll_byte          = result.tx_poll_byte;
+    out_cfg.rlc.am.tx.max_window         = result.tx_max_window;
+    out_cfg.rlc.am.tx.queue_size         = result.tx_queue_size;
+    out_cfg.rlc.am.tx.queue_size_bytes   = result.tx_queue_size_bytes;
+    out_cfg.rlc.am.rx.sn_field_length    = static_cast<rlc_am_sn_size>(result.rx_sn_field_length);
+    out_cfg.rlc.am.rx.t_reassembly       = result.rx_t_reassembly;
+    out_cfg.rlc.am.rx.t_status_prohibit  = result.rx_t_status_prohibit;
+    if (result.has_max_sn_per_status != 0) {
+      out_cfg.rlc.am.rx.max_sn_per_status = result.max_sn_per_status;
+    }
+    out_cfg.rlc.metrics_period = std::chrono::milliseconds(static_cast<int64_t>(result.metrics_period_ms));
+    return out_cfg;
+  };
+
+  srb_cfg.emplace(srb_id_t::srb1, translate_srb(srb_id_t::srb1));
+  srb_cfg.emplace(srb_id_t::srb2, translate_srb(srb_id_t::srb2));
+  srb_cfg.emplace(srb_id_t::srb3, translate_srb(srb_id_t::srb3));
+  return srb_cfg;
+#else
+
   std::map<srb_id_t, srs_du::du_srb_config> srb_cfg;
 
   // SRB1
@@ -1282,6 +1360,7 @@ static std::map<srb_id_t, srs_du::du_srb_config> generate_du_srb_config(const du
   }
 
   return srb_cfg;
+#endif
 }
 
 static mac_expert_config generate_mac_expert_config(const du_high_unit_config& config)

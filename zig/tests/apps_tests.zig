@@ -2116,3 +2116,90 @@ test "M11 DU-high PCCH and slice RRM translation" {
     try std.testing.expectEqual(@as(u32, 16), slice_r.min_rbs);
     try std.testing.expectEqual(@as(u32, 51), slice_r.max_rbs);
 }
+
+test "M11 DU-high SRB configuration translation" {
+    var p = apps.DuHighSrbTranslateParams{
+        .has_custom = 0,
+        .has_ntn_koffset = 0,
+        .max_ntn_koffset = 0,
+        .tx_sn_field_length = 0,
+        .tx_t_poll_retx = 0,
+        .tx_max_retx_thresh = 0,
+        .tx_poll_pdu = 0,
+        .tx_poll_byte = 0,
+        .tx_max_window = 0,
+        .tx_queue_size = 0,
+        .tx_queue_size_bytes = 0,
+        .rx_sn_field_length = 0,
+        .rx_t_reassembly = 0,
+        .rx_t_status_prohibit = 0,
+        .rx_max_sn_per_status = 0,
+    };
+    var r: apps.DuHighSrbTranslateResult = undefined;
+    apps.srsran_apps_zig_translate_du_high_srb_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 0), r.code);
+    try std.testing.expectEqual(@as(u32, 4), r.rlc_mode);
+    try std.testing.expectEqual(@as(u32, 12), r.pdcp_sn_len);
+    try std.testing.expectEqual(@as(u32, 12), r.tx_sn_field_length);
+    try std.testing.expectEqual(@as(i32, 45), r.tx_t_poll_retx);
+    try std.testing.expectEqual(@as(u32, 8), r.tx_max_retx_thresh);
+    try std.testing.expectEqual(@as(i32, -1), r.tx_poll_pdu);
+    try std.testing.expectEqual(@as(i32, -1), r.tx_poll_byte);
+    try std.testing.expectEqual(@as(u32, 0), r.tx_max_window);
+    try std.testing.expectEqual(@as(u32, 32), r.tx_queue_size);
+    try std.testing.expectEqual(@as(u32, 64000), r.tx_queue_size_bytes);
+    try std.testing.expectEqual(@as(u32, 12), r.rx_sn_field_length);
+    try std.testing.expectEqual(@as(i32, 35), r.rx_t_reassembly);
+    try std.testing.expectEqual(@as(i32, 0), r.rx_t_status_prohibit);
+    try std.testing.expectEqual(@as(u32, 0), r.has_max_sn_per_status);
+    try std.testing.expectEqual(@as(u32, 0), r.metrics_period_ms);
+
+    p.has_ntn_koffset = 1;
+    p.max_ntn_koffset = 1001;
+    apps.srsran_apps_zig_translate_du_high_srb_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 0), r.code);
+    try std.testing.expectEqual(@as(i32, 4000), r.tx_t_poll_retx);
+
+    p.has_custom = 1;
+    p.has_ntn_koffset = 0;
+    p.tx_sn_field_length = 18;
+    p.tx_t_poll_retx = 4500;
+    p.tx_max_retx_thresh = 16;
+    p.tx_poll_pdu = 32;
+    p.tx_poll_byte = 500;
+    p.tx_max_window = 512;
+    p.tx_queue_size = 256;
+    p.tx_queue_size_bytes = 128000;
+    p.rx_sn_field_length = 18;
+    p.rx_t_reassembly = 50;
+    p.rx_t_status_prohibit = 10;
+    p.rx_max_sn_per_status = 1234;
+    apps.srsran_apps_zig_translate_du_high_srb_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 0), r.code);
+    try std.testing.expectEqual(@as(u32, 18), r.tx_sn_field_length);
+    try std.testing.expectEqual(@as(i32, 4500), r.tx_t_poll_retx);
+    try std.testing.expectEqual(@as(u32, 16), r.tx_max_retx_thresh);
+    try std.testing.expectEqual(@as(i32, 32), r.tx_poll_pdu);
+    try std.testing.expectEqual(@as(i32, 500), r.tx_poll_byte);
+    try std.testing.expectEqual(@as(u32, 512), r.tx_max_window);
+    try std.testing.expectEqual(@as(u32, 256), r.tx_queue_size);
+    try std.testing.expectEqual(@as(u32, 128000), r.tx_queue_size_bytes);
+    try std.testing.expectEqual(@as(u32, 18), r.rx_sn_field_length);
+    try std.testing.expectEqual(@as(i32, 50), r.rx_t_reassembly);
+    try std.testing.expectEqual(@as(i32, 10), r.rx_t_status_prohibit);
+    try std.testing.expectEqual(@as(u32, 1), r.has_max_sn_per_status);
+    try std.testing.expectEqual(@as(u32, 1234), r.max_sn_per_status);
+
+    p.has_ntn_koffset = 1;
+    p.max_ntn_koffset = 500;
+    apps.srsran_apps_zig_translate_du_high_srb_config(&p, &r);
+    try std.testing.expectEqual(@as(i32, 4500), r.tx_t_poll_retx);
+
+    p.tx_sn_field_length = 16;
+    apps.srsran_apps_zig_translate_du_high_srb_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 1), r.code);
+    p.tx_sn_field_length = 18;
+    p.rx_sn_field_length = 6;
+    apps.srsran_apps_zig_translate_du_high_srb_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 2), r.code);
+}

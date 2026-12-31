@@ -707,3 +707,67 @@ TEST(du_high_config_translator_app_test, pcch_and_slicing_translation)
   EXPECT_EQ(policy.rrc_member.plmn_id, plmn_identity::parse("00101").value());
   EXPECT_EQ(policy.rrc_member.s_nssai.sst, slice_service_type{1});
 }
+
+TEST(du_high_config_translator_app_test, srb_translation)
+{
+  du_high_unit_config default_cfg = make_valid_tdd_config();
+  default_cfg.cells_cfg[0].cell.sector_id = 0;
+  srs_du::du_high_configuration du_cfg{};
+  generate_du_high_config(du_cfg, default_cfg);
+  ASSERT_EQ(du_cfg.ran.srbs.size(), 3U);
+  const rlc_config& def_srb1 = du_cfg.ran.srbs.at(srb_id_t::srb1).rlc;
+  EXPECT_EQ(def_srb1.mode, rlc_mode::am);
+  EXPECT_EQ(def_srb1.am.tx.sn_field_length, rlc_am_sn_size::size12bits);
+  EXPECT_EQ(def_srb1.am.tx.pdcp_sn_len, pdcp_sn_size::size12bits);
+  EXPECT_EQ(def_srb1.am.tx.t_poll_retx, 45);
+  EXPECT_EQ(def_srb1.am.tx.max_retx_thresh, 8U);
+  EXPECT_EQ(def_srb1.am.tx.poll_pdu, -1);
+  EXPECT_EQ(def_srb1.am.tx.poll_byte, -1);
+  EXPECT_EQ(def_srb1.am.tx.max_window, 0U);
+  EXPECT_EQ(def_srb1.am.tx.queue_size, 32U);
+  EXPECT_EQ(def_srb1.am.tx.queue_size_bytes, 64000U);
+  EXPECT_EQ(def_srb1.am.rx.sn_field_length, rlc_am_sn_size::size12bits);
+  EXPECT_EQ(def_srb1.am.rx.t_reassembly, 35);
+  EXPECT_EQ(def_srb1.am.rx.t_status_prohibit, 0);
+  EXPECT_FALSE(def_srb1.am.rx.max_sn_per_status.has_value());
+  EXPECT_EQ(def_srb1.metrics_period, timer_duration{std::chrono::milliseconds{0}});
+
+  du_high_unit_config custom_cfg = make_valid_tdd_config();
+  custom_cfg.cells_cfg[0].cell.sector_id = 0;
+  custom_cfg.cells_cfg[0].cell.ntn_cfg.emplace();
+  custom_cfg.cells_cfg[0].cell.ntn_cfg->cell_specific_koffset = 1001;
+  du_high_unit_rlc_am_config custom_am{};
+  custom_am.tx.sn_field_length = 18;
+  custom_am.tx.t_poll_retx = 45;
+  custom_am.tx.max_retx_thresh = 16;
+  custom_am.tx.poll_pdu = 32;
+  custom_am.tx.poll_byte = 500;
+  custom_am.tx.max_window = 512;
+  custom_am.tx.queue_size = 256;
+  custom_am.tx.queue_size_bytes = 128000;
+  custom_am.rx.sn_field_length = 18;
+  custom_am.rx.t_reassembly = 50;
+  custom_am.rx.t_status_prohibit = 10;
+  custom_am.rx.max_sn_per_status = 1234;
+  custom_cfg.srb_cfg[srb_id_t::srb2].rlc = custom_am;
+
+  srs_du::du_high_configuration custom_out{};
+  generate_du_high_config(custom_out, custom_cfg);
+  const rlc_config& custom_srb2 = custom_out.ran.srbs.at(srb_id_t::srb2).rlc;
+  EXPECT_EQ(custom_srb2.mode, rlc_mode::am);
+  EXPECT_EQ(custom_srb2.am.tx.sn_field_length, rlc_am_sn_size::size18bits);
+  EXPECT_EQ(custom_srb2.am.tx.pdcp_sn_len, pdcp_sn_size::size12bits);
+  EXPECT_EQ(custom_srb2.am.tx.t_poll_retx, 4000);
+  EXPECT_EQ(custom_srb2.am.tx.max_retx_thresh, 16U);
+  EXPECT_EQ(custom_srb2.am.tx.poll_pdu, 32);
+  EXPECT_EQ(custom_srb2.am.tx.poll_byte, 500);
+  EXPECT_EQ(custom_srb2.am.tx.max_window, 512U);
+  EXPECT_EQ(custom_srb2.am.tx.queue_size, 256U);
+  EXPECT_EQ(custom_srb2.am.tx.queue_size_bytes, 128000U);
+  EXPECT_EQ(custom_srb2.am.rx.sn_field_length, rlc_am_sn_size::size18bits);
+  EXPECT_EQ(custom_srb2.am.rx.t_reassembly, 50);
+  EXPECT_EQ(custom_srb2.am.rx.t_status_prohibit, 10);
+  ASSERT_TRUE(custom_srb2.am.rx.max_sn_per_status.has_value());
+  EXPECT_EQ(custom_srb2.am.rx.max_sn_per_status.value(), 1234U);
+  EXPECT_EQ(custom_out.ran.srbs.at(srb_id_t::srb1).rlc.am.tx.t_poll_retx, 4000);
+}

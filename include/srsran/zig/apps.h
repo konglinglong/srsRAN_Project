@@ -1062,6 +1062,49 @@ void srsran_apps_zig_compute_slice_rrm_rbs(
     const srsran_apps_zig_slice_rrm_rbs_params* params,
     srsran_apps_zig_slice_rrm_rbs_result*       result);
 
+/* DU-high SRB RLC configuration translation. */
+typedef struct {
+    uint32_t has_custom;
+    uint32_t has_ntn_koffset;
+    uint32_t max_ntn_koffset;
+    uint32_t tx_sn_field_length;
+    int32_t  tx_t_poll_retx;
+    uint32_t tx_max_retx_thresh;
+    int32_t  tx_poll_pdu;
+    int32_t  tx_poll_byte;
+    uint32_t tx_max_window;
+    uint32_t tx_queue_size;
+    uint32_t tx_queue_size_bytes;
+    uint32_t rx_sn_field_length;
+    int32_t  rx_t_reassembly;
+    int32_t  rx_t_status_prohibit;
+    uint32_t rx_max_sn_per_status;
+} srsran_apps_zig_du_high_srb_translate_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t rlc_mode;
+    uint32_t pdcp_sn_len;
+    uint32_t tx_sn_field_length;
+    int32_t  tx_t_poll_retx;
+    uint32_t tx_max_retx_thresh;
+    int32_t  tx_poll_pdu;
+    int32_t  tx_poll_byte;
+    uint32_t tx_max_window;
+    uint32_t tx_queue_size;
+    uint32_t tx_queue_size_bytes;
+    uint32_t rx_sn_field_length;
+    int32_t  rx_t_reassembly;
+    int32_t  rx_t_status_prohibit;
+    uint32_t has_max_sn_per_status;
+    uint32_t max_sn_per_status;
+    uint32_t metrics_period_ms;
+} srsran_apps_zig_du_high_srb_translate_result;
+
+void srsran_apps_zig_translate_du_high_srb_config(
+    const srsran_apps_zig_du_high_srb_translate_params* params,
+    srsran_apps_zig_du_high_srb_translate_result*       result);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 

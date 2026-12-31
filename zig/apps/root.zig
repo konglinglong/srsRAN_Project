@@ -3671,6 +3671,106 @@ pub export fn srsran_apps_zig_compute_slice_rrm_rbs(
 }
 
 // ---------------------------------------------------------------------------
+// DU-high SRB configuration translation
+// ---------------------------------------------------------------------------
+
+pub const DuHighSrbTranslateParams = extern struct {
+    has_custom: u32,
+    has_ntn_koffset: u32,
+    max_ntn_koffset: u32,
+    tx_sn_field_length: u32,
+    tx_t_poll_retx: i32,
+    tx_max_retx_thresh: u32,
+    tx_poll_pdu: i32,
+    tx_poll_byte: i32,
+    tx_max_window: u32,
+    tx_queue_size: u32,
+    tx_queue_size_bytes: u32,
+    rx_sn_field_length: u32,
+    rx_t_reassembly: i32,
+    rx_t_status_prohibit: i32,
+    rx_max_sn_per_status: u32,
+};
+
+pub const DuHighSrbTranslateResult = extern struct {
+    code: u32,
+    rlc_mode: u32,
+    pdcp_sn_len: u32,
+    tx_sn_field_length: u32,
+    tx_t_poll_retx: i32,
+    tx_max_retx_thresh: u32,
+    tx_poll_pdu: i32,
+    tx_poll_byte: i32,
+    tx_max_window: u32,
+    tx_queue_size: u32,
+    tx_queue_size_bytes: u32,
+    rx_sn_field_length: u32,
+    rx_t_reassembly: i32,
+    rx_t_status_prohibit: i32,
+    has_max_sn_per_status: u32,
+    max_sn_per_status: u32,
+    metrics_period_ms: u32,
+};
+
+pub export fn srsran_apps_zig_translate_du_high_srb_config(
+    params: ?*const DuHighSrbTranslateParams,
+    result: ?*DuHighSrbTranslateResult,
+) callconv(.c) void {
+    const p = params orelse return;
+    const out = result orelse return;
+    out.* = .{
+        .code = 0,
+        .rlc_mode = 4,
+        .pdcp_sn_len = 12,
+        .tx_sn_field_length = 12,
+        .tx_t_poll_retx = 45,
+        .tx_max_retx_thresh = 8,
+        .tx_poll_pdu = -1,
+        .tx_poll_byte = -1,
+        .tx_max_window = 0,
+        .tx_queue_size = 32,
+        .tx_queue_size_bytes = 64000,
+        .rx_sn_field_length = 12,
+        .rx_t_reassembly = 35,
+        .rx_t_status_prohibit = 0,
+        .has_max_sn_per_status = 0,
+        .max_sn_per_status = 0,
+        .metrics_period_ms = 0,
+    };
+
+    if (p.has_custom != 0) {
+        if (p.tx_sn_field_length != 12 and p.tx_sn_field_length != 18) {
+            out.code = 1;
+            return;
+        }
+        out.tx_sn_field_length = p.tx_sn_field_length;
+        out.tx_t_poll_retx = p.tx_t_poll_retx;
+        out.tx_max_retx_thresh = p.tx_max_retx_thresh;
+        out.tx_poll_pdu = p.tx_poll_pdu;
+        out.tx_poll_byte = p.tx_poll_byte;
+        out.tx_max_window = p.tx_max_window;
+        out.tx_queue_size = p.tx_queue_size;
+        out.tx_queue_size_bytes = p.tx_queue_size_bytes;
+
+        if (p.rx_sn_field_length != 12 and p.rx_sn_field_length != 18) {
+            out.code = 2;
+            return;
+        }
+        out.rx_sn_field_length = p.rx_sn_field_length;
+        out.rx_t_reassembly = p.rx_t_reassembly;
+        out.rx_t_status_prohibit = p.rx_t_status_prohibit;
+        if (p.rx_max_sn_per_status != 0) {
+            out.has_max_sn_per_status = 1;
+            out.max_sn_per_status = p.rx_max_sn_per_status;
+        }
+    }
+
+    if (p.has_ntn_koffset != 0) {
+        out.tx_t_poll_retx = srsran_apps_zig_ntn_rlc_t_poll_retx(p.max_ntn_koffset, out.tx_t_poll_retx);
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 
