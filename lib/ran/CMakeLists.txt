@@ -55,7 +55,6 @@ add_library(srsran_ran
         srs/srs_information.cpp
         ssb/ssb_freq_position_generator.cpp
         ssb/ssb_gscn.cpp
-        ssb/ssb_mapping.cpp
         tdd_ul_dl_config.cpp
         drx_config.cpp)
 target_link_libraries(srsran_ran srslog srsvec)
