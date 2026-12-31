@@ -128,6 +128,12 @@ int32_t srsran_ofh_zig_cplane_prach_frequency_offset(uint32_t prach_start_re,
                                                       uint32_t ru_nof_prb);
 int32_t srsran_ofh_zig_ecpri_control_seq_id(uint32_t seq_id);
 
+/* OFH transmitter uplink-request PRACH and downlink data-flow helpers. */
+int32_t srsran_ofh_zig_prach_cplane_filter_index(uint32_t format, uint32_t preamble_scs);
+int32_t srsran_ofh_zig_prach_start_symbol_offset(double cp_length_seconds, double symbol_duration_seconds);
+int32_t srsran_ofh_zig_ecpri_data_seq_id(uint32_t seq_id);
+int32_t srsran_ofh_zig_uplane_dl_bandwidth_mismatch(uint32_t ru_nof_prbs, uint32_t grid_nof_subc);
+
 /* Returns number of bytes for one PRB (fragment calculator definition), or -1 on invalid arguments. */
 int32_t srsran_ofh_zig_prb_data_size(uint32_t compr_type, uint32_t data_width);
 

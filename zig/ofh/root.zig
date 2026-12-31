@@ -484,6 +484,33 @@ pub export fn srsran_ofh_zig_ecpri_control_seq_id(seq_id: u32) callconv(.c) i32 
     return @intCast(((seq_id & 0xff) << 8) | (1 << 7));
 }
 
+pub export fn srsran_ofh_zig_prach_cplane_filter_index(
+    format: u32,
+    preamble_scs: u32,
+) callconv(.c) i32 {
+    if (format == 3) return 2;
+    if (format <= 3) return 1;
+    if (format == 9 or format == 10) return if (preamble_scs == 0) 6 else 7;
+    return 3;
+}
+
+pub export fn srsran_ofh_zig_prach_start_symbol_offset(
+    cp_length_seconds: f64,
+    symbol_duration_seconds: f64,
+) callconv(.c) i32 {
+    if (cp_length_seconds < 0 or symbol_duration_seconds <= 0) return -1;
+    return @intFromFloat(cp_length_seconds / symbol_duration_seconds);
+}
+
+pub export fn srsran_ofh_zig_ecpri_data_seq_id(seq_id: u32) callconv(.c) i32 {
+    return @intCast(((seq_id & 0xff) << 8) | (1 << 7));
+}
+
+pub export fn srsran_ofh_zig_uplane_dl_bandwidth_mismatch(ru_nof_prbs: u32, grid_nof_subc: u32) callconv(.c) i32 {
+    const ru_nof_subc: u64 = @as(u64, ru_nof_prbs) * 12;
+    return if (ru_nof_subc != @as(u64, grid_nof_subc)) 1 else 0;
+}
+
 pub export fn srsran_ofh_zig_prb_data_size(compr_type: u32, data_width: u32) callconv(.c) i32 {
     if (data_width > 16) return -1;
     const base: u32 = data_width * 3;

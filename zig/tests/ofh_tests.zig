@@ -589,3 +589,31 @@ test "M12 P13 OFH cplane scheduling PRACH and eCPRI control helpers" {
     try std.testing.expectEqual(@as(i32, 13440), ofh.srsran_ofh_zig_ecpri_control_seq_id(0x1234));
     try std.testing.expectEqual(@as(i32, 65408), ofh.srsran_ofh_zig_ecpri_control_seq_id(0xffff));
 }
+
+test "M12 P14 OFH transmitter uplink-request and downlink data-flow helpers" {
+    try std.testing.expectEqual(@as(i32, 2), ofh.srsran_ofh_zig_prach_cplane_filter_index(3, 0));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_prach_cplane_filter_index(0, 0));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_prach_cplane_filter_index(2, 0));
+    try std.testing.expectEqual(@as(i32, 6), ofh.srsran_ofh_zig_prach_cplane_filter_index(9, 0));
+    try std.testing.expectEqual(@as(i32, 7), ofh.srsran_ofh_zig_prach_cplane_filter_index(9, 1));
+    try std.testing.expectEqual(@as(i32, 6), ofh.srsran_ofh_zig_prach_cplane_filter_index(10, 0));
+    try std.testing.expectEqual(@as(i32, 7), ofh.srsran_ofh_zig_prach_cplane_filter_index(10, 1));
+    try std.testing.expectEqual(@as(i32, 3), ofh.srsran_ofh_zig_prach_cplane_filter_index(4, 1));
+    try std.testing.expectEqual(@as(i32, 3), ofh.srsran_ofh_zig_prach_cplane_filter_index(8, 1));
+
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_prach_start_symbol_offset(1.0, 2.0));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_prach_start_symbol_offset(2.0, 2.0));
+    try std.testing.expectEqual(@as(i32, 2), ofh.srsran_ofh_zig_prach_start_symbol_offset(5.0, 2.0));
+    try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_prach_start_symbol_offset(1.0, 0.0));
+    try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_prach_start_symbol_offset(-1.0, 2.0));
+
+    try std.testing.expectEqual(@as(i32, 128), ofh.srsran_ofh_zig_ecpri_data_seq_id(0));
+    try std.testing.expectEqual(@as(i32, 384), ofh.srsran_ofh_zig_ecpri_data_seq_id(1));
+    try std.testing.expectEqual(@as(i32, 13440), ofh.srsran_ofh_zig_ecpri_data_seq_id(0x1234));
+    try std.testing.expectEqual(@as(i32, 65408), ofh.srsran_ofh_zig_ecpri_data_seq_id(0xffff));
+
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_uplane_dl_bandwidth_mismatch(273, 3276));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_uplane_dl_bandwidth_mismatch(273, 3275));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_uplane_dl_bandwidth_mismatch(51, 612));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_uplane_dl_bandwidth_mismatch(51, 600));
+}

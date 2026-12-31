@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 #include "../support/logger_utils.h"
 #include "helpers.h"
 #include "srsran/ofh/ofh_error_notifier.h"
@@ -40,11 +43,13 @@ using namespace ofh;
 static filter_index_type get_prach_cplane_filter_index(const prach_buffer_context&       context,
                                                        const prach_preamble_information& preamble_info)
 {
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((context.format == prach_format_type::three) ? 1 : 0)) != 0) {
+#ifdef SRSRAN_USE_ZIG_OFH
+  const int32_t filter_idx = srsran_ofh_zig_prach_cplane_filter_index(
+      static_cast<uint32_t>(context.format), static_cast<uint32_t>(preamble_info.scs));
+  srsran_assert(filter_idx >= 0, "Zig OFH PRACH filter index calculation failed");
+  return static_cast<filter_index_type>(filter_idx);
 #else
   if (context.format == prach_format_type::three) {
-#endif
     return filter_index_type::ul_prach_preamble_5kHz;
   }
 
@@ -57,6 +62,7 @@ static filter_index_type get_prach_cplane_filter_index(const prach_buffer_contex
                                                                   : filter_index_type::ul_prach_preamble_short_30kHz;
   }
   return filter_index_type::ul_prach_preamble_short;
+#endif
 }
 
 /// Returns timing parameters with only UL parameters copied from the input, others set to zero.
@@ -124,8 +130,13 @@ static unsigned get_prach_start_symbol(const prach_buffer_context& context)
   double symbol_duration_sec =
       phy_time_unit::from_units_of_kappa((144U + 2048U) >> to_numerology_value(scs)).to_seconds();
   double cp_length_sec = preamble_info.cp_length.to_seconds();
-
+#ifdef SRSRAN_USE_ZIG_OFH
+  const int32_t offset = srsran_ofh_zig_prach_start_symbol_offset(cp_length_sec, symbol_duration_sec);
+  srsran_assert(offset >= 0, "Zig OFH PRACH start symbol offset calculation failed");
+  return context.start_symbol + static_cast<unsigned>(offset);
+#else
   return context.start_symbol + unsigned(cp_length_sec / symbol_duration_sec);
+#endif
 }
 
 void uplink_request_handler_impl::handle_prach_occasion(const prach_buffer_context& context, shared_prach_buffer buffer)

@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 #include "ofh_uplane_fragment_size_calculator.h"
 #include "srsran/ofh/ethernet/ethernet_frame_pool.h"
 #include "srsran/ofh/timing/slot_symbol_point.h"
@@ -63,14 +66,17 @@ static ecpri::iq_data_parameters generate_ecpri_data_parameters(uint16_t seq_id,
 {
   ecpri::iq_data_parameters params;
   // Only supporting 1 Port, 1 band and 1 CC.
-  params.pc_id  = eaxc;
+  params.pc_id = eaxc;
+#ifdef SRSRAN_USE_ZIG_OFH
+  params.seq_id = static_cast<uint16_t>(srsran_ofh_zig_ecpri_data_seq_id(seq_id));
+#else
   params.seq_id = 0;
-
   // Set seq_id.
   params.seq_id |= (seq_id & 0x00ff) << 8;
   // Set the E bit to 1 and subsequence ID to 0. E bit set to 1 indicates that there is no radio transport layer
   // fragmentation.
   params.seq_id |= uint16_t(1U) << 7;
+#endif
 
   return params;
 }
@@ -115,8 +121,8 @@ void data_flow_uplane_downlink_data_impl::enqueue_section_type_1_message_symbol_
 
   // Temporary buffer used to store IQ data when the RU operating bandwidth is not the same to the cell bandwidth.
   std::array<cbf16_t, MAX_NOF_PRBS * NOF_SUBCARRIERS_PER_RB> temp_buffer;
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(ru_nof_prbs * NOF_SUBCARRIERS_PER_RB != reader.get_nof_subc())) ? 1 : 0)) != 0) {
+#ifdef SRSRAN_USE_ZIG_OFH
+  if (SRSRAN_UNLIKELY(srsran_ofh_zig_uplane_dl_bandwidth_mismatch(ru_nof_prbs, reader.get_nof_subc()) != 0)) {
 #else
   if (SRSRAN_UNLIKELY(ru_nof_prbs * NOF_SUBCARRIERS_PER_RB != reader.get_nof_subc())) {
 #endif
@@ -135,7 +141,11 @@ void data_flow_uplane_downlink_data_impl::enqueue_section_type_1_message_symbol_
     slot_symbol_point symbol_point(context.slot, symbol_id, nof_symbols_per_slot);
 
     span<const cbf16_t> iq_data;
+#ifdef SRSRAN_USE_ZIG_OFH
+    if (SRSRAN_LIKELY(srsran_ofh_zig_uplane_dl_bandwidth_mismatch(ru_nof_prbs, reader.get_nof_subc()) == 0)) {
+#else
     if (SRSRAN_LIKELY(ru_nof_prbs * NOF_SUBCARRIERS_PER_RB == reader.get_nof_subc())) {
+#endif
       iq_data = reader.get_view(context.port, symbol_id);
     } else {
       span<cbf16_t> temp_iq_data(temp_buffer.data(), ru_nof_prbs * NOF_SUBCARRIERS_PER_RB);
