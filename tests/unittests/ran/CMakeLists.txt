@@ -113,6 +113,10 @@ add_executable(pdcch_type0_css_occasions_test pdcch_type0_css_occasions_test.cpp
 target_link_libraries(pdcch_type0_css_occasions_test srsran_ran gtest gtest_main)
 gtest_discover_tests(pdcch_type0_css_occasions_test)
 
+add_executable(pbch_mib_pack_test pbch_mib_pack_test.cpp)
+target_link_libraries(pbch_mib_pack_test srsran_ran gtest gtest_main)
+gtest_discover_tests(pbch_mib_pack_test)
+
 add_executable(frequency_allocation_type_test csi_rs/frequency_allocation_type_test.cpp)
 target_link_libraries(frequency_allocation_type_test srsran_ran gtest gtest_main)
 gtest_discover_tests(frequency_allocation_type_test)
