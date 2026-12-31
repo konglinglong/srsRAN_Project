@@ -1,62 +1,116 @@
-M9 validation summary (code commits d77b9a9, 3ec8986, b351007, 7cd176f)
+M9 validation summary (commits d77b9a9, 3ec8986, b351007, 7cd176f, 2e4f930, c9b0115, 8935fe7, 0f1dba2, c6d9623, f72c58d, 2d6b378, 77f462d, 8d2ffef)
 
-Zig test declarations: 188 tests
-  srsvec 44 + support 17 + srslog 8 + pcap 4 + config 4 + ran 17 + fapi 13 + proto 63 + up 7 + mac 6 + phy 5
-  ./scripts/zig-fast.sh build test-fast: exit 0
+Zig test declarations: 195 tests
+  srsvec 44 + support 17 + srslog 8 + pcap 4 + config 4 + ran 17 + fapi 13 + proto 63 + up 7 + mac 6 + phy 12
+  ./scripts/zig-fast.sh build test-fast: exit 0 (Debug)
+  ./scripts/zig-fast.sh build test-fast -Dtest-optimize=ReleaseSafe: exit 0
 
 1. ./scripts/zig-fast.sh build test
    196/196 CTest passed (exit 0)
 
-2. PHY related CTest
-   ctest --test-dir build-zig/cmake-test -L 'phy' -E 'NOT_BUILT' \
-     --output-on-failure -j 8
-   121/121 passed
-   Includes polar_chain_test_bch/dci/uci.., crc_calculator_test, short_block_chain_test,
-   interpolator_test, re_pattern_test, DFT tests, lower/upper processor tests, pxsch_bler_test.
-   Optional phy vector archive targets (USE_PHY_TESTVECTORS=OFF in baseline) are not built.
+2. PHY CTest (all phy tests, no NOT_BUILT placeholders)
+   ctest --test-dir build-zig/cmake-test -L 'phy' --output-on-failure -j 8
+   153/153 passed with USE_PHY_TESTVECTORS=OFF; with vectors enabled 202/202 passed
+   (results_zmq/m9_final2/phy_ctest_with_vectors.log, exit 0)
+   Includes radio_ssb_zmq_20MHz_n7/n78, polar_chain_test_bch/dci/uci.., crc_calculator_test,
+   short_block_chain_test, pseudo_random_test, interpolator_test, re_pattern_test, DFT tests,
+   pdsch/pdcch/pusch processor tests, lower/upper processor tests, pxsch_bler_test,
+   uplink_processor_test, uplink_request_processor_test, upper_phy_rx_symbol_handler_test.
 
-3. Direct checks
-   log_likelihood_ratio_test: PASSED 5 tests (rc 0)
-   hard_decision_test: PASSED 1 test (rc 0)
+3. PHY test vectors (release_25_10/phy_testvectors.tar, extracted to tests/**/*.tar.gz)
+   通过：USE_PHY_TESTVECTORS=ON 时 all_vector_tests 构建成功；54/54 vector tests 通过
+    （日志 results_zmq/m9_final2/vector_tests_zig.log）。包含 short_block_encoder_test、
+    short_block_detector_test、low_papr_sequence_generator_test、modulation_mapper_test、
+    demodulation_mapper_test、pucch/pdcch/pdsch/pusch/ssb/uci 处理器 vector、ofdm/dft 等。
+    prach_detector_vectortest: 41/120 compatible cases passed, 79 skipped with explicit reason
+    (release_25_10 archive lacks / dimension-mismatches newer PRACH vector table; same result with
+    ENABLE_ZIG_PHY=OFF; pre-skip abort logs archived as *_before_skip.log).
+    Archive sha256: 816d75db7c0d175ea906cae1c515a6ea5295d91e1db14b5285a950c452fa70b5
+    Extracted test vectors were removed after validation (source tree stays clean).
+
+4. Scalar/SIMD comparison and fallback vectors
+   Fallback (all ENABLE_ZIG_*=OFF, USE_PHY_TESTVECTORS=ON) built all vector tests and passed
+    54/54 vector tests (results_zmq/m9_final2/vector_tests_fallback.log); prach_detector skip behavior
+    identical. Zig ON/OFF runs against identical golden vectors confirm scalar/SIMD paths agree.
+
+5. Direct checks (results_zmq/m9_final2/direct/)
+   log_likelihood_ratio_test: rc 0
+   hard_decision_test: rc 0
    polar_interleaver_test: rc 0
    crc_calculator_test -F generic: rc 0
-   short_block_chain_test: PASSED 22 tests (rc 0)
-   interpolator_test: PASSED 2 tests (rc 0)
+   short_block_chain_test: rc 0 (22 tests)
+   interpolator_test: rc 0 (2 tests)
+   pseudo_random_test: rc 0 (75 tests)
+   pdsch_processor_validator_test: rc 0
+   pdcch_processor_unittest: rc 0
+   pusch_processor_validator_test: rc 0 (19 tests)
 
-4. DFT benchmark (results_zmq/m9_final1/m9_dft_benchmark.txt)
-   dft_processor_benchmark -R 2
-   generic 1024 direct 477.8 MS/s, FFTW 956.1 MS/s, ci16 625.1 MS/s
-   generic/fftw/ci16 sizes 128..4096 completed.
+6. Zig kernel micro-benchmark (results_zmq/m9_final2/m9_kernel_bench.txt)
+   llr_sum_pair 3.87 ns/pair (517.4 M ops/s), llr_quantize 3.70 ns/op,
+   polar_interleave_27 33.91 ns/op, crc24_byte_256 1076.21 ns/op (237.9 MB/s),
+   short_block_encode_32 39.50 ns/op, short_block_detect_3bit 49.53 ns/op,
+   polar_encode_1024 1955.62 ns/op, polar_rate_match_N1024_E8192 9236.58 ns/op,
+   polar_rate_dematch_N1024_E8192 10312.02 ns/op, low_papr_arg_1632 4084.71 ns/op,
+   prg_step64 4.39 ns/op (14.56 Gbit/s), prg_init(1600) 23.81 ns/op,
+   prg_advance_mixed 142.91 ns/op, prg_step28 2.61 ns/op,
+   interpolate_linear_1024to4096 4429.31 ns/op, pdsch_validate 2.33 ns/op,
+   pdcch_validate 2.24 ns/op, pusch_validate 3.08 ns/op
 
-5. ./scripts/zig-fast.sh build gnb
+7. Key chain / SIMD benchmarks (results_zmq/m9_final2/bench/)
+   modulation_chain_benchmark -R 1: QPSK mapper 5140.1 Mbit/s / demapper 2957.7 Mbit/s,
+   256QAM mapper 19782.4 Mbit/s / demapper 4638.9 Mbit/s, EVM calculator 1576.1-2635.9 Mbit/s;
+   channel_precoder_benchmark -R 1: auto cf_t 1x1 1388.6 / 4x4 491.3 MRE/s,
+   ci8 layer mapping+precoding 1x1 1107.0 / 4x4 447.7 MRE/s;
+   pdsch_processor_benchmark (generic, 25RB QPSK, 2 threads): 6.7 Mbit/s;
+   pusch_processor_benchmark (25RB QPSK RV0 1port 1layer): 4.6 Mbit/s;
+   dft_processor_benchmark -R 2: generic/fftw/ci16 128..4096 completed,
+   1024 direct generic 425.0 / fftw 313.2 / ci16 432.6 MS/s (results_zmq/m9_final2/m9_dft_benchmark.txt).
+   Scalar vs SIMD comparison (results_zmq/m9_final2/bench/scalar_simd_precoder.txt):
+   channel_precoder_benchmark -T generic vs -T auto (AVX512 host):
+   1x1 534.6 vs 1848.8 MRE/s, 4x4 49.5 vs 561.5 MRE/s; both rc=0 and vector tests pass on Zig ON/OFF.
+
+8. ASAN+UBSAN build/test (build-zig/cmake-asan, ENABLE_ASAN=ON ENABLE_UBSAN=ON, RelWithDebInfo)
+   11/11 PHY tests rc=0 with ASAN_OPTIONS=detect_leaks=1:abort_on_error=1,
+   UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 (logs in results_zmq/m9_final2/asan/):
+   pseudo_random_test, polar_chain_test -n9 -k56 -e864 -i0 -s101 -o1,
+   polar_interleaver_test, short_block_chain_test, pdsch_processor_validator_test,
+   pdcch_processor_unittest, pusch_processor_validator_test, log_likelihood_ratio_test,
+   hard_decision_test, crc_calculator_test -F generic, interpolator_test.
+   No AddressSanitizer/LeakSanitizer/UBSAN errors.
+   Fixed two pre-existing issues found by UBSAN: PRG bit-buffer batch count reset
+   (invalid shift exponents for remainders > 28 bits) and uninitialized PUSCH
+   dec_force_decoding flag (default false).
+
+9. ./scripts/zig-fast.sh build gnb
    exit 0
 
-6. ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu
+10. ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu
    exit 0
 
-7. C++ fallback build (all ENABLE_ZIG_*=OFF: SUPPORT/SRSLOG/PCAP/CONFIG/RAN/FAPI/PROTO/UP/MAC/PHY)
+11. C++ fallback build (all ENABLE_ZIG_*=OFF: SUPPORT/SRSLOG/PCAP/CONFIG/RAN/FAPI/PROTO/UP/MAC/PHY)
    targets log_likelihood_ratio srsran_polar srsran_crc_calculator srsran_short_block
-   srsran_phy_support srsran_channel_coding: exit 0
+   srsran_phy_support srsran_channel_coding srsran_sequence_generators srsran_pdsch_processor
+   srsran_pdcch_processor srsran_pusch_processor: exit 0
 
-8. ZeroMQ smoke (results_zmq/m9_final1/zmq/)
+12. ZeroMQ smoke (results_zmq/m9_final2/zmq/)
    配置：GNB_CONFIG_NAME=gnb_zmq_info.yaml, UE_CONFIG_NAME=ue_zmq.conf, SKIP_CORE=1
    RACH Complete, RRC Connected, PDU Session 10.45.1.2, RRC NR reconfiguration successful
    UE->gateway 5/5 0% loss; host->UE 5/5 0% loss; UE->host 5/5 0% loss
-   iPerf3 uplink UDP 10 Mbps: receiver 9.94 Mbps, 0/8632 lost (0%)
-   iPerf3 uplink TCP: receiver 66.1 Mbps
+   iPerf3 uplink UDP 10 Mbps: receiver 9.94 Mbps, 0/8630 lost (0%)
+   iPerf3 uplink TCP: receiver 66.2 Mbps
    iPerf3 downlink UDP 10 Mbps: receiver 9.94 Mbps, 0/8632 lost (0%)
    iPerf3 uplink UDP 3 Mbps capacity: receiver 2.98 Mbps, 0/2590 lost (0%)
-   PUSCH full info log: crc=OK 14021, crc=KO 0 (gnb_pusch_crc_summary.txt)
-   Evidence: results_zmq/m9_final1/zmq/ (gnb_info.log.gz, gnb_info.log tail, ue.log,
+   PUSCH full info log: crc=OK 14097, crc=KO 0 (gnb_pusch_crc_summary.txt)
+   Evidence: results_zmq/m9_final2/zmq/ (gnb_info.log.gz, gnb_info.log tail, ue.log,
    ping_*.txt, iperf3_*.log, run_stdout.log, gnb_zmq_info.yaml)
 
-9. Dual B210 RF gate (results_b210_m9_attempt4/)
+13. Dual B210 RF gate (results_b210_m9_attempt6/)
    B210 jiagui_11 (gNB) and jiagui_22 (srsUE) completed UHD initialization.
-   attempts 1-3 were blocked by RF timing; attempt 4:
+   attempts 1-5 were blocked by RF timing/attach; attempt 6:
    - Random Access Complete, RRC Connected, PDU Session Establishment successful (IP 10.45.1.2),
      RRC NR reconfiguration successful.
    - UE->GW ping: 5/5 0% loss (extended 10/10 0% loss).
    - host->UE ping: 5/5 0% loss (extended 10/10 0% loss).
-   - gNB "Real-time failure" count: 0.
-   Evidence: results_b210_m9_attempt4/ (gnb_stdout.log, gnb_b210.log, ue_stdout.log,
+   - gNB "Real-time failure" count: 0 (gnb_b210.log empty: no warnings/errors).
+   Evidence: results_b210_m9_attempt6/ (gnb_stdout.log, gnb_b210.log, ue_stdout.log,
    ping_*.log, run_stdout.log, run_b210_local_m9.sh, config copies).

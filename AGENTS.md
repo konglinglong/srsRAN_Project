@@ -8,7 +8,7 @@
 - 目标是把自研 C/C++ 逐步迁移到 Zig（见 `ZIG_MIGRATION_PLAN.md`）。第三方库、ASN.1 生成代码（`lib/asn1`、`include/srsran/asn1`）保留，不重写；协议/控制面遵循 `docs/migration/M6_ASN1_BOUNDARY.md` 的扁平 C ABI 边界方案。
 - 采用绞杀者模式：Zig 实现纯算法/状态机/决策，C++ 保留薄适配层和现有 executor/定时器框架。每个迁移点必须保留 `#ifdef SRSRAN_USE_ZIG_*` 与 `#else` 路径，并保证全部 `ENABLE_ZIG_*=OFF` 可构建。
 - 新文件保留仓库 AGPL-3.0 版权/SPDX 头；不要删除或改写生成文件。
-- 迁移进度与证据以 `docs/migration/TEST_MATRIX.md`、`docs/migration/M*_REPORT.md`、`docs/migration/DEV_WORKFLOW.md` 为准。M9 已通过（含 ZeroMQ 与双 B210），后续按测试矩阵推进 M10+。
+- 迁移进度与证据以 `docs/migration/TEST_MATRIX.md`、`docs/migration/M*_REPORT.md`、`docs/migration/DEV_WORKFLOW.md` 为准。M9 已通过（含 PHY test vector、ASAN/UBSAN、内核/链路基准、ZeroMQ 与双 B210），后续按测试矩阵推进 M10+。
 
 ## 目录与接线
 
@@ -51,11 +51,13 @@ cd /data/workspace/srs/srsRAN_Project
 
 ```bash
 ctest --test-dir build-zig/cmake-test \
-  -L 'phy' -E 'NOT_BUILT' \
+  -L 'phy' \
   --output-on-failure -j 8
 ```
 
-- 回退构建必须显式把所有 `ENABLE_ZIG_*=OFF`（`SUPPORT/SRSLOG/PCAP/CONFIG/RAN/FAPI/PROTO/UP/MAC/PHY` 以及后续新增模块），并构建受影响目标（至少包含 `srsran_security`、`srsran_ngap`、`srsran_f1ap_*`、`srsran_e1ap_*`、`srsran_e2`、`srsran_rrc`、`srsran_cu_cp*`、`srsran_pdcp`、`srsran_rlc`、`srsran_sdap`、`srsran_gtpu`、`srsran_nru`、`srsran_psup`、`srsran_f1u_*`、`srsran_gateway`、`srsran_rohc`、`srsran_cu_up`、`srsran_pcap`、`sched_support`、`sched_cell`、`sched_ue_context`、`srsran_sched`、`srsran_mac`、`du_resource_manager`、`du_ue`、`srsran_du_config_validators`、`srsran_du_manager`、`srsran_du_high`、`srsran_o_du_high`、`log_likelihood_ratio`、`srsran_polar`、`srsran_crc_calculator`、`srsran_short_block`、`srsran_phy_support`、`srsran_channel_coding` 等）。
+- PHY test vector 需要从 `release_25_10/phy_testvectors.tar` 提取 `tests/**/*.tar.gz` 后用 `-DUSE_PHY_TESTVECTORS=ON` 重配构建；外部 archive 早于当前 PRACH 测试表，`prach_detector_vectortest` 对缺失/尺寸不匹配的向量用例显式 skip（日志归档 `results_zmq/m9_final2/vector_skip/`），运行后清理提取的未跟踪文件并恢复 `USE_PHY_TESTVECTORS=OFF`。ASAN/UBSAN 可配置 `build-zig/cmake-asan`（需在 `LD_LIBRARY_PATH` 提供 `libasan.so.8`/`libubsan.so.1` 软链）。
+
+- 回退构建必须显式把所有 `ENABLE_ZIG_*=OFF`（`SUPPORT/SRSLOG/PCAP/CONFIG/RAN/FAPI/PROTO/UP/MAC/PHY` 以及后续新增模块），并构建受影响目标（至少包含 `srsran_security`、`srsran_ngap`、`srsran_f1ap_*`、`srsran_e1ap_*`、`srsran_e2`、`srsran_rrc`、`srsran_cu_cp*`、`srsran_pdcp`、`srsran_rlc`、`srsran_sdap`、`srsran_gtpu`、`srsran_nru`、`srsran_psup`、`srsran_f1u_*`、`srsran_gateway`、`srsran_rohc`、`srsran_cu_up`、`srsran_pcap`、`sched_support`、`sched_cell`、`sched_ue_context`、`srsran_sched`、`srsran_mac`、`du_resource_manager`、`du_ue`、`srsran_du_config_validators`、`srsran_du_manager`、`srsran_du_high`、`srsran_o_du_high`、`log_likelihood_ratio`、`srsran_polar`、`srsran_crc_calculator`、`srsran_short_block`、`srsran_phy_support`、`srsran_channel_coding`、`srsran_sequence_generators`、`srsran_pdsch_processor`、`srsran_pdcch_processor`、`srsran_pusch_processor` 等）。
 
 ## 代码约定与坑
 
