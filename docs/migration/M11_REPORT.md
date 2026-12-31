@@ -1,10 +1,10 @@
 # M11 完成报告：应用装配与 C++ 下线（应用层迁移切片）
 
-- 状态：**In Progress（未完成 M11 退出条件）**：应用层纯逻辑、配置准入（RU OFH/DU low/SDR RU/CU-UP/Split 6 O-DU low/CU-CP AMF 与 mobility、CU-CP QoS/PDCP/RLC 校验与 QoS→PDCP/RLC 配置翻译、DU-high RLC AM/NTN t-poll/QoS item/PCCH/slice RRM/SRB 配置翻译、安全算法偏好列/event-trigger report 转换、PSUP DL header 编解码、GTP-U 基础/可选头编解码与 IE/error indication 解析、RAN TDD UL/DL active-symbol/find-next 计算、PDCCH CCE→PRB 映射与 SCH segmentation、SRS bandwidth configuration 表、VRB→PRB 交织映射、PT-RS pattern 计算、Type0-PDCCH CSS occasion/n0 与 CORESET 配置查表、SRS information 计算、SearchSpace#0 配置派生、CSI report 配置 helper、PUSCH antenna port mapping、PRACH frequency mapping、PUSCH UCI beta offset、PRACH cyclic shifts、CSI-RS frequency allocation、SRS bandwidth configuration、resource allocation frequency、PBCH MIB pack、SSB mapping、SSB GSCN、PUSCH MCS config、PDSCH MCS config、SCH segmentation、CSI-RS config helpers、SSB frequency position generator、PDCCH CCE-to-PRB mapping、Type0-PDCCH CSS occasions、PDCCH candidates、PT-RS pattern、CSI report config helpers、SRS information、SearchSpace configuration、Type0-PDCCH CSS CORESET config、VRB-to-PRB mapping、DL-SCH information、PUCCH info helpers（均已物理删除对应 `.cpp`）、DU-low 配置翻译流水线计算与并发覆盖、DU-high cell/SRB/QoS RLC/TDD/SIB/slicing/test-mode/PRACH/NTN/cell aggregation/base-cell scalar/ARFCN-band/PDCCH/PUCCH early/resource computation/CORESET#0）、指标 helper、信号处理、进程生命周期 stop 循环与 cmdline 列表切分已迁入 Zig；`zig build gnb` 已改为不调用 CMake 的直接 C++/Zig 链接路径。但自研 C++ 应用装配/main/CLI11/YAML/unit 编排与核心 C++ 模块仍保留（约 1117 个自研 `.cpp`；`5d544dd` 起已物理删除 26 个 RAN `.cpp`，由 Zig 导出/头文件 inline 适配替代），尚未完成全部自研 C++ 的物理删除。按 2026-12-31 策略，中间迭代不跑双 B210 长稳；当前 ZeroMQ/测试/回退/配置矩阵已通过，历史 `13669a3` 切片双 B210 32 分钟证据归档于 `results_b210_m11_stability_13669a3/`，最终双 B210 长稳待全部自研代码迁移到 Zig 后执行。
+- 状态：**In Progress（未完成 M11 退出条件）**：应用层纯逻辑、配置准入（RU OFH/DU low/SDR RU/CU-UP/Split 6 O-DU low/CU-CP AMF 与 mobility、CU-CP QoS/PDCP/RLC 校验与 QoS→PDCP/RLC 配置翻译、DU-high RLC AM/NTN t-poll/QoS item/PCCH/slice RRM/SRB 配置翻译、安全算法偏好列/event-trigger report 转换、PSUP DL header 编解码、GTP-U 基础/可选头编解码与 IE/error indication 解析、RAN TDD UL/DL active-symbol/find-next 计算、PDCCH CCE→PRB 映射与 SCH segmentation、SRS bandwidth configuration 表、VRB→PRB 交织映射、PT-RS pattern 计算、Type0-PDCCH CSS occasion/n0 与 CORESET 配置查表、SRS information 计算、SearchSpace#0 配置派生、CSI report 配置 helper、DU-low 配置翻译流水线计算与并发覆盖、DU-high cell/SRB/QoS RLC/TDD/SIB/slicing/test-mode/PRACH/NTN/cell aggregation/base-cell scalar/ARFCN-band/PDCCH/PUCCH early/resource computation/CORESET#0）、指标 helper、信号处理、进程生命周期 stop 循环与 cmdline 列表切分已迁入 Zig；`zig build gnb` 已改为不调用 CMake 的直接 C++/Zig 链接路径。但自研 C++ 应用装配/main/CLI11/YAML/unit 编排与核心 C++ 模块仍保留（约 1143 个自研 `.cpp`），尚未物理删除自研 C++ 模块。按 2026-12-31 策略，中间迭代不跑双 B210 长稳；当前 ZeroMQ/测试/回退/配置矩阵已通过，历史 `13669a3` 切片双 B210 32 分钟证据归档于 `results_b210_m11_stability_13669a3/`，最终双 B210 长稳待全部自研代码迁移到 Zig 后执行。
 - 日期：2026-12-31
 - 分支：`zig-migration`
-- 代码提交：`13669a3`、`7f92e59`、`0b6d964`、`1d4a537`、`d2765a2`、`5463fef`、`9d539f4`、`5968a0b`、`53d0ec9`、`87f9690`、`686dd24`、`f54f536`、`9faf8a8`、`7d871bb`、`9d1a411`、`d553b1a`、`ebea6de`、`9db3f1b`、`5d2217d`、`dbc67cd`、`805f624`、`3438b16`、`725e124`、`3a1e3f3`、`b99c76d`、`152449e`、`6598314`、`9b03a6e`、`d0d1407`、`6d9e7e7`、`550bde2`、`355ce8a`、`ef4a80b`、`535ad45`、`6889893`、`52e4b71`、`9917d51`、`ee3fe6c`、`1bc2ebc`、`fb4e9f2`、`1d01536`、`549be2a`、`5f0d1a1`、`f4e6222`、`e478b6e`、`780a6df`、`67afb64`、`9d8e1f9`、`ed777eb`、`e0e3d8b`、`9e1ae68`、`780dbdc`、`e9b1407`、`f6407d5`、`b4e138c`、`8549b20`、`9165668`、`ebf61af`、`d9ea382`、`985d618`、`3aef189`、`239041c`、`5d544dd`（文档与验证证据单独提交）
-- 范围：CPU affinity 解析、RU OFH 应用配置校验与时序窗口转换、DU low/SDR RU/CU-UP/Split 6 O-DU low/CU-CP AMF/mobility/QoS(PDCP/RLC) 校验与 QoS→PDCP/RLC 配置翻译、DU-high RLC AM/NTN t-poll/QoS item/PCCH/slice RRM/SRB 配置翻译、安全算法偏好列/event-trigger report 转换、PSUP DL header 编解码与 GTP-U 基础/可选头编解码与 IE/error indication 解析、RAN TDD UL/DL active-symbol/find-next 计算、PDCCH CCE→PRB 映射与 SCH segmentation、SRS bandwidth configuration 表、VRB→PRB 交织映射、PT-RS pattern 计算、Type0-PDCCH CSS occasion/n0 计算、Type0-PDCCH CSS CORESET 配置查表、SRS information 计算、SearchSpace#0 配置派生、CSI report 配置 helper、PUSCH antenna port mapping、PRACH frequency mapping、PUSCH UCI beta offset、PRACH cyclic shifts、CSI-RS frequency allocation、SRS bandwidth configuration、resource allocation frequency、PBCH MIB pack、SSB mapping、SSB GSCN、PUSCH MCS config、PDSCH MCS config、SCH segmentation、CSI-RS config helpers、SSB frequency position generator、PDCCH CCE-to-PRB mapping、Type0-PDCCH CSS occasions、PDCCH candidates、PT-RS pattern、CSI report config helpers、SRS information、SearchSpace configuration、Type0-PDCCH CSS CORESET config、VRB-to-PRB mapping、DL-SCH information、PUCCH info helpers（均已物理删除对应 `.cpp`）、DU-low 配置翻译流水线计算与并发覆盖、DU-high cell/SRB/QoS RLC/TDD/SIB/slicing/test-mode/PRACH/NTN/cell aggregation/base-cell scalar/ARFCN-band/PDCCH/PUCCH early/resource computation/CORESET#0 应用配置校验、MAC 地址解析、gNB slicing 自动推导、应用资源使用/能耗指标计算、信号处理注册与状态机、生命周期 stop 循环、cmdline 列表切分，以及无 CMake 直接构建 gNB 的 manifest 构建驱动；新增 `zig/apps` 模块与 `srsran_apps_zig` 静态库
+- 代码提交：`13669a3`、`7f92e59`、`0b6d964`、`1d4a537`、`d2765a2`、`5463fef`、`9d539f4`、`5968a0b`、`53d0ec9`、`87f9690`、`686dd24`、`f54f536`、`9faf8a8`、`7d871bb`、`9d1a411`、`d553b1a`、`ebea6de`、`9db3f1b`、`5d2217d`、`dbc67cd`、`805f624`、`3438b16`、`725e124`、`3a1e3f3`、`b99c76d`、`152449e`、`6598314`、`9b03a6e`、`d0d1407`、`6d9e7e7`、`550bde2`、`355ce8a`、`ef4a80b`、`535ad45`、`6889893`、`52e4b71`、`9917d51`（文档与验证证据单独提交）
+- 范围：CPU affinity 解析、RU OFH 应用配置校验与时序窗口转换、DU low/SDR RU/CU-UP/Split 6 O-DU low/CU-CP AMF/mobility/QoS(PDCP/RLC) 校验与 QoS→PDCP/RLC 配置翻译、DU-high RLC AM/NTN t-poll/QoS item/PCCH/slice RRM/SRB 配置翻译、安全算法偏好列/event-trigger report 转换、PSUP DL header 编解码与 GTP-U 基础/可选头编解码与 IE/error indication 解析、RAN TDD UL/DL active-symbol/find-next 计算、PDCCH CCE→PRB 映射与 SCH segmentation、SRS bandwidth configuration 表、VRB→PRB 交织映射、PT-RS pattern 计算、Type0-PDCCH CSS occasion/n0 计算、Type0-PDCCH CSS CORESET 配置查表、SRS information 计算、SearchSpace#0 配置派生、CSI report 配置 helper、DU-low 配置翻译流水线计算与并发覆盖、DU-high cell/SRB/QoS RLC/TDD/SIB/slicing/test-mode/PRACH/NTN/cell aggregation/base-cell scalar/ARFCN-band/PDCCH/PUCCH early/resource computation/CORESET#0 应用配置校验、MAC 地址解析、gNB slicing 自动推导、应用资源使用/能耗指标计算、信号处理注册与状态机、生命周期 stop 循环、cmdline 列表切分，以及无 CMake 直接构建 gNB 的 manifest 构建驱动；新增 `zig/apps` 模块与 `srsran_apps_zig` 静态库
 - 说明：M11 仍处于绞杀者迁移阶段；C++ 仍保留 `main`/CLI11、YAML 序列化、app unit 装配、第三方 UHD/DPDK/ZeroMQ 与 gNB 启动管线薄适配；这些保留项在 `M11_COVERAGE_REVIEW.md` 中逐项列明。M11 退出条件（仓库无自研 C++、最终双 B210 长稳等）**尚未满足**，不可宣称 M11 完成。
 
 ## 1. 边界与接线
@@ -15,7 +15,7 @@
   - `srsran_cpu_affinities_helper`、`srsran_split_7_2_app_unit_helpers`、`srsran_split_8_app_unit_helpers`、`srsran_o_du_low_unit_helpers`、`srsran_cu_up_app_unit`、`srsran_flexible_o_du_low_split_6`、`srsran_cu_cp_app_unit`、`srsran_du_high_unit_helpers`、`srsran_resource_usage_app_service`、`gnb`/`gnb_split_*`、`srsran_support` 通过 `SRSRAN_USE_ZIG_APPS` 接入，原 C++ 逻辑保留在 `#else`；
   - `lib/support/signal_handling.cpp` 的注册与告警超时退出状态机迁入 Zig；C++ 仅保留 C ABI 薄封装；
   - 新增 `worker_manager_cpu_affinity_test`、`ru_ofh_config_validator_app_test`、`du_low_and_ru_sdr_config_validator_test`、`cu_up_and_split6_config_validator_test` 与 `cu_cp_config_validator_app_test` 与 `du_high_config_validator_app_test` C++ oracle 测试（Zig ON 与 fallback OFF 均验证）。
-- 无 CMake 直接构建入口：`scripts/gen_cpp_build_manifest.py` 从当前 `ENABLE_ZIG_*=ON` CMake 构建树生成 `zig/apps/cpp_build_manifest.txt`（71 个 flags 组、1041 个 target-source、192 个归档）；`scripts/build_gnb_direct.py` 由 `zig build gnb` 调用，直接用系统 `ccache`/`c++`/`cc`/`ar` 编译 1035 个剩余 C++ 对象并链接 Zig 静态库与 `apps/gnb/gnb.cpp`，主入口由 `zig/apps/gnb_main.zig` 经 C ABI `srsran_gnb_app_main` 调用；产出 `zig-out/bin/gnb` 并同步复制到兼容路径 `build/apps/gnb/gnb`。`aarch64` 交叉安装步骤不触发 host 直接构建。
+- 无 CMake 直接构建入口：`scripts/gen_cpp_build_manifest.py` 从当前 `ENABLE_ZIG_*=ON` CMake 构建树生成 `zig/apps/cpp_build_manifest.txt`（71 个 flags 组、1067 个 target-source、192 个归档）；`scripts/build_gnb_direct.py` 由 `zig build gnb` 调用，直接用系统 `ccache`/`c++`/`cc`/`ar` 编译 1061 个剩余 C++ 对象并链接 Zig 静态库与 `apps/gnb/gnb.cpp`，主入口由 `zig/apps/gnb_main.zig` 经 C ABI `srsran_gnb_app_main` 调用；产出 `zig-out/bin/gnb` 并同步复制到兼容路径 `build/apps/gnb/gnb`。`aarch64` 交叉安装步骤不触发 host 直接构建。
 - C ABI 仅传标量、`(ptr, len)`、POD `extern struct` 与 C 函数指针；Zig 侧校验空指针/长度/枚举并返回错误码；所有导出无动态分配、无锁（仅信号 handler 指针使用原子交换）、无线程。
 
 ## 2. 迁移内容
@@ -237,187 +237,31 @@
 - **CSI report 配置纯逻辑**：report quantity → `csi_report_quantities` 映射、codebook 端口 variant → `pmi_codebook_type` 映射、`is_valid` 的 CSI-RS 资源数范围/PMI codebook/RI restriction 长度与最大 rank 校验以及 PUSCH/PUCCH 配置判定迁入 `zig/ran`；C++ 保留 `csi_meas_config` variant 遍历、fatal error/断言与 `#else` 原始实现；
 - 新增 C ABI `srsran_ran_zig_csi_report_config_from_meas`、`srsran_ran_zig_csi_report_config_is_valid`、`srsran_ran_zig_csi_report_is_pusch_configured` 与 Zig 1 组测试；新增 `tests/unittests/ran/csi_report_config_helpers_test.cpp` 3 项 C++ oracle，Zig ON/fallback 均通过。
 
-### 2.38 RAN PUSCH antenna port mapping 迁移并物理移除 C++ 单元（`ee3fe6c`）
-
-- **PUSCH antenna ports/precoding row index**：`get_pusch_antenna_port_mapping_row_index`（transform precoder → 0/2）与 `get_pusch_precoding_info_row_index`（返回 `tpmi`）迁入 `zig/ran`；C++ 头文件保留断言与 `#else` fallback，通过 `#ifdef SRSRAN_USE_ZIG_RAN` 调用 Zig；
-- **物理删除**：删除 `lib/ran/pusch/pusch_antenna_port_mapping.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1061 降到 1060，自研 `.cpp` 总数从 1143 降到 1142；
-- 新增 C ABI `srsran_ran_zig_get_pusch_antenna_port_mapping_row_index`、`srsran_ran_zig_get_pusch_precoding_info_row_index` 与 Zig 1 组测试；新增 `tests/unittests/ran/pusch/pusch_antenna_port_mapping_test.cpp` 2 项 C++ oracle，Zig ON/fallback 均通过。
-
-### 2.39 RAN PRACH frequency mapping 物理移除 C++ 单元（`1bc2ebc`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_prach_frequency_mapping`，将 C++ 适配与 `#else` fallback 移入 `include/srsran/ran/prach/prach_frequency_mapping.h` inline 实现；
-- **物理删除** `lib/ran/prach/prach_frequency_mapping.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1060 降到 1059，自研 `.cpp` 总数从 1142 降到 1141；
-- 既有 `prach_frequency_mapping_test` 全参数组合 oracle 在 Zig ON/fallback 均通过。
-
-### 2.40 RAN PUSCH UCI beta offset 物理移除 C++ 单元（`fb4e9f2`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_beta_harq_ack`/`srsran_ran_zig_beta_csi`，将 C++ 适配与 `#else` 两表 fallback 内联进 `include/srsran/ran/pusch/pusch_uci_beta_offset.h`，并让 `uci_mapping.h` 引用该头文件以保持原声明兼容；
-- **物理删除** `lib/ran/pusch/pusch_uci_beta_offset.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1059 降到 1058，自研 `.cpp` 总数从 1141 降到 1140；
-- 新增 `tests/unittests/ran/pusch/pusch_uci_beta_offset_test.cpp` 2 项 C++ oracle（HARQ-ACK 16 项与 CSI 19 项完整表），Zig ON/fallback 均通过。
-
-### 2.41 RAN PRACH cyclic shifts 物理移除 C++ 单元（`1d01536`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_prach_cyclic_shifts`，将 C++ 适配与 `#else` 7 张表 fallback 内联进 `include/srsran/ran/prach/prach_cyclic_shifts.h`；
-- **物理删除** `lib/ran/prach/prach_cyclic_shifts.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1058 降到 1057，自研 `.cpp` 总数从 1140 降到 1139；
-- 既有 `prach_cyclic_shifts_test` 全表/越界组合 oracle 在 Zig ON/fallback 均通过。
-
-### 2.42 RAN CSI-RS frequency allocation 物理移除 C++ 单元（`549be2a`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_csi_rs_bitpos_scale`，将 `convert_freq_domain` 的 C++ 适配与 `#else` scale 逻辑内联进 `include/srsran/ran/csi_rs/frequency_allocation_type.h`；
-- **物理删除** `lib/ran/csi_rs/frequency_allocation_type.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1057 降到 1056，自研 `.cpp` 总数从 1139 降到 1138；
-- 新增 `tests/unittests/ran/csi_rs/frequency_allocation_type_test.cpp` 1 项 C++ oracle（row 1/2/4/other 的 bitmap→k_n scaling），Zig ON/fallback 均通过。
-
-### 2.43 RAN SRS bandwidth configuration 物理移除 C++ 单元（`5f0d1a1`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_srs_configuration_get`，将 `srs_configuration_get` 的 C++ 适配与 `#else` 4×64 表 fallback 内联进 `include/srsran/ran/srs/srs_bandwidth_configuration.h`；
-- **物理删除** `lib/ran/srs/srs_bandwidth_configuration.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1056 降到 1055，自研 `.cpp` 总数从 1138 降到 1137；
-- 既有 `srs_bandwidth_configuration_test` 全表 oracle 在 Zig ON/fallback 均通过。
-
-### 2.44 RAN resource allocation frequency 物理移除 C++ 单元（`f4e6222`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_ra_frequency_type1_*`，将 `ra_frequency_type1_get_riv`、`ra_frequency_type1_from_riv` 与 `ra_frequency_type1_special_get_riv` 的 C++ 适配、断言与 `#else` SLIV fallback 内联进 `include/srsran/ran/resource_allocation/resource_allocation_frequency.h`；
-- **物理删除** `lib/ran/resource_allocation/resource_allocation_frequency.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1055 降到 1054，自研 `.cpp` 总数从 1137 降到 1136；
-- 既有 `resource_allocation_frequency_test` 作为 C++ oracle 在 Zig ON/fallback 均通过。
-
-### 2.45 RAN PBCH MIB pack 物理移除 C++ 单元（`e478b6e`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_pbch_timing_pack`、`srsran_ran_zig_pbch_mib_pack` 与 `srsran_ran_zig_pbch_mib_and_timing_pack`，将三个函数的 C++ 适配与 `#else` 位打包 fallback 内联进 `include/srsran/ran/ssb/pbch_mib_pack.h`；
-- **物理删除** `lib/ran/ssb/pbch_mib_pack.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1054 降到 1053，自研 `.cpp` 总数从 1136 降到 1135；
-- 新增 `tests/unittests/ran/pbch_mib_pack_test.cpp` 2 项 C++ oracle（timing 打包及 MIB/组合打包），Zig ON/fallback 均通过。
-
-### 2.46 RAN SSB mapping 物理移除 C++ 单元（`780a6df`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_ssb_l_max` 与 `srsran_ran_zig_ssb_crbs_start`，将 `ssb_get_L_max` 与 `get_ssb_crbs` 的 C++ 适配、断言与 `#else` fallback 内联进 `include/srsran/ran/ssb/ssb_mapping.h`；
-- **物理删除** `lib/ran/ssb/ssb_mapping.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1053 降到 1052，自研 `.cpp` 总数从 1135 降到 1134；
-- 既有 `ssb_mapping_test` 作为 C++ oracle 在 Zig ON/fallback 均通过。
-
-### 2.47 RAN SSB GSCN 物理移除 C++ 单元（`67afb64`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_gscn_*`/`ss_ref_from_gscn`，将 `is_gscn_valid_given_band`、`get_gscn_special_raster_iterator`、`get_ss_ref_from_gscn` 与 `get_gscn_from_ss_ref` 的 C++ 适配、fallback 表/不规则 raster 校验逻辑内联进 `include/srsran/ran/ssb/ssb_gscn.h`；
-- **物理删除** `lib/ran/ssb/ssb_gscn.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1052 降到 1051，自研 `.cpp` 总数从 1134 降到 1133；
-- 既有 `ssb_gscn_test` 作为 C++ oracle 在 Zig ON/fallback 均通过。
-
-### 2.48 RAN PUSCH MCS config 物理移除 C++ 单元（`9d8e1f9`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_pusch_mcs_config`，将 `pusch_mcs_get_config` 的 C++ 适配与 `#else` 三张 MCS 表/PDSCH 回退逻辑内联进 `include/srsran/ran/pusch/pusch_mcs.h`；
-- **物理删除** `lib/ran/pusch/pusch_mcs.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1051 降到 1050，自研 `.cpp` 总数从 1133 降到 1132；
-- 既有 `pusch_mcs_table_test` 作为 C++ oracle 在 Zig ON/fallback 均通过。
-
-### 2.49 RAN PDSCH MCS config 物理移除 C++ 单元（`ed777eb`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_pdsch_mcs_config`，将 `pdsch_mcs_get_config` 的 C++ 适配与 `#else` 三张 MCS 表 fallback 内联进 `include/srsran/ran/pdsch/pdsch_mcs.h`；
-- **物理删除** `lib/ran/pdsch/pdsch_mcs.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1050 降到 1049，自研 `.cpp` 总数从 1132 降到 1131；
-- 既有 `pdsch_mcs_table_test` 作为 C++ oracle 在 Zig ON/fallback 均通过。
-
-### 2.50 RAN SCH segmentation 物理移除 C++ 单元（`e0e3d8b`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_get_sch_segmentation_info`，将 `get_sch_segmentation_info` 的 C++ 适配、断言与 `#else` LDPC 分段 fallback 内联进 `include/srsran/ran/sch/sch_segmentation.h`；
-- **物理删除** `lib/ran/sch/sch_segmentation.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1049 降到 1048，自研 `.cpp` 总数从 1131 降到 1130；
-- 既有 `sch_segmentation_test` 作为 C++ oracle 在 Zig ON/fallback 均通过。
-
-### 2.51 RAN CSI-RS config helpers 物理移除 C++ 单元（`9e1ae68`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_csi_rs_resource_mapping_row_number` 与 `srsran_ran_zig_csi_rs_nof_ports`，将两个函数适配、断言及 `#else` 38 行映射表 fallback 内联进 `include/srsran/ran/csi_rs/csi_rs_config_helpers.h`；
-- **物理删除** `lib/ran/csi_rs/csi_rs_config_helpers.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1048 降到 1047，自研 `.cpp` 总数从 1130 降到 1129；
-- 新增 `tests/unittests/ran/csi_rs_config_helpers_test.cpp` 2 项 C++ oracle（含 row 4/5/6/7 特殊判定与 nof_ports 全档位），Zig ON/fallback 均通过。
-
-### 2.52 RAN SSB frequency position generator 物理移除 C++ 单元（`780dbdc`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_ssb_next_location`，将 `ssb_freq_position_generator` 的构造、`get_next_ssb_location` Zig 适配以及全部成员函数/辅助函数内联进 `lib/ran/ssb/ssb_freq_position_generator.h`；
-- **物理删除** `lib/ran/ssb/ssb_freq_position_generator.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1047 降到 1046，自研 `.cpp` 总数从 1129 降到 1128；
-- 既有 `test_ssb_coreset0_freq_pos_generator` 作为 C++ oracle 在 Zig ON/fallback 均通过。
-
-### 2.53 RAN PDCCH CCE-to-PRB mapping 物理移除 C++ 单元（`e9b1407`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_cce_to_prb_mapping_*`，将三个 `cce_to_prb_mapping_*` 函数的 C++ 适配、helper 与 `#else` REG/PRB fallback 内联进 `include/srsran/ran/pdcch/cce_to_prb_mapping.h`；
-- **物理删除** `lib/ran/pdcch/cce_to_prb_mapping.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1046 降到 1045，自研 `.cpp` 总数从 1128 降到 1127；
-- 既有 `cce_to_prb_mapping_test` 作为 C++ oracle 在 Zig ON/fallback 均通过。
-
-### 2.54 RAN Type0-PDCCH CSS occasions 物理移除 C++ 单元（`f6407d5`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_type0_css_occasions_get_pattern1`、`type0_pdcch_css_n0_is_even_frame`、`get_type0_pdcch_css_n0`，将三个函数适配、断言及 `#else` FR1/FR2 表与 n0 公式 fallback 内联进 `include/srsran/ran/pdcch/pdcch_type0_css_occasions.h`；
-- **物理删除** `lib/ran/pdcch/pdcch_type0_css_occasions.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1045 降到 1044，自研 `.cpp` 总数从 1127 降到 1126；
-- 既有 `pdcch_type0_css_occasions_test` 及 scheduler 全表 oracle 在 Zig ON/fallback 均通过。
-
-### 2.55 RAN PDCCH candidates 物理移除 C++ 单元（`b4e138c`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_pdcch_candidates_common_ss`、`srsran_ran_zig_pdcch_candidates_ue_ss`，将 `pdcch_candidates_common_ss_get_lowest_cce` 与 `pdcch_candidates_ue_ss_get_lowest_cce` 的 C++ 适配、断言与 `#else` 候选/哈希 fallback 内联进 `include/srsran/ran/pdcch/pdcch_candidates.h`；
-- **物理删除** `lib/ran/pdcch/pdcch_candidates.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1044 降到 1043，自研 `.cpp` 总数从 1126 降到 1125；
-- 既有 `pdcch_candidates_common`、`pdcch_candidates_ue` 作为 C++ oracle 在 Zig ON/fallback 均通过。
-
-### 2.56 RAN PT-RS pattern 物理移除 C++ 单元（`8549b20`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_get_ptrs_pattern`，将 `get_ptrs_pattern` 的 C++ 适配、断言与 `#else` `k_re_ref` 表/时间 mask fallback 内联进 `include/srsran/ran/ptrs/ptrs_pattern.h`；
-- **物理删除** `lib/ran/ptrs/ptrs_pattern.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1043 降到 1042，自研 `.cpp` 总数从 1125 降到 1124；
-- 既有 `ptrs_pattern_test` 作为 C++ oracle 在 Zig ON/fallback 均通过。
-
-### 2.57 RAN CSI report config helpers 物理移除 C++ 单元（`9165668`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_csi_report_config_*`，将 `create_csi_report_configuration`、`is_valid` 与 `is_pusch_configured` 的 C++ 适配、断言与 `#else` 原始逻辑内联进 `include/srsran/ran/csi_report/csi_report_config_helpers.h`；
-- **物理删除** `lib/ran/csi_report/csi_report_config_helpers.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1042 降到 1041，自研 `.cpp` 总数从 1124 降到 1123；
-- 既有 `csi_report_config_helpers_test` 作为 C++ oracle 在 Zig ON/fallback 均通过。
-
-### 2.58 RAN SRS information 物理移除 C++ 单元（`ebf61af`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_get_srs_information`，将 `get_srs_information` 的 C++ 适配、断言与 `#else` 原始计算内联进 `include/srsran/ran/srs/srs_information.h`；
-- **物理删除** `lib/ran/srs/srs_information.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1041 降到 1040，自研 `.cpp` 总数从 1123 降到 1122；
-- 既有 `srs_information_test` 作为 C++ oracle 在 Zig ON/fallback 均通过。
-
-### 2.59 RAN SearchSpace configuration 物理移除 C++ 单元（`d9ea382`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_get_search_space0_config`，将 `search_space_configuration` 两个构造函数与非 SearchSpace#0 setter 的 C++ 适配、断言与 `#else` 原始实现内联进 `include/srsran/ran/pdcch/search_space.h`；
-- **物理删除** `lib/ran/pdcch/search_space.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1040 降到 1039，自研 `.cpp` 总数从 1122 降到 1121；
-- 既有 `search_space_test` 作为 C++ oracle 在 Zig ON/fallback 均通过。
-
-### 2.60 RAN Type0-PDCCH CSS CORESET config 物理移除 C++ 单元（`985d618`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_pdcch_type0_css_coreset_get`，将 `pdcch_type0_css_coreset_get` 的 C++ 适配、`band_helper` 查询与 `#else` 12 张表 fallback 内联进 `include/srsran/ran/pdcch/pdcch_type0_css_coreset_config.h`；
-- **物理删除** `lib/ran/pdcch/pdcch_type0_css_coreset_config.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1039 降到 1038，自研 `.cpp` 总数从 1121 降到 1120；
-- 既有 `pdcch_type0_css_coreset_config_test` 作为 C++ oracle 在 Zig ON/fallback 均通过。
-
-### 2.61 RAN VRB-to-PRB mapping 物理移除 C++ 单元（`3aef189`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_vrb_to_prb_interleaved_indices`，将 `non_interleaved_mapping`/`interleaved_mapping` 全部成员函数、交织构造函数及 `#else` `std::iota` fallback 内联进 `include/srsran/ran/resource_allocation/vrb_to_prb.h`；
-- **物理删除** `lib/ran/resource_allocation/vrb_to_prb.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1038 降到 1037，自研 `.cpp` 总数从 1120 降到 1119；
-- 既有 `vrb_to_prb_test` 作为 C++ oracle 在 Zig ON/fallback 均通过。
-
-### 2.62 RAN DL-SCH information 物理移除 C++ 单元（`239041c`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_dlsch_calculate`，将 `get_dlsch_information` 的 C++ 适配、断言与 `#else` RE/调制阶数计算 fallback 内联进 `include/srsran/ran/pdsch/dlsch_info.h`；同时复用已内联的 `get_sch_segmentation_info`；
-- **物理删除** `lib/ran/pdsch/dlsch_info.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1037 降到 1036，自研 `.cpp` 总数从 1119 降到 1118；
-- 新增 `tests/unittests/ran/dlsch_info_test.cpp` 1 项 C++ oracle（DL-SCH 位数与 DC overlap 开关），Zig ON/fallback 均通过。
-
-### 2.63 RAN PUCCH info helpers 物理移除 C++ 单元（`5d544dd`）
-
-- 复用既有 Zig 导出 `srsran_ran_zig_pucch_format2/3/4_*`，将 7 个 PUCCH Format 2/3/4 `max_nof_prbs`/`nof_prbs`/`max_payload` helper 的 C++ 适配与 `#else` 原始实现内联进 `include/srsran/ran/pucch/pucch_info.h`；
-- **物理删除** `lib/ran/pucch/pucch_info.cpp`，同步移除 `lib/ran/CMakeLists.txt` 与 `zig/apps/cpp_build_manifest.txt` 中的源文件项；直接构建 C++ 对象数从 1036 降到 1035，自研 `.cpp` 总数从 1118 降到 1117；
-- 既有 `pucch_info_test` 作为 C++ oracle 在 Zig ON/fallback 均通过。
-
 ## 3. 验证证据
 
 ### Zig 与 C++ 单测
 
 - `./scripts/zig-fast.sh build test-fast`：exit 0（Debug 与 `-Dtest-optimize=ReleaseSafe` 均通过）
-  - Zig 测试声明：**253/253**（原有 208 + `apps_tests.zig` 29 个测试组覆盖 57 个 apps 导出 + `config_tests.zig` 安全算法偏好列转换测试 + `up_tests.zig` PSUP/GTP-U header/IE 编解码测试 + `ran_tests.zig` TDD/PDCCH/SCH/SRS/VRB/PTRS/Type0-CSS/CORESET/SRS-info/SearchSpace0/CSI-report/PUSCH-antenna 测试）
+  - Zig 测试声明：**252/252**（原有 208 + `apps_tests.zig` 29 个测试组覆盖 57 个 apps 导出 + `config_tests.zig` 安全算法偏好列转换测试 + `up_tests.zig` PSUP/GTP-U header/IE 编解码测试 + `ran_tests.zig` TDD/PDCCH/SCH/SRS/VRB/PTRS/Type0-CSS/CORESET/SRS-info/SearchSpace0/CSI-report 测试）
 - `./scripts/zig-fast.sh build test`：**196/196** 通过
-- M11 回归 CTest（Zig ON）：**266/266** 通过（M10 OFH/RU/radio 159 项 + 既有 app 测试 7 项 + `du_low_and_ru_sdr_config_validator_test` 14 项（含 `du_low_config_translator_app_test` 2 项）+ `cu_up_and_split6_config_validator_test` 5 项 + `cu_cp_config_validator_app_test` 11 项 + `du_high_config_validator_app_test` 15 项 + `du_high_config_translator_app_test` 5 项 + `tdd_ul_dl_config_test` 3 项 + `cce_to_prb_mapping_test` 3 项 + `gtpu_test` 3 项 + `sch_segmentation_test` 1 项 + `srs_bandwidth_configuration_test` 1 项 + `gtpu_ie_test` 4 项 + `vrb_to_prb_test` 1 项 + `ptrs_pattern_test` 2 项 + `pdcch_type0_css_occasions_test` 3 项 + `pdcch_type0_css_coreset_config_test` 1 项 + `srs_information_test` 2 项 + `search_space_test` 2 项 + `csi_report_config_helpers_test` 3 项 + `pusch_antenna_port_mapping_test` 2 项 + `prach_frequency_mapping_test` 1 项 + `pusch_uci_beta_offset_test` 2 项 + `prach_cyclic_shifts_test` 1 项 + `frequency_allocation_type_test` 1 项 + `resource_allocation_frequency_test` 1 项 + `pbch_mib_pack_test` 2 项 + `ssb_mapping_test` 1 项 + `ssb_gscn_test` 1 项 + `pusch_mcs_table_test` 1 项 + `pdsch_mcs_table_test` 1 项 + `csi_rs_config_helpers_test` 2 项 + `test_ssb_coreset0_freq_pos_generator` 1 项 + `pdcch_candidates_common`/`pdcch_candidates_ue` 2 项 + `dlsch_info_test` 1 项 + `pucch_info_test` 1 项）；另有 `psup_packing_test` 6/6 在 Zig ON/fallback 均通过
+- M11 回归 CTest（Zig ON）：**245/245** 通过（M10 OFH/RU/radio 159 项 + 既有 app 测试 7 项 + `du_low_and_ru_sdr_config_validator_test` 14 项（含 `du_low_config_translator_app_test` 2 项）+ `cu_up_and_split6_config_validator_test` 5 项 + `cu_cp_config_validator_app_test` 11 项 + `du_high_config_validator_app_test` 15 项 + `du_high_config_translator_app_test` 5 项 + `tdd_ul_dl_config_test` 3 项 + `cce_to_prb_mapping_test` 3 项 + `gtpu_test` 3 项 + `sch_segmentation_test` 1 项 + `srs_bandwidth_configuration_test` 1 项 + `gtpu_ie_test` 4 项 + `vrb_to_prb_test` 1 项 + `ptrs_pattern_test` 2 项 + `pdcch_type0_css_occasions_test` 3 项 + `pdcch_type0_css_coreset_config_test` 1 项 + `srs_information_test` 2 项 + `search_space_test` 2 项 + `csi_report_config_helpers_test` 3 项）；另有 `psup_packing_test` 6/6 在 Zig ON/fallback 均通过
 - 回退路径（全 `ENABLE_ZIG_*=OFF`，含 `ENABLE_ZIG_APPS=OFF`）：
   - 受影响目标（`srsran_support`、`srsran_cpu_affinities_helper`、`srsran_split_7_2_app_unit_helpers`、`srsran_split_8_app_unit_helpers`、`srsran_o_du_low_unit_helpers`、`srsran_cu_up_app_unit`、`srsran_flexible_o_du_low_split_6`、`srsran_cu_cp_app_unit`、`srsran_du_high_unit_helpers`、`srsran_resource_usage_app_service`、`gnb`、新测试目标等）构建 **exit 0**；
-  - app 相关测试在 fallback 下 **56/56** 通过（叠加 PSUP/TDD/CCE/GTP-U/GTP-IE/SCH/SRS/VRB/PTRS/Type0-CSS/CORESET/SRS-info/SearchSpace0/CSI-report/PUSCH-antenna/PRACH-frequency/PUSCH-UCI-beta/PRACH-cyclic/CSI-RS-freq/resource-alloc-freq/PBCH-MIB/SSB-mapping/SSB-GSCN/PUSCH-MCS/PDSCH-MCS/CSI-RS-helpers/SSB-freq-gen/PDCCH-candidates/DL-SCH-info/PUCCH-info 后合计 112/112）。
-- 配置解析兼容：`zig-out/bin/gnb`（直接构建）与 `build-zig/cmake-fallback/apps/gnb/gnb`（all Zig OFF）对 `configs/*.yml|yaml` + `gnb_zmq_info.yaml` + `gnb_b210_n3.yaml` 共 **32/32** 运行 `--dryrun`，退出码与 stdout/stderr 完全一致（`results_zmq/m11_final63/config_matrix.txt`）。
+  - app 相关测试在 fallback 下 **56/56** 通过（叠加 PSUP/TDD/CCE/GTP-U/GTP-IE/SCH/SRS/VRB/PTRS/Type0-CSS/CORESET/SRS-info/SearchSpace0/CSI-report 后合计 91/91）。
+- 配置解析兼容：`zig-out/bin/gnb`（直接构建）与 `build-zig/cmake-fallback/apps/gnb/gnb`（all Zig OFF）对 `configs/*.yml|yaml` + `gnb_zmq_info.yaml` + `gnb_b210_n3.yaml` 共 **32/32** 运行 `--dryrun`，退出码与 stdout/stderr 完全一致（`results_zmq/m11_final37/config_matrix.txt`）。
 - 信号处理分发：独立 C 驱动测试注册 interrupt 处理后 `raise(SIGTERM)`，接收 `received_signal=15 expected=15`，exit 0（`results_zmq/m11_final1/signal_dispatch.log`）。
 - ASAN+UBSAN（`build-zig/cmake-asan`）：早期新增 `worker_manager_cpu_affinity_test` 与 `ru_ofh_config_validator_app_test` rc=0、无 sanitizer 输出（`results_zmq/m11_final1/asan/`）；本轮新增配置校验 oracle 为纯标量/POD 路径，未重跑 sanitizer 套件。
 
 ### 构建与跨架构
 
-- `./scripts/zig-fast.sh build gnb`（`1d4a537` 起不再调用 CMake）：**exit 0**（1035 个 C++ 对象、192 个归档，gNB sha256 `58967de9...`，`zig-out/bin/gnb` 与 `build/apps/gnb/gnb` 一致）
+- `./scripts/zig-fast.sh build gnb`（`1d4a537` 起不再调用 CMake）：**exit 0**（1061 个 C++ 对象、192 个归档，gNB sha256 `d18369f4...`，`zig-out/bin/gnb` 与 `build/apps/gnb/gnb` 一致）
 - `./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu`：**exit 0**（交叉安装不触发 host 直接 gnb 构建）
 - 原生库恢复与 `build-zig/cmake-test` 重配置通过。
 
 ### 系统验证
 
-- ZeroMQ（`/data/workspace/srs/results_zmq/m11_final63/zmq/`，当前直接构建二进制 sha256 `58967de9...`）：通过：RACH、RRC Connected、PDU Session `10.45.1.2`、RRC NR reconfiguration 成功；三向 ping 5/5 0% 丢包；iPerf3 上行/下行 UDP 与 3 Mbps capacity 0% 丢包，上行 TCP receiver 52.1 Mbps；PUSCH `crc=OK 12164`、`crc=KO 0`。
-- 早期 ZeroMQ 回归保留：`results_zmq/m11_final1/zmq/`（crc=OK 11971、TCP 51.2 Mbps）、`results_zmq/m11_final2/zmq/`（7f92e59，crc=OK 12055、TCP 51.3 Mbps）、`results_zmq/m11_final4/zmq/`（0b6d964/1d4a537，crc=OK 12246、TCP 52.6 Mbps）与 `results_zmq/m11_final5/zmq/`（d2765a2，crc=OK 12171、TCP 51.7 Mbps）与 `results_zmq/m11_final6/zmq/`（5463fef，crc=OK 11958、TCP 50.7 Mbps）与 `results_zmq/m11_final7/zmq/`（9d539f4，crc=OK 11999、TCP 51.2 Mbps）与 `results_zmq/m11_final8/zmq/`（5968a0b，crc=OK 12069、TCP 51.3 Mbps）与 `results_zmq/m11_final9/zmq/`（53d0ec9，crc=OK 11962、TCP 50.8 Mbps）与 `results_zmq/m11_final10/zmq/`（87f9690，crc=OK 12054、TCP 51.1 Mbps）与 `results_zmq/m11_final11/zmq/`（686dd24，crc=OK 12292、TCP 52.6 Mbps）与 `results_zmq/m11_final12/zmq/`（f54f536，crc=OK 12325、TCP 53.0 Mbps）与 `results_zmq/m11_final13/zmq/`（9faf8a8，crc=OK 11820、TCP 49.9 Mbps）与 `results_zmq/m11_final14/zmq/`（7d871bb，crc=OK 12271、TCP 52.8 Mbps）与 `results_zmq/m11_final15/zmq/`（9d1a411，crc=OK 12191、TCP 52.0 Mbps）与 `results_zmq/m11_final16/zmq/`（d553b1a，crc=OK 11874、TCP 50.1 Mbps）与 `results_zmq/m11_final17/zmq/`（ebea6de，crc=OK 11938、TCP 50.5 Mbps）与 `results_zmq/m11_final18/zmq/`（9db3f1b，crc=OK 12538、TCP 54.8 Mbps）与 `results_zmq/m11_final19/zmq/`（5d2217d，crc=OK 12072、TCP 51.4 Mbps）与 `results_zmq/m11_final20/zmq/`（dbc67cd，crc=OK 12331、TCP 53.0 Mbps）与 `results_zmq/m11_final21/zmq/`（805f624，crc=OK 12288、TCP 53.5 Mbps）与 `results_zmq/m11_final22/zmq/`（3438b16，crc=OK 12117、TCP 52.1 Mbps）与 `results_zmq/m11_final23/zmq/`（725e124，crc=OK 12529、TCP 54.9 Mbps）与 `results_zmq/m11_final24/zmq/`（3a1e3f3，crc=OK 11866、TCP 50.4 Mbps）与 `results_zmq/m11_final25/zmq/`（b99c76d，crc=OK 11765、TCP 49.5 Mbps）与 `results_zmq/m11_final26/zmq/`（152449e，crc=OK 12174、TCP 52.1 Mbps）与 `results_zmq/m11_final27/zmq/`（6598314，crc=OK 12244、TCP 53.2 Mbps）与 `results_zmq/m11_final28/zmq/`（9b03a6e，crc=OK 12153、TCP 52.2 Mbps）与 `results_zmq/m11_final29/zmq/`（d0d1407，crc=OK 12050、TCP 51.1 Mbps）与 `results_zmq/m11_final30/zmq/`（6d9e7e7，crc=OK 11874、TCP 50.2 Mbps）与 `results_zmq/m11_final31/zmq/`（550bde2，crc=OK 12378、TCP 53.2 Mbps）与 `results_zmq/m11_final32/zmq/`（355ce8a，crc=OK 12024、TCP 51.7 Mbps）与 `results_zmq/m11_final33/zmq/`（ef4a80b，crc=OK 11783、TCP 49.7 Mbps）与 `results_zmq/m11_final34/zmq/`（535ad45，crc=OK 12223、TCP 52.9 Mbps）与 `results_zmq/m11_final35/zmq/`（6889893，crc=OK 12094、TCP 51.7 Mbps）与 `results_zmq/m11_final36/zmq/`（52e4b71，crc=OK 12302、TCP 53.3 Mbps）与 `results_zmq/m11_final37/zmq/`（9917d51，crc=OK 12258、TCP 52.8 Mbps）与 `results_zmq/m11_final38/zmq/`（ee3fe6c，crc=OK 12125、TCP 51.7 Mbps）与 `results_zmq/m11_final39/zmq/`（1bc2ebc，crc=OK 12273、TCP 53.2 Mbps）与 `results_zmq/m11_final40/zmq/`（fb4e9f2，crc=OK 12179、TCP 52.2 Mbps）与 `results_zmq/m11_final41/zmq/`（1d01536，crc=OK 12494、TCP 54.6 Mbps）与 `results_zmq/m11_final42/zmq/`（549be2a，crc=OK 12133、TCP 51.9 Mbps）与 `results_zmq/m11_final43/zmq/`（5f0d1a1，crc=OK 12287、TCP 52.7 Mbps）与 `results_zmq/m11_final44/zmq/`（f4e6222，crc=OK 12305、TCP 53.0 Mbps）与 `results_zmq/m11_final45/zmq/`（e478b6e，crc=OK 12333、TCP 53.6 Mbps）与 `results_zmq/m11_final46/zmq/`（780a6df，crc=OK 12318、TCP 53.4 Mbps）与 `results_zmq/m11_final47/zmq/`（67afb64，crc=OK 11994、TCP 50.9 Mbps）与 `results_zmq/m11_final48/zmq/`（9d8e1f9，crc=OK 12019、TCP 51.1 Mbps）与 `results_zmq/m11_final49/zmq/`（ed777eb，crc=OK 12468、TCP 54.3 Mbps）与 `results_zmq/m11_final50/zmq/`（e0e3d8b，crc=OK 12474、TCP 54.7 Mbps）与 `results_zmq/m11_final51/zmq/`（9e1ae68，crc=OK 12153、TCP 52.3 Mbps）与 `results_zmq/m11_final52/zmq/`（780dbdc，crc=OK 12331、TCP 53.0 Mbps）与 `results_zmq/m11_final53/zmq/`（e9b1407，crc=OK 12108、TCP 51.8 Mbps）与 `results_zmq/m11_final54/zmq/`（f6407d5，crc=OK 12237、TCP 52.7 Mbps）与 `results_zmq/m11_final55/zmq/`（b4e138c，crc=OK 12663、TCP 55.7 Mbps）与 `results_zmq/m11_final56/zmq/`（8549b20，crc=OK 12172、TCP 53.0 Mbps）与 `results_zmq/m11_final57/zmq/`（9165668，crc=OK 12389、TCP 54.0 Mbps）与 `results_zmq/m11_final58/zmq/`（ebf61af，crc=OK 12353、TCP 53.7 Mbps）与 `results_zmq/m11_final59/zmq/`（d9ea382，crc=OK 11970、TCP 51.2 Mbps）与 `results_zmq/m11_final60/zmq/`（985d618，crc=OK 12329、TCP 53.4 Mbps）与 `results_zmq/m11_final61/zmq/`（3aef189，crc=OK 12343、TCP 53.6 Mbps）与 `results_zmq/m11_final62/zmq/`（239041c，crc=OK 11900、TCP 50.3 Mbps）。
+- ZeroMQ（`/data/workspace/srs/results_zmq/m11_final37/zmq/`，当前直接构建二进制 sha256 `d18369f4...`）：通过：RACH、RRC Connected、PDU Session `10.45.1.2`、RRC NR reconfiguration 成功；三向 ping 5/5 0% 丢包；iPerf3 上行/下行 UDP 与 3 Mbps capacity 0% 丢包，上行 TCP receiver 52.8 Mbps；PUSCH `crc=OK 12258`、`crc=KO 0`。
+- 早期 ZeroMQ 回归保留：`results_zmq/m11_final1/zmq/`（crc=OK 11971、TCP 51.2 Mbps）、`results_zmq/m11_final2/zmq/`（7f92e59，crc=OK 12055、TCP 51.3 Mbps）、`results_zmq/m11_final4/zmq/`（0b6d964/1d4a537，crc=OK 12246、TCP 52.6 Mbps）与 `results_zmq/m11_final5/zmq/`（d2765a2，crc=OK 12171、TCP 51.7 Mbps）与 `results_zmq/m11_final6/zmq/`（5463fef，crc=OK 11958、TCP 50.7 Mbps）与 `results_zmq/m11_final7/zmq/`（9d539f4，crc=OK 11999、TCP 51.2 Mbps）与 `results_zmq/m11_final8/zmq/`（5968a0b，crc=OK 12069、TCP 51.3 Mbps）与 `results_zmq/m11_final9/zmq/`（53d0ec9，crc=OK 11962、TCP 50.8 Mbps）与 `results_zmq/m11_final10/zmq/`（87f9690，crc=OK 12054、TCP 51.1 Mbps）与 `results_zmq/m11_final11/zmq/`（686dd24，crc=OK 12292、TCP 52.6 Mbps）与 `results_zmq/m11_final12/zmq/`（f54f536，crc=OK 12325、TCP 53.0 Mbps）与 `results_zmq/m11_final13/zmq/`（9faf8a8，crc=OK 11820、TCP 49.9 Mbps）与 `results_zmq/m11_final14/zmq/`（7d871bb，crc=OK 12271、TCP 52.8 Mbps）与 `results_zmq/m11_final15/zmq/`（9d1a411，crc=OK 12191、TCP 52.0 Mbps）与 `results_zmq/m11_final16/zmq/`（d553b1a，crc=OK 11874、TCP 50.1 Mbps）与 `results_zmq/m11_final17/zmq/`（ebea6de，crc=OK 11938、TCP 50.5 Mbps）与 `results_zmq/m11_final18/zmq/`（9db3f1b，crc=OK 12538、TCP 54.8 Mbps）与 `results_zmq/m11_final19/zmq/`（5d2217d，crc=OK 12072、TCP 51.4 Mbps）与 `results_zmq/m11_final20/zmq/`（dbc67cd，crc=OK 12331、TCP 53.0 Mbps）与 `results_zmq/m11_final21/zmq/`（805f624，crc=OK 12288、TCP 53.5 Mbps）与 `results_zmq/m11_final22/zmq/`（3438b16，crc=OK 12117、TCP 52.1 Mbps）与 `results_zmq/m11_final23/zmq/`（725e124，crc=OK 12529、TCP 54.9 Mbps）与 `results_zmq/m11_final24/zmq/`（3a1e3f3，crc=OK 11866、TCP 50.4 Mbps）与 `results_zmq/m11_final25/zmq/`（b99c76d，crc=OK 11765、TCP 49.5 Mbps）与 `results_zmq/m11_final26/zmq/`（152449e，crc=OK 12174、TCP 52.1 Mbps）与 `results_zmq/m11_final27/zmq/`（6598314，crc=OK 12244、TCP 53.2 Mbps）与 `results_zmq/m11_final28/zmq/`（9b03a6e，crc=OK 12153、TCP 52.2 Mbps）与 `results_zmq/m11_final29/zmq/`（d0d1407，crc=OK 12050、TCP 51.1 Mbps）与 `results_zmq/m11_final30/zmq/`（6d9e7e7，crc=OK 11874、TCP 50.2 Mbps）与 `results_zmq/m11_final31/zmq/`（550bde2，crc=OK 12378、TCP 53.2 Mbps）与 `results_zmq/m11_final32/zmq/`（355ce8a，crc=OK 12024、TCP 51.7 Mbps）与 `results_zmq/m11_final33/zmq/`（ef4a80b，crc=OK 11783、TCP 49.7 Mbps）与 `results_zmq/m11_final34/zmq/`（535ad45，crc=OK 12223、TCP 52.9 Mbps）与 `results_zmq/m11_final35/zmq/`（6889893，crc=OK 12094、TCP 51.7 Mbps）与 `results_zmq/m11_final36/zmq/`（52e4b71，crc=OK 12302、TCP 53.3 Mbps）。
 - 双 B210 32 分钟长稳（历史 `/data/workspace/srs/results_b210_m11_stability_13669a3/`，`13669a3` 切片）：通过：连续运行 **1920 s（32 分钟）**；持续双向 ping 各 **1919/1919 0% 丢包**；65 个检查点全程存活，RF failure 计数 0；最终二进制 sha256 `8e354038...`。
 - **策略更新（2026-12-31）**：后续所有中间迁移迭代均不跑双 B210 长稳测试；仅保留 ZeroMQ 快速回归。最终双 B210 长稳待全部自研代码迁移到 Zig 后执行（本轮终止了一次进行中的长稳尝试，未作为证据保留）。
 
@@ -425,8 +269,8 @@
 
 | 退出条件 | 结果 |
 |---|---|
-| 迁移并下线自研 C++ 应用装配/main/CLI11/YAML/unit 编排 | **未完成**：应用层 57 个导出与信号/生命周期/cmdline/配置校验/配置翻译/核心 PSUP/GTP-U/IE/RAN TDD/PDCCH 映射/SCH segmentation/SRS table/VRB/PTRS/Type0-CSS/CORESET/SRS-info/SearchSpace0/CSI-report/PUSCH-antenna/PRACH-frequency/PUSCH-UCI-beta/PRACH-cyclic/CSI-RS-freq/SRS-bw/resource-alloc-freq/PBCH-MIB/SSB-mapping/SSB-GSCN/PUSCH-MCS/PDSCH-MCS/SCH-seg/CSI-RS-helpers/SSB-freq-gen/CCE-PRB/Type0-CSS/PDCCH-candidates/PTRS/CSI-report-helpers/SRS-info/SearchSpace/CORESET0/VRB-PRB/DL-SCH-info/PUCCH-info 切片已迁移（其中 26 个 RAN `.cpp` 已物理删除）；自研 C++ 约 1117 个 `.cpp`，应用装配/main/CLI11/YAML/unit 编排与核心模块仍保留 |
-| 全量相关单测、集成测试与配置矩阵 | 通过：Zig 253/253；M11 CTest 266/266；PSUP 6/6；fallback 112/112；配置矩阵 32/32 输出一致 |
+| 迁移并下线自研 C++ 应用装配/main/CLI11/YAML/unit 编排 | **未完成**：应用层 57 个导出与信号/生命周期/cmdline/配置校验/配置翻译/核心 PSUP/GTP-U/IE/RAN TDD/PDCCH 映射/SCH segmentation/SRS table/VRB/PTRS/Type0-CSS/CORESET/SRS-info/SearchSpace0/CSI-report 切片已迁移；自研 C++ 约 1143 个 `.cpp`，应用装配/main/CLI11/YAML/unit 编排与核心模块仍保留 |
+| 全量相关单测、集成测试与配置矩阵 | 通过：Zig 252/252；M11 CTest 245/245；PSUP 6/6；fallback 91/91；配置矩阵 32/32 输出一致 |
 | `zig build` 独立生成最终 gnb 且不调用 CMake 构建自研 C++ | **构建编排子条件通过**：`zig build gnb` 使用 manifest + 系统编译器直接编译并链接，不调用 CMake；但仍编译剩余自研 C++ 对象 |
-| ZeroMQ 快速回归 | 通过：`results_zmq/m11_final63/zmq/` |
+| ZeroMQ 快速回归 | 通过：`results_zmq/m11_final37/zmq/` |
 | 最终双 B210 端到端与长稳 | **待最终执行**：历史 `results_b210_m11_stability_13669a3/` 通过；按策略中间迭代不重跑，待全部自研代码迁移到 Zig 后执行最终门禁 |
