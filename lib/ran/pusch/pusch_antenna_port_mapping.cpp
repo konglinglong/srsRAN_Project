@@ -21,6 +21,9 @@
  */
 
 #include "srsran/ran/pusch/pusch_antenna_ports_mapping.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -35,6 +38,9 @@ unsigned srsran::get_pusch_antenna_port_mapping_row_index(unsigned         nof_l
   srsran_assert(dmrs_cfg_type == dmrs_config_type::type1, "Only DM-RS type 1 is supported.");
   srsran_assert(dmrs_max_len == dmrs_max_length::len1, "Only DM-RS maximum length 1 is supported.");
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_get_pusch_antenna_port_mapping_row_index(transform_precoder ? 1 : 0);
+#else
   if (transform_precoder) {
     // PHY does not support DM-RS in ports other than 0, hence the selected antenna port value is chosen from Table
     // 7.3.1.1.2-6 in TS 38.212 based on assumption of max. rank 1 and DMRS max. length 1.
@@ -44,6 +50,7 @@ unsigned srsran::get_pusch_antenna_port_mapping_row_index(unsigned         nof_l
   // PHY does not support nof. DMRS CDM groups(s) without data other than 2, hence the selected antenna port value
   // is chosen from Table 7.3.1.1.2-8 in TS 38.212 based on assumption of max. rank 1 and DMRS max. length 1.
   return 2;
+#endif
 }
 
 unsigned srsran::get_pusch_precoding_info_row_index(unsigned nof_layers,
@@ -54,6 +61,10 @@ unsigned srsran::get_pusch_precoding_info_row_index(unsigned nof_layers,
   srsran_assert(nof_layers == 1, "The number of layers (i.e., {}) must be one.", nof_layers);
   srsran_assert(max_rank == 1, "The maximum rank (i.e., {}) must be one.", max_rank);
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_get_pusch_precoding_info_row_index(tpmi);
+#else
   return tpmi;
+#endif
 }
 #endif // SRSRAN_HAS_ENTERPRISE

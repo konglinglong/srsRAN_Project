@@ -65,6 +65,10 @@ add_executable(pdcch_candidates_ue pdcch/pdcch_candidates_ue_test.cpp)
 target_link_libraries(pdcch_candidates_ue srsran_support srsran_ran gtest gtest_main)
 add_test_vector(pdcch_candidates_ue none "")
 
+add_executable(pusch_antenna_port_mapping_test pusch/pusch_antenna_port_mapping_test.cpp)
+target_link_libraries(pusch_antenna_port_mapping_test srsran_ran gtest gtest_main)
+gtest_discover_tests(pusch_antenna_port_mapping_test)
+
 add_executable(pdcch_type0_css_coreset_config_test pdcch/pdcch_type0_css_coreset_config_test.cpp)
 target_link_libraries(pdcch_type0_css_coreset_config_test srsran_ran srslog)
 add_test(pdcch_type0_css_coreset_config_test pdcch_type0_css_coreset_config_test)

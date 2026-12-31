@@ -677,6 +677,9 @@ int srsran_ran_zig_band_validate_dl_arfcn(unsigned band, unsigned arfcn, unsigne
 int srsran_ran_zig_band_validate_ul_arfcn(unsigned band, unsigned arfcn,
                                             unsigned* first, unsigned* last, unsigned* step);
 
+uint32_t srsran_ran_zig_get_pusch_antenna_port_mapping_row_index(uint8_t transform_precoder);
+uint32_t srsran_ran_zig_get_pusch_precoding_info_row_index(uint32_t tpmi);
+
 #ifdef __cplusplus
 }
 #endif
