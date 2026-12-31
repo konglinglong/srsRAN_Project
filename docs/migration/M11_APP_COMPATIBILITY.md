@@ -3,12 +3,13 @@
 ## 1. 构建与产物路径
 
 - 当前构建入口：
-  - `./scripts/zig-fast.sh build test-fast`：Zig fmt + Zig 单测（213 测试声明）+ C++ ABI smoke。
+  - `./scripts/zig-fast.sh build test-fast`：Zig fmt + Zig 单测（215 测试声明）+ C++ ABI smoke。
   - `./scripts/zig-fast.sh build test`：CMake/C++ oracle 子集（196/196）。
-  - `./scripts/zig-fast.sh build gnb`：配置 `build-zig/cmake`（`ENABLE_ZIG_*=ON` 含 `ENABLE_ZIG_APPS=ON`）并构建 gNB；产物位于 `build-zig/cmake/apps/gnb/gnb`。
-  - 兼容路径：`build/apps/gnb/gnb` 可通过复制最新 `build-zig/cmake/apps/gnb/gnb` 保持 ZeroMQ/B210 脚本的既有路径不变；M11 验证二进制 sha256 `8e354038...`，包含 `srsran_apps_zig` 符号。
+  - `./scripts/zig-fast.sh build gnb`：自 `1d4a537` 起**不调用 CMake**，由 `scripts/build_gnb_direct.py` 按 `zig/apps/cpp_build_manifest.txt` 直接调用系统 `ccache`/`c++`/`cc`/`ar` 编译剩余 C++ 并链接 Zig 静态库；主入口由 `zig/apps/gnb_main.zig` 经 C ABI `srsran_gnb_app_main` 调用。当前产物 1061 个 C++ 对象/192 个归档。
+  - 产物路径：`zig-out/bin/gnb`；同时复制到兼容路径 `build/apps/gnb/gnb`，保持 ZeroMQ/B210 脚本既有路径不变。M11 当前验证二进制 sha256 `eab528ce...`。
+- Manifest 生成：`scripts/gen_cpp_build_manifest.py` 从 `ENABLE_ZIG_*=ON` 的 `build-zig/cmake/compile_commands.json` 与 gnb `link.txt` 生成 `zig/apps/cpp_build_manifest.txt`（当前 70 个 flags 组、1067 个 target-source、192 个归档）。构建目录产物仍不入库。
 - 静态 Zig 库：`zig-out/lib/libsrsran_apps_zig.a`（另有既有 `srsvec_zig`、`srsran_support_zig`、`srslog_zig`、`pcap_zig`、`config_zig`、`ran_zig`、`fapi_zig`、`proto_zig`、`up_zig`、`mac_zig`、`phy_zig`、`ofh_zig`、`radio_zig`）。
-- 独立无 CMake 构建/物理删除 C++ 装配尚未切换到发布路径；当前仍保留 `zig-fast build gnb` → CMake 编排的过渡方式。
+- 当前仍保留自研 C++ 模块与第三方/生成代码；`zig build` 无 CMake 直接构建只解决了编排路径，物理删除 C++ 装配与全部自研 C++ 尚未完成。全 `ENABLE_ZIG_*=OFF` 的 CMake 回退构建路径继续保留。
 
 ## 2. 启动方式与命令行
 
@@ -22,17 +23,22 @@
 
 ## 3. 配置兼容
 
-- 配置 YAML/CLI schema 未改；RU OFH 应用校验保持原诊断文本与检查顺序（cell 数量、affinity、txrx、时序窗口、端口数量/重复、scaling、DPDK EAL）。
-- 配置解析中 `zig/config` 既有迁移与 M11 `zig/apps` 迁移叠加后，`configs/*` 全量样本 dryrun 退出码与 stdout/stderr 与 fallback 一致（32/32）。
+- 配置 YAML/CLI schema 未改；应用层校验保持原诊断文本与检查顺序：
+  - RU OFH：cell 数量、affinity、txrx、时序窗口、端口数量/重复、scaling、DPDK EAL；
+  - SDR RU：expert execution cell affinity 数量、参考时间单位采样率倍数、same-port/FDD 互斥、PRACH CP 采样率与候选采样率列表、非连续传输功率爬升、LPHY throttling、ZMQ 限制、幅度控制、带宽；
+  - DU low：IQ dump Rx port、PUSCH SINR 方法、LDPC 最大迭代、PUCCH/PUSCH+SRS/PDSCH 并发度、PDSCH processor 类型。
+- 配置解析中 `zig/config` 既有迁移与 M11 `zig/apps` 迁移叠加后，`configs/*` 全量样本 dryrun 退出码与 stdout/stderr 与 fallback 一致（32/32，`results_zmq/m11_final4/config_matrix.txt`）。
 
 ## 4. 日志与指标兼容
 
 - 日志通道名和 JSON schema 未改（`METRICS`、`JSON_channel`、`app_resource_usage` 字段）。
 - 应用资源指标计算迁入 Zig 后保持原单位与公式：`cpu_usage_percentage`、`cpu_utilization_nof_cpus`、`memory_usage` 字节数与尾随 `power_usage_watts` 计算接口一致。
 - 能耗采样仍由 C++ `energy_consumption_reader`（powercap/RAPL）读取；Zig 计算环回差值与功率。
+- 信号/生命周期与 cmdline 列表切分保持原外部行为与 ABI。
 
 ## 5. 保留边界
 
-- C++：`main` 进程装配、CLI11 schema/YAML writer、app unit factories、事件循环/executor/timer、第三方 UHD/DPDK/ZeroMQ 适配，以及 gNB 日志初始化与组件启动顺序。
+- C++：`main` 进程装配、CLI11 schema/YAML writer、app unit factories、事件循环/executor/timer、第三方 UHD/DPDK/ZeroMQ 适配，以及 gNB 日志初始化与组件启动顺序；直接构建仍编译剩余自研 C++ 对象（约 1143 个自研 `.cpp`）。
 - 第三方/生成代码：CLI11、yaml-cpp、nlohmann::json、fmt、UHD、DPDK、ZeroMQ、ASN.1 生成代码。
-- 下游脚本：`run_zero_zmq_e2e.sh`、`run_b210_stability_m11.sh` 仍使用兼容路径 `build/apps/gnb/gnb` 与 `srsRAN_4G/build/srsue/src/srsue`；M11 证据保存于 `results_zmq/m11_final1/` 与 `results_b210_m11_stability/`。
+- 下游脚本：`run_zero_zmq_e2e.sh`、`run_b210_stability_m11.sh` 使用兼容路径 `build/apps/gnb/gnb` 与 `srsRAN_4G/build/srsue/src/srsue`。当前 ZeroMQ 证据在 `results_zmq/m11_final4/`；历史双 B210 32 分钟证据在 `results_b210_m11_stability_13669a3/`。
+- 双 B210 长稳策略（2026-12-31）：中间迁移迭代不跑双 B210 长稳，仅保留 ZeroMQ 快速回归；最终双 B210 长稳在全部自研代码迁移到 Zig 后执行。

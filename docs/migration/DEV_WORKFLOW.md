@@ -38,7 +38,7 @@
 1. **红灯**：先为一个切片补充 Zig 失败测试或 characterization/golden 测试，运行 `test-fast` 确认失败。
 2. **绿灯**：实现该切片，运行 `test-fast`。
 3. **C++ 集成与 oracle**：接入 C++ 包装并加入现有 C++ 测试，运行 `build test`。
-4. **提交推送**：每个独立绿灯切片立即 commit + push；里程碑再运行 `build gnb`（以及后续 M6 起的双 B210 验证）。
+4. **提交推送**：每个独立绿灯切片立即 commit + push，并运行 ZeroMQ 快速 RF 回归。按 2026-12-31 策略，**中间迁移迭代不跑双 B210 长稳测试**；双 B210 长稳（PDU Session + 双向 ping 0% + RF failure=0）只在全部自研代码迁移到 Zig 后作为最终验收运行。
 5. **批量切片**：同类纯函数（例如 `modulus_square`、`prod`、`sc_prod`、`dot_prod`）可以一次迁移 2–4 个，共用一次 C++ oracle 构建和一次提交，减少重复的 CMake 配置/编译开销。
 
 ## 4. 注意事项
