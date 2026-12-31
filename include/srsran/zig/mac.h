@@ -177,6 +177,22 @@ int srsran_mac_zig_pusch_default_time_allocation_A_table_get(uint32_t cp,
                                                                struct srsran_mac_zig_pusch_td_alloc* out,
                                                                uint32_t out_cap);
 
+/* Scheduler PUCCH guardband CRB bitmap computation. */
+struct srsran_mac_zig_pucch_guardband_ded_res {
+    uint32_t starting_prb;
+    uint32_t nof_rbs;
+    uint32_t has_second_hop;
+    uint32_t second_hop_prb;
+};
+int srsran_mac_zig_compute_pucch_crbs(uint32_t size_ul_bwp,
+                                       uint32_t common_rb_bwp_offset,
+                                       uint32_t common_nof_cs,
+                                       uint32_t bwp_crb_start,
+                                       const struct srsran_mac_zig_pucch_guardband_ded_res* ded_res,
+                                       uint32_t ded_len,
+                                       uint8_t* out_bits,
+                                       uint32_t out_bits_len);
+
 #ifdef __cplusplus
 }
 #endif

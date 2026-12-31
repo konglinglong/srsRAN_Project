@@ -1038,3 +1038,59 @@ pub export fn srsran_mac_zig_pusch_default_time_allocation_A_table_get(
     }
     return 16;
 }
+
+pub const PucchGuardbandDedResZig = extern struct {
+    starting_prb: u32,
+    nof_rbs: u32,
+    has_second_hop: u32,
+    second_hop_prb: u32,
+};
+
+pub export fn srsran_mac_zig_compute_pucch_crbs(
+    size_ul_bwp: u32,
+    common_rb_bwp_offset: u32,
+    common_nof_cs: u32,
+    bwp_crb_start: u32,
+    ded_res_opt: ?[*]const PucchGuardbandDedResZig,
+    ded_len: u32,
+    out_bits_opt: ?[*]u8,
+    out_bits_len: u32,
+) callconv(.c) c_int {
+    const out_bits = out_bits_opt orelse return 1;
+    if (common_nof_cs == 0 or size_ul_bwp > 275 or out_bits_len < size_ul_bwp) return 2;
+    var i: u32 = 0;
+    while (i < out_bits_len) : (i += 1) out_bits[i] = 0;
+
+    var r_pucch: u32 = 0;
+    while (r_pucch < 16) : (r_pucch += 1) {
+        var prb_first = common_rb_bwp_offset + (r_pucch / common_nof_cs);
+        var prb_second = size_ul_bwp -% 1 -% prb_first;
+        if (r_pucch / 8 == 1) {
+            prb_second = common_rb_bwp_offset + ((r_pucch - 8) / common_nof_cs);
+            prb_first = size_ul_bwp -% 1 -% prb_second;
+        }
+        if (prb_first < size_ul_bwp) out_bits[prb_first] = 1;
+        if (prb_second < size_ul_bwp) out_bits[prb_second] = 1;
+    }
+
+    if (ded_len > 0) {
+        const ded = ded_res_opt orelse return 3;
+        var d: u32 = 0;
+        while (d < ded_len) : (d += 1) {
+            const res = ded[d];
+            const crb1_start = bwp_crb_start + res.starting_prb;
+            const crb1_stop = crb1_start + res.nof_rbs;
+            if (crb1_stop > size_ul_bwp) return 4;
+            var idx: u32 = crb1_start;
+            while (idx < crb1_stop) : (idx += 1) out_bits[idx] = 1;
+            if (res.has_second_hop != 0) {
+                const crb2_start = bwp_crb_start + res.second_hop_prb;
+                const crb2_stop = crb2_start + res.nof_rbs;
+                if (crb2_stop > size_ul_bwp) return 4;
+                idx = crb2_start;
+                while (idx < crb2_stop) : (idx += 1) out_bits[idx] = 1;
+            }
+        }
+    }
+    return 0;
+}

@@ -315,3 +315,19 @@ test "M11 scheduler PUSCH default time allocation A" {
     try std.testing.expectEqual(@as(c_int, 16), mac.srsran_mac_zig_pusch_default_time_allocation_A_table_get(0, 0, &table, table.len));
     try std.testing.expectEqual(@as(u32, 1), table[0].k2);
 }
+
+test "M11 scheduler PUCCH guardband bitmap" {
+    var bits: [275]u8 = undefined;
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_compute_pucch_crbs(52, 0, 2, 0, null, 0, &bits, bits.len));
+    for ([_]u32{ 0, 1, 2, 3, 48, 49, 50, 51 }) |i| try std.testing.expectEqual(@as(u8, 1), bits[i]);
+    try std.testing.expectEqual(@as(u8, 0), bits[5]);
+    try std.testing.expectEqual(@as(u8, 0), bits[30]);
+
+    const ded = [_]mac.PucchGuardbandDedResZig{
+        .{ .starting_prb = 10, .nof_rbs = 2, .has_second_hop = 1, .second_hop_prb = 20 },
+    };
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_compute_pucch_crbs(52, 0, 2, 0, &ded, ded.len, &bits, bits.len));
+    for ([_]u32{ 0, 1, 2, 3, 10, 11, 20, 21, 48, 49, 50, 51 }) |i| try std.testing.expectEqual(@as(u8, 1), bits[i]);
+    try std.testing.expectEqual(@as(u8, 0), bits[5]);
+    try std.testing.expectEqual(@as(u8, 0), bits[30]);
+}

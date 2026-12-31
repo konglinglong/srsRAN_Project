@@ -18,6 +18,17 @@
 # and at http://www.gnu.org/licenses/.
 #
 
+add_executable(pucch_guardbands_test pucch_guardbands_test.cpp)
+target_link_libraries(pucch_guardbands_test
+        srsran_sched
+        sched_config
+        scheduler_test_suite
+        sched_test_doubles
+        srslog
+        gtest
+        gtest_main)
+add_test(pucch_guardbands_test pucch_guardbands_test)
+
 add_executable(csi_helpers_test csi_helpers_test.cpp)
 target_link_libraries(csi_helpers_test
         srsran_sched
