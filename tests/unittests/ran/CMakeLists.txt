@@ -121,6 +121,10 @@ add_executable(tdd_ul_dl_config_test tdd_ul_dl_config_test.cpp)
 target_link_libraries(tdd_ul_dl_config_test srsran_ran gtest gtest_main)
 gtest_discover_tests(tdd_ul_dl_config_test)
 
+add_executable(sch_segmentation_test sch_segmentation_test.cpp)
+target_link_libraries(sch_segmentation_test srsran_ran gtest gtest_main)
+gtest_discover_tests(sch_segmentation_test)
+
 add_executable(cce_to_prb_mapping_test cce_to_prb_mapping_test.cpp)
 target_link_libraries(cce_to_prb_mapping_test srsran_ran gtest gtest_main)
 gtest_discover_tests(cce_to_prb_mapping_test)

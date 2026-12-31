@@ -2768,6 +2768,88 @@ pub export fn srsran_ran_zig_tdd_find_next(
     return 0;
 }
 
+pub const SchSegmentationInfo = extern struct {
+    tb_crc_size: u32,
+    base_graph: u32,
+    nof_cb: u32,
+    nof_filler_bits_per_cb: u32,
+    lifting_size: u32,
+    nof_bits_per_cb: u32,
+};
+
+const ldpc_lifting_sizes = [_]u32{
+    2,   3,   4,   5,   6,   7,   8,   9,   10,  11,  12,  13,
+    14,  15,  16,  18,  20,  22,  24,  26,  28,  30,  32,  36,
+    40,  44,  48,  52,  56,  60,  64,  72,  80,  88,  96,  104,
+    112, 120, 128, 144, 160, 176, 192, 208, 224, 240, 256, 288,
+    320, 352, 384,
+};
+
+pub export fn srsran_ran_zig_get_sch_segmentation_info(
+    tbs: u32,
+    target_code_rate: f32,
+    out: ?*SchSegmentationInfo,
+) callconv(.c) c_int {
+    const o = out orelse return 0;
+    o.* = .{
+        .tb_crc_size = 0,
+        .base_graph = 0,
+        .nof_cb = 0,
+        .nof_filler_bits_per_cb = 0,
+        .lifting_size = 0,
+        .nof_bits_per_cb = 0,
+    };
+    if (!(target_code_rate > 0.0 and target_code_rate < 1.0)) return 0;
+
+    const tb_crc: u32 = if (tbs <= 3824) 16 else 24;
+    const base_graph: u32 = if (tbs <= 292 or target_code_rate <= 0.25 or
+        (tbs <= 3824 and target_code_rate <= 0.67)) 2 else 1;
+    const tb_and_crc: u32 = tbs + tb_crc;
+    const max_segment: u32 = if (base_graph == 1) 8448 else 3840;
+    const nof_cb: u32 = if (tb_and_crc <= max_segment)
+        1
+    else
+        @intCast((@as(u64, tb_and_crc) + (max_segment - 24) - 1) / (max_segment - 24));
+
+    var ref_length: u32 = 22;
+    if (base_graph == 2) {
+        if (tb_and_crc > 640) {
+            ref_length = 10;
+        } else if (tb_and_crc > 560) {
+            ref_length = 9;
+        } else if (tb_and_crc > 192) {
+            ref_length = 8;
+        } else {
+            ref_length = 6;
+        }
+    }
+    const total_ref_length: u64 = @as(u64, nof_cb) * ref_length;
+    const tb_bits_out: u64 = @as(u64, tb_and_crc) + (if (nof_cb > 1) @as(u64, 24) * nof_cb else 0);
+    var lifting_size: u32 = 0;
+    for (ldpc_lifting_sizes) |ls| {
+        if (@as(u64, ls) * total_ref_length >= tb_bits_out) {
+            lifting_size = ls;
+            break;
+        }
+    }
+    if (lifting_size == 0) return 0;
+
+    const base_length: u32 = if (base_graph == 1) 22 else 10;
+    const nof_bits_per_cb: u32 = base_length * lifting_size;
+    const payload_bits_per_cb: u32 = (tb_and_crc / nof_cb) + (if (nof_cb > 1) @as(u32, 24) else 0);
+    if (nof_bits_per_cb < payload_bits_per_cb) return 0;
+
+    o.* = .{
+        .tb_crc_size = tb_crc,
+        .base_graph = base_graph,
+        .nof_cb = nof_cb,
+        .nof_filler_bits_per_cb = nof_bits_per_cb - payload_bits_per_cb,
+        .lifting_size = lifting_size,
+        .nof_bits_per_cb = nof_bits_per_cb,
+    };
+    return 1;
+}
+
 const PdcchMaxRegs = 96;
 
 fn fillNonInterleavedRegs(aggr: u32, cce: u32, regs: *[PdcchMaxRegs]u32) ?usize {

@@ -22,6 +22,9 @@
 
 #include "srsran/ran/sch/sch_segmentation.h"
 #include "srsran/phy/upper/channel_coding/ldpc/ldpc.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -29,6 +32,24 @@ constexpr units::bits sch_information::CB_CRC_SIZE;
 
 sch_information srsran::get_sch_segmentation_info(units::bits tbs, float target_code_rate)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_assert(target_code_rate > 0.F && target_code_rate < 1.F,
+                "Invalid target code rate {}, expected a value between 0 and 1",
+                target_code_rate);
+  srsran_ran_zig_sch_segmentation_info zig_out{};
+  const int rc = srsran_ran_zig_get_sch_segmentation_info(tbs.value(), target_code_rate, &zig_out);
+  srsran_assert(rc != 0, "Invalid SCH segmentation parameters tbs={} rate={}", tbs.value(), target_code_rate);
+
+  sch_information result;
+  result.tb_crc_size            = units::bits(zig_out.tb_crc_size);
+  result.base_graph             = static_cast<ldpc_base_graph_type>(zig_out.base_graph);
+  result.nof_cb                 = zig_out.nof_cb;
+  result.lifting_size           = zig_out.lifting_size;
+  result.nof_bits_per_cb        = units::bits(zig_out.nof_bits_per_cb);
+  result.nof_filler_bits_per_cb = units::bits(zig_out.nof_filler_bits_per_cb);
+  return result;
+#else
+
   srsran_assert(target_code_rate > 0.F && target_code_rate < 1.F,
                 "Invalid target code rate {}, expected a value between 0 and 1",
                 target_code_rate);
@@ -60,4 +81,5 @@ sch_information srsran::get_sch_segmentation_info(units::bits tbs, float target_
   result.nof_filler_bits_per_cb = result.nof_bits_per_cb - nof_payload_bits_per_cb;
 
   return result;
+#endif
 }

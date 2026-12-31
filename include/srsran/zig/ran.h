@@ -477,6 +477,19 @@ int32_t srsran_ran_zig_tdd_find_next(const struct srsran_ran_zig_tdd_config* cfg
                                      uint32_t start_slot,
                                      uint32_t* out_slot);
 
+/* SCH segmentation info. */
+struct srsran_ran_zig_sch_segmentation_info {
+    uint32_t tb_crc_size;
+    uint32_t base_graph;
+    uint32_t nof_cb;
+    uint32_t nof_filler_bits_per_cb;
+    uint32_t lifting_size;
+    uint32_t nof_bits_per_cb;
+};
+int srsran_ran_zig_get_sch_segmentation_info(uint32_t tbs,
+                                             float    target_code_rate,
+                                             struct srsran_ran_zig_sch_segmentation_info* out);
+
 /* PDCCH CCE to PRB mapping. */
 int srsran_ran_zig_cce_to_prb_mapping_coreset0(unsigned N_coreset0_start,
                                                unsigned N_coreset0_size,

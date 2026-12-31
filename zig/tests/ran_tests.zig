@@ -387,3 +387,39 @@ test "M11 PDCCH CCE to PRB mapping helpers" {
         ran.srsran_ran_zig_cce_to_prb_mapping_coreset0(0, 12, 0, 0, 1, 0, &out, out.len, &out_len),
     );
 }
+
+test "M11 SCH segmentation info" {
+    var out: ran.SchSegmentationInfo = undefined;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_sch_segmentation_info(100, 0.5, &out));
+    try std.testing.expectEqual(@as(u32, 16), out.tb_crc_size);
+    try std.testing.expectEqual(@as(u32, 2), out.base_graph);
+    try std.testing.expectEqual(@as(u32, 1), out.nof_cb);
+    try std.testing.expectEqual(@as(u32, 20), out.lifting_size);
+    try std.testing.expectEqual(@as(u32, 200), out.nof_bits_per_cb);
+    try std.testing.expectEqual(@as(u32, 84), out.nof_filler_bits_per_cb);
+
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_sch_segmentation_info(1000, 0.8, &out));
+    try std.testing.expectEqual(@as(u32, 16), out.tb_crc_size);
+    try std.testing.expectEqual(@as(u32, 1), out.base_graph);
+    try std.testing.expectEqual(@as(u32, 1), out.nof_cb);
+    try std.testing.expectEqual(@as(u32, 48), out.lifting_size);
+    try std.testing.expectEqual(@as(u32, 1056), out.nof_bits_per_cb);
+    try std.testing.expectEqual(@as(u32, 40), out.nof_filler_bits_per_cb);
+
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_sch_segmentation_info(10000, 0.8, &out));
+    try std.testing.expectEqual(@as(u32, 24), out.tb_crc_size);
+    try std.testing.expectEqual(@as(u32, 1), out.base_graph);
+    try std.testing.expectEqual(@as(u32, 2), out.nof_cb);
+    try std.testing.expectEqual(@as(u32, 240), out.lifting_size);
+    try std.testing.expectEqual(@as(u32, 5280), out.nof_bits_per_cb);
+    try std.testing.expectEqual(@as(u32, 244), out.nof_filler_bits_per_cb);
+
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_sch_segmentation_info(2000, 0.5, &out));
+    try std.testing.expectEqual(@as(u32, 2), out.base_graph);
+    try std.testing.expectEqual(@as(u32, 208), out.lifting_size);
+    try std.testing.expectEqual(@as(u32, 2080), out.nof_bits_per_cb);
+    try std.testing.expectEqual(@as(u32, 64), out.nof_filler_bits_per_cb);
+
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_sch_segmentation_info(100, 0.0, &out));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_sch_segmentation_info(100, 1.0, &out));
+}
