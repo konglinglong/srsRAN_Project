@@ -297,3 +297,76 @@ pub export fn srsran_mac_zig_srs_start_symbol(
     }
     return @max(starting_sym, 14 - 6);
 }
+
+pub export fn srsran_mac_zig_pack_sfn_time(sfn: u32, subframe_idx: u32, timestamp_ns: u64) callconv(.c) u64 {
+    const timestamp_mask: u64 = (@as(u64, 1) << 50) - 1;
+    const packed_sfn_sf: u64 = (@as(u64, sfn) << 4) | @as(u64, subframe_idx & 0xf);
+    return (packed_sfn_sf << 50) | (timestamp_ns & timestamp_mask);
+}
+
+pub export fn srsran_mac_zig_unpack_sfn_sf(packed_mapping: u64) callconv(.c) u32 {
+    const sfn_mask: u64 = ((@as(u64, 1) << 14) - 1) << 50;
+    return @intCast((packed_mapping & sfn_mask) >> 50);
+}
+
+pub export fn srsran_mac_zig_load_time_ns(packed_mapping: u64, now_ns: u64) callconv(.c) u64 {
+    const timestamp_bits: u6 = 50;
+    const timestamp_mask: u64 = (@as(u64, 1) << timestamp_bits) - 1;
+    const period: u64 = @as(u64, 1) << timestamp_bits;
+    const truncated = packed_mapping & timestamp_mask;
+    const base = now_ns & ~timestamp_mask;
+    var candidate = base +% truncated;
+    if (candidate > now_ns +% (period / 2)) {
+        candidate -%= period;
+    } else if (candidate < now_ns -% (period / 2)) {
+        candidate +%= period;
+    }
+    return candidate;
+}
+
+pub export fn srsran_mac_zig_rach_is_cfra(preamble_id: u32, preamble_count: u32, nof_cb_preambles: u32) callconv(.c) u32 {
+    if (preamble_id >= nof_cb_preambles and preamble_id < preamble_count + nof_cb_preambles) return 1;
+    return 0;
+}
+
+pub export fn srsran_mac_zig_harq_report_status(is_valid: c_int, bit: c_int) callconv(.c) u32 {
+    if (is_valid == 0) return 2;
+    return if (bit != 0) 1 else 0;
+}
+
+pub export fn srsran_mac_zig_drb_setup_precheck(
+    qos_exists: c_int,
+    rlc_mode_match: c_int,
+    ul_tnl_empty: c_int,
+    drb_exists: c_int,
+) callconv(.c) u32 {
+    if (qos_exists == 0) return 1;
+    if (rlc_mode_match == 0) return 2;
+    if (ul_tnl_empty != 0) return 3;
+    if (drb_exists != 0) return 4;
+    return 0;
+}
+
+pub export fn srsran_mac_zig_drb_mod_precheck(drb_exists: c_int, ul_tnl_empty: c_int) callconv(.c) u32 {
+    if (drb_exists == 0) return 1;
+    if (ul_tnl_empty != 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_mac_zig_coreset0_validation(
+    scs_common: u32,
+    ssb_scs: u32,
+    coreset0_idx: u32,
+    searchspace0_idx: u32,
+) callconv(.c) u32 {
+    if (scs_common == 0 and ssb_scs == 0) {
+        if (coreset0_idx >= 15) return 1;
+        if (searchspace0_idx > 9) return 2;
+        return 0;
+    }
+    if (scs_common == 1 and ssb_scs == 1) {
+        if (coreset0_idx >= 16) return 1;
+        return 0;
+    }
+    return 0;
+}

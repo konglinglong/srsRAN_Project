@@ -21,6 +21,9 @@
  */
 
 #include "mac_rach_handler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../rnti_manager.h"
 #include "srsran/scheduler/scheduler_configurator.h"
 
@@ -41,8 +44,13 @@ mac_cell_rach_handler_impl::mac_cell_rach_handler_impl(mac_rach_handler&        
 
 bool mac_cell_rach_handler_impl::is_cfra_preamble(unsigned ra_preamble_id) const
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_rach_is_cfra(
+             ra_preamble_id, static_cast<uint32_t>(preambles.size()), nof_cb_preambles) != 0;
+#else
   // For now, we use all the preambles not used by CBRA.
   return ra_preamble_id < (preambles.size() + nof_cb_preambles) and ra_preamble_id >= nof_cb_preambles;
+#endif
 }
 
 unsigned mac_cell_rach_handler_impl::get_cfra_index(unsigned ra_preamble_id) const

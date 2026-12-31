@@ -21,6 +21,9 @@
  */
 
 #include "mac_cell_time_mapper_impl.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/srslog/srslog.h"
 
 using namespace srsran;
@@ -50,22 +53,40 @@ mac_cell_slot_time_info atomic_sfn_time_mapper::load(time_point now) const
 
 uint64_t atomic_sfn_time_mapper::pack_sfn_time_mapping(slot_point slot, time_point time)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const uint64_t ns_since_epoch =
+      std::chrono::duration_cast<std::chrono::nanoseconds>(time.time_since_epoch()).count();
+  return srsran_mac_zig_pack_sfn_time(slot.sfn(), slot.subframe_index(), ns_since_epoch);
+#else
   uint64_t ns_since_epoch    = std::chrono::duration_cast<std::chrono::nanoseconds>(time.time_since_epoch()).count();
   uint64_t truncated_ts_ns   = ns_since_epoch & timestamp_mask;
   uint64_t packed_sfn_sf_idx = slot.sfn() << 4 | slot.subframe_index();
   return (packed_sfn_sf_idx << timestamp_bits) | truncated_ts_ns;
+#endif
 }
 
 slot_point atomic_sfn_time_mapper::load_sfn(uint64_t packed_mapping, unsigned numerology, unsigned nof_slots_per_sf)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const uint32_t packed_sfn_sf = srsran_mac_zig_unpack_sfn_sf(packed_mapping);
+  const uint32_t sf_idx        = packed_sfn_sf & 0xfU;
+  const uint32_t sfn_val       = packed_sfn_sf >> 4U;
+  return slot_point(numerology, sfn_val, sf_idx * nof_slots_per_sf);
+#else
   uint64_t packed_sfn_sf_idx = (packed_mapping & sfn_mask) >> timestamp_bits;
   uint64_t sf_idx            = packed_sfn_sf_idx & 0xf;
   uint64_t sfn_val           = packed_sfn_sf_idx >> 4;
   return slot_point(numerology, sfn_val, sf_idx * nof_slots_per_sf);
+#endif
 }
 
 atomic_sfn_time_mapper::time_point atomic_sfn_time_mapper::load_time(uint64_t packed_mapping, time_point now)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const uint64_t now_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count();
+  const uint64_t reconstructed = srsran_mac_zig_load_time_ns(packed_mapping, now_ns);
+  return time_point(std::chrono::nanoseconds(static_cast<int64_t>(reconstructed)));
+#else
   uint64_t truncated_ts_ns = (packed_mapping & timestamp_mask);
   uint64_t now_ns          = std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count();
   uint64_t base            = now_ns & ~timestamp_mask; // Align now to period boundary.
@@ -79,6 +100,7 @@ atomic_sfn_time_mapper::time_point atomic_sfn_time_mapper::load_time(uint64_t pa
   }
 
   return time_point(std::chrono::nanoseconds(candidate));
+#endif
 }
 
 mac_cell_time_mapper_impl::mac_cell_time_mapper_impl(unsigned numerology_) :

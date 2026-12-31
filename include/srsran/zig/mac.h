@@ -42,6 +42,15 @@ uint32_t srsran_mac_zig_srs_start_symbol(uint32_t max_nof_symbols,
                                          int      has_pattern2,
                                          uint32_t pattern2_ul_symbols);
 
+uint64_t srsran_mac_zig_pack_sfn_time(uint32_t sfn, uint32_t subframe_idx, uint64_t timestamp_ns);
+uint32_t srsran_mac_zig_unpack_sfn_sf(uint64_t packed);
+uint64_t srsran_mac_zig_load_time_ns(uint64_t packed, uint64_t now_ns);
+uint32_t srsran_mac_zig_rach_is_cfra(uint32_t preamble_id, uint32_t preamble_count, uint32_t nof_cb_preambles);
+uint32_t srsran_mac_zig_harq_report_status(int is_valid, int bit);
+uint32_t srsran_mac_zig_drb_setup_precheck(int qos_exists, int rlc_mode_match, int ul_tnl_empty, int drb_exists);
+uint32_t srsran_mac_zig_drb_mod_precheck(int drb_exists, int ul_tnl_empty);
+uint32_t srsran_mac_zig_coreset0_validation(uint32_t scs_common, uint32_t ssb_scs, uint32_t coreset0_idx, uint32_t searchspace0_idx);
+
 #ifdef __cplusplus
 }
 #endif

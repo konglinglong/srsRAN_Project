@@ -38,3 +38,8 @@ if (DPDK_FOUND)
            srsran_hal_pdsch
            srsran_hal_bbdev)
 endif (DPDK_FOUND)
+
+if (ENABLE_ZIG_MAC)
+    target_compile_definitions(srsran_du_config_validators PRIVATE SRSRAN_USE_ZIG_MAC)
+    target_link_libraries(srsran_du_config_validators srsran_mac_zig)
+endif()

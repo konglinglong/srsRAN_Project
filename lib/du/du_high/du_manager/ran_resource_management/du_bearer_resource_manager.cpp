@@ -74,6 +74,30 @@ static error_type<std::string> validate_drb_setup_request(const f1ap_drb_to_setu
   // Validate QOS config.
   five_qi_t fiveqi = drb.qos_info.drb_qos.qos_desc.get_5qi();
   auto      qos_it = qos_config.find(fiveqi);
+#ifdef SRSRAN_USE_ZIG_MAC
+  const bool rlc_mode_match = qos_it != qos_config.end() and qos_it->second.rlc.mode == drb.mode;
+  const uint32_t action     = srsran_mac_zig_drb_setup_precheck(qos_it != qos_config.end() ? 1 : 0,
+                                                           rlc_mode_match ? 1 : 0,
+                                                           drb.uluptnl_info_list.empty() ? 1 : 0,
+                                                           drb_list.contains(drb.drb_id) ? 1 : 0);
+  if (action == 1) {
+    return make_unexpected(fmt::format("No {} 5QI configured", fiveqi));
+  }
+  if (action == 2) {
+    return make_unexpected(
+        fmt::format("RLC mode mismatch for {}. QoS config for {} configures {} but CU-CP requested {}",
+                    drb.drb_id,
+                    fiveqi,
+                    qos_it->second.rlc.mode,
+                    drb.mode));
+  }
+  if (action == 3) {
+    return make_unexpected("No UL UP TNL Info List provided");
+  }
+  if (action == 4) {
+    return make_unexpected("DRB-Id already exists");
+  }
+#else
   if (qos_it == qos_config.end()) {
     return make_unexpected(fmt::format("No {} 5QI configured", fiveqi));
   }
@@ -96,6 +120,7 @@ static error_type<std::string> validate_drb_setup_request(const f1ap_drb_to_setu
   if (drb_list.contains(drb.drb_id)) {
     return make_unexpected("DRB-Id already exists");
   }
+#endif
 
   return {};
 }
@@ -104,6 +129,16 @@ static error_type<std::string>
 validate_drb_modification_request(const f1ap_drb_to_modify&                            drb,
                                   const slotted_id_vector<drb_id_t, du_ue_drb_config>& drb_list)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const uint32_t action = srsran_mac_zig_drb_mod_precheck(drb_list.contains(drb.drb_id) ? 1 : 0,
+                                                          drb.uluptnl_info_list.empty() ? 1 : 0);
+  if (action == 1) {
+    return make_unexpected("DRB-Id not found");
+  }
+  if (action == 2) {
+    return make_unexpected("No UL UP TNL Info List provided");
+  }
+#else
   // Search for established DRB with matching DRB-Id.
   if (not drb_list.contains(drb.drb_id)) {
     return make_unexpected("DRB-Id not found");
@@ -113,6 +148,7 @@ validate_drb_modification_request(const f1ap_drb_to_modify&                     
   if (drb.uluptnl_info_list.empty()) {
     return make_unexpected("No UL UP TNL Info List provided");
   }
+#endif
 
   return {};
 }

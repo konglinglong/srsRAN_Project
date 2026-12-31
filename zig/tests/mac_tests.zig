@@ -119,3 +119,38 @@ test "M8 scheduler TA/DRX/RNTI/RBG helpers" {
     try std.testing.expectEqual(@as(u32, 12), mac.srsran_mac_zig_srs_start_symbol(2, 0, 0, 0, 0));
     try std.testing.expectEqual(@as(u32, 8), mac.srsran_mac_zig_srs_start_symbol(2, 1, 8, 1, 7));
 }
+
+test "M8 MAC timing, RACH and UCI helpers" {
+    const packed_time = mac.srsran_mac_zig_pack_sfn_time(10, 3, 12345);
+    try std.testing.expectEqual(@as(u64, ((@as(u64, 10) << 4) | 3) << 50 | 12345), packed_time);
+    try std.testing.expectEqual(@as(u32, (10 << 4) | 3), mac.srsran_mac_zig_unpack_sfn_sf(packed_time));
+    const period: u64 = @as(u64, 1) << 50;
+    const packed_now = mac.srsran_mac_zig_pack_sfn_time(1, 0, 100);
+    try std.testing.expectEqual(period * 3 + 100, mac.srsran_mac_zig_load_time_ns(packed_now, period * 3 + 100));
+    const packed_wrap = mac.srsran_mac_zig_pack_sfn_time(1, 0, period - 10);
+    try std.testing.expectEqual(period * 3 - 10, mac.srsran_mac_zig_load_time_ns(packed_wrap, period * 3 + 20));
+
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_rach_is_cfra(5, 20, 4));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_rach_is_cfra(3, 20, 4));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_rach_is_cfra(4, 20, 4));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_rach_is_cfra(24, 20, 4));
+
+    try std.testing.expectEqual(@as(u32, 2), mac.srsran_mac_zig_harq_report_status(0, 1));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_harq_report_status(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_harq_report_status(1, 0));
+
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_drb_setup_precheck(1, 1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_drb_setup_precheck(0, 1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 2), mac.srsran_mac_zig_drb_setup_precheck(1, 0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 3), mac.srsran_mac_zig_drb_setup_precheck(1, 1, 1, 0));
+    try std.testing.expectEqual(@as(u32, 4), mac.srsran_mac_zig_drb_setup_precheck(1, 1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_drb_mod_precheck(0, 0));
+    try std.testing.expectEqual(@as(u32, 2), mac.srsran_mac_zig_drb_mod_precheck(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_drb_mod_precheck(1, 0));
+
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_coreset0_validation(0, 0, 14, 9));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_coreset0_validation(0, 0, 15, 9));
+    try std.testing.expectEqual(@as(u32, 2), mac.srsran_mac_zig_coreset0_validation(0, 0, 14, 10));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_coreset0_validation(1, 1, 16, 0));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_coreset0_validation(1, 0, 99, 99));
+}

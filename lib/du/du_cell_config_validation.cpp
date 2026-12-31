@@ -21,6 +21,9 @@
  */
 
 #include "srsran/du/du_cell_config_validation.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/asn1/rrc_nr/serving_cell.h"
 #include "srsran/du/du_update_config_helpers.h"
 #include "srsran/ran/band_helper.h"
@@ -89,6 +92,19 @@ static check_outcome is_coreset0_ss0_idx_valid(const du_cell_config& cell_cfg)
 {
   // TODO: Check which table to use.
   // TODO: Add checks on minimum bandwidth.
+#ifdef SRSRAN_USE_ZIG_MAC
+  const uint32_t err = srsran_mac_zig_coreset0_validation(static_cast<uint32_t>(cell_cfg.scs_common),
+                                                          static_cast<uint32_t>(cell_cfg.ssb_cfg.scs),
+                                                          cell_cfg.coreset0_idx,
+                                                          cell_cfg.searchspace0_idx);
+  if (err == 1) {
+    const unsigned coreset0_max_idx = cell_cfg.scs_common == subcarrier_spacing::kHz15 ? 15U : 16U;
+    CHECK_BELOW(cell_cfg.coreset0_idx, coreset0_max_idx, "CORESET#0 index table");
+  }
+  if (err == 2) {
+    CHECK_EQ_OR_BELOW(cell_cfg.searchspace0_idx, 9, "SearchSpaceZero index table");
+  }
+#else
   if (cell_cfg.scs_common == subcarrier_spacing::kHz15 and cell_cfg.ssb_cfg.scs == subcarrier_spacing::kHz15) {
     // As per TS38.213, Table 13-1.
     CHECK_BELOW(cell_cfg.coreset0_idx, 15, "CORESET#0 index table");
@@ -104,6 +120,7 @@ static check_outcome is_coreset0_ss0_idx_valid(const du_cell_config& cell_cfg)
     // As per TS38.213, Table 13-11.
     CHECK_EQ_OR_BELOW(cell_cfg.searchspace0_idx, 9, "SearchSpaceZero index table");
   }
+#endif
 
   return {};
 }

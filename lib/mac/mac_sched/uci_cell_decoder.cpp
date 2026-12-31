@@ -21,6 +21,9 @@
  */
 
 #include "uci_cell_decoder.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/ran/csi_report/csi_report_on_pucch_helpers.h"
 #include "srsran/scheduler/resource_grid_util.h"
 #include "srsran/scheduler/result/pucch_info.h"
@@ -54,6 +57,14 @@ uci_cell_decoder::uci_cell_decoder(const sched_cell_configuration_request_messag
 static auto convert_mac_harq_bits_to_sched_harq_values(bool harq_status,
                                                        const bounded_bitset<uci_constants::MAX_NOF_HARQ_BITS>& payload)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  harq_ack_report_list harqs(payload.size(), mac_harq_ack_report_status::dtx);
+  for (unsigned i = 0, e = harqs.size(); i != e; ++i) {
+    const uint32_t status = srsran_mac_zig_harq_report_status(harq_status ? 1 : 0, payload.test(i) ? 1 : 0);
+    harqs[i]              = static_cast<mac_harq_ack_report_status>(status);
+  }
+  return harqs;
+#else
   harq_ack_report_list harqs(payload.size(),
                              harq_status ? mac_harq_ack_report_status::nack : mac_harq_ack_report_status::dtx);
   if (harq_status) {
@@ -64,6 +75,7 @@ static auto convert_mac_harq_bits_to_sched_harq_values(bool harq_status,
     }
   }
   return harqs;
+#endif
 }
 
 static csi_report_data decode_csi(const bounded_bitset<uci_constants::MAX_NOF_CSI_PART1_OR_PART2_BITS>& payload,
