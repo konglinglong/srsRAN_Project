@@ -21,6 +21,9 @@
  */
 
 #include "polar_interleaver_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 using namespace srsran;
 
@@ -41,6 +44,11 @@ void polar_interleaver_impl::interleave(span<uint8_t>               out,
   srsran_assert(in.size() == out.size(), "Input and output span sizes must be identical");
   unsigned K = in.size();
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  const uint32_t ok = srsran_phy_zig_polar_interleave(
+      out.data(), in.data(), static_cast<uint32_t>(K), direction == polar_interleaver_direction::tx ? 1 : 0);
+  srsran_assert(ok != 0, "Invalid polar interleaver inputs");
+#else
   uint32_t k = 0;
   for (uint32_t m = 0; m < K_MAX_IL; m++) {
     if (pattern[m] >= K_MAX_IL - K) {
@@ -53,4 +61,5 @@ void polar_interleaver_impl::interleave(span<uint8_t>               out,
       k++;
     }
   }
+#endif
 }

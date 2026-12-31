@@ -68,3 +68,8 @@ add_library(srsran_upper_phy_support
 )
 
 add_to_exported_libs(log_likelihood_ratio srsran_upper_phy_support)
+
+if (ENABLE_ZIG_PHY)
+    target_compile_definitions(log_likelihood_ratio PRIVATE SRSRAN_USE_ZIG_PHY)
+    target_link_libraries(log_likelihood_ratio srsran_phy_zig)
+endif()

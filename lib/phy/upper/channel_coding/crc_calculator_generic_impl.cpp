@@ -21,6 +21,9 @@
  */
 
 #include "crc_calculator_generic_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/srsvec/bit.h"
 #include "srsran/support/math/math_utils.h"
 
@@ -58,6 +61,10 @@ crc_calculator_generic_impl::crc_calculator_generic_impl(crc_generator_poly poly
 
 crc_calculator_checksum_t srsran::crc_calculator_generic_impl::calculate_byte(span<const uint8_t> input) const
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  return static_cast<crc_calculator_checksum_t>(
+      srsran_phy_zig_crc_byte(polynom, order, input.data(), static_cast<uint32_t>(input.size())));
+#else
   uint64_t highbit   = 1U << order;
   uint64_t remainder = 0;
 
@@ -82,10 +89,15 @@ crc_calculator_checksum_t srsran::crc_calculator_generic_impl::calculate_byte(sp
   }
 
   return static_cast<crc_calculator_checksum_t>(remainder & (highbit - 1));
+#endif
 }
 
 crc_calculator_checksum_t crc_calculator_generic_impl::calculate_bit(srsran::span<const uint8_t> input) const
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  return static_cast<crc_calculator_checksum_t>(
+      srsran_phy_zig_crc_bit(polynom, order, input.data(), static_cast<uint32_t>(input.size())));
+#else
   uint64_t highbit   = 1U << order;
   uint64_t remainder = 0;
 
@@ -106,6 +118,7 @@ crc_calculator_checksum_t crc_calculator_generic_impl::calculate_bit(srsran::spa
   }
 
   return static_cast<crc_calculator_checksum_t>(remainder & (highbit - 1));
+#endif
 }
 
 crc_calculator_checksum_t crc_calculator_generic_impl::calculate(const bit_buffer& input) const

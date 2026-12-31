@@ -381,6 +381,42 @@ pub fn build(b: *std.Build) void {
     });
     const run_mac_tests = b.addRunArtifact(mac_tests);
 
+    const phy_mod = b.addModule("phy", .{
+        .root_source_file = b.path("zig/phy/root.zig"),
+        .target = target,
+        .optimize = optimize,
+        .pic = true,
+    });
+
+    const phy_lib = b.addLibrary(.{
+        .name = "srsran_phy_zig",
+        .linkage = .static,
+        .root_module = phy_mod,
+        .use_llvm = true,
+    });
+    b.installArtifact(phy_lib);
+
+    const phy_test_impl_mod = b.createModule(.{
+        .root_source_file = b.path("zig/phy/root.zig"),
+        .target = target,
+        .optimize = test_optimize,
+        .pic = true,
+    });
+    const phy_test_mod = b.createModule(.{
+        .root_source_file = b.path("zig/tests/phy_tests.zig"),
+        .target = target,
+        .optimize = test_optimize,
+        .imports = &.{
+            .{ .name = "phy", .module = phy_test_impl_mod },
+        },
+    });
+    const phy_tests = b.addTest(.{
+        .name = "phy_zig_tests",
+        .root_module = phy_test_mod,
+        .use_llvm = true,
+    });
+    const run_phy_tests = b.addRunArtifact(phy_tests);
+
     const fmt_cmd = b.addSystemCommand(&.{ "zig", "fmt", "--check", "build.zig", "zig" });
     fmt_cmd.setCwd(b.path("."));
 
@@ -419,6 +455,7 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&run_proto_tests.step);
     test_step.dependOn(&run_up_tests.step);
     test_step.dependOn(&run_mac_tests.step);
+    test_step.dependOn(&run_phy_tests.step);
     test_step.dependOn(&cpp_smoke_run.step);
 
     const test_fast_step = b.step("test-fast", "Run Zig tests and C++ ABI smoke without CMake reconfiguration");
@@ -433,6 +470,7 @@ pub fn build(b: *std.Build) void {
     test_fast_step.dependOn(&run_proto_tests.step);
     test_fast_step.dependOn(&run_up_tests.step);
     test_fast_step.dependOn(&run_mac_tests.step);
+    test_fast_step.dependOn(&run_phy_tests.step);
     test_fast_step.dependOn(&cpp_smoke_run.step);
 
     const test_cpp_step = b.step("test-cpp", "Run the existing C++ srsvec test against the Zig implementation");
@@ -488,7 +526,11 @@ pub fn build(b: *std.Build) void {
             .prefix = "-DSRSRAN_ZIG_MAC_LIB=",
             .make_absolute = true,
         });
-        cmake_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON", "-DENABLE_ZIG_PCAP=ON", "-DENABLE_ZIG_CONFIG=ON", "-DENABLE_ZIG_RAN=ON", "-DENABLE_ZIG_FAPI=ON", "-DENABLE_ZIG_PROTO=ON", "-DENABLE_ZIG_UP=ON", "-DENABLE_ZIG_MAC=ON" });
+        cmake_configure.addArtifactArg2(phy_lib, .{
+            .prefix = "-DSRSRAN_ZIG_PHY_LIB=",
+            .make_absolute = true,
+        });
+        cmake_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON", "-DENABLE_ZIG_PCAP=ON", "-DENABLE_ZIG_CONFIG=ON", "-DENABLE_ZIG_RAN=ON", "-DENABLE_ZIG_FAPI=ON", "-DENABLE_ZIG_PROTO=ON", "-DENABLE_ZIG_UP=ON", "-DENABLE_ZIG_MAC=ON", "-DENABLE_ZIG_PHY=ON" });
         cmake_configure.setCwd(b.path("."));
 
         const cmake_build = b.addSystemCommand(&.{
@@ -557,7 +599,11 @@ pub fn build(b: *std.Build) void {
             .prefix = "-DSRSRAN_ZIG_MAC_LIB=",
             .make_absolute = true,
         });
-        cmake_test_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON", "-DENABLE_ZIG_PCAP=ON", "-DENABLE_ZIG_CONFIG=ON", "-DENABLE_ZIG_RAN=ON", "-DENABLE_ZIG_FAPI=ON", "-DENABLE_ZIG_PROTO=ON", "-DENABLE_ZIG_UP=ON", "-DENABLE_ZIG_MAC=ON" });
+        cmake_test_configure.addArtifactArg2(phy_lib, .{
+            .prefix = "-DSRSRAN_ZIG_PHY_LIB=",
+            .make_absolute = true,
+        });
+        cmake_test_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON", "-DENABLE_ZIG_PCAP=ON", "-DENABLE_ZIG_CONFIG=ON", "-DENABLE_ZIG_RAN=ON", "-DENABLE_ZIG_FAPI=ON", "-DENABLE_ZIG_PROTO=ON", "-DENABLE_ZIG_UP=ON", "-DENABLE_ZIG_MAC=ON", "-DENABLE_ZIG_PHY=ON" });
         cmake_test_configure.setCwd(b.path("."));
 
         const cmake_test_build = b.addSystemCommand(&.{

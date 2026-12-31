@@ -66,6 +66,11 @@ endif (${CMAKE_SYSTEM_PROCESSOR} MATCHES "aarch64")
 
 add_library(srsran_crc_calculator STATIC ${CRC_CALCULATOR_SOURCES})
 
+if (ENABLE_ZIG_PHY)
+    target_compile_definitions(srsran_crc_calculator PRIVATE SRSRAN_USE_ZIG_PHY)
+    target_link_libraries(srsran_crc_calculator srsran_phy_zig)
+endif()
+
 add_subdirectory(polar)
 add_subdirectory(ldpc)
 add_subdirectory(short)

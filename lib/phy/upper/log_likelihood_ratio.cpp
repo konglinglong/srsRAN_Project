@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/upper/log_likelihood_ratio.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/srsvec/compare.h"
 #include "srsran/srsvec/copy.h"
 #include <cmath>
@@ -35,6 +38,7 @@
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_PHY
 /// Computes the sum when at least one of the summands is plus/minus infinity.
 /// Note that also the indeterminate case +LLR_INFTY + (-LLR_INFTY) is set to zero.
 static std::optional<log_likelihood_ratio> tackle_special_sums(log_likelihood_ratio val_a, log_likelihood_ratio val_b)
@@ -55,8 +59,14 @@ static std::optional<log_likelihood_ratio> tackle_special_sums(log_likelihood_ra
   return std::nullopt;
 }
 
+#endif
+
 log_likelihood_ratio log_likelihood_ratio::operator+=(log_likelihood_ratio rhs)
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  *this = log_likelihood_ratio(srsran_phy_zig_llr_saturated_sum(value, rhs.value));
+  return *this;
+#else
   if (auto special = tackle_special_sums(*this, rhs)) {
     *this = special.value();
     return *this;
@@ -70,10 +80,14 @@ log_likelihood_ratio log_likelihood_ratio::operator+=(log_likelihood_ratio rhs)
   }
   *this = tmp;
   return *this;
+#endif
 }
 
 log_likelihood_ratio log_likelihood_ratio::promotion_sum(log_likelihood_ratio a, log_likelihood_ratio b)
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  return log_likelihood_ratio(srsran_phy_zig_llr_promotion_sum(a.value, b.value));
+#else
   if (auto special = tackle_special_sums(a, b)) {
     return special.value();
   }
@@ -85,17 +99,22 @@ log_likelihood_ratio log_likelihood_ratio::promotion_sum(log_likelihood_ratio a,
     return ((tmp > 0) ? log_likelihood_ratio::LLR_INFTY : -log_likelihood_ratio::LLR_INFTY);
   }
   return tmp;
+#endif
 }
 
 log_likelihood_ratio log_likelihood_ratio::quantize(float value, float range_limit)
 {
   srsran_assert(range_limit > 0, "Second input must be positive.");
+#ifdef SRSRAN_USE_ZIG_PHY
+  return log_likelihood_ratio(srsran_phy_zig_llr_quantize(value, range_limit));
+#else
 
   float clipped = value;
   if (std::abs(value) > range_limit) {
     clipped = std::copysign(range_limit, value);
   }
   return static_cast<value_type>(std::round(clipped / range_limit * LLR_MAX));
+#endif
 }
 
 #ifdef __AVX2__
