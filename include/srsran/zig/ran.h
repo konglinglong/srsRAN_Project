@@ -477,6 +477,18 @@ int32_t srsran_ran_zig_tdd_find_next(const struct srsran_ran_zig_tdd_config* cfg
                                      uint32_t start_slot,
                                      uint32_t* out_slot);
 
+/* VRB-to-PRB interleaved mapping table generation. */
+int srsran_ran_zig_vrb_to_prb_interleaved_indices(unsigned coreset_start,
+                                                  unsigned nof_rbs,
+                                                  unsigned nof_bundles,
+                                                  unsigned first_bundle_size,
+                                                  unsigned other_bundle_size,
+                                                  unsigned last_bundle_size,
+                                                  uint16_t* out_v2p,
+                                                  uint32_t  v2p_cap,
+                                                  uint16_t* out_p2v,
+                                                  uint32_t  p2v_cap);
+
 /* SRS bandwidth configuration table lookup. */
 struct srsran_ran_zig_srs_bandwidth_config {
     uint32_t m_srs;

@@ -2789,6 +2789,73 @@ const srs_bw_table3 = [_][2]u32{
     .{ 4, 1 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 2 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 2 }, .{ 4, 3 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 4 }, .{ 4, 3 }, .{ 4, 3 }, .{ 4, 1 }, .{ 4, 5 }, .{ 4, 1 }, .{ 4, 4 }, .{ 4, 6 }, .{ 4, 1 }, .{ 4, 7 }, .{ 4, 5 }, .{ 4, 2 }, .{ 4, 3 }, .{ 4, 8 }, .{ 4, 4 }, .{ 4, 2 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 9 }, .{ 12, 2 }, .{ 4, 4 }, .{ 4, 2 }, .{ 4, 1 }, .{ 4, 10 }, .{ 4, 5 }, .{ 4, 4 }, .{ 4, 7 }, .{ 4, 11 }, .{ 4, 1 }, .{ 4, 12 }, .{ 4, 6 }, .{ 4, 4 }, .{ 4, 2 }, .{ 4, 13 }, .{ 4, 9 }, .{ 4, 14 }, .{ 4, 15 }, .{ 4, 5 }, .{ 8, 2 }, .{ 4, 3 }, .{ 4, 16 }, .{ 4, 8 }, .{ 4, 2 }, .{ 4, 11 }, .{ 4, 17 }, .{ 4, 1 }, .{ 4, 2 },
 };
 
+pub export fn srsran_ran_zig_vrb_to_prb_interleaved_indices(
+    coreset_start: c_uint,
+    nof_rbs: c_uint,
+    nof_bundles: c_uint,
+    first_bundle_size: c_uint,
+    other_bundle_size: c_uint,
+    last_bundle_size: c_uint,
+    out_v2p: ?[*]u16,
+    v2p_cap: u32,
+    out_p2v: ?[*]u16,
+    p2v_cap: u32,
+) callconv(.c) c_int {
+    const v2p = out_v2p orelse return 0;
+    const p2v = out_p2v orelse return 0;
+    if (nof_bundles < 2 or nof_rbs == 0 or other_bundle_size == 0) return 0;
+    const p2v_len: u64 = @as(u64, coreset_start) + nof_rbs;
+    if (nof_rbs > v2p_cap or p2v_len > p2v_cap or p2v_len > std.math.maxInt(u32)) return 0;
+    if (first_bundle_size > nof_rbs or last_bundle_size > nof_rbs) return 0;
+
+    var i: usize = 0;
+    while (i < nof_rbs) : (i += 1) v2p[i] = 0;
+    i = 0;
+    while (i < p2v_len) : (i += 1) p2v[i] = 0;
+
+    var k: u32 = 0;
+    while (k < first_bundle_size) : (k += 1) {
+        const value: u64 = @as(u64, coreset_start) + k;
+        if (value > std.math.maxInt(u16)) return 0;
+        v2p[k] = @intCast(value);
+    }
+    const last_start: u32 = nof_rbs - last_bundle_size;
+    const last_base: u64 = @as(u64, coreset_start) +
+        @as(u64, nof_bundles - 2) * other_bundle_size + first_bundle_size;
+    k = 0;
+    while (k < last_bundle_size) : (k += 1) {
+        const value: u64 = last_base + k;
+        if (value > std.math.maxInt(u16)) return 0;
+        v2p[last_start + k] = @intCast(value);
+    }
+
+    const c_interleave: u32 = nof_bundles / 2;
+    var j: u32 = 1;
+    while (j <= nof_bundles - 2) : (j += 1) {
+        const r: u32 = j % 2;
+        const c: u32 = j / 2;
+        const f_j: u32 = r * c_interleave + c;
+        if (f_j == 0) return 0;
+        const bundle_start: u64 = @as(u64, j - 1) * other_bundle_size + first_bundle_size;
+        if (bundle_start + other_bundle_size > nof_rbs) return 0;
+        const base: u64 = @as(u64, coreset_start) + @as(u64, f_j - 1) * other_bundle_size + first_bundle_size;
+        k = 0;
+        while (k < other_bundle_size) : (k += 1) {
+            const value: u64 = base + k;
+            if (value > std.math.maxInt(u16)) return 0;
+            v2p[bundle_start + k] = @intCast(value);
+        }
+    }
+
+    var vrb: u32 = 0;
+    while (vrb < nof_rbs) : (vrb += 1) {
+        const dst: u32 = v2p[vrb];
+        if (dst >= p2v_len or dst > std.math.maxInt(u16)) return 0;
+        p2v[dst] = @intCast(vrb);
+    }
+    return 1;
+}
+
 pub export fn srsran_ran_zig_srs_configuration_get(
     c_srs: u8,
     b_srs: u8,

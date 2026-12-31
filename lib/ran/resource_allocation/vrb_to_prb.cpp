@@ -23,6 +23,9 @@
 #include "srsran/ran/resource_allocation/vrb_to_prb.h"
 #include "srsran/adt/span.h"
 #include "srsran/ran/resource_allocation/rb_bitmap.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include <numeric>
 
 using namespace srsran;
@@ -108,6 +111,7 @@ non_interleaved_mapping::vrb_to_crb_indices(unsigned bwp_start, unsigned bwp_siz
   return result;
 }
 
+#ifndef SRSRAN_USE_ZIG_RAN
 static void vrb_to_prb_mapper_get_interleaved_prb(span<uint16_t> prb_indices,
                                                   unsigned       offset,
                                                   unsigned       nof_bundles,
@@ -151,9 +155,33 @@ static void vrb_to_prb_mapper_get_interleaved_prb(span<uint16_t> prb_indices,
   }
 }
 
+#endif
+
 interleaved_mapping::interleaved_mapping(const configuration& config_) :
   config(config_), vrb_to_prb_indices(config.nof_rbs), prb_to_vrb_indices(config.coreset_start + config.nof_rbs)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint16_t v2p[MAX_NOF_PRBS] = {};
+  uint16_t p2v[MAX_NOF_PRBS] = {};
+  const int rc = srsran_ran_zig_vrb_to_prb_interleaved_indices(config.coreset_start,
+                                                              config.nof_rbs,
+                                                              config.nof_bundles,
+                                                              config.first_bundle_size,
+                                                              config.other_bundle_size,
+                                                              config.last_bundle_size,
+                                                              v2p,
+                                                              MAX_NOF_PRBS,
+                                                              p2v,
+                                                              MAX_NOF_PRBS);
+  srsran_assert(rc != 0, "Invalid interleaved VRB-to-PRB configuration.");
+  for (unsigned i = 0; i != config.nof_rbs; ++i) {
+    vrb_to_prb_indices[i] = v2p[i];
+  }
+  for (unsigned i = 0; i != config.coreset_start + config.nof_rbs; ++i) {
+    prb_to_vrb_indices[i] = p2v[i];
+  }
+#else
+
   srsran_assert(config.is_interleaved(), "Invalid configuration for interleaved mapping.");
 
   vrb_to_prb_mapper_get_interleaved_prb(vrb_to_prb_indices,
@@ -166,6 +194,7 @@ interleaved_mapping::interleaved_mapping(const configuration& config_) :
   for (size_t vrb = 0; vrb != config.nof_rbs; ++vrb) {
     prb_to_vrb_indices[vrb_to_prb_indices[vrb]] = vrb;
   }
+#endif
 }
 
 unsigned interleaved_mapping::vrb_to_prb(unsigned vrb) const

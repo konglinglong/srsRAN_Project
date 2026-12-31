@@ -441,3 +441,30 @@ test "M11 SRS bandwidth configuration table lookup" {
     try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_srs_configuration_get(0, 4, &out));
     try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_srs_configuration_get(64, 0, &out));
 }
+
+test "M11 VRB to PRB interleaved indices" {
+    var v2p = [_]u16{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    var p2v = [_]u16{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    try std.testing.expectEqual(
+        @as(c_int, 1),
+        ran.srsran_ran_zig_vrb_to_prb_interleaved_indices(0, 10, 5, 2, 2, 2, &v2p, v2p.len, &p2v, p2v.len),
+    );
+    try std.testing.expectEqualSlices(u16, &.{ 0, 1, 4, 5, 2, 3, 6, 7, 8, 9 }, v2p[0..10]);
+    try std.testing.expectEqualSlices(u16, &.{ 0, 1, 4, 5, 2, 3, 6, 7, 8, 9 }, p2v[0..10]);
+
+    try std.testing.expectEqual(
+        @as(c_int, 1),
+        ran.srsran_ran_zig_vrb_to_prb_interleaved_indices(10, 10, 5, 2, 2, 2, &v2p, v2p.len, &p2v, p2v.len),
+    );
+    try std.testing.expectEqualSlices(u16, &.{ 10, 11, 14, 15, 12, 13, 16, 17, 18, 19 }, v2p[0..10]);
+    try std.testing.expectEqualSlices(
+        u16,
+        &.{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 5, 2, 3, 6, 7, 8, 9 },
+        p2v[0..20],
+    );
+
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_vrb_to_prb_interleaved_indices(0, 10, 5, 2, 2, 2, &v2p, 9, &p2v, p2v.len),
+    );
+}
