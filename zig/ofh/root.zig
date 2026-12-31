@@ -511,6 +511,56 @@ pub export fn srsran_ofh_zig_uplane_dl_bandwidth_mismatch(ru_nof_prbs: u32, grid
     return if (ru_nof_subc != @as(u64, grid_nof_subc)) 1 else 0;
 }
 
+pub export fn srsran_ofh_zig_eth_frame_filter_status(
+    detected_src: ?[*]const u8,
+    expected_src: ?[*]const u8,
+    detected_dst: ?[*]const u8,
+    expected_dst: ?[*]const u8,
+    detected_eth_type: u32,
+    expected_eth_type: u32,
+) callconv(.c) i32 {
+    const ds = detected_src orelse return -1;
+    const es = expected_src orelse return -1;
+    const dd = detected_dst orelse return -1;
+    const ed = expected_dst orelse return -1;
+    var i: usize = 0;
+    while (i < 6) : (i += 1) {
+        if (ds[i] != es[i]) return 1;
+    }
+    i = 0;
+    while (i < 6) : (i += 1) {
+        if (dd[i] != ed[i]) return 2;
+    }
+    if (detected_eth_type != expected_eth_type) return 3;
+    return 0;
+}
+
+pub export fn srsran_ofh_zig_ecpri_rx_filter_status(
+    msg_type: u32,
+    eaxc: u32,
+    ul_eaxc: ?[*]const u32,
+    ul_eaxc_len: u32,
+    prach_eaxc: ?[*]const u32,
+    prach_eaxc_len: u32,
+) callconv(.c) i32 {
+    if (msg_type != 0) return 1;
+    if (ul_eaxc_len > 0 and ul_eaxc == null) return -1;
+    if (prach_eaxc_len > 0 and prach_eaxc == null) return -1;
+    if (ul_eaxc) |ptr| {
+        var i: u32 = 0;
+        while (i < ul_eaxc_len) : (i += 1) {
+            if (ptr[i] == eaxc) return 0;
+        }
+    }
+    if (prach_eaxc) |ptr| {
+        var i: u32 = 0;
+        while (i < prach_eaxc_len) : (i += 1) {
+            if (ptr[i] == eaxc) return 0;
+        }
+    }
+    return 2;
+}
+
 pub export fn srsran_ofh_zig_prb_data_size(compr_type: u32, data_width: u32) callconv(.c) i32 {
     if (data_width > 16) return -1;
     const base: u32 = data_width * 3;

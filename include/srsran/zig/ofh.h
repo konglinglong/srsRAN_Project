@@ -134,6 +134,20 @@ int32_t srsran_ofh_zig_prach_start_symbol_offset(double cp_length_seconds, doubl
 int32_t srsran_ofh_zig_ecpri_data_seq_id(uint32_t seq_id);
 int32_t srsran_ofh_zig_uplane_dl_bandwidth_mismatch(uint32_t ru_nof_prbs, uint32_t grid_nof_subc);
 
+/* OFH receiver Ethernet/eCPRI frame filtering helpers. Return 0 accept, positive filter reason, -1 invalid. */
+int32_t srsran_ofh_zig_eth_frame_filter_status(const uint8_t* detected_src,
+                                                const uint8_t* expected_src,
+                                                const uint8_t* detected_dst,
+                                                const uint8_t* expected_dst,
+                                                uint32_t       detected_eth_type,
+                                                uint32_t       expected_eth_type);
+int32_t srsran_ofh_zig_ecpri_rx_filter_status(uint32_t       msg_type,
+                                               uint32_t       eaxc,
+                                               const uint32_t* ul_eaxc,
+                                               uint32_t       ul_eaxc_len,
+                                               const uint32_t* prach_eaxc,
+                                               uint32_t       prach_eaxc_len);
+
 /* Returns number of bytes for one PRB (fragment calculator definition), or -1 on invalid arguments. */
 int32_t srsran_ofh_zig_prb_data_size(uint32_t compr_type, uint32_t data_width);
 

@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 #include "../support/logger_utils.h"
 #include "ofh_rx_window_checker.h"
 #include "srsran/instrumentation/traces/ofh_traces.h"
@@ -138,7 +141,11 @@ void message_receiver_impl::process_new_frame(ether::unique_rx_buffer buffer)
   }
 
   trace_point decode_tp = ofh_tracer.now();
+#ifdef SRSRAN_USE_ZIG_OFH
+  if (srsran_ofh_zig_uplane_filter_class(to_value(*filter_type)) == 1) {
+#else
   if (is_a_prach_message(*filter_type)) {
+#endif
     data_flow_prach->decode_type1_message(eaxc, ofh_pdu);
     metrics_collector.update_prach_stats(meas.stop());
     ofh_tracer << trace_event("ofh_receiver_decode_prach", decode_tp);
@@ -152,6 +159,32 @@ void message_receiver_impl::process_new_frame(ether::unique_rx_buffer buffer)
 
 bool message_receiver_impl::should_ecpri_packet_be_filtered(const ecpri::packet_parameters& ecpri_params) const
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  const bool has_iq_params = ecpri_params.header.msg_type == ecpri::message_type::iq_data;
+  const uint32_t eaxc = has_iq_params
+                            ? std::get<ecpri::iq_data_parameters>(ecpri_params.type_params).pc_id
+                            : 0U;
+  const int32_t status = srsran_ofh_zig_ecpri_rx_filter_status(static_cast<uint32_t>(ecpri_params.header.msg_type),
+                                                               eaxc,
+                                                               ul_eaxc.data(),
+                                                               ul_eaxc.size(),
+                                                               ul_prach_eaxc.data(),
+                                                               ul_prach_eaxc.size());
+  if (SRSRAN_UNLIKELY(status != 0)) {
+    if (status == 1) {
+      logger.info(
+          "Sector#{}: dropped received Open Fronthaul User-Plane packet as decoded eCPRI message type is not for IQ data",
+          sector_id);
+    } else if (status == 2) {
+      logger.info("Sector#{}: dropped received Open Fronthaul User-Plane packet as decoded eAxC value '{}' is not "
+                  "configured in reception",
+                  sector_id,
+                  eaxc);
+    }
+    return true;
+  }
+  return false;
+#else
   if (SRSRAN_UNLIKELY(ecpri_params.header.msg_type != ecpri::message_type::iq_data)) {
     logger.info(
         "Sector#{}: dropped received Open Fronthaul User-Plane packet as decoded eCPRI message type is not for IQ data",
@@ -173,10 +206,42 @@ bool message_receiver_impl::should_ecpri_packet_be_filtered(const ecpri::packet_
   }
 
   return false;
+#endif
 }
 
 bool message_receiver_impl::should_ethernet_frame_be_filtered(const ether::vlan_frame_params& eth_params) const
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  const int32_t filter_status = srsran_ofh_zig_eth_frame_filter_status(eth_params.mac_src_address.data(),
+                                                                      vlan_params.mac_src_address.data(),
+                                                                      eth_params.mac_dst_address.data(),
+                                                                      vlan_params.mac_dst_address.data(),
+                                                                      eth_params.eth_type,
+                                                                      vlan_params.eth_type);
+  if (filter_status == 0) {
+    return false;
+  }
+  if (filter_status == 1) {
+    logger.debug("Sector#{}: dropped received Ethernet frame as source MAC addresses do not match (detected={:02X}, "
+                 "expected={:02X})",
+                 sector_id,
+                 span<const uint8_t>(eth_params.mac_src_address),
+                 span<const uint8_t>(vlan_params.mac_src_address));
+  } else if (filter_status == 2) {
+    logger.debug(
+        "Sector#{}: dropped received Ethernet frame as destination MAC addresses do not match match (detected={:02X}, "
+        "expected={:02X})",
+        sector_id,
+        span<const uint8_t>(eth_params.mac_dst_address),
+        span<const uint8_t>(vlan_params.mac_dst_address));
+  } else if (filter_status == 3) {
+    logger.info("Sector#{}: dropped received Ethernet frame as decoded Ethernet type is '{}' but expected '{}'",
+                sector_id,
+                eth_params.eth_type,
+                vlan_params.eth_type);
+  }
+  return true;
+#else
   if (SRSRAN_UNLIKELY(eth_params.mac_src_address != vlan_params.mac_src_address)) {
     logger.debug("Sector#{}: dropped received Ethernet frame as source MAC addresses do not match (detected={:02X}, "
                  "expected={:02X})",
@@ -208,4 +273,5 @@ bool message_receiver_impl::should_ethernet_frame_be_filtered(const ether::vlan_
   }
 
   return false;
+#endif
 }

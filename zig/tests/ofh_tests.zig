@@ -617,3 +617,23 @@ test "M12 P14 OFH transmitter uplink-request and downlink data-flow helpers" {
     try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_uplane_dl_bandwidth_mismatch(51, 612));
     try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_uplane_dl_bandwidth_mismatch(51, 600));
 }
+
+test "M12 P15 OFH receiver Ethernet and eCPRI filtering helpers" {
+    const src = [_]u8{ 0x00, 0x01, 0x02, 0x03, 0x04, 0x05 };
+    const src_bad = [_]u8{ 0x00, 0x01, 0x02, 0x03, 0x04, 0x06 };
+    const dst = [_]u8{ 0x10, 0x11, 0x12, 0x13, 0x14, 0x15 };
+    const dst_bad = [_]u8{ 0x10, 0x11, 0x12, 0x13, 0x14, 0x16 };
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_eth_frame_filter_status(&src, &src, &dst, &dst, 0xaefe, 0xaefe));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_eth_frame_filter_status(&src_bad, &src, &dst, &dst, 0xaefe, 0xaefe));
+    try std.testing.expectEqual(@as(i32, 2), ofh.srsran_ofh_zig_eth_frame_filter_status(&src, &src, &dst_bad, &dst, 0xaefe, 0xaefe));
+    try std.testing.expectEqual(@as(i32, 3), ofh.srsran_ofh_zig_eth_frame_filter_status(&src, &src, &dst, &dst, 0x1000, 0xaefe));
+    try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_eth_frame_filter_status(null, &src, &dst, &dst, 0xaefe, 0xaefe));
+
+    const ul = [_]u32{ 4, 5 };
+    const prach = [_]u32{ 0, 1 };
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_ecpri_rx_filter_status(0, 4, &ul, 2, &prach, 2));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_ecpri_rx_filter_status(0, 1, &ul, 2, &prach, 2));
+    try std.testing.expectEqual(@as(i32, 2), ofh.srsran_ofh_zig_ecpri_rx_filter_status(0, 6, &ul, 2, &prach, 2));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_ecpri_rx_filter_status(2, 4, &ul, 2, &prach, 2));
+    try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_ecpri_rx_filter_status(0, 4, null, 2, &prach, 2));
+}
