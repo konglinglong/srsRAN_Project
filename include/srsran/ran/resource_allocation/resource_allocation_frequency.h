@@ -22,6 +22,12 @@
 
 #pragma once
 
+#include "srsran/ran/resource_allocation/sliv.h"
+#include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
+
 namespace srsran {
 
 /// \brief Describes the resource allocation in frequency domain for Type1 as per TS38.214 Section 5.1.2.2.2 for
@@ -61,11 +67,37 @@ struct ra_frequency_type1_configuration {
 ///   \f$RIV = N_{BWP}^{size}(L_{RBs}-1)+RB_{start}\f$ <br>
 /// Otherwise, <br>
 ///   \f$RIV = N_{BWP}^{size}(N_{BWP}^{size}-L_{RBs}+1)+(N_{BWP}^{size}-1-RB_{start})\f$.
-unsigned ra_frequency_type1_get_riv(const ra_frequency_type1_configuration& config);
+inline unsigned ra_frequency_type1_get_riv(const ra_frequency_type1_configuration& config)
+{
+  srsran_assert(config.length_vrb >= 1,
+                "The number of contiguous allocated blocks must be greater than or equal to 1.");
+  srsran_assert(config.length_vrb <= (config.N_bwp_size - config.start_vrb),
+                "The number of contiguous allocated blocks exceeds the maximum ({}).",
+                config.N_bwp_size - config.start_vrb);
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_ra_frequency_type1_get_riv(config.N_bwp_size, config.start_vrb, config.length_vrb);
+#else
+  return sliv_from_s_and_l(config.N_bwp_size, config.start_vrb, config.length_vrb);
+#endif
+}
 
 /// \brief Calculates the PRBs from \f$RIV\f$ as per TS 38.214 Section 5.1.2.2.2 for Downlink and
 /// Section 6.1.2.2 for Uplink.
-ra_frequency_type1_configuration ra_frequency_type1_from_riv(unsigned N_bwp_size, unsigned riv);
+inline ra_frequency_type1_configuration ra_frequency_type1_from_riv(unsigned N_bwp_size, unsigned riv)
+{
+  ra_frequency_type1_configuration out;
+  out.N_bwp_size = N_bwp_size;
+#ifdef SRSRAN_USE_ZIG_RAN
+  unsigned start  = 0;
+  unsigned length = 0;
+  srsran_ran_zig_ra_frequency_type1_from_riv(N_bwp_size, riv, &start, &length);
+  out.start_vrb  = start;
+  out.length_vrb = length;
+#else
+  sliv_to_s_and_l(N_bwp_size, riv, out.start_vrb, out.length_vrb);
+#endif
+  return out;
+}
 
 /// \brief Describes the resource allocation in frequency domain for Type1 special case as per TS38.214
 /// Section 5.1.2.2.2 for Downlink and Section 6.1.2.2 for Uplink.
@@ -105,6 +137,37 @@ struct ra_frequency_type1_special_configuration {
 /// Where \f$L'_{RB}=L_{RB}/K\f$, \f$RB'_{start}=RB_{start}/K\f$. <br>
 /// if \f$N_{BWP}^{active}>N_{BWP}^{initial}\f$ then \f$K\f$ is the maximum value from set {1,2,4,8} which satisfies
 /// \f$K \leq \left \lfloor N_{BWP}^{active}/ N_{BWP}^{initial}\right \rfloor\f$; otherwise \f$K=1\f$.
-unsigned ra_frequency_type1_special_get_riv(const ra_frequency_type1_special_configuration& config);
+inline unsigned ra_frequency_type1_special_get_riv(const ra_frequency_type1_special_configuration& config)
+{
+  // Determine K.
+  unsigned K = 8;
+  while (K > 1) {
+    if (K <= (config.N_bwp_active / config.N_bwp_initial)) {
+      break;
+    }
+    K /= 2;
+  }
+
+  unsigned start_vrb  = config.start_vrb / K;
+  unsigned length_vrb = config.length_vrb / K;
+
+  srsran_assert(length_vrb >= 1, "The number of contiguous allocated blocks must be greater than or equal to 1.");
+  srsran_assert(length_vrb <= (config.N_bwp_initial - start_vrb),
+                "The number of contiguous allocated blocks ({}) exceeds the maximum ({}). K={} RB_start={} L_RBs={} "
+                "N_bwp_initial={} N_bwp_active={}.",
+                length_vrb,
+                config.N_bwp_initial - start_vrb,
+                K,
+                config.start_vrb,
+                config.length_vrb,
+                config.N_bwp_initial,
+                config.N_bwp_active);
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_ra_frequency_type1_special_get_riv(
+      config.N_bwp_initial, config.N_bwp_active, config.start_vrb, config.length_vrb);
+#else
+  return sliv_from_s_and_l(config.N_bwp_initial, start_vrb, length_vrb);
+#endif
+}
 
 } // namespace srsran

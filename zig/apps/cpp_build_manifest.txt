@@ -1070,7 +1070,6 @@ SRC lib/ran/libsrsran_ran.a lib/ran/qos/five_qi_qos_mapping.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/uci/uci_part2_size_calculator.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/band_helper.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/sch/tbs_calculator.cpp 62
-SRC lib/ran/libsrsran_ran.a lib/ran/resource_allocation/resource_allocation_frequency.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/resource_allocation/vrb_to_prb.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/sch/sch_segmentation.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/srs/srs_information.cpp 62
