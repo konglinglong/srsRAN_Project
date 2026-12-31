@@ -46,6 +46,7 @@ gtest_discover_tests(resource_grid_mapper_test)
 
 add_executable(precoding_configuration_test precoding_configuration_test.cpp)
 target_link_libraries(precoding_configuration_test
+        srsvec
         srslog
         gtest
         gtest_main)
