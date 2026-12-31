@@ -1887,6 +1887,190 @@ pub export fn srsran_apps_zig_validate_du_high_ul_common_config(
 }
 
 // ---------------------------------------------------------------------------
+// DU-high SRB and QoS RLC configuration validation
+// ---------------------------------------------------------------------------
+
+pub const DuHighRlcAmParams = extern struct {
+    tx_sn_field_length: u32,
+    tx_t_poll_retx: i32,
+    tx_max_retx_thresh: u32,
+    tx_poll_pdu: i32,
+    tx_poll_byte: i32,
+    tx_queue_size: u32,
+    tx_queue_size_bytes: u32,
+    rx_sn_field_length: u32,
+    rx_t_reassembly: i32,
+    rx_t_status_prohibit: i32,
+    rx_max_sn_per_status: u32,
+};
+
+pub const DuHighRlcUmParams = extern struct {
+    tx_sn_field_length: u32,
+    tx_queue_size: u32,
+    rx_sn_field_length: u32,
+    rx_t_reassembly: i32,
+};
+
+pub const DuHighSrbParams = extern struct {
+    srb_id: u32,
+    rlc: DuHighRlcAmParams,
+};
+
+pub const DuHighSrbValidateParams = extern struct {
+    srbs: ?[*]const DuHighSrbParams,
+    nof_srbs: u32,
+};
+
+pub const DuHighSrbValidateResult = extern struct {
+    code: u32,
+    srb_index: u32,
+    srb_id: u32,
+};
+
+fn validateDuHighRlcAm(am: DuHighRlcAmParams, check_queue_bytes: bool, code_out: *u32) bool {
+    if (am.tx_sn_field_length != 12 and am.tx_sn_field_length != 18) {
+        code_out.* = 2;
+        return false;
+    }
+    if (!isValidPollRetransmit(am.tx_t_poll_retx)) {
+        code_out.* = 3;
+        return false;
+    }
+    if (!containsU32(am.tx_max_retx_thresh, &rlc_max_retx_values)) {
+        code_out.* = 4;
+        return false;
+    }
+    if (!containsI32(am.tx_poll_pdu, &rlc_poll_pdu_values)) {
+        code_out.* = 5;
+        return false;
+    }
+    if (!containsI32(am.tx_poll_byte, &rlc_poll_kilo_bytes_values)) {
+        code_out.* = 6;
+        return false;
+    }
+    if (am.tx_queue_size == 0) {
+        code_out.* = 7;
+        return false;
+    }
+    if (check_queue_bytes and am.tx_queue_size_bytes == 0) {
+        code_out.* = 8;
+        return false;
+    }
+    if (am.rx_sn_field_length != 12 and am.rx_sn_field_length != 18) {
+        code_out.* = 9;
+        return false;
+    }
+    if (!containsI32(am.rx_t_reassembly, &rlc_t_reassembly_values)) {
+        code_out.* = 10;
+        return false;
+    }
+    if (!isValidStatusProhibit(am.rx_t_status_prohibit)) {
+        code_out.* = 11;
+        return false;
+    }
+    const window_size: u32 = @as(u32, 1) << @intCast(am.rx_sn_field_length - 1);
+    if (am.rx_max_sn_per_status >= window_size) {
+        code_out.* = 12;
+        return false;
+    }
+    return true;
+}
+
+fn validateDuHighRlcUm(um: DuHighRlcUmParams, code_out: *u32) bool {
+    if (um.tx_sn_field_length != 6 and um.tx_sn_field_length != 12) {
+        code_out.* = 13;
+        return false;
+    }
+    if (um.tx_queue_size == 0) {
+        code_out.* = 14;
+        return false;
+    }
+    if (um.rx_sn_field_length != 6 and um.rx_sn_field_length != 12) {
+        code_out.* = 15;
+        return false;
+    }
+    if (!containsI32(um.rx_t_reassembly, &rlc_t_reassembly_values)) {
+        code_out.* = 16;
+        return false;
+    }
+    return true;
+}
+
+pub export fn srsran_apps_zig_validate_du_high_srb_config(
+    params: ?*const DuHighSrbValidateParams,
+    result: ?*DuHighSrbValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0, .srb_index = 0, .srb_id = 0 };
+    if (p.nof_srbs != 0 and p.srbs == null) {
+        out.code = 255;
+        return 0;
+    }
+    const srbs: []const DuHighSrbParams = if (p.nof_srbs == 0) &.{} else p.srbs.?[0..p.nof_srbs];
+    for (srbs, 0..) |srb, idx| {
+        out.srb_index = @intCast(idx);
+        out.srb_id = srb.srb_id;
+        if (srb.srb_id != 1 and srb.srb_id != 2 and srb.srb_id != 3) {
+            out.code = 1;
+            return 0;
+        }
+        if (!validateDuHighRlcAm(srb.rlc, false, &out.code)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+pub const DuHighQosParams = extern struct {
+    five_qi: u32,
+    rlc_mode: ?[*]const u8,
+    rlc_mode_len: u32,
+    rlc_um: DuHighRlcUmParams,
+    rlc_am: DuHighRlcAmParams,
+};
+
+pub const DuHighQosValidateParams = extern struct {
+    qos: ?[*]const DuHighQosParams,
+    nof_qos: u32,
+};
+
+pub const DuHighQosValidateResult = extern struct {
+    code: u32,
+    qos_index: u32,
+};
+
+pub export fn srsran_apps_zig_validate_du_high_qos_config(
+    params: ?*const DuHighQosValidateParams,
+    result: ?*DuHighQosValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0, .qos_index = 0 };
+    if (p.nof_qos != 0 and p.qos == null) {
+        out.code = 255;
+        return 0;
+    }
+    const qos: []const DuHighQosParams = if (p.nof_qos == 0) &.{} else p.qos.?[0..p.nof_qos];
+    for (qos, 0..) |entry, idx| {
+        out.qos_index = @intCast(idx);
+        const mode = sliceOrNull(entry.rlc_mode, entry.rlc_mode_len) orelse {
+            out.code = 255;
+            return 0;
+        };
+        if (std.mem.eql(u8, mode, "am")) {
+            if (!validateDuHighRlcAm(entry.rlc_am, true, &out.code)) return 0;
+        } else if (std.mem.eql(u8, mode, "um-bidir")) {
+            if (!validateDuHighRlcUm(entry.rlc_um, &out.code)) return 0;
+        } else {
+            out.code = 1;
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

@@ -481,6 +481,68 @@ int32_t srsran_apps_zig_validate_du_high_ul_common_config(
     const srsran_apps_zig_du_high_ul_common_validate_params* params,
     srsran_apps_zig_du_high_ul_common_validate_result*       result);
 
+/* DU-high SRB and QoS RLC configuration validation. */
+typedef struct {
+    uint32_t tx_sn_field_length;
+    int32_t  tx_t_poll_retx;
+    uint32_t tx_max_retx_thresh;
+    int32_t  tx_poll_pdu;
+    int32_t  tx_poll_byte;
+    uint32_t tx_queue_size;
+    uint32_t tx_queue_size_bytes;
+    uint32_t rx_sn_field_length;
+    int32_t  rx_t_reassembly;
+    int32_t  rx_t_status_prohibit;
+    uint32_t rx_max_sn_per_status;
+} srsran_apps_zig_du_high_rlc_am_params;
+
+typedef struct {
+    uint32_t tx_sn_field_length;
+    uint32_t tx_queue_size;
+    uint32_t rx_sn_field_length;
+    int32_t  rx_t_reassembly;
+} srsran_apps_zig_du_high_rlc_um_params;
+
+typedef struct {
+    uint32_t                                   srb_id;
+    srsran_apps_zig_du_high_rlc_am_params      rlc;
+} srsran_apps_zig_du_high_srb_params;
+
+typedef struct {
+    const srsran_apps_zig_du_high_srb_params* srbs;
+    uint32_t                                 nof_srbs;
+} srsran_apps_zig_du_high_srb_validate_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t srb_index;
+    uint32_t srb_id;
+} srsran_apps_zig_du_high_srb_validate_result;
+
+int32_t srsran_apps_zig_validate_du_high_srb_config(const srsran_apps_zig_du_high_srb_validate_params* params,
+                                                    srsran_apps_zig_du_high_srb_validate_result*      result);
+
+typedef struct {
+    uint32_t                                   five_qi;
+    const char*                                rlc_mode;
+    uint32_t                                   rlc_mode_len;
+    srsran_apps_zig_du_high_rlc_um_params       rlc_um;
+    srsran_apps_zig_du_high_rlc_am_params       rlc_am;
+} srsran_apps_zig_du_high_qos_params;
+
+typedef struct {
+    const srsran_apps_zig_du_high_qos_params* qos;
+    uint32_t                                 nof_qos;
+} srsran_apps_zig_du_high_qos_validate_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t qos_index;
+} srsran_apps_zig_du_high_qos_validate_result;
+
+int32_t srsran_apps_zig_validate_du_high_qos_config(const srsran_apps_zig_du_high_qos_validate_params* params,
+                                                    srsran_apps_zig_du_high_qos_validate_result*      result);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 

@@ -91,6 +91,7 @@ static bool validate_pcap_configs(const du_high_unit_config& config)
 
 #endif
 
+#ifndef SRSRAN_USE_ZIG_APPS
 template <typename id_type>
 static bool validate_rlc_am_unit_config(id_type id, const du_high_unit_rlc_am_config& config)
 {
@@ -195,6 +196,159 @@ static bool validate_rlc_am_unit_config(id_type id, const du_high_unit_rlc_am_co
   return true;
 }
 
+#endif
+
+#ifdef SRSRAN_USE_ZIG_APPS
+template <typename IdType>
+static void print_du_high_rlc_am_error(uint32_t code, IdType id, const du_high_unit_rlc_am_config& config)
+{
+  switch (code) {
+    case 2:
+      fmt::print("RLC AM TX SN length is neither 12 or 18 bits. {} sn_size={}\n", id, config.tx.sn_field_length);
+      break;
+    case 3:
+      fmt::print("Invalid RLC AM TX t-PollRetransmission. {} t_poll_retx={}\n", id, config.tx.t_poll_retx);
+      fmt::print(" Valid values are: ms5, ms10, ms15, ms20, ms25, ms30, ms35,"
+                 " ms40, ms45, ms50, ms55, ms60, ms65, ms70, ms75, ms80, ms85,"
+                 " ms90, ms95, ms100, ms105, ms110, ms115, ms120, ms125, ms130,"
+                 " ms135, ms140, ms145, ms150, ms155, ms160, ms165, ms170, ms175,"
+                 " ms180, ms185, ms190, ms195, ms200, ms205, ms210, ms215, ms220,"
+                 " ms225, ms230, ms235, ms240, ms245, ms250, ms300, ms350, ms400,"
+                 " ms450, ms500, ms800, ms1000, ms2000, ms4000\n");
+      break;
+    case 4:
+      fmt::print("Invalid RLC AM TX max retx threshold. {} max_retx_threshold={}\n",
+                 id,
+                 config.tx.max_retx_thresh);
+      fmt::print(" Valid values are: t1, t2, t3, t4, t6, t8, t16, t32\n");
+      break;
+    case 5:
+      fmt::print("Invalid RLC AM TX PollPDU. {} poll_pdu={}\n", id, config.tx.poll_pdu);
+      fmt::print(" Valid values are:"
+                 "p4, p8, p16, p32, p64, p128, p256, p512, p1024, p2048,"
+                 " p4096, p6144, p8192, p12288, p16384,p20480,"
+                 " p24576, p28672, p32768, p40960, p49152, p57344, p65536\n");
+      break;
+    case 6:
+      fmt::print("Invalid RLC AM TX PollBytes. {} poll_bytes={}\n", id, config.tx.poll_byte);
+      fmt::print(" Valid values are (in KBytes):"
+                 " kB1, kB2, kB5, kB8, kB10, kB15, kB25, kB50, kB75,"
+                 " kB100, kB125, kB250, kB375, kB500, kB750, kB1000,"
+                 " kB1250, kB1500, kB2000, kB3000, kB4000, kB4500,"
+                 " kB5000, kB5500, kB6000, kB6500, kB7000, kB7500,"
+                 " mB8, mB9, mB10, mB11, mB12, mB13, mB14, mB15,"
+                 " mB16, mB17, mB18, mB20, mB25, mB30, mB40, infinity\n");
+      break;
+    case 7:
+      fmt::print("RLC AM TX queue size cannot be 0. {}\n", id);
+      break;
+    case 8:
+      fmt::print("RLC AM TX queue size bytes cannot be 0. {}\n", id);
+      break;
+    case 9:
+      fmt::print("RLC AM RX SN length is neither 12 or 18 bits. {} sn_size={}\n", id, config.rx.sn_field_length);
+      break;
+    case 10:
+      fmt::print("RLC AM RX t-Reassembly is invalid. {} t_reassembly={}\n", id, config.rx.t_reassembly);
+      fmt::print("Valid values are:"
+                 " ms40, ms45, ms50, ms55, ms60, ms65, ms70,"
+                 " ms75, ms80, ms85, ms90, ms95, ms100, ms110,"
+                 " ms120, ms130, ms140, ms150, ms160, ms170,"
+                 " ms180, ms190, ms200\n");
+      break;
+    case 11:
+      fmt::print("RLC AM RX t-statusProhibit is invalid. {} t_status_prohibit={}\n", id, config.rx.t_status_prohibit);
+      fmt::print("Valid values are:"
+                 "ms0, ms5, ms10, ms15, ms20, ms25, ms30, ms35,"
+                 "ms40, ms45, ms50, ms55, ms60, ms65, ms70,"
+                 "ms75, ms80, ms85, ms90, ms95, ms100, ms105,"
+                 "ms110, ms115, ms120, ms125, ms130, ms135,"
+                 "ms140, ms145, ms150, ms155, ms160, ms165,"
+                 "ms170, ms175, ms180, ms185, ms190, ms195,"
+                 "ms200, ms205, ms210, ms215, ms220, ms225,"
+                 "ms230, ms235, ms240, ms245, ms250, ms300,"
+                 "ms350, ms400, ms450, ms500, ms800, ms1000,"
+                 "ms1200, ms1600, ms2000, ms2400\n");
+      break;
+    case 12:
+      fmt::print("RLC AM RX max_sn_per_status={} exceeds window_size={}. sn_size={}\n",
+                 config.rx.max_sn_per_status,
+                 window_size(config.rx.sn_field_length),
+                 config.rx.sn_field_length);
+      break;
+    default:
+      break;
+  }
+}
+
+template <typename IdType>
+static void print_du_high_rlc_um_error(uint32_t code, IdType id, const du_high_unit_rlc_um_config& config)
+{
+  switch (code) {
+    case 13:
+      fmt::print("RLC UM TX SN length is neither 6 or 12 bits. {} sn_size={}\n", id, config.tx.sn_field_length);
+      break;
+    case 14:
+    case 15:
+      fmt::print("RLC TX queue size cannot be 0. {}\n", id);
+      break;
+    case 16:
+      fmt::print("RLC UM RX t-Reassembly is invalid. {} t_reassembly={}\n", id, config.rx.t_reassembly);
+      fmt::print("Valid values are:"
+                 " ms40, ms45, ms50, ms55, ms60, ms65, ms70,"
+                 " ms75, ms80, ms85, ms90, ms95, ms100, ms110,"
+                 " ms120, ms130, ms140, ms150, ms160, ms170,"
+                 " ms180, ms190, ms200\n");
+      break;
+    default:
+      break;
+  }
+}
+
+/// Validates the given SRB configuration. Returns true on success, otherwise false.
+static bool validate_srb_unit_config(const std::map<srb_id_t, du_high_unit_srb_config>& config)
+{
+  std::vector<srsran_apps_zig_du_high_srb_params> params;
+  std::vector<const du_high_unit_srb_config*>      entries;
+  params.reserve(config.size());
+  entries.reserve(config.size());
+  for (const auto& srb : config) {
+    srsran_apps_zig_du_high_srb_params entry{};
+    entry.srb_id                                 = srb_id_to_uint(srb.first);
+    entry.rlc.tx_sn_field_length                 = srb.second.rlc.tx.sn_field_length;
+    entry.rlc.tx_t_poll_retx                     = srb.second.rlc.tx.t_poll_retx;
+    entry.rlc.tx_max_retx_thresh                 = srb.second.rlc.tx.max_retx_thresh;
+    entry.rlc.tx_poll_pdu                        = srb.second.rlc.tx.poll_pdu;
+    entry.rlc.tx_poll_byte                       = srb.second.rlc.tx.poll_byte;
+    entry.rlc.tx_queue_size                      = srb.second.rlc.tx.queue_size;
+    entry.rlc.tx_queue_size_bytes                = srb.second.rlc.tx.queue_size_bytes;
+    entry.rlc.rx_sn_field_length                 = srb.second.rlc.rx.sn_field_length;
+    entry.rlc.rx_t_reassembly                    = srb.second.rlc.rx.t_reassembly;
+    entry.rlc.rx_t_status_prohibit               = srb.second.rlc.rx.t_status_prohibit;
+    entry.rlc.rx_max_sn_per_status               = srb.second.rlc.rx.max_sn_per_status;
+    params.push_back(entry);
+    entries.push_back(&srb.second);
+  }
+
+  srsran_apps_zig_du_high_srb_validate_params vparams{};
+  vparams.srbs     = params.empty() ? nullptr : params.data();
+  vparams.nof_srbs = static_cast<uint32_t>(params.size());
+  srsran_apps_zig_du_high_srb_validate_result result{};
+  if (srsran_apps_zig_validate_du_high_srb_config(&vparams, &result) != 0) {
+    return true;
+  }
+  if (result.srb_index >= entries.size()) {
+    return false;
+  }
+  srb_id_t id = static_cast<srb_id_t>(result.srb_id);
+  if (result.code == 1) {
+    fmt::print("Cannot configure SRB{}. Only SRB1, SRB2 and SRB3 can be configured", id);
+    return false;
+  }
+  print_du_high_rlc_am_error(result.code, id, entries[result.srb_index]->rlc);
+  return false;
+}
+#else
 /// Validates the given SRB configuration. Returns true on success, otherwise false.
 static bool validate_srb_unit_config(const std::map<srb_id_t, du_high_unit_srb_config>& config)
 {
@@ -209,6 +363,8 @@ static bool validate_srb_unit_config(const std::map<srb_id_t, du_high_unit_srb_c
   }
   return true;
 }
+
+#endif
 
 static bool validate_pdcch_unit_config(const du_high_unit_base_cell_config& base_cell)
 {
@@ -1667,6 +1823,61 @@ static bool validate_test_mode_unit_config(const du_high_unit_config& config)
   return true;
 }
 
+#ifdef SRSRAN_USE_ZIG_APPS
+/// Validates the given QoS configuration. Returns true on success, otherwise false.
+static bool validate_qos_config(span<const du_high_unit_qos_config> config)
+{
+  std::vector<srsran_apps_zig_du_high_qos_params> qos(config.size());
+  for (unsigned i = 0, e = config.size(); i != e; ++i) {
+    const auto& rlc = config[i].rlc;
+    qos[i].five_qi                = five_qi_to_uint(config[i].five_qi);
+    qos[i].rlc_mode              = rlc.mode.data();
+    qos[i].rlc_mode_len          = static_cast<uint32_t>(rlc.mode.size());
+    qos[i].rlc_um.tx_sn_field_length  = rlc.um.tx.sn_field_length;
+    qos[i].rlc_um.tx_queue_size       = rlc.um.tx.queue_size;
+    qos[i].rlc_um.rx_sn_field_length  = rlc.um.rx.sn_field_length;
+    qos[i].rlc_um.rx_t_reassembly     = rlc.um.rx.t_reassembly;
+    qos[i].rlc_am.tx_sn_field_length  = rlc.am.tx.sn_field_length;
+    qos[i].rlc_am.tx_t_poll_retx      = rlc.am.tx.t_poll_retx;
+    qos[i].rlc_am.tx_max_retx_thresh  = rlc.am.tx.max_retx_thresh;
+    qos[i].rlc_am.tx_poll_pdu         = rlc.am.tx.poll_pdu;
+    qos[i].rlc_am.tx_poll_byte        = rlc.am.tx.poll_byte;
+    qos[i].rlc_am.tx_queue_size       = rlc.am.tx.queue_size;
+    qos[i].rlc_am.tx_queue_size_bytes = rlc.am.tx.queue_size_bytes;
+    qos[i].rlc_am.rx_sn_field_length  = rlc.am.rx.sn_field_length;
+    qos[i].rlc_am.rx_t_reassembly     = rlc.am.rx.t_reassembly;
+    qos[i].rlc_am.rx_t_status_prohibit = rlc.am.rx.t_status_prohibit;
+    qos[i].rlc_am.rx_max_sn_per_status = rlc.am.rx.max_sn_per_status;
+  }
+
+  srsran_apps_zig_du_high_qos_validate_params params{};
+  params.qos     = qos.empty() ? nullptr : qos.data();
+  params.nof_qos = static_cast<uint32_t>(qos.size());
+  srsran_apps_zig_du_high_qos_validate_result result{};
+  if (srsran_apps_zig_validate_du_high_qos_config(&params, &result) != 0) {
+    return true;
+  }
+  if (result.qos_index >= config.size()) {
+    return false;
+  }
+  const auto& qos_cfg = config[result.qos_index];
+  if (result.code == 1) {
+    fmt::print("RLC mode is neither \"am\" or \"um-bidir\". {} mode={}\n", qos_cfg.five_qi, qos_cfg.rlc.mode);
+    return false;
+  }
+  if (result.code >= 2 && result.code <= 12) {
+    print_du_high_rlc_am_error(result.code, qos_cfg.five_qi, qos_cfg.rlc.am);
+    fmt::print("RLC AM config is invalid. {}\n", qos_cfg.five_qi);
+    return false;
+  }
+  if (result.code >= 13 && result.code <= 16) {
+    print_du_high_rlc_um_error(result.code, qos_cfg.five_qi, qos_cfg.rlc.um);
+    fmt::print("RLC UM config is invalid. {}\n", qos_cfg.five_qi);
+    return false;
+  }
+  return false;
+}
+#else
 template <typename id_type>
 static bool validate_rlc_am_appconfig(id_type id, const du_high_unit_rlc_am_config& config)
 {
@@ -1843,6 +2054,8 @@ static bool validate_qos_config(span<const du_high_unit_qos_config> config)
   }
   return true;
 }
+
+#endif
 
 bool srsran::validate_du_high_config(const du_high_unit_config& config)
 {

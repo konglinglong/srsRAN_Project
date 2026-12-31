@@ -1048,3 +1048,98 @@ test "M11 DU high cell configuration validation helpers" {
     try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_ul_common_config(&ul_common, &ul_res));
     try std.testing.expectEqual(@as(u32, 2), ul_res.code);
 }
+
+test "M11 DU high SRB and QoS RLC configuration validation" {
+    var am = apps.DuHighRlcAmParams{
+        .tx_sn_field_length = 18,
+        .tx_t_poll_retx = 45,
+        .tx_max_retx_thresh = 8,
+        .tx_poll_pdu = 64,
+        .tx_poll_byte = 1000,
+        .tx_queue_size = 4096,
+        .tx_queue_size_bytes = 0,
+        .rx_sn_field_length = 18,
+        .rx_t_reassembly = 100,
+        .rx_t_status_prohibit = 0,
+        .rx_max_sn_per_status = 0,
+    };
+    var srbs = [_]apps.DuHighSrbParams{
+        .{ .srb_id = 1, .rlc = am },
+        .{ .srb_id = 2, .rlc = am },
+        .{ .srb_id = 3, .rlc = am },
+    };
+    var srb_params = apps.DuHighSrbValidateParams{ .srbs = &srbs, .nof_srbs = srbs.len };
+    var srb_res: apps.DuHighSrbValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_srb_config(&srb_params, &srb_res));
+
+    srbs[1].srb_id = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_srb_config(&srb_params, &srb_res));
+    try std.testing.expectEqual(@as(u32, 1), srb_res.code);
+    try std.testing.expectEqual(@as(u32, 1), srb_res.srb_index);
+    try std.testing.expectEqual(@as(u32, 0), srb_res.srb_id);
+    srbs[1].srb_id = 2;
+
+    // SRB AM validation ignores queue_size_bytes (0 is accepted).
+    srbs[0].rlc.tx_sn_field_length = 16;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_srb_config(&srb_params, &srb_res));
+    try std.testing.expectEqual(@as(u32, 2), srb_res.code);
+    srbs[0].rlc.tx_sn_field_length = 18;
+    srbs[0].rlc.rx_max_sn_per_status = 131072;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_srb_config(&srb_params, &srb_res));
+    try std.testing.expectEqual(@as(u32, 12), srb_res.code);
+    am.tx_queue_size_bytes = 4096;
+
+    const um = apps.DuHighRlcUmParams{
+        .tx_sn_field_length = 12,
+        .tx_queue_size = 4096,
+        .rx_sn_field_length = 12,
+        .rx_t_reassembly = 40,
+    };
+    var qos = [_]apps.DuHighQosParams{
+        .{
+            .five_qi = 9,
+            .rlc_mode = "am",
+            .rlc_mode_len = 2,
+            .rlc_um = um,
+            .rlc_am = am,
+        },
+    };
+    var qos_params = apps.DuHighQosValidateParams{ .qos = &qos, .nof_qos = qos.len };
+    var qos_res: apps.DuHighQosValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_qos_config(&qos_params, &qos_res));
+
+    qos[0].rlc_mode = "bad";
+    qos[0].rlc_mode_len = 3;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_qos_config(&qos_params, &qos_res));
+    try std.testing.expectEqual(@as(u32, 1), qos_res.code);
+    qos[0].rlc_mode = "am";
+    qos[0].rlc_mode_len = 2;
+    qos[0].rlc_am.tx_queue_size_bytes = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_qos_config(&qos_params, &qos_res));
+    try std.testing.expectEqual(@as(u32, 8), qos_res.code);
+    qos[0].rlc_am.tx_queue_size_bytes = 4096;
+    qos[0].rlc_am.rx_sn_field_length = 16;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_qos_config(&qos_params, &qos_res));
+    try std.testing.expectEqual(@as(u32, 9), qos_res.code);
+    qos[0].rlc_am.rx_sn_field_length = 18;
+
+    qos[0].rlc_mode = "um-bidir";
+    qos[0].rlc_mode_len = 8;
+    qos[0].rlc_um.tx_sn_field_length = 8;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_qos_config(&qos_params, &qos_res));
+    try std.testing.expectEqual(@as(u32, 13), qos_res.code);
+    qos[0].rlc_um.tx_sn_field_length = 12;
+    qos[0].rlc_um.tx_queue_size = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_qos_config(&qos_params, &qos_res));
+    try std.testing.expectEqual(@as(u32, 14), qos_res.code);
+    qos[0].rlc_um.tx_queue_size = 4096;
+    qos[0].rlc_um.rx_sn_field_length = 8;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_qos_config(&qos_params, &qos_res));
+    try std.testing.expectEqual(@as(u32, 15), qos_res.code);
+    qos[0].rlc_um.rx_sn_field_length = 12;
+    qos[0].rlc_um.rx_t_reassembly = 7;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_qos_config(&qos_params, &qos_res));
+    try std.testing.expectEqual(@as(u32, 16), qos_res.code);
+    qos[0].rlc_um.rx_t_reassembly = 40;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_qos_config(&qos_params, &qos_res));
+}

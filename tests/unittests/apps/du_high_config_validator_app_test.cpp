@@ -35,6 +35,36 @@ du_high_unit_config make_valid_du_high_config()
   return config;
 }
 
+du_high_unit_rlc_am_config make_valid_du_high_rlc_am()
+{
+  du_high_unit_rlc_am_config am{};
+  am.tx.sn_field_length  = 18;
+  am.tx.t_poll_retx      = 45;
+  am.tx.max_retx_thresh  = 8;
+  am.tx.poll_pdu         = 64;
+  am.tx.poll_byte        = 1000;
+  am.tx.queue_size       = 4096;
+  am.tx.queue_size_bytes = 4096 * 1507;
+  am.rx.sn_field_length  = 18;
+  am.rx.t_reassembly     = 100;
+  am.rx.t_status_prohibit = 0;
+  am.rx.max_sn_per_status = 0;
+  return am;
+}
+
+du_high_unit_qos_config make_valid_du_high_qos()
+{
+  du_high_unit_qos_config qos{};
+  qos.five_qi           = uint_to_five_qi(9);
+  qos.rlc.mode          = "am";
+  qos.rlc.um.tx.sn_field_length = 12;
+  qos.rlc.um.tx.queue_size      = 4096;
+  qos.rlc.um.rx.sn_field_length = 12;
+  qos.rlc.um.rx.t_reassembly    = 40;
+  qos.rlc.am            = make_valid_du_high_rlc_am();
+  return qos;
+}
+
 } // namespace
 
 TEST(du_high_config_validator_app_test, default_configuration_passes)
@@ -189,5 +219,74 @@ TEST(du_high_config_validator_app_test, srs_and_ul_common_config_validation)
 
   config = make_valid_du_high_config();
   config.cells_cfg[0].cell.ul_common_cfg.min_pucch_pusch_prb_distance = 1000;
+  EXPECT_FALSE(validate_du_high_config(config));
+}
+
+TEST(du_high_config_validator_app_test, srb_config_validation)
+{
+  du_high_unit_config config = make_valid_du_high_config();
+  config.srb_cfg[srb_id_t::srb1].rlc = make_valid_du_high_rlc_am();
+  EXPECT_TRUE(validate_du_high_config(config));
+
+  config.srb_cfg[srb_id_t::srb0].rlc = make_valid_du_high_rlc_am();
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.srb_cfg[srb_id_t::srb1].rlc = make_valid_du_high_rlc_am();
+  config.srb_cfg[srb_id_t::srb1].rlc.tx.sn_field_length = 16;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.srb_cfg[srb_id_t::srb1].rlc = make_valid_du_high_rlc_am();
+  config.srb_cfg[srb_id_t::srb1].rlc.rx.max_sn_per_status = 131072;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.srb_cfg[srb_id_t::srb1].rlc = make_valid_du_high_rlc_am();
+  config.srb_cfg[srb_id_t::srb1].rlc.tx.queue_size_bytes = 0;
+  EXPECT_TRUE(validate_du_high_config(config));
+}
+
+TEST(du_high_config_validator_app_test, qos_rlc_config_validation)
+{
+  du_high_unit_config config = make_valid_du_high_config();
+  config.qos_cfg.push_back(make_valid_du_high_qos());
+  EXPECT_TRUE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.qos_cfg.push_back(make_valid_du_high_qos());
+  config.qos_cfg[0].rlc.mode = "invalid";
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.qos_cfg.push_back(make_valid_du_high_qos());
+  config.qos_cfg[0].rlc.am.tx.queue_size_bytes = 0;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.qos_cfg.push_back(make_valid_du_high_qos());
+  config.qos_cfg[0].rlc.am.tx.sn_field_length = 16;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.qos_cfg.push_back(make_valid_du_high_qos());
+  config.qos_cfg[0].rlc.am.rx.max_sn_per_status = 131072;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.qos_cfg.push_back(make_valid_du_high_qos());
+  config.qos_cfg[0].rlc.mode = "um-bidir";
+  EXPECT_TRUE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.qos_cfg.push_back(make_valid_du_high_qos());
+  config.qos_cfg[0].rlc.mode = "um-bidir";
+  config.qos_cfg[0].rlc.um.tx.sn_field_length = 8;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.qos_cfg.push_back(make_valid_du_high_qos());
+  config.qos_cfg[0].rlc.mode = "um-bidir";
+  config.qos_cfg[0].rlc.um.rx.t_reassembly = 7;
   EXPECT_FALSE(validate_du_high_config(config));
 }
