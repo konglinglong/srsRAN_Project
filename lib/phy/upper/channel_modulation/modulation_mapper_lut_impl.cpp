@@ -24,6 +24,9 @@
 #include "srsran/srsvec/bit.h"
 #include "srsran/srsvec/dot_prod.h"
 #include "srsran/srsvec/sc_prod.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 using namespace srsran;
 
@@ -225,6 +228,43 @@ void modulation_mapper_lut_impl::modulate(span<cf_t> symbols, const bit_buffer& 
                 symbols.size(),
                 fmt::underlying(scheme));
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  static_assert(sizeof(cf_t) == 2 * sizeof(float), "Unexpected complex float layout.");
+  const float* table         = nullptr;
+  uint32_t     table_entries = 0;
+  switch (scheme) {
+    case modulation_scheme::PI_2_BPSK:
+    case modulation_scheme::BPSK:
+      break;
+    case modulation_scheme::QPSK:
+      table         = reinterpret_cast<const float*>(qpsk_modulator.cf_table.data());
+      table_entries = 4;
+      break;
+    case modulation_scheme::QAM16:
+      table         = reinterpret_cast<const float*>(qam16_modulator.cf_table.data());
+      table_entries = 16;
+      break;
+    case modulation_scheme::QAM64:
+      table         = reinterpret_cast<const float*>(qam64_modulator.cf_table.data());
+      table_entries = 64;
+      break;
+    case modulation_scheme::QAM256:
+      table         = reinterpret_cast<const float*>(qam256_modulator.cf_table.data());
+      table_entries = 256;
+      break;
+    default:
+      break;
+  }
+  int status = srsran_phy_zig_modulation_map_cf(reinterpret_cast<float*>(symbols.data()),
+                                                static_cast<uint32_t>(symbols.size()),
+                                                input.get_buffer().data(),
+                                                static_cast<uint32_t>(input.size()),
+                                                static_cast<uint32_t>(scheme),
+                                                table,
+                                                table_entries);
+  srsran_assert(status == 1, "Zig modulation mapper failed.");
+  return;
+#else
   switch (scheme) {
     case modulation_scheme::PI_2_BPSK:
       pi_2_bpsk_modulator.modulate(symbols, input);
@@ -247,6 +287,7 @@ void modulation_mapper_lut_impl::modulate(span<cf_t> symbols, const bit_buffer& 
     default:
       srsran_assertion_failure("Invalid modulation scheme.");
   }
+#endif
 }
 
 float srsran::modulation_mapper::get_modulation_scaling(modulation_scheme modulation)
@@ -276,6 +317,43 @@ float modulation_mapper_lut_impl::modulate(span<ci8_t> symbols, const bit_buffer
                 symbols.size(),
                 fmt::underlying(scheme));
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  static_assert(sizeof(ci8_t) == 2 * sizeof(int8_t), "Unexpected complex i8 layout.");
+  const int8_t* table         = nullptr;
+  uint32_t      table_entries = 0;
+  switch (scheme) {
+    case modulation_scheme::PI_2_BPSK:
+    case modulation_scheme::BPSK:
+      break;
+    case modulation_scheme::QPSK:
+      table         = reinterpret_cast<const int8_t*>(qpsk_modulator.ci8_table.data());
+      table_entries = 4;
+      break;
+    case modulation_scheme::QAM16:
+      table         = reinterpret_cast<const int8_t*>(qam16_modulator.ci8_table.data());
+      table_entries = 16;
+      break;
+    case modulation_scheme::QAM64:
+      table         = reinterpret_cast<const int8_t*>(qam64_modulator.ci8_table.data());
+      table_entries = 64;
+      break;
+    case modulation_scheme::QAM256:
+      table         = reinterpret_cast<const int8_t*>(qam256_modulator.ci8_table.data());
+      table_entries = 256;
+      break;
+    default:
+      break;
+  }
+  int status = srsran_phy_zig_modulation_map_ci8(reinterpret_cast<int8_t*>(symbols.data()),
+                                                 static_cast<uint32_t>(symbols.size()),
+                                                 input.get_buffer().data(),
+                                                 static_cast<uint32_t>(input.size()),
+                                                 static_cast<uint32_t>(scheme),
+                                                 table,
+                                                 table_entries);
+  srsran_assert(status == 1, "Zig modulation mapper failed.");
+  return get_modulation_scaling(scheme);
+#else
   float scaling = 0.0;
 
   switch (scheme) {
@@ -302,4 +380,5 @@ float modulation_mapper_lut_impl::modulate(span<ci8_t> symbols, const bit_buffer
   }
 
   return scaling;
+#endif
 }

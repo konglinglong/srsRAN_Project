@@ -27,6 +27,12 @@ add_executable(evm_calculator_test evm_calculator_test.cpp)
 target_link_libraries(evm_calculator_test srsran_channel_modulation srsvec srslog gtest gtest_main)
 add_test(evm_calculator_test evm_calculator_test)
 
+add_executable(modulation_mapper_lut_test modulation_mapper_lut_test.cpp)
+target_include_directories(modulation_mapper_lut_test PRIVATE
+        ${PROJECT_SOURCE_DIR}/lib/phy/upper/channel_modulation)
+target_link_libraries(modulation_mapper_lut_test srsran_channel_modulation srsvec srslog gtest gtest_main)
+add_test(modulation_mapper_lut_test modulation_mapper_lut_test)
+
 if (USE_PHY_TESTVECTORS)
     add_executable(demodulation_mapper_test demodulation_mapper_test.cpp)
     target_link_libraries(demodulation_mapper_test srsran_channel_modulation srsvec srslog gtest gtest_main)

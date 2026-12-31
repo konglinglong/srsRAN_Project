@@ -104,6 +104,22 @@ typedef struct {
     float    effective_code_rate;
 } srsran_phy_zig_pucch_validator_params;
 
+int32_t srsran_phy_zig_modulation_map_cf(float*         out,
+                                         uint32_t       nof_symbols,
+                                         const uint8_t* input,
+                                         uint32_t       input_bits,
+                                         uint32_t       scheme,
+                                         const float*   table,
+                                         uint32_t       table_entries);
+
+int32_t srsran_phy_zig_modulation_map_ci8(int8_t*        out,
+                                          uint32_t       nof_symbols,
+                                          const uint8_t* input,
+                                          uint32_t       input_bits,
+                                          uint32_t       scheme,
+                                          const int8_t*  table,
+                                          uint32_t       table_entries);
+
 int32_t srsran_phy_zig_prach_threshold_flag(uint32_t nof_rx_ports,
                                             uint32_t scs,
                                             uint32_t format,

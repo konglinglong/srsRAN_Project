@@ -104,6 +104,76 @@ test "M9 PHY low-PAPR sequence argument helpers" {
     try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_low_papr_arg(31, 0, 0, &arg36, 31));
 }
 
+test "M9 PHY modulation mapper helpers" {
+    const inv_sqrt2: f32 = 0.70710678118654752440;
+
+    // BPSK and pi/2-BPSK in complex float.
+    var out: [16]f32 = undefined;
+    const bits = [_]u8{0b0110_0000};
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_modulation_map_cf(&out, 4, &bits, 4, 1, null, 0));
+    try std.testing.expectApproxEqAbs(inv_sqrt2, out[0], 1e-6);
+    try std.testing.expectApproxEqAbs(inv_sqrt2, out[1], 1e-6);
+    try std.testing.expectApproxEqAbs(-inv_sqrt2, out[2], 1e-6);
+    try std.testing.expectApproxEqAbs(-inv_sqrt2, out[3], 1e-6);
+    try std.testing.expectApproxEqAbs(-inv_sqrt2, out[4], 1e-6);
+    try std.testing.expectApproxEqAbs(-inv_sqrt2, out[5], 1e-6);
+    try std.testing.expectApproxEqAbs(inv_sqrt2, out[6], 1e-6);
+    try std.testing.expectApproxEqAbs(inv_sqrt2, out[7], 1e-6);
+
+    const pi2_bits = [_]u8{0b0011_0000};
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_modulation_map_cf(&out, 4, &pi2_bits, 4, 0, null, 0));
+    // bits 0,0,1,1: even(0)=+s,+s; odd(0)=-s,+s; even(1)=-s,-s; odd(1)=+s,-s.
+    try std.testing.expectApproxEqAbs(inv_sqrt2, out[0], 1e-6);
+    try std.testing.expectApproxEqAbs(inv_sqrt2, out[1], 1e-6);
+    try std.testing.expectApproxEqAbs(-inv_sqrt2, out[2], 1e-6);
+    try std.testing.expectApproxEqAbs(inv_sqrt2, out[3], 1e-6);
+    try std.testing.expectApproxEqAbs(-inv_sqrt2, out[4], 1e-6);
+    try std.testing.expectApproxEqAbs(-inv_sqrt2, out[5], 1e-6);
+    try std.testing.expectApproxEqAbs(inv_sqrt2, out[6], 1e-6);
+    try std.testing.expectApproxEqAbs(-inv_sqrt2, out[7], 1e-6);
+
+    // QPSK table mapping and packed remainder handling.
+    var table4: [8]f32 = undefined;
+    for (0..8) |i| table4[i] = @floatFromInt(i * 10);
+    const qpsk_bits = [_]u8{ 0x1B, 0x90 };
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_modulation_map_cf(&out, 6, &qpsk_bits, 12, 2, &table4, 4));
+    try std.testing.expectEqualSlices(f32, &[_]f32{ 0, 10, 20, 30, 40, 50, 60, 70, 40, 50, 20, 30 }, out[0..12]);
+
+    // 16-QAM, 64-QAM and 256-QAM generic table mapping.
+    var table16: [32]f32 = undefined;
+    for (0..32) |i| table16[i] = @floatFromInt(i);
+    var table64: [128]f32 = undefined;
+    for (0..128) |i| table64[i] = @floatFromInt(i);
+    var table256: [512]f32 = undefined;
+    for (0..512) |i| table256[i] = @floatFromInt(i);
+    const qam16_bits = [_]u8{ 0x0F, 0x12, 0x30 };
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_modulation_map_cf(&out, 5, &qam16_bits, 20, 4, &table16, 16));
+    try std.testing.expectEqualSlices(f32, &[_]f32{ 0, 1, 30, 31, 2, 3, 4, 5, 6, 7 }, out[0..10]);
+    const qam64_bits = [_]u8{ 0, 0, 0, 0x10, 0x50 };
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_modulation_map_cf(&out, 6, &qam64_bits, 36, 6, &table64, 64));
+    try std.testing.expectEqualSlices(f32, &[_]f32{ 0, 1, 0, 1, 0, 1, 0, 1, 8, 9, 10, 11 }, out[0..12]);
+    const qam256_bits = [_]u8{ 0, 255, 7 };
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_modulation_map_cf(&out, 3, &qam256_bits, 24, 8, &table256, 256));
+    try std.testing.expectEqualSlices(f32, &[_]f32{ 0, 1, 510, 511, 14, 15 }, out[0..6]);
+
+    // Complex int8 output for BPSK, pi/2-BPSK and QPSK.
+    var out_i8: [16]i8 = undefined;
+    const ci8_table = [_]i8{ 0, 1, 2, 3, 4, 5, 6, 7 };
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_modulation_map_ci8(&out_i8, 4, &qpsk_bits, 8, 2, &ci8_table, 4));
+    try std.testing.expectEqualSlices(i8, &[_]i8{ 0, 1, 2, 3, 4, 5, 6, 7 }, out_i8[0..8]);
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_modulation_map_ci8(&out_i8, 4, &bits, 4, 1, null, 0));
+    try std.testing.expectEqualSlices(i8, &[_]i8{ 1, 1, -1, -1, -1, -1, 1, 1 }, out_i8[0..8]);
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_modulation_map_ci8(&out_i8, 4, &pi2_bits, 4, 0, null, 0));
+    try std.testing.expectEqualSlices(i8, &[_]i8{ 1, 1, -1, 1, -1, -1, 1, -1 }, out_i8[0..8]);
+
+    // Invalid arguments.
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_modulation_map_cf(null, 4, &bits, 4, 1, null, 0));
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_modulation_map_cf(&out, 4, &bits, 3, 1, null, 0));
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_modulation_map_cf(&out, 4, &bits, 4, 3, null, 0));
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_modulation_map_cf(&out, 4, &qpsk_bits, 8, 2, null, 0));
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_modulation_map_ci8(null, 4, &bits, 4, 1, null, 0));
+}
+
 test "M9 PHY PRACH threshold flag helpers" {
     // rx=1, scs=kHz1_25(4), format=zero(0), zcz=0, combine=true -> orange (1)
     try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_prach_threshold_flag(1, 4, 0, 0, 1));

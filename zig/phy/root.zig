@@ -667,6 +667,314 @@ pub export fn srsran_phy_zig_pusch_validate(params: ?*const PuschValidatorParams
     return 0;
 }
 
+const mod_scheme_pi2_bpsk: u32 = 0;
+const mod_scheme_bpsk: u32 = 1;
+const mod_scheme_qpsk: u32 = 2;
+const mod_scheme_qam16: u32 = 4;
+const mod_scheme_qam64: u32 = 6;
+const mod_scheme_qam256: u32 = 8;
+
+fn modulationBitsPerSymbol(scheme: u32) u32 {
+    return if (scheme == mod_scheme_pi2_bpsk) 1 else scheme;
+}
+
+fn modulationTableEntries(scheme: u32) u32 {
+    return switch (scheme) {
+        mod_scheme_qpsk => 4,
+        mod_scheme_qam16 => 16,
+        mod_scheme_qam64 => 64,
+        mod_scheme_qam256 => 256,
+        else => 0,
+    };
+}
+
+fn bitBufferExtractPacked(input: [*]const u8, start: u32, count: u32) u32 {
+    const byte_idx: usize = start / 8;
+    const bit_mod: u32 = start % 8;
+    const b0: u32 = input[byte_idx];
+    const mask: u32 = (@as(u32, 1) << @intCast(count)) - 1;
+    if (bit_mod + count <= 8) {
+        const shift: u5 = @intCast(8 - bit_mod - count);
+        return (b0 >> shift) & mask;
+    }
+    const b1: u32 = input[byte_idx + 1];
+    const word: u32 = (b0 << 8) | b1;
+    const shift: u5 = @intCast(16 - bit_mod - count);
+    return (word >> shift) & mask;
+}
+
+const mod_inv_sqrt2: f32 = 0.70710678118654752440;
+
+fn modulationMapSpecial(out: [*]f32, nof_symbols: u32, input: [*]const u8, scheme: u32) void {
+    if (scheme == mod_scheme_bpsk) {
+        var i: u32 = 0;
+        while (i < nof_symbols) : (i += 1) {
+            const bit = bitBufferExtractPacked(input, i, 1);
+            const s: f32 = if (bit == 0) mod_inv_sqrt2 else -mod_inv_sqrt2;
+            out[2 * i] = s;
+            out[2 * i + 1] = s;
+        }
+    } else {
+        var i: u32 = 0;
+        while (i < nof_symbols) : (i += 1) {
+            const bit = bitBufferExtractPacked(input, i, 1);
+            if ((i & 1) == 0) {
+                const s: f32 = if (bit == 0) mod_inv_sqrt2 else -mod_inv_sqrt2;
+                out[2 * i] = s;
+                out[2 * i + 1] = s;
+            } else {
+                if (bit == 0) {
+                    out[2 * i] = -mod_inv_sqrt2;
+                    out[2 * i + 1] = mod_inv_sqrt2;
+                } else {
+                    out[2 * i] = mod_inv_sqrt2;
+                    out[2 * i + 1] = -mod_inv_sqrt2;
+                }
+            }
+        }
+    }
+}
+
+fn modulationMapSpecialCi8(out: [*]i8, nof_symbols: u32, input: [*]const u8, scheme: u32) void {
+    if (scheme == mod_scheme_bpsk) {
+        var i: u32 = 0;
+        while (i < nof_symbols) : (i += 1) {
+            const bit = bitBufferExtractPacked(input, i, 1);
+            const v: i8 = if (bit == 0) 1 else -1;
+            out[2 * i] = v;
+            out[2 * i + 1] = v;
+        }
+    } else {
+        var i: u32 = 0;
+        while (i < nof_symbols) : (i += 1) {
+            const bit = bitBufferExtractPacked(input, i, 1);
+            if ((i & 1) == 0) {
+                const v: i8 = if (bit == 0) 1 else -1;
+                out[2 * i] = v;
+                out[2 * i + 1] = v;
+            } else {
+                if (bit == 0) {
+                    out[2 * i] = -1;
+                    out[2 * i + 1] = 1;
+                } else {
+                    out[2 * i] = 1;
+                    out[2 * i + 1] = -1;
+                }
+            }
+        }
+    }
+}
+
+fn modulationMapCf(
+    out: [*]f32,
+    nof_symbols: u32,
+    input: [*]const u8,
+    scheme: u32,
+    table: [*]const f32,
+) void {
+    const bps = modulationBitsPerSymbol(scheme);
+    var i_symbol: u32 = 0;
+    if (scheme == mod_scheme_qpsk) {
+        var i_byte: u32 = 0;
+        const full = (nof_symbols / 4) * 4;
+        while (i_symbol < full) {
+            const byte = input[i_byte];
+            i_byte += 1;
+            const idx = [_]u32{ (byte >> 6) & 3, (byte >> 4) & 3, (byte >> 2) & 3, byte & 3 };
+            for (idx) |v| {
+                out[2 * i_symbol] = table[2 * v];
+                out[2 * i_symbol + 1] = table[2 * v + 1];
+                i_symbol += 1;
+            }
+        }
+    } else if (scheme == mod_scheme_qam16) {
+        var i_byte: u32 = 0;
+        const full = (nof_symbols / 2) * 2;
+        while (i_symbol < full) {
+            const byte = input[i_byte];
+            i_byte += 1;
+            const idx = [_]u32{ byte >> 4, byte & 0b1111 };
+            for (idx) |v| {
+                out[2 * i_symbol] = table[2 * v];
+                out[2 * i_symbol + 1] = table[2 * v + 1];
+                i_symbol += 1;
+            }
+        }
+    } else if (scheme == mod_scheme_qam64) {
+        var i_byte: u32 = 0;
+        const full = (nof_symbols / 4) * 4;
+        while (i_symbol < full) {
+            const byte0 = input[i_byte];
+            const byte1 = input[i_byte + 1];
+            const byte2 = input[i_byte + 2];
+            i_byte += 3;
+            const idx = [_]u32{
+                byte0 >> 2,
+                ((@as(u32, byte0 & 0b11) << 4) | (byte1 >> 4)),
+                ((@as(u32, byte1 & 0b1111) << 2) | (byte2 >> 6)),
+                byte2 & 0b111111,
+            };
+            for (idx) |v| {
+                out[2 * i_symbol] = table[2 * v];
+                out[2 * i_symbol + 1] = table[2 * v + 1];
+                i_symbol += 1;
+            }
+        }
+    } else if (scheme == mod_scheme_qam256) {
+        while (i_symbol < nof_symbols) : (i_symbol += 1) {
+            const v: u32 = input[i_symbol];
+            out[2 * i_symbol] = table[2 * v];
+            out[2 * i_symbol + 1] = table[2 * v + 1];
+        }
+        return;
+    }
+    while (i_symbol < nof_symbols) : (i_symbol += 1) {
+        const v = bitBufferExtractPacked(input, bps * i_symbol, bps);
+        out[2 * i_symbol] = table[2 * v];
+        out[2 * i_symbol + 1] = table[2 * v + 1];
+    }
+}
+
+fn modulationMapCi8(
+    out: [*]i8,
+    nof_symbols: u32,
+    input: [*]const u8,
+    scheme: u32,
+    table: [*]const i8,
+) void {
+    const bps = modulationBitsPerSymbol(scheme);
+    var i_symbol: u32 = 0;
+    if (scheme == mod_scheme_qpsk) {
+        var i_byte: u32 = 0;
+        const full = (nof_symbols / 4) * 4;
+        while (i_symbol < full) {
+            const byte = input[i_byte];
+            i_byte += 1;
+            const idx = [_]u32{ (byte >> 6) & 3, (byte >> 4) & 3, (byte >> 2) & 3, byte & 3 };
+            for (idx) |v| {
+                out[2 * i_symbol] = table[2 * v];
+                out[2 * i_symbol + 1] = table[2 * v + 1];
+                i_symbol += 1;
+            }
+        }
+    } else if (scheme == mod_scheme_qam16) {
+        var i_byte: u32 = 0;
+        const full = (nof_symbols / 2) * 2;
+        while (i_symbol < full) {
+            const byte = input[i_byte];
+            i_byte += 1;
+            const idx = [_]u32{ byte >> 4, byte & 0b1111 };
+            for (idx) |v| {
+                out[2 * i_symbol] = table[2 * v];
+                out[2 * i_symbol + 1] = table[2 * v + 1];
+                i_symbol += 1;
+            }
+        }
+    } else if (scheme == mod_scheme_qam64) {
+        var i_byte: u32 = 0;
+        const full = (nof_symbols / 4) * 4;
+        while (i_symbol < full) {
+            const byte0 = input[i_byte];
+            const byte1 = input[i_byte + 1];
+            const byte2 = input[i_byte + 2];
+            i_byte += 3;
+            const idx = [_]u32{
+                byte0 >> 2,
+                ((@as(u32, byte0 & 0b11) << 4) | (byte1 >> 4)),
+                ((@as(u32, byte1 & 0b1111) << 2) | (byte2 >> 6)),
+                byte2 & 0b111111,
+            };
+            for (idx) |v| {
+                out[2 * i_symbol] = table[2 * v];
+                out[2 * i_symbol + 1] = table[2 * v + 1];
+                i_symbol += 1;
+            }
+        }
+    } else if (scheme == mod_scheme_qam256) {
+        while (i_symbol < nof_symbols) : (i_symbol += 1) {
+            const v: u32 = input[i_symbol];
+            out[2 * i_symbol] = table[2 * v];
+            out[2 * i_symbol + 1] = table[2 * v + 1];
+        }
+        return;
+    }
+    while (i_symbol < nof_symbols) : (i_symbol += 1) {
+        const v = bitBufferExtractPacked(input, bps * i_symbol, bps);
+        out[2 * i_symbol] = table[2 * v];
+        out[2 * i_symbol + 1] = table[2 * v + 1];
+    }
+}
+
+fn modulationMapF32Validate(
+    out: ?[*]f32,
+    nof_symbols: u32,
+    input: ?[*]const u8,
+    input_bits: u32,
+    scheme: u32,
+    table: ?[*]const f32,
+    table_entries: u32,
+) bool {
+    if (scheme != mod_scheme_pi2_bpsk and scheme != mod_scheme_bpsk and
+        scheme != mod_scheme_qpsk and scheme != mod_scheme_qam16 and
+        scheme != mod_scheme_qam64 and scheme != mod_scheme_qam256) return false;
+    const bps = modulationBitsPerSymbol(scheme);
+    if (nof_symbols > input_bits / bps or input_bits != nof_symbols * bps) return false;
+    if (nof_symbols > 0 and (out == null or input == null)) return false;
+    const req_entries = modulationTableEntries(scheme);
+    if (req_entries != 0 and (table == null or table_entries < req_entries)) return false;
+    return true;
+}
+
+pub export fn srsran_phy_zig_modulation_map_cf(
+    out: ?[*]f32,
+    nof_symbols: u32,
+    input: ?[*]const u8,
+    input_bits: u32,
+    scheme: u32,
+    table: ?[*]const f32,
+    table_entries: u32,
+) callconv(.c) i32 {
+    if (!modulationMapF32Validate(out, nof_symbols, input, input_bits, scheme, table, table_entries)) return 0;
+    if (nof_symbols == 0) return 1;
+    const o = out.?;
+    const inp = input.?;
+    if (scheme == mod_scheme_pi2_bpsk or scheme == mod_scheme_bpsk) {
+        modulationMapSpecial(o, nof_symbols, inp, scheme);
+    } else {
+        modulationMapCf(o, nof_symbols, inp, scheme, table.?);
+    }
+    return 1;
+}
+
+pub export fn srsran_phy_zig_modulation_map_ci8(
+    out: ?[*]i8,
+    nof_symbols: u32,
+    input: ?[*]const u8,
+    input_bits: u32,
+    scheme: u32,
+    table: ?[*]const i8,
+    table_entries: u32,
+) callconv(.c) i32 {
+    // Validate scheme/bit counts/output/table using the same rules.
+    if (scheme != mod_scheme_pi2_bpsk and scheme != mod_scheme_bpsk and
+        scheme != mod_scheme_qpsk and scheme != mod_scheme_qam16 and
+        scheme != mod_scheme_qam64 and scheme != mod_scheme_qam256) return 0;
+    const bps = modulationBitsPerSymbol(scheme);
+    if (input_bits != nof_symbols * bps) return 0;
+    if (nof_symbols > 0 and (out == null or input == null)) return 0;
+    const req_entries = modulationTableEntries(scheme);
+    if (req_entries != 0 and (table == null or table_entries < req_entries)) return 0;
+    if (nof_symbols == 0) return 1;
+    const o = out.?;
+    const inp = input.?;
+    if (scheme == mod_scheme_pi2_bpsk or scheme == mod_scheme_bpsk) {
+        modulationMapSpecialCi8(o, nof_symbols, inp, scheme);
+    } else {
+        modulationMapCi8(o, nof_symbols, inp, scheme, table.?);
+    }
+    return 1;
+}
+
 pub export fn srsran_phy_zig_prach_threshold_flag(
     nof_rx_ports: u32,
     scs: u32,

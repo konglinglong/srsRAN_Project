@@ -40,4 +40,9 @@ endif (${CMAKE_SYSTEM_PROCESSOR} MATCHES "aarch64")
 add_library(srsran_channel_modulation STATIC ${SOURCES})
 target_link_libraries(srsran_channel_modulation srsran_support log_likelihood_ratio)
 
+if (ENABLE_ZIG_PHY)
+    target_compile_definitions(srsran_channel_modulation PRIVATE SRSRAN_USE_ZIG_PHY)
+    target_link_libraries(srsran_channel_modulation srsran_phy_zig)
+endif()
+
 add_to_exported_libs(srsran_channel_modulation)
