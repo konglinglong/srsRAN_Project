@@ -31,7 +31,8 @@
   - Split 6 O-DU low：SDR RU variant 禁止 `zmq` driver；
   - CU-CP：AMF IP/TA/PLMN 唯一性与 slice 列表非空；mobility report config、cell/SSB、periodic report、external/local 字段集合与 neighbor 检查；PDCP 与 RLC AM/UM QoS 字段、timer 值表、window_size 边界检查；
   - DU-high：PCAP antenna/DLT、CSI-RS 周期、PDSCH/PUSCH MCS/RV/RB/rank/NTN/transform precoding、SRS 周期/符号/comb、UL common grant/PRB 距离检查；SRB1/2/3 与 QoS RLC AM/UM 字段、timer 值表、queue_size_bytes、window_size 边界检查；TDD pattern/总周期/CSI-RS 拟合、SIB scheduling/window/SIB19、slice PRB ratio、test-mode RI/DCI/告警检查、PRACH CFRA/preambles/port、NTN ECEF 检查、cell aggregation TAC/sector/RA window 与 cell pair 冲突检查；base-cell 标量、ARFCN/band 有效性、PDCCH dedicated CORESET#1/CSS DCI、CORESET#0 决策、PUCCH early SR/CSI/resource/common-format 以及 PUCCH F0/F1/F2/F3/F4 RB 资源/payload/PRB 使用率检查。
-- DU-low 配置翻译：cell pipeline 资源计算与 HAL bbdev 并发覆盖选择迁入 Zig，输出字段/原 warning 与 fallback 等价；CU-CP event-trigger report 分类/阈值映射迁入 Zig，C++ 保留字段写回与 fallback。\n- 配置解析中 `zig/config` 既有迁移与 M11 `zig/apps` 迁移叠加后，`configs/*` 全量样本 dryrun 退出码与 stdout/stderr 与 fallback 一致（32/32，`results_zmq/m11_final18/config_matrix.txt`）。
+- DU-low 配置翻译：cell pipeline 资源计算与 HAL bbdev 并发覆盖选择迁入 Zig，输出字段/原 warning 与 fallback 等价；CU-CP event-trigger report 分类/阈值映射迁入 Zig，C++ 保留字段写回与 fallback。
+- 配置解析中 `zig/config` 既有迁移与 M11 `zig/apps` 迁移叠加后，`configs/*` 全量样本 dryrun 退出码与 stdout/stderr 与 fallback 一致（32/32，`results_zmq/m11_final18/config_matrix.txt`）。
 
 ## 4. 日志与指标兼容
 
