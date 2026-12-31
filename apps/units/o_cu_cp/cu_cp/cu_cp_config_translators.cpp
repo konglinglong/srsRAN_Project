@@ -26,6 +26,9 @@
 #include "srsran/cu_cp/cu_cp_configuration_helpers.h"
 #include "srsran/ran/plmn_identity.h"
 #include "srsran/rlc/rlc_config.h"
+#ifdef SRSRAN_USE_ZIG_CONFIG
+#include "srsran/zig/config.h"
+#endif
 #include <sstream>
 
 using namespace srsran;
@@ -99,6 +102,19 @@ static std::map<five_qi_t, srs_cu_cp::cu_cp_qos_config> generate_cu_cp_qos_confi
 static security::preferred_integrity_algorithms
 generate_preferred_integrity_algorithms_list(const cu_cp_unit_config& config)
 {
+#ifdef SRSRAN_USE_ZIG_CONFIG
+  security::preferred_integrity_algorithms algo_list = {};
+  uint32_t                                 codes[security::nof_pref_algos] = {};
+  srsran_config_zig_security_algo_list(config.security_config.nia_preference_list.data(),
+                                       config.security_config.nia_preference_list.size(),
+                                       1,
+                                       codes,
+                                       security::nof_pref_algos);
+  for (unsigned i = 0; i != security::nof_pref_algos; ++i) {
+    algo_list[i] = static_cast<security::integrity_algorithm>(codes[i]);
+  }
+  return algo_list;
+#else
   // String splitter helper
   auto split = [](const std::string& s, char delim) -> std::vector<std::string> {
     std::vector<std::string> result;
@@ -134,11 +150,25 @@ generate_preferred_integrity_algorithms_list(const cu_cp_unit_config& config)
     idx++;
   }
   return algo_list;
+#endif
 }
 
 static security::preferred_ciphering_algorithms
 generate_preferred_ciphering_algorithms_list(const cu_cp_unit_config& config)
 {
+#ifdef SRSRAN_USE_ZIG_CONFIG
+  security::preferred_ciphering_algorithms algo_list = {};
+  uint32_t                                 codes[security::nof_pref_algos] = {};
+  srsran_config_zig_security_algo_list(config.security_config.nea_preference_list.data(),
+                                       config.security_config.nea_preference_list.size(),
+                                       0,
+                                       codes,
+                                       security::nof_pref_algos);
+  for (unsigned i = 0; i != security::nof_pref_algos; ++i) {
+    algo_list[i] = static_cast<security::ciphering_algorithm>(codes[i]);
+  }
+  return algo_list;
+#else
   // String splitter helper
   auto split = [](const std::string& s, char delim) -> std::vector<std::string> {
     std::vector<std::string> result;
@@ -174,6 +204,7 @@ generate_preferred_ciphering_algorithms_list(const cu_cp_unit_config& config)
     idx++;
   }
   return algo_list;
+#endif
 }
 
 static srs_cu_cp::rrc_ssb_mtc generate_rrc_ssb_mtc(unsigned period, unsigned offset, unsigned duration)

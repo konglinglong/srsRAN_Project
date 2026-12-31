@@ -148,3 +148,33 @@ test "simple config predicates and supported TA autoderivation callbacks" {
     try std.testing.expectEqual(@as(u32, 8), out.last_tac);
     try std.testing.expectEqualStrings("00102", out.last_plmn[0..out.last_plmn_len]);
 }
+
+test "security algorithm preference list translation" {
+    var codes = [_]u32{ 9, 9, 9, 9 };
+    const nea = " NEA2, nea0 ,NEA3,nea1 ";
+    try std.testing.expectEqual(
+        @as(usize, 4),
+        config.srsran_config_zig_security_algo_list(nea.ptr, nea.len, 0, &codes, codes.len),
+    );
+    try std.testing.expectEqualSlices(u32, &.{ 2, 0, 3, 1 }, &codes);
+
+    const nia = "NIA3, nia1, , nia2,";
+    try std.testing.expectEqual(
+        @as(usize, 4),
+        config.srsran_config_zig_security_algo_list(nia.ptr, nia.len, 1, &codes, codes.len),
+    );
+    try std.testing.expectEqualSlices(u32, &.{ 3, 1, 0, 2 }, &codes);
+
+    const unknown = "nia1,bogus,nia2";
+    try std.testing.expectEqual(
+        @as(usize, 3),
+        config.srsran_config_zig_security_algo_list(unknown.ptr, unknown.len, 1, &codes, codes.len),
+    );
+    try std.testing.expectEqualSlices(u32, &.{ 1, 0, 2, 0 }, &codes);
+
+    try std.testing.expectEqual(
+        @as(usize, 0),
+        config.srsran_config_zig_security_algo_list("", 0, 0, &codes, codes.len),
+    );
+    try std.testing.expectEqualSlices(u32, &.{ 0, 0, 0, 0 }, &codes);
+}

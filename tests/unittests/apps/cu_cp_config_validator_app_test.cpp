@@ -20,6 +20,8 @@
  *
  */
 
+#include "apps/units/o_cu_cp/cu_cp/cu_cp_config_translators.h"
+#include "apps/units/o_cu_cp/cu_cp/cu_cp_unit_config.h"
 #include "apps/units/o_cu_cp/cu_cp/cu_cp_unit_config_validator.h"
 #include "srsran/ran/nr_cell_identity.h"
 #include "srsran/ran/nr_band.h"
@@ -82,6 +84,22 @@ TEST(cu_cp_config_validator_app_test, default_configuration_passes)
 {
   cu_cp_unit_config config;
   EXPECT_TRUE(validate_cu_cp_unit_config(config));
+}
+
+TEST(cu_cp_config_validator_app_test, security_preference_translation)
+{
+  cu_cp_unit_config config;
+  config.security_config.nea_preference_list = " NEA2, nea0 ,NEA3,nea1";
+  config.security_config.nia_preference_list = "NIA3, nia1, nia2";
+  const srs_cu_cp::cu_cp_configuration out_cfg = generate_cu_cp_config(config);
+  EXPECT_EQ(out_cfg.security.enc_algo_pref_list[0], security::ciphering_algorithm::nea2);
+  EXPECT_EQ(out_cfg.security.enc_algo_pref_list[1], security::ciphering_algorithm::nea0);
+  EXPECT_EQ(out_cfg.security.enc_algo_pref_list[2], security::ciphering_algorithm::nea3);
+  EXPECT_EQ(out_cfg.security.enc_algo_pref_list[3], security::ciphering_algorithm::nea1);
+  EXPECT_EQ(out_cfg.security.int_algo_pref_list[0], security::integrity_algorithm::nia3);
+  EXPECT_EQ(out_cfg.security.int_algo_pref_list[1], security::integrity_algorithm::nia1);
+  EXPECT_EQ(out_cfg.security.int_algo_pref_list[2], security::integrity_algorithm::nia2);
+  EXPECT_EQ(out_cfg.security.int_algo_pref_list[3], security::integrity_algorithm::nia0);
 }
 
 TEST(cu_cp_config_validator_app_test, amf_address_and_tai_validation)

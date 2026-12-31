@@ -88,6 +88,79 @@ pub export fn srsran_config_zig_validate_security_algos(
     return 0;
 }
 
+fn securityAlgoCode(token: []const u8, is_integrity: bool) u32 {
+    if (is_integrity) {
+        if (tokenIs(token, "nia0")) return 0;
+        if (tokenIs(token, "nia1")) return 1;
+        if (tokenIs(token, "nia2")) return 2;
+        if (tokenIs(token, "nia3")) return 3;
+        return 0;
+    }
+    if (tokenIs(token, "nea0")) return 0;
+    if (tokenIs(token, "nea1")) return 1;
+    if (tokenIs(token, "nea2")) return 2;
+    if (tokenIs(token, "nea3")) return 3;
+    return 0;
+}
+
+pub export fn srsran_config_zig_security_algo_list(
+    list: ?[*]const u8,
+    len: usize,
+    is_integrity: c_int,
+    out_codes: ?[*]u32,
+    out_cap: usize,
+) callconv(.c) usize {
+    if (out_codes) |out| {
+        var j: usize = 0;
+        while (j < out_cap) : (j += 1) out[j] = 0;
+    }
+    const data = list orelse return 0;
+
+    var token_buf: [128]u8 = undefined;
+    var token_len: usize = 0;
+    var had_nonspace = false;
+    var last_was_comma = false;
+    var idx: usize = 0;
+
+    var i: usize = 0;
+    while (i < len) : (i += 1) {
+        const raw = data[i];
+        if (isSpace(raw)) continue;
+        had_nonspace = true;
+        const ch = lowerAscii(raw);
+        if (ch == ',') {
+            if (idx < out_cap) {
+                if (out_codes) |out| {
+                    const token = token_buf[0..@min(token_len, token_buf.len)];
+                    out[idx] = if (token_len <= token_buf.len) securityAlgoCode(token, is_integrity != 0) else 0;
+                }
+            }
+            idx += 1;
+            token_len = 0;
+            last_was_comma = true;
+            continue;
+        }
+        if (token_len < token_buf.len) {
+            token_buf[token_len] = ch;
+            token_len += 1;
+        } else {
+            token_len += 1;
+        }
+        last_was_comma = false;
+    }
+
+    if (had_nonspace and (!last_was_comma or token_len > 0)) {
+        if (idx < out_cap) {
+            if (out_codes) |out| {
+                const token = token_buf[0..@min(token_len, token_buf.len)];
+                out[idx] = if (token_len <= token_buf.len) securityAlgoCode(token, is_integrity != 0) else 0;
+            }
+        }
+        idx += 1;
+    }
+    return idx;
+}
+
 pub export fn srsran_config_zig_f1u_pair_valid(has_sst: c_int, has_five_qi: c_int) callconv(.c) c_int {
     return if ((has_sst != 0) == (has_five_qi != 0)) 1 else 0;
 }
