@@ -49,7 +49,6 @@ add_library(srsran_ran
         sch/tbs_calculator.cpp
         resource_allocation/vrb_to_prb.cpp
         srs/srs_information.cpp
-        ssb/ssb_freq_position_generator.cpp
         tdd_ul_dl_config.cpp
         drx_config.cpp)
 target_link_libraries(srsran_ran srslog srsvec)
