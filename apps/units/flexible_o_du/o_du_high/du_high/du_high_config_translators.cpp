@@ -43,6 +43,9 @@
 #include "srsran/scheduler/config/scheduler_expert_config_factory.h"
 #include "srsran/scheduler/config/scheduler_expert_config_validator.h"
 #include <algorithm>
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 
 using namespace srsran;
 
@@ -951,6 +954,10 @@ std::vector<srs_du::du_cell_config> srsran::generate_du_cell_config(const du_hig
 
 static void ntn_augment_rlc_config(const ntn_config& ntn_cfg, rlc_config& rlc)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  rlc.am.tx.t_poll_retx = srsran_apps_zig_ntn_rlc_t_poll_retx(ntn_cfg.cell_specific_koffset, rlc.am.tx.t_poll_retx);
+#else
+
   if (ntn_cfg.cell_specific_koffset > 1000) {
     rlc.am.tx.t_poll_retx = std::max(rlc.am.tx.t_poll_retx, 4000);
   } else if (ntn_cfg.cell_specific_koffset > 800) {
@@ -970,6 +977,7 @@ static void ntn_augment_rlc_config(const ntn_config& ntn_cfg, rlc_config& rlc)
   } else {
     rlc.am.tx.t_poll_retx = std::max(rlc.am.tx.t_poll_retx, 50);
   }
+#endif
 }
 
 static void ntn_augment_du_srb_config(const ntn_config& ntn_cfg, std::map<srb_id_t, srs_du::du_srb_config>& srb_cfgs)
@@ -991,6 +999,53 @@ static void ntn_augment_du_qos_config(const ntn_config& ntn_cfg, std::map<five_q
 static rlc_am_config generate_du_rlc_am_config(const du_high_unit_rlc_am_config& in_cfg)
 {
   rlc_am_config out_rlc;
+#ifdef SRSRAN_USE_ZIG_APPS
+  srsran_apps_zig_du_high_rlc_am_translate_params params{};
+  params.tx_sn_field_length = in_cfg.tx.sn_field_length;
+  params.t_poll_retx        = in_cfg.tx.t_poll_retx;
+  params.max_retx_thresh    = in_cfg.tx.max_retx_thresh;
+  params.poll_pdu           = in_cfg.tx.poll_pdu;
+  params.poll_byte          = in_cfg.tx.poll_byte;
+  params.max_window         = in_cfg.tx.max_window;
+  params.queue_size         = in_cfg.tx.queue_size;
+  params.queue_size_bytes   = in_cfg.tx.queue_size_bytes;
+  params.rx_sn_field_length = in_cfg.rx.sn_field_length;
+  params.t_reassembly       = in_cfg.rx.t_reassembly;
+  params.t_status_prohibit  = in_cfg.rx.t_status_prohibit;
+  params.max_sn_per_status  = in_cfg.rx.max_sn_per_status;
+
+  srsran_apps_zig_du_high_rlc_am_translate_result result{};
+  srsran_apps_zig_translate_du_high_rlc_am_config(&params, &result);
+  switch (result.code) {
+    case 0:
+      break;
+    case 1:
+      report_error("Invalid RLC AM TX SN: SN={}\n", in_cfg.tx.sn_field_length);
+      break;
+    case 2:
+      report_error("Invalid RLC AM RX SN: SN={}\n", in_cfg.rx.sn_field_length);
+      break;
+    default:
+      report_error("Invalid RLC AM configuration\n");
+      break;
+  }
+
+  out_rlc.tx.sn_field_length = static_cast<rlc_am_sn_size>(result.tx_sn_field_length);
+  out_rlc.tx.t_poll_retx     = result.t_poll_retx;
+  out_rlc.tx.max_retx_thresh = result.max_retx_thresh;
+  out_rlc.tx.poll_pdu        = result.poll_pdu;
+  out_rlc.tx.poll_byte       = result.poll_byte;
+  out_rlc.tx.max_window      = result.max_window;
+  out_rlc.tx.queue_size      = result.queue_size;
+  out_rlc.tx.queue_size_bytes = result.queue_size_bytes;
+  out_rlc.rx.sn_field_length = static_cast<rlc_am_sn_size>(result.rx_sn_field_length);
+  out_rlc.rx.t_reassembly    = result.t_reassembly;
+  out_rlc.rx.t_status_prohibit = result.t_status_prohibit;
+  if (result.has_max_sn_per_status != 0) {
+    out_rlc.rx.max_sn_per_status = result.max_sn_per_status;
+  }
+  return out_rlc;
+#else
   // AM Config
   //<  TX SN
   if (!from_number(out_rlc.tx.sn_field_length, in_cfg.tx.sn_field_length)) {
@@ -1013,6 +1068,7 @@ static rlc_am_config generate_du_rlc_am_config(const du_high_unit_rlc_am_config&
     out_rlc.rx.max_sn_per_status = in_cfg.rx.max_sn_per_status;
   }
   return out_rlc;
+#endif
 }
 
 static std::map<five_qi_t, srs_du::du_qos_config> generate_du_qos_config(const du_high_unit_config& config)

@@ -3396,6 +3396,115 @@ pub export fn srsran_apps_zig_translate_cu_cp_qos_item(
 }
 
 // ---------------------------------------------------------------------------
+// DU-high RLC AM translation and NTN t-poll augmentation
+// ---------------------------------------------------------------------------
+
+pub const DuHighRlcAmTranslateParams = extern struct {
+    tx_sn_field_length: u32,
+    t_poll_retx: i32,
+    max_retx_thresh: u32,
+    poll_pdu: i32,
+    poll_byte: i32,
+    max_window: u32,
+    queue_size: u32,
+    queue_size_bytes: u32,
+    rx_sn_field_length: u32,
+    t_reassembly: i32,
+    t_status_prohibit: i32,
+    max_sn_per_status: u32,
+};
+
+pub const DuHighRlcAmTranslateResult = extern struct {
+    code: u32,
+    tx_sn_field_length: u32,
+    t_poll_retx: i32,
+    max_retx_thresh: u32,
+    poll_pdu: i32,
+    poll_byte: i32,
+    max_window: u32,
+    queue_size: u32,
+    queue_size_bytes: u32,
+    rx_sn_field_length: u32,
+    t_reassembly: i32,
+    t_status_prohibit: i32,
+    has_max_sn_per_status: u32,
+    max_sn_per_status: u32,
+};
+
+pub export fn srsran_apps_zig_translate_du_high_rlc_am_config(
+    params: ?*const DuHighRlcAmTranslateParams,
+    result: ?*DuHighRlcAmTranslateResult,
+) callconv(.c) void {
+    const p = params orelse return;
+    const out = result orelse return;
+    out.* = .{
+        .code = 0,
+        .tx_sn_field_length = 0,
+        .t_poll_retx = 0,
+        .max_retx_thresh = 0,
+        .poll_pdu = 0,
+        .poll_byte = 0,
+        .max_window = 0,
+        .queue_size = 0,
+        .queue_size_bytes = 0,
+        .rx_sn_field_length = 0,
+        .t_reassembly = 0,
+        .t_status_prohibit = 0,
+        .has_max_sn_per_status = 0,
+        .max_sn_per_status = 0,
+    };
+    if (p.tx_sn_field_length != 12 and p.tx_sn_field_length != 18) {
+        out.code = 1;
+        return;
+    }
+    out.tx_sn_field_length = p.tx_sn_field_length;
+    out.t_poll_retx = p.t_poll_retx;
+    out.max_retx_thresh = p.max_retx_thresh;
+    out.poll_pdu = p.poll_pdu;
+    out.poll_byte = p.poll_byte;
+    out.max_window = p.max_window;
+    out.queue_size = p.queue_size;
+    out.queue_size_bytes = p.queue_size_bytes;
+
+    if (p.rx_sn_field_length != 12 and p.rx_sn_field_length != 18) {
+        out.code = 2;
+        return;
+    }
+    out.rx_sn_field_length = p.rx_sn_field_length;
+    out.t_reassembly = p.t_reassembly;
+    out.t_status_prohibit = p.t_status_prohibit;
+    if (p.max_sn_per_status != 0) {
+        out.has_max_sn_per_status = 1;
+        out.max_sn_per_status = p.max_sn_per_status;
+    }
+}
+
+pub export fn srsran_apps_zig_ntn_rlc_t_poll_retx(
+    cell_specific_koffset: u32,
+    existing: i32,
+) callconv(.c) i32 {
+    var floor: i32 = 50;
+    if (cell_specific_koffset > 1000) {
+        floor = 4000;
+    } else if (cell_specific_koffset > 800) {
+        floor = 2000;
+    } else if (cell_specific_koffset > 500) {
+        floor = 2000;
+    } else if (cell_specific_koffset > 300) {
+        floor = 1000;
+    } else if (cell_specific_koffset > 200) {
+        floor = 800;
+    } else if (cell_specific_koffset > 100) {
+        floor = 400;
+    } else if (cell_specific_koffset > 50) {
+        floor = 200;
+    } else if (cell_specific_koffset > 10) {
+        floor = 100;
+    }
+    return if (existing > floor) existing else floor;
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

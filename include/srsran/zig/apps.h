@@ -958,6 +958,44 @@ void srsran_apps_zig_translate_cu_cp_qos_item(
     const srsran_apps_zig_cu_cp_qos_item_params* params,
     srsran_apps_zig_cu_cp_qos_item_result*       result);
 
+/* DU-high RLC AM translation and NTN t-poll augmentation. */
+typedef struct {
+    uint32_t tx_sn_field_length;
+    int32_t  t_poll_retx;
+    uint32_t max_retx_thresh;
+    int32_t  poll_pdu;
+    int32_t  poll_byte;
+    uint32_t max_window;
+    uint32_t queue_size;
+    uint32_t queue_size_bytes;
+    uint32_t rx_sn_field_length;
+    int32_t  t_reassembly;
+    int32_t  t_status_prohibit;
+    uint32_t max_sn_per_status;
+} srsran_apps_zig_du_high_rlc_am_translate_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t tx_sn_field_length;
+    int32_t  t_poll_retx;
+    uint32_t max_retx_thresh;
+    int32_t  poll_pdu;
+    int32_t  poll_byte;
+    uint32_t max_window;
+    uint32_t queue_size;
+    uint32_t queue_size_bytes;
+    uint32_t rx_sn_field_length;
+    int32_t  t_reassembly;
+    int32_t  t_status_prohibit;
+    uint32_t has_max_sn_per_status;
+    uint32_t max_sn_per_status;
+} srsran_apps_zig_du_high_rlc_am_translate_result;
+
+void srsran_apps_zig_translate_du_high_rlc_am_config(
+    const srsran_apps_zig_du_high_rlc_am_translate_params* params,
+    srsran_apps_zig_du_high_rlc_am_translate_result*       result);
+int32_t srsran_apps_zig_ntn_rlc_t_poll_retx(uint32_t cell_specific_koffset, int32_t existing);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 

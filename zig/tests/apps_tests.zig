@@ -1935,3 +1935,62 @@ test "M11 CU-CP QoS item translation" {
     apps.srsran_apps_zig_translate_cu_cp_qos_item(&p, &r);
     try std.testing.expectEqual(@as(u32, 5), r.code);
 }
+
+test "M11 DU-high RLC AM translation and NTN t-poll" {
+    const polls = [_][2]u32{
+        .{ 0, 50 },      .{ 10, 50 },     .{ 11, 100 },   .{ 50, 100 },   .{ 51, 200 },
+        .{ 100, 200 },   .{ 101, 400 },   .{ 200, 400 },  .{ 201, 800 },  .{ 300, 800 },
+        .{ 301, 1000 },  .{ 500, 1000 },  .{ 501, 2000 }, .{ 800, 2000 }, .{ 801, 2000 },
+        .{ 1000, 2000 }, .{ 1001, 4000 },
+    };
+    for (polls) |p| {
+        try std.testing.expectEqual(@as(i32, @intCast(p[1])), apps.srsran_apps_zig_ntn_rlc_t_poll_retx(p[0], 0));
+    }
+    try std.testing.expectEqual(@as(i32, 5000), apps.srsran_apps_zig_ntn_rlc_t_poll_retx(1001, 5000));
+
+    var p = apps.DuHighRlcAmTranslateParams{
+        .tx_sn_field_length = 18,
+        .t_poll_retx = 45,
+        .max_retx_thresh = 8,
+        .poll_pdu = 64,
+        .poll_byte = 1000,
+        .max_window = 32,
+        .queue_size = 4096,
+        .queue_size_bytes = 4096 * 1507,
+        .rx_sn_field_length = 18,
+        .t_reassembly = 100,
+        .t_status_prohibit = 10,
+        .max_sn_per_status = 0,
+    };
+    var r: apps.DuHighRlcAmTranslateResult = undefined;
+    apps.srsran_apps_zig_translate_du_high_rlc_am_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 0), r.code);
+    try std.testing.expectEqual(@as(u32, 18), r.tx_sn_field_length);
+    try std.testing.expectEqual(@as(i32, 45), r.t_poll_retx);
+    try std.testing.expectEqual(@as(u32, 8), r.max_retx_thresh);
+    try std.testing.expectEqual(@as(i32, 64), r.poll_pdu);
+    try std.testing.expectEqual(@as(i32, 1000), r.poll_byte);
+    try std.testing.expectEqual(@as(u32, 32), r.max_window);
+    try std.testing.expectEqual(@as(u32, 4096), r.queue_size);
+    try std.testing.expectEqual(@as(u32, 4096 * 1507), r.queue_size_bytes);
+    try std.testing.expectEqual(@as(u32, 18), r.rx_sn_field_length);
+    try std.testing.expectEqual(@as(i32, 100), r.t_reassembly);
+    try std.testing.expectEqual(@as(i32, 10), r.t_status_prohibit);
+    try std.testing.expectEqual(@as(u32, 0), r.has_max_sn_per_status);
+
+    p.max_sn_per_status = 131072;
+    p.rx_sn_field_length = 12;
+    apps.srsran_apps_zig_translate_du_high_rlc_am_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 0), r.code);
+    try std.testing.expectEqual(@as(u32, 1), r.has_max_sn_per_status);
+    try std.testing.expectEqual(@as(u32, 131072), r.max_sn_per_status);
+    try std.testing.expectEqual(@as(u32, 12), r.rx_sn_field_length);
+
+    p.tx_sn_field_length = 16;
+    apps.srsran_apps_zig_translate_du_high_rlc_am_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 1), r.code);
+    p.tx_sn_field_length = 18;
+    p.rx_sn_field_length = 6;
+    apps.srsran_apps_zig_translate_du_high_rlc_am_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 2), r.code);
+}

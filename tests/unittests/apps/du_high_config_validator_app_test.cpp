@@ -20,7 +20,9 @@
  *
  */
 
+#include "apps/units/flexible_o_du/o_du_high/du_high/du_high_config_translators.h"
 #include "apps/units/flexible_o_du/o_du_high/du_high/du_high_config_validator.h"
+#include "srsran/du/du_high/du_high_configuration.h"
 #include "srsran/ran/prach/prach_configuration.h"
 #include <gtest/gtest.h>
 
@@ -563,4 +565,55 @@ TEST(du_high_config_validator_app_test, pucch_resource_validation)
   du_high_unit_config config = make_valid_du_high_config();
   config.cells_cfg[0].cell.pucch_cfg.res_set_size = 50;
   EXPECT_FALSE(validate_du_high_config(config));
+}
+
+
+TEST(du_high_config_translator_app_test, rlc_am_and_ntn_translation)
+{
+  du_high_unit_config config = make_valid_tdd_config();
+  config.cells_cfg[0].cell.sector_id = 0;
+  config.metrics.layers_cfg.enable_rlc = true;
+  config.metrics.du_report_period = 500;
+  config.srb_cfg[srb_id_t::srb1].rlc = make_valid_du_high_rlc_am();
+  config.srb_cfg[srb_id_t::srb1].rlc.rx.max_sn_per_status = 4096;
+  config.qos_cfg = {make_valid_du_high_qos()};
+
+  srs_du::du_high_configuration du_cfg{};
+  generate_du_high_config(du_cfg, config);
+
+  const rlc_config& srb_rlc = du_cfg.ran.srbs.at(srb_id_t::srb1).rlc;
+  EXPECT_EQ(srb_rlc.mode, rlc_mode::am);
+  EXPECT_EQ(srb_rlc.am.tx.sn_field_length, rlc_am_sn_size::size18bits);
+  EXPECT_EQ(srb_rlc.am.tx.pdcp_sn_len, pdcp_sn_size::size12bits);
+  EXPECT_EQ(srb_rlc.am.tx.t_poll_retx, 45);
+  EXPECT_EQ(srb_rlc.am.tx.max_retx_thresh, 8U);
+  EXPECT_EQ(srb_rlc.am.tx.poll_pdu, 64);
+  EXPECT_EQ(srb_rlc.am.tx.poll_byte, 1000);
+  EXPECT_EQ(srb_rlc.am.tx.queue_size, 4096U);
+  EXPECT_EQ(srb_rlc.am.tx.queue_size_bytes, 4096U * 1507U);
+  EXPECT_EQ(srb_rlc.am.rx.sn_field_length, rlc_am_sn_size::size18bits);
+  EXPECT_EQ(srb_rlc.am.rx.t_reassembly, 100);
+  EXPECT_EQ(srb_rlc.am.rx.t_status_prohibit, 0);
+  ASSERT_TRUE(srb_rlc.am.rx.max_sn_per_status.has_value());
+  EXPECT_EQ(srb_rlc.am.rx.max_sn_per_status.value(), 4096U);
+
+  const rlc_config& qos_rlc = du_cfg.ran.qos.at(uint_to_five_qi(9)).rlc;
+  EXPECT_EQ(qos_rlc.mode, rlc_mode::am);
+  EXPECT_EQ(qos_rlc.metrics_period, timer_duration{std::chrono::milliseconds{500}});
+  EXPECT_EQ(qos_rlc.am.tx.sn_field_length, rlc_am_sn_size::size18bits);
+  EXPECT_FALSE(qos_rlc.am.rx.max_sn_per_status.has_value());
+}
+
+TEST(du_high_config_translator_app_test, ntn_t_poll_augmentation)
+{
+  du_high_unit_config config = make_valid_tdd_config();
+  config.cells_cfg[0].cell.sector_id = 0;
+  config.cells_cfg[0].cell.ntn_cfg.emplace();
+  config.cells_cfg[0].cell.ntn_cfg->cell_specific_koffset = 1001;
+
+  srs_du::du_high_configuration du_cfg{};
+  generate_du_high_config(du_cfg, config);
+  for (const auto& srb : du_cfg.ran.srbs) {
+    EXPECT_GE(srb.second.rlc.am.tx.t_poll_retx, 4000);
+  }
 }
