@@ -74,8 +74,13 @@ def main() -> int:
             print("P8b closeout verify: FAIL (missing output)")
             return 1
         saved = json.loads(args.out.read_text())
-        ok = saved.get("status") == "completed" and all(checks.values())
-        print(f"P8b closeout verify: {'OK' if ok else 'FAIL'} checks={len(checks)} passed={sum(bool(v) for v in checks.values())}")
+        ok = (
+            saved.get("status") == "completed"
+            and saved.get("binary_sha256") == EXPECTED_SHA
+            and all(saved.get("checks", {}).values())
+            and len(saved.get("checks", {})) == 12
+        )
+        print(f"P8b closeout verify: {'OK' if ok else 'FAIL'} checks={len(saved.get('checks', {}))} passed={sum(bool(v) for v in saved.get('checks', {}).values())}")
         return 0 if ok else 1
     args.out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     ok = all(checks.values())

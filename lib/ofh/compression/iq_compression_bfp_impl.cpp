@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 #include "packing_utils_generic.h"
 #include "srsran/ofh/compression/compression_properties.h"
 #include "srsran/srsvec/dot_prod.h"
@@ -60,6 +63,14 @@ void iq_compression_bfp_impl::compress_prb_generic(span<uint8_t>       comp_prb_
                                                    span<const int16_t> input_quantized,
                                                    unsigned            data_width)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  const int32_t status = srsran_ofh_zig_bfp_compress_prb(comp_prb_buffer.data(),
+                                                         static_cast<uint32_t>(comp_prb_buffer.size()),
+                                                         input_quantized.data(),
+                                                         static_cast<uint32_t>(input_quantized.size()),
+                                                         data_width);
+  srsran_assert(status == 1, "Zig OFH BFP compress_prb failed with status {}", status);
+#else
   // Determine maximum absolute value and the exponent.
   const auto* start_it = input_quantized.begin();
   const auto* max_it   = std::max_element(start_it, start_it + NOF_SAMPLES_PER_PRB);
@@ -82,6 +93,7 @@ void iq_compression_bfp_impl::compress_prb_generic(span<uint8_t>       comp_prb_
 
   bit_buffer buffer = bit_buffer::from_bytes(comp_prb_buffer);
   pack_bytes(buffer, compressed_samples, data_width);
+#endif
 }
 
 void iq_compression_bfp_impl::compress(span<uint8_t>                buffer,
@@ -117,6 +129,14 @@ void iq_compression_bfp_impl::decompress_prb_generic(span<cbf16_t>       output,
                                                      const quantizer&    q_in,
                                                      unsigned            data_width)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  const int32_t status = srsran_ofh_zig_bfp_decompress_prb(reinterpret_cast<uint16_t*>(output.data()),
+                                                           static_cast<uint32_t>(output.size() * 2U),
+                                                           comp_prb.data(),
+                                                           static_cast<uint32_t>(comp_prb.size()),
+                                                           data_width);
+  srsran_assert(status == 1, "Zig OFH BFP decompress_prb failed with status {}", status);
+#else
   // Quantizer.
   quantizer q_out(Q_BIT_WIDTH);
 
@@ -136,6 +156,7 @@ void iq_compression_bfp_impl::decompress_prb_generic(span<cbf16_t>       output,
     float scaled_im = q_out.to_float(im * scaler);
     output[i]       = {scaled_re, scaled_im};
   }
+#endif
 }
 
 void iq_compression_bfp_impl::decompress(span<cbf16_t>                iq_data,

@@ -390,3 +390,34 @@ test "M10 OFH reception window, timing and RU validation helpers" {
     try std.testing.expectEqual(@as(i32, 3), ofh.srsran_ofh_zig_ru_ofh_validate_sector(&types, &widths, 1, &bad_eaxcs, 2, &bad));
     try std.testing.expectEqual(@as(u32, 32), bad);
 }
+
+test "M12 P9a OFH BFP per-PRB compress and decompress" {
+    var input_zero: [24]i16 = @splat(0);
+    var out_buf: [28]u8 = @splat(0xAA);
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_bfp_compress_prb(null, out_buf.len, &input_zero, input_zero.len, 8));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_bfp_compress_prb(&out_buf, 10, &input_zero, input_zero.len, 8));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_bfp_compress_prb(&out_buf, 25, &input_zero, input_zero.len, 0));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_bfp_compress_prb(&out_buf, 25, &input_zero, input_zero.len, 8));
+    try std.testing.expectEqual(@as(u8, 0), out_buf[0]);
+    for (out_buf[1..25]) |b| try std.testing.expectEqual(@as(u8, 0), b);
+    try std.testing.expectEqual(@as(u8, 0xAA), out_buf[25]);
+
+    var input_one = input_zero;
+    input_one[0] = 32767;
+    var out_one: [25]u8 = @splat(0);
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_bfp_compress_prb(&out_one, out_one.len, &input_one, input_one.len, 8));
+    try std.testing.expectEqual(@as(u8, 8), out_one[0]);
+    try std.testing.expectEqual(@as(u8, 127), out_one[1]);
+    for (out_one[2..25]) |b| try std.testing.expectEqual(@as(u8, 0), b);
+
+    var dec_zero: [24]u16 = @splat(0xAAAA);
+    const comp_zero: [25]u8 = @splat(0);
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_bfp_decompress_prb(null, dec_zero.len, &comp_zero, comp_zero.len, 8));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_bfp_decompress_prb(&dec_zero, dec_zero.len, &comp_zero, comp_zero.len, 8));
+    for (dec_zero) |v| try std.testing.expectEqual(@as(u16, 0), v);
+
+    var dec_one: [24]u16 = @splat(0);
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_bfp_decompress_prb(&dec_one, dec_one.len, &out_one, out_one.len, 8));
+    try std.testing.expect(dec_one[0] != 0);
+    for (dec_one[2..24]) |v| try std.testing.expectEqual(@as(u16, 0), v);
+}

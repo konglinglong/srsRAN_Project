@@ -68,6 +68,94 @@ pub export fn srsran_ofh_zig_bfp_determine_exponent(sample: u32, data_width: u32
     return @intCast(max_shift - raw_exp);
 }
 
+const ofh_nof_samples_per_prb: u32 = 24;
+const ofh_nof_subcarriers_per_rb: u32 = 12;
+const ofh_bfp_q_gain: f32 = 32767.0;
+
+fn ofhFloatToBf16Bits(value: f32) u16 {
+    const bits: u32 = @bitCast(value);
+    const rounded: u32 = bits +% 0x7fff +% ((bits >> 16) & 1);
+    return @intCast(rounded >> 16);
+}
+
+fn ofhSignExtend(value: i32, bit_width: u32) i32 {
+    const mask: u32 = (@as(u32, 1) << @intCast(bit_width)) - 1;
+    const sign_mask: u32 = @as(u32, 1) << @intCast(bit_width - 1);
+    var masked: u32 = @as(u32, @bitCast(value)) & mask;
+    if ((masked & sign_mask) != 0) {
+        masked |= ~mask;
+    }
+    return @bitCast(masked);
+}
+
+pub export fn srsran_ofh_zig_bfp_compress_prb(
+    out: ?[*]u8,
+    out_len: u32,
+    input: ?[*]const i16,
+    input_len: u32,
+    data_width: u32,
+) callconv(.c) i32 {
+    if (out == null or input == null or data_width == 0 or data_width > 16) return 0;
+    if (input_len < ofh_nof_samples_per_prb) return 0;
+    const prb_size: u32 = 1 + (ofh_nof_samples_per_prb * data_width + 7) / 8;
+    if (out_len < prb_size) return 0;
+
+    var max_v: i32 = input.?[0];
+    var min_v: i32 = input.?[0];
+    var i: u32 = 1;
+    while (i < ofh_nof_samples_per_prb) : (i += 1) {
+        const v: i32 = input.?[i];
+        if (v > max_v) max_v = v;
+        if (v < min_v) min_v = v;
+    }
+    const abs_max: u32 = @intCast(if (max_v < 0) -max_v else max_v);
+    const abs_min_raw: u32 = @intCast(if (min_v < 0) -min_v else min_v);
+    const abs_min_minus1: u32 = if (abs_min_raw > 0) abs_min_raw - 1 else 0;
+    const max_abs: u32 = @max(abs_max, abs_min_minus1);
+    const exponent_i: i32 = srsran_ofh_zig_bfp_determine_exponent(max_abs, data_width);
+    if (exponent_i < 0) return 0;
+    const exponent: u32 = @intCast(exponent_i);
+    if (exponent >= 16) return 0;
+    out.?[0] = @intCast(exponent);
+
+    var samples: [ofh_nof_samples_per_prb]i16 = undefined;
+    i = 0;
+    while (i < ofh_nof_samples_per_prb) : (i += 1) {
+        samples[i] = input.?[i] >> @intCast(exponent);
+    }
+    return if (srsran_ofh_zig_pack_bits(out.? + 1, out_len - 1, &samples, ofh_nof_samples_per_prb, data_width) == 1) 1 else 0;
+}
+
+pub export fn srsran_ofh_zig_bfp_decompress_prb(
+    out: ?[*]u16,
+    out_len: u32,
+    comp_prb: ?[*]const u8,
+    comp_prb_len: u32,
+    data_width: u32,
+) callconv(.c) i32 {
+    if (out == null or comp_prb == null or data_width == 0 or data_width > 16) return 0;
+    if (out_len < ofh_nof_subcarriers_per_rb * 2) return 0;
+    const prb_size: u32 = 1 + (ofh_nof_samples_per_prb * data_width + 7) / 8;
+    if (comp_prb_len < prb_size) return 0;
+    const exponent: u32 = comp_prb.?[0];
+    if (exponent >= 16) return 0;
+    const scaler: i32 = @as(i32, 1) << @intCast(exponent);
+    var i: u32 = 0;
+    while (i < ofh_nof_subcarriers_per_rb) : (i += 1) {
+        const read_pos: u32 = i * data_width * 2;
+        const re_raw: i32 = srsran_ofh_zig_unpack_bits(comp_prb.? + 1, comp_prb_len - 1, read_pos, data_width);
+        const im_raw: i32 = srsran_ofh_zig_unpack_bits(comp_prb.? + 1, comp_prb_len - 1, read_pos + data_width, data_width);
+        if (re_raw < 0 or im_raw < 0) return 0;
+        const re: i32 = ofhSignExtend(re_raw, data_width);
+        const im: i32 = ofhSignExtend(im_raw, data_width);
+        const re_scaled: f32 = @as(f32, @floatFromInt(re * scaler)) / ofh_bfp_q_gain;
+        const im_scaled: f32 = @as(f32, @floatFromInt(im * scaler)) / ofh_bfp_q_gain;
+        out.?[i * 2] = ofhFloatToBf16Bits(re_scaled);
+        out.?[i * 2 + 1] = ofhFloatToBf16Bits(im_scaled);
+    }
+    return 1;
+}
+
 pub export fn srsran_ofh_zig_prb_data_size(compr_type: u32, data_width: u32) callconv(.c) i32 {
     if (data_width > 16) return -1;
     const base: u32 = data_width * 3;

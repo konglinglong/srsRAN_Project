@@ -29,6 +29,18 @@ int32_t srsran_ofh_zig_unpack_bits(const uint8_t* data,
 /* Returns the BFP exponent for a sample and bit width, or -1 on invalid arguments. */
 int32_t srsran_ofh_zig_bfp_determine_exponent(uint32_t sample, uint32_t data_width);
 
+/* BFP per-PRB compression/decompression (O-RAN.WG4.CUS Annex A.1.2/A.1.3). Return 1 on success, 0 on error. */
+int32_t srsran_ofh_zig_bfp_compress_prb(uint8_t*       out,
+                                        uint32_t       out_len,
+                                        const int16_t* input,
+                                        uint32_t       input_len,
+                                        uint32_t       data_width);
+int32_t srsran_ofh_zig_bfp_decompress_prb(uint16_t*      out,
+                                          uint32_t       out_len,
+                                          const uint8_t* comp_prb,
+                                          uint32_t       comp_prb_len,
+                                          uint32_t       data_width);
+
 /* Returns number of bytes for one PRB (fragment calculator definition), or -1 on invalid arguments. */
 int32_t srsran_ofh_zig_prb_data_size(uint32_t compr_type, uint32_t data_width);
 
