@@ -1,0 +1,71 @@
+M7 validation summary (code commits cdf44cf, fc38646, b5090b4, eaa0fce, 0d2a29a, 972a455, dacf8ce, 86b5bc8)
+
+Zig test declarations: 177 tests
+  srsvec 44 + support 17 + srslog 8 + pcap 4 + config 4 + ran 17 + fapi 13 + proto 63 + up 7
+  ./scripts/zig-fast.sh build test-fast: exit 0
+
+1. ./scripts/zig-fast.sh build test
+   196/196 CTest passed (exit 0)
+
+2. M7 related CTest
+   ctest --test-dir build-zig/cmake-test \
+     -L '^(pdcp|rlc|gtpu|nru|psup|gateways|rohc|cu_up)$' \
+     --output-on-failure -j 8
+   597/597 passed
+   Label counts: pdcp=235, rlc=265, gtpu=36, nru=28, psup=6, gateways=3, rohc=6, cu_up=18 (tsan=27)
+   ctest --test-dir build-zig/cmake-test -R '^f1u_' --output-on-failure -j 8
+   43/43 passed
+   Total: 640/640 passed.
+
+3. Direct execution of 52 built M7 gtest executables (final binaries)
+   all 52 executables exited 0 (PDCP 11, RLC 12, SDAP 3, GTP-U 9, NR-U 1, PSUP 1,
+   F1-U split/local/bearer 6, gateways 3, ROHC 2, CU-UP 4); output archived at
+   results_zmq/m7_final1/m7_direct_exec.txt.
+
+4. User-plane performance benchmarks (taskset CPU 15, Zig ON vs full C++ fallback)
+   results_zmq/m7_final1/m7_bench_zig.txt
+   results_zmq/m7_final1/m7_bench_cpp_fallback.txt
+   results_zmq/m7_final1/m7_benchmarks_summary.txt
+   - PDCP RX median: Zig 4016.6 Mbps, C++ fallback 6655.5 Mbps
+   - PDCP TX median: Zig 12996.1 Mbps, C++ fallback 5051.2 Mbps
+   - RLC AM RX in-order median latency: Zig 300 ns, C++ fallback 292 ns; throughput 40.0 Gbps
+   - RLC AM TX median latency: Zig 301 ns, C++ fallback 282 ns; throughput 39.9 Gbps
+   - RLC AM reorder cases and rlc_handle_status_report also completed successfully.
+
+5. ./scripts/zig-fast.sh build gnb
+   exit 0
+
+6. ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu
+   exit 0
+
+7. C++ fallback build (all ENABLE_ZIG_*=OFF: SUPPORT/SRSLOG/PCAP/CONFIG/RAN/FAPI/PROTO/UP)
+   targets srsran_pcap srsran_pdcp srsran_rlc srsran_sdap srsran_gtpu srsran_nru
+   srsran_psup srsran_f1u_cu_up srsran_f1u_du srsran_gateway srsran_rohc srsran_cu_up:
+   exit 0
+   Fallback PDCP/RLC benchmark targets pdcp_tx_benchmark pdcp_rx_benchmark
+   rlc_am_rx_benchmark rlc_am_tx_benchmark: exit 0
+   Note: commit dacf8ce restores the C++ pcap fallback pointer casts needed by this build.
+
+8. ZeroMQ smoke (results_zmq/m7_final1/zmq/)
+   配置：GNB_CONFIG_NAME=gnb_zmq_info.yaml, UE_CONFIG_NAME=ue_zmq.conf, SKIP_CORE=1
+   RACH Complete, RRC Connected, PDU Session 10.45.1.2, RRC NR reconfiguration successful
+   UE->gateway 5/5 0% loss; host->UE 5/5 0% loss; UE->host 5/5 0% loss
+   iPerf3 uplink UDP 10 Mbps: receiver 9.95 Mbps, 0/8632 lost (0%)
+   iPerf3 uplink TCP: receiver 66.0 Mbps
+   iPerf3 downlink UDP 10 Mbps: receiver 9.94 Mbps, 0/8632 lost (0%)
+   iPerf3 uplink UDP 3 Mbps capacity: receiver 2.98 Mbps, 0/2590 lost (0%)
+   PUSCH full info log: crc=OK 14058, crc=KO 0 (gnb_pusch_crc_summary.txt)
+   Evidence: results_zmq/m7_final1/zmq/ (gnb_info.log.gz, gnb_info.log tail, ue.log,
+   ping_*.txt, iperf3_*.log, run_stdout.log, gnb_zmq_info.yaml)
+
+9. Dual B210 RF gate (results_b210_m7_attempt3/)
+   B210 jiagui_11 (gNB) and jiagui_22 (srsUE) completed UHD initialization.
+   attempts 1 and 2: UE started before gNB RF/cell ready; waited 120 s without RACH (logs retained).
+   attempt 3 (gNB startup wait 18 s):
+   - Random Access Complete, RRC Connected, PDU Session Establishment successful (IP 10.45.1.2),
+     RRC NR reconfiguration successful.
+   - UE->GW ping: 5/5 0% loss (extended 10/10 0% loss).
+   - host->UE ping: 5/5 0% loss (extended 10/10 0% loss).
+   - gNB "Real-time failure" count: 0.
+   Evidence: results_b210_m7_attempt3/ (gnb_stdout.log, gnb_b210.log, ue_stdout.log,
+   ping_*.log, run_stdout.log, run_b210_local_m7.sh, config copies).
