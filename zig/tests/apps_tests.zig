@@ -1398,3 +1398,58 @@ test "M11 DU high PRACH and NTN configuration validation" {
     try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_ntn_config(1, 1, 0, 0, 0, 0, 0));
     try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_ntn_config(0, 0, 0, 0, 0, 0, 0));
 }
+
+test "M11 DU high cell aggregation validation" {
+    var common = apps.DuHighCellCommonParams{
+        .tac_ref = 7,
+        .tac = 7,
+        .has_sector_id = 1,
+        .sector_id = 16383,
+        .gnb_id_id = 411,
+        .gnb_id_bit_length = 22,
+        .ra_resp_window = 1,
+        .common_scs = 0,
+        .is_unlicensed = 0,
+    };
+    var common_res: apps.DuHighCellCommonResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_cell_common(&common, &common_res));
+    common.tac = 8;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_cell_common(&common, &common_res));
+    try std.testing.expectEqual(@as(u32, 1), common_res.code);
+    common.tac = 7;
+    common.sector_id = 16384;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_cell_common(&common, &common_res));
+    try std.testing.expectEqual(@as(u32, 2), common_res.code);
+    common.sector_id = 16383;
+    common.ra_resp_window = 11;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_cell_common(&common, &common_res));
+    try std.testing.expectEqual(@as(u32, 3), common_res.code);
+    try std.testing.expectEqual(@as(u32, 11), common_res.ra_resp_window_ms);
+    try std.testing.expectEqual(@as(u32, 10), common_res.max_ra_resp_window_ms);
+    common.ra_resp_window = 41;
+    common.is_unlicensed = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_cell_common(&common, &common_res));
+    try std.testing.expectEqual(@as(u32, 3), common_res.code);
+    try std.testing.expectEqual(@as(u32, 40), common_res.max_ra_resp_window_ms);
+
+    var a = apps.DuHighCellPairParams{
+        .dl_f_ref_arfcn = 643264,
+        .pci = 1,
+        .has_sector_id = 1,
+        .sector_id = 0,
+        .plmn = "00101",
+        .plmn_len = 5,
+        .has_prach_frequency_start = 1,
+        .prach_frequency_start = 0,
+        .prach_root_sequence_index = 1,
+    };
+    var b = a;
+    var pair_res: apps.DuHighCellPairResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_cell_pair(&a, &b, &pair_res));
+    try std.testing.expectEqual(@as(u32, 5), pair_res.warning_flags);
+    try std.testing.expectEqual(@as(u32, 2), pair_res.error_flags);
+    b.dl_f_ref_arfcn = 620000;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_cell_pair(&a, &b, &pair_res));
+    try std.testing.expectEqual(@as(u32, 0), pair_res.warning_flags);
+    try std.testing.expectEqual(@as(u32, 0), pair_res.error_flags);
+}

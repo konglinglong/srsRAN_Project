@@ -1992,6 +1992,95 @@ static bool validate_cell_unit_config(const du_high_unit_cell_config& config)
   return validate_base_cell_unit_config(config.cell);
 }
 
+#ifdef SRSRAN_USE_ZIG_APPS
+/// Validates the given list of cell application configuration. Returns true on success, otherwise false.
+static bool validate_cells_unit_config(span<const du_high_unit_cell_config> config, const gnb_id_t& gnb_id)
+{
+  tac_t tac = config[0].cell.tac;
+  for (const auto& cell : config) {
+    if (!validate_cell_unit_config(cell)) {
+      return false;
+    }
+    const auto band          = cell.cell.band.value_or(band_helper::get_band_from_dl_arfcn(cell.cell.dl_f_ref_arfcn));
+    const bool is_unlicensed = band_helper::is_unlicensed_band(band);
+
+    srsran_apps_zig_du_high_cell_common_params params{};
+    params.tac_ref               = tac;
+    params.tac                   = cell.cell.tac;
+    params.has_sector_id         = cell.cell.sector_id.has_value() ? 1U : 0U;
+    params.sector_id             = cell.cell.sector_id.value_or(0);
+    params.gnb_id_id             = gnb_id.id;
+    params.gnb_id_bit_length     = gnb_id.bit_length;
+    params.ra_resp_window        = cell.cell.prach_cfg.ra_resp_window.value();
+    params.common_scs            = static_cast<uint32_t>(cell.cell.common_scs);
+    params.is_unlicensed         = is_unlicensed ? 1U : 0U;
+    srsran_apps_zig_du_high_cell_common_result result{};
+    if (srsran_apps_zig_validate_du_high_cell_common(&params, &result) != 0) {
+      continue;
+    }
+    if (result.code == 1) {
+      fmt::print("The TAC must be the same for all cells\n");
+    } else if (result.code == 2) {
+      fmt::print("Invalid Sector ID {}, for a gNB Id of {} bits\n", cell.cell.sector_id.value(), gnb_id.bit_length);
+    } else if (result.code == 3) {
+      fmt::print("RA Response Window ({}sl -> {}ms) must be smaller than {}ms in {} bands.\n",
+                 cell.cell.prach_cfg.ra_resp_window,
+                 result.ra_resp_window_ms,
+                 result.max_ra_resp_window_ms,
+                 is_unlicensed ? "unlicensed" : "licensed");
+    }
+    return false;
+  }
+
+  auto make_pair_params = [](const du_high_unit_cell_config& cell) {
+    srsran_apps_zig_du_high_cell_pair_params p{};
+    p.dl_f_ref_arfcn                  = cell.cell.dl_f_ref_arfcn;
+    p.pci                             = cell.cell.pci;
+    p.has_sector_id                   = cell.cell.sector_id.has_value() ? 1U : 0U;
+    p.sector_id                       = cell.cell.sector_id.value_or(0);
+    p.plmn                            = cell.cell.plmn.data();
+    p.plmn_len                        = static_cast<uint32_t>(cell.cell.plmn.size());
+    p.has_prach_frequency_start       = cell.cell.prach_cfg.prach_frequency_start.has_value() ? 1U : 0U;
+    p.prach_frequency_start           = cell.cell.prach_cfg.prach_frequency_start.value_or(0);
+    p.prach_root_sequence_index       = cell.cell.prach_cfg.prach_root_sequence_index;
+    return p;
+  };
+
+  for (const auto* it = config.begin(); it != config.end(); ++it) {
+    for (const auto* it2 = it + 1; it2 != config.end(); ++it2) {
+      const auto& cell1 = *it;
+      const auto& cell2 = *it2;
+      auto        a     = make_pair_params(cell1);
+      auto        b     = make_pair_params(cell2);
+      srsran_apps_zig_du_high_cell_pair_result result{};
+      if (srsran_apps_zig_validate_du_high_cell_pair(&a, &b, &result) == 0) {
+        return false;
+      }
+      if ((result.warning_flags & 1U) != 0) {
+        fmt::print("Warning: two cells with the same DL ARFCN (i.e., {}) have the same PCI (i.e., {}).\n",
+                   cell1.cell.dl_f_ref_arfcn,
+                   cell1.cell.pci);
+      }
+      if ((result.error_flags & 2U) != 0) {
+        fmt::print("Error: two cells with the same PLMN (i.e., {}) and cell ID (i.e., {})\n",
+                   cell1.cell.plmn,
+                   cell1.cell.sector_id);
+        return false;
+      }
+      if ((result.warning_flags & 4U) != 0) {
+        fmt::print("Warning: cells with PCI {} and {} with the same DL ARFCN (i.e., {}) have the same PRACH root "
+                   "sequence index (i.e., {}).\n",
+                   cell1.cell.pci,
+                   cell2.cell.pci,
+                   cell1.cell.dl_f_ref_arfcn,
+                   cell1.cell.prach_cfg.prach_root_sequence_index);
+      }
+    }
+  }
+
+  return true;
+}
+#else
 /// Validates the given list of cell application configuration. Returns true on success, otherwise false.
 static bool validate_cells_unit_config(span<const du_high_unit_cell_config> config, const gnb_id_t& gnb_id)
 {
@@ -2064,6 +2153,7 @@ static bool validate_cells_unit_config(span<const du_high_unit_cell_config> conf
 
   return true;
 }
+#endif
 
 #ifdef SRSRAN_USE_ZIG_APPS
 static bool validate_test_mode_unit_config(const du_high_unit_config& config)

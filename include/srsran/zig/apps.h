@@ -661,6 +661,49 @@ int32_t srsran_apps_zig_validate_du_high_ntn_config(uint32_t is_ecef,
                                                     double   velocity_vy,
                                                     double   velocity_vz);
 
+/* DU-high cell aggregation validation. */
+typedef struct {
+    uint32_t tac_ref;
+    uint32_t tac;
+    uint32_t has_sector_id;
+    uint32_t sector_id;
+    uint32_t gnb_id_id;
+    uint32_t gnb_id_bit_length;
+    uint32_t ra_resp_window;
+    uint32_t common_scs;
+    uint32_t is_unlicensed;
+} srsran_apps_zig_du_high_cell_common_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t ra_resp_window_ms;
+    uint32_t max_ra_resp_window_ms;
+} srsran_apps_zig_du_high_cell_common_result;
+
+int32_t srsran_apps_zig_validate_du_high_cell_common(const srsran_apps_zig_du_high_cell_common_params* params,
+                                                     srsran_apps_zig_du_high_cell_common_result*      result);
+
+typedef struct {
+    uint32_t    dl_f_ref_arfcn;
+    uint32_t    pci;
+    uint32_t    has_sector_id;
+    uint32_t    sector_id;
+    const char* plmn;
+    uint32_t    plmn_len;
+    uint32_t    has_prach_frequency_start;
+    uint32_t    prach_frequency_start;
+    uint32_t    prach_root_sequence_index;
+} srsran_apps_zig_du_high_cell_pair_params;
+
+typedef struct {
+    uint32_t warning_flags;
+    uint32_t error_flags;
+} srsran_apps_zig_du_high_cell_pair_result;
+
+int32_t srsran_apps_zig_validate_du_high_cell_pair(const srsran_apps_zig_du_high_cell_pair_params* first,
+                                                   const srsran_apps_zig_du_high_cell_pair_params* second,
+                                                   srsran_apps_zig_du_high_cell_pair_result*       result);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 

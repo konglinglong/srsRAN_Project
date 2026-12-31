@@ -2503,6 +2503,111 @@ pub export fn srsran_apps_zig_validate_du_high_ntn_config(
 }
 
 // ---------------------------------------------------------------------------
+// DU-high cell aggregation validation
+// ---------------------------------------------------------------------------
+
+pub const DuHighCellCommonParams = extern struct {
+    tac_ref: u32,
+    tac: u32,
+    has_sector_id: u32,
+    sector_id: u32,
+    gnb_id_id: u32,
+    gnb_id_bit_length: u32,
+    ra_resp_window: u32,
+    common_scs: u32,
+    is_unlicensed: u32,
+};
+
+pub const DuHighCellCommonResult = extern struct {
+    code: u32,
+    ra_resp_window_ms: u32,
+    max_ra_resp_window_ms: u32,
+};
+
+pub export fn srsran_apps_zig_validate_du_high_cell_common(
+    params: ?*const DuHighCellCommonParams,
+    result: ?*DuHighCellCommonResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0, .ra_resp_window_ms = 0, .max_ra_resp_window_ms = 0 };
+    if (p.tac != p.tac_ref) {
+        out.code = 1;
+        return 0;
+    }
+    if (p.has_sector_id != 0) {
+        var sector_valid = false;
+        if (p.gnb_id_bit_length >= 22 and p.gnb_id_bit_length <= 32) {
+            const sector_bits: u32 = 36 - p.gnb_id_bit_length;
+            const max_sector: u64 = @as(u64, 1) << @intCast(sector_bits);
+            sector_valid = @as(u64, p.sector_id) < max_sector;
+        }
+        if (!sector_valid) {
+            out.code = 2;
+            return 0;
+        }
+    }
+    if (p.common_scs >= 32) return 0;
+    const ra_resp_window_ms: u32 = p.ra_resp_window >> @intCast(p.common_scs);
+    const max_ra_resp_window: u32 = if (p.is_unlicensed != 0) 40 else 10;
+    out.ra_resp_window_ms = ra_resp_window_ms;
+    out.max_ra_resp_window_ms = max_ra_resp_window;
+    if (ra_resp_window_ms > max_ra_resp_window) {
+        out.code = 3;
+        return 0;
+    }
+    return 1;
+}
+
+pub const DuHighCellPairParams = extern struct {
+    dl_f_ref_arfcn: u32,
+    pci: u32,
+    has_sector_id: u32,
+    sector_id: u32,
+    plmn: ?[*]const u8,
+    plmn_len: u32,
+    has_prach_frequency_start: u32,
+    prach_frequency_start: u32,
+    prach_root_sequence_index: u32,
+};
+
+pub const DuHighCellPairResult = extern struct {
+    warning_flags: u32,
+    error_flags: u32,
+};
+
+pub export fn srsran_apps_zig_validate_du_high_cell_pair(
+    first: ?*const DuHighCellPairParams,
+    second: ?*const DuHighCellPairParams,
+    result: ?*DuHighCellPairResult,
+) callconv(.c) i32 {
+    const a = first orelse return 0;
+    const b = second orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .warning_flags = 0, .error_flags = 0 };
+    if (a.dl_f_ref_arfcn != b.dl_f_ref_arfcn) {
+        return 1;
+    }
+    if (a.pci == b.pci) {
+        out.warning_flags |= 1;
+    }
+    if (a.has_sector_id != 0 and b.has_sector_id != 0 and a.sector_id == b.sector_id) {
+        const a_plmn = sliceOrNull(a.plmn, a.plmn_len) orelse return 0;
+        const b_plmn = sliceOrNull(b.plmn, b.plmn_len) orelse return 0;
+        if (std.mem.eql(u8, a_plmn, b_plmn)) {
+            out.error_flags |= 2;
+        }
+    }
+    if (a.has_prach_frequency_start == b.has_prach_frequency_start and
+        a.prach_frequency_start == b.prach_frequency_start and
+        a.prach_root_sequence_index == b.prach_root_sequence_index)
+    {
+        out.warning_flags |= 4;
+    }
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

@@ -431,3 +431,38 @@ TEST(du_high_config_validator_app_test, prach_config_validation)
   config.cells_cfg[0].cell.prach_cfg.ports = {0, 2};
   EXPECT_FALSE(validate_du_high_config(config));
 }
+
+TEST(du_high_config_validator_app_test, cell_aggregation_validation)
+{
+  du_high_unit_config config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.sector_id = 16384;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.sector_id = 16383;
+  EXPECT_TRUE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.prach_cfg.ra_resp_window = 11;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  du_high_unit_cell_config second_cell = config.cells_cfg[0];
+  second_cell.cell.tac = 8;
+  config.cells_cfg.push_back(second_cell);
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  second_cell = config.cells_cfg[0];
+  second_cell.cell.sector_id = 1;
+  config.cells_cfg[0].cell.sector_id = 0;
+  config.cells_cfg.push_back(second_cell);
+  EXPECT_TRUE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  second_cell = config.cells_cfg[0];
+  config.cells_cfg[0].cell.sector_id = 0;
+  second_cell.cell.sector_id = 0;
+  config.cells_cfg.push_back(second_cell);
+  EXPECT_FALSE(validate_du_high_config(config));
+}
