@@ -21,6 +21,9 @@
  */
 
 #include "pdcp_entity_tx.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "../security/security_engine_impl.h"
 #include "srsran/instrumentation/traces/tracy_profiler.h"
 #include "srsran/instrumentation/traces/up_traces.h"
@@ -985,6 +988,10 @@ uint32_t pdcp_entity_tx::notification_count_estimation(uint32_t notification_sn)
    *   - NOTIFICATION_HFN = HFN(TX_LOWER);
    * - NOTIFICATION_COUNT = [NOTIFICATION_HFN, NOTIFICATION_SN].
    */
+#ifdef SRSRAN_USE_ZIG_UP
+  return srsran_up_zig_pdcp_notification_count(
+      notification_sn, tx_lower, static_cast<uint32_t>(cfg.sn_size));
+#else
   uint32_t notification_hfn;
   if ((int64_t)notification_sn < (int64_t)SN(tx_lower) - (int64_t)window_size) {
     notification_hfn = HFN(tx_lower) + 1;
@@ -994,6 +1001,7 @@ uint32_t pdcp_entity_tx::notification_count_estimation(uint32_t notification_sn)
     notification_hfn = HFN(tx_lower);
   }
   return COUNT(notification_hfn, notification_sn);
+#endif
 }
 
 /*
@@ -1017,6 +1025,24 @@ bool pdcp_entity_tx::write_data_pdu_header(byte_buffer& buf, const pdcp_data_pdu
     logger.log_error("Not enough space to write header. sn_size={}", cfg.sn_size);
   }
 
+#ifdef SRSRAN_USE_ZIG_UP
+  uint8_t packed[3] = {0, 0, 0};
+  const uint32_t nof_bytes = srsran_up_zig_pdcp_pack_header(
+      static_cast<uint32_t>(cfg.sn_size), is_srb() ? 1 : 0, hdr.sn, packed);
+  if (nof_bytes != hdr_len) {
+    logger.log_error("Invalid sn_size={}", cfg.sn_size);
+    return false;
+  }
+  for (uint32_t i = 0; i < nof_bytes; ++i) {
+    if (hdr_writer == buf.end()) {
+      logger.log_error("Not enough space to write header. sn_size={}", cfg.sn_size);
+      break;
+    }
+    *hdr_writer = packed[i];
+    ++hdr_writer;
+  }
+  return true;
+#else
   // Set D/C if required
   if (is_srb()) {
     // No D/C bit field.
@@ -1054,6 +1080,7 @@ bool pdcp_entity_tx::write_data_pdu_header(byte_buffer& buf, const pdcp_data_pdu
       return false;
   }
   return true;
+#endif
 }
 
 uint32_t pdcp_entity_tx::get_pdu_size(const byte_buffer& sdu) const

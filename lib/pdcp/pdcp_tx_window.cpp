@@ -21,6 +21,9 @@
  */
 
 #include "pdcp_tx_window.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "srsran/pdcp/pdcp_config.h"
 #include <utility>
 
@@ -86,6 +89,14 @@ uint32_t pdcp_tx_window::get_sdu_bytes() const
 
 uint32_t pdcp_tx_window::get_pdu_bytes(security::integrity_enabled integrity) const
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  return srsran_up_zig_pdcp_tx_window_pdu_bytes(sdu_bytes,
+                                                nof_sdus,
+                                                static_cast<uint32_t>(sn_size),
+                                                rb_type == pdcp_rb_type::srb ? 1 : 0,
+                                                integrity == security::integrity_enabled::on ? 1 : 0);
+#else
   return sdu_bytes + nof_sdus * (pdcp_data_header_size(sn_size) +
                                  pdcp_data_trailer_size(rb_type, integrity == security::integrity_enabled::on));
+#endif
 }

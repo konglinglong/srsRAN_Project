@@ -22,3 +22,8 @@ set(SOURCES pdcp_factory.cpp pdcp_entity_tx.cpp pdcp_entity_rx.cpp pdcp_tx_windo
 
 add_library(srsran_pdcp STATIC ${SOURCES})
 target_link_libraries(srsran_pdcp srsran_rohc srsran_security srsran_instrumentation srsran_support)
+
+if (ENABLE_ZIG_UP)
+    target_compile_definitions(srsran_pdcp PRIVATE SRSRAN_USE_ZIG_UP)
+    target_link_libraries(srsran_pdcp srsran_up_zig)
+endif()

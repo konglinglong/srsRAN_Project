@@ -21,6 +21,9 @@
  */
 
 #include "pdcp_entity_rx.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "../security/security_engine_impl.h"
 #include "srsran/instrumentation/traces/up_traces.h"
 #include "srsran/rohc/rohc_support.h"
@@ -291,6 +294,9 @@ void pdcp_entity_rx::handle_data_pdu(byte_buffer pdu, std::chrono::system_clock:
    *   - RCVD_HFN = HFN(RX_DELIV);
    * - RCVD_COUNT = [RCVD_HFN, RCVD_SN].
    */
+#ifdef SRSRAN_USE_ZIG_UP
+  const uint32_t rcvd_count = srsran_up_zig_pdcp_rx_count(st.rx_deliv, hdr.sn, static_cast<uint32_t>(cfg.sn_size));
+#else
   uint32_t rcvd_hfn;
   uint32_t rcvd_count;
   if ((int64_t)hdr.sn < (int64_t)SN(st.rx_deliv) - (int64_t)window_size) {
@@ -301,6 +307,7 @@ void pdcp_entity_rx::handle_data_pdu(byte_buffer pdu, std::chrono::system_clock:
     rcvd_hfn = HFN(st.rx_deliv);
   }
   rcvd_count = COUNT(rcvd_hfn, hdr.sn);
+#endif
 
   logger.log_info(
       pdu.begin(), pdu.end(), "RX PDU. type=data pdu_len={} sn={} count={}", pdu.length(), hdr.sn, rcvd_count);
@@ -474,12 +481,19 @@ void pdcp_entity_rx::handle_control_pdu(byte_buffer_chain pdu)
   uint8_t hdr_byte = *pdu.begin();
 
   // Assert control PDU
+#ifdef SRSRAN_USE_ZIG_UP
+  pdcp_dc_field dc = static_cast<pdcp_dc_field>(srsran_up_zig_pdcp_dc_field(hdr_byte));
+  srsran_assert(dc == pdcp_dc_field::control, "Invalid D/C field in control PDU. dc={}", dc);
+  pdcp_control_pdu_header control_hdr = {};
+  control_hdr.cpt = static_cast<pdcp_control_pdu_type>(srsran_up_zig_pdcp_control_cpt(hdr_byte));
+#else
   pdcp_dc_field dc = pdcp_pdu_get_dc(hdr_byte);
   srsran_assert(dc == pdcp_dc_field::control, "Invalid D/C field in control PDU. dc={}", dc);
 
   // Switch control PDU type (CPT)
   pdcp_control_pdu_header control_hdr = {};
   control_hdr.cpt                     = pdcp_control_pdu_get_cpt(hdr_byte);
+#endif
   switch (control_hdr.cpt) {
     case pdcp_control_pdu_type::status_report:
       status_handler->on_status_report(std::move(pdu));
@@ -764,6 +778,23 @@ bool pdcp_entity_rx::read_data_pdu_header(pdcp_data_pdu_header& hdr, const byte_
 
   byte_buffer::const_iterator buf_it = buf.begin();
 
+#ifdef SRSRAN_USE_ZIG_UP
+  const uint8_t b0 = *buf_it;
+  ++buf_it;
+  const uint8_t b1 = *buf_it;
+  ++buf_it;
+  uint8_t b2 = 0;
+  if (cfg.sn_size == pdcp_sn_size::size18bits) {
+    b2 = *buf_it;
+  }
+  uint32_t sn = 0;
+  if (srsran_up_zig_pdcp_unpack_sn(
+          static_cast<uint32_t>(cfg.sn_size), b0, b1, b2, &sn) != 0) {
+    logger.log_error("Invalid SN size config. sn_size={}", cfg.sn_size);
+    return false;
+  }
+  hdr.sn = sn;
+#else
   // Extract RCVD_SN
   switch (cfg.sn_size) {
     case pdcp_sn_size::size12bits:
@@ -784,6 +815,7 @@ bool pdcp_entity_rx::read_data_pdu_header(pdcp_data_pdu_header& hdr, const byte_
       logger.log_error("Invalid SN size config. sn_size={}", cfg.sn_size);
       return false;
   }
+#endif
   return true;
 }
 
