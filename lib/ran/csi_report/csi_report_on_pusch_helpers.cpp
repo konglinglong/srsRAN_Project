@@ -26,6 +26,9 @@
 #include "srsran/ran/csi_report/csi_report_config_helpers.h"
 #include "srsran/ran/csi_report/csi_report_on_puxch_utils.h"
 #include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -190,7 +193,37 @@ static csi_report_data unpack_pusch_csi_cri_ri_li_pmi_cqi(const csi_report_packe
 csi_report_size srsran::get_csi_report_pusch_size(const csi_report_configuration& config)
 {
   srsran_assert(!config.subband.has_value(), "Subbands CSI reports are not supported on PUSCH.");
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint8_t ri_restriction_mask = 0;
+  for (unsigned i = 0; i != config.ri_restriction.size() && i != 8; ++i) {
+    if (config.ri_restriction.test(i)) {
+      ri_restriction_mask |= static_cast<uint8_t>(1U << i);
+    }
+  }
 
+  srsran_ran_zig_csi_report_pusch_size_result zig_result{};
+  const int rc = srsran_ran_zig_csi_report_pusch_size(static_cast<uint8_t>(config.pmi_codebook),
+                                                       static_cast<uint8_t>(config.quantities),
+                                                       ri_restriction_mask,
+                                                       static_cast<uint32_t>(config.ri_restriction.count()),
+                                                       config.nof_csi_rs_resources,
+                                                       &zig_result);
+  srsran_assert(rc == 0, "Invalid CSI PUSCH report size calculation (error code {}).", rc);
+  csi_report_size result = {};
+  result.part1_size      = units::bits(zig_result.part1_size);
+  if (zig_result.has_part2_entry != 0) {
+    uci_part2_size_description::entry& entry = result.part2_correspondence.entries.emplace_back();
+    uci_part2_size_description::parameter& parameter = entry.parameters.emplace_back();
+    parameter.offset                                 = static_cast<uint16_t>(zig_result.parameter_offset);
+    parameter.width                                  = static_cast<uint8_t>(zig_result.parameter_width);
+    for (uint32_t i = 0; i != zig_result.nof_map; ++i) {
+      entry.map.emplace_back(zig_result.map[i]);
+    }
+    result.part2_min_size = units::bits(zig_result.part2_min_size);
+    result.part2_max_size = units::bits(zig_result.part2_max_size);
+  }
+  return result;
+#else
   csi_report_size result                = {};
   unsigned        nof_csi_antenna_ports = csi_report_get_nof_csi_rs_antenna_ports(config.pmi_codebook);
 
@@ -233,6 +266,7 @@ csi_report_size srsran::get_csi_report_pusch_size(const csi_report_configuration
   result.part2_max_size = units::bits(*std::max_element(entry.map.begin(), entry.map.end()));
 
   return result;
+#endif
 }
 
 bool srsran::validate_pusch_csi_payload(const csi_report_packed&        csi1_packed,

@@ -1185,3 +1185,49 @@ test "M11 CSI report PUCCH Part 1 size" {
         ran.srsran_ran_zig_csi_report_pucch_part1_size(1, 2, 2, 8, null),
     );
 }
+
+test "M11 CSI report PUSCH size" {
+    var res: ran.CsiReportPuschSizeResult = undefined;
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_pusch_size(1, 2, 0b11, 2, 8, &res),
+    );
+    try std.testing.expectEqual(@as(u32, 8), res.part1_size);
+    try std.testing.expectEqual(@as(u32, 1), res.has_part2_entry);
+    try std.testing.expectEqual(@as(u32, 3), res.parameter_offset);
+    try std.testing.expectEqual(@as(u32, 1), res.parameter_width);
+    try std.testing.expectEqual(@as(u32, 2), res.nof_map);
+    try std.testing.expectEqual(@as(u16, 2), res.map[0]);
+    try std.testing.expectEqual(@as(u16, 2), res.map[1]);
+    try std.testing.expectEqual(@as(u32, 2), res.part2_min_size);
+    try std.testing.expectEqual(@as(u32, 2), res.part2_max_size);
+
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_pusch_size(2, 0, 0b1111, 4, 64, &res),
+    );
+    try std.testing.expectEqual(@as(u32, 12), res.part1_size);
+    try std.testing.expectEqual(@as(u32, 1), res.has_part2_entry);
+    try std.testing.expectEqual(@as(u32, 6), res.parameter_offset);
+    try std.testing.expectEqual(@as(u32, 2), res.parameter_width);
+    try std.testing.expectEqual(@as(u32, 4), res.nof_map);
+    try std.testing.expectEqual(@as(u16, 5), res.map[0]);
+    try std.testing.expectEqual(@as(u16, 5), res.map[1]);
+    try std.testing.expectEqual(@as(u16, 4), res.map[2]);
+    try std.testing.expectEqual(@as(u16, 4), res.map[3]);
+    try std.testing.expectEqual(@as(u32, 4), res.part2_min_size);
+    try std.testing.expectEqual(@as(u32, 5), res.part2_max_size);
+
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_pusch_size(0, 0, 0b1, 1, 8, &res),
+    );
+    try std.testing.expectEqual(@as(u32, 7), res.part1_size);
+    try std.testing.expectEqual(@as(u32, 0), res.has_part2_entry);
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_pusch_size(1, 1, 0b11, 2, 8, &res),
+    );
+    try std.testing.expectEqual(@as(u32, 8), res.part1_size);
+    try std.testing.expectEqual(@as(u32, 0), res.has_part2_entry);
+}

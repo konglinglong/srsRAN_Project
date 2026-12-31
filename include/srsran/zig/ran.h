@@ -809,6 +809,24 @@ int srsran_ran_zig_csi_report_pucch_part1_size(uint8_t pmi_codebook,
                                                 uint32_t nof_csi_rs_resources,
                                                 uint32_t* out_size);
 
+/* CSI report PUSCH size and UCI Part 2 correspondence (TS38.212 6.3.2.1.2). */
+struct srsran_ran_zig_csi_report_pusch_size_result {
+    uint32_t part1_size;
+    uint32_t has_part2_entry;
+    uint32_t parameter_offset;
+    uint32_t parameter_width;
+    uint32_t nof_map;
+    uint16_t map[16];
+    uint32_t part2_min_size;
+    uint32_t part2_max_size;
+};
+int srsran_ran_zig_csi_report_pusch_size(uint8_t pmi_codebook,
+                                          uint8_t quantities,
+                                          uint8_t ri_restriction_mask,
+                                          uint32_t ri_restriction_count,
+                                          uint32_t nof_csi_rs_resources,
+                                          struct srsran_ran_zig_csi_report_pusch_size_result* out);
+
 #ifdef __cplusplus
 }
 #endif

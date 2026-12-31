@@ -4685,3 +4685,110 @@ pub export fn srsran_ran_zig_csi_report_pucch_part1_size(
     out_size.* = max_size;
     return 0;
 }
+
+pub const CsiReportPuschSizeResult = extern struct {
+    part1_size: u32,
+    has_part2_entry: u32,
+    parameter_offset: u32,
+    parameter_width: u32,
+    nof_map: u32,
+    map: [16]u16,
+    part2_min_size: u32,
+    part2_max_size: u32,
+};
+
+fn csiReportPuschPart1Size(quantities: u8, sizes: CsiReportRiLiCqiCriSizes) u32 {
+    if (quantities == 0 or quantities == 1 or quantities == 2) {
+        return sizes.cri + sizes.ri + sizes.wideband_cqi_first_tb;
+    }
+    return 0;
+}
+
+fn csiReportPuschPart2Size(
+    pmi_codebook: u8,
+    quantities: u8,
+    ri_restriction_count: u32,
+    nof_csi_rs_resources: u32,
+    ri: u8,
+) struct { rc: c_int, size: u32 } {
+    var sizes: CsiReportRiLiCqiCriSizes = undefined;
+    const rc = srsran_ran_zig_get_ri_li_cqi_cri_sizes(
+        pmi_codebook,
+        ri_restriction_count,
+        ri,
+        nof_csi_rs_resources,
+        &sizes,
+    );
+    if (rc != 0) return .{ .rc = rc, .size = 0 };
+    var part2_size: u32 = 0;
+    if (quantities == 0 or quantities == 1 or quantities == 2) {
+        part2_size += sizes.wideband_cqi_second_tb;
+    }
+    if (quantities == 2) {
+        part2_size += sizes.li;
+    }
+    if (quantities == 0 or quantities == 2) {
+        var pmi_size: u32 = 0;
+        const pmi_rc = srsran_ran_zig_csi_report_get_size_pmi(pmi_codebook, ri, &pmi_size);
+        if (pmi_rc == 2) return .{ .rc = 4, .size = 0 };
+        if (pmi_rc == 3) return .{ .rc = 5, .size = 0 };
+        part2_size += pmi_size;
+    }
+    return .{ .rc = 0, .size = part2_size };
+}
+
+/// Computes CSP PUSCH report size, including UCI Part 2 correspondence entry/table.
+pub export fn srsran_ran_zig_csi_report_pusch_size(
+    pmi_codebook: u8,
+    quantities: u8,
+    ri_restriction_mask: u8,
+    ri_restriction_count: u32,
+    nof_csi_rs_resources: u32,
+    out_opt: ?*CsiReportPuschSizeResult,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 3;
+    out.* = std.mem.zeroes(CsiReportPuschSizeResult);
+    const ports = csiReportNofCsiRsAntennaPorts(pmi_codebook);
+    var part1_sizes: CsiReportRiLiCqiCriSizes = undefined;
+    const rc1 = srsran_ran_zig_get_ri_li_cqi_cri_sizes(
+        pmi_codebook,
+        ri_restriction_count,
+        1,
+        nof_csi_rs_resources,
+        &part1_sizes,
+    );
+    if (rc1 != 0) return rc1;
+    out.part1_size = csiReportPuschPart1Size(quantities, part1_sizes);
+    if (ports == 1 or (quantities != 2 and quantities != 0)) return 0;
+
+    out.has_part2_entry = 1;
+    out.parameter_offset = part1_sizes.cri;
+    out.parameter_width = part1_sizes.ri;
+    var i_rank: u8 = 1;
+    while (i_rank <= ports) : (i_rank += 1) {
+        const bit_index: u3 = @intCast(i_rank - 1);
+        if (((ri_restriction_mask >> bit_index) & 1) == 0) continue;
+        const part2 = csiReportPuschPart2Size(
+            pmi_codebook,
+            quantities,
+            ri_restriction_count,
+            nof_csi_rs_resources,
+            i_rank,
+        );
+        if (part2.rc != 0) return part2.rc;
+        out.map[out.nof_map] = @intCast(part2.size);
+        out.nof_map += 1;
+    }
+    if (out.nof_map != 0) {
+        var min_size: u32 = out.map[0];
+        var max_size: u32 = out.map[0];
+        var i: u32 = 1;
+        while (i < out.nof_map) : (i += 1) {
+            min_size = @min(min_size, @as(u32, out.map[i]));
+            max_size = @max(max_size, @as(u32, out.map[i]));
+        }
+        out.part2_min_size = min_size;
+        out.part2_max_size = max_size;
+    }
+    return 0;
+}
