@@ -1870,3 +1870,68 @@ test "M11 CU-CP event trigger report classification" {
     try std.testing.expectEqual(@as(u32, 1), r.threshold_2_quant);
     try std.testing.expectEqual(@as(i32, -88), r.threshold_2_value);
 }
+
+test "M11 CU-CP QoS item translation" {
+    var p = apps.CuCpQosItemParams{
+        .rlc_mode = "am",
+        .rlc_mode_len = 2,
+        .pdcp_tx_sn_field_length = 18,
+        .pdcp_tx_discard_timer = 1500,
+        .pdcp_tx_status_report_required = 1,
+        .pdcp_rx_sn_field_length = 18,
+        .pdcp_rx_t_reordering = -1,
+        .pdcp_rx_out_of_order_delivery = 1,
+    };
+    var r: apps.CuCpQosItemResult = undefined;
+    apps.srsran_apps_zig_translate_cu_cp_qos_item(&p, &r);
+    try std.testing.expectEqual(@as(u32, 0), r.code);
+    try std.testing.expectEqual(@as(u32, 1), r.rlc_mode);
+    try std.testing.expectEqual(@as(u32, 18), r.tx_sn_size);
+    try std.testing.expectEqual(@as(i32, 1500), r.tx_discard_timer);
+    try std.testing.expectEqual(@as(u32, 1), r.tx_status_report_required);
+    try std.testing.expectEqual(@as(u32, 18), r.rx_sn_size);
+    try std.testing.expectEqual(@as(i32, -1), r.rx_t_reordering);
+    try std.testing.expectEqual(@as(u32, 1), r.rx_out_of_order_delivery);
+
+    p.rlc_mode = "um-bidir";
+    p.rlc_mode_len = 8;
+    p.pdcp_tx_sn_field_length = 12;
+    p.pdcp_tx_discard_timer = 10;
+    p.pdcp_tx_status_report_required = 0;
+    p.pdcp_rx_sn_field_length = 12;
+    p.pdcp_rx_t_reordering = 3000;
+    p.pdcp_rx_out_of_order_delivery = 0;
+    apps.srsran_apps_zig_translate_cu_cp_qos_item(&p, &r);
+    try std.testing.expectEqual(@as(u32, 0), r.code);
+    try std.testing.expectEqual(@as(u32, 0), r.rlc_mode);
+    try std.testing.expectEqual(@as(u32, 12), r.tx_sn_size);
+    try std.testing.expectEqual(@as(i32, 10), r.tx_discard_timer);
+    try std.testing.expectEqual(@as(u32, 12), r.rx_sn_size);
+    try std.testing.expectEqual(@as(i32, 3000), r.rx_t_reordering);
+
+    p.rlc_mode = "tm";
+    p.rlc_mode_len = 2;
+    apps.srsran_apps_zig_translate_cu_cp_qos_item(&p, &r);
+    try std.testing.expectEqual(@as(u32, 1), r.code);
+
+    p.rlc_mode = "am";
+    p.rlc_mode_len = 2;
+    p.pdcp_tx_sn_field_length = 13;
+    apps.srsran_apps_zig_translate_cu_cp_qos_item(&p, &r);
+    try std.testing.expectEqual(@as(u32, 2), r.code);
+
+    p.pdcp_tx_sn_field_length = 12;
+    p.pdcp_tx_discard_timer = 70;
+    apps.srsran_apps_zig_translate_cu_cp_qos_item(&p, &r);
+    try std.testing.expectEqual(@as(u32, 3), r.code);
+
+    p.pdcp_tx_discard_timer = 100;
+    p.pdcp_rx_sn_field_length = 7;
+    apps.srsran_apps_zig_translate_cu_cp_qos_item(&p, &r);
+    try std.testing.expectEqual(@as(u32, 4), r.code);
+
+    p.pdcp_rx_sn_field_length = 18;
+    p.pdcp_rx_t_reordering = 3;
+    apps.srsran_apps_zig_translate_cu_cp_qos_item(&p, &r);
+    try std.testing.expectEqual(@as(u32, 5), r.code);
+}

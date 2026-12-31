@@ -3306,6 +3306,96 @@ pub export fn srsran_apps_zig_build_cu_cp_event_trigger_report(
 }
 
 // ---------------------------------------------------------------------------
+// CU-CP QoS -> PDCP/RLC translation
+// ---------------------------------------------------------------------------
+
+pub const CuCpQosItemParams = extern struct {
+    rlc_mode: ?[*]const u8,
+    rlc_mode_len: u32,
+    pdcp_tx_sn_field_length: u32,
+    pdcp_tx_discard_timer: i32,
+    pdcp_tx_status_report_required: u32,
+    pdcp_rx_sn_field_length: u32,
+    pdcp_rx_t_reordering: i32,
+    pdcp_rx_out_of_order_delivery: u32,
+};
+
+pub const CuCpQosItemResult = extern struct {
+    code: u32,
+    rlc_mode: u32,
+    tx_sn_size: u32,
+    tx_discard_timer: i32,
+    tx_status_report_required: u32,
+    rx_sn_size: u32,
+    rx_t_reordering: i32,
+    rx_out_of_order_delivery: u32,
+};
+
+pub export fn srsran_apps_zig_translate_cu_cp_qos_item(
+    params: ?*const CuCpQosItemParams,
+    result: ?*CuCpQosItemResult,
+) callconv(.c) void {
+    const p = params orelse return;
+    const out = result orelse return;
+    out.* = .{
+        .code = 0,
+        .rlc_mode = 0,
+        .tx_sn_size = 0,
+        .tx_discard_timer = 0,
+        .tx_status_report_required = 0,
+        .rx_sn_size = 0,
+        .rx_t_reordering = 0,
+        .rx_out_of_order_delivery = 0,
+    };
+    const mode = ptrSlice(p.rlc_mode, p.rlc_mode_len);
+    if (std.mem.eql(u8, mode, "am")) {
+        out.rlc_mode = 1;
+    } else if (std.mem.eql(u8, mode, "um-bidir") or
+        std.mem.eql(u8, mode, "um-unidir-ul") or
+        std.mem.eql(u8, mode, "um-unidir-dl"))
+    {
+        out.rlc_mode = 0;
+    } else {
+        out.code = 1;
+        return;
+    }
+
+    if (p.pdcp_tx_sn_field_length != 12 and p.pdcp_tx_sn_field_length != 18) {
+        out.code = 2;
+        return;
+    }
+    out.tx_sn_size = p.pdcp_tx_sn_field_length;
+
+    const discard_valid = switch (p.pdcp_tx_discard_timer) {
+        10, 20, 30, 40, 50, 60, 75, 100, 150, 200, 250, 300, 500, 750, 1500, -1 => true,
+        else => false,
+    };
+    if (!discard_valid) {
+        out.code = 3;
+        return;
+    }
+    out.tx_discard_timer = p.pdcp_tx_discard_timer;
+    out.tx_status_report_required = if (p.pdcp_tx_status_report_required != 0) 1 else 0;
+
+    if (p.pdcp_rx_sn_field_length != 12 and p.pdcp_rx_sn_field_length != 18) {
+        out.code = 4;
+        return;
+    }
+    out.rx_sn_size = p.pdcp_rx_sn_field_length;
+    out.rx_out_of_order_delivery = if (p.pdcp_rx_out_of_order_delivery != 0) 1 else 0;
+
+    const treordering_valid = switch (p.pdcp_rx_t_reordering) {
+        0, 1, 2, 4, 5, 8, 10, 15, 20, 30, 40, 50, 60, 80, 100, 120, 140, 160, 180, 200, 220, 240, 260, 280, 300, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000, -1 => true,
+        else => false,
+    };
+    if (!treordering_valid) {
+        out.code = 5;
+        return;
+    }
+    out.rx_t_reordering = p.pdcp_rx_t_reordering;
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

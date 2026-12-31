@@ -156,6 +156,57 @@ TEST(cu_cp_config_validator_app_test, event_trigger_report_translation)
   EXPECT_FALSE(event3->event_id.use_allowed_cell_list.value());
 }
 
+TEST(cu_cp_config_validator_app_test, qos_translation)
+{
+  cu_cp_unit_config config;
+  cu_cp_unit_qos_config am_qos{};
+  am_qos.five_qi = uint_to_five_qi(9);
+  am_qos.rlc.mode = "am";
+  am_qos.pdcp.tx.sn_field_length = 18;
+  am_qos.pdcp.tx.discard_timer = 1500;
+  am_qos.pdcp.tx.status_report_required = true;
+  am_qos.pdcp.rx.sn_field_length = 18;
+  am_qos.pdcp.rx.t_reordering = -1;
+  am_qos.pdcp.rx.out_of_order_delivery = true;
+
+  cu_cp_unit_qos_config um_qos{};
+  um_qos.five_qi = uint_to_five_qi(5);
+  um_qos.rlc.mode = "um-unidir-ul";
+  um_qos.pdcp.tx.sn_field_length = 12;
+  um_qos.pdcp.tx.discard_timer = 10;
+  um_qos.pdcp.tx.status_report_required = false;
+  um_qos.pdcp.rx.sn_field_length = 12;
+  um_qos.pdcp.rx.t_reordering = 3000;
+  um_qos.pdcp.rx.out_of_order_delivery = false;
+
+  config.qos_cfg = {am_qos, um_qos};
+  const srs_cu_cp::cu_cp_configuration out_cfg = generate_cu_cp_config(config);
+  const auto& drb_cfg = out_cfg.bearers.drb_config;
+  ASSERT_EQ(drb_cfg.count(uint_to_five_qi(9)), 1U);
+  ASSERT_EQ(drb_cfg.count(uint_to_five_qi(5)), 1U);
+
+  const pdcp_config& am_pdcp = drb_cfg.at(uint_to_five_qi(9)).pdcp;
+  EXPECT_EQ(am_pdcp.rb_type, pdcp_rb_type::drb);
+  EXPECT_EQ(am_pdcp.rlc_mode, pdcp_rlc_mode::am);
+  EXPECT_FALSE(am_pdcp.integrity_protection_required);
+  EXPECT_TRUE(am_pdcp.ciphering_required);
+  EXPECT_EQ(am_pdcp.tx.sn_size, pdcp_sn_size::size18bits);
+  EXPECT_EQ(am_pdcp.tx.discard_timer, pdcp_discard_timer::ms1500);
+  EXPECT_TRUE(am_pdcp.tx.status_report_required);
+  EXPECT_EQ(am_pdcp.rx.sn_size, pdcp_sn_size::size18bits);
+  EXPECT_EQ(am_pdcp.rx.t_reordering, pdcp_t_reordering::infinity);
+  EXPECT_TRUE(am_pdcp.rx.out_of_order_delivery);
+
+  const pdcp_config& um_pdcp = drb_cfg.at(uint_to_five_qi(5)).pdcp;
+  EXPECT_EQ(um_pdcp.rlc_mode, pdcp_rlc_mode::um);
+  EXPECT_EQ(um_pdcp.tx.sn_size, pdcp_sn_size::size12bits);
+  EXPECT_EQ(um_pdcp.tx.discard_timer, pdcp_discard_timer::ms10);
+  EXPECT_FALSE(um_pdcp.tx.status_report_required);
+  EXPECT_EQ(um_pdcp.rx.sn_size, pdcp_sn_size::size12bits);
+  EXPECT_EQ(um_pdcp.rx.t_reordering, pdcp_t_reordering::ms3000);
+  EXPECT_FALSE(um_pdcp.rx.out_of_order_delivery);
+}
+
 TEST(cu_cp_config_validator_app_test, amf_address_and_tai_validation)
 {
   cu_cp_unit_config config = cu_cp_unit_config{};

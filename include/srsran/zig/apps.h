@@ -931,6 +931,33 @@ void srsran_apps_zig_build_cu_cp_event_trigger_report(
     const srsran_apps_zig_cu_cp_event_trigger_params* params,
     srsran_apps_zig_cu_cp_event_trigger_result*       result);
 
+/* CU-CP QoS -> PDCP/RLC item translation. */
+typedef struct {
+    const char* rlc_mode;
+    uint32_t    rlc_mode_len;
+    uint32_t    pdcp_tx_sn_field_length;
+    int32_t     pdcp_tx_discard_timer;
+    uint32_t    pdcp_tx_status_report_required;
+    uint32_t    pdcp_rx_sn_field_length;
+    int32_t     pdcp_rx_t_reordering;
+    uint32_t    pdcp_rx_out_of_order_delivery;
+} srsran_apps_zig_cu_cp_qos_item_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t rlc_mode;
+    uint32_t tx_sn_size;
+    int32_t  tx_discard_timer;
+    uint32_t tx_status_report_required;
+    uint32_t rx_sn_size;
+    int32_t  rx_t_reordering;
+    uint32_t rx_out_of_order_delivery;
+} srsran_apps_zig_cu_cp_qos_item_result;
+
+void srsran_apps_zig_translate_cu_cp_qos_item(
+    const srsran_apps_zig_cu_cp_qos_item_params* params,
+    srsran_apps_zig_cu_cp_qos_item_result*       result);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 

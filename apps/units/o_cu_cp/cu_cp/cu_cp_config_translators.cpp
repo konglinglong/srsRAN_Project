@@ -44,6 +44,79 @@ static std::map<five_qi_t, srs_cu_cp::cu_cp_qos_config> generate_cu_cp_qos_confi
     return out_cfg;
   }
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  for (const auto& qos : config.qos_cfg) {
+    if (out_cfg.find(qos.five_qi) != out_cfg.end()) {
+      report_error("Duplicate 5QI configuration: {}\n", qos.five_qi);
+    }
+
+    srsran_apps_zig_cu_cp_qos_item_params params{};
+    params.rlc_mode                        = qos.rlc.mode.data();
+    params.rlc_mode_len                    = static_cast<uint32_t>(qos.rlc.mode.size());
+    params.pdcp_tx_sn_field_length         = qos.pdcp.tx.sn_field_length;
+    params.pdcp_tx_discard_timer           = qos.pdcp.tx.discard_timer;
+    params.pdcp_tx_status_report_required  = qos.pdcp.tx.status_report_required ? 1U : 0U;
+    params.pdcp_rx_sn_field_length         = qos.pdcp.rx.sn_field_length;
+    params.pdcp_rx_t_reordering            = qos.pdcp.rx.t_reordering;
+    params.pdcp_rx_out_of_order_delivery   = qos.pdcp.rx.out_of_order_delivery ? 1U : 0U;
+    srsran_apps_zig_cu_cp_qos_item_result result{};
+    srsran_apps_zig_translate_cu_cp_qos_item(&params, &result);
+    switch (result.code) {
+      case 0:
+        break;
+      case 1:
+        report_error("Invalid RLC mode: {}, mode={}\n", qos.five_qi, qos.rlc.mode);
+        break;
+      case 2:
+        report_error("Invalid PDCP TX SN: {}, SN={}\n", qos.five_qi, qos.pdcp.tx.sn_field_length);
+        break;
+      case 3:
+        report_error("Invalid PDCP discard timer. 5QI {} discard_timer {}\n", qos.five_qi, qos.pdcp.tx.discard_timer);
+        break;
+      case 4:
+        report_error("Invalid PDCP RX SN: {}, SN={}\n", qos.five_qi, qos.pdcp.rx.sn_field_length);
+        break;
+      case 5:
+        report_error("Invalid PDCP t-Reordering. {} t-Reordering {}\n", qos.five_qi, qos.pdcp.rx.t_reordering);
+        break;
+      default:
+        report_error("Invalid CU-CP QoS configuration.\n");
+        break;
+    }
+
+    // Convert PDCP config.
+    pdcp_config& out_pdcp = out_cfg[qos.five_qi].pdcp;
+
+    // RB type
+    out_pdcp.rb_type = pdcp_rb_type::drb;
+
+    // RLC mode
+    out_pdcp.rlc_mode = static_cast<pdcp_rlc_mode>(result.rlc_mode);
+
+    out_pdcp.integrity_protection_required = false;
+    out_pdcp.ciphering_required            = true;
+
+    // > Tx
+    // >> SN size
+    out_pdcp.tx.sn_size = static_cast<pdcp_sn_size>(result.tx_sn_size);
+
+    // >> discard timer
+    out_pdcp.tx.discard_timer = static_cast<pdcp_discard_timer>(result.tx_discard_timer);
+
+    // >> status report required
+    out_pdcp.tx.status_report_required = result.tx_status_report_required != 0;
+
+    // > Rx
+    // >> SN size
+    out_pdcp.rx.sn_size = static_cast<pdcp_sn_size>(result.rx_sn_size);
+
+    // >> out of order delivery
+    out_pdcp.rx.out_of_order_delivery = result.rx_out_of_order_delivery != 0;
+
+    // >> t-Reordering
+    out_pdcp.rx.t_reordering = static_cast<pdcp_t_reordering>(result.rx_t_reordering);
+  }
+#else
   for (const auto& qos : config.qos_cfg) {
     if (out_cfg.find(qos.five_qi) != out_cfg.end()) {
       report_error("Duplicate 5QI configuration: {}\n", qos.five_qi);
@@ -99,6 +172,7 @@ static std::map<five_qi_t, srs_cu_cp::cu_cp_qos_config> generate_cu_cp_qos_confi
       report_error("Invalid PDCP t-Reordering. {} t-Reordering {}\n", qos.five_qi, qos.pdcp.rx.t_reordering);
     }
   }
+#endif
   return out_cfg;
 }
 
