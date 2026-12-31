@@ -515,6 +515,11 @@
 - **结果**：`docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json` status=completed，5/5 checks 通过：48 个 generated ASN.1 全在白名单、self-developed unbranched=0、8 个 external 组件存在、direct manifest 中外部来源仅来自白名单组件、generated ASN.1 边界在 manifest 中保留 43 个源文件。
 - **冻结白名单**：external 组件 Backward/CLI11/TartanLlama/cameron314/fmt/nlohmann/rigtorp/uWebSockets + 系统 UHD/DPDK/ZeroMQ/yaml-cpp + generated `lib/asn1`；均不作为自研逻辑计进度。
 
+### 2.83 M11 P8d C ABI 导出/头文件一致性审计（`500170c`）
+
+- **审计工具**：新增 `scripts/m11_p8d_abi_audit.py`，扫描 `zig/**/*.zig` 中全部 `pub export fn` 与 `include/srsran/zig/*.h` 全部声明，校验导出符号与 C 头文件一一对应。
+- **结果**：`docs/migration/M11_P8D_ABI_AUDIT.json` status=completed，5/5 checks 通过：**951 个 Zig C ABI 导出**、**950 个 C 头文件声明**、`missing_in_zig=0`、`missing_in_header=0`；唯一无头文件的导出为运行时入口 `main`（预期）。所有 header 声明均有对应 Zig export，所有非 main 导出均有 header 声明；C ABI layout smoke 源与 `build.zig` 存在。
+
 ## 3. 验证证据
 
 ### Zig 与 C++ 单测

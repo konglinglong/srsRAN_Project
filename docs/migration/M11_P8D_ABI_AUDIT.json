@@ -1,0 +1,51 @@
+{
+  "audit_date": "2026-12-31",
+  "checks": {
+    "all_header_decls_have_zig_export": true,
+    "all_nonruntime_exports_have_header_decl": true,
+    "build_zig_present": true,
+    "layout_smoke_source_present": true,
+    "only_main_has_no_header": true
+  },
+  "evidence": {
+    "c_headers": "include/srsran/zig/*.h",
+    "cpp_abi_layout_smoke": "zig/tests/cpp_abi_layout_smoke.cpp",
+    "zig_tests": "zig/tests/*.zig"
+  },
+  "header_counts": {
+    "include/srsran/zig/apps.h": 90,
+    "include/srsran/zig/config.h": 7,
+    "include/srsran/zig/fapi.h": 56,
+    "include/srsran/zig/mac.h": 163,
+    "include/srsran/zig/ofh.h": 23,
+    "include/srsran/zig/pcap.h": 7,
+    "include/srsran/zig/phy.h": 37,
+    "include/srsran/zig/proto.h": 214,
+    "include/srsran/zig/radio.h": 2,
+    "include/srsran/zig/ran.h": 141,
+    "include/srsran/zig/srslog.h": 28,
+    "include/srsran/zig/srsvec.h": 67,
+    "include/srsran/zig/support.h": 40,
+    "include/srsran/zig/up.h": 75
+  },
+  "header_decls_sha256": "6c3dc2adc3de53072e11c1759f1b7db27451ae7a0ea03dd54cb1eab39b45a0ef",
+  "missing_in_header": [],
+  "missing_in_zig": [],
+  "phase": "P8d",
+  "schema_version": 1,
+  "status": "completed",
+  "totals": {
+    "expected_runtime_export_without_header": [
+      "main"
+    ],
+    "header_declared_functions": 950,
+    "headers": 14,
+    "missing_in_header": 0,
+    "missing_in_zig": 0,
+    "zig_pub_export_functions": 951
+  },
+  "unexpected_no_header": [
+    "main"
+  ],
+  "zig_exports_sha256": "db9102f658e68d0f9531f746656101d6053915af57197c1b82a0d61cb0a22b06"
+}

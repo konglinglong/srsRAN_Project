@@ -98,3 +98,5 @@
 - P5b 保留 `#else` fallback 与既有 `.cpp`：强制要求全 `ENABLE_ZIG_*=OFF` 可构建/测试；第三方 CLI11/YAML/ASIO/UHD 绑定保持薄 C++ 层；直接 gNB 1060 对象/192 归档未减少，最终 fallback cutover 与对象移除留待 P6 统一评估执行。
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
+
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 951 个 Zig C ABI 导出与 950 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。

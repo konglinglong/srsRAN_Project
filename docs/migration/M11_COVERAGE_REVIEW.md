@@ -216,3 +216,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.18 P8c 第三方与生成代码边界审计（`5d34f4d`）
 
 - `scripts/m11_p8c_third_party_audit.py --verify` 通过（5/5 checks）：8 个 external 组件逐组件 tree hash/文件统计、`lib/asn1` 48 个生成文件、manifest external 来源均属白名单、manifest 保留 43 个 generated ASN.1 源文件；`docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json` status=completed。
+
+### 4.19 P8d C ABI 导出/头文件一致性审计（`500170c`）
+
+- `scripts/m11_p8d_abi_audit.py --verify` 通过（5/5 checks）：951 Zig C ABI exports、950 C header declarations、missing_in_zig=0、missing_in_header=0、仅 `main` 无 header 声明；`docs/migration/M11_P8D_ABI_AUDIT.json` status=completed。

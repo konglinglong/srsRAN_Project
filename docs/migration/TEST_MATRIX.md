@@ -58,3 +58,5 @@
 - **证据与文档自动化**：一次批次提交统一生成/更新 `M11_REPORT.md`、`M11_COVERAGE_REVIEW.md`、`M11_VALIDATION.txt`、`TEST_MATRIX.md` 摘要，避免每微切片更新 6 份文档的高开销。
 
 - M11 P8c：第三方/生成代码边界审计 `5d34f4d`，`docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json` status=completed（5/5 checks，external 8 组件白名单、48 generated ASN.1、manifest external 来源均白名单）。
+
+- M11 P8d：C ABI 导出一致性审计 `500170c`，`docs/migration/M11_P8D_ABI_AUDIT.json` status=completed（5/5 checks，951 Zig exports / 950 header declarations，missing_in_zig=0，missing_in_header=0）。

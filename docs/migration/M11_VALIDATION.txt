@@ -1661,3 +1661,7 @@ Zig test declarations: 213 tests
 91. Slice 5d34f4d (M11 P8c third-party and generated code boundary audit)
    scripts/m11_p8c_third_party_audit.py --verify: P8c third-party audit verify OK checks=5 passed=5
    docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json status=completed; external_components=8; generated_asn1_cpp=48; manifest_asn1=43
+
+92. Slice 500170c (M11 P8d C ABI export/header consistency audit)
+   scripts/m11_p8d_abi_audit.py --verify: P8d ABI audit verify OK checks=5 passed=5 exports=951 headers=950
+   docs/migration/M11_P8D_ABI_AUDIT.json status=completed; missing_in_zig=0; missing_in_header=0; only main no header
