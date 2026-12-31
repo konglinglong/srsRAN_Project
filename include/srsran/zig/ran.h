@@ -502,6 +502,29 @@ struct srsran_ran_zig_srs_information_result {
 int srsran_ran_zig_get_srs_information(const struct srsran_ran_zig_srs_information_params* params,
                                         struct srsran_ran_zig_srs_information_result* out);
 
+/* CSI report configuration helpers. */
+struct srsran_ran_zig_csi_report_meas_params {
+    uint8_t has_codebook;
+    uint8_t report_qty_type;
+    uint8_t nof_ports_variant;
+};
+struct srsran_ran_zig_csi_report_config_mapping {
+    uint8_t pmi_codebook;
+    uint8_t quantities;
+};
+int srsran_ran_zig_csi_report_config_from_meas(const struct srsran_ran_zig_csi_report_meas_params* params,
+                                                struct srsran_ran_zig_csi_report_config_mapping* out);
+
+struct srsran_ran_zig_csi_report_validation_params {
+    uint32_t nof_csi_rs_resources;
+    uint8_t  pmi_codebook;
+    uint32_t ri_restriction_size;
+    int32_t  ri_restriction_highest;
+    uint8_t  quantities;
+};
+int srsran_ran_zig_csi_report_config_is_valid(const struct srsran_ran_zig_csi_report_validation_params* params);
+int srsran_ran_zig_csi_report_is_pusch_configured(uint8_t config_index);
+
 /* Type0-PDCCH CSS SearchSpace#0 derived configuration. */
 struct srsran_ran_zig_search_space0_params {
     uint8_t numerology_mu;

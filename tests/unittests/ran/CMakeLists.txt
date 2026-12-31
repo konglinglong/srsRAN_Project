@@ -113,6 +113,10 @@ add_executable(pdcch_type0_css_occasions_test pdcch_type0_css_occasions_test.cpp
 target_link_libraries(pdcch_type0_css_occasions_test srsran_ran gtest gtest_main)
 gtest_discover_tests(pdcch_type0_css_occasions_test)
 
+add_executable(csi_report_config_helpers_test csi_report_config_helpers_test.cpp)
+target_link_libraries(csi_report_config_helpers_test srsran_ran gtest gtest_main)
+gtest_discover_tests(csi_report_config_helpers_test)
+
 add_executable(search_space_test pdcch/search_space_test.cpp)
 target_link_libraries(search_space_test srsran_ran gtest gtest_main)
 gtest_discover_tests(search_space_test)

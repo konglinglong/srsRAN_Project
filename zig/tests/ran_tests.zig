@@ -704,3 +704,66 @@ test "M11 SearchSpace#0 configuration" {
     p.numerology_mu = 5;
     try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_search_space0_config(&p, &r));
 }
+
+test "M11 CSI report configuration helpers" {
+    var p = ran.CsiReportMeasParams{
+        .has_codebook = 0,
+        .report_qty_type = 0,
+        .nof_ports_variant = 0,
+    };
+    var m: ran.CsiReportConfigMapping = undefined;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_csi_report_config_from_meas(&p, &m));
+    try std.testing.expectEqual(@as(u8, 0), m.pmi_codebook);
+    try std.testing.expectEqual(@as(u8, 0), m.quantities);
+
+    p.has_codebook = 1;
+    p.nof_ports_variant = 0;
+    p.report_qty_type = 4;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_csi_report_config_from_meas(&p, &m));
+    try std.testing.expectEqual(@as(u8, 1), m.pmi_codebook);
+    try std.testing.expectEqual(@as(u8, 1), m.quantities);
+
+    p.nof_ports_variant = 1;
+    p.report_qty_type = 7;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_csi_report_config_from_meas(&p, &m));
+    try std.testing.expectEqual(@as(u8, 2), m.pmi_codebook);
+    try std.testing.expectEqual(@as(u8, 2), m.quantities);
+
+    p.nof_ports_variant = 2;
+    p.report_qty_type = 2;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_csi_report_config_from_meas(&p, &m));
+    try std.testing.expectEqual(@as(u8, 3), m.pmi_codebook);
+    try std.testing.expectEqual(@as(u8, 3), m.quantities);
+
+    var v = ran.CsiReportConfigValidationParams{
+        .nof_csi_rs_resources = 1,
+        .pmi_codebook = 0,
+        .ri_restriction_size = 0,
+        .ri_restriction_highest = -1,
+        .quantities = 0,
+    };
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_csi_report_config_is_valid(&v));
+    v.nof_csi_rs_resources = 0;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_config_is_valid(&v));
+    v.nof_csi_rs_resources = 65;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_config_is_valid(&v));
+    v.nof_csi_rs_resources = 4;
+    v.pmi_codebook = 3;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_config_is_valid(&v));
+    v.pmi_codebook = 2;
+    v.ri_restriction_size = 4;
+    v.ri_restriction_highest = 3;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_csi_report_config_is_valid(&v));
+    v.ri_restriction_highest = 4;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_config_is_valid(&v));
+    v.ri_restriction_highest = 2;
+    v.ri_restriction_size = 3;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_config_is_valid(&v));
+    v.ri_restriction_size = 4;
+    v.quantities = 3;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_config_is_valid(&v));
+
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_is_pusch_configured(0));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_csi_report_is_pusch_configured(1));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_csi_report_is_pusch_configured(2));
+}

@@ -22,11 +22,58 @@
 
 #include "srsran/ran/csi_report/csi_report_config_helpers.h"
 #include "srsran/ran/csi_report/csi_report_on_puxch_utils.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
 csi_report_configuration srsran::create_csi_report_configuration(const csi_meas_config& csi_meas)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  csi_report_configuration csi_rep = {};
+  csi_rep.pmi_codebook             = pmi_codebook_type::one;
+
+  // TODO: support more CSI reports.
+  const csi_report_config& csi_rep_cfg = csi_meas.csi_report_cfg_list[0];
+
+  // TODO: support more CSI resource sets.
+  nzp_csi_rs_res_set_id_t nzp_csi_set_id =
+      std::get<csi_resource_config::nzp_csi_rs_ssb>(
+          csi_meas.csi_res_cfg_list[csi_rep_cfg.res_for_channel_meas].csi_rs_res_set_list)
+          .nzp_csi_rs_res_set_list[0];
+  csi_rep.nof_csi_rs_resources = csi_meas.nzp_csi_rs_res_set_list[nzp_csi_set_id].nzp_csi_rs_res.size();
+
+  srsran_ran_zig_csi_report_meas_params params{};
+  params.has_codebook     = csi_rep_cfg.codebook_cfg.has_value() ? 1 : 0;
+  params.report_qty_type  = static_cast<uint8_t>(csi_rep_cfg.report_qty_type);
+  params.nof_ports_variant = 2;
+  if (csi_rep_cfg.codebook_cfg.has_value()) {
+    if (const auto* type1 = std::get_if<codebook_config::type1>(&csi_rep_cfg.codebook_cfg->codebook_type)) {
+      if (const auto* panel = std::get_if<codebook_config::type1::single_panel>(&type1->sub_type)) {
+        using single_panel = codebook_config::type1::single_panel;
+        if (std::holds_alternative<single_panel::two_antenna_ports_two_tx_codebook_subset_restriction>(
+                panel->nof_antenna_ports)) {
+          params.nof_ports_variant = 0;
+        } else if (std::holds_alternative<single_panel::more_than_two_antenna_ports>(panel->nof_antenna_ports)) {
+          params.nof_ports_variant = 1;
+        }
+        csi_rep.ri_restriction = panel->typei_single_panel_ri_restriction;
+      } else {
+        report_fatal_error("Codebook panel type not supported");
+      }
+    } else {
+      report_fatal_error("Codebook type not supported");
+    }
+  }
+
+  srsran_ran_zig_csi_report_config_mapping mapping{};
+  const int rc = srsran_ran_zig_csi_report_config_from_meas(&params, &mapping);
+  srsran_assert(rc != 0, "Invalid CSI report configuration.");
+  csi_rep.pmi_codebook = static_cast<pmi_codebook_type>(mapping.pmi_codebook);
+  csi_rep.quantities   = static_cast<csi_report_quantities>(mapping.quantities);
+  return csi_rep;
+#else
   csi_report_configuration csi_rep = {};
   csi_rep.pmi_codebook             = pmi_codebook_type::one;
 
@@ -82,10 +129,20 @@ csi_report_configuration srsran::create_csi_report_configuration(const csi_meas_
   }
 
   return csi_rep;
+#endif
 }
 
 bool srsran::is_valid(const csi_report_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_csi_report_validation_params params{};
+  params.nof_csi_rs_resources  = config.nof_csi_rs_resources;
+  params.pmi_codebook          = static_cast<uint8_t>(config.pmi_codebook);
+  params.ri_restriction_size   = static_cast<uint32_t>(config.ri_restriction.size());
+  params.ri_restriction_highest = config.ri_restriction.find_highest();
+  params.quantities            = static_cast<uint8_t>(config.quantities);
+  return srsran_ran_zig_csi_report_config_is_valid(&params) != 0;
+#else
   // The number of CSI resources in the corresponding resource set must be at least one and up to 64 (see TS38.331
   // Section 6.3.2, Information Element \c NZP-CSI-RS-ResourceSet).
   constexpr interval<unsigned, true> nof_csi_res_range(1, 64);
@@ -118,11 +175,18 @@ bool srsran::is_valid(const csi_report_configuration& config)
   }
 
   return true;
+#endif
 }
 
 bool srsran::is_pusch_configured(const csi_meas_config& csi_meas)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_assert(csi_meas.csi_report_cfg_list.size() == 1, "Only one CSI report configuration is supported");
+  return srsran_ran_zig_csi_report_is_pusch_configured(
+             static_cast<uint8_t>(csi_meas.csi_report_cfg_list[0].report_cfg_type.index())) != 0;
+#else
   srsran_assert(csi_meas.csi_report_cfg_list.size() == 1, "Only one CSI report configuration is supported");
   return not std::holds_alternative<csi_report_config::periodic_or_semi_persistent_report_on_pucch>(
       csi_meas.csi_report_cfg_list[0].report_cfg_type);
+#endif
 }
