@@ -1,0 +1,3561 @@
+{
+  "audit_date": "2026-12-31",
+  "evidence": {
+    "config_matrix": "results_zmq/m11_p4/config_matrix.txt 32/32 identical",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "mac_test_oracle": "135/135 Zig ON and 135/135 fallback",
+    "p4_fapi_tests_fallback": "6+13+9+7+9 passed",
+    "p4_fapi_tests_zig_on": "6+13+9+7+9 passed",
+    "phy_ctest": "9/9",
+    "rule": "Every .cpp under lib/pdcp, lib/rlc, lib/scheduler, lib/fapi, lib/fapi_adaptor and lib/phy is individually audited with sha256/lines/classification/zig_calls",
+    "zig_build_test": "196/196",
+    "zig_tests": "301/301",
+    "zmq": "results_zmq/m11_p4/zmq/"
+  },
+  "migrated_files": [
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/pdcp/pdcp_entity_rx.cpp",
+      "lines": 827,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "ef6c13bf0cbd5735ba872724c6cbbccaa5c56330f286c4eb5666580eb79b49c8",
+      "zig_calls": [
+        "srsran_up_zig_pdcp_control_cpt",
+        "srsran_up_zig_pdcp_dc_field",
+        "srsran_up_zig_pdcp_rx_count",
+        "srsran_up_zig_pdcp_unpack_sn"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/pdcp/pdcp_entity_tx.cpp",
+      "lines": 1293,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "d0412234e475f45728059ee273fed0b1354ad725a61e4a47ec67b5da2beba230",
+      "zig_calls": [
+        "srsran_up_zig_pdcp_notification_count",
+        "srsran_up_zig_pdcp_pack_header"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/pdcp/pdcp_factory.cpp",
+      "lines": 54,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "cf8be6488bdd7915b89c4de09d706878f8f6f7b791a3b8de84ccf62a4b25cd45",
+      "zig_calls": [
+        "srsran_up_zig_pdcp_factory_nof_crypto_workers"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/pdcp/pdcp_metrics_aggregator.cpp",
+      "lines": 92,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "e06b49953f9ea486e0c4d92eab63bb0497966c8cc6616bef1568248d133b0816",
+      "zig_calls": [
+        "srsran_up_zig_pdcp_metrics_should_report"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/pdcp/pdcp_pdu.cpp",
+      "lines": 34,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "dbf4b2c1747733861cbacbe7437e2ee9522b50b96c7c736539888cd4e2110067",
+      "zig_calls": [
+        "srsran_up_zig_pdcp_pdu_dc_mask"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/pdcp/pdcp_tx_window.cpp",
+      "lines": 102,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "2f54ed0b6701343fe8d506b44eee7adc8ee4b731cfd3e344b95a181a1d7cafcb",
+      "zig_calls": [
+        "srsran_up_zig_pdcp_tx_window_pdu_bytes"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/rlc/rlc_am_pdu.cpp",
+      "lines": 579,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "f3d4342b91d3c9948b2e036d8561315c61839d50560158274dc4e7531f80578a",
+      "zig_calls": [
+        "srsran_up_zig_rlc_am_status_can_merge",
+        "srsran_up_zig_rlc_am_status_nack_size"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/rlc/rlc_bearer_metrics_collector.cpp",
+      "lines": 104,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "0f93c03ed893fa3db7c72532f5a0361315112f6a7183c03400000ff1fb96752a",
+      "zig_calls": [
+        "srsran_up_zig_rlc_metrics_should_report"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/rlc/rlc_factory.cpp",
+      "lines": 100,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "6666d7fd9f36b6f187cbf9baf22a33138f70256cfef3f4104bbb6c8307c98b6f",
+      "zig_calls": [
+        "srsran_up_zig_rlc_mode_class"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/rlc/rlc_rx_am_entity.cpp",
+      "lines": 783,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "79cd7c0dc58890a7ceec07897a73004217aa88b63f475a3ffbb5b47e1885faa1",
+      "zig_calls": [
+        "srsran_up_zig_rlc_am_has_payload",
+        "srsran_up_zig_rlc_am_pdu_empty",
+        "srsran_up_zig_rlc_am_poll_requested",
+        "srsran_up_zig_rlc_am_status_needed"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/rlc/rlc_rx_tm_entity.cpp",
+      "lines": 68,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "22578e5987df58daac13347ba28f1684ec38dfb7a2beebe6136e67a6713f0a72",
+      "zig_calls": [
+        "srsran_up_zig_rlc_tm_rx_sdu_length"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/rlc/rlc_rx_um_entity.cpp",
+      "lines": 538,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "4a5de832eee5cce152ded27dfff0c0a9188b5efb45a3cc2825da898decfba8ef",
+      "zig_calls": [
+        "srsran_up_zig_rlc_um_sn_in_reassembly_window",
+        "srsran_up_zig_rlc_um_sn_invalid_for_rx_buffer"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/rlc/rlc_tx_am_entity.cpp",
+      "lines": 1309,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "574bcffbc824c3353c2c075d1a77243ea7fdacd11a5b665cb7e37370826793ee",
+      "zig_calls": [
+        "srsran_up_zig_rlc_am_inside_tx_window",
+        "srsran_up_zig_rlc_am_is_tx_window_full",
+        "srsran_up_zig_rlc_am_valid_ack_sn"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/rlc/rlc_tx_tm_entity.cpp",
+      "lines": 198,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "975cba3d9091ccdc2978103af6b2adca705fe0075a3a4fe11e240b271a4bef8d",
+      "zig_calls": [
+        "srsran_up_zig_rlc_tm_tx_sdu_empty",
+        "srsran_up_zig_rlc_tm_tx_sdu_fits"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/rlc/rlc_tx_um_entity.cpp",
+      "lines": 366,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "b22e1055201b07ef27256a012e51b288ea33399367c3dd23fe84d9da6afb61f4",
+      "zig_calls": [
+        "srsran_up_zig_rlc_um_tx_si_action"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/cell/cell_harq_manager.cpp",
+      "lines": 1086,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "be4b562f83839ccd564701eb4ed05cb13925fa7995e9ecaa94c28126e1f9d44a",
+      "zig_calls": [
+        "srsran_mac_zig_p4_harq_mod"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/cell/resource_block_group.cpp",
+      "lines": 83,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "21b39aed1fd508ac5e172d974b080e3b792b0813a6866951a095670a48764305",
+      "zig_calls": [
+        "srsran_mac_zig_nof_rbgs",
+        "srsran_mac_zig_nominal_rbg_size",
+        "srsran_mac_zig_rbg_size"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/cell/resource_grid.cpp",
+      "lines": 394,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "4adc641cabcf73a6b3453e109a6370d2b54a248fe46c51433a5b82ed8bf97826",
+      "zig_calls": [
+        "srsran_mac_zig_p4_grid_bit_index"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/cell/scheduler_prb.cpp",
+      "lines": 84,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "1f3d4471261f0a7c1babf57089cd401e01504890e6ce8cdfe69eca69b1c06996",
+      "zig_calls": [
+        "srsran_mac_zig_prb_to_rbg_idx"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/cell/vrb_alloc.cpp",
+      "lines": 76,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "697b859040b3de476eae4e3808e1aba7b486273e671bcdfccd345f7a49740d05",
+      "zig_calls": [
+        "srsran_mac_zig_convert_rbgs_to_prbs"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/cell_scheduler.cpp",
+      "lines": 216,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "477b3a3a85dbb05e7164270713fdf66118ab85c1f6ec4e189a6cc6c7f43be3f8",
+      "zig_calls": [
+        "srsran_mac_zig_p4_cell_crc_msg3"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/common_scheduling/csi_rs_scheduler.cpp",
+      "lines": 123,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "70a18b1649febfdc53ba01d5d3904cc4491172cf8a3672d2f12b137ab27c1c6e",
+      "zig_calls": [
+        "srsran_mac_zig_p4_csi_period_matches"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/common_scheduling/paging_scheduler.cpp",
+      "lines": 416,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "d701df2f1a1049467e835627544e9b274fc5b00dd921b91467c6489e2b2fa705",
+      "zig_calls": [
+        "srsran_mac_zig_p4_paging_retry_exhausted",
+        "srsran_mac_zig_p4_paging_sfn_check"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/common_scheduling/prach_scheduler.cpp",
+      "lines": 251,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "1b59b559980e3cfb8bedb312f8fa8d167fbea71e6fa5611d39862006aad96309",
+      "zig_calls": [
+        "srsran_mac_zig_p4_prach_guardband_start",
+        "srsran_mac_zig_p4_prach_guardband_stop"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/common_scheduling/ra_scheduler.cpp",
+      "lines": 991,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "81f6f4306f436e7c245797084a103d7b7df8c857522cee9d0b49c4d212133979",
+      "zig_calls": [
+        "srsran_mac_zig_p4_msg3_delay"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/common_scheduling/si_message_scheduler.cpp",
+      "lines": 285,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "965ca5ba2dad1c5b7f99d3d8147be791e396d14f145f5ac2180c29433a9f2afa",
+      "zig_calls": [
+        "srsran_mac_zig_p4_si_window_expired"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/common_scheduling/si_scheduler.cpp",
+      "lines": 220,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "46d5151df7ffb60e9d814ca31d571ee31086fe9b21f6917a128d3201678b10bb",
+      "zig_calls": [
+        "srsran_mac_zig_p4_si_paging_offset_aligned"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/common_scheduling/sib1_scheduler.cpp",
+      "lines": 274,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "78953df3c5e3c7e5a22b151eea65e42e6f3bb6becda8d247d3143af1866a41d3",
+      "zig_calls": [
+        "srsran_mac_zig_p4_sib1_rtx_period_ms"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/common_scheduling/ssb_scheduler.cpp",
+      "lines": 285,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "e531266f18459ac1b0ba31e947c0d929170d99fb60ccd2180505330723582863",
+      "zig_calls": [
+        "srsran_mac_zig_p4_ssb_freq_cutoff_blocks"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/cell_configuration.cpp",
+      "lines": 93,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "3e263055946cf0ae01052cc48ab967730ee9d4dd88f9ed8a5dab4eed432d510a",
+      "zig_calls": [
+        "srsran_mac_zig_nof_slots_per_frame"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/csi_helper.cpp",
+      "lines": 618,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "1418166be31cb7054ecbc8fada85b3ad0eadb8eaa94ee474eb42c92d5dd8753a",
+      "zig_calls": [
+        "srsran_mac_zig_csi_find_valid_period",
+        "srsran_mac_zig_csi_freq_occupation_rbs",
+        "srsran_mac_zig_csi_max_rs_period",
+        "srsran_mac_zig_csi_rs_period_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/du_cell_group_config_pool.cpp",
+      "lines": 180,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "ec3d92a1b4fad4ae8a1504e45524f6f3a5a68c0629f157925f5cc89f0ef9637e",
+      "zig_calls": [
+        "srsran_mac_zig_optional_all_present"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/pucch_resource_generator.cpp",
+      "lines": 1277,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "5bfd2b7d4143d81f4815894a1f5b5d0a750ec4aa55b9db7d215c13e59d227d00",
+      "zig_calls": [
+        "srsran_mac_zig_occ_cs_to_cs",
+        "srsran_mac_zig_occ_cs_to_occ"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/rlm_helper.cpp",
+      "lines": 145,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "2a0e9703a786e8277d66a5d3943fe936b3276ca4732c851b9398e1b317380c60",
+      "zig_calls": [
+        "srsran_mac_zig_rlm_n_rlm",
+        "srsran_mac_zig_rlm_select_csi_indices"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/sched_cell_config_helpers.cpp",
+      "lines": 203,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "f1a7c8f7fe7f99b195885782217d8475e560c05f26edead1dfcdfaa683155848",
+      "zig_calls": [
+        "srsran_mac_zig_monitored_pdcch_candidates"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/sched_config_manager.cpp",
+      "lines": 346,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "f4571d5e4a5b8a02efe4e5e0ffc873e7e874309d848b3094c58742abd785d5bf",
+      "zig_calls": [
+        "srsran_mac_zig_cell_index_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/scheduler_cell_config_validator.cpp",
+      "lines": 279,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "2c25f0b5124012eded25145ba0b17914cc1244cefcb2ea458ef90f56932f48eb",
+      "zig_calls": [
+        "srsran_mac_zig_le_u32",
+        "srsran_mac_zig_pusch_td_list_sorted"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/scheduler_ue_config_validator.cpp",
+      "lines": 78,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "8d6cc60fe726f9c7e582ee4e1d11ead41a194d603fb54d39881a7b6875636c71",
+      "zig_calls": [
+        "srsran_mac_zig_cells_present"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/serving_cell_config_factory.cpp",
+      "lines": 1027,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "3f4466cd97358d22de79307625d5448f0d7996d34046100340595f61b9397ced",
+      "zig_calls": [
+        "srsran_mac_zig_max_nof_pdcch_candidates"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/serving_cell_config_validator.cpp",
+      "lines": 742,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "c1c8d5ef7de2e67e8f84a70f2b6c195eedecbfd5059c1757ba730064b7e2c74c",
+      "zig_calls": [
+        "srsran_mac_zig_csi_sr_collision"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/ue_configuration.cpp",
+      "lines": 927,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "dabca7696f31c81a8068464995d9880a864864017e23a3113c3f5310fc96b3e3",
+      "zig_calls": [
+        "srsran_mac_zig_max_csi_dl_ports"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/logging/scheduler_event_logger.cpp",
+      "lines": 332,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "69c298c74128205597b2cf45e050808fce2290f9f675f5c05b5c85c5427045e6",
+      "zig_calls": [
+        "srsran_mac_zig_p4_event_log_mode"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/logging/scheduler_metrics_handler.cpp",
+      "lines": 725,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "873879b5ac6a56ed175683dfa52e078da23db22e1ddf2123ca15822d1e490c91",
+      "zig_calls": [
+        "srsran_mac_zig_p4_metrics_pre_reserved"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/logging/scheduler_result_logger.cpp",
+      "lines": 817,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "f3648c7be533253b7fb02c210cd887ff8ed51a3c3a43fb6be8ef595cb7c7b20a",
+      "zig_calls": [
+        "srsran_mac_zig_p4_result_log_skip_broadcast"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/pdcch_scheduling/pdcch_resource_allocator_impl.cpp",
+      "lines": 295,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "1a981b023005fdd039f66303fadf56ceae42ed24cb3f3de332f8d0b0142e3ef8",
+      "zig_calls": [
+        "srsran_mac_zig_p4_pdcch_nzp_csi_power_offset"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/pdcch_scheduling/pdcch_slot_resource_allocator.cpp",
+      "lines": 194,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "46bb8725e15cee9b4244d84b529bb832fc56396a9db89172947167c57569f93e",
+      "zig_calls": [
+        "srsran_mac_zig_p4_pdcch_dci_iter_exhausted"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/policy/scheduler_policy_factory.cpp",
+      "lines": 55,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "77d50d148648f9f73b04a249750b3486e8825edde66bd3b58c78c8ff7fc03e1c",
+      "zig_calls": [
+        "srsran_mac_zig_p4_policy_select"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/policy/scheduler_time_qos.cpp",
+      "lines": 447,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "5ca2eaab0c3a0816b45f82c0aaceb7ac00b70ac3821b99614a09142c75b77a81",
+      "zig_calls": [
+        "srsran_mac_zig_clamp_slot_elapsed",
+        "srsran_mac_zig_combine_qos_metrics",
+        "srsran_mac_zig_pf_metric"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/policy/scheduler_time_rr.cpp",
+      "lines": 86,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "b9ee7dde6948eb120d7c7ab52ec84c198e11ea0c4e3ee17e0a4854fdd7e580c0",
+      "zig_calls": [
+        "srsran_mac_zig_p4_rr_priority"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/pucch_scheduling/pucch_allocator_helpers.cpp",
+      "lines": 364,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "13f6a5d5b778ebfa84ce84689674b2846926a420059bb0c0cbda771355ff741c",
+      "zig_calls": [
+        "srsran_mac_zig_p4_pucch_common_sr_present"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/pucch_scheduling/pucch_allocator_impl.cpp",
+      "lines": 2021,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "6dd08e5b5e04fd0b7d7b241131255e5e3ee7685fdafe9a344c9ceca740f67710",
+      "zig_calls": [
+        "srsran_mac_zig_p4_pucch_alloc_type_class"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/pucch_scheduling/pucch_collision_manager.cpp",
+      "lines": 367,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "027016be555ded44b3f778115ba6f54b47ce2849cac621bbe4dba9d8532792b3",
+      "zig_calls": [
+        "srsran_mac_zig_p4_pucch_resources_collide"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/pucch_scheduling/pucch_resource_manager.cpp",
+      "lines": 604,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "331be496019e5f446605d3f5e072712bea7c295526c34b69de63da13d225c757",
+      "zig_calls": [
+        "srsran_mac_zig_p4_pucch_rnti_conflict"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/scheduler_factory.cpp",
+      "lines": 39,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "051332b59ba2e1143c3a64faaf9b22eec01a9a8a00d99fee5a1636d1d6660269",
+      "zig_calls": [
+        "srsran_mac_zig_p4_scheduler_factory_enabled"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/scheduler_impl.cpp",
+      "lines": 260,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "ff2c163ab90ff04cc42a5604151c0897f1c465f66940adf73f127eb6e4dfa4e0",
+      "zig_calls": [
+        "srsran_mac_zig_p4_index_invalid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/slicing/inter_slice_scheduler.cpp",
+      "lines": 449,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "bebac2b6ca659c56991a02c6322068db666c0a692ee6ba792140ba97a0b9f15a",
+      "zig_calls": [
+        "srsran_mac_zig_p4_clamp_u32"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/slicing/ran_slice_instance.cpp",
+      "lines": 86,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "d0ce97e0a22e726a30a6c437355dbd03963b0888822f89c1d86b7218445a0a5a",
+      "zig_calls": [
+        "srsran_mac_zig_p4_ema_update"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/slicing/slice_ue_repository.cpp",
+      "lines": 159,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "5aec35be8e216daa56b3b26cb25e679694bfd1cb156318dae7cad20d00f43bdf",
+      "zig_calls": [
+        "srsran_mac_zig_p4_positive_i32",
+        "srsran_mac_zig_p4_sr_grant_if_no_data"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/srs/srs_scheduler_impl.cpp",
+      "lines": 549,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "f9c3068f4f7e64d9a7308a646c2dbe0c51a7ce9f17e8d15ff3b656fdf8d0e709",
+      "zig_calls": [
+        "srsran_mac_zig_p4_srs_ue_has_srs_config"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/csi_report_helpers.cpp",
+      "lines": 54,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "18e91f1714928644bbc6c340b1223f2b027cba0ac5a37f610ab62c217fa68d62",
+      "zig_calls": [
+        "srsran_mac_zig_is_csi_reporting_slot"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/csi_rs_helper.cpp",
+      "lines": 95,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "b9601d67619d06997e463e51e542dab514f96b1ca8d27bbb41630dbacef0a7ca",
+      "zig_calls": [
+        "srsran_mac_zig_is_csi_rs_slot"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/dci_builder.cpp",
+      "lines": 466,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "2d4558566443376af38f8585c9fd38b60f933a570d0c839a8e70452bfa6ee60e",
+      "zig_calls": [
+        "srsran_mac_zig_dci_1_0_harq_timing_indicator",
+        "srsran_mac_zig_dci_1_1_harq_timing_indicator"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/mcs_calculator.cpp",
+      "lines": 188,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "37be9bf91c1d1ef71eaf38e7c75b5ccba3a9d8fcff64b4ec80f81dafdb7ac3f5",
+      "zig_calls": [
+        "srsran_mac_zig_cqi_to_mcs",
+        "srsran_mac_zig_snr_to_mcs_ul"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/mcs_tbs_calculator.cpp",
+      "lines": 431,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "393c57c40d48a5a15ee799ab0d6d10c5f49b45a858077654cbe74fb92c39554c",
+      "zig_calls": [
+        "srsran_mac_zig_tbs_calculate_from_mcs"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/paging_helpers.cpp",
+      "lines": 223,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "69548cd7d89e28d0413aa4ed959b4ed00c4db9c2e2f2414fcb422e50c3918eb1",
+      "zig_calls": [
+        "srsran_mac_zig_paging_slot_in_ss0_match",
+        "srsran_mac_zig_paging_slot_in_ss_gt0_match"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pdcch/pdcch_type0_helpers.cpp",
+      "lines": 81,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "439a259ba91a694c17f90f8df116d5b2c1ff18f9bdcea17b26ac84f26d63c179",
+      "zig_calls": [
+        "srsran_mac_zig_type0_css_n0_slot"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pdcch_aggregation_level_calculator.cpp",
+      "lines": 134,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "78a1a74a6343d6b6b8ecc687e9cd40b2fb063be2cbbb870332adc500faaa283d",
+      "zig_calls": [
+        "srsran_mac_zig_map_cqi_to_aggregation_level"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pdsch/pdsch_config_params.cpp",
+      "lines": 174,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "50c47f806a57eca099848e407ea9a05f509c3bb02b6165b4ec1e64841ebe02f5",
+      "zig_calls": [
+        "srsran_mac_zig_pdsch_config_defaults",
+        "srsran_mac_zig_pdsch_config_defaults_result"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pdsch/pdsch_default_time_allocation.cpp",
+      "lines": 245,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "79a0bd603b64f50be319ccdfa0d5faf44378a384d19be39743be9a36bf53d05f",
+      "zig_calls": [
+        "srsran_mac_zig_pdsch_default_time_allocation_A_get",
+        "srsran_mac_zig_pdsch_default_time_allocation_A_table_get",
+        "srsran_mac_zig_pdsch_td_alloc"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pdsch/pdsch_dmrs_symbol_mask.cpp",
+      "lines": 100,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "d7d100694dac8cab5c35532a1a176df487fef6cdbef4d89c51fcc0acd20ef049",
+      "zig_calls": [
+        "srsran_mac_zig_pdsch_dmrs_type_a_single_mask"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/prbs_calculator.cpp",
+      "lines": 188,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "14228e3ec96aac077c34972df1b8b41978a30c80103b894ebd404f7838ea5dd0",
+      "zig_calls": [
+        "srsran_mac_zig_estimate_required_nof_prbs",
+        "srsran_mac_zig_get_nof_prbs",
+        "srsran_mac_zig_prbs_tbs"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pucch/pucch_default_resource.cpp",
+      "lines": 126,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "b23e418e603c6d192f5a406c637c71a5bb75681afb34dbd611ba3ddd136d029c",
+      "zig_calls": [
+        "srsran_mac_zig_pucch_default_cyclic_shift",
+        "srsran_mac_zig_pucch_default_prb_index",
+        "srsran_mac_zig_pucch_default_resource_get",
+        "srsran_mac_zig_pucch_default_resource_index",
+        "srsran_mac_zig_pucch_default_resource_info"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pucch/pucch_guardbands.cpp",
+      "lines": 110,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "7d4d96251afce99fe5ab9c823d9b0280f65d28be81d52b37e0ac70a1131a44be",
+      "zig_calls": [
+        "srsran_mac_zig_compute_pucch_crbs",
+        "srsran_mac_zig_pucch_guardband_ded_res"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pucch_power_controller.cpp",
+      "lines": 140,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "ca2d722699d7919a2f67b79285fb5fc4e59ea68d78ad659345ba6b0030721cee",
+      "zig_calls": [
+        "srsran_mac_zig_default_tpc_command",
+        "srsran_mac_zig_tpc_adjust_prohibit_time_slots"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pusch/pusch_default_time_allocation.cpp",
+      "lines": 222,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "258e7b091e0bb55354de509d90679b08b91aa8a74801b1a7c26e74d10085572e",
+      "zig_calls": [
+        "srsran_mac_zig_pusch_default_time_allocation_A_get",
+        "srsran_mac_zig_pusch_default_time_allocation_A_table_get",
+        "srsran_mac_zig_pusch_td_alloc"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pusch/pusch_dmrs_symbol_mask.cpp",
+      "lines": 78,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "043e8d02e16202fc787a90434967a18473b053e335db6ff5e436ce03c37e949e",
+      "zig_calls": [
+        "srsran_mac_zig_pusch_dmrs_type_a_single_mask"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pusch/pusch_td_resource_indices.cpp",
+      "lines": 332,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "122b52696a325539ea451bd44f055ee37510064b6eccb1d666a6158bd966adc9",
+      "zig_calls": [
+        "srsran_mac_zig_pusch_td_resource_indices"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pusch_power_controller.cpp",
+      "lines": 131,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "82d91c842d0a8993f39013366c05f92ed7535d9721d092f71b5b08062de9d9a7",
+      "zig_calls": [
+        "srsran_mac_zig_default_tpc_command",
+        "srsran_mac_zig_pusch_handle_phr_needed",
+        "srsran_mac_zig_pusch_latest_f_cl",
+        "srsran_mac_zig_tpc_adjust_prohibit_time_slots"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/sch_pdu_builder.cpp",
+      "lines": 687,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "c84077611e2c821df849c5deb3a65fdc3df8fc6a30c78edf52733de1411ee030",
+      "zig_calls": [
+        "srsran_mac_zig_pdsch_scrambling_id"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/sr_helper.cpp",
+      "lines": 49,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "e18c4b0a3a59c1b26e069ca41563aa0a0e32c89d6757b2ac0c230a00229e502e",
+      "zig_calls": [
+        "srsran_mac_zig_sr_diff_mod_zero"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/uci_scheduling/uci_allocator_impl.cpp",
+      "lines": 361,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "b09c1e76e1bb5afe014087763791d145b43c413527aadf8e02e4618ab24e8bbc",
+      "zig_calls": [
+        "srsran_mac_zig_p4_uci_harq_bits_class"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/uci_scheduling/uci_scheduler_impl.cpp",
+      "lines": 327,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "b5edf3d7110bea5d283cc60368ee4d20aab2b8f5a05d8941c453acbd7ff1bcf0",
+      "zig_calls": [
+        "srsran_mac_zig_p4_uci_wheel_size"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/ue_context/logical_channel_system.cpp",
+      "lines": 1148,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "78d6e47ce82435bfc7820e85dc9647f3e357e8b9956895ea2a6ed82ff2631783",
+      "zig_calls": [
+        "srsran_mac_zig_p4_logical_channel_sdu_size"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/ue_context/ta_manager.cpp",
+      "lines": 207,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "7a42bfca09f07442673e5db53d122fe91342d41d63156f89316fc9f2cf04c14f",
+      "zig_calls": [
+        "srsran_mac_zig_ta_avg_n_ta_diff",
+        "srsran_mac_zig_ta_new_command",
+        "srsran_mac_zig_ta_threshold_reached"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/ue_context/ue.cpp",
+      "lines": 235,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "086335981f3050efa50bb4e3a9484b73972761a05931fbf45e91aade4c409ece",
+      "zig_calls": [
+        "srsran_mac_zig_p4_ue_pending_bytes_or_sr"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/ue_context/ue_cell.cpp",
+      "lines": 536,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "e2a88d31ddacf6183f2e137fceab35bd01797156af52b6b5b79a5c1e72438f63",
+      "zig_calls": [
+        "srsran_mac_zig_p4_crc_tbs_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/ue_context/ue_channel_state_manager.cpp",
+      "lines": 115,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "c5d984a85c8b0d2e5267bc217b0980a26c29ebe5b60ca59842fc982367df7008",
+      "zig_calls": [
+        "srsran_mac_zig_p4_csi_ri_exceeds"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/ue_context/ue_drx_controller.cpp",
+      "lines": 224,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "12e7b234063297d947c3e217d0be17abb8c8f666609bdf791db5f236821dc9c0",
+      "zig_calls": [
+        "srsran_mac_zig_drx_in_on_duration",
+        "srsran_mac_zig_p4_drx_inactivity_enabled"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/ue_context/ue_link_adaptation_controller.cpp",
+      "lines": 188,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "133b1176a0786b91bf12044464a70c111f22433bda0c6a7f677c8a5da382c896",
+      "zig_calls": [
+        "srsran_mac_zig_p4_clamp_f32"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/ue_context/ue_repository.cpp",
+      "lines": 325,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "100f9ff1a67c092824746457172710eda21ac21dc42d8409da99a6681f2e53a5",
+      "zig_calls": [
+        "srsran_mac_zig_p4_slot_after"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/ue_scheduling/grant_params_selector.cpp",
+      "lines": 543,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "8b059699a7f34ae82ecf8a26d25e7fc19cb0ecb4cbc8c3747a11482c361ebbc7",
+      "zig_calls": [
+        "srsran_mac_zig_p4_dl_adjust_nof_prbs"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/ue_scheduling/intra_slice_scheduler.cpp",
+      "lines": 944,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "8413030521d9fdbe21e88a275af0faa05071b18009e6e0e25d699a28195e217f",
+      "zig_calls": [
+        "srsran_mac_zig_p4_min_u32"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/ue_scheduling/ue_cell_grid_allocator.cpp",
+      "lines": 932,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "7a2bd300f593081939f91abb6abe59b790ce88a90d7e455aa5f4afb0f8c4fe56",
+      "zig_calls": [
+        "srsran_mac_zig_p4_sat_sub_u32"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/ue_scheduling/ue_event_manager.cpp",
+      "lines": 1100,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "b7e2aa60c293bb2f1b03d0223448e4da1a0514efa57a64614da91e6905aded81",
+      "zig_calls": [
+        "srsran_mac_zig_p4_bearer_key_lcid",
+        "srsran_mac_zig_p4_bearer_key_make",
+        "srsran_mac_zig_p4_bearer_key_ue_index"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/ue_scheduling/ue_fallback_scheduler.cpp",
+      "lines": 1565,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "678025cdc9a8e0ebe3b3a4188d0620fe286b815360ee951e2b41aa06bee4dd9c",
+      "zig_calls": [
+        "srsran_mac_zig_p4_fallback_dl_alloc_type"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/ue_scheduling/ue_scheduler_impl.cpp",
+      "lines": 295,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "46ae9742de4c7293d09621a4e046d3b5e6c90e79f22783c544c9785c867d4ba4",
+      "zig_calls": [
+        "srsran_mac_zig_p4_duplicate_slot"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/decorator_factory.cpp",
+      "lines": 92,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "150fa6d6d5b8e4feaab7e1256595583d8734bb9e2edd963edcf6acd1b9f0a6e6",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_decorator_mode"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/decorator_helpers/error_notifier_dispatcher.cpp",
+      "lines": 50,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "e284404a73ce216bdf6a54bf44c9e6b6b892c1bf2e52f74abe018409d5a068ee",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/decorator_helpers/error_notifier_dummy.cpp",
+      "lines": 40,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "6014090063cd68f04ae585c2babf06e7385947272185cdb7aef72a8340286ba2",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/decorator_helpers/slot_data_message_notifier_dispatcher.cpp",
+      "lines": 70,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "68908024f79b89167e848b04e9dad1783d82e8a485589e3b5a24fb5756c7736f",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/decorator_helpers/slot_data_message_notifier_dummy.cpp",
+      "lines": 61,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "389f4bcac347a04e6815cf17c0b7529a3c7ba45c401f65a3c862962529ac0148",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/decorator_helpers/slot_last_message_notifier_dispatcher.cpp",
+      "lines": 51,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "5165ad45bf127e9d2bbe0a01581e6cff589582090d7d055fb6e9e8703d62d1c6",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/decorator_helpers/slot_last_message_notifier_dummy.cpp",
+      "lines": 41,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "d5b4f6356024fa49ca3ec3f6fa0b1256da9eb3f96208062c06c6f7ce32aa5d41",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/decorator_helpers/slot_time_notifier_dummy.cpp",
+      "lines": 41,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "5ca31d3bdcc2f0375b093e9b42be37c4296e93a1936ac39f528bca0470aeed26",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/loggers/logging_decorator_impl.cpp",
+      "lines": 101,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "9dac8acc3386e07f737e6c1d87da2968dfeba42f56ef04a89494ad5a3e3ef86d",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/loggers/logging_error_notifier_decorator.cpp",
+      "lines": 56,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "17389797ab4b368afa798664db047688568cb89e700ac938abd3e49928579b0a",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/loggers/logging_slot_data_notifier_decorator.cpp",
+      "lines": 85,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "f6532570b7d6308e40a2142f613a6c28f58f0f767207b60ecf08fe27e0115112",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/loggers/logging_slot_gateway_decorator.cpp",
+      "lines": 64,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "ca6331326d224031d7a08476eeb88370545e32994223d1c7c6d7b3bd888a138f",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/loggers/logging_slot_time_notifier_decorator.cpp",
+      "lines": 57,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "8397a98e08e7aba61a8f50d169e1f92c8a539b34715c841c628e2711175abf69",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/loggers/message_loggers.cpp",
+      "lines": 596,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "ef2803a3ee6100f2eb3d05a07fe3a620dded50ff3c057d0b6cb376971340986e",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_rsrp_to_dbm",
+        "srsran_fapi_zig_p4_rssi_to_dbm",
+        "srsran_fapi_zig_p4_sinr_to_db",
+        "srsran_fapi_zig_p4_snr_to_db"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/message_buffering/message_bufferer_decorator_impl.cpp",
+      "lines": 72,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "05502222a5d9013a841656e16d339996fc0710a861df9e572d0264e446ac1247",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/message_buffering/message_bufferer_slot_gateway_impl.cpp",
+      "lines": 181,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "a06b3458e74188dc9b3baab339f430f6cf4195d5f79fe5e8d85a011a675d30cb",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_slot_diff_above_ahead",
+        "srsran_fapi_zig_p4_slot_diff_current_or_past"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/message_buffering/message_bufferer_slot_gateway_task_dispatcher.cpp",
+      "lines": 112,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "447202000d9c3a1a991ac4c47ff7d4f897878204febaa59d659ad6133c825788",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/message_buffering/message_bufferer_slot_time_notifier_decorator.cpp",
+      "lines": 80,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "366c36b654556201e4270128f02d0968f28c7623d36c0b20cefb0560f4fce12b",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_slots_ahead_ns"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/validators/dl_csi_pdu.cpp",
+      "lines": 188,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "6ac8fd42f19934523cbca7d5eaf9842d00a67a767f7896ec9854d74800e4f942",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_csi_start_rb_aligned"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/validators/dl_pdcch_pdu.cpp",
+      "lines": 274,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "7083b150d41987115abd7358abeeacff9c72b4d29d28164e8eaf30d63d61ba17",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_reg_bundle_size_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/validators/dl_pdsch_pdu.cpp",
+      "lines": 473,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "2a670415d0582dcf299f6d45314386d1b5a32775c6636c69bd2670a2cf7bdd62",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_pdsch_dmrs_add_pos_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/validators/dl_prs_pdu.cpp",
+      "lines": 218,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "e613f3aa2d622e97ca170d7c9a3c0d8e5629424491a83225f8715f9afd8a4563",
+      "zig_calls": [
+        "srsran_fapi_zig_dl_prs_fields",
+        "srsran_fapi_zig_validate_dl_prs"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/validators/dl_ssb_pdu.cpp",
+      "lines": 230,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "8237eb731a81c70ae3437aea15f9ebabc5a246aca4310b1a66b73926b3cdf505",
+      "zig_calls": [
+        "srsran_fapi_zig_dl_ssb_fields",
+        "srsran_fapi_zig_slot_info",
+        "srsran_fapi_zig_validate_dl_ssb"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/validators/message_validators.cpp",
+      "lines": 1071,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "b7c93c92e42260041b647919d5edfa4a4417eab633896103e053d42c409896f9",
+      "zig_calls": [
+        "srsran_fapi_zig_sfn_valid",
+        "srsran_fapi_zig_slot_info",
+        "srsran_fapi_zig_slot_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/validators/tx_precoding_and_beamforming_pdu.cpp",
+      "lines": 86,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "67e85542a5e96d2543ef15b370d26f29109fef604763e89cfdd10703480d17c9",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_eq_u32"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/validators/uci_pdus.cpp",
+      "lines": 517,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "d4374fde8b05d7fb6de044f0f1852217d01e616149223dec89ad432b289336d6",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_or_flags"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/validators/ul_prach_pdu.cpp",
+      "lines": 180,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "7a0b9d4645aa61870a40dfaf82c076ab03fef65f05daff5ee6c5171387bdb67b",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_prach_start_preamble_linked"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/validators/ul_pucch_pdu.cpp",
+      "lines": 372,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "2e4e670db00b5e816796a1658b3f599c8770d42f555aa2d92e4aae4e9ff6bfb0",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_or_flags"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/validators/ul_pusch_pdu.cpp",
+      "lines": 608,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "fbe8d69a6ad5fe38585cd86cac5bc3b306a223da19755a5c6c291175d655989a",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_pusch_dmrs_symbols_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi/validators/ul_srs_pdu.cpp",
+      "lines": 328,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "a3cb807b17fa4faa9b9563d7420e55dae9ed02944ff2502128c6640d3d1146bd",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_srs_comb_size_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/mac/mac_fapi_fastpath_adaptor_factory_impl.cpp",
+      "lines": 66,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "8d9cf29c1175085b8699787b5df665a8132e9d20924a941ea8c17ca221f11c35",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_factory_enabled"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/mac/mac_fapi_fastpath_adaptor_impl.cpp",
+      "lines": 58,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "21b92f51326496c74da2f27f2142bc9c2c8dd772a0fbe7bd52af737cf3b21304",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_index_exceeds"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/mac/mac_fapi_sector_fastpath_adaptor_impl.cpp",
+      "lines": 46,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "ce1c8bf495e386335f5640fa8a8f6d41ddb592adbb63989201392997fb382f08",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/mac/p7/fapi_to_mac_data_msg_fastpath_translator.cpp",
+      "lines": 426,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "85a0c3940b3be307a5c5c455c53740d81d89fd7824b042bde418fbdda235e8ab",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_rsrp_to_dbm",
+        "srsran_fapi_zig_p4_sinr_to_db"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/mac/p7/fapi_to_mac_error_msg_fastpath_translator.cpp",
+      "lines": 103,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "19a8c069caa8809207d1903e93a8472e578ab3cd0bc0b257d87672af37b1b5e2",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/mac/p7/fapi_to_mac_time_msg_fastpath_translator.cpp",
+      "lines": 64,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "86114722c6d0a9662029c288aab429abd844a75524b5ec7f1c5fbc6c347e0187",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/mac/p7/mac_fapi_p7_sector_fastpath_adaptor_factory_impl.cpp",
+      "lines": 156,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "2cf0aefb2cada48c8f35d45d01c8c75e9bf24717c3ab4e3e1ebce4d2d336d4de",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_nonzero_u32",
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/mac/p7/mac_fapi_p7_sector_fastpath_adaptor_impl.cpp",
+      "lines": 109,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "a2454e8dee2f56a92bce64f0c737952ecacd62c8ddbec599bcab3b869af4f0ca",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/mac/p7/mac_to_fapi_fastpath_translator.cpp",
+      "lines": 472,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "f75be385db09e88c595eab31eed95c57eed90aea975151bfe2d35fafda2402c7",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_pdsch_cw_is_first"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/mac/p7/messages/pdcch.cpp",
+      "lines": 135,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "7a2150a8496ee69c1473276d15eb0cdf779b49fae07b5c7193f758f1a772c124",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_div_u32"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/mac/p7/messages/pdsch.cpp",
+      "lines": 543,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "36bb991eb08ea8d270c2f4368e8e5fc5b9fdd8e84211b663f7b4b919812f5945",
+      "zig_calls": [
+        "srsran_fapi_zig_bits_per_symbol",
+        "srsran_fapi_zig_ldpc_base_graph",
+        "srsran_fapi_zig_pack_rbg_bitmap",
+        "srsran_fapi_zig_pdsch_mac_coreset_params",
+        "srsran_fapi_zig_pdsch_mac_trans_type",
+        "srsran_fapi_zig_power_offset_ss_from_db",
+        "srsran_fapi_zig_vrb_mapping_mac_to_fapi"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/mac/p7/messages/prach.cpp",
+      "lines": 100,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "311c353eebebfb9c2346ccd3e3f02d13c4dc5b7e0c536335d02bdfbded25c99d",
+      "zig_calls": [
+        "srsran_fapi_zig_convert_prach_mac_to_fapi"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/mac/p7/messages/pucch.cpp",
+      "lines": 299,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "133e6992088ab6c89b61de6fbc1a7edd9d14e0682c077cc274e55d00e50a465e",
+      "zig_calls": [
+        "srsran_fapi_zig_convert_pucch_mac_to_fapi",
+        "srsran_fapi_zig_pucch_mac_config"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/mac/p7/messages/pusch.cpp",
+      "lines": 185,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "93af037014fa9e4956f256464a14b721d7dca8daf95af51da9c87b96def0aac3",
+      "zig_calls": [
+        "srsran_fapi_zig_ldpc_base_graph",
+        "srsran_fapi_zig_pack_rbg_bitmap",
+        "srsran_fapi_zig_uci_part2_map_scope"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/mac/p7/messages/srs.cpp",
+      "lines": 76,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "9293430ab86a0e18d244e5cd00d8959de6956fdfdda4c6809a2ccd3ec009ce88",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_zero_u32"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/mac/p7/messages/ssb.cpp",
+      "lines": 96,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "4227975840cf9f654c51409cf7f5452fe3eaf2bae35b2ac754bea88c8601e8d6",
+      "zig_calls": [
+        "srsran_fapi_zig_epre_to_beta_pss_profile"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/p7/fapi_to_phy_fastpath_translator.cpp",
+      "lines": 831,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "f27bb3a91c8152fc0ab3a92e3dc11eeae23a833f601eb6da32971d413a997948",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_csi_type_supported"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/p7/messages/csi_rs.cpp",
+      "lines": 132,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "5f0a20ee47d904f42173af07b3dd074a53b911d1492c9cea1b1c7a3960d7c5bf",
+      "zig_calls": [
+        "srsran_fapi_zig_convert_csi_rs_fapi_to_phy",
+        "srsran_fapi_zig_csi_rs_phy_config"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/p7/messages/pdcch.cpp",
+      "lines": 135,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "99a51e882af371a7e0785cc48dd03f1a36a96ec751c4cce1f7fff6f5d3dcb369",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_eq_u32"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/p7/messages/pdsch.cpp",
+      "lines": 369,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "4ecb7526eb79085ef5e4396a2db6e5364fe5dc53930a7edcaeb588fe9e67ed58",
+      "zig_calls": [
+        "srsran_fapi_zig_convert_pdsch_fapi_to_phy",
+        "srsran_fapi_zig_pdsch_phy_config"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/p7/messages/prach.cpp",
+      "lines": 106,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "bda5ec9bb4d67481d0fb484f55b4fff6fdc5f8845bf281785600f4b251c823e9",
+      "zig_calls": [
+        "srsran_fapi_zig_convert_prach_fapi_to_phy",
+        "srsran_fapi_zig_prach_phy_context"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/p7/messages/prs.cpp",
+      "lines": 58,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "dd23e72e56116724ec45ea4ff3508fd556b95b10d41cc1c3e8f04e4fe6f564e9",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_prs_power_offset_or_zero"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/p7/messages/pucch.cpp",
+      "lines": 419,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "dbc52f2f0e6c04d3d2a7cb427dfbbc893161062d685ccbc1a8b27d9d186f169b",
+      "zig_calls": [
+        "srsran_fapi_zig_convert_pucch_fapi_to_phy",
+        "srsran_fapi_zig_pucch_phy_config"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/p7/messages/pusch.cpp",
+      "lines": 306,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "08511cc009575b9b4244ec03a77c4eef62d0ef4b3077226bb0169615019899f7",
+      "zig_calls": [
+        "srsran_fapi_zig_convert_pusch_fapi_to_phy",
+        "srsran_fapi_zig_pusch_phy_config"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/p7/messages/srs.cpp",
+      "lines": 78,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "700ea3a93fe4678b3fe4ff88e22f68d8e18a640f9c3660d1fbb98441f2651a4a",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/p7/messages/ssb.cpp",
+      "lines": 104,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "1fe8bfcda15a29c4742434ed811f164940cf256f12e55fdf5a9fdbcfb364ca23",
+      "zig_calls": [
+        "srsran_fapi_zig_convert_ssb_fapi_to_phy",
+        "srsran_fapi_zig_ssb_phy_config"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/p7/phy_fapi_p7_sector_fastpath_adaptor_impl.cpp",
+      "lines": 119,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "1edf3bdb9766b897a94969de68a9839a268fa72ac6cbea788df9c8b25bfa41c7",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/p7/phy_to_fapi_error_event_fastpath_translator.cpp",
+      "lines": 70,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "5ae1d86456697fb543f17dae549607e034ddbb7164429c6193a804a3006d2fab",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/p7/phy_to_fapi_results_event_fastpath_translator.cpp",
+      "lines": 631,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "bcf0e270c96b73de8caeb39886752e9d501061ebec4fbe4242e6ded3f71c0904",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_index_exceeds",
+        "srsran_fapi_zig_p4_or_flags",
+        "srsran_fapi_zig_p4_ta_is_negative"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/p7/phy_to_fapi_time_event_fastpath_translator.cpp",
+      "lines": 69,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "8799040510c23bb373d16292dab1be6317b587384f09453e351e0f58870a0a7c",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/phy_fapi_fastpath_adaptor_factory_impl.cpp",
+      "lines": 60,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "cd1ad5cbc59991054061df9b80d3b0b81e71a8c79d66f3455c22b481735dfaaf",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_factory_enabled"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/phy_fapi_fastpath_adaptor_impl.cpp",
+      "lines": 51,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "be70d49f80e3ec20c5697b9b4dc775211b84702a353037189dd6475c3412e377",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_index_exceeds"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/phy/phy_fapi_sector_fastpath_adaptor_impl.cpp",
+      "lines": 46,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "4336729f6d4b79d447815557929a20f9609cf479bd63aa3114d12be8dbe40fc7",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_ptr_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/precoding_matrix_mapper.cpp",
+      "lines": 142,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "c6b27f3bfcfc1b6c17c6391641752d6ef2e4d6b029628c8e8071d9cc24569eae",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_add_offset"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/precoding_matrix_repository.cpp",
+      "lines": 44,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "912812a729411c8375b02a0cb3d23dac3c47d6510966e5493b238a757afb3e93",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_index_exceeds"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/precoding_matrix_table_generator.cpp",
+      "lines": 341,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "e60429c314e195da99de5aa84284d9e99ab7dad8ef5b38c57a131f66ae443065",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_next_offset"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/uci_part2_correspondence_generator.cpp",
+      "lines": 116,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "88e394b4b32a50a16731e0ab7c193b122391893c5ff07e717afe9b537aaa16c7",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_index_exceeds"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/uci_part2_correspondence_mapper.cpp",
+      "lines": 57,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "12cdb99ac13dfb79071b86a7d4493b43f305ca6253cb25e39ac53d3728aaf27e",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_index_exceeds"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/fapi_adaptor/uci_part2_correspondence_repository.cpp",
+      "lines": 43,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "e7d41ece8bc548bfea8bb122c52f81d12a11765588df19bc68d0c14088f0cc00",
+      "zig_calls": [
+        "srsran_fapi_zig_p4_index_exceeds"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/generic_functions/dft_processor_ci16_avx2.cpp",
+      "lines": 334,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "e3b2561c01792932acd3092ddece0e3fbdad60cde55b25c7f1c7ceb3f1404926",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/generic_functions/dft_processor_fftw_impl.cpp",
+      "lines": 212,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "545aeb581af1718bbf980b0b8a87f963f475cf20e9b1cc1da233536dc5b8244f",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/generic_functions/dft_processor_generic_impl.cpp",
+      "lines": 583,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "37fbf66af8da64b621cbf73bd8cc590fbd71e01c86f240a66d50fa8cb416e891",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ge_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/generic_functions/generic_functions_factories.cpp",
+      "lines": 134,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "dca705a118e49a37b63c15e3ab7277711f9c532102ef44d4f1df1b74993164e5",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/generic_functions/precoding/channel_precoder_avx2.cpp",
+      "lines": 349,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "b8361e04056dd2848ca1851c41575ef6a85f11b8117be0a636cb01a4d6d6f13f",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/generic_functions/precoding/channel_precoder_avx512.cpp",
+      "lines": 405,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "953ba5060e49c640b8fcfcdc94f72b57f908c7a6c56a5aa09919090842db13e5",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/generic_functions/precoding/channel_precoder_generic.cpp",
+      "lines": 79,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "df0b548a6e81ca2e69ad71928a1ce8d50be6afaca3d84a33dc0336fe06de8ebe",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/generic_functions/precoding/channel_precoder_impl.cpp",
+      "lines": 78,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "bae9bb66f912d6d5dac85a4e39a7e26dc7c27723792196884d16b2119ba807f4",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/generic_functions/precoding/channel_precoder_neon.cpp",
+      "lines": 485,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "0a5b0a902ddaa6c9739e9bf30b4cb723dcda411b2fd09441ecc100c701189afa",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/generic_functions/precoding/precoding_factories.cpp",
+      "lines": 87,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "3bce8d07a8671060808ea62c33391a3786488ee9cfbb6d6ed2a9c568c922d054",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/generic_functions/transform_precoding/transform_precoder_dft_impl.cpp",
+      "lines": 91,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "53364ef1cbfa355a6d7bedefcc16416599ca9be828945c823dae38106f669240",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/generic_functions/transform_precoding/transform_precoding_factories.cpp",
+      "lines": 81,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "6501599f910d7b08eaf360c9fb5e4d522e47ee90022060a2d961876e203eb592",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/amplitude_controller/amplitude_controller_clipping_impl.cpp",
+      "lines": 75,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "58e14d610b1aaf8d0f10642733e4fcc61dcddc63f5c6c84456e9d4bdae1ca64a",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/amplitude_controller/amplitude_controller_factories.cpp",
+      "lines": 88,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "2cc5c37cccead571d26b6240f7a18fa4d28e557a5d023f753826085d46c773a9",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/amplitude_controller/amplitude_controller_scaling_impl.cpp",
+      "lines": 45,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "3059906cca1aaa5723b3a6dcfa505ab9534e7459fcdde8894fa663b15e6c7f91",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/lower_phy_baseband_processor.cpp",
+      "lines": 198,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "ff6d7ce771a1a86877c6f6a787139a1bb4e9c78bd35ad53f6e2e466bb60b47c9",
+      "zig_calls": [
+        "srsran_phy_zig_p4_lt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/lower_phy_factory.cpp",
+      "lines": 209,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "124c1ccae87429079dec8074a70331c81acab6a4dfffbb5bfe14a364d6a94822",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/lower_phy_impl.cpp",
+      "lines": 79,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "85d1a1e39c4a208334f8516b373d15e2668ff02af26482475b0ec591b30b4dfe",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/modulation/modulation_factories.cpp",
+      "lines": 248,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "31954ca0b21331ce51afe9e2bee4f031f3d794301e729fb2ce2637732b0fe57e",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/modulation/ofdm_demodulator_impl.cpp",
+      "lines": 187,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "f4d301a69fd727b74952e1074809e4f63f9aa75dc33c438db7d8b7967f3281f7",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/modulation/ofdm_modulator_impl.cpp",
+      "lines": 155,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "918846cc594928e0da189df0ce0395964afa222b9222e3998f1f558e48b42fba",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/modulation/ofdm_prach_demodulator_impl.cpp",
+      "lines": 230,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "e874b33ebc5b966fe1107ef0fad66cd92e62e92ad0c5eadf16730badc1170288",
+      "zig_calls": [
+        "srsran_phy_zig_p4_lt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/processors/adaptors/processor_handler_adaptor.cpp",
+      "lines": 54,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "03a115b5a9d2aa625ea5ffbfc18ef6e4ea603c3ca480ee1282ba6fda82da7a8e",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/processors/adaptors/processor_notifier_adaptor.cpp",
+      "lines": 93,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "f78a201a17b48ef27ba33521868bc2963328ce8e22bf5de5c89c160929dee458",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/processors/downlink/downlink_processor_baseband_impl.cpp",
+      "lines": 226,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "1bc8ba6d388b625a76f1f563ad86a481fb130501735546b2938febb9db92cc89",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/processors/downlink/downlink_processor_factories.cpp",
+      "lines": 80,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "84247dca0c80550e93f457a907b23088b8f9d8873d75049d7f376c8071385ed5",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/processors/downlink/downlink_processor_impl.cpp",
+      "lines": 74,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "894f06589be2feddd29f232418d097921af59eefe8ffc77a5221f3d3d40d53c6",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/processors/downlink/pdxch/pdxch_processor_factories.cpp",
+      "lines": 82,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "7a465b98f8510a230f1c8be98367e915734ef195c1c1f7ef52087abda1fdd5d5",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/processors/downlink/pdxch/pdxch_processor_impl.cpp",
+      "lines": 127,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "588c05688f5a8342f08f9fd65e99807209a5b72e6992671e0df90039a9c505be",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/processors/uplink/prach/prach_processor_factories.cpp",
+      "lines": 89,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "28d1377116a8f4268da86bf339c2c5673385e762608d45fb20e1eff62b2ab3db",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/processors/uplink/prach/prach_processor_worker.cpp",
+      "lines": 215,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "03c75a72501f20d5f3c2d4a39c3ce86b7c67146b49b1b9d7c2c8255367e7483c",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/processors/uplink/puxch/puxch_processor_factories.cpp",
+      "lines": 85,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "dbb438916934ecfb2149549d9b365d5c1781a21308d09eea9b325ee3d7a1fd40",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/processors/uplink/puxch/puxch_processor_impl.cpp",
+      "lines": 128,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "d549587dfe1cfd39638bcfdac74986c1226a42a5b3d66680d8b75dba24ba6252",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/processors/uplink/uplink_processor_factories.cpp",
+      "lines": 85,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "432bdffdd3f8d15926a597db4d91268c324b2d9dc029809f86e6e772728a97d3",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/lower/processors/uplink/uplink_processor_impl.cpp",
+      "lines": 306,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "ba42fca532943275edc74b81a31662e7d8576c56809a73d4ea43280b60969222",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/metrics/phy_metrics_factories.cpp",
+      "lines": 445,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "f817877b4198041c697578e20e6ce4b42c1d8826b936ce584bca4a827a03a3cc",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/support/interpolator/interpolator_linear_impl.cpp",
+      "lines": 160,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "337b0e648fde6133f59cf63a04f061d46fb208de4ca1bd4a497229d4188c82e1",
+      "zig_calls": [
+        "srsran_phy_zig_interpolate_linear"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/support/rb_allocation.cpp",
+      "lines": 113,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "70eeb0088b6318957047b0a35131ba13f49723bc6e9e353fc8a671729205f163",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/support/re_pattern.cpp",
+      "lines": 236,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "887f7e39547b8b1501e3400dbb8dcc34112d8f74a74c45aecc9cacfbd4eac18f",
+      "zig_calls": [
+        "srsran_phy_zig_p4_lt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/support/resource_grid_impl.cpp",
+      "lines": 66,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "8d9817325bfbe02d85c1e403ac3e807c146be312ca287023002c7b6cda372752",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/support/resource_grid_mapper_impl.cpp",
+      "lines": 467,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "5af91c40e8a9d3e4b0a6de0a75ff44bfe916f9ff2e6f972a208989cfcb0421e3",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/support/resource_grid_pool_impl.cpp",
+      "lines": 141,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "d11d9756a206692bcf1b1adabe0e9eb4f5f27135339df509b6964720251d65a3",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/support/resource_grid_reader_impl.cpp",
+      "lines": 241,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "bbc4fdcaa1aa9616c491c11898f337837fcb0fc606b79f49472946830f17b21e",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/support/resource_grid_writer_impl.cpp",
+      "lines": 201,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "da9dffe1d890c06ca7895e4f00b3f018645d92129179894cef59cf4d24f117e6",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/support/support_factories.cpp",
+      "lines": 173,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "875bb7a5e0da8984d6a06a0488367faff95f1d055e929d13b3ea16a7d57afb75",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/support/time_alignment_estimator/time_alignment_estimator_dft_impl.cpp",
+      "lines": 310,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "0ab26bdb634a1711c8b3310f60e222ea01e4db5d88a6011db9521cb32e3d4904",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/support/time_alignment_estimator/time_alignment_estimator_factories.cpp",
+      "lines": 78,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "646d42c86773b6b79d0bed6c66065dabfad47770510a880ed1d5ebb3abe9b27a",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/channel_coding_factories.cpp",
+      "lines": 338,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "56bbd698433201facc08f71942eef00072da5b46bcf18c76e4f34b3c8516dc3c",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/crc_calculator_clmul_impl.cpp",
+      "lines": 236,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "6db3494ba1c4d058ccbe05a34b27bdd916bb243eccb446b93ed5ea1f503bdf74",
+      "zig_calls": [
+        "srsran_phy_zig_p4_le_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/crc_calculator_generic_impl.cpp",
+      "lines": 146,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "aa962801c5697974a4b5f41b507acddfb3f0d1177a82e06ac153db7e65c74e1f",
+      "zig_calls": [
+        "srsran_phy_zig_crc_bit",
+        "srsran_phy_zig_crc_byte"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/crc_calculator_lut_impl.cpp",
+      "lines": 160,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "dfe2dfa5f997a64ebdbf9664596a83c9d867ea96dcad938244778525a39b8247",
+      "zig_calls": [
+        "srsran_phy_zig_p4_gt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/crc_calculator_neon_impl.cpp",
+      "lines": 279,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "99af37c305d6aed09fd9952fa5953ccc5b91b2fbe9a095d1f756175f8f5e9162",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_decoder_avx2.cpp",
+      "lines": 254,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "6fa2c0cdd41953096cbeb1c0966fdb097713f021acf58d8d0727f5b09aee1db9",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_decoder_avx512.cpp",
+      "lines": 278,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "8cf0fc847ea563211576464b7acc0e65f665718eb68b5f04cfd09f9724e1f970",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_decoder_generic.cpp",
+      "lines": 129,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "6cc2aed40b503e1fe8c4d32bc8a030e01aae9f7d27aaf2428d8debf5a06b01d5",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_decoder_impl.cpp",
+      "lines": 357,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "f4dc9fd02242391e70b463d28c4767848093a0150b2d32f7204b269c28606f40",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_decoder_neon.cpp",
+      "lines": 251,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "b0a8de066399c95b30f65041014a9fd43a627caa7d8071a0cbfb3276899d58b3",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_encoder_avx2.cpp",
+      "lines": 510,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "7aeb751a0d78d949448e07d326a6f600ac1435b68be9bfa25e3b8ad18c93ffa4",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_encoder_generic.cpp",
+      "lines": 337,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "3cbb53abd0a4d604cd7ea033b6b50896a3e88c986ac260631173d198ba6e69be",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_encoder_impl.cpp",
+      "lines": 85,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "80e7dbc9cc944fb9c43752e71c278653cac1df2675a115e1a5e5585bad7420dc",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_encoder_neon.cpp",
+      "lines": 486,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "501d9f2ec8df45da9955b0c2276bf452c2e5f33e8720b8df6c1e235eb3f1f393",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_graph_impl.cpp",
+      "lines": 64,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "df95121e319a0439a3a1d457369e25c9484efc8b546e23aa95730d4cb0f3fe6c",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_luts_impl.cpp",
+      "lines": 4575,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "e2730570221bcb9a55082468557a0feeb3dbb5cdb9e5acdfd1e3a1efe2ca4e1a",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_rate_dematcher_avx2_impl.cpp",
+      "lines": 371,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "5fe99f0003728d4e5006085f9a4a8a37c33b3cfda0e523f31722eb9c9233e2a9",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_rate_dematcher_avx512_impl.cpp",
+      "lines": 396,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "949485f5e57d0917d08fb6c6f6abd101acbeddd3102c31635d0ba797b744e14c",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_rate_dematcher_impl.cpp",
+      "lines": 264,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "b60cafa87ebffff55152da9a0f47cb21c5520724716c5551559c91c9cc620dae",
+      "zig_calls": [
+        "srsran_phy_zig_p4_gt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_rate_dematcher_neon_impl.cpp",
+      "lines": 424,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "ebeb0cf305b5e06cacac1e3543e4dcf041f294873a709ccdf59037e717a9595c",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_rate_matcher_impl.cpp",
+      "lines": 299,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "637933d5cb7d1c4022c078f5f6e047a7896d13d1698ba1673ecfc3732789c992",
+      "zig_calls": [
+        "srsran_phy_zig_p4_gt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_segmenter_rx_impl.cpp",
+      "lines": 113,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "46b8b9d9e85abf1d0c148e3276b42b303505259334b3c08442ea97075c49b43c",
+      "zig_calls": [
+        "srsran_phy_zig_p4_gt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/ldpc/ldpc_segmenter_tx_impl.cpp",
+      "lines": 261,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "4b40d7f508576c1736d83ae8a0030ecf74f2a3697c1d0fabc860ab08a2415ace",
+      "zig_calls": [
+        "srsran_phy_zig_p4_gt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/polar/polar_allocator_impl.cpp",
+      "lines": 77,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "ce87a33611d471f03abbabb1050639af93f08cad7989f6c48532c29b1f2dc0bb",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/polar/polar_code_impl.cpp",
+      "lines": 547,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "3b7ff8d7269b6077e7051f08f8082da54b8c95b285a9bf9754b3d456260378c0",
+      "zig_calls": [
+        "srsran_phy_zig_p4_le_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/polar/polar_deallocator_impl.cpp",
+      "lines": 49,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "0184fc8f1c28f1666bb54d5906e962ca60bafaaa708361cf1436b1a98b9cd5fd",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/polar/polar_decoder_impl.cpp",
+      "lines": 357,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "f032e5114f11a82cf27d3d831f8b6913306dccbd5c1d03e074fc8e43d400cfdf",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/polar/polar_encoder_impl.cpp",
+      "lines": 94,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "afd6bc78c5e3bf4b39e3ad6d6d8916b4a5aa03be580ea6b4b42ca2bc1282284a",
+      "zig_calls": [
+        "srsran_phy_zig_polar_encode"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/polar/polar_interleaver_impl.cpp",
+      "lines": 65,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "cd909585cd392e596d403c57fe200d606047b4316a0974749fe03f5a64ef6c3c",
+      "zig_calls": [
+        "srsran_phy_zig_polar_interleave"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/polar/polar_rate_dematcher_impl.cpp",
+      "lines": 138,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "984589893940362d4e260d72e039121bee47c4e6d7d667de0b42a11927e633ee",
+      "zig_calls": [
+        "srsran_phy_zig_polar_rate_dematch"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/polar/polar_rate_matcher_impl.cpp",
+      "lines": 125,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "a5da251ff4bced41e7181a8619c167660509b26199033fa19b2ffc747a740933",
+      "zig_calls": [
+        "srsran_phy_zig_polar_rate_match"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/short/short_block_detector_impl.cpp",
+      "lines": 241,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "8bbf9e368721bf95600507924b5a50c72f672678aca05702bde328610ce943c0",
+      "zig_calls": [
+        "srsran_phy_zig_short_block_detect"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_coding/short/short_block_encoder_impl.cpp",
+      "lines": 167,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "06765fc510f428dd1e5c945d7267a95f8dcd247811cf6c410b1cc4ed8fe2a5af",
+      "zig_calls": [
+        "srsran_phy_zig_short_block_encode"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_modulation/channel_modulation_factories.cpp",
+      "lines": 107,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "db670bf9861fc49929a97bf825b444a2ba5f190bdf1c6c713b80bdbc03854b7b",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_modulation/demodulation_mapper_impl.cpp",
+      "lines": 113,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "ff2eb2d19c1b481f049d6a07caaa6af83c5fa8e870594057b10aed210fa603ba",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_modulation/demodulation_mapper_qam16.cpp",
+      "lines": 282,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "627c2ea3319d56122a003de51ea210da8356a61d634b9880bf932ba68779ff99",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_modulation/demodulation_mapper_qam256.cpp",
+      "lines": 432,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "f95a342791f0445037dd537c1cbf577a300ed44e71eff71c03f63cb2712ef087",
+      "zig_calls": [
+        "srsran_phy_zig_p4_gt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_modulation/demodulation_mapper_qam64.cpp",
+      "lines": 470,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "998ce0557b43638ee2dca17a831f1b2e52f66b093b63edb2d51394fb777fbd9e",
+      "zig_calls": [
+        "srsran_phy_zig_p4_gt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_modulation/demodulation_mapper_qpsk.cpp",
+      "lines": 178,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "16668a7eb720bc17cdfbf8908519b3468833a6c2db66c8ef4cedf335d7002d52",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_modulation/evm_calculator_generic_impl.cpp",
+      "lines": 81,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "b1711415069da30d415f713bf582d77845ec64936fcb7357b4c9f53bbc17927f",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_modulation/modulation_mapper_avx512_impl.cpp",
+      "lines": 201,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "e1972bab7d673cd60b2451ed36cdec8a6d9a6fb50ba2f364399ce2aca204a3a7",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ge_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_modulation/modulation_mapper_lut_impl.cpp",
+      "lines": 384,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "6ab4c83009bb4011159875b784af707698a6488356410ce667e88fc42b9643ba",
+      "zig_calls": [
+        "srsran_phy_zig_modulation_map_cf",
+        "srsran_phy_zig_modulation_map_ci8"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_modulation/modulation_mapper_neon_impl.cpp",
+      "lines": 219,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "9ac523123114563896f61f5fe09061ce41a03e1f6477cb703edf37cb91ae5bd3",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/channel_processor_factories.cpp",
+      "lines": 219,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "46a1cb1894344ac71137f0d93c8ad0519fcced41b2df2c8960b1da929334dc16",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pdcch/factories.cpp",
+      "lines": 207,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "ea29eb95a9f0ed9de22cde342c6bad2ac3de35abaaa1d4444dc8e003f194a894",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pdcch/pdcch_encoder_impl.cpp",
+      "lines": 106,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "59ff36252ff3c5b457222940c463af1758402e30d09be4f3fd159ca851b94b30",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pdcch/pdcch_modulator_impl.cpp",
+      "lines": 97,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "a30f150f5a6f4cde6d812fd9c6c738d13eb389a05de1694e24dd8bae3ddc425a",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pdcch/pdcch_processor_impl.cpp",
+      "lines": 137,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "fc4c4160b933c0057bb87bbb4aa792d3a047cef9e388542dcfdfc038c0bc09f5",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pdcch/pdcch_processor_validator_impl.cpp",
+      "lines": 140,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "ca875ddef63472627350ac4849f185ab1083ffdbd3d8089551e63f57ce0f54ea",
+      "zig_calls": [
+        "srsran_phy_zig_pdcch_validate",
+        "srsran_phy_zig_pdcch_validator_params"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pdsch/factories.cpp",
+      "lines": 485,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "7347732e6b97f631f7cd0593e47ba566f3037b41685c494a31e6fd81bd03bc4a",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pdsch/pdsch_block_processor_hw_impl.cpp",
+      "lines": 262,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "0a278b55ec957c62418fb35ffd618d8ed52345d6ae46ce02b11c843cb04bbc45",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pdsch/pdsch_block_processor_impl.cpp",
+      "lines": 150,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "2ac005d9365f02f01a901ad94903650652d269ae756dbf95df16aca162201f86",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pdsch/pdsch_encoder_hw_impl.cpp",
+      "lines": 307,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "e2e21ade7f72c3921149e9d877f9bcd2120f69be82898870c09381dcf1416f94",
+      "zig_calls": [
+        "srsran_phy_zig_p4_gt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pdsch/pdsch_encoder_impl.cpp",
+      "lines": 86,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "9dff096739aba3167deda392f72a3b0b734e9799619b7c52730109d5c3c51129",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pdsch/pdsch_modulator_impl.cpp",
+      "lines": 122,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "c907f164c8602c4e7aa4820e4ce60f3756436ffd324e3bd11b1a85b0aa5967ab",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pdsch/pdsch_processor_flexible_impl.cpp",
+      "lines": 378,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "9a816c7d515d849b036d30b906c09656b9b6f5d8fc191e38ac55e40e7fb25732",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pdsch/pdsch_processor_impl.cpp",
+      "lines": 159,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "e3729f5d27d4e1273dfc43c40c75e0b5f1ad5575c761ee3baa0271ea5e5dc086",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pdsch/pdsch_processor_validator_impl.cpp",
+      "lines": 210,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "91c9fba984dcdddde54e18eb67090c9db81908bd5164c6f1b4b32c90161eb691",
+      "zig_calls": [
+        "srsran_phy_zig_pdsch_validate",
+        "srsran_phy_zig_pdsch_validator_params"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/prach_detector_generic_impl.cpp",
+      "lines": 363,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "16b168f5662f6782ff2a59e99ad6f047ce27c57dc4d248e07663949fd5df719f",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/prach_detector_generic_thresholds.cpp",
+      "lines": 965,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "f5c1673a54702ead0aac2d34ba9743ba86150ee457615074f15d2abad6c23f5e",
+      "zig_calls": [
+        "srsran_phy_zig_p4_lt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/prach_detector_phy_validator_impl.cpp",
+      "lines": 81,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "2ebc0b366bc6d1584828818992777e54ecacaa35dc69b3aa06f418f28818bcc1",
+      "zig_calls": [
+        "srsran_phy_zig_prach_threshold_flag"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/prach_generator_impl.cpp",
+      "lines": 294,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "bc8657ca22c036404d63086f4bb2c616b37065b1b43c6fec95eb4ea91a0d4bf3",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pucch/factories.cpp",
+      "lines": 277,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "a20e0e8b1057252a3abf1403409649a9a52fceec620f152cced6de9f2f5d3fde",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pucch/pucch_demodulator_format2.cpp",
+      "lines": 222,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "ae64a038d0d013a902531d6505bc3f497e5b12b65aeb22491fcb4ae75009da76",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pucch/pucch_demodulator_format3.cpp",
+      "lines": 115,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "be3e6dc9ba49079d160b76c0e8cca8b57b36d70150a5382f7bae0f74356e9bc8",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pucch/pucch_demodulator_format4.cpp",
+      "lines": 138,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "7c0cfed88d49d93a97f8d71e4b2085b4d78ef8fc670eb8f3b90b6805b9092696",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pucch/pucch_detector_format0.cpp",
+      "lines": 253,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "2a10b979142ebb2b373287dee9b3423fe022574d77f94c2307ecd4ea7aa27de9",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pucch/pucch_detector_format1.cpp",
+      "lines": 670,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "cfd4f7482837ac0b0f71a1395bc1d1d7e9e4851da187b9e84e263d0a5d0d8d71",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pucch/pucch_processor_impl.cpp",
+      "lines": 1175,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "da7d5aa73806fbbacf30a9a21cb3515b1dd2ba10931c793acf9fb3e5c4158ac3",
+      "zig_calls": [
+        "srsran_phy_zig_pucch_validate_format0",
+        "srsran_phy_zig_pucch_validate_format1",
+        "srsran_phy_zig_pucch_validate_format2",
+        "srsran_phy_zig_pucch_validate_format3",
+        "srsran_phy_zig_pucch_validate_format4",
+        "srsran_phy_zig_pucch_validator_params"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pusch/factories.cpp",
+      "lines": 408,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "cdaf05b7530d792c896f1bddab216df84d681e08d4a21879c669e0769ab99e8e",
+      "zig_calls": [
+        "srsran_phy_zig_p4_le_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pusch/pusch_codeblock_decoder.cpp",
+      "lines": 81,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "2e9f6cfd4d45063450579876e9bee3ab996ebf4a53db0ec9e9f680b51ae34efd",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pusch/pusch_decoder_empty_impl.cpp",
+      "lines": 116,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "c392d707526b158df0ff518c420cf31e25d9ceec7fc79feac178ef7ba47d2342",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pusch/pusch_decoder_hw_impl.cpp",
+      "lines": 520,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "6f01298c307730bc5df8888f03d8cebedcc2dfd7aa71141ec9daf8df2d0d5616",
+      "zig_calls": [
+        "srsran_phy_zig_p4_gt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pusch/pusch_decoder_impl.cpp",
+      "lines": 512,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "c3c0d837aec4c6dc2766499c4330982f973b9bf9277c8eca514033987d620d0b",
+      "zig_calls": [
+        "srsran_phy_zig_p4_gt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pusch/pusch_demodulator_impl.cpp",
+      "lines": 452,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "d18195807103810fb90ed441fdd247da3e9de0113370573848b7e42982c40c30",
+      "zig_calls": [
+        "srsran_phy_zig_p4_gt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pusch/pusch_processor_impl.cpp",
+      "lines": 393,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "6d57ed872f9caf98554e6cc7acd7db09291398a8718bdf82ef61bdc06e55e9c7",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pusch/pusch_processor_phy_capabilities.cpp",
+      "lines": 43,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "139fef58ce0cd8a84a87d0735e1c7e964456dc9e480ef4406115cd3c9554a802",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pusch/pusch_processor_validator_impl.cpp",
+      "lines": 299,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "d05d35ea217a4c723b297237f5504780d85f1c8e63e79675e59e998e8828898d",
+      "zig_calls": [
+        "srsran_phy_zig_pusch_validate",
+        "srsran_phy_zig_pusch_validator_params"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/pusch/ulsch_demultiplex_impl.cpp",
+      "lines": 597,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "da9f718fca48cafc55242809bd1aed2be4ab39fe28dca4871d8fb6f1b40fab83",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/ssb/factories.cpp",
+      "lines": 211,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "73bee0ccb5a5d0d26706becd7c8d13b2f6abee302608a00ee7635fe398dc8bfe",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/ssb/pbch_encoder_impl.cpp",
+      "lines": 188,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "d5ff11d441a2803684b8e151573be2dda8ad3da5b3b8e33baf0d9c9641e620e2",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/ssb/pbch_modulator_impl.cpp",
+      "lines": 117,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "c3a5b0882dca5dfcaf9d48d20e4e244f5df1b5e45d41ae8b503834267123a2d5",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/ssb/ssb_processor_impl.cpp",
+      "lines": 115,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "67d418f183ea4f82afcabb01b49640fed364dd21dd81f4c58db95c3a5b828af9",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/uci/factories.cpp",
+      "lines": 78,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "4aee1bd5984576392c956ed8da9c8b0b149f017f5f9b1928ed05a14063636f31",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/channel_processors/uci/uci_decoder_impl.cpp",
+      "lines": 136,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "5a46cc8db8018ff7ab1b3819d79b2205bb788e8a927bdb6579570169c181e1bb",
+      "zig_calls": [
+        "srsran_phy_zig_p4_le_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/downlink_processor_multi_executor_impl.cpp",
+      "lines": 303,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "9ce558255283fa545887eeb55be7103f26062303ac5c945bb90aa7677b32f306",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/downlink_processor_pool_impl.cpp",
+      "lines": 53,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "aa6a5ef1efc4593fa5d5eca3c6f9e83215998cf40115e17a7b76f2e7e8c70542",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/equalization/channel_equalizer_generic_impl.cpp",
+      "lines": 387,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "2e47f1ef8e69847493e0cda938ec21fbcd65cc5dc20dedb7db6f3646c3a62a03",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/equalization/equalization_factories.cpp",
+      "lines": 58,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "8094020dd970b7abe5fa0ec525967e607421396fced4315d7a4fbcb685f14e88",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/log_likelihood_ratio.cpp",
+      "lines": 576,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "278e83efcc160cee480da25c945fe1d751775597ab4bb6e2677bbb6f40f48dee",
+      "zig_calls": [
+        "srsran_phy_zig_llr_promotion_sum",
+        "srsran_phy_zig_llr_quantize",
+        "srsran_phy_zig_llr_saturated_sum"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/metrics/upper_phy_ldpc_metrics_collector.cpp",
+      "lines": 72,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "71a06f214d50d61c69060aa0b6d22485bf981697282336805b8be9454365f6b5",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/metrics/upper_phy_metrics_collector_impl.cpp",
+      "lines": 57,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "980716bcd1bd9f416e7e90ca1400dd841c9c704ef1209f314a7ad1a95b119645",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/metrics/upper_phy_pdsch_metrics_collector.cpp",
+      "lines": 95,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "6cd31d59df7e74fe936ee6f0b50e7d928eecd88d68a4c80b9502113e6b8ed6b5",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/metrics/upper_phy_pusch_metrics_collector.cpp",
+      "lines": 144,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "94a68aef3c2985f794a8ee8d6da40302263ef5118e112b68d9c3a481aecc8bd9",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/rx_buffer_pool_impl.cpp",
+      "lines": 173,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "807287a50a83a392227870e91f21431dc06ba47a17f7ceaf6b34fb38e2df7201",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/sequence_generators/low_papr_sequence_collection_impl.cpp",
+      "lines": 78,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "75f307ce9a59dfafcd506d023bf960bc9f9cf9c7fd6088b7e3a254f6774b848f",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/sequence_generators/low_papr_sequence_generator_impl.cpp",
+      "lines": 288,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "c7434cf2313deffafdc5155b34c551deb28f8e32fbb90073e68c43f87cbc87bb",
+      "zig_calls": [
+        "srsran_phy_zig_low_papr_arg"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/sequence_generators/pseudo_random_generator_impl.cpp",
+      "lines": 541,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "a9d1d60e279f1f03d90a400282c93d532fd05ef95fd6e831038cfb51201ab620",
+      "zig_calls": [
+        "srsran_phy_zig_prg_advance",
+        "srsran_phy_zig_prg_init"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/sequence_generators/sequence_generator_factories.cpp",
+      "lines": 96,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "2eff44c226598ad13766b014d733a57984d34d7e4ede47f138ebef1b07c3ca11",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/channel_estimator/factories.cpp",
+      "lines": 72,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "bf514bbf42b36a6c4916fd5e58ffe4132dd48cb26fe0a1b7c9ff049ffc8f77d3",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/channel_estimator/port_channel_estimator_average_impl.cpp",
+      "lines": 860,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "bb06f332ad0787d998ab65d8510572152f69f7c1df52e14b7e8ef870c870f2b3",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/channel_estimator/port_channel_estimator_helpers.cpp",
+      "lines": 520,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "fd9ce741f51d06d5c5c6577d44a99c63ce6198382ba7ac502c92357d1c6033c1",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/dmrs_helper.cpp",
+      "lines": 122,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "9bbf9c11f596df4e448fd82c2354b96532100a5cb3e39b10646f85781f15f858",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/nzp_csi_rs/factories.cpp",
+      "lines": 171,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "e982412511b229e68a0a48d7efd8697b46b9e24a611f349966040d6a493e268a",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/nzp_csi_rs/nzp_csi_rs_generator_impl.cpp",
+      "lines": 360,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "db0cc2395f10b46007774fb46793f2c93b934a1f0add22c93fbed5bfa721521d",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/pdcch/dmrs_pdcch_processor_impl.cpp",
+      "lines": 110,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "36a1cf4cc75aad9ea1f5d372da3bc8947289044680fb65c1400906370a8fb228",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/pdcch/factories.cpp",
+      "lines": 65,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "78f3db6fc8fd8e50e0bf066c992ea2c93e44a8786c2f01d56cb17c88512f8079",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/pdsch/dmrs_pdsch_processor_impl.cpp",
+      "lines": 241,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "30680407edfa3e32696993547620404980e1a27b82610706423882353ba8ed4f",
+      "zig_calls": [
+        "srsran_phy_zig_p4_ne_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/pdsch/factories.cpp",
+      "lines": 66,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "9c4766a5750106fc1699d82b55ab359b1c71de20e71e9b19fc2c7a2b92b3d718",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/prs/factories.cpp",
+      "lines": 89,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "4c1dafd7da7524e47974bf3bec6c3dafe57df9dbf9d5ebe95fe1a1f115d5c680",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/prs/prs_generator_impl.cpp",
+      "lines": 161,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "492aa5dce5d255febe2c27de11f6d119b6cff2929116e625580741cb0e99d7a4",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/ptrs/ptrs_pdsch_generator_factory.cpp",
+      "lines": 73,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "1c66dab73a3b1b99ddde5e8c5af1a4b695b934ec5f01645f9cde8f0031755d1b",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/ptrs/ptrs_pdsch_generator_impl.cpp",
+      "lines": 130,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "e3376d14b84f1cd67532c1764560feb9b3f29107f61e0e0237f5cf2a7ef17fbb",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/pucch/dmrs_pucch_estimator_format2.cpp",
+      "lines": 151,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "5e8c57afc495b2c8edd0eac2f3dd8207d3e9a954290093bef9bb8a2abf2ec0f5",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/pucch/dmrs_pucch_estimator_formats3_4.cpp",
+      "lines": 206,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "d48d73a7216f7a75bf0a69c7cf2c79a3c37914b389eaccc603110f4c30f29dd1",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/pucch/factories.cpp",
+      "lines": 93,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "297268e9042563cee5999cabd265095e3651c1e6df4d99fab458340070ec2112",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/pusch/dmrs_pusch_estimator_impl.cpp",
+      "lines": 213,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "0d874cd76f27ba92098320bced66cddf346c4046d59b016eaaaab150dc4a5338",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/pusch/factories.cpp",
+      "lines": 105,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "9ddc54972f98b920e7899c4b0eeb336cd4320506efb92e0b612fc7ffa73503c0",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/srs/srs_estimator_factory.cpp",
+      "lines": 134,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "03849f9f4f693852d9249475073a6d7f4d8dbac27058fea947c30cdf0bb0e46d",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/srs/srs_estimator_generic_impl.cpp",
+      "lines": 290,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "55c594dfb815271653c4a96ac54f27bb3a63cff3ee5aed33a645526daa0e9305",
+      "zig_calls": [
+        "srsran_phy_zig_p4_eq_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/srs/srs_validator_generic_impl.cpp",
+      "lines": 69,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "6c666f7e2118d466348f283105b6867d4ad776eef687e505f75959332d96e71a",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/ssb/dmrs_pbch_processor_impl.cpp",
+      "lines": 102,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "befd822d676931f9233085bb2c4ea05ae9618c90ed305c552f68b7f538845c09",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/ssb/factories.cpp",
+      "lines": 86,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "cc2c91354d62cf1fce201138341c1104d4dce720285044bce14e97d8275f1318",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/ssb/pss_processor_impl.cpp",
+      "lines": 62,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "675b1479750911e54cde3744d4893ea8e1372e3eca16cf305ef42afc03f378f9",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/signal_processors/ssb/sss_processor_impl.cpp",
+      "lines": 60,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "898d5e22533b0717ae3dd14563c2a3bf571bdd8d3ccc5f47d6edbc8cf8cc4875",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/uplink_processor_impl.cpp",
+      "lines": 586,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "6209f33cf51941962c0b7d5e7b30697b747909b4ba57ae73412d4e6903e0afd6",
+      "zig_calls": [
+        "srsran_phy_zig_p4_lt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/uplink_processor_pool_impl.cpp",
+      "lines": 71,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "cd896bda01c26be5c02bd8f5b0e399a5effd0dca5b776ca8e54548f1809f1c4c",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/uplink_request_processor_impl.cpp",
+      "lines": 64,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "ad4fb8627cf659dfce3f2ff97178963ac096fa51810c336603214a5eb44ead54",
+      "zig_calls": [
+        "srsran_phy_zig_p4_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/upper_phy_error_handler_impl.cpp",
+      "lines": 68,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "bb0b223e3402d600891d0b7ded4bf3ee5d0997b498889ca734da67072c8a167b",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/upper_phy_factories.cpp",
+      "lines": 1364,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "88d155c9d99105a9b2c3e953110848926ee10c95a0db43d7cd23b186e29d8623",
+      "zig_calls": [
+        "srsran_phy_zig_p4_gt_f64"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/upper_phy_impl.cpp",
+      "lines": 149,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "24b920e20f8808403562e8a764f0cddced57337256e91ad26bfe9180c9d1496e",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/upper_phy_rx_results_notifier_wrapper.cpp",
+      "lines": 70,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "71f168a2b29eb981ea7fe8eff9d4e26def4c4d57c2ca38efec7668e87c8d2a16",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/phy/upper/upper_phy_rx_symbol_handler_impl.cpp",
+      "lines": 69,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
+      "sha256": "82379c8dae8a571e5cbe83e15960a1adef25422bbe2f63bdb7e9cbbf57812b76",
+      "zig_calls": [
+        "srsran_phy_zig_p4_anchor"
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "scope": "P4 scheduler core, PDCP/RLC, FAPI/FAPI-adaptor and PHY migration audit",
+  "thin_adapters": []
+}
