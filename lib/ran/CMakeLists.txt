@@ -40,7 +40,6 @@ add_library(srsran_ran
         uci/uci_part2_size_calculator.cpp
         band_helper.cpp
         sch/tbs_calculator.cpp
-        resource_allocation/vrb_to_prb.cpp
         tdd_ul_dl_config.cpp
         drx_config.cpp)
 target_link_libraries(srsran_ran srslog srsvec)
