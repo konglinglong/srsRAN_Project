@@ -309,3 +309,50 @@ test "general DL and UL ARFCN raster validation" {
     try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_band_validate_ul_arfcn(70, 338000, &f, &l, &st));
     try std.testing.expectEqual(@as(c_int, 2), ran.srsran_ran_zig_band_validate_ul_arfcn(1, 384001, &f, &l, &st));
 }
+
+test "M11 TDD UL/DL active symbol and next-slot helpers" {
+    const cfg = ran.TddConfig{
+        .p1_period_slots = 10,
+        .p1_dl_slots = 2,
+        .p1_dl_symbols = 6,
+        .p1_ul_slots = 3,
+        .p1_ul_symbols = 4,
+        .has_p2 = 0,
+        .p2_period_slots = 0,
+        .p2_dl_slots = 0,
+        .p2_dl_symbols = 0,
+        .p2_ul_slots = 0,
+        .p2_ul_symbols = 0,
+    };
+    try std.testing.expectEqual(@as(u32, 14), ran.srsran_ran_zig_tdd_nof_active_symbols(&cfg, 0, 0, 1));
+    try std.testing.expectEqual(@as(u32, 6), ran.srsran_ran_zig_tdd_nof_active_symbols(&cfg, 2, 0, 1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_tdd_nof_active_symbols(&cfg, 3, 0, 1));
+    try std.testing.expectEqual(@as(u32, 4), ran.srsran_ran_zig_tdd_nof_active_symbols(&cfg, 6, 0, 0));
+    try std.testing.expectEqual(@as(u32, 14), ran.srsran_ran_zig_tdd_nof_active_symbols(&cfg, 9, 0, 0));
+    try std.testing.expectEqual(@as(u32, 12), ran.srsran_ran_zig_tdd_nof_active_symbols(&cfg, 0, 1, 1));
+
+    var slot: u32 = 999;
+    try std.testing.expectEqual(@as(i32, 0), ran.srsran_ran_zig_tdd_find_next(&cfg, 0, 3, &slot));
+    try std.testing.expectEqual(@as(i32, 1), ran.srsran_ran_zig_tdd_find_next(&cfg, 0, 2, &slot));
+    try std.testing.expectEqual(@as(u32, 2), slot);
+    try std.testing.expectEqual(@as(i32, 1), ran.srsran_ran_zig_tdd_find_next(&cfg, 1, 0, &slot));
+    try std.testing.expectEqual(@as(u32, 0), slot);
+    try std.testing.expectEqual(@as(i32, 1), ran.srsran_ran_zig_tdd_find_next(&cfg, 2, 4, &slot));
+    try std.testing.expectEqual(@as(u32, 6), slot);
+    try std.testing.expectEqual(@as(i32, 1), ran.srsran_ran_zig_tdd_find_next(&cfg, 3, 7, &slot));
+    try std.testing.expectEqual(@as(u32, 7), slot);
+    try std.testing.expectEqual(@as(i32, 0), ran.srsran_ran_zig_tdd_find_next(&cfg, 3, 10, &slot));
+
+    var cfg2 = cfg;
+    cfg2.has_p2 = 1;
+    cfg2.p2_period_slots = 10;
+    cfg2.p2_dl_slots = 1;
+    cfg2.p2_dl_symbols = 0;
+    cfg2.p2_ul_slots = 2;
+    cfg2.p2_ul_symbols = 0;
+    try std.testing.expectEqual(@as(u32, 14), ran.srsran_ran_zig_tdd_nof_active_symbols(&cfg2, 10, 0, 1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_tdd_nof_active_symbols(&cfg2, 11, 0, 1));
+    try std.testing.expectEqual(@as(u32, 14), ran.srsran_ran_zig_tdd_nof_active_symbols(&cfg2, 18, 0, 0));
+    try std.testing.expectEqual(@as(i32, 1), ran.srsran_ran_zig_tdd_find_next(&cfg2, 1, 3, &slot));
+    try std.testing.expectEqual(@as(u32, 10), slot);
+}

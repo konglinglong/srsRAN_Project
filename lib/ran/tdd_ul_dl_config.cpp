@@ -21,9 +21,51 @@
  */
 
 #include "srsran/ran/tdd/tdd_ul_dl_config.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
+#ifdef SRSRAN_USE_ZIG_RAN
+static srsran_ran_zig_tdd_config make_zig_tdd_config(const tdd_ul_dl_config_common& cfg)
+{
+  srsran_ran_zig_tdd_config out{};
+  out.p1_period_slots = cfg.pattern1.dl_ul_tx_period_nof_slots;
+  out.p1_dl_slots     = cfg.pattern1.nof_dl_slots;
+  out.p1_dl_symbols   = cfg.pattern1.nof_dl_symbols;
+  out.p1_ul_slots     = cfg.pattern1.nof_ul_slots;
+  out.p1_ul_symbols   = cfg.pattern1.nof_ul_symbols;
+  if (cfg.pattern2.has_value()) {
+    out.has_p2         = 1U;
+    out.p2_period_slots = cfg.pattern2->dl_ul_tx_period_nof_slots;
+    out.p2_dl_slots     = cfg.pattern2->nof_dl_slots;
+    out.p2_dl_symbols   = cfg.pattern2->nof_dl_symbols;
+    out.p2_ul_slots     = cfg.pattern2->nof_ul_slots;
+    out.p2_ul_symbols   = cfg.pattern2->nof_ul_symbols;
+  }
+  return out;
+}
+
+static unsigned
+nof_active_symbols(const tdd_ul_dl_config_common& cfg, unsigned slot_index, cyclic_prefix cp, bool is_dl)
+{
+  const srsran_ran_zig_tdd_config zig_cfg = make_zig_tdd_config(cfg);
+  return srsran_ran_zig_tdd_nof_active_symbols(
+      &zig_cfg, slot_index, cp == cyclic_prefix::EXTENDED ? 1U : 0U, is_dl ? 1U : 0U);
+}
+
+static std::optional<unsigned>
+find_next_tdd_slot_for_kind(const tdd_ul_dl_config_common& cfg, uint32_t kind, unsigned start_slot_index)
+{
+  const srsran_ran_zig_tdd_config zig_cfg = make_zig_tdd_config(cfg);
+  uint32_t                       next_slot = 0;
+  if (srsran_ran_zig_tdd_find_next(&zig_cfg, kind, start_slot_index, &next_slot) == 0) {
+    return std::nullopt;
+  }
+  return next_slot;
+}
+#else
 static unsigned
 nof_active_symbols(const tdd_ul_dl_config_common& cfg, unsigned slot_index, cyclic_prefix cp, bool is_dl)
 {
@@ -59,6 +101,8 @@ nof_active_symbols(const tdd_ul_dl_config_common& cfg, unsigned slot_index, cycl
   }
   return 0;
 }
+
+#endif
 
 bool srsran::has_active_tdd_dl_symbols(const tdd_ul_dl_config_common& cfg, unsigned slot_index)
 {
@@ -103,6 +147,10 @@ srsran::get_active_tdd_ul_symbols(const tdd_ul_dl_config_common& cfg, unsigned s
 
 std::optional<unsigned> srsran::find_next_tdd_dl_slot(const tdd_ul_dl_config_common& cfg, unsigned start_slot_index)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return find_next_tdd_slot_for_kind(cfg, 0U, start_slot_index);
+#else
+
   const unsigned period = nof_slots_per_tdd_period(cfg);
 
   std::optional<unsigned> ret;
@@ -113,11 +161,16 @@ std::optional<unsigned> srsran::find_next_tdd_dl_slot(const tdd_ul_dl_config_com
     }
   }
   return ret;
+#endif
 }
 
 std::optional<unsigned> srsran::find_next_tdd_full_dl_slot(const tdd_ul_dl_config_common& cfg,
                                                            unsigned                       start_slot_index)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return find_next_tdd_slot_for_kind(cfg, 1U, start_slot_index);
+#else
+
   const unsigned period = nof_slots_per_tdd_period(cfg);
 
   std::optional<unsigned> ret;
@@ -128,10 +181,15 @@ std::optional<unsigned> srsran::find_next_tdd_full_dl_slot(const tdd_ul_dl_confi
     }
   }
   return ret;
+#endif
 }
 
 std::optional<unsigned> srsran::find_next_tdd_ul_slot(const tdd_ul_dl_config_common& cfg, unsigned start_slot_index)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return find_next_tdd_slot_for_kind(cfg, 2U, start_slot_index);
+#else
+
   const unsigned period = nof_slots_per_tdd_period(cfg);
 
   std::optional<unsigned> ret;
@@ -142,11 +200,16 @@ std::optional<unsigned> srsran::find_next_tdd_ul_slot(const tdd_ul_dl_config_com
     }
   }
   return ret;
+#endif
 }
 
 std::optional<unsigned> srsran::find_next_tdd_full_ul_slot(const tdd_ul_dl_config_common& cfg,
                                                            unsigned                       start_slot_index)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return find_next_tdd_slot_for_kind(cfg, 3U, start_slot_index);
+#else
+
   const unsigned period = nof_slots_per_tdd_period(cfg);
 
   std::optional<unsigned> ret;
@@ -157,4 +220,5 @@ std::optional<unsigned> srsran::find_next_tdd_full_ul_slot(const tdd_ul_dl_confi
     }
   }
   return ret;
+#endif
 }

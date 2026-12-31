@@ -117,6 +117,10 @@ add_executable(uci_part2_size_calculator_test uci/uci_part2_size_calculator_test
 target_link_libraries(uci_part2_size_calculator_test srsran_support srsran_ran srsvec gtest gtest_main)
 add_test(uci_part2_size_calculator_test uci_part2_size_calculator_test)
 
+add_executable(tdd_ul_dl_config_test tdd_ul_dl_config_test.cpp)
+target_link_libraries(tdd_ul_dl_config_test srsran_ran gtest gtest_main)
+gtest_discover_tests(tdd_ul_dl_config_test)
+
 add_executable(slot_point_test slot_point_test.cpp)
 target_link_libraries(slot_point_test srsran_support)
 add_test(slot_point_test slot_point_test)

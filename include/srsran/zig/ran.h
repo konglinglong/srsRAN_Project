@@ -450,6 +450,33 @@ int srsran_ran_zig_get_dci_sizes(const struct srsran_ran_zig_dci_size_config* co
                                  struct srsran_ran_zig_dci_sizes* out);
 
 
+/* TDD UL/DL active-symbol calculations. */
+struct srsran_ran_zig_tdd_config {
+    uint32_t p1_period_slots;
+    uint32_t p1_dl_slots;
+    uint32_t p1_dl_symbols;
+    uint32_t p1_ul_slots;
+    uint32_t p1_ul_symbols;
+    uint32_t has_p2;
+    uint32_t p2_period_slots;
+    uint32_t p2_dl_slots;
+    uint32_t p2_dl_symbols;
+    uint32_t p2_ul_slots;
+    uint32_t p2_ul_symbols;
+};
+
+/// Returns number of active DL/UL symbols in slot. cp_extended=0 means normal CP (14), 1 extended (12).
+uint32_t srsran_ran_zig_tdd_nof_active_symbols(const struct srsran_ran_zig_tdd_config* cfg,
+                                               uint32_t slot_index,
+                                               uint32_t cp_extended,
+                                               uint32_t is_dl);
+/// Finds first slot >= start_slot with requested property within the TDD period (normal CP).
+/// kind: 0 active DL, 1 full DL, 2 active UL, 3 full UL. Returns 1 if found and sets *out_slot, otherwise 0.
+int32_t srsran_ran_zig_tdd_find_next(const struct srsran_ran_zig_tdd_config* cfg,
+                                     uint32_t kind,
+                                     uint32_t start_slot,
+                                     uint32_t* out_slot);
+
 /// General (non-special table) DL/UL ARFCN validation.
 /// DL status: 0 valid, 1 interval mismatch (first/last/step set), 2 band not valid.
 /// UL status: 0 valid, 1 asymmetric UL/DL violation (last set), 2 interval mismatch, 3 band not valid.

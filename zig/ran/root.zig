@@ -2684,6 +2684,90 @@ fn findBandRaster(band: u32, delta: u8) ?BandRaster {
     return null;
 }
 
+pub const TddConfig = extern struct {
+    p1_period_slots: u32,
+    p1_dl_slots: u32,
+    p1_dl_symbols: u32,
+    p1_ul_slots: u32,
+    p1_ul_symbols: u32,
+    has_p2: u32,
+    p2_period_slots: u32,
+    p2_dl_slots: u32,
+    p2_dl_symbols: u32,
+    p2_ul_slots: u32,
+    p2_ul_symbols: u32,
+};
+
+fn tddActiveSymbols(cfg: *const TddConfig, slot_index: u32, cp_extended: bool, is_dl: bool) u32 {
+    const p2_period: u32 = if (cfg.has_p2 != 0) cfg.p2_period_slots else 0;
+    const period_slots: u32 = cfg.p1_period_slots + p2_period;
+    if (period_slots == 0) return 0;
+    var slot_idx_period: u32 = slot_index % period_slots;
+
+    var pat_period: u32 = cfg.p1_period_slots;
+    var dl_slots: u32 = cfg.p1_dl_slots;
+    var dl_symbols: u32 = cfg.p1_dl_symbols;
+    var ul_slots: u32 = cfg.p1_ul_slots;
+    var ul_symbols: u32 = cfg.p1_ul_symbols;
+
+    if (slot_idx_period >= cfg.p1_period_slots) {
+        if (cfg.has_p2 == 0) return 0;
+        slot_idx_period -= cfg.p1_period_slots;
+        pat_period = cfg.p2_period_slots;
+        dl_slots = cfg.p2_dl_slots;
+        dl_symbols = cfg.p2_dl_symbols;
+        ul_slots = cfg.p2_ul_slots;
+        ul_symbols = cfg.p2_ul_symbols;
+    }
+
+    const symbols_per_slot: u32 = if (cp_extended) 12 else 14;
+    if (is_dl) {
+        if (slot_idx_period < dl_slots) return symbols_per_slot;
+        if (slot_idx_period == dl_slots) return dl_symbols;
+        return 0;
+    }
+    const ul_pattern_start: u32 = pat_period - ul_slots;
+    if (slot_idx_period >= ul_pattern_start) return symbols_per_slot;
+    if (ul_pattern_start > 0 and slot_idx_period == ul_pattern_start - 1) return ul_symbols;
+    return 0;
+}
+
+pub export fn srsran_ran_zig_tdd_nof_active_symbols(
+    cfg: ?*const TddConfig,
+    slot_index: u32,
+    cp_extended: u32,
+    is_dl: u32,
+) callconv(.c) u32 {
+    const c = cfg orelse return 0;
+    return tddActiveSymbols(c, slot_index, cp_extended != 0, is_dl != 0);
+}
+
+pub export fn srsran_ran_zig_tdd_find_next(
+    cfg: ?*const TddConfig,
+    kind: u32,
+    start_slot: u32,
+    out_slot: ?*u32,
+) callconv(.c) i32 {
+    const c = cfg orelse return 0;
+    const out = out_slot orelse return 0;
+    const p2_period: u32 = if (c.has_p2 != 0) c.p2_period_slots else 0;
+    const period: u32 = c.p1_period_slots + p2_period;
+    var i: u32 = start_slot;
+    while (i < period) : (i += 1) {
+        const nof_symbols = tddActiveSymbols(c, i, false, kind == 0 or kind == 1);
+        const matched = switch (kind) {
+            0, 2 => nof_symbols > 0,
+            1, 3 => nof_symbols == 14,
+            else => false,
+        };
+        if (matched) {
+            out.* = i;
+            return 1;
+        }
+    }
+    return 0;
+}
+
 pub export fn srsran_ran_zig_band_validate_dl_arfcn(
     band: c_uint,
     arfcn: c_uint,
