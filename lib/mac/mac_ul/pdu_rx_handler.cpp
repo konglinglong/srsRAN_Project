@@ -21,6 +21,9 @@
  */
 
 #include "pdu_rx_handler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/instrumentation/traces/up_traces.h"
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/format/fmt_basic_parser.h"
@@ -326,6 +329,26 @@ bool pdu_rx_handler::handle_ccch_msg(const decoded_mac_rx_pdu& ctx, const mac_ul
 static bool contains_positive_bsr(const mac_ul_sch_pdu& decoded_subpdus)
 {
   for (const auto& subpdu : decoded_subpdus) {
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_is_bsr_lcid(subpdu.lcid().value()) != 0) {
+      if (subpdu.lcid() == lcid_ul_sch_t::SHORT_TRUNC_BSR || subpdu.lcid() == lcid_ul_sch_t::SHORT_BSR) {
+        lcg_bsr_report rep = decode_sbsr(subpdu.payload());
+        if (srsran_mac_zig_bsr_is_positive(rep.buffer_size) != 0) {
+          return true;
+        }
+      } else {
+        auto bsr_fmt = subpdu.lcid() == lcid_ul_sch_t::LONG_BSR ? bsr_format::LONG_BSR : bsr_format::LONG_TRUNC_BSR;
+        expected<long_bsr_report> lbsr_report = decode_lbsr(bsr_fmt, subpdu.payload());
+        if (lbsr_report.has_value()) {
+          for (const auto& l : lbsr_report.value().list) {
+            if (srsran_mac_zig_bsr_is_positive(l.buffer_size) != 0) {
+              return true;
+            }
+          }
+        }
+      }
+    }
+#else
     if (subpdu.lcid() == lcid_ul_sch_t::SHORT_TRUNC_BSR || subpdu.lcid() == lcid_ul_sch_t::SHORT_BSR) {
       lcg_bsr_report rep = decode_sbsr(subpdu.payload());
       if (rep.buffer_size > 0) {
@@ -343,6 +366,7 @@ static bool contains_positive_bsr(const mac_ul_sch_pdu& decoded_subpdus)
         }
       }
     }
+#endif
   }
   return false;
 }

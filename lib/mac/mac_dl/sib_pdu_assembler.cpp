@@ -21,6 +21,9 @@
  */
 
 #include "sib_pdu_assembler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/units.h"
 
@@ -139,10 +142,18 @@ span<const uint8_t> sib_pdu_assembler::encode_si_pdu(slot_point sl_tx, const sib
   const unsigned tbs = si_info.pdsch_cfg.codewords[0].tb_size_bytes;
   srsran_assert(tbs <= MAX_BCCH_DL_SCH_PDU_SIZE, "BCCH-DL-SCH is too long. Revisit constant");
 
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_sib_version_match(si_info.version, current_buffers.version) == 0) {
+#else
   if (si_info.version != current_buffers.version) {
+#endif
     // Current SI message version is too old. Fetch new version from shared buffer.
     current_buffers = pending.read();
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_sib_version_match(si_info.version, current_buffers.version) == 0) {
+#else
     if (current_buffers.version != si_info.version) {
+#endif
       // Versions do not match.
       logger.error("SI message version mismatch. Expected: {}, got: {}", si_info.version, current_buffers.version);
       // We force the version to avoid more than one warning.
@@ -151,7 +162,11 @@ span<const uint8_t> sib_pdu_assembler::encode_si_pdu(slot_point sl_tx, const sib
   }
 
   if (si_info.si_indicator == sib_information::si_indicator_type::sib1) {
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_sib_tbs_fits(current_buffers.sib1_len.value(), tbs) == 0) {
+#else
     if (current_buffers.sib1_len.value() > tbs) {
+#endif
       logger.warning("Failed to encode SIB1 PDSCH. Cause: PDSCH TB size {} is smaller than the SIB1 length {}",
                      tbs,
                      current_buffers.sib1_len);
@@ -174,7 +189,11 @@ span<const uint8_t> sib_pdu_assembler::encode_si_pdu(slot_point sl_tx, const sib
     }
   }
 
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_sib_tbs_fits(current_buffers.si_msg_buffers[idx].first.value(), tbs) == 0) {
+#else
   if (current_buffers.si_msg_buffers[idx].first.value() > tbs) {
+#endif
     logger.warning(
         "Failed to encode SI-message {} PDSCH. Cause: PDSCH TB size {} is smaller than the SI-message length {}",
         idx,
@@ -188,9 +207,15 @@ span<const uint8_t> sib_pdu_assembler::encode_si_pdu(slot_point sl_tx, const sib
           std::get_if<segmented_sib_list<bcch_dl_sch_buffer>>(&current_buffers.si_msg_buffers[idx].second)) {
     // If the SI message has not been scheduled previously within the repetition period, and has been previously
     // transmitted, advance to the next message segment.
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_sib_segment_advance(si_info.is_repetition ? 1U : 0U, si_info.nof_txs) != 0) {
+      segmented_msg->advance_current_segment();
+    }
+#else
     if (!si_info.is_repetition && (si_info.nof_txs > 0)) {
       segmented_msg->advance_current_segment();
     }
+#endif
     return span<const uint8_t>(segmented_msg->get_current_segment()->data(), tbs);
   }
 

@@ -21,6 +21,9 @@
  */
 
 #include "mac_dl_ue_repository.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/ran/pdsch/pdsch_constants.h"
 #include "srsran/support/timers.h"
 
@@ -34,9 +37,16 @@ mac_dl_ue_context::mac_dl_ue_context(const mac_ue_create_request& req) : ue_inde
   // Store UL-CCCH
   if (req.ul_ccch_msg != nullptr) {
     // If the Msg3 contained an UL-CCCH message, store it for Contention Resolution.
+#ifdef SRSRAN_USE_ZIG_MAC
+    srsran_assert(srsran_mac_zig_conres_len_valid(static_cast<uint32_t>(req.ul_ccch_msg->length()), UE_CON_RES_ID_LEN) !=
+                      0,
+                  "Invalid UL-CCCH message length ({} < 6)",
+                  req.ul_ccch_msg->length());
+#else
     srsran_assert(req.ul_ccch_msg->length() >= UE_CON_RES_ID_LEN,
                   "Invalid UL-CCCH message length ({} < 6)",
                   req.ul_ccch_msg->length());
+#endif
     std::copy(req.ul_ccch_msg->begin(), req.ul_ccch_msg->begin() + UE_CON_RES_ID_LEN, msg3_subpdu.begin());
   }
 }

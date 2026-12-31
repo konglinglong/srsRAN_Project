@@ -21,6 +21,9 @@
  */
 
 #include "mac_cell_processor.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "mac_dl_metric_handler.h"
 #include "srsran/instrumentation/traces/du_traces.h"
 #include "srsran/mac/mac_cell_result.h"
@@ -544,9 +547,15 @@ void mac_cell_processor::assemble_dl_data_request(mac_dl_data_result&    data_re
 
 void mac_cell_processor::update_logical_channel_dl_buffer_states(const dl_sched_result& dl_res)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_dl_symbols_present(dl_res.nof_dl_symbols) == 0) {
+    return;
+  }
+#else
   if (dl_res.nof_dl_symbols == 0) {
     return;
   }
+#endif
 
   for (const dl_msg_alloc& grant : dl_res.ue_grants) {
     for (const dl_msg_tb_info& tb_info : grant.tb_list) {

@@ -21,6 +21,9 @@
  */
 
 #include "mac_dl_metric_handler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/srslog/srslog.h"
 
 using namespace srsran;
@@ -29,6 +32,20 @@ mac_dl_cell_metric_report::latency_report
 mac_dl_cell_metric_handler::non_persistent_data::latency_data::get_report() const
 {
   mac_dl_cell_metric_report::latency_report result;
+#ifdef SRSRAN_USE_ZIG_MAC
+  srsran_mac_zig_latency_report_result r{};
+  (void)srsran_mac_zig_latency_report(
+      count, min.count(), max.count(), sum.count(), &r);
+  result.min = std::chrono::nanoseconds(r.min_ns);
+  result.max = std::chrono::nanoseconds(r.max_ns);
+  if (r.has_data != 0) {
+    result.average  = std::chrono::nanoseconds(r.average_ns);
+    result.max_slot = max_slot;
+  } else {
+    result.average  = std::chrono::nanoseconds(0);
+    result.max_slot = slot_point{};
+  }
+#else
   result.min = min;
   result.max = max;
   if (count > 0) {
@@ -38,12 +55,24 @@ mac_dl_cell_metric_handler::non_persistent_data::latency_data::get_report() cons
     result.average  = std::chrono::nanoseconds(0);
     result.max_slot = slot_point{};
   }
+#endif
   return result;
 }
 
 void mac_dl_cell_metric_handler::non_persistent_data::latency_data::save_sample(slot_point               sl_tx,
                                                                                 std::chrono::nanoseconds tdiff)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  srsran_mac_zig_latency_update u{};
+  (void)srsran_mac_zig_latency_save_sample(count, min.count(), max.count(), sum.count(), tdiff.count(), &u);
+  count = u.count;
+  min   = std::chrono::nanoseconds(u.min_ns);
+  max   = std::chrono::nanoseconds(u.max_ns);
+  sum   = std::chrono::nanoseconds(u.sum_ns);
+  if (u.update_max_slot != 0) {
+    max_slot = sl_tx;
+  }
+#else
   ++count;
   sum += tdiff;
   min = std::min(min, tdiff);
@@ -51,6 +80,7 @@ void mac_dl_cell_metric_handler::non_persistent_data::latency_data::save_sample(
     max      = tdiff;
     max_slot = sl_tx;
   }
+#endif
 }
 
 // mac_dl_cell_metric_handler
@@ -60,7 +90,12 @@ mac_dl_cell_metric_handler::mac_dl_cell_metric_handler(pci_t                    
                                                        mac_cell_metric_notifier* notifier_) :
   cell_pci(cell_pci_),
   notifier(notifier_),
+#ifdef SRSRAN_USE_ZIG_MAC
+  slot_duration(std::chrono::nanoseconds(srsran_mac_zig_slot_duration_ns(
+      static_cast<uint32_t>(to_numerology_value(scs)))))
+#else
   slot_duration(std::chrono::nanoseconds(unsigned(1e6 / (get_nof_slots_per_subframe(scs)))))
+#endif
 {
 }
 

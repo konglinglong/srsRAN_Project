@@ -21,6 +21,9 @@
  */
 
 #include "paging_pdu_assembler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/asn1/rrc_nr/pcch_msg.h"
 #include "srsran/scheduler/result/pdsch_info.h"
 
@@ -88,8 +91,14 @@ span<const uint8_t> paging_pdu_assembler::encode_paging_pdu(const dl_paging_allo
     const asn1::SRSASN_CODE         ret      = pcch_msg.pack(bref);
     srsran_assert(ret == asn1::SRSASN_SUCCESS, "Failed to pack PCCH-PCH Paging message");
   }
+#ifdef SRSRAN_USE_ZIG_MAC
+  srsran_assert(srsran_mac_zig_paging_tbs_fits(pg.pdsch_cfg.codewords[0].tb_size_bytes,
+                                               static_cast<uint32_t>(payload.length())) != 0,
+                "The TBS for Paging cannot be smaller than the Paging payload");
+#else
   srsran_assert(pg.pdsch_cfg.codewords[0].tb_size_bytes >= payload.length(),
                 "The TBS for Paging cannot be smaller than the Paging payload");
+#endif
 
   span<uint8_t> pdu_bytes = pdu_pool.allocate_buffer(pg.pdsch_cfg.codewords[0].tb_size_bytes);
 
@@ -98,7 +107,13 @@ span<const uint8_t> paging_pdu_assembler::encode_paging_pdu(const dl_paging_allo
 
   // Apply RRC padding if RRC message does not fill a transport block. See TS 38.321, clause 6.1.4 and TS 38.331,
   // clause 8.5.
+#ifdef SRSRAN_USE_ZIG_MAC
+  const uint32_t padding = srsran_mac_zig_paging_padding_bytes(
+      pg.pdsch_cfg.codewords[0].tb_size_bytes, static_cast<uint32_t>(payload.length()));
+  std::fill(pdu_bytes.data() + (pdu_bytes.size() - padding), pdu_bytes.data() + pdu_bytes.size(), 0);
+#else
   std::fill(pdu_bytes.data() + payload.length(), pdu_bytes.data() + pdu_bytes.size(), 0);
+#endif
 
   return pdu_bytes;
 }

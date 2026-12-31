@@ -7,6 +7,7 @@ comptime {
     _ = @import("mac_sched.zig");
     _ = @import("mac_pdu.zig");
     _ = @import("sched_p2.zig");
+    _ = @import("mac_p3.zig");
 }
 
 pub const invalid_u32 = @import("mac_common.zig").invalid_u32;
@@ -155,3 +156,21 @@ pub const srsran_mac_zig_max_csi_dl_ports = @import("sched_p2.zig").srsran_mac_z
 pub const srsran_mac_zig_cell_index_valid = @import("sched_p2.zig").srsran_mac_zig_cell_index_valid;
 pub const srsran_mac_zig_tbs_calculate_from_mcs = @import("sched_p2.zig").srsran_mac_zig_tbs_calculate_from_mcs;
 pub const srsran_mac_zig_optional_all_present = @import("sched_p2.zig").srsran_mac_zig_optional_all_present;
+pub const srsran_mac_zig_ssb_pdcch_config_sib1 = @import("mac_p3.zig").srsran_mac_zig_ssb_pdcch_config_sib1;
+pub const srsran_mac_zig_paging_tbs_fits = @import("mac_p3.zig").srsran_mac_zig_paging_tbs_fits;
+pub const srsran_mac_zig_paging_padding_bytes = @import("mac_p3.zig").srsran_mac_zig_paging_padding_bytes;
+pub const srsran_mac_zig_sib_tbs_fits = @import("mac_p3.zig").srsran_mac_zig_sib_tbs_fits;
+pub const srsran_mac_zig_sib_segment_advance = @import("mac_p3.zig").srsran_mac_zig_sib_segment_advance;
+pub const srsran_mac_zig_sib_version_match = @import("mac_p3.zig").srsran_mac_zig_sib_version_match;
+pub const srsran_mac_zig_dl_symbols_present = @import("mac_p3.zig").srsran_mac_zig_dl_symbols_present;
+pub const srsran_mac_zig_is_msg3_lcid = @import("mac_p3.zig").srsran_mac_zig_is_msg3_lcid;
+pub const srsran_mac_zig_is_bsr_lcid = @import("mac_p3.zig").srsran_mac_zig_is_bsr_lcid;
+pub const srsran_mac_zig_bsr_is_positive = @import("mac_p3.zig").srsran_mac_zig_bsr_is_positive;
+pub const srsran_mac_zig_pdu_empty = @import("mac_p3.zig").srsran_mac_zig_pdu_empty;
+pub const srsran_mac_zig_list_empty = @import("mac_p3.zig").srsran_mac_zig_list_empty;
+pub const srsran_mac_zig_conres_len_valid = @import("mac_p3.zig").srsran_mac_zig_conres_len_valid;
+pub const srsran_mac_zig_slot_duration_ns = @import("mac_p3.zig").srsran_mac_zig_slot_duration_ns;
+pub const MacLatencyUpdate = @import("mac_p3.zig").MacLatencyUpdate;
+pub const srsran_mac_zig_latency_save_sample = @import("mac_p3.zig").srsran_mac_zig_latency_save_sample;
+pub const MacLatencyReport = @import("mac_p3.zig").MacLatencyReport;
+pub const srsran_mac_zig_latency_report = @import("mac_p3.zig").srsran_mac_zig_latency_report;

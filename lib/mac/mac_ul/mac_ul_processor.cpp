@@ -21,6 +21,9 @@
  */
 
 #include "mac_ul_processor.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/async/execute_on_blocking.h"
 
@@ -118,7 +121,11 @@ void mac_ul_processor::handle_ue_config_applied(du_ue_index_t ue_index)
 void mac_ul_processor::handle_rx_data_indication(mac_rx_data_indication msg)
 {
   for (mac_rx_pdu& pdu : msg.pdus) {
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_pdu_empty(static_cast<uint32_t>(pdu.pdu.length())) != 0) {
+#else
     if (pdu.pdu.empty()) {
+#endif
       logger.error("cell={} slot_rx={} rnti={}: Received empty MAC RX PDU from lower layers",
                    fmt::underlying(msg.cell_index),
                    msg.sl_rx,

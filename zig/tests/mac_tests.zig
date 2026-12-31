@@ -581,3 +581,56 @@ test "M11 P2 scheduler config helpers" {
 }
 
 const MAC_TBS_NONZERO = mac.srsran_mac_zig_tbs_calculate_from_mcs(2, 120.0, 14, 0, 0, 1, 0, 10);
+
+test "M11 P3 MAC DL/UL helpers" {
+    try std.testing.expectEqual(@as(u32, 35), mac.srsran_mac_zig_ssb_pdcch_config_sib1(2, 3));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_paging_tbs_fits(10, 10));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_paging_tbs_fits(10, 11));
+    try std.testing.expectEqual(@as(u32, 3), mac.srsran_mac_zig_paging_padding_bytes(10, 7));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_paging_padding_bytes(7, 10));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_sib_tbs_fits(10, 10));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_sib_tbs_fits(10, 9));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_sib_segment_advance(0, 1));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_sib_segment_advance(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_sib_segment_advance(0, 0));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_sib_version_match(3, 3));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_sib_version_match(3, 4));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_dl_symbols_present(0));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_dl_symbols_present(14));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_is_msg3_lcid(58));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_is_msg3_lcid(52));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_is_msg3_lcid(0));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_is_msg3_lcid(5));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_is_bsr_lcid(57));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_is_bsr_lcid(60));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_is_bsr_lcid(55));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_bsr_is_positive(1));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_bsr_is_positive(0));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_pdu_empty(0));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_pdu_empty(1));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_list_empty(0));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_list_empty(2));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_conres_len_valid(6, 6));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_conres_len_valid(5, 6));
+    try std.testing.expectEqual(@as(u32, 1_000_000), mac.srsran_mac_zig_slot_duration_ns(0));
+    try std.testing.expectEqual(@as(u32, 500_000), mac.srsran_mac_zig_slot_duration_ns(1));
+    try std.testing.expectEqual(@as(u32, 250_000), mac.srsran_mac_zig_slot_duration_ns(2));
+
+    var u: mac.MacLatencyUpdate = undefined;
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_latency_save_sample(0, 1000, 0, 0, 500, &u));
+    try std.testing.expectEqual(@as(i64, 500), u.min_ns);
+    try std.testing.expectEqual(@as(i64, 500), u.max_ns);
+    try std.testing.expectEqual(@as(u32, 1), u.update_max_slot);
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_latency_save_sample(1, 500, 500, 500, 200, &u));
+    try std.testing.expectEqual(@as(i64, 200), u.min_ns);
+    try std.testing.expectEqual(@as(i64, 700), u.sum_ns);
+    try std.testing.expectEqual(@as(u32, 0), u.update_max_slot);
+    var r: mac.MacLatencyReport = undefined;
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_latency_report(2, 200, 500, 700, &r));
+    try std.testing.expectEqual(@as(u32, 1), r.has_data);
+    try std.testing.expectEqual(@as(i64, 350), r.average_ns);
+    try std.testing.expectEqual(@as(usize, 40), @sizeOf(mac.MacLatencyUpdate));
+    try std.testing.expectEqual(@as(usize, 8), @offsetOf(mac.MacLatencyUpdate, "min_ns"));
+    try std.testing.expectEqual(@as(usize, 32), @sizeOf(mac.MacLatencyReport));
+    try std.testing.expectEqual(@as(usize, 8), @offsetOf(mac.MacLatencyReport, "average_ns"));
+}

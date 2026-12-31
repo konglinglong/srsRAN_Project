@@ -21,6 +21,9 @@
  */
 
 #include "ssb_assembler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/mac/mac_cell_result.h"
 #include "srsran/ran/ssb/ssb_mapping.h"
 #include "srsran/scheduler/result/pdsch_info.h"
@@ -30,7 +33,11 @@ using namespace srsran;
 ssb_assembler::ssb_assembler(const mac_cell_creation_request& cell_cfg) :
   pci(cell_cfg.pci),
   ssb_cfg(cell_cfg.ssb_cfg),
+#ifdef SRSRAN_USE_ZIG_MAC
+  pdcch_config_sib1(srsran_mac_zig_ssb_pdcch_config_sib1(cell_cfg.sched_req.coreset0, cell_cfg.sched_req.searchspace0)),
+#else
   pdcch_config_sib1((cell_cfg.sched_req.coreset0 << 4U) + cell_cfg.sched_req.searchspace0),
+#endif
   dmrs_typeA_pos(cell_cfg.sched_req.dmrs_typeA_pos),
   cell_barred(cell_cfg.cell_barred),
   intra_f_resel(cell_cfg.intra_freq_resel),

@@ -108,6 +108,12 @@ SRSRAN_ABI_OFF(srsran_mac_zig_mac_cell_group_defaults, phr_mode, 60);
 SRSRAN_ABI_SIZE(srsran_mac_zig_pdsch_config_defaults_result, 20);
 SRSRAN_ABI_OFF(srsran_mac_zig_pdsch_config_defaults_result, max_nof_cws_scheduled_by_dci, 16);
 
+SRSRAN_ABI_SIZE(srsran_mac_zig_latency_update, 40);
+SRSRAN_ABI_OFF(srsran_mac_zig_latency_update, min_ns, 8);
+SRSRAN_ABI_OFF(srsran_mac_zig_latency_update, update_max_slot, 32);
+SRSRAN_ABI_SIZE(srsran_mac_zig_latency_report_result, 32);
+SRSRAN_ABI_OFF(srsran_mac_zig_latency_report_result, average_ns, 8);
+
 #undef SRSRAN_ABI_SIZE
 #undef SRSRAN_ABI_OFF
 

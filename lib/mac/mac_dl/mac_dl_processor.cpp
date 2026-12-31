@@ -21,6 +21,9 @@
  */
 
 #include "mac_dl_processor.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/support/async/async_no_op_task.h"
 
 using namespace srsran;
@@ -34,7 +37,12 @@ mac_dl_processor::mac_dl_processor(const mac_dl_config&             mac_cfg,
 
 bool mac_dl_processor::has_cell(du_cell_index_t cell_index) const
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_cell_index_valid(static_cast<uint32_t>(cell_index), MAX_NOF_DU_CELLS) != 0 and
+         cells[cell_index] != nullptr;
+#else
   return cell_index < MAX_NOF_DU_CELLS and cells[cell_index] != nullptr;
+#endif
 }
 
 mac_cell_controller& mac_dl_processor::add_cell(const mac_cell_creation_request& cell_cfg_req,

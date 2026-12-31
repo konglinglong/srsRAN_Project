@@ -417,6 +417,50 @@ uint32_t srsran_mac_zig_tbs_calculate_from_mcs(uint32_t mod_order,
                                                 uint32_t nof_prbs);
 
 uint32_t srsran_mac_zig_optional_all_present(uint32_t a, uint32_t b);
+/* P3 MAC DL/UL assembly, parsing and state-machine helpers. */
+uint32_t srsran_mac_zig_ssb_pdcch_config_sib1(uint32_t coreset0, uint32_t searchspace0);
+uint32_t srsran_mac_zig_paging_tbs_fits(uint32_t tbs, uint32_t payload_len);
+uint32_t srsran_mac_zig_paging_padding_bytes(uint32_t tbs, uint32_t payload_len);
+uint32_t srsran_mac_zig_sib_tbs_fits(uint32_t len, uint32_t tbs);
+uint32_t srsran_mac_zig_sib_segment_advance(uint32_t is_repetition, uint32_t nof_txs);
+uint32_t srsran_mac_zig_sib_version_match(uint32_t expected, uint32_t current);
+uint32_t srsran_mac_zig_dl_symbols_present(uint32_t nof_dl_symbols);
+uint32_t srsran_mac_zig_is_msg3_lcid(uint32_t lcid);
+uint32_t srsran_mac_zig_is_bsr_lcid(uint32_t lcid);
+uint32_t srsran_mac_zig_bsr_is_positive(uint8_t buffer_size);
+uint32_t srsran_mac_zig_pdu_empty(uint32_t len);
+uint32_t srsran_mac_zig_list_empty(uint32_t count);
+uint32_t srsran_mac_zig_conres_len_valid(uint32_t len, uint32_t min_len);
+uint32_t srsran_mac_zig_slot_duration_ns(uint32_t scs_mu);
+
+typedef struct {
+    uint32_t count;
+    int64_t  min_ns;
+    int64_t  max_ns;
+    int64_t  sum_ns;
+    uint32_t update_max_slot;
+} srsran_mac_zig_latency_update;
+
+uint32_t srsran_mac_zig_latency_save_sample(uint32_t count,
+                                             int64_t  min_ns,
+                                             int64_t  max_ns,
+                                             int64_t  sum_ns,
+                                             int64_t  tdiff_ns,
+                                             srsran_mac_zig_latency_update* out);
+
+typedef struct {
+    uint32_t has_data;
+    int64_t  average_ns;
+    int64_t  min_ns;
+    int64_t  max_ns;
+} srsran_mac_zig_latency_report_result;
+
+uint32_t srsran_mac_zig_latency_report(uint32_t count,
+                                       int64_t  min_ns,
+                                       int64_t  max_ns,
+                                       int64_t  sum_ns,
+                                       srsran_mac_zig_latency_report_result* out);
+
 #ifdef __cplusplus
 }
 #endif

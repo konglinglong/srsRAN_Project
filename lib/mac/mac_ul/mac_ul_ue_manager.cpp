@@ -21,6 +21,9 @@
  */
 
 #include "mac_ul_ue_manager.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/srslog/srslog.h"
 
 using namespace srsran;
@@ -64,9 +67,15 @@ void mac_ul_ue_manager::remove_ue(du_ue_index_t ue_index)
 bool mac_ul_ue_manager::addmod_bearers(du_ue_index_t                                  ue_index,
                                        const std::vector<mac_logical_channel_config>& ul_logical_channels)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_list_empty(static_cast<uint32_t>(ul_logical_channels.size())) != 0) {
+    return true;
+  }
+#else
   if (ul_logical_channels.empty()) {
     return true;
   }
+#endif
   if (not ue_db.contains(ue_index)) {
     logger.error("ue={}: Interrupting DEMUX update. Cause: The provided UE ID does not exist",
                  fmt::underlying(ue_index));
@@ -85,9 +94,15 @@ bool mac_ul_ue_manager::addmod_bearers(du_ue_index_t                            
 
 bool mac_ul_ue_manager::remove_bearers(du_ue_index_t ue_index, span<const lcid_t> lcids)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_list_empty(static_cast<uint32_t>(lcids.size())) != 0) {
+    return true;
+  }
+#else
   if (lcids.empty()) {
     return true;
   }
+#endif
   if (not ue_db.contains(ue_index)) {
     logger.error("ue={} Interrupting DEMUX update. Cause: The provided index does not exist",
                  fmt::underlying(ue_index));
