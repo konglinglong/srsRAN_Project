@@ -22,6 +22,9 @@
 
 #include "mac_ul_sch_pdu.h"
 #include "srsran/srslog/srslog.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 
@@ -34,6 +37,45 @@ error_type<std::string> mac_ul_sch_subpdu::unpack(const byte_buffer& subpdu)
 error_type<std::string> mac_ul_sch_subpdu::unpack(byte_buffer_reader& subpdu_reader)
 {
   unsigned subpdu_len = subpdu_reader.length();
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (subpdu_len == 0) {
+    return make_unexpected(std::string{"Empty subPDU."});
+  }
+  uint8_t            head[3] = {0, 0, 0};
+  byte_buffer_reader head_reader = subpdu_reader;
+  const unsigned     nof_head = std::min<unsigned>(3, subpdu_len);
+  for (unsigned i = 0; i != nof_head; ++i) {
+    head[i] = *head_reader;
+    ++head_reader;
+  }
+  srsran_mac_zig_mac_ul_subpdu_parse zig_result{};
+  const int rc = srsran_mac_zig_parse_ul_sch_subpdu(head[0], head[1], head[2], subpdu_len, &zig_result);
+  if (rc == 2) {
+    return make_unexpected(fmt::format("Unrecognized lcid={}.", zig_result.lcid));
+  }
+  if (rc == 3) {
+    return make_unexpected(fmt::format("Not enough bytes remaining in PDU to decode length prefix."));
+  }
+  if (rc == 4) {
+    return make_unexpected(fmt::format("Not enough bytes remaining in PDU to decode SDU payload ({} < {}).",
+                                       subpdu_len - zig_result.header_length,
+                                       zig_result.payload_length));
+  }
+  if (rc == 5) {
+    return make_unexpected(fmt::format("Not enough bytes remaining in PDU to decode CE payload ({} < {}).",
+                                       subpdu_len - zig_result.header_length,
+                                       zig_result.payload_length));
+  }
+  if (rc != 0) {
+    return make_unexpected(std::string{"Empty subPDU."});
+  }
+  lcid_val      = lcid_ul_sch_t(static_cast<unsigned>(zig_result.lcid));
+  F_bit         = zig_result.f_bit != 0;
+  header_length = static_cast<int>(zig_result.header_length);
+  subpdu_reader += zig_result.header_length;
+  payload_view = subpdu_reader.split_and_advance(zig_result.payload_length);
+  return {};
+#else
   if (subpdu_len == 0) {
     return make_unexpected(std::string{"Empty subPDU."});
   }
@@ -94,6 +136,7 @@ error_type<std::string> mac_ul_sch_subpdu::unpack(byte_buffer_reader& subpdu_rea
     }
   }
   return {};
+#endif
 }
 
 void mac_ul_sch_pdu::clear()

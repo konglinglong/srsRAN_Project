@@ -235,6 +235,21 @@ int srsran_mac_zig_encode_rar_pdu(const struct srsran_mac_zig_rar_ul_grant* gran
                                    uint8_t* out,
                                    uint32_t out_len);
 
+/* MAC UL-SCH subPDU header parser. */
+struct srsran_mac_zig_mac_ul_subpdu_parse {
+    uint32_t lcid;
+    uint32_t header_length;
+    uint32_t payload_offset;
+    uint32_t payload_length;
+    uint32_t total_length;
+    uint32_t f_bit;
+};
+int srsran_mac_zig_parse_ul_sch_subpdu(uint8_t head0,
+                                        uint8_t head1,
+                                        uint8_t head2,
+                                        uint32_t subpdu_len,
+                                        struct srsran_mac_zig_mac_ul_subpdu_parse* out);
+
 #ifdef __cplusplus
 }
 #endif

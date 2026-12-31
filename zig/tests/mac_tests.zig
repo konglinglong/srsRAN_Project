@@ -392,3 +392,23 @@ test "M11 MAC RAR PDU encoder" {
     try std.testing.expectEqual(@as(u8, 0), out20[8] & 0x80);
     try std.testing.expectEqual(@as(u8, 0), out20[19]);
 }
+
+test "M11 MAC UL-SCH subPDU parser" {
+    var p: mac.MacUlSubpduParseZig = undefined;
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_parse_ul_sch_subpdu(0x34, 0, 0, 7, &p));
+    try std.testing.expectEqual(@as(u32, 52), p.lcid);
+    try std.testing.expectEqual(@as(u32, 6), p.payload_length);
+    try std.testing.expectEqual(@as(u32, 1), p.header_length);
+    try std.testing.expectEqual(@as(u32, 7), p.total_length);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_parse_ul_sch_subpdu(0x3f, 0, 0, 3, &p));
+    try std.testing.expectEqual(@as(u32, 63), p.lcid);
+    try std.testing.expectEqual(@as(u32, 2), p.payload_length);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_parse_ul_sch_subpdu(0x45, 1, 2, 261, &p));
+    try std.testing.expectEqual(@as(u32, 3), p.header_length);
+    try std.testing.expectEqual(@as(u32, 258), p.payload_length);
+    try std.testing.expectEqual(@as(u32, 261), p.total_length);
+    try std.testing.expectEqual(@as(c_int, 2), mac.srsran_mac_zig_parse_ul_sch_subpdu(0x21, 0, 0, 1, &p));
+    try std.testing.expectEqual(@as(c_int, 4), mac.srsran_mac_zig_parse_ul_sch_subpdu(0x05, 3, 0, 3, &p));
+    try std.testing.expectEqual(@as(c_int, 5), mac.srsran_mac_zig_parse_ul_sch_subpdu(0x3a, 0x46, 0, 2, &p));
+    try std.testing.expectEqual(@as(c_int, 1), mac.srsran_mac_zig_parse_ul_sch_subpdu(0, 0, 0, 0, &p));
+}

@@ -1256,3 +1256,101 @@ pub export fn srsran_mac_zig_encode_rar_pdu(
     }
     return 0;
 }
+
+pub const MacUlSubpduParseZig = extern struct {
+    lcid: u32,
+    header_length: u32,
+    payload_offset: u32,
+    payload_length: u32,
+    total_length: u32,
+    f_bit: u32,
+};
+
+fn macUlSubpduIsValidLcid(lcid: u32) bool {
+    return lcid <= 63 and (lcid < 33 or lcid > 51);
+}
+
+fn macUlSubpduIsCcch(lcid: u32) bool {
+    return lcid == 0 or lcid == 52;
+}
+
+fn macUlSubpduIsSdu(lcid: u32) bool {
+    return lcid >= 1 and lcid <= 32;
+}
+
+fn macUlSubpduIsVarLenCe(lcid: u32) bool {
+    return lcid == 60 or lcid == 62;
+}
+
+fn macUlSubpduHasLengthField(lcid: u32) bool {
+    if (macUlSubpduIsCcch(lcid)) return false;
+    return macUlSubpduIsSdu(lcid) or macUlSubpduIsVarLenCe(lcid);
+}
+
+fn macUlSubpduCeSize(lcid: u32) u32 {
+    return switch (lcid) {
+        52 => 6,
+        0 => 8,
+        58 => 2,
+        61, 59 => 1,
+        57 => 2,
+        62, 60 => 1,
+        63 => 0,
+        else => 0,
+    };
+}
+
+pub export fn srsran_mac_zig_parse_ul_sch_subpdu(
+    head0: u8,
+    head1: u8,
+    head2: u8,
+    subpdu_len: u32,
+    out_opt: ?*MacUlSubpduParseZig,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 1;
+    out.* = std.mem.zeroes(MacUlSubpduParseZig);
+    if (subpdu_len == 0) return 1;
+
+    const f_bit = (head0 & 0x40) != 0;
+    const lcid: u32 = head0 & 0x3f;
+    out.lcid = lcid;
+    out.f_bit = if (f_bit) 1 else 0;
+    if (!macUlSubpduIsValidLcid(lcid)) return 2;
+
+    var header_length: u32 = 1;
+    var payload_len: u32 = 0;
+    if (macUlSubpduHasLengthField(lcid)) {
+        if (subpdu_len < (if (f_bit) @as(u32, 3) else @as(u32, 2))) {
+            out.header_length = header_length;
+            return 3;
+        }
+        var sdu_len: u32 = head1;
+        header_length += 1;
+        if (f_bit) {
+            sdu_len = (sdu_len << 8) | head2;
+            header_length += 1;
+        }
+        if (subpdu_len < header_length + sdu_len) {
+            out.header_length = header_length;
+            out.payload_length = sdu_len;
+            return 4;
+        }
+        payload_len = sdu_len;
+    } else if (lcid == 63) {
+        payload_len = subpdu_len - 1;
+    } else {
+        const ce_size = macUlSubpduCeSize(lcid);
+        if (subpdu_len < header_length + ce_size) {
+            out.header_length = header_length;
+            out.payload_length = ce_size;
+            return 5;
+        }
+        payload_len = ce_size;
+    }
+
+    out.header_length = header_length;
+    out.payload_offset = header_length;
+    out.payload_length = payload_len;
+    out.total_length = header_length + payload_len;
+    return 0;
+}
