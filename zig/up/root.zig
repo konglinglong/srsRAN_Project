@@ -89,14 +89,15 @@ pub export fn srsran_up_zig_pdcp_unpack_sn(
     b0: u8,
     b1: u8,
     b2: u8,
-    out_sn: *u32,
+    out_sn: ?*u32,
 ) callconv(.c) u32 {
+    if (out_sn == null) return 2;
     if (sn_bits == 12) {
-        out_sn.* = (@as(u32, b0 & 0x0f) << 8) | @as(u32, b1);
+        out_sn.?.* = (@as(u32, b0 & 0x0f) << 8) | @as(u32, b1);
         return 0;
     }
     if (sn_bits == 18) {
-        out_sn.* = (@as(u32, b0 & 0x03) << 16) | (@as(u32, b1) << 8) | @as(u32, b2);
+        out_sn.?.* = (@as(u32, b0 & 0x03) << 16) | (@as(u32, b1) << 8) | @as(u32, b2);
         return 0;
     }
     return 1;
@@ -107,18 +108,19 @@ pub export fn srsran_up_zig_pdcp_pack_header(
     sn_bits: u32,
     is_srb: c_int,
     sn: u32,
-    out_bytes: *[3]u8,
+    out_bytes: ?*[3]u8,
 ) callconv(.c) u32 {
+    if (out_bytes == null) return 0;
     const dc: u8 = if (is_srb != 0) 0x00 else 0x80;
     if (sn_bits == 12) {
-        out_bytes[0] = dc | @as(u8, @truncate((sn & 0x00000f00) >> 8));
-        out_bytes[1] = @truncate(sn & 0x000000ff);
+        out_bytes.?[0] = dc | @as(u8, @truncate((sn & 0x00000f00) >> 8));
+        out_bytes.?[1] = @truncate(sn & 0x000000ff);
         return 2;
     }
     if (sn_bits == 18) {
-        out_bytes[0] = dc | @as(u8, @truncate((sn & 0x00030000) >> 16));
-        out_bytes[1] = @truncate((sn & 0x0000ff00) >> 8);
-        out_bytes[2] = @truncate(sn & 0x000000ff);
+        out_bytes.?[0] = dc | @as(u8, @truncate((sn & 0x00030000) >> 16));
+        out_bytes.?[1] = @truncate((sn & 0x0000ff00) >> 8);
+        out_bytes.?[2] = @truncate(sn & 0x000000ff);
         return 3;
     }
     return 0;
@@ -186,25 +188,26 @@ pub export fn srsran_up_zig_rlc_um_tx_si_action(
     head_len_full: u32,
     head_len_first: u32,
     head_len_not_first: u32,
-    out_si: *u32,
-    out_head_len: *u32,
+    out_si: ?*u32,
+    out_head_len: ?*u32,
 ) callconv(.c) u32 {
+    if (out_si == null or out_head_len == null) return 0;
     if (so == 0) {
         if (sdu_len <= grant_len -% head_len_full) {
-            out_si.* = 0; // full_sdu
-            out_head_len.* = head_len_full;
+            out_si.?.* = 0; // full_sdu
+            out_head_len.?.* = head_len_full;
         } else {
-            out_si.* = 1; // first_segment
-            out_head_len.* = head_len_first;
+            out_si.?.* = 1; // first_segment
+            out_head_len.?.* = head_len_first;
             if (grant_len <= head_len_first) return 0;
         }
     } else {
         if (grant_len <= head_len_not_first) return 0;
-        out_head_len.* = head_len_not_first;
+        out_head_len.?.* = head_len_not_first;
         if (sdu_len -% so <= grant_len -% head_len_not_first) {
-            out_si.* = 2; // last_segment
+            out_si.?.* = 2; // last_segment
         } else {
-            out_si.* = 3; // middle_segment
+            out_si.?.* = 3; // middle_segment
         }
     }
     return 1;

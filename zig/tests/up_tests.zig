@@ -129,3 +129,12 @@ test "M7 UP NR-U limits/padding and ROHC profile bitmap" {
     try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_rohc_profile_set(0x10, 4, 0));
     try std.testing.expectEqual(@as(u32, 0x10), up.srsran_up_zig_rohc_profile_set(0x10, 16, 0));
 }
+
+test "M7 UP C ABI null output pointer guards" {
+    try std.testing.expectEqual(@as(u32, 2), up.srsran_up_zig_pdcp_unpack_sn(12, 0, 0, 0, null));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_pdcp_pack_header(12, 0, 0, null));
+    var si: u32 = 0;
+    var hlen: u32 = 0;
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_rlc_um_tx_si_action(0, 10, 10, 2, 2, 2, null, &hlen));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_rlc_um_tx_si_action(0, 10, 10, 2, 2, 2, &si, null));
+}
