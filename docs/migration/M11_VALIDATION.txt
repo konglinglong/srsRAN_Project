@@ -1,4 +1,4 @@
-M11 validation summary (commits 13669a3, 7f92e59, 0b6d964, 1d4a537, d2765a2, 5463fef, 9d539f4, 5968a0b, 53d0ec9, 87f9690, 686dd24, f54f536, 9faf8a8, 7d871bb, 9d1a411, d553b1a, ebea6de, 9db3f1b, 5d2217d, dbc67cd, 805f624, 3438b16, 725e124, 3a1e3f3, b99c76d, 152449e, 6598314, 9b03a6e, d0d1407, 6d9e7e7, 550bde2, 355ce8a, ef4a80b, 535ad45, 6889893, 52e4b71, 9917d51, ee3fe6c, 1bc2ebc, fb4e9f2, 1d01536, 549be2a; M11 exit conditions NOT met)
+M11 validation summary (commits 13669a3, 7f92e59, 0b6d964, 1d4a537, d2765a2, 5463fef, 9d539f4, 5968a0b, 53d0ec9, 87f9690, 686dd24, f54f536, 9faf8a8, 7d871bb, 9d1a411, d553b1a, ebea6de, 9db3f1b, 5d2217d, dbc67cd, 805f624, 3438b16, 725e124, 3a1e3f3, b99c76d, 152449e, 6598314, 9b03a6e, d0d1407, 6d9e7e7, 550bde2, 355ce8a, ef4a80b, 535ad45, 6889893, 52e4b71, 9917d51, ee3fe6c, 1bc2ebc, fb4e9f2, 1d01536, 549be2a, 5f0d1a1; M11 exit conditions NOT met)
 Policy update (2026-12-31): intermediate migration iterations do NOT run dual B210 long stability;
 ZeroMQ remains the per-slice RF smoke; final dual B210 long stability runs only after all
 self-developed code is migrated to Zig.
@@ -884,4 +884,27 @@ Zig test declarations: 213 tests
    ZeroMQ smoke (results_zmq/m11_final42/zmq/): RACH/RRC/PDU Session 10.45.1.2/RRC reconfiguration;
      three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 51.9 Mbps;
      PUSCH crc=OK 12133 crc=KO 0; binary sha256 98800ac2...
+   Dual B210 stability intentionally not run for this intermediate iteration (policy).
+
+51. Slice 5f0d1a1 (RAN SRS bandwidth configuration adapter inline + physical C++ unit removal)
+   ./scripts/zig-fast.sh build test-fast (Debug): exit 0
+   ./scripts/zig-fast.sh build test-fast -Dtest-optimize=ReleaseSafe: exit 0
+   Zig test declarations: 253/253 (apps groups 29, apps exports 57; config +1; up +3; ran +12)
+   ./scripts/zig-fast.sh build test: 196/196 CTest passed (exit 0)
+   M11 CTest (Zig ON): 252/252 passed (results_zmq/m11_final43/m11_ctest.log)
+   srs_bandwidth_configuration_test: 1/1 passed (results_zmq/m11_final43/m11_new_tests.log)
+   psup_packing_test: 6/6 passed (results_zmq/m11_final43/m11_psup_tests.log)
+   Physical removal: lib/ran/srs/srs_bandwidth_configuration.cpp deleted;
+     lib/ran/CMakeLists.txt and zig/apps/cpp_build_manifest.txt updated;
+     self-developed .cpp 1138 -> 1137; direct-build C++ objects 1056 -> 1055
+   C++ fallback (all ENABLE_ZIG_*=OFF): affected targets + tests + gnb exit 0;
+     app 56/56 + psup 6/6 + tdd 3/3 + cce 3/3 + gtpu 3/3 + gtpu_ie 4/4 + sch 1/1 + srs 1/1 + vrb 1/1 + ptrs 2/2 + css0 3/3 + coreset0 1/1 + srsinfo 2/2 + ss0 2/2 + csi 3/3 + pusch-ap 2/2 + prach-freq 1/1 + pusch-uci 2/2 + prach-cs 1/1 + csi-rs-freq 1/1 (combined 98/98)
+   Direct gnb build exit 0 (1055 C++ objects, 192 archives); gNB sha256
+     c8e033fd174deb5179c5ed6c3d7980ba0992a651c6b95e24766fca0a80ab89e2
+   ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu: exit 0
+   Config matrix (direct gnb vs fallback gnb): 32/32 identical
+     results_zmq/m11_final43/config_matrix.txt
+   ZeroMQ smoke (results_zmq/m11_final43/zmq/): RACH/RRC/PDU Session 10.45.1.2/RRC reconfiguration;
+     three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 52.7 Mbps;
+     PUSCH crc=OK 12287 crc=KO 0; binary sha256 c8e033fd...
    Dual B210 stability intentionally not run for this intermediate iteration (policy).
