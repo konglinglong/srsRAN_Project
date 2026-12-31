@@ -1453,3 +1453,125 @@ test "M11 DU high cell aggregation validation" {
     try std.testing.expectEqual(@as(u32, 0), pair_res.warning_flags);
     try std.testing.expectEqual(@as(u32, 0), pair_res.error_flags);
 }
+
+test "M11 DU high base-cell, ARFCN and PDCCH validation" {
+    var base = apps.DuHighBaseCellScalarParams{
+        .pci = 1,
+        .nof_antennas_dl = 1,
+        .nof_antennas_ul = 1,
+        .common_scs = 0,
+        .channel_bw_mhz = 20,
+    };
+    var base_res: apps.DuHighBaseCellScalarResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_base_cell_scalars(&base, &base_res));
+    base.pci = 1008;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_base_cell_scalars(&base, &base_res));
+    try std.testing.expectEqual(@as(u32, 1), base_res.code);
+    base.pci = 1;
+    base.nof_antennas_dl = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_base_cell_scalars(&base, &base_res));
+    try std.testing.expectEqual(@as(u32, 2), base_res.code);
+    base.nof_antennas_dl = 1;
+    base.nof_antennas_ul = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_base_cell_scalars(&base, &base_res));
+    try std.testing.expectEqual(@as(u32, 3), base_res.code);
+    base.nof_antennas_ul = 1;
+    base.channel_bw_mhz = 60;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_base_cell_scalars(&base, &base_res));
+    try std.testing.expectEqual(@as(u32, 4), base_res.code);
+    base.common_scs = 1;
+    base.channel_bw_mhz = 5;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_base_cell_scalars(&base, &base_res));
+    try std.testing.expectEqual(@as(u32, 5), base_res.code);
+    base.channel_bw_mhz = 200;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_base_cell_scalars(&base, &base_res));
+    try std.testing.expectEqual(@as(u32, 6), base_res.code);
+    base.common_scs = 2;
+    base.channel_bw_mhz = 201;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_base_cell_scalars(&base, &base_res));
+    try std.testing.expectEqual(@as(u32, 7), base_res.code);
+    base.common_scs = 3;
+    base.channel_bw_mhz = 401;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_base_cell_scalars(&base, &base_res));
+    try std.testing.expectEqual(@as(u32, 8), base_res.code);
+
+    var ab = apps.DuHighArfcnBandParams{
+        .is_n46 = 0,
+        .channel_bw_mhz = 20,
+        .common_scs = 1,
+        .freq_range = 0,
+        .min_bw_valid = 1,
+        .min_bw_mhz = 10,
+        .has_band = 1,
+        .band_invalid = 0,
+        .dl_valid = 1,
+        .ul_valid = 1,
+    };
+    var ab_res: apps.DuHighArfcnBandResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_arfcn_band(&ab, &ab_res));
+    ab.is_n46 = 1;
+    ab.channel_bw_mhz = 10;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_arfcn_band(&ab, &ab_res));
+    try std.testing.expectEqual(@as(u32, 1), ab_res.code);
+    ab.is_n46 = 0;
+    ab.channel_bw_mhz = 20;
+    ab.common_scs = 3;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_arfcn_band(&ab, &ab_res));
+    try std.testing.expectEqual(@as(u32, 2), ab_res.code);
+    ab.freq_range = 1;
+    ab.common_scs = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_arfcn_band(&ab, &ab_res));
+    try std.testing.expectEqual(@as(u32, 3), ab_res.code);
+    ab.freq_range = 0;
+    ab.common_scs = 1;
+    ab.min_bw_valid = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_arfcn_band(&ab, &ab_res));
+    try std.testing.expectEqual(@as(u32, 4), ab_res.code);
+    ab.min_bw_valid = 1;
+    ab.channel_bw_mhz = 5;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_arfcn_band(&ab, &ab_res));
+    try std.testing.expectEqual(@as(u32, 5), ab_res.code);
+    ab.channel_bw_mhz = 20;
+    ab.dl_valid = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_arfcn_band(&ab, &ab_res));
+    try std.testing.expectEqual(@as(u32, 6), ab_res.code);
+    ab.dl_valid = 1;
+    ab.ul_valid = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_arfcn_band(&ab, &ab_res));
+    try std.testing.expectEqual(@as(u32, 7), ab_res.code);
+    ab.has_band = 0;
+    ab.band_invalid = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_arfcn_band(&ab, &ab_res));
+    try std.testing.expectEqual(@as(u32, 8), ab_res.code);
+
+    var pdcch = apps.DuHighPdcchDedicatedParams{
+        .nof_crbs = 100,
+        .has_coreset1_rb_start = 1,
+        .coreset1_rb_start = 10,
+        .has_coreset1_l_crb = 1,
+        .coreset1_l_crb = 20,
+        .is_ss2_common = 0,
+        .dci_format_0_1_and_1_1 = 1,
+    };
+    var pdcch_res: apps.DuHighPdcchDedicatedResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_pdcch_dedicated(&pdcch, &pdcch_res));
+    pdcch.coreset1_rb_start = 101;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdcch_dedicated(&pdcch, &pdcch_res));
+    try std.testing.expectEqual(@as(u32, 1), pdcch_res.code);
+    pdcch.coreset1_rb_start = 10;
+    pdcch.coreset1_l_crb = 101;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdcch_dedicated(&pdcch, &pdcch_res));
+    try std.testing.expectEqual(@as(u32, 2), pdcch_res.code);
+    pdcch.coreset1_rb_start = 90;
+    pdcch.coreset1_l_crb = 20;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdcch_dedicated(&pdcch, &pdcch_res));
+    try std.testing.expectEqual(@as(u32, 3), pdcch_res.code);
+    try std.testing.expectEqual(@as(u32, 110), pdcch_res.range_end);
+    pdcch.coreset1_rb_start = 10;
+    pdcch.coreset1_l_crb = 20;
+    pdcch.is_ss2_common = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_pdcch_dedicated(&pdcch, &pdcch_res));
+    try std.testing.expectEqual(@as(u32, 4), pdcch_res.code);
+    pdcch.dci_format_0_1_and_1_1 = 0;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_pdcch_dedicated(&pdcch, &pdcch_res));
+}

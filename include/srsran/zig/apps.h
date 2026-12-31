@@ -704,6 +704,62 @@ int32_t srsran_apps_zig_validate_du_high_cell_pair(const srsran_apps_zig_du_high
                                                    const srsran_apps_zig_du_high_cell_pair_params* second,
                                                    srsran_apps_zig_du_high_cell_pair_result*       result);
 
+/* DU-high base-cell scalar, ARFCN/band and PDCCH dedicated validation. */
+typedef struct {
+    uint32_t pci;
+    uint32_t nof_antennas_dl;
+    uint32_t nof_antennas_ul;
+    uint32_t common_scs;
+    uint32_t channel_bw_mhz;
+} srsran_apps_zig_du_high_base_cell_scalar_params;
+
+typedef struct {
+    uint32_t code;
+} srsran_apps_zig_du_high_base_cell_scalar_result;
+
+int32_t srsran_apps_zig_validate_du_high_base_cell_scalars(
+    const srsran_apps_zig_du_high_base_cell_scalar_params* params,
+    srsran_apps_zig_du_high_base_cell_scalar_result*       result);
+
+typedef struct {
+    uint32_t is_n46;
+    uint32_t channel_bw_mhz;
+    uint32_t common_scs;
+    uint32_t freq_range;
+    uint32_t min_bw_valid;
+    uint32_t min_bw_mhz;
+    uint32_t has_band;
+    uint32_t band_invalid;
+    uint32_t dl_valid;
+    uint32_t ul_valid;
+} srsran_apps_zig_du_high_arfcn_band_params;
+
+typedef struct {
+    uint32_t code;
+} srsran_apps_zig_du_high_arfcn_band_result;
+
+int32_t srsran_apps_zig_validate_du_high_arfcn_band(const srsran_apps_zig_du_high_arfcn_band_params* params,
+                                                    srsran_apps_zig_du_high_arfcn_band_result*      result);
+
+typedef struct {
+    uint32_t nof_crbs;
+    uint32_t has_coreset1_rb_start;
+    uint32_t coreset1_rb_start;
+    uint32_t has_coreset1_l_crb;
+    uint32_t coreset1_l_crb;
+    uint32_t is_ss2_common;
+    uint32_t dci_format_0_1_and_1_1;
+} srsran_apps_zig_du_high_pdcch_dedicated_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t range_end;
+} srsran_apps_zig_du_high_pdcch_dedicated_result;
+
+int32_t srsran_apps_zig_validate_du_high_pdcch_dedicated(
+    const srsran_apps_zig_du_high_pdcch_dedicated_params* params,
+    srsran_apps_zig_du_high_pdcch_dedicated_result*       result);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 

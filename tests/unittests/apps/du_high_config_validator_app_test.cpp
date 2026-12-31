@@ -466,3 +466,56 @@ TEST(du_high_config_validator_app_test, cell_aggregation_validation)
   config.cells_cfg.push_back(second_cell);
   EXPECT_FALSE(validate_du_high_config(config));
 }
+
+TEST(du_high_config_validator_app_test, base_cell_arfcn_pdcch_validation)
+{
+  du_high_unit_config config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.pci = 1008;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.nof_antennas_dl = 0;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.nof_antennas_ul = 0;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.common_scs = subcarrier_spacing::kHz15;
+  config.cells_cfg[0].cell.channel_bw_mhz = bs_channel_bandwidth::MHz60;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.common_scs = subcarrier_spacing::kHz30;
+  config.cells_cfg[0].cell.channel_bw_mhz = bs_channel_bandwidth::MHz5;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.band = nr_band::n46;
+  config.cells_cfg[0].cell.common_scs = subcarrier_spacing::kHz30;
+  config.cells_cfg[0].cell.channel_bw_mhz = bs_channel_bandwidth::MHz10;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.band = nr_band::n78;
+  config.cells_cfg[0].cell.common_scs = subcarrier_spacing::kHz30;
+  config.cells_cfg[0].cell.dl_f_ref_arfcn = 643264;
+  EXPECT_TRUE(validate_du_high_config(config));
+  config.cells_cfg[0].cell.dl_f_ref_arfcn = 643263;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.pdcch_cfg.dedicated.coreset1_rb_start = 1000;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.pdcch_cfg.dedicated.coreset1_l_crb = 1000;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.pdcch_cfg.dedicated.ss2_type =
+      search_space_configuration::type_t::common;
+  config.cells_cfg[0].cell.pdcch_cfg.dedicated.dci_format_0_1_and_1_1 = true;
+  EXPECT_FALSE(validate_du_high_config(config));
+}

@@ -366,6 +366,79 @@ static bool validate_srb_unit_config(const std::map<srb_id_t, du_high_unit_srb_c
 
 #endif
 
+#ifdef SRSRAN_USE_ZIG_APPS
+static bool validate_pdcch_unit_config(const du_high_unit_base_cell_config& base_cell)
+{
+  const auto     band = base_cell.band.value_or(band_helper::get_band_from_dl_arfcn(base_cell.dl_f_ref_arfcn));
+  const unsigned nof_crbs =
+      band_helper::get_n_rbs_from_bw(base_cell.channel_bw_mhz, base_cell.common_scs, band_helper::get_freq_range(band));
+  if (base_cell.pdcch_cfg.common.coreset0_index.has_value()) {
+    const uint8_t  ss0_idx               = base_cell.pdcch_cfg.common.ss0_index;
+    const unsigned cs0_idx               = base_cell.pdcch_cfg.common.coreset0_index.value();
+    const auto     ssb_coreset0_freq_loc = band_helper::get_ssb_coreset0_freq_location_for_cset0_idx(
+        base_cell.dl_f_ref_arfcn, band, nof_crbs, base_cell.common_scs, base_cell.common_scs, ss0_idx, cs0_idx);
+    if (not ssb_coreset0_freq_loc.has_value()) {
+      fmt::print("Unable to derive a valid SSB pointA and k_SSB for CORESET#0 index={}, SearchSpace#0 index={} and "
+                 "cell bandwidth={}Mhz\n",
+                 cs0_idx,
+                 ss0_idx,
+                 fmt::underlying(base_cell.channel_bw_mhz));
+      return false;
+    }
+    const pdcch_type0_css_coreset_description desc = srsran::pdcch_type0_css_coreset_get(
+        band, base_cell.common_scs, base_cell.common_scs, cs0_idx, ssb_coreset0_freq_loc->k_ssb.to_uint());
+    if (desc.pattern != PDCCH_TYPE0_CSS_CORESET_RESERVED.pattern and desc.nof_symb_coreset == 3) {
+      fmt::print("CORESET duration of 3 OFDM symbols corresponding to CORESET#0 index={} is not supported\n", cs0_idx);
+      return false;
+    }
+    if (base_cell.pdcch_cfg.common.max_coreset0_duration.has_value() and
+        desc.pattern != PDCCH_TYPE0_CSS_CORESET_RESERVED.pattern and
+        desc.nof_symb_coreset > base_cell.pdcch_cfg.common.max_coreset0_duration.value()) {
+      fmt::print("Configured CORESET#0 index={} results in duration={} > maximum CORESET#0 duration configured={}. "
+                 "Try increasing maximum CORESET#0 duration or pick another CORESET#0 index\n",
+                 cs0_idx,
+                 desc.nof_symb_coreset,
+                 base_cell.pdcch_cfg.common.max_coreset0_duration.value());
+      return false;
+    }
+  }
+
+  const auto& dedicated = base_cell.pdcch_cfg.dedicated;
+  srsran_apps_zig_du_high_pdcch_dedicated_params params{};
+  params.nof_crbs                 = nof_crbs;
+  params.has_coreset1_rb_start    = dedicated.coreset1_rb_start.has_value() ? 1U : 0U;
+  params.coreset1_rb_start        = dedicated.coreset1_rb_start.value_or(0);
+  params.has_coreset1_l_crb       = dedicated.coreset1_l_crb.has_value() ? 1U : 0U;
+  params.coreset1_l_crb           = dedicated.coreset1_l_crb.value_or(0);
+  params.is_ss2_common            =
+      dedicated.ss2_type == search_space_configuration::type_t::common ? 1U : 0U;
+  params.dci_format_0_1_and_1_1   = dedicated.dci_format_0_1_and_1_1 ? 1U : 0U;
+  srsran_apps_zig_du_high_pdcch_dedicated_result result{};
+  if (srsran_apps_zig_validate_du_high_pdcch_dedicated(&params, &result) != 0) {
+    return true;
+  }
+  switch (result.code) {
+    case 1:
+      fmt::print("Invalid CORESET#1 RBs start={}\n", dedicated.coreset1_rb_start.value());
+      break;
+    case 2:
+      fmt::print("Invalid CORESET#1 length in RBs={}\n", dedicated.coreset1_l_crb.value());
+      break;
+    case 3:
+      fmt::print("CORESET#1 range={{},{}} outside of cell bandwidth={}CRBs\n",
+                 dedicated.coreset1_rb_start.value(),
+                 result.range_end,
+                 nof_crbs);
+      break;
+    case 4:
+      fmt::print("Non-fallback DCI format not allowed in Common SearchSpace\n");
+      break;
+    default:
+      break;
+  }
+  return false;
+}
+#else
 static bool validate_pdcch_unit_config(const du_high_unit_base_cell_config& base_cell)
 {
   const auto     band = base_cell.band.value_or(band_helper::get_band_from_dl_arfcn(base_cell.dl_f_ref_arfcn));
@@ -432,6 +505,8 @@ static bool validate_pdcch_unit_config(const du_high_unit_base_cell_config& base
 
   return true;
 }
+
+#endif
 
 #ifndef SRSRAN_USE_ZIG_APPS
 static bool validate_rv_sequence(span<const unsigned> rv_sequence)
@@ -1592,6 +1667,92 @@ static bool validate_tdd_ul_dl_unit_config(const du_high_unit_tdd_ul_dl_config& 
 
 #endif
 
+#ifdef SRSRAN_USE_ZIG_APPS
+static bool validate_dl_ul_arfcn_and_band(const du_high_unit_base_cell_config& config)
+{
+  const nr_band band = config.band.value_or(band_helper::get_band_from_dl_arfcn(config.dl_f_ref_arfcn));
+  const frequency_range fr = band_helper::get_freq_range(band);
+  const min_channel_bandwidth min_bw = band_helper::get_min_channel_bw(band, config.common_scs);
+  const bool min_bw_valid = min_bw != min_channel_bandwidth::invalid;
+  const uint32_t min_bw_mhz = min_bw_valid ? min_channel_bandwidth_to_MHz(min_bw) : 0U;
+
+  bool        dl_valid = true;
+  bool        ul_valid = true;
+  std::string dl_error;
+  std::string ul_error;
+  if (config.band.has_value()) {
+    auto ret = band_helper::is_dl_arfcn_valid_given_band(
+        *config.band, config.dl_f_ref_arfcn, config.common_scs, config.channel_bw_mhz);
+    dl_valid = ret.has_value();
+    if (!dl_valid) {
+      dl_error = ret.error();
+    } else {
+      const uint32_t ul_arfcn = band_helper::get_ul_arfcn_from_dl_arfcn(config.dl_f_ref_arfcn, config.band.value());
+      ret = band_helper::is_ul_arfcn_valid_given_band(*config.band, ul_arfcn, config.channel_bw_mhz);
+      ul_valid = ret.has_value();
+      if (!ul_valid) {
+        ul_error = ret.error();
+      }
+    }
+  }
+
+  srsran_apps_zig_du_high_arfcn_band_params params{};
+  params.is_n46            = band == nr_band::n46 ? 1U : 0U;
+  params.channel_bw_mhz    = bs_channel_bandwidth_to_MHz(config.channel_bw_mhz);
+  params.common_scs        = static_cast<uint32_t>(config.common_scs);
+  params.freq_range        = static_cast<uint32_t>(fr);
+  params.min_bw_valid      = min_bw_valid ? 1U : 0U;
+  params.min_bw_mhz        = min_bw_mhz;
+  params.has_band          = config.band.has_value() ? 1U : 0U;
+  params.band_invalid      = band == nr_band::invalid ? 1U : 0U;
+  params.dl_valid          = dl_valid ? 1U : 0U;
+  params.ul_valid          = ul_valid ? 1U : 0U;
+  srsran_apps_zig_du_high_arfcn_band_result result{};
+  if (srsran_apps_zig_validate_du_high_arfcn_band(&params, &result) != 0) {
+    return true;
+  }
+  switch (result.code) {
+    case 1:
+      fmt::print("Minimum supported bandwidth for n46 is 20MHz.\n");
+      break;
+    case 2:
+      fmt::print("Frequency range 1 does not support the subcarrier spacing of {}.\n", to_string(config.common_scs));
+      break;
+    case 3:
+      fmt::print("Frequency range 2 does not support the subcarrier spacing of {}.\n", to_string(config.common_scs));
+      break;
+    case 4:
+      fmt::print("Invalid combination for band n{} and subcarrier spacing {}.\n",
+                 fmt::underlying(band),
+                 to_string(config.common_scs));
+      break;
+    case 5:
+      fmt::print("Minimum supported bandwidth for n{} with SCS {} is {}MHz.\n",
+                 fmt::underlying(band),
+                 to_string(config.common_scs),
+                 min_bw_mhz);
+      break;
+    case 6:
+      fmt::print("Invalid DL ARFCN={} for band {}. Cause: {}.\n",
+                 config.dl_f_ref_arfcn,
+                 fmt::underlying(band),
+                 dl_error);
+      break;
+    case 7:
+      fmt::print("Invalid DL ARFCN={} for band {}. Cause: {}.\n",
+                 config.dl_f_ref_arfcn,
+                 fmt::underlying(band),
+                 ul_error);
+      break;
+    case 8:
+      fmt::print("Invalid DL ARFCN={}. Cause: Could not find a valid band.\n", config.dl_f_ref_arfcn);
+      break;
+    default:
+      break;
+  }
+  return false;
+}
+#else
 static bool validate_dl_ul_arfcn_and_band(const du_high_unit_base_cell_config& config)
 {
   const nr_band band = config.band.value_or(band_helper::get_band_from_dl_arfcn(config.dl_f_ref_arfcn));
@@ -1662,6 +1823,7 @@ static bool validate_dl_ul_arfcn_and_band(const du_high_unit_base_cell_config& c
 
   return true;
 }
+#endif
 
 #ifdef SRSRAN_USE_ZIG_APPS
 static bool validate_cell_sib_config(const du_high_unit_base_cell_config& cell_cfg)
@@ -1873,6 +2035,46 @@ static bool validate_cell_slicing_config(const du_high_unit_cell_slice_config& s
 /// Validates the given cell application configuration. Returns true on success, otherwise false.
 static bool validate_base_cell_unit_config(const du_high_unit_base_cell_config& config)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  srsran_apps_zig_du_high_base_cell_scalar_params scalar_params{};
+  scalar_params.pci               = config.pci;
+  scalar_params.nof_antennas_dl   = config.nof_antennas_dl;
+  scalar_params.nof_antennas_ul   = config.nof_antennas_ul;
+  scalar_params.common_scs        = static_cast<uint32_t>(config.common_scs);
+  scalar_params.channel_bw_mhz    = bs_channel_bandwidth_to_MHz(config.channel_bw_mhz);
+  srsran_apps_zig_du_high_base_cell_scalar_result scalar_result{};
+  if (srsran_apps_zig_validate_du_high_base_cell_scalars(&scalar_params, &scalar_result) == 0) {
+    switch (scalar_result.code) {
+      case 1:
+        fmt::print("Invalid PCI (i.e. {}). PCI ranges from 0 to {}.\n", config.pci, MAX_PCI);
+        break;
+      case 2:
+        fmt::print("The number of DL antennas cannot be zero.\n");
+        break;
+      case 3:
+        fmt::print("The number of UL antennas cannot be zero.\n");
+        break;
+      case 4:
+        fmt::print("Maximum Channel BW with SCS common 15kHz is 50MHz.\n");
+        break;
+      case 5:
+        fmt::print("Minimum supported Channel BW with SCS common 30kHz is 10MHz.\n");
+        break;
+      case 6:
+        fmt::print("Maximum Channel BW with SCS common 30kHz is 100MHz.\n");
+        break;
+      case 7:
+        fmt::print("Maximum Channel BW with SCS common 60kHz is 200MHz.\n");
+        break;
+      case 8:
+        fmt::print("Maximum Channel BW with SCS common 120kHz is 400MHz.\n");
+        break;
+      default:
+        break;
+    }
+    return false;
+  }
+#else
   if (config.pci >= INVALID_PCI) {
     fmt::print("Invalid PCI (i.e. {}). PCI ranges from 0 to {}.\n", config.pci, MAX_PCI);
     return false;
@@ -1910,6 +2112,8 @@ static bool validate_base_cell_unit_config(const du_high_unit_base_cell_config& 
     fmt::print("Maximum Channel BW with SCS common 120kHz is 400MHz.\n");
     return false;
   }
+#endif
+
   if (!validate_dl_ul_arfcn_and_band(config)) {
     return false;
   }

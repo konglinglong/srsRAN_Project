@@ -2608,6 +2608,169 @@ pub export fn srsran_apps_zig_validate_du_high_cell_pair(
 }
 
 // ---------------------------------------------------------------------------
+// DU-high base-cell scalar, ARFCN/band and PDCCH dedicated validation
+// ---------------------------------------------------------------------------
+
+pub const DuHighBaseCellScalarParams = extern struct {
+    pci: u32,
+    nof_antennas_dl: u32,
+    nof_antennas_ul: u32,
+    common_scs: u32,
+    channel_bw_mhz: u32,
+};
+
+pub const DuHighBaseCellScalarResult = extern struct {
+    code: u32,
+};
+
+pub export fn srsran_apps_zig_validate_du_high_base_cell_scalars(
+    params: ?*const DuHighBaseCellScalarParams,
+    result: ?*DuHighBaseCellScalarResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0 };
+    if (p.pci >= 1008) {
+        out.code = 1;
+        return 0;
+    }
+    if (p.nof_antennas_dl == 0) {
+        out.code = 2;
+        return 0;
+    }
+    if (p.nof_antennas_ul == 0) {
+        out.code = 3;
+        return 0;
+    }
+    if (p.common_scs == 0 and p.channel_bw_mhz > 50) {
+        out.code = 4;
+        return 0;
+    }
+    if (p.common_scs == 1 and p.channel_bw_mhz < 10) {
+        out.code = 5;
+        return 0;
+    }
+    if (p.common_scs == 1 and p.channel_bw_mhz > 100) {
+        out.code = 6;
+        return 0;
+    }
+    if (p.common_scs == 2 and p.channel_bw_mhz > 200) {
+        out.code = 7;
+        return 0;
+    }
+    if (p.common_scs == 3 and p.channel_bw_mhz > 400) {
+        out.code = 8;
+        return 0;
+    }
+    return 1;
+}
+
+pub const DuHighArfcnBandParams = extern struct {
+    is_n46: u32,
+    channel_bw_mhz: u32,
+    common_scs: u32,
+    freq_range: u32,
+    min_bw_valid: u32,
+    min_bw_mhz: u32,
+    has_band: u32,
+    band_invalid: u32,
+    dl_valid: u32,
+    ul_valid: u32,
+};
+
+pub const DuHighArfcnBandResult = extern struct {
+    code: u32,
+};
+
+pub export fn srsran_apps_zig_validate_du_high_arfcn_band(
+    params: ?*const DuHighArfcnBandParams,
+    result: ?*DuHighArfcnBandResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0 };
+    if (p.is_n46 != 0 and p.channel_bw_mhz < 20) {
+        out.code = 1;
+        return 0;
+    }
+    if (p.freq_range == 0 and p.common_scs > 2) {
+        out.code = 2;
+        return 0;
+    }
+    if (p.freq_range == 1 and p.common_scs < 2) {
+        out.code = 3;
+        return 0;
+    }
+    if (p.min_bw_valid == 0) {
+        out.code = 4;
+        return 0;
+    }
+    if (p.channel_bw_mhz < p.min_bw_mhz) {
+        out.code = 5;
+        return 0;
+    }
+    if (p.has_band != 0) {
+        if (p.dl_valid == 0) {
+            out.code = 6;
+            return 0;
+        }
+        if (p.ul_valid == 0) {
+            out.code = 7;
+            return 0;
+        }
+    } else if (p.band_invalid != 0) {
+        out.code = 8;
+        return 0;
+    }
+    return 1;
+}
+
+pub const DuHighPdcchDedicatedParams = extern struct {
+    nof_crbs: u32,
+    has_coreset1_rb_start: u32,
+    coreset1_rb_start: u32,
+    has_coreset1_l_crb: u32,
+    coreset1_l_crb: u32,
+    is_ss2_common: u32,
+    dci_format_0_1_and_1_1: u32,
+};
+
+pub const DuHighPdcchDedicatedResult = extern struct {
+    code: u32,
+    range_end: u32,
+};
+
+pub export fn srsran_apps_zig_validate_du_high_pdcch_dedicated(
+    params: ?*const DuHighPdcchDedicatedParams,
+    result: ?*DuHighPdcchDedicatedResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0, .range_end = 0 };
+    if (p.has_coreset1_rb_start != 0 and p.coreset1_rb_start > p.nof_crbs) {
+        out.code = 1;
+        return 0;
+    }
+    if (p.has_coreset1_l_crb != 0 and p.coreset1_l_crb > p.nof_crbs) {
+        out.code = 2;
+        return 0;
+    }
+    if (p.has_coreset1_rb_start != 0 and p.has_coreset1_l_crb != 0) {
+        const end: u64 = @as(u64, p.coreset1_rb_start) + @as(u64, p.coreset1_l_crb);
+        out.range_end = @truncate(end);
+        if (end > p.nof_crbs) {
+            out.code = 3;
+            return 0;
+        }
+    }
+    if (p.is_ss2_common != 0 and p.dci_format_0_1_and_1_1 != 0) {
+        out.code = 4;
+        return 0;
+    }
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 
