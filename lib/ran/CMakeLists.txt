@@ -43,7 +43,6 @@ add_library(srsran_ran
         precoding/precoding_codebooks.cpp
         ptrs/ptrs_pattern.cpp
         pucch/pucch_info.cpp
-        pusch/pusch_mcs.cpp
         pusch/pusch_tpmi_select.cpp
         pusch/ulsch_info.cpp
         qos/five_qi_qos_mapping.cpp
