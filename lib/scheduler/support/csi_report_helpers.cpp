@@ -21,9 +21,24 @@
  */
 
 #include "csi_report_helpers.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 bool srsran::csi_helper::is_csi_reporting_slot(const csi_meas_config& csi_meas, slot_point sl_tx)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const unsigned csi_report_cfg_idx = 0;
+  const auto&    csi_report_cfg     = csi_meas.csi_report_cfg_list[csi_report_cfg_idx];
+  const auto&    csi_report_cfg_type =
+      std::get<csi_report_config::periodic_or_semi_persistent_report_on_pucch>(csi_report_cfg.report_cfg_type);
+  const unsigned csi_offset = csi_report_cfg_type.report_slot_offset;
+  const unsigned csi_period = csi_report_periodicity_to_uint(csi_report_cfg_type.report_slot_period);
+  return srsran_mac_zig_is_csi_reporting_slot(sl_tx.to_uint(),
+                                                csi_offset,
+                                                csi_period,
+                                                sl_tx.nof_slots_per_hyper_system_frame()) != 0;
+#else
   // We assume we only use the first CSI report configuration.
   const unsigned csi_report_cfg_idx = 0;
   const auto&    csi_report_cfg     = csi_meas.csi_report_cfg_list[csi_report_cfg_idx];
@@ -35,4 +50,5 @@ bool srsran::csi_helper::is_csi_reporting_slot(const csi_meas_config& csi_meas, 
   unsigned csi_period = csi_report_periodicity_to_uint(csi_report_cfg_type.report_slot_period);
 
   return (sl_tx - csi_offset).to_uint() % csi_period == 0;
+#endif
 }

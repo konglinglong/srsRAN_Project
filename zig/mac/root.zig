@@ -733,3 +733,63 @@ pub export fn srsran_mac_zig_pucch_default_resource_get(
     };
     return 0;
 }
+
+fn macSlotDiffModulo(slot_count: u32, offset: u32, hyperframe_slots: u32) u32 {
+    if (hyperframe_slots == 0) return 0;
+    const offset_mod = offset % hyperframe_slots;
+    return if (slot_count >= offset_mod)
+        slot_count - offset_mod
+    else
+        slot_count + hyperframe_slots - offset_mod;
+}
+
+pub export fn srsran_mac_zig_is_csi_reporting_slot(
+    slot_count: u32,
+    csi_offset: u32,
+    csi_period: u32,
+    hyperframe_slots: u32,
+) callconv(.c) u32 {
+    if (csi_period == 0) return 0;
+    const diff = macSlotDiffModulo(slot_count, csi_offset, hyperframe_slots);
+    return if (diff % csi_period == 0) 1 else 0;
+}
+
+pub export fn srsran_mac_zig_is_csi_rs_slot(
+    dl_enabled: u32,
+    has_zp: u32,
+    has_nzp: u32,
+    slot_count: u32,
+    hyperframe_slots: u32,
+    zp_offsets_opt: ?[*]const u32,
+    zp_periods_opt: ?[*]const u32,
+    nof_zp: u32,
+    nzp_offsets_opt: ?[*]const u32,
+    nzp_periods_opt: ?[*]const u32,
+    nof_nzp: u32,
+) callconv(.c) u32 {
+    if (dl_enabled == 0) return 0;
+    if (has_zp != 0 and has_nzp == 0) return 0;
+    if (nof_zp > 0) {
+        const zp_offsets = zp_offsets_opt orelse return 0;
+        const zp_periods = zp_periods_opt orelse return 0;
+        var i: u32 = 0;
+        while (i < nof_zp) : (i += 1) {
+            const period = zp_periods[i];
+            if (period == 0) continue;
+            const diff = macSlotDiffModulo(slot_count, zp_offsets[i], hyperframe_slots);
+            if (diff % period == 0) return 1;
+        }
+    }
+    if (nof_nzp > 0) {
+        const nzp_offsets = nzp_offsets_opt orelse return 0;
+        const nzp_periods = nzp_periods_opt orelse return 0;
+        var i: u32 = 0;
+        while (i < nof_nzp) : (i += 1) {
+            const period = nzp_periods[i];
+            if (period == 0) continue;
+            const diff = macSlotDiffModulo(slot_count, nzp_offsets[i], hyperframe_slots);
+            if (diff % period == 0) return 1;
+        }
+    }
+    return 0;
+}

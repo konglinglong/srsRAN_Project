@@ -18,6 +18,17 @@
 # and at http://www.gnu.org/licenses/.
 #
 
+add_executable(csi_helpers_test csi_helpers_test.cpp)
+target_link_libraries(csi_helpers_test
+        srsran_sched
+        sched_config
+        scheduler_test_suite
+        sched_test_doubles
+        srslog
+        gtest
+        gtest_main)
+add_test(csi_helpers_test csi_helpers_test)
+
 add_executable(pdcch_type0_css_occassions_test pdcch/pdcch_type0_css_occassions_test.cpp)
 target_link_libraries(pdcch_type0_css_occassions_test srsran_sched srslog gtest gtest_main)
 add_test(pdcch_type0_css_occassions_test pdcch_type0_css_occassions_test)

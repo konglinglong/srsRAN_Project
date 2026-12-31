@@ -121,6 +121,23 @@ int srsran_mac_zig_pucch_default_resource_get(uint32_t row_index,
                                            uint32_t n_bwp_size,
                                            struct srsran_mac_zig_pucch_default_resource_info* out);
 
+/* Scheduler CSI reporting / CSI-RS slot helper predicates. */
+uint32_t srsran_mac_zig_is_csi_reporting_slot(uint32_t slot_count,
+                                               uint32_t csi_offset,
+                                               uint32_t csi_period,
+                                               uint32_t hyperframe_slots);
+uint32_t srsran_mac_zig_is_csi_rs_slot(uint32_t dl_enabled,
+                                        uint32_t has_zp,
+                                        uint32_t has_nzp,
+                                        uint32_t slot_count,
+                                        uint32_t hyperframe_slots,
+                                        const uint32_t* zp_offsets,
+                                        const uint32_t* zp_periods,
+                                        uint32_t nof_zp,
+                                        const uint32_t* nzp_offsets,
+                                        const uint32_t* nzp_periods,
+                                        uint32_t nof_nzp);
+
 #ifdef __cplusplus
 }
 #endif

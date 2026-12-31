@@ -237,3 +237,20 @@ test "M11 scheduler PUCCH default resource helpers" {
     try std.testing.expectEqual(@as(u32, 4), res.nof_cs);
     try std.testing.expectEqual(@as(c_int, 2), mac.srsran_mac_zig_pucch_default_resource_get(16, 52, &res));
 }
+
+test "M11 scheduler CSI slot helpers" {
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_is_csi_reporting_slot(12, 2, 10, 10240));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_is_csi_reporting_slot(13, 2, 10, 10240));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_is_csi_reporting_slot(2, 2, 10, 10240));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_is_csi_reporting_slot(0, 2, 10, 10240));
+
+    const zp_offsets = [_]u32{ 2, 5 };
+    const zp_periods = [_]u32{ 10, 20 };
+    const nzp_offsets = [_]u32{0};
+    const nzp_periods = [_]u32{10};
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_is_csi_rs_slot(0, 1, 1, 12, 10240, &zp_offsets, &zp_periods, 2, &nzp_offsets, &nzp_periods, 1));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_is_csi_rs_slot(1, 1, 0, 12, 10240, &zp_offsets, &zp_periods, 2, null, null, 0));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_is_csi_rs_slot(1, 1, 1, 12, 10240, &zp_offsets, &zp_periods, 2, &nzp_offsets, &nzp_periods, 1));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_is_csi_rs_slot(1, 0, 1, 13, 10240, null, null, 0, &nzp_offsets, &nzp_periods, 1));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_is_csi_rs_slot(1, 0, 1, 20, 10240, null, null, 0, &nzp_offsets, &nzp_periods, 1));
+}
