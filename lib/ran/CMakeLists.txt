@@ -47,7 +47,6 @@ add_library(srsran_ran
         pucch/pucch_info.cpp
         pusch/pusch_mcs.cpp
         pusch/pusch_tpmi_select.cpp
-        pusch/pusch_uci_beta_offset.cpp
         pusch/ulsch_info.cpp
         qos/five_qi_qos_mapping.cpp
         uci/uci_part2_size_calculator.cpp
