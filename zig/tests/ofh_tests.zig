@@ -510,3 +510,34 @@ test "M12 P10c OFH uplane builder udCompLen and PRB payload sizing helpers" {
     try std.testing.expectEqual(@as(i32, 28), ofh.srsran_ofh_zig_uplane_prb_iq_data_size(9, 5));
     try std.testing.expectEqual(@as(i32, 27), ofh.srsran_ofh_zig_uplane_prb_iq_data_size(9, 0));
 }
+
+test "M12 P11 OFH receiver U-plane and PRACH writer clipping helpers" {
+    var rg_nof: u32 = 0;
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_uplane_rg_section_clip(51, 50, 51, &rg_nof));
+    try std.testing.expectEqual(@as(u32, 0), rg_nof);
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_uplane_rg_section_clip(0, 51, 51, &rg_nof));
+    try std.testing.expectEqual(@as(u32, 51), rg_nof);
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_uplane_rg_section_clip(0, 273, 51, &rg_nof));
+    try std.testing.expectEqual(@as(u32, 51), rg_nof);
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_uplane_rg_section_clip(40, 60, 51, &rg_nof));
+    try std.testing.expectEqual(@as(u32, 11), rg_nof);
+    try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_uplane_rg_section_clip(0, 1, 51, null));
+
+    var start_re: u32 = 0;
+    var iq_start_re: u32 = 0;
+    var iq_size_re: u32 = 0;
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_prach_section_window(24, 0, 0, 2, &start_re, &iq_start_re, &iq_size_re));
+    try std.testing.expectEqual(@as(u32, 0), start_re);
+    try std.testing.expectEqual(@as(u32, 0), iq_start_re);
+    try std.testing.expectEqual(@as(u32, 24), iq_size_re);
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_prach_section_window(24, 0, 2, 1, &start_re, &iq_start_re, &iq_size_re));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_prach_section_window(10, 14, 1, 1, &start_re, &iq_start_re, &iq_size_re));
+    try std.testing.expectEqual(@as(u32, 0), start_re);
+    try std.testing.expectEqual(@as(u32, 2), iq_start_re);
+    try std.testing.expectEqual(@as(u32, 10), iq_size_re);
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_prach_section_window(10, 15, 2, 1, &start_re, &iq_start_re, &iq_size_re));
+    try std.testing.expectEqual(@as(u32, 9), start_re);
+    try std.testing.expectEqual(@as(u32, 0), iq_start_re);
+    try std.testing.expectEqual(@as(u32, 1), iq_size_re);
+    try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_prach_section_window(24, 0, 0, 2, &start_re, null, &iq_size_re));
+}

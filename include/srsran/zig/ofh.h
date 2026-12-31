@@ -86,6 +86,20 @@ int32_t srsran_ofh_zig_uplane_prb_iq_data_size(uint32_t data_width, uint32_t com
 int32_t srsran_ofh_zig_uplane_ud_comp_len_present(int ud_comp_length_support, uint32_t compr_type);
 int32_t srsran_ofh_zig_uplane_ud_comp_len(uint32_t data_width);
 
+/* U-plane receiver section clipping helpers. Return 1 write, 0 skip, -1 invalid. */
+int32_t srsran_ofh_zig_uplane_rg_section_clip(uint32_t start_prb,
+                                                uint32_t section_nof_prbs,
+                                                uint32_t du_nof_prbs,
+                                                uint32_t* out_nof_prbs_to_write);
+
+int32_t srsran_ofh_zig_prach_section_window(uint32_t prach_nof_res,
+                                             uint32_t nof_re_to_prach_data,
+                                             uint32_t section_start_prb,
+                                             uint32_t section_nof_prbs,
+                                             uint32_t* out_start_re,
+                                             uint32_t* out_iq_start_re,
+                                             uint32_t* out_iq_size_re);
+
 /* Returns number of bytes for one PRB (fragment calculator definition), or -1 on invalid arguments. */
 int32_t srsran_ofh_zig_prb_data_size(uint32_t compr_type, uint32_t data_width);
 

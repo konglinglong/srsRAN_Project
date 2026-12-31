@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 #include "srsran/instrumentation/traces/ofh_traces.h"
 #include "srsran/ofh/serdes/ofh_uplane_message_decoder_properties.h"
 
@@ -62,6 +65,16 @@ bool uplane_rx_symbol_data_flow_writer::write_to_resource_grid(unsigned         
   // The DU cell bandwidth may be narrower than the operating bandwidth of the RU.
   unsigned du_nof_prbs = ul_context.get_grid_nof_prbs();
   for (const auto& section : results.sections) {
+#ifdef SRSRAN_USE_ZIG_OFH
+    uint32_t      clipped_nof_prbs = 0;
+    const int32_t clip_status      = srsran_ofh_zig_uplane_rg_section_clip(
+        section.start_prb, section.nof_prbs, du_nof_prbs, &clipped_nof_prbs);
+    srsran_assert(clip_status >= 0, "Zig OFH resource grid section clipping failed");
+    if (clip_status == 0) {
+      continue;
+    }
+    const unsigned nof_prbs_to_write = clipped_nof_prbs;
+#else
     // Drop the whole section when all PRBs are outside the range of the DU bandwidth and the operating bandwidth of the
     // RU is larger.
     if (section.start_prb >= du_nof_prbs) {
@@ -78,6 +91,7 @@ bool uplane_rx_symbol_data_flow_writer::write_to_resource_grid(unsigned         
     if (section.start_prb + section.nof_prbs < du_nof_prbs) {
       nof_prbs_to_write = section.nof_prbs;
     }
+#endif
 
     trace_point write_rg_tp = ofh_tracer.now();
 

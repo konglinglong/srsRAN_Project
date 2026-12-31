@@ -335,6 +335,74 @@ pub export fn srsran_ofh_zig_uplane_ud_comp_len(data_width: u32) callconv(.c) i3
     return @intCast((bits + 7) / 8);
 }
 
+pub export fn srsran_ofh_zig_uplane_rg_section_clip(
+    start_prb: u32,
+    section_nof_prbs: u32,
+    du_nof_prbs: u32,
+    out_nof_prbs_to_write: ?*u32,
+) callconv(.c) i32 {
+    const out = out_nof_prbs_to_write orelse return -1;
+    const start: u64 = start_prb;
+    const count: u64 = section_nof_prbs;
+    const du: u64 = du_nof_prbs;
+    if (start >= du) {
+        out.* = 0;
+        return 0;
+    }
+    const remaining = du - start;
+    const write_count = if (start + count < du) count else remaining;
+    out.* = @intCast(write_count);
+    return 1;
+}
+
+pub export fn srsran_ofh_zig_prach_section_window(
+    prach_nof_res: u32,
+    nof_re_to_prach_data: u32,
+    section_start_prb: u32,
+    section_nof_prbs: u32,
+    out_start_re: ?*u32,
+    out_iq_start_re: ?*u32,
+    out_iq_size_re: ?*u32,
+) callconv(.c) i32 {
+    const o_start = out_start_re orelse return -1;
+    const o_iq_start = out_iq_start_re orelse return -1;
+    const o_iq_size = out_iq_size_re orelse return -1;
+    const res: u64 = prach_nof_res;
+    const offset: u64 = nof_re_to_prach_data;
+    const total_re = res + offset;
+    const prach_nof_prbs = (total_re + 11) / 12;
+    const nof_re_after = prach_nof_prbs * 12 - total_re;
+    const prach_data_start_prb = offset / 12;
+    const sec_start: u64 = section_start_prb;
+    const sec_end = sec_start + @as(u64, section_nof_prbs);
+    if (sec_start >= prach_nof_prbs) return 0;
+    if (sec_end <= prach_data_start_prb) return 0;
+
+    var nof_prbs_to_write = prach_nof_prbs - sec_start;
+    if (sec_end < prach_nof_prbs) {
+        nof_prbs_to_write = section_nof_prbs;
+    }
+    const sec_start_re = sec_start * 12;
+    const start_re = if (sec_start_re > offset) sec_start_re - offset else 0;
+    var section_nof_re = nof_prbs_to_write * 12;
+    if (sec_end >= prach_nof_prbs) {
+        if (section_nof_re < nof_re_after) return -1;
+        section_nof_re -= nof_re_after;
+    }
+    var iq_start_re: u64 = 0;
+    if (sec_start_re < offset) {
+        iq_start_re = offset - sec_start_re;
+        if (section_nof_re < iq_start_re) return -1;
+        section_nof_re -= iq_start_re;
+    }
+    const iq_size_re = @min(section_nof_re, res);
+    if (start_re > 0xffffffff or iq_start_re > 0xffffffff or iq_size_re > 0xffffffff) return -1;
+    o_start.* = @intCast(start_re);
+    o_iq_start.* = @intCast(iq_start_re);
+    o_iq_size.* = @intCast(iq_size_re);
+    return 1;
+}
+
 pub export fn srsran_ofh_zig_prb_data_size(compr_type: u32, data_width: u32) callconv(.c) i32 {
     if (data_width > 16) return -1;
     const base: u32 = data_width * 3;

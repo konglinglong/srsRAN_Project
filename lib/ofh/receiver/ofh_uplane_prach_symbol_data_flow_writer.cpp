@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 #include "srsran/ofh/serdes/ofh_uplane_message_decoder_properties.h"
 
 using namespace srsran;
@@ -62,13 +65,32 @@ bool uplane_prach_symbol_data_flow_writer::write_to_prach_buffer(unsigned       
     return true;
   }
 
-  unsigned prach_nof_res           = prach_context.get_prach_nof_re();
-  unsigned nof_re_to_prach_data    = prach_context.get_prach_offset_to_first_re();
+  unsigned prach_nof_res        = prach_context.get_prach_nof_re();
+  unsigned nof_re_to_prach_data = prach_context.get_prach_offset_to_first_re();
+#ifndef SRSRAN_USE_ZIG_OFH
   unsigned prach_nof_prbs          = std::ceil(float(prach_nof_res + nof_re_to_prach_data) / NOF_SUBCARRIERS_PER_RB);
   unsigned nof_re_after_prach_data = prach_nof_prbs * NOF_SUBCARRIERS_PER_RB - (prach_nof_res + nof_re_to_prach_data);
   unsigned prach_data_start_prb    = nof_re_to_prach_data / NOF_SUBCARRIERS_PER_RB;
+#endif
 
   for (const auto& section : results.sections) {
+#ifdef SRSRAN_USE_ZIG_OFH
+    uint32_t      start_re     = 0;
+    uint32_t      iq_start_re  = 0;
+    uint32_t      iq_size_re   = 0;
+    const int32_t window_status = srsran_ofh_zig_prach_section_window(prach_nof_res,
+                                                                      nof_re_to_prach_data,
+                                                                      section.start_prb,
+                                                                      section.nof_prbs,
+                                                                      &start_re,
+                                                                      &iq_start_re,
+                                                                      &iq_size_re);
+    srsran_assert(window_status >= 0, "Zig OFH PRACH section window calculation failed");
+    if (window_status == 0) {
+      continue;
+    }
+    span<const cbf16_t> prach_in_data = span<const cbf16_t>(section.iq_samples).subspan(iq_start_re, iq_size_re);
+#else
     // Section PRBs are above the last PRB of the PRACH. Do not copy.
     if (section.start_prb >= prach_nof_prbs) {
       continue;
@@ -114,6 +136,7 @@ bool uplane_prach_symbol_data_flow_writer::write_to_prach_buffer(unsigned       
 
     // Grab the data.
     span<const cbf16_t> prach_in_data = span<const cbf16_t>(section.iq_samples).subspan(iq_start_re, iq_size_re);
+#endif
 
     // Copy the data in the buffer.
     prach_context_repo->write_iq(slot, port, results.params.symbol_id, start_re, prach_in_data);
