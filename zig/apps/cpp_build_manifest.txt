@@ -1042,7 +1042,6 @@ SRC lib/phy/upper/channel_processors/pusch/libsrsran_pusch_processor.a lib/phy/u
 SRC lib/ran/libsrsran_ran.a lib/ran/cause/ngap_cause_converters.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/cause/f1ap_cause_converters.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/cause/e1ap_cause_converters.cpp 62
-SRC lib/ran/libsrsran_ran.a lib/ran/csi_report/csi_report_config_helpers.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/csi_report/csi_report_on_pucch_helpers.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/csi_report/csi_report_on_pusch_helpers.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/csi_report/csi_report_on_puxch_helpers.cpp 62
