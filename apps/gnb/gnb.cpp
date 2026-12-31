@@ -253,7 +253,11 @@ static void autoderive_cu_up_parameters_after_parsing(cu_up_unit_config& cu_up_c
   }
 }
 
+#ifdef SRSRAN_USE_ZIG_APPS
+extern "C" int srsran_gnb_app_main(int argc, char** argv)
+#else
 int main(int argc, char** argv)
+#endif
 {
   // Set the application error handler.
   set_error_handler(app_error_report_handler);

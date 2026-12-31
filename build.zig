@@ -591,92 +591,35 @@ pub fn build(b: *std.Build) void {
 
     const test_cpp_step = b.step("test-cpp", "Run the existing C++ srsvec test against the Zig implementation");
 
+    const gnb_direct_build = b.addSystemCommand(&.{ "python3", "scripts/build_gnb_direct.py" });
+    inline for (.{
+        .{ "srsvec", srsvec_lib },
+        .{ "support", support_lib },
+        .{ "srslog", srslog_lib },
+        .{ "pcap", pcap_lib },
+        .{ "config", config_lib },
+        .{ "ran", ran_lib },
+        .{ "fapi", fapi_lib },
+        .{ "proto", proto_lib },
+        .{ "up", up_lib },
+        .{ "mac", mac_lib },
+        .{ "phy", phy_lib },
+        .{ "ofh", ofh_lib },
+        .{ "radio", radio_lib },
+        .{ "apps", apps_lib },
+    }) |entry| {
+        gnb_direct_build.addArg("--zig-lib");
+        gnb_direct_build.addArtifactArg(entry[1]);
+    }
+    gnb_direct_build.setCwd(b.path("."));
+    const gnb_step = b.step("gnb", "Build the final gNB directly without CMake");
+    gnb_step.dependOn(&gnb_direct_build.step);
+    const host_target = @import("builtin");
+    if (target.result.cpu.arch == host_target.cpu.arch and target.result.os.tag == host_target.os.tag) {
+        b.getInstallStep().dependOn(&gnb_direct_build.step);
+    }
+
     if (enable_cmake) {
-        const cmake_configure = b.addSystemCommand(&.{
-            "cmake",
-            "-S",
-            ".",
-            "-B",
-            "build-zig/cmake",
-            "-DCMAKE_BUILD_TYPE=Release",
-            "-DBUILD_TESTING=OFF",
-            "-DENABLE_ZIG_SRSVEC=ON",
-        });
-        cmake_configure.addArtifactArg2(srsvec_lib, .{
-            .prefix = "-DSRSRAN_ZIG_SRSVEC_LIB=",
-            .make_absolute = true,
-        });
-        cmake_configure.addArtifactArg2(support_lib, .{
-            .prefix = "-DSRSRAN_ZIG_SUPPORT_LIB=",
-            .make_absolute = true,
-        });
-        cmake_configure.addArtifactArg2(srslog_lib, .{
-            .prefix = "-DSRSRAN_ZIG_SRSLOG_LIB=",
-            .make_absolute = true,
-        });
-        cmake_configure.addArtifactArg2(pcap_lib, .{
-            .prefix = "-DSRSRAN_ZIG_PCAP_LIB=",
-            .make_absolute = true,
-        });
-        cmake_configure.addArtifactArg2(config_lib, .{
-            .prefix = "-DSRSRAN_ZIG_CONFIG_LIB=",
-            .make_absolute = true,
-        });
-        cmake_configure.addArtifactArg2(ran_lib, .{
-            .prefix = "-DSRSRAN_ZIG_RAN_LIB=",
-            .make_absolute = true,
-        });
-        cmake_configure.addArtifactArg2(fapi_lib, .{
-            .prefix = "-DSRSRAN_ZIG_FAPI_LIB=",
-            .make_absolute = true,
-        });
-        cmake_configure.addArtifactArg2(proto_lib, .{
-            .prefix = "-DSRSRAN_ZIG_PROTO_LIB=",
-            .make_absolute = true,
-        });
-        cmake_configure.addArtifactArg2(up_lib, .{
-            .prefix = "-DSRSRAN_ZIG_UP_LIB=",
-            .make_absolute = true,
-        });
-        cmake_configure.addArtifactArg2(mac_lib, .{
-            .prefix = "-DSRSRAN_ZIG_MAC_LIB=",
-            .make_absolute = true,
-        });
-        cmake_configure.addArtifactArg2(phy_lib, .{
-            .prefix = "-DSRSRAN_ZIG_PHY_LIB=",
-            .make_absolute = true,
-        });
-        cmake_configure.addArtifactArg2(ofh_lib, .{
-            .prefix = "-DSRSRAN_ZIG_OFH_LIB=",
-            .make_absolute = true,
-        });
-        cmake_configure.addArtifactArg2(radio_lib, .{
-            .prefix = "-DSRSRAN_ZIG_RADIO_LIB=",
-            .make_absolute = true,
-        });
-        cmake_configure.addArtifactArg2(apps_lib, .{
-            .prefix = "-DSRSRAN_ZIG_APPS_LIB=",
-            .make_absolute = true,
-        });
-        cmake_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON", "-DENABLE_ZIG_PCAP=ON", "-DENABLE_ZIG_CONFIG=ON", "-DENABLE_ZIG_RAN=ON", "-DENABLE_ZIG_FAPI=ON", "-DENABLE_ZIG_PROTO=ON", "-DENABLE_ZIG_UP=ON", "-DENABLE_ZIG_MAC=ON", "-DENABLE_ZIG_PHY=ON", "-DENABLE_ZIG_OFH=ON", "-DENABLE_ZIG_RADIO=ON", "-DENABLE_ZIG_APPS=ON" });
-        cmake_configure.setCwd(b.path("."));
-
-        const cmake_build = b.addSystemCommand(&.{
-            "cmake",
-            "--build",
-            "build-zig/cmake",
-            "--target",
-            "gnb",
-            "--parallel",
-            "8",
-        });
-        cmake_build.setCwd(b.path("."));
-        cmake_build.step.dependOn(&cmake_configure.step);
-
-        const gnb_step = b.step("gnb", "Build the existing C++ gNB via CMake");
-        gnb_step.dependOn(&cmake_build.step);
-        b.getInstallStep().dependOn(&cmake_build.step);
-
         const cmake_test_configure = b.addSystemCommand(&.{
             "cmake",
             "-S",
