@@ -27,6 +27,9 @@
 #include "srsran/phy/upper/upper_phy_factories.h"
 #include "srsran/ran/duplex_mode.h"
 #include "srsran/ran/prach/prach_configuration.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 
 using namespace srsran;
 
@@ -103,6 +106,49 @@ static srs_du::du_low_config generate_du_low_config(const du_low_unit_config&   
 
     // Get bandwidth in PRB.
     const unsigned bw_rb = cell.bw_rb;
+    unsigned       expire_pusch_harq_timeout_slots = 0;
+    unsigned       nof_buffers                     = 0;
+    unsigned       max_rx_nof_codeblocks           = 0;
+    unsigned       dl_pipeline_depth               = 0;
+    unsigned       ul_pipeline_depth               = 0;
+    unsigned       nof_prach_buffer                = 0;
+#ifdef SRSRAN_USE_ZIG_APPS
+    const unsigned nof_slots_per_subframe = get_nof_slots_per_subframe(cell.scs_common);
+    srsran_apps_zig_du_low_cell_pipeline_params pipeline_params{};
+    pipeline_params.bw_rb                         = cell.bw_rb;
+    pipeline_params.nof_slots_per_subframe        = nof_slots_per_subframe;
+    pipeline_params.max_processing_delay_slots    = du_low.expert_phy_cfg.max_processing_delay_slots;
+    pipeline_params.is_tdd                        = cell.duplex == duplex_mode::TDD ? 1U : 0U;
+    pipeline_params.has_tdd_pattern               = cell.tdd_pattern.has_value() ? 1U : 0U;
+    if (cell.tdd_pattern.has_value()) {
+      const tdd_ul_dl_config_common& pattern = cell.tdd_pattern.value();
+      pipeline_params.p1_period_slots   = pattern.pattern1.dl_ul_tx_period_nof_slots;
+      pipeline_params.p1_nof_ul_slots   = pattern.pattern1.nof_ul_slots;
+      pipeline_params.p1_nof_ul_symbols = pattern.pattern1.nof_ul_symbols;
+      if (pattern.pattern2.has_value()) {
+        pipeline_params.p2_present        = 1U;
+        pipeline_params.p2_period_slots   = pattern.pattern2->dl_ul_tx_period_nof_slots;
+        pipeline_params.p2_nof_ul_slots   = pattern.pattern2->nof_ul_slots;
+        pipeline_params.p2_nof_ul_symbols = pattern.pattern2->nof_ul_symbols;
+      }
+    }
+    pipeline_params.max_puschs_per_slot    = cell.max_puschs_per_slot;
+    pipeline_params.max_nre_per_rb         = pusch_constants::MAX_NRE_PER_RB;
+    pipeline_params.bits_per_symbol        = get_bits_per_symbol(modulation_scheme::QAM256);
+    pipeline_params.ldpc_max_message_size  = ldpc::MAX_MESSAGE_SIZE;
+    pipeline_params.nof_subframes_per_frame = NOF_SUBFRAMES_PER_FRAME;
+    pipeline_params.nof_sfns               = NOF_SFNS;
+    srsran_apps_zig_du_low_cell_pipeline_result pipeline_result{};
+    if (srsran_apps_zig_compute_du_low_cell_pipeline(&pipeline_params, &pipeline_result) == 0) {
+      report_error("Invalid DU low cell pipeline configuration.\n");
+    }
+    expire_pusch_harq_timeout_slots = pipeline_result.expire_pusch_harq_timeout_slots;
+    nof_buffers                     = pipeline_result.nof_buffers;
+    max_rx_nof_codeblocks           = pipeline_result.max_rx_nof_codeblocks;
+    dl_pipeline_depth               = pipeline_result.dl_pipeline_depth;
+    ul_pipeline_depth               = pipeline_result.ul_pipeline_depth;
+    nof_prach_buffer                = pipeline_result.nof_prach_buffer;
+#else
     // Deduce the number of slots per subframe.
     const unsigned nof_slots_per_subframe = get_nof_slots_per_subframe(cell.scs_common);
     // Deduce the number of slots per frame.
@@ -110,8 +156,7 @@ static srs_du::du_low_config generate_du_low_config(const du_low_unit_config&   
     // Number of slots per hyper system frame.
     unsigned nof_slots_per_hyper_system_frame = NOF_SFNS * nof_slots_per_frame;
     // PUSCH HARQ process lifetime in slots. It assumes the maximum lifetime is 100ms.
-    unsigned expire_pusch_harq_timeout_slots =
-        100 * nof_slots_per_subframe + du_low.expert_phy_cfg.max_processing_delay_slots;
+    expire_pusch_harq_timeout_slots = 100 * nof_slots_per_subframe + du_low.expert_phy_cfg.max_processing_delay_slots;
 
     // Calculate the number of UL slots in a frame and in a PUSCH HARQ process lifetime.
     unsigned nof_ul_slots_in_harq_lifetime = expire_pusch_harq_timeout_slots;
@@ -139,25 +184,27 @@ static srs_du::du_low_config generate_du_low_config(const du_low_unit_config&   
     // Calculate the maximum number of active PUSCH HARQ processes from:
     // - the maximum number of users per slot; and
     // - the number of PUSCH occasions in a HARQ process lifetime.
-    const unsigned nof_buffers = cell.max_puschs_per_slot * nof_ul_slots_in_harq_lifetime;
+    nof_buffers = cell.max_puschs_per_slot * nof_ul_slots_in_harq_lifetime;
 
     // Calculate the maximum number of receive codeblocks. It is equal to the product of:
     // - the maximum number of codeblocks that can be scheduled in one slot; and
     // - the number of PUSCH occasions in a HARQ process lifetime.
-    const unsigned max_rx_nof_codeblocks = nof_ul_slots_in_harq_lifetime * max_nof_pusch_cb_slot;
+    max_rx_nof_codeblocks = nof_ul_slots_in_harq_lifetime * max_nof_pusch_cb_slot;
 
     // Determine processing downlink pipeline depth. Make sure the number of slots per system frame is divisible by the
     // pipeline depth.
-    unsigned dl_pipeline_depth = 4 * du_low.expert_phy_cfg.max_processing_delay_slots;
+    dl_pipeline_depth = 4 * du_low.expert_phy_cfg.max_processing_delay_slots;
     while (nof_slots_per_hyper_system_frame % dl_pipeline_depth != 0) {
       ++dl_pipeline_depth;
     }
 
     // The uplink pipeline depth is set equal to the number of slots per frame for reusing uplink processors every
     // 10 ms.
-    unsigned ul_pipeline_depth = nof_slots_per_frame;
+    ul_pipeline_depth = nof_slots_per_frame;
 
     static constexpr unsigned prach_pipeline_depth = 1;
+    nof_prach_buffer = prach_pipeline_depth * nof_slots_per_subframe;
+#endif
 
     const prach_configuration prach_cfg =
         prach_configuration_get(cell.freq_range, cell.duplex, cell.prach_config_index);
@@ -172,7 +219,7 @@ static srs_du::du_low_config generate_du_low_config(const du_low_unit_config&   
     upper_phy_cell.nof_rx_ports                                     = cell.nof_rx_antennas;
     upper_phy_cell.nof_dl_rg                                        = dl_pipeline_depth + 2;
     upper_phy_cell.nof_ul_rg                                        = ul_pipeline_depth;
-    upper_phy_cell.nof_prach_buffer                                 = prach_pipeline_depth * nof_slots_per_subframe;
+    upper_phy_cell.nof_prach_buffer                                 = nof_prach_buffer;
     upper_phy_cell.max_nof_td_prach_occasions                       = prach_cfg.nof_occasions_within_slot;
     upper_phy_cell.max_nof_fd_prach_occasions                       = 1;
     upper_phy_cell.is_prach_long_format                             = is_long_preamble(prach_cfg.format);
@@ -224,6 +271,43 @@ void srsran::fill_du_low_worker_manager_config(worker_manager_config&    config,
   unsigned max_pdsch_concurrency         = unit_cfg.expert_execution_cfg.threads.max_pdsch_concurrency;
   unsigned max_pusch_and_srs_concurrency = unit_cfg.expert_execution_cfg.threads.max_pusch_and_srs_concurrency;
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  srsran_apps_zig_du_low_concurrency_params concurrency_params{};
+  concurrency_params.max_pdsch_concurrency         = max_pdsch_concurrency;
+  concurrency_params.max_pusch_and_srs_concurrency = max_pusch_and_srs_concurrency;
+  if (unit_cfg.hal_config.has_value()) {
+    const du_low_unit_hal_config& hal_config = *unit_cfg.hal_config;
+    concurrency_params.has_hal                = 1U;
+    if (hal_config.bbdev_hwacc.has_value()) {
+      const bbdev_appconfig& bbdev_hwacc = *hal_config.bbdev_hwacc;
+      concurrency_params.has_bbdev       = 1U;
+      if (bbdev_hwacc.pdsch_enc.has_value()) {
+        concurrency_params.has_pdsch_enc    = 1U;
+        concurrency_params.pdsch_nof_hwacc  = bbdev_hwacc.pdsch_enc->nof_hwacc;
+      }
+      if (bbdev_hwacc.pusch_dec.has_value()) {
+        concurrency_params.has_pusch_dec    = 1U;
+        concurrency_params.pusch_nof_hwacc  = bbdev_hwacc.pusch_dec->nof_hwacc;
+      }
+    }
+  }
+  srsran_apps_zig_du_low_concurrency_result concurrency_result{};
+  srsran_apps_zig_select_du_low_concurrency(&concurrency_params, &concurrency_result);
+  if (concurrency_result.pdsch_overridden != 0) {
+    fmt::print("Warning: the configured maximum PDSCH concurrency ({}) is overridden by the number of PDSCH "
+               "encoder hardware accelerated functions ({})\n",
+               max_pdsch_concurrency,
+               concurrency_params.pdsch_nof_hwacc);
+  }
+  if (concurrency_result.pusch_overridden != 0) {
+    fmt::print("Warning: the configured maximum PUSCH and SRS concurrency ({}) is overridden by the number of "
+               "PUSCH decoder hardware accelerated functions ({})\n",
+               max_pusch_and_srs_concurrency,
+               concurrency_params.pusch_nof_hwacc);
+  }
+  max_pdsch_concurrency         = concurrency_result.max_pdsch_concurrency;
+  max_pusch_and_srs_concurrency = concurrency_result.max_pusch_and_srs_concurrency;
+#else
   // Override PDSCH and PUSCH maximum concurrency if hardware acceleration is present.
   if (unit_cfg.hal_config.has_value()) {
     const du_low_unit_hal_config& hal_config = *unit_cfg.hal_config;
@@ -251,6 +335,7 @@ void srsran::fill_du_low_worker_manager_config(worker_manager_config&    config,
       }
     }
   }
+#endif
 
   du_low_cfg.max_pdsch_concurrency         = max_pdsch_concurrency;
   du_low_cfg.max_pucch_concurrency         = unit_cfg.expert_execution_cfg.threads.max_pucch_concurrency;

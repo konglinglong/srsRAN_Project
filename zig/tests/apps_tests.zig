@@ -1716,3 +1716,101 @@ test "M11 DU high PUCCH resource computation" {
     p.f0_intraslot_freq_hopping = 1;
     try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_pucch_resources(&p, &res));
 }
+
+test "M11 DU low cell pipeline calculations" {
+    var p = apps.DuLowCellPipelineParams{
+        .bw_rb = 51,
+        .nof_slots_per_subframe = 2,
+        .max_processing_delay_slots = 5,
+        .is_tdd = 0,
+        .has_tdd_pattern = 0,
+        .p1_period_slots = 0,
+        .p1_nof_ul_slots = 0,
+        .p1_nof_ul_symbols = 0,
+        .p2_present = 0,
+        .p2_period_slots = 0,
+        .p2_nof_ul_slots = 0,
+        .p2_nof_ul_symbols = 0,
+        .max_puschs_per_slot = 2,
+        .max_nre_per_rb = 156,
+        .bits_per_symbol = 8,
+        .ldpc_max_message_size = 8448,
+        .nof_subframes_per_frame = 10,
+        .nof_sfns = 1024,
+    };
+    var r: apps.DuLowCellPipelineResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_compute_du_low_cell_pipeline(&p, &r));
+    try std.testing.expectEqual(@as(u32, 205), r.expire_pusch_harq_timeout_slots);
+    try std.testing.expectEqual(@as(u32, 205), r.nof_ul_slots_in_harq_lifetime);
+    try std.testing.expectEqual(@as(u32, 8), r.max_nof_pusch_cb_slot);
+    try std.testing.expectEqual(@as(u32, 410), r.nof_buffers);
+    try std.testing.expectEqual(@as(u32, 1640), r.max_rx_nof_codeblocks);
+    try std.testing.expectEqual(@as(u32, 20), r.dl_pipeline_depth);
+    try std.testing.expectEqual(@as(u32, 20), r.ul_pipeline_depth);
+    try std.testing.expectEqual(@as(u32, 22), r.nof_dl_rg);
+    try std.testing.expectEqual(@as(u32, 20), r.nof_ul_rg);
+    try std.testing.expectEqual(@as(u32, 20), r.nof_dl_processors);
+    try std.testing.expectEqual(@as(u32, 2), r.nof_prach_buffer);
+
+    p.is_tdd = 1;
+    p.has_tdd_pattern = 1;
+    p.p1_period_slots = 10;
+    p.p1_nof_ul_slots = 3;
+    p.p1_nof_ul_symbols = 0;
+    p.p2_present = 1;
+    p.p2_period_slots = 10;
+    p.p2_nof_ul_slots = 2;
+    p.p2_nof_ul_symbols = 4;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_compute_du_low_cell_pipeline(&p, &r));
+    try std.testing.expectEqual(@as(u32, 66), r.nof_ul_slots_in_harq_lifetime);
+    try std.testing.expectEqual(@as(u32, 132), r.nof_buffers);
+    try std.testing.expectEqual(@as(u32, 528), r.max_rx_nof_codeblocks);
+
+    p.max_processing_delay_slots = 3;
+    p.is_tdd = 0;
+    p.has_tdd_pattern = 0;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_compute_du_low_cell_pipeline(&p, &r));
+    try std.testing.expectEqual(@as(u32, 16), r.dl_pipeline_depth);
+
+    p.p1_period_slots = 0;
+    p.p2_present = 0;
+    p.is_tdd = 1;
+    p.has_tdd_pattern = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_compute_du_low_cell_pipeline(&p, &r));
+}
+
+test "M11 DU low concurrency override selection" {
+    var p = apps.DuLowConcurrencyParams{
+        .max_pdsch_concurrency = 4,
+        .max_pusch_and_srs_concurrency = 3,
+        .has_hal = 0,
+        .has_bbdev = 0,
+        .has_pdsch_enc = 0,
+        .pdsch_nof_hwacc = 0,
+        .has_pusch_dec = 0,
+        .pusch_nof_hwacc = 0,
+    };
+    var r: apps.DuLowConcurrencyResult = undefined;
+    apps.srsran_apps_zig_select_du_low_concurrency(&p, &r);
+    try std.testing.expectEqual(@as(u32, 4), r.max_pdsch_concurrency);
+    try std.testing.expectEqual(@as(u32, 3), r.max_pusch_and_srs_concurrency);
+    try std.testing.expectEqual(@as(u32, 0), r.pdsch_overridden);
+    try std.testing.expectEqual(@as(u32, 0), r.pusch_overridden);
+
+    p.has_hal = 1;
+    p.has_bbdev = 1;
+    p.has_pdsch_enc = 1;
+    p.pdsch_nof_hwacc = 2;
+    p.has_pusch_dec = 1;
+    p.pusch_nof_hwacc = 3;
+    apps.srsran_apps_zig_select_du_low_concurrency(&p, &r);
+    try std.testing.expectEqual(@as(u32, 2), r.max_pdsch_concurrency);
+    try std.testing.expectEqual(@as(u32, 3), r.max_pusch_and_srs_concurrency);
+    try std.testing.expectEqual(@as(u32, 1), r.pdsch_overridden);
+    try std.testing.expectEqual(@as(u32, 0), r.pusch_overridden);
+
+    p.pusch_nof_hwacc = 5;
+    apps.srsran_apps_zig_select_du_low_concurrency(&p, &r);
+    try std.testing.expectEqual(@as(u32, 5), r.max_pusch_and_srs_concurrency);
+    try std.testing.expectEqual(@as(u32, 1), r.pusch_overridden);
+}

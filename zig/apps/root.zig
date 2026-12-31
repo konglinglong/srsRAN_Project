@@ -3052,6 +3052,165 @@ pub export fn srsran_apps_zig_validate_du_high_pucch_resources(
 }
 
 // ---------------------------------------------------------------------------
+// DU-low configuration translation computations
+// ---------------------------------------------------------------------------
+
+pub const DuLowCellPipelineParams = extern struct {
+    bw_rb: u32,
+    nof_slots_per_subframe: u32,
+    max_processing_delay_slots: u32,
+    is_tdd: u32,
+    has_tdd_pattern: u32,
+    p1_period_slots: u32,
+    p1_nof_ul_slots: u32,
+    p1_nof_ul_symbols: u32,
+    p2_present: u32,
+    p2_period_slots: u32,
+    p2_nof_ul_slots: u32,
+    p2_nof_ul_symbols: u32,
+    max_puschs_per_slot: u32,
+    max_nre_per_rb: u32,
+    bits_per_symbol: u32,
+    ldpc_max_message_size: u32,
+    nof_subframes_per_frame: u32,
+    nof_sfns: u32,
+};
+
+pub const DuLowCellPipelineResult = extern struct {
+    nof_slots_per_frame: u32,
+    expire_pusch_harq_timeout_slots: u32,
+    nof_ul_slots_in_harq_lifetime: u32,
+    max_nof_pusch_cb_slot: u32,
+    nof_buffers: u32,
+    max_rx_nof_codeblocks: u32,
+    dl_pipeline_depth: u32,
+    ul_pipeline_depth: u32,
+    nof_dl_rg: u32,
+    nof_ul_rg: u32,
+    nof_dl_processors: u32,
+    nof_prach_buffer: u32,
+};
+
+fn ceilDivU64(numerator: u64, denominator: u64) u64 {
+    if (denominator == 0) return 0;
+    return (numerator + denominator - 1) / denominator;
+}
+
+pub export fn srsran_apps_zig_compute_du_low_cell_pipeline(
+    params: ?*const DuLowCellPipelineParams,
+    result: ?*DuLowCellPipelineResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{
+        .nof_slots_per_frame = 0,
+        .expire_pusch_harq_timeout_slots = 0,
+        .nof_ul_slots_in_harq_lifetime = 0,
+        .max_nof_pusch_cb_slot = 0,
+        .nof_buffers = 0,
+        .max_rx_nof_codeblocks = 0,
+        .dl_pipeline_depth = 0,
+        .ul_pipeline_depth = 0,
+        .nof_dl_rg = 0,
+        .nof_ul_rg = 0,
+        .nof_dl_processors = 0,
+        .nof_prach_buffer = 0,
+    };
+    if (p.max_processing_delay_slots == 0 or p.ldpc_max_message_size == 0) return 0;
+
+    const nof_slots_per_frame: u32 = p.nof_slots_per_subframe * p.nof_subframes_per_frame;
+    const nof_slots_per_hyper_system_frame: u64 = @as(u64, nof_slots_per_frame) * p.nof_sfns;
+    const expire_pusch_harq_timeout_slots: u32 = 100 * p.nof_slots_per_subframe + p.max_processing_delay_slots;
+    var nof_ul_slots_in_harq_lifetime: u32 = expire_pusch_harq_timeout_slots;
+
+    if (p.is_tdd != 0 and p.has_tdd_pattern != 0) {
+        var period_slots: u64 = p.p1_period_slots;
+        var nof_ul_slots: u64 = @as(u64, p.p1_nof_ul_slots) + (if (p.p1_nof_ul_symbols != 0) @as(u64, 1) else 0);
+        if (p.p2_present != 0) {
+            period_slots += p.p2_period_slots;
+            nof_ul_slots += @as(u64, p.p2_nof_ul_slots) + (if (p.p2_nof_ul_symbols != 0) @as(u64, 1) else 0);
+        }
+        if (period_slots == 0) return 0;
+        const lifetime: u64 = ceilDivU64(expire_pusch_harq_timeout_slots, period_slots) * nof_ul_slots;
+        if (lifetime > std.math.maxInt(u32)) return 0;
+        nof_ul_slots_in_harq_lifetime = @intCast(lifetime);
+    }
+
+    const pusch_re_bits: u64 = @as(u64, p.max_nre_per_rb) * p.bw_rb * p.bits_per_symbol;
+    const max_cb_slot_64: u64 = ceilDivU64(pusch_re_bits, p.ldpc_max_message_size);
+    if (max_cb_slot_64 > std.math.maxInt(u32)) return 0;
+    const max_nof_pusch_cb_slot: u32 = @intCast(max_cb_slot_64);
+
+    const nof_buffers_64: u64 = @as(u64, p.max_puschs_per_slot) * nof_ul_slots_in_harq_lifetime;
+    const max_rx_cbs_64: u64 = @as(u64, nof_ul_slots_in_harq_lifetime) * max_nof_pusch_cb_slot;
+    if (nof_buffers_64 > std.math.maxInt(u32) or max_rx_cbs_64 > std.math.maxInt(u32)) return 0;
+
+    var dl_pipeline_depth: u32 = 4 * p.max_processing_delay_slots;
+    while (nof_slots_per_hyper_system_frame % dl_pipeline_depth != 0) {
+        dl_pipeline_depth += 1;
+        if (dl_pipeline_depth == 0) return 0;
+    }
+    const ul_pipeline_depth: u32 = nof_slots_per_frame;
+
+    out.* = .{
+        .nof_slots_per_frame = nof_slots_per_frame,
+        .expire_pusch_harq_timeout_slots = expire_pusch_harq_timeout_slots,
+        .nof_ul_slots_in_harq_lifetime = nof_ul_slots_in_harq_lifetime,
+        .max_nof_pusch_cb_slot = max_nof_pusch_cb_slot,
+        .nof_buffers = @intCast(nof_buffers_64),
+        .max_rx_nof_codeblocks = @intCast(max_rx_cbs_64),
+        .dl_pipeline_depth = dl_pipeline_depth,
+        .ul_pipeline_depth = ul_pipeline_depth,
+        .nof_dl_rg = dl_pipeline_depth + 2,
+        .nof_ul_rg = ul_pipeline_depth,
+        .nof_dl_processors = dl_pipeline_depth,
+        .nof_prach_buffer = p.nof_slots_per_subframe,
+    };
+    return 1;
+}
+
+pub const DuLowConcurrencyParams = extern struct {
+    max_pdsch_concurrency: u32,
+    max_pusch_and_srs_concurrency: u32,
+    has_hal: u32,
+    has_bbdev: u32,
+    has_pdsch_enc: u32,
+    pdsch_nof_hwacc: u32,
+    has_pusch_dec: u32,
+    pusch_nof_hwacc: u32,
+};
+
+pub const DuLowConcurrencyResult = extern struct {
+    max_pdsch_concurrency: u32,
+    max_pusch_and_srs_concurrency: u32,
+    pdsch_overridden: u32,
+    pusch_overridden: u32,
+};
+
+pub export fn srsran_apps_zig_select_du_low_concurrency(
+    params: ?*const DuLowConcurrencyParams,
+    result: ?*DuLowConcurrencyResult,
+) callconv(.c) void {
+    const p = params orelse return;
+    const out = result orelse return;
+    out.* = .{
+        .max_pdsch_concurrency = p.max_pdsch_concurrency,
+        .max_pusch_and_srs_concurrency = p.max_pusch_and_srs_concurrency,
+        .pdsch_overridden = 0,
+        .pusch_overridden = 0,
+    };
+    if (p.has_hal == 0 or p.has_bbdev == 0) return;
+    if (p.has_pdsch_enc != 0 and out.max_pdsch_concurrency != p.pdsch_nof_hwacc) {
+        out.max_pdsch_concurrency = p.pdsch_nof_hwacc;
+        out.pdsch_overridden = 1;
+    }
+    if (p.has_pusch_dec != 0 and out.max_pusch_and_srs_concurrency != p.pusch_nof_hwacc) {
+        out.max_pusch_and_srs_concurrency = p.pusch_nof_hwacc;
+        out.pusch_overridden = 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

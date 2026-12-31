@@ -842,6 +842,70 @@ int32_t srsran_apps_zig_validate_du_high_pucch_resources(
     const srsran_apps_zig_du_high_pucch_resource_params* params,
     srsran_apps_zig_du_high_pucch_resource_result*       result);
 
+/* DU-low cell pipeline resource calculations. */
+typedef struct {
+    uint32_t bw_rb;
+    uint32_t nof_slots_per_subframe;
+    uint32_t max_processing_delay_slots;
+    uint32_t is_tdd;
+    uint32_t has_tdd_pattern;
+    uint32_t p1_period_slots;
+    uint32_t p1_nof_ul_slots;
+    uint32_t p1_nof_ul_symbols;
+    uint32_t p2_present;
+    uint32_t p2_period_slots;
+    uint32_t p2_nof_ul_slots;
+    uint32_t p2_nof_ul_symbols;
+    uint32_t max_puschs_per_slot;
+    uint32_t max_nre_per_rb;
+    uint32_t bits_per_symbol;
+    uint32_t ldpc_max_message_size;
+    uint32_t nof_subframes_per_frame;
+    uint32_t nof_sfns;
+} srsran_apps_zig_du_low_cell_pipeline_params;
+
+typedef struct {
+    uint32_t nof_slots_per_frame;
+    uint32_t expire_pusch_harq_timeout_slots;
+    uint32_t nof_ul_slots_in_harq_lifetime;
+    uint32_t max_nof_pusch_cb_slot;
+    uint32_t nof_buffers;
+    uint32_t max_rx_nof_codeblocks;
+    uint32_t dl_pipeline_depth;
+    uint32_t ul_pipeline_depth;
+    uint32_t nof_dl_rg;
+    uint32_t nof_ul_rg;
+    uint32_t nof_dl_processors;
+    uint32_t nof_prach_buffer;
+} srsran_apps_zig_du_low_cell_pipeline_result;
+
+int32_t srsran_apps_zig_compute_du_low_cell_pipeline(
+    const srsran_apps_zig_du_low_cell_pipeline_params* params,
+    srsran_apps_zig_du_low_cell_pipeline_result*       result);
+
+/* DU-low hardware acceleration concurrency override selection. */
+typedef struct {
+    uint32_t max_pdsch_concurrency;
+    uint32_t max_pusch_and_srs_concurrency;
+    uint32_t has_hal;
+    uint32_t has_bbdev;
+    uint32_t has_pdsch_enc;
+    uint32_t pdsch_nof_hwacc;
+    uint32_t has_pusch_dec;
+    uint32_t pusch_nof_hwacc;
+} srsran_apps_zig_du_low_concurrency_params;
+
+typedef struct {
+    uint32_t max_pdsch_concurrency;
+    uint32_t max_pusch_and_srs_concurrency;
+    uint32_t pdsch_overridden;
+    uint32_t pusch_overridden;
+} srsran_apps_zig_du_low_concurrency_result;
+
+void srsran_apps_zig_select_du_low_concurrency(
+    const srsran_apps_zig_du_low_concurrency_params* params,
+    srsran_apps_zig_du_low_concurrency_result*       result);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 
