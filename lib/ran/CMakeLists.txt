@@ -28,7 +28,6 @@ add_library(srsran_ran
         csi_rs/csi_rs_pattern.cpp
         pdcch/dci_packing.cpp
         pdcch/pdcch_type0_css_coreset_config.cpp
-        pdcch/search_space.cpp
         pdsch/dlsch_info.cpp
         pdsch/pdsch_antenna_port_mapping.cpp
         prach/prach_configuration.cpp
