@@ -1,0 +1,91 @@
+M10 validation summary (commits c8cbd9c, a456550)
+
+Zig test declarations: 208 tests
+  srsvec 44 + support 17 + srslog 8 + pcap 4 + config 4 + ran 17 + fapi 13 + proto 63 + up 7 + mac 6 + phy 15 + ofh 8 + radio 2
+  ./scripts/zig-fast.sh build test-fast: exit 0 (Debug)
+  ./scripts/zig-fast.sh build test-fast -Dtest-optimize=ReleaseSafe: exit 0
+  ./scripts/zig-fast.sh build test: 196/196 CTest passed (exit 0)
+
+1. M10 CTest (Zig ON: ENABLE_ZIG_OFH=ON, ENABLE_ZIG_RADIO=ON)
+   ctest --test-dir build-zig/cmake-test -R '^(ecpri_|vlan_ethernet|ethernet_frame_pool|slot_symbol_point|ofh_|ru_ofh_config_validator|sequence_identifier_generator|radio_zmq_validator|radio_uhd_validator|RadioZmqValidatorTest|radio_zmq_loopback)' --output-on-failure -j 4
+   159/159 passed (exit 0)
+   Includes: eCPRI builder/decoder 8, VLAN/Ethernet 3, OFH C/U-Plane serdes 56,
+   receiver 49, transmitter 23, OFH/RU 17 (ofh_integration_test, ofh_compression_helpers_test,
+   ru_ofh_config_validator_test), radio_zmq_validator_test (24), radio_uhd_validator_test (16),
+   radio_zmq_loopback_test (32).
+   Log: results_zmq/m10_final1/m10_ctest_zig.log
+
+2. C++ fallback build/test (all ENABLE_ZIG_*=OFF, including new OFH/radio flags)
+   cmake -S . -B build-zig/cmake-fallback -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
+     -DENABLE_ZIG_SRSVEC=OFF -DENABLE_ZIG_SUPPORT=OFF -DENABLE_ZIG_SRSLOG=OFF -DENABLE_ZIG_PCAP=OFF \
+     -DENABLE_ZIG_CONFIG=OFF -DENABLE_ZIG_RAN=OFF -DENABLE_ZIG_FAPI=OFF -DENABLE_ZIG_PROTO=OFF \
+     -DENABLE_ZIG_UP=OFF -DENABLE_ZIG_MAC=OFF -DENABLE_ZIG_PHY=OFF -DENABLE_ZIG_OFH=OFF -DENABLE_ZIG_RADIO=OFF
+   Affected targets built (exit 0): srsran_ofh_compression, srsran_ofh_ecpri, srsran_ofh_ethernet,
+   srsran_ofh_message_serdes, srsran_ofh_transmitter, srsran_ofh_receiver, srsran_ofh, srsran_ru_ofh,
+   srsran_radio_zmq, srsran_radio_uhd, srsran_radio, and all OFH/RU/radio CTest executables.
+   CTest (same regex): 159/159 passed (exit 0).
+   Log: results_zmq/m10_final1/m10_ctest_fallback.log
+
+3. New C++ oracle coverage (Zig ON and fallback OFF)
+   ofh_compression_helpers_test: 4/4 (pack/unpack bits, BFP exponent, BFP/none generic compress/decompress)
+   ru_ofh_config_validator_test: 4/4 (valid, compression type, BFP width, eAxC)
+   radio_uhd_validator_test: 1/1 (16 configuration cases, exact stdout diagnostics)
+   radio_zmq_validator_test: 24/24 (exact stdout diagnostics unchanged)
+   radio_zmq_loopback_test: 32/32 (Zig ON)
+
+4. Build integration
+   ./scripts/zig-fast.sh build gnb: exit 0
+     gNB binary sha256 b22cd8f0d46963c1c80463867c55fa794fa6175b268049e29f9f4c13bf9c0eaf
+     (contains srsran_ofh_zig and srsran_radio_zig symbols: 71 / 8 string hits)
+   ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu: exit 0
+   Optional radio backends (ENABLE_UHD=OFF ENABLE_ZEROMQ=OFF ENABLE_DPDK=OFF, all ENABLE_ZIG_*=ON):
+     cmake configure + build srsran_ofh srsran_radio: exit 0
+     (logs results_zmq/m10_final1/m10_post_optional_{configure,build}.log)
+
+5. ASAN+UBSAN (build-zig/cmake-asan, RelWithDebInfo, ENABLE_ASAN=ON ENABLE_UBSAN=ON)
+   15/15 tests rc=0, no sanitizer diagnostics:
+   ecpri_packet_builder_impl_test, ecpri_packet_decoder_impl_test,
+   vlan_ethernet_frame_builder_test, vlan_ethernet_frame_decoder_test,
+   ofh_cplane_packet_builder_impl_test, ofh_cplane_packet_builder_dynamic_compression_impl_test,
+   ofh_uplane_packet_builder_static_impl_test, ofh_uplane_packet_decoder_static_impl,
+   ofh_sequence_id_checker_test, ofh_rx_window_checker_test,
+   ofh_uplane_packet_segment_calculator_test, ofh_compression_helpers_test,
+   ru_ofh_config_validator_test, radio_zmq_validator_test, radio_uhd_validator_test.
+   Fixed UBSAN findings: quantizer::sign_extend negative left shift -> bit-mask sign extension;
+   BFP/none debug RMS accumulator int32 overflow -> int64 accumulator.
+   Evidence: results_zmq/m10_final1/asan/summary.txt and per-test logs.
+
+6. ZeroMQ smoke (results_zmq/m10_final1/zmq/)
+   配置：GNB_CONFIG_NAME=gnb_zmq_info.yaml, UE_CONFIG_NAME=ue_zmq.conf, SKIP_CORE=1
+   RACH Complete, RRC Connected, PDU Session 10.45.1.2, RRC NR reconfiguration successful
+   UE->gateway 5/5 0% loss; host->UE 5/5 0% loss; UE->host 5/5 0% loss
+   iPerf3 uplink UDP 10 Mbps: receiver 9.94 Mbps, 0/8632 lost (0%)
+   iPerf3 downlink UDP 10 Mbps: receiver 9.94 Mbps, 0/8632 lost (0%)
+   iPerf3 uplink UDP 3 Mbps capacity: receiver 2.98 Mbps, 0/2590 lost (0%)
+   iPerf3 uplink TCP: receiver 51.7 Mbps
+   PUSCH full info log: crc=OK 12154, crc=KO 0 (gnb_pusch_crc_summary.txt)
+   gNB binary sha256 b22cd8f0...; srsran_ofh_zig/radio_zig symbol hits 71/8
+   Evidence: results_zmq/m10_final1/zmq/ (gnb_info.log.gz, gnb_info.log, gnb_pusch_crc_summary.txt,
+   ue.log, ping_*.txt, iperf3_*.log, run_stdout.log, config copies, sha256/symbol file)
+
+7. Dual B210 32-minute stability gate (results_b210_m10_stability/, final binary)
+   STABILITY_MINUTES=32, measured stability_seconds=1920 (05:59:44Z -> 06:31:44Z)
+   RACH Complete, RRC Connected, PDU Session 10.45.1.2, RRC NR reconfiguration successful
+   Initial: UE->GW 5/5 0% loss (extended 10/10), host->UE 5/5 0% loss (extended 10/10)
+   Continuous stability pings: UE->GW 1919/1919 0% loss; host->UE 1919/1919 0% loss
+   Final: UE->GW 5/5 0% loss; host->UE 5/5 0% loss
+   stability_status.log: 65 checkpoints, all gnb_alive=1 ue_alive=1 rf_failures=0
+   gnb_b210.log contains 0 "Real-time failure" entries (empty log)
+   gNB sha256 b22cd8f0d46963c1c80463867c55fa794fa6175b268049e29f9f4c13bf9c0eaf
+   (srsran_ofh_zig symbol hits 71, srsran_radio_zig symbol hits 8)
+   Evidence: results_b210_m10_stability/ (run_stdout.log, stability_status.log,
+   stability_summary.txt, gnb_stdout.log, gnb_b210.log(.gz), ue_stdout.log, ue_summary.log,
+   ping_*.log, run_b210_stability_m10.sh, config copies, sha256/symbol files)
+   Attempts 1 failure (no attach) archived at results_b210_m10_stability_attempt1_noattach/;
+   earlier passing run on commit c8cbd9c archived at results_b210_m10_stability_c8cbd9c/.
+
+8. Reproducibility
+   Stability script and configs archived under results_b210_m10_stability/
+   (run_b210_stability_m10.sh, gnb_b210_n3.yaml, ue_b210.conf, gnb_sha256.txt,
+   gnb_ofh_zig_symbols.txt, gnb_radio_zig_symbols.txt). Earlier run on commit c8cbd9c
+   archived at results_b210_m10_stability_c8cbd9c (1920 s, same 0% loss/0 RF failures).
