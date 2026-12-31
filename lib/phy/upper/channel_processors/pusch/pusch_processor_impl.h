@@ -113,7 +113,7 @@ public:
     /// Enables LDPC decoder early stop if the CRC matches before completing \c ldpc_nof_iterations iterations.
     bool dec_enable_early_stop;
     /// Set to true for decoding even if the number of valid soft bits is insufficient.
-    bool dec_force_decoding;
+    bool dec_force_decoding = false;
     /// PUSCH SINR calculation method for CSI reporting.
     channel_state_information::sinr_type csi_sinr_calc_method;
   };
