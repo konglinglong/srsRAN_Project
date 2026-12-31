@@ -33,6 +33,7 @@
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_RAN
 static units::bits get_csi_report_pucch_size_cri_ri_li_pmi_cqi(const csi_report_configuration& config,
                                                                csi_report_data::ri_type        ri)
 {
@@ -88,9 +89,89 @@ static units::bits get_csi_report_pucch_size_cri_ri_li_pmi_cqi(const csi_report_
 #endif
 }
 
+#endif
+
 static csi_report_data csi_report_unpack_pucch_cri_ri_li_pmi_cqi(const csi_report_packed&        packed,
                                                                  const csi_report_configuration& config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  csi_report_data data{.valid = true};
+  csi_report_size csi_report_size = get_csi_report_pucch_size(config);
+  srsran_assert(csi_report_size.part1_size <= csi_report_max_size,
+                "The report size (i.e., {}) exceeds the maximum report size (i.e., {}).",
+                csi_report_size.part1_size,
+                csi_report_max_size);
+  srsran_assert(packed.size() == csi_report_size.part1_size.value(),
+                "The number of packed bits (i.e., {}) is not equal to the CSI report size (i.e., {}).",
+                units::bits(packed.size()),
+                csi_report_size.part1_size);
+
+  uint8_t restriction_mask = 0;
+  for (unsigned i = 0; i != config.ri_restriction.size() && i != 8; ++i) {
+    if (config.ri_restriction.test(i)) {
+      restriction_mask |= static_cast<uint8_t>(1U << i);
+    }
+  }
+  const uint64_t raw_bits = packed.empty() ? 0ULL : packed.to_uint64();
+  srsran_ran_zig_csi_report_pucch_unpack_result zig_result{};
+  const int rc = srsran_ran_zig_csi_report_unpack_pucch(raw_bits,
+                                                        static_cast<uint32_t>(packed.size()),
+                                                        static_cast<uint8_t>(config.pmi_codebook),
+                                                        static_cast<uint8_t>(config.quantities),
+                                                        restriction_mask,
+                                                        static_cast<uint32_t>(config.ri_restriction.count()),
+                                                        config.nof_csi_rs_resources,
+                                                        &zig_result);
+  if (rc == 4) {
+    srsran_assert(false,
+                  "Packed RI, i.e., {}, is out of bounds given the number of allowed rank values, i.e., {}.",
+                  zig_result.packed_ri,
+                  config.ri_restriction.count());
+  }
+  if (rc == 2) {
+    srsran_assert(false,
+                  "The report size (i.e., {}) must be equal to or greater than the report size without padding (i.e., {}).",
+                  units::bits(zig_result.part1_size),
+                  units::bits(zig_result.size_without_padding));
+  }
+  if (rc == 3) {
+    srsran_assert(false,
+                  "The number of read bits (i.e., {}) is not equal to the CSI report size (i.e., {})",
+                  units::bits(zig_result.final_count),
+                  units::bits(zig_result.part1_size));
+  }
+  srsran_assert(rc == 0, "Invalid CSI PUCCH unpack (error code {}).", rc);
+
+  data.cri.emplace(zig_result.cri);
+  const unsigned ri_uint = zig_result.ri;
+  data.ri.emplace(ri_uint);
+  if (zig_result.has_li != 0) {
+    data.li.emplace(zig_result.li);
+  }
+  if (zig_result.has_pmi != 0) {
+    if (zig_result.pmi_kind == 0) {
+      csi_report_pmi::two_antenna_port pmi;
+      pmi.pmi = zig_result.pmi_two;
+      data.pmi.emplace(csi_report_pmi{pmi});
+    } else {
+      csi_report_pmi::typeI_single_panel_4ports_mode1 pmi;
+      pmi.i_1_1 = zig_result.pmi_i_1_1;
+      if (zig_result.pmi_has_i_1_3 != 0) {
+        pmi.i_1_3.emplace(zig_result.pmi_i_1_3);
+      }
+      pmi.i_2 = zig_result.pmi_i_2;
+      data.pmi.emplace(csi_report_pmi{pmi});
+    }
+  }
+  if (zig_result.has_first_tb_cqi != 0) {
+    data.first_tb_wideband_cqi.emplace(zig_result.first_tb_cqi);
+  }
+  if (zig_result.has_second_tb_cqi != 0) {
+    data.second_tb_wideband_cqi.emplace(zig_result.second_tb_cqi);
+  }
+  return data;
+#else
+
   csi_report_data data{.valid = true};
 
   // Validate input size.
@@ -184,6 +265,7 @@ static csi_report_data csi_report_unpack_pucch_cri_ri_li_pmi_cqi(const csi_repor
                 csi_report_size.part1_size);
 
   return data;
+#endif
 }
 
 #ifndef SRSRAN_USE_ZIG_RAN

@@ -4988,3 +4988,156 @@ pub export fn srsran_ran_zig_csi_report_validate_pucch_payload(
     out_valid.* = 1;
     return 0;
 }
+
+pub const CsiReportPucchUnpackResult = extern struct {
+    cri: u32,
+    ri: u32,
+    has_li: u32,
+    li: u32,
+    has_first_tb_cqi: u32,
+    first_tb_cqi: u32,
+    has_second_tb_cqi: u32,
+    second_tb_cqi: u32,
+    has_pmi: u32,
+    pmi_kind: u32,
+    pmi_two: u32,
+    pmi_i_1_1: u32,
+    pmi_i_1_3: u32,
+    pmi_has_i_1_3: u32,
+    pmi_i_2: u32,
+    packed_ri: u32,
+    part1_size: u32,
+    size_without_padding: u32,
+    final_count: u32,
+};
+
+/// Unpacks a PUCCH CSI report following TS38.212 Table 6.3.1.1.2-7.
+/// Returns 0 success; 2 padding assertion, 3 final count mismatch, 4 packed RI out of bounds,
+/// 10+rc internal field-size errors, 40+rc PMI errors, 50 invalid PMI codebook.
+pub export fn srsran_ran_zig_csi_report_unpack_pucch(
+    raw_bits: u64,
+    packed_size: u32,
+    pmi_codebook: u8,
+    quantities: u8,
+    restriction_mask: u8,
+    restriction_count: u32,
+    nof_csi_rs_resources: u32,
+    out_opt: ?*CsiReportPucchUnpackResult,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 1;
+    out.* = std.mem.zeroes(CsiReportPucchUnpackResult);
+    var part1_size: u32 = 0;
+    const size_rc = srsran_ran_zig_csi_report_pucch_part1_size(
+        pmi_codebook,
+        quantities,
+        restriction_count,
+        nof_csi_rs_resources,
+        &part1_size,
+    );
+    if (size_rc != 0) return 10 + size_rc;
+    if (packed_size != part1_size) return 6;
+    out.part1_size = part1_size;
+
+    var sizes: CsiReportRiLiCqiCriSizes = undefined;
+    const sizes_rc = srsran_ran_zig_get_ri_li_cqi_cri_sizes(
+        pmi_codebook,
+        restriction_count,
+        1,
+        nof_csi_rs_resources,
+        &sizes,
+    );
+    if (sizes_rc != 0) return 10 + sizes_rc;
+
+    var count: u32 = 0;
+    var cri: u32 = 0;
+    if (sizes.cri > 0) cri = csiExtractBits(raw_bits, count, sizes.cri);
+    out.cri = cri;
+    count += sizes.cri;
+
+    var ri: u8 = 1;
+    if (sizes.ri > 0) {
+        const packed_ri = csiExtractBits(raw_bits, count, sizes.ri);
+        out.packed_ri = packed_ri;
+        if (packed_ri >= restriction_count) return 4;
+        var seen: u32 = 0;
+        var bit_pos: u32 = 0;
+        var found = false;
+        while (bit_pos < 8) : (bit_pos += 1) {
+            if (((restriction_mask >> @intCast(bit_pos)) & 1) != 0) {
+                if (seen == packed_ri) {
+                    ri = @intCast(bit_pos + 1);
+                    found = true;
+                    break;
+                }
+                seen += 1;
+            }
+        }
+        if (!found) return 4;
+    }
+    out.ri = ri;
+    count += sizes.ri;
+
+    if (quantities == 2) {
+        var sizes_ri: CsiReportRiLiCqiCriSizes = undefined;
+        const rc = srsran_ran_zig_get_ri_li_cqi_cri_sizes(
+            pmi_codebook,
+            restriction_count,
+            ri,
+            nof_csi_rs_resources,
+            &sizes_ri,
+        );
+        if (rc != 0) return 10 + rc;
+        var li: u32 = 0;
+        if (sizes_ri.li != 0) li = csiExtractBits(raw_bits, count, sizes_ri.li);
+        out.has_li = 1;
+        out.li = li;
+        count += sizes_ri.li;
+    }
+
+    const size_ri = csiReportPucchSizeForRi(pmi_codebook, quantities, restriction_count, nof_csi_rs_resources, ri);
+    if (size_ri.rc != 0) return 10 + size_ri.rc;
+    out.size_without_padding = size_ri.size;
+    if (part1_size < size_ri.size) return 2;
+    count += part1_size - size_ri.size;
+
+    if (quantities == 0 or quantities == 2) {
+        var pmi_size: u32 = 0;
+        const pmi_rc = srsran_ran_zig_csi_report_get_size_pmi(pmi_codebook, ri, &pmi_size);
+        if (pmi_rc != 0) return 40 + pmi_rc;
+        if (pmi_size != 0) {
+            out.has_pmi = 1;
+            if (pmi_codebook == 1) {
+                out.pmi_kind = 0;
+                out.pmi_two = csiExtractBits(raw_bits, count, pmi_size);
+            } else if (pmi_codebook == 2) {
+                out.pmi_kind = 1;
+                const shifted = raw_bits >> @intCast(count);
+                var pmi_res: CsiPmiTypeIUnpackResult = undefined;
+                const rc = srsran_ran_zig_csi_report_unpack_pmi_typeI_4ports(shifted, pmi_size, ri, &pmi_res);
+                if (rc != 0) return 40 + rc;
+                out.pmi_i_1_1 = pmi_res.i_1_1;
+                out.pmi_i_1_3 = pmi_res.i_1_3;
+                out.pmi_has_i_1_3 = pmi_res.has_i_1_3;
+                out.pmi_i_2 = pmi_res.i_2;
+            } else {
+                return 50;
+            }
+            count += pmi_size;
+        }
+    }
+
+    if (quantities == 0 or quantities == 1 or quantities == 2) {
+        out.has_first_tb_cqi = 1;
+        out.first_tb_cqi = csiExtractBits(raw_bits, count, sizes.wideband_cqi_first_tb);
+        count += sizes.wideband_cqi_first_tb;
+        if (sizes.wideband_cqi_second_tb != 0) {
+            out.has_second_tb_cqi = 1;
+            out.second_tb_cqi = csiExtractBits(raw_bits, count, sizes.wideband_cqi_second_tb);
+            count += sizes.wideband_cqi_second_tb;
+        }
+    }
+
+    out.final_count = count;
+    if (count != part1_size) return 3;
+    return 0;
+}

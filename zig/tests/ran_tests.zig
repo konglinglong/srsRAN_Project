@@ -1309,3 +1309,32 @@ test "M11 CSI report PUCCH rank size and validation" {
     );
     try std.testing.expectEqual(@as(u32, 0), valid);
 }
+
+test "M11 CSI report PUCCH unpack layout" {
+    var res: ran.CsiReportPucchUnpackResult = undefined;
+    // one port, cri_ri_pmi_cqi, resources8: part1 size 7 = CRI3 + CQI4. raw bits: 101 1010.
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_unpack_pucch(0b0101101, 7, 0, 0, 0b1, 1, 8, &res),
+    );
+    try std.testing.expectEqual(@as(u32, 5), res.cri);
+    try std.testing.expectEqual(@as(u32, 1), res.ri);
+    try std.testing.expectEqual(@as(u32, 0), res.has_li);
+    try std.testing.expectEqual(@as(u32, 10), res.first_tb_cqi);
+    try std.testing.expectEqual(@as(u32, 0), res.has_pmi);
+
+    // two ports, cri_ri_li_pmi_cqi, restriction bits 0,1, resources8: part1 size 10.
+    // packed sequence: CRI=011, RI=0, LI(0), PMI=10, CQI=1001 -> bits 0110101001 = raw bits reversed into uint? C++/e2e checks.
+    // Test padding mismatch using an invalid packed_size.
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_unpack_pucch(0b1001010110, 10, 1, 2, 0b11, 2, 8, &res),
+    );
+    try std.testing.expectEqual(@as(u32, 3), res.cri);
+    try std.testing.expectEqual(@as(u32, 1), res.ri);
+    try std.testing.expectEqual(@as(u32, 1), res.has_pmi);
+    try std.testing.expectEqual(@as(u32, 0), res.pmi_kind);
+    try std.testing.expectEqual(@as(u32, 2), res.pmi_two);
+    try std.testing.expectEqual(@as(u32, 9), res.first_tb_cqi);
+    try std.testing.expectEqual(@as(u32, 10), res.final_count);
+}

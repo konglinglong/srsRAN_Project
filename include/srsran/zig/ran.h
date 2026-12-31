@@ -866,6 +866,37 @@ int srsran_ran_zig_csi_report_validate_pucch_payload(uint64_t raw_bits,
                                                       uint32_t nof_csi_rs_resources,
                                                       uint32_t* out_valid);
 
+/* CSI report PUCCH unpack layout (TS38.212 Table 6.3.1.1.2-7). */
+struct srsran_ran_zig_csi_report_pucch_unpack_result {
+    uint32_t cri;
+    uint32_t ri;
+    uint32_t has_li;
+    uint32_t li;
+    uint32_t has_first_tb_cqi;
+    uint32_t first_tb_cqi;
+    uint32_t has_second_tb_cqi;
+    uint32_t second_tb_cqi;
+    uint32_t has_pmi;
+    uint32_t pmi_kind;
+    uint32_t pmi_two;
+    uint32_t pmi_i_1_1;
+    uint32_t pmi_i_1_3;
+    uint32_t pmi_has_i_1_3;
+    uint32_t pmi_i_2;
+    uint32_t packed_ri;
+    uint32_t part1_size;
+    uint32_t size_without_padding;
+    uint32_t final_count;
+};
+int srsran_ran_zig_csi_report_unpack_pucch(uint64_t raw_bits,
+                                            uint32_t packed_size,
+                                            uint8_t pmi_codebook,
+                                            uint8_t quantities,
+                                            uint8_t restriction_mask,
+                                            uint32_t restriction_count,
+                                            uint32_t nof_csi_rs_resources,
+                                            struct srsran_ran_zig_csi_report_pucch_unpack_result* out);
+
 #ifdef __cplusplus
 }
 #endif
