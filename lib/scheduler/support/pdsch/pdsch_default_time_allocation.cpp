@@ -22,9 +22,15 @@
 
 #include "pdsch_default_time_allocation.h"
 #include "srsran/scheduler/config/serving_cell_config.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#include "srsran/support/srsran_assert.h"
+#include <array>
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_MAC
 // Helper to construct ofdm symbol range
 static constexpr ofdm_symbol_range s_and_len(unsigned s, unsigned l)
 {
@@ -34,6 +40,49 @@ static constexpr ofdm_symbol_range s_and_len(unsigned s, unsigned l)
 /// Reserved default PDSCH time-domain allocation. It indicates the configuration is invalid.
 static constexpr pdsch_time_domain_resource_allocation PDSCH_DEFAULT_TIME_ALLOCATION_RESERVED = {};
 
+#endif
+
+#ifdef SRSRAN_USE_ZIG_MAC
+namespace {
+pdsch_time_domain_resource_allocation pdschTdFromZig(const srsran_mac_zig_pdsch_td_alloc& z)
+{
+  return {static_cast<uint8_t>(z.k0),
+          static_cast<sch_mapping_type>(z.map_type),
+          ofdm_symbol_range::start_and_len(z.start, z.length)};
+}
+
+std::array<pdsch_time_domain_resource_allocation, 16> makePdschDefaultATable(cyclic_prefix cp, dmrs_typeA_position dmrs_pos)
+{
+  std::array<srsran_mac_zig_pdsch_td_alloc, 16> zig_table{};
+  const int count = srsran_mac_zig_pdsch_default_time_allocation_A_table_get(
+      static_cast<uint32_t>(cp.value), static_cast<uint32_t>(dmrs_pos), zig_table.data(), zig_table.size());
+  srsran_assert(count == 16, "Invalid PDSCH default A table (count {}).", count);
+  std::array<pdsch_time_domain_resource_allocation, 16> table{};
+  for (unsigned i = 0; i != 16; ++i) {
+    table[i] = pdschTdFromZig(zig_table[i]);
+  }
+  return table;
+}
+
+const std::array<pdsch_time_domain_resource_allocation, 16> pdsch_default_A_normal_pos2 =
+    makePdschDefaultATable(cyclic_prefix::NORMAL, dmrs_typeA_position::pos2);
+const std::array<pdsch_time_domain_resource_allocation, 16> pdsch_default_A_normal_pos3 =
+    makePdschDefaultATable(cyclic_prefix::NORMAL, dmrs_typeA_position::pos3);
+const std::array<pdsch_time_domain_resource_allocation, 16> pdsch_default_A_extended_pos2 =
+    makePdschDefaultATable(cyclic_prefix::EXTENDED, dmrs_typeA_position::pos2);
+const std::array<pdsch_time_domain_resource_allocation, 16> pdsch_default_A_extended_pos3 =
+    makePdschDefaultATable(cyclic_prefix::EXTENDED, dmrs_typeA_position::pos3);
+} // namespace
+
+span<const pdsch_time_domain_resource_allocation>
+srsran::pdsch_default_time_allocations_default_A_table(cyclic_prefix cp, dmrs_typeA_position dmrs_pos)
+{
+  if (cp == cyclic_prefix::NORMAL) {
+    return dmrs_pos == dmrs_typeA_position::pos2 ? pdsch_default_A_normal_pos2 : pdsch_default_A_normal_pos3;
+  }
+  return dmrs_pos == dmrs_typeA_position::pos2 ? pdsch_default_A_extended_pos2 : pdsch_default_A_extended_pos3;
+}
+#else
 span<const pdsch_time_domain_resource_allocation>
 srsran::pdsch_default_time_allocations_default_A_table(cyclic_prefix cp, dmrs_typeA_position dmrs_pos)
 {
@@ -113,12 +162,24 @@ srsran::pdsch_default_time_allocations_default_A_table(cyclic_prefix cp, dmrs_ty
   return dmrs_pos == dmrs_typeA_position::pos2 ? table_extended_cp_dmrs2 : table_extended_cp_dmrs3;
 }
 
+#endif
+
 pdsch_time_domain_resource_allocation
 srsran::pdsch_default_time_allocation_default_A_get(cyclic_prefix cp, unsigned row_index, dmrs_typeA_position dmrs_pos)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  srsran_mac_zig_pdsch_td_alloc zig_result{};
+  const int rc = srsran_mac_zig_pdsch_default_time_allocation_A_get(
+      static_cast<uint32_t>(cp.value), row_index, static_cast<uint32_t>(dmrs_pos), &zig_result);
+  srsran_assert(rc == 0, "Invalid PDSCH default time allocation lookup (error code {}).", rc);
+  return {static_cast<uint8_t>(zig_result.k0),
+          static_cast<sch_mapping_type>(zig_result.map_type),
+          ofdm_symbol_range::start_and_len(zig_result.start, zig_result.length)};
+#else
   span<const pdsch_time_domain_resource_allocation> table =
       pdsch_default_time_allocations_default_A_table(cp, dmrs_pos);
   return row_index >= table.size() ? PDSCH_DEFAULT_TIME_ALLOCATION_RESERVED : table[row_index];
+#endif
 }
 
 span<const pdsch_time_domain_resource_allocation>

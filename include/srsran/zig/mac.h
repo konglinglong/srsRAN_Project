@@ -145,6 +145,22 @@ uint32_t srsran_mac_zig_map_cqi_to_aggregation_level(float    cqi,
                                                        uint32_t pdcch_candidates_len,
                                                        uint32_t nof_dci_bits);
 
+/* TS38.214 PDSCH default time-domain allocation A tables. */
+struct srsran_mac_zig_pdsch_td_alloc {
+    uint32_t k0;
+    uint32_t map_type;
+    uint32_t start;
+    uint32_t length;
+};
+int srsran_mac_zig_pdsch_default_time_allocation_A_get(uint32_t cp,
+                                                         uint32_t row_index,
+                                                         uint32_t dmrs_pos,
+                                                         struct srsran_mac_zig_pdsch_td_alloc* out);
+int srsran_mac_zig_pdsch_default_time_allocation_A_table_get(uint32_t cp,
+                                                               uint32_t dmrs_pos,
+                                                               struct srsran_mac_zig_pdsch_td_alloc* out,
+                                                               uint32_t out_cap);
+
 #ifdef __cplusplus
 }
 #endif

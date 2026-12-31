@@ -266,3 +266,30 @@ test "M11 scheduler PDCCH aggregation level mapping" {
     try std.testing.expectEqual(@as(u32, 3), mac.srsran_mac_zig_map_cqi_to_aggregation_level(2.0, 0, &candidates_hi, candidates_hi.len, 41));
     try std.testing.expectEqual(@as(u32, 0xffffffff), mac.srsran_mac_zig_map_cqi_to_aggregation_level(4.0, 3, &candidates, candidates.len, 41));
 }
+
+test "M11 scheduler PDSCH default time allocation A" {
+    var out: mac.PdschTdAllocZig = undefined;
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pdsch_default_time_allocation_A_get(0, 0, 2, &out));
+    try std.testing.expectEqual(@as(u32, 0), out.k0);
+    try std.testing.expectEqual(@as(u32, 0), out.map_type);
+    try std.testing.expectEqual(@as(u32, 2), out.start);
+    try std.testing.expectEqual(@as(u32, 12), out.length);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pdsch_default_time_allocation_A_get(0, 0, 3, &out));
+    try std.testing.expectEqual(@as(u32, 3), out.start);
+    try std.testing.expectEqual(@as(u32, 11), out.length);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pdsch_default_time_allocation_A_get(0, 5, 3, &out));
+    try std.testing.expectEqual(@as(u32, 10), out.start);
+    try std.testing.expectEqual(@as(u32, 1), out.map_type);
+    try std.testing.expectEqual(@as(u32, 4), out.length);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pdsch_default_time_allocation_A_get(1, 5, 3, &out));
+    try std.testing.expectEqual(@as(u32, 8), out.start);
+    try std.testing.expectEqual(@as(u32, 2), out.length);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pdsch_default_time_allocation_A_get(1, 10, 2, &out));
+    try std.testing.expectEqual(@as(u32, 10), out.start);
+    try std.testing.expectEqual(@as(u32, 2), out.length);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pdsch_default_time_allocation_A_get(0, 16, 2, &out));
+    try std.testing.expectEqual(@as(u32, 0), out.length);
+    var table: [16]mac.PdschTdAllocZig = undefined;
+    try std.testing.expectEqual(@as(c_int, 16), mac.srsran_mac_zig_pdsch_default_time_allocation_A_table_get(0, 2, &table, table.len));
+    try std.testing.expectEqual(@as(u32, 12), table[0].length);
+}
