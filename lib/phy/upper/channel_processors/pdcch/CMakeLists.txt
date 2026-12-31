@@ -25,3 +25,8 @@ add_library(srsran_pdcch_processor STATIC
         pdcch_processor_impl.cpp
         pdcch_processor_validator_impl.cpp)
 target_link_libraries(srsran_pdcch_processor srsran_ran srsvec)
+
+if (ENABLE_ZIG_PHY)
+    target_compile_definitions(srsran_pdcch_processor PRIVATE SRSRAN_USE_ZIG_PHY)
+    target_link_libraries(srsran_pdcch_processor srsran_phy_zig)
+endif()

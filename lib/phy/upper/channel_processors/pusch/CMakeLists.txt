@@ -32,3 +32,8 @@ add_library(srsran_pusch_processor STATIC
 set(SRSRAN_PUSCH_LIBS srsran_upper_phy_support srsran_ran)
 
 target_link_libraries(srsran_pusch_processor ${SRSRAN_PUSCH_LIBS})
+
+if (ENABLE_ZIG_PHY)
+    target_compile_definitions(srsran_pusch_processor PRIVATE SRSRAN_USE_ZIG_PHY)
+    target_link_libraries(srsran_pusch_processor srsran_phy_zig)
+endif()

@@ -24,6 +24,9 @@
 #include "pusch_processor_impl.h"
 #include "srsran/ran/transform_precoding/transform_precoding_helpers.h"
 #include "srsran/ran/uci/uci_formatters.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 using namespace srsran;
 
@@ -48,6 +51,116 @@ error_type<std::string> pusch_processor_validator_impl::is_valid(const pusch_pro
 {
   using namespace units::literals;
   unsigned nof_symbols_slot = get_nsymb_per_slot(pdu.cp);
+#ifdef SRSRAN_USE_ZIG_PHY
+  bool has_dmrs_config = std::holds_alternative<pusch_processor::dmrs_configuration>(pdu.dmrs);
+  srsran_phy_zig_pusch_validator_params params = {
+      .dmrs_symbol_mask = pdu.dmrs_symbol_mask.to_uint64(),
+      .bwp_start_rb = pdu.bwp_start_rb,
+      .bwp_size_rb = pdu.bwp_size_rb,
+      .ce_nof_prb = ce_dims.nof_prb,
+      .nof_tx_layers = pdu.nof_tx_layers,
+      .ce_nof_tx_layers = ce_dims.nof_tx_layers,
+      .rx_ports_count = static_cast<uint32_t>(pdu.rx_ports.size()),
+      .ce_nof_rx_ports = ce_dims.nof_rx_ports,
+      .harq_ack_bits = pdu.uci.nof_harq_ack,
+      .csi_part1_bits = pdu.uci.nof_csi_part1,
+      .tbs_lbrm_bytes = static_cast<uint32_t>(pdu.tbs_lbrm.value()),
+      .cp_extended = (pdu.cp == cyclic_prefix::EXTENDED) ? 1U : 0U,
+      .dmrs_symbol_mask_size = static_cast<uint32_t>(pdu.dmrs_symbol_mask.size()),
+      .start_symbol_index = pdu.start_symbol_index,
+      .nof_symbols = pdu.nof_symbols,
+      .has_dmrs_configuration = has_dmrs_config ? 1U : 0U,
+      .dmrs_is_type1 =
+          (has_dmrs_config && (std::get<pusch_processor::dmrs_configuration>(pdu.dmrs).dmrs == dmrs_type::TYPE1)) ? 1U
+                                                                                                               : 0U,
+      .nof_cdm_groups_without_data = has_dmrs_config
+                                         ? std::get<pusch_processor::dmrs_configuration>(pdu.dmrs)
+                                               .nof_cdm_groups_without_data
+                                         : 0U,
+      .freq_alloc_bwp_valid = pdu.freq_alloc.is_bwp_valid(pdu.bwp_start_rb, pdu.bwp_size_rb) ? 1U : 0U,
+      .freq_alloc_contiguous = pdu.freq_alloc.is_contiguous() ? 1U : 0U,
+      .transform_nof_prbs_valid = transform_precoding::is_nof_prbs_valid(pdu.freq_alloc.get_nof_rb()) ? 1U : 0U,
+      .csi_part2_size_valid = pdu.uci.csi_part2_size.is_valid(pdu.uci.nof_csi_part1) ? 1U : 0U,
+      .dc_position_present = pdu.dc_position.has_value() ? 1U : 0U,
+      .dc_position = pdu.dc_position.has_value() ? *pdu.dc_position : 0U};
+  int code = srsran_phy_zig_pusch_validate(&params);
+  switch (code) {
+    case 0:
+      return default_success_t();
+    case 1:
+      return make_unexpected(fmt::format(
+          "The sum of the BWP start (i.e., {}) and size (i.e., {}) exceeds the maximum grid size (i.e., {} PRB).",
+          pdu.bwp_start_rb,
+          pdu.bwp_size_rb,
+          ce_dims.nof_prb));
+    case 2:
+      return make_unexpected(fmt::format("The number of transmit layers (i.e., {}) is out of the range {}.",
+                                         pdu.nof_tx_layers,
+                                         interval<unsigned, true>(1, ce_dims.nof_tx_layers)));
+    case 3:
+      return make_unexpected(
+          fmt::format("The number of receive ports (i.e., {}) exceeds the maximum number of receive ports (i.e., {}).",
+                      pdu.rx_ports.size(),
+                      ce_dims.nof_rx_ports));
+    case 4:
+      return make_unexpected(
+          fmt::format("Invalid BWP configuration, i.e., [{}, {}) for the given RB allocation, i.e., {}.",
+                      pdu.bwp_start_rb,
+                      pdu.bwp_start_rb + pdu.bwp_size_rb,
+                      pdu.freq_alloc));
+    case 5:
+      return make_unexpected(fmt::format("UCI field sizes in bits ({}, {}), exceed the maximum bit size, i.e., {}.",
+                                         pdu.uci.nof_harq_ack,
+                                         pdu.uci.nof_csi_part1,
+                                         11));
+    case 6:
+      return make_unexpected(
+          fmt::format("CSI Part 1 UCI field length (i.e., {}) does not correspond with the CSI Part 2 (i.e., {}).",
+                      pdu.uci.nof_csi_part1,
+                      pdu.uci.csi_part2_size));
+    case 7:
+      return make_unexpected("Invalid LBRM size (0 bytes).");
+    case 8:
+      return make_unexpected(
+          fmt::format("The DM-RS symbol mask size (i.e., {}) must be equal to the slot size (i.e., {}).",
+                      pdu.dmrs_symbol_mask.size(),
+                      nof_symbols_slot));
+    case 9:
+      return make_unexpected("The number of OFDM symbols carrying DM-RS must be greater than zero.");
+    case 10:
+      return make_unexpected(fmt::format("The index of the first OFDM symbol carrying DM-RS (i.e., {}) must be equal to "
+                                         "or greater than the first symbol allocated to transmission (i.e., {}).",
+                                         pdu.dmrs_symbol_mask.find_lowest(true),
+                                         pdu.start_symbol_index));
+    case 11:
+      return make_unexpected(fmt::format("The index of the last OFDM symbol carrying DM-RS (i.e., {}) must be less than "
+                                         "or equal to the last symbol allocated to transmission (i.e., {}).",
+                                         pdu.dmrs_symbol_mask.find_highest(true),
+                                         (pdu.start_symbol_index + pdu.nof_symbols - 1)));
+    case 12:
+      return make_unexpected(fmt::format("The symbol allocation (i.e., [{}, {})) exceeds the slot size (i.e., {}).",
+                                         pdu.start_symbol_index,
+                                         pdu.start_symbol_index + pdu.nof_symbols,
+                                         nof_symbols_slot));
+    case 13:
+      return make_unexpected("Only DM-RS Type 1 is currently supported.");
+    case 14:
+      return make_unexpected("Only two CDM groups without data are currently supported.");
+    case 15:
+      return make_unexpected("Transform precoding is only possible with one layer.");
+    case 16:
+      return make_unexpected("Transform precoding is only possible with contiguous allocations.");
+    case 17:
+      return make_unexpected("Transform precoding is only possible with a valid number of PRB.");
+    case 18: {
+      interval<unsigned> dc_position_range(0, ce_dims.nof_prb * NRE);
+      return make_unexpected(
+          fmt::format("DC position (i.e., {}) is out of range {}.", *pdu.dc_position, dc_position_range));
+    }
+    default:
+      return default_success_t();
+  }
+#else
 
   // The BWP size exceeds the grid size.
   if ((pdu.bwp_start_rb + pdu.bwp_size_rb) > ce_dims.nof_prb) {
@@ -182,4 +295,5 @@ error_type<std::string> pusch_processor_validator_impl::is_valid(const pusch_pro
   }
 
   return default_success_t();
+#endif
 }

@@ -21,12 +21,66 @@
  */
 
 #include "pdcch_processor_validator_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 using namespace srsran;
 
 error_type<std::string> pdcch_processor_validator_impl::is_valid(const pdcch_processor::pdu_t& pdu) const
 
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  srsran_phy_zig_pdcch_validator_params params = {
+      .duration = pdu.coreset.duration,
+      .cp_extended = (pdu.cp == cyclic_prefix::EXTENDED) ? 1U : 0U,
+      .start_symbol_index = pdu.coreset.start_symbol_index,
+      .cce_to_reg_interleaved =
+          (pdu.coreset.cce_to_reg_mapping == pdcch_processor::cce_to_reg_mapping_type::INTERLEAVED) ? 1U : 0U,
+      .reg_bundle_size = pdu.coreset.reg_bundle_size,
+      .interleaver_size = pdu.coreset.interleaver_size,
+      .aggregation_level = pdu.dci.aggregation_level,
+      .nof_freq_resources = static_cast<uint32_t>(pdu.coreset.frequency_resources.count()),
+      .cce_index = pdu.dci.cce_index,
+      .payload_empty = pdu.dci.payload.empty() ? 1U : 0U,
+      .nof_layers = pdu.dci.precoding.get_nof_layers()};
+  int code = srsran_phy_zig_pdcch_validate(&params);
+  switch (code) {
+    case 0:
+      return default_success_t();
+    case 1:
+      return make_unexpected(fmt::format("The CORESET duration (i.e., {}) is out of the range 1-{}.",
+                                         pdu.coreset.duration,
+                                         pdcch_constants::MAX_CORESET_DURATION));
+    case 2:
+      return make_unexpected(fmt::format("The CORESET start symbol index (i.e., {}) plus the duration (i.e., {}) "
+                                         "exceeds the slot duration (i.e., {}).",
+                                         pdu.coreset.start_symbol_index,
+                                         pdu.coreset.duration,
+                                         get_nsymb_per_slot(pdu.cp)));
+    case 3:
+      return make_unexpected(fmt::format("Invalid REG bundle size (i.e., {}) for CORESET duration of {}.",
+                                         pdu.coreset.reg_bundle_size,
+                                         pdu.coreset.duration));
+    case 4:
+      return make_unexpected(fmt::format("Invalid interleaver size (i.e., {}).", pdu.coreset.interleaver_size));
+    case 5:
+      return make_unexpected(fmt::format("Invalid aggregation level (i.e., {}).", pdu.dci.aggregation_level));
+    case 6:
+      return make_unexpected(fmt::format(
+          "The CCE index (i.e., {}) plus the aggregation level (i.e., {}) exceeds CORESET capacity (i.e., {}).",
+          pdu.dci.cce_index,
+          pdu.dci.aggregation_level,
+          pdu.coreset.frequency_resources.count() * pdu.coreset.duration));
+    case 7:
+      return make_unexpected("Empty payload.");
+    case 8:
+      return make_unexpected(
+          fmt::format("Precoding number of layers (i.e., {}) must be one.", pdu.dci.precoding.get_nof_layers()));
+    default:
+      return default_success_t();
+  }
+#else
   static constexpr interval<unsigned, true> coreset_duration_range(1, pdcch_constants::MAX_CORESET_DURATION);
   if (!coreset_duration_range.contains(pdu.coreset.duration)) {
     return make_unexpected(fmt::format(
@@ -82,4 +136,5 @@ error_type<std::string> pdcch_processor_validator_impl::is_valid(const pdcch_pro
   }
 
   return default_success_t();
+#endif
 }

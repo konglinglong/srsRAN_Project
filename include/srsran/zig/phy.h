@@ -13,6 +13,70 @@ extern "C" {
 
 /* M9 PHY helpers backed by Zig. */
 
+typedef struct {
+    uint64_t dmrs_symbol_mask;
+    uint64_t reserved_symbol_mask;
+    uint32_t bwp_start_rb;
+    uint32_t bwp_size_rb;
+    uint32_t freq_alloc_bwp_valid;
+    uint32_t vrb_mask_contiguous;
+    uint32_t cp_extended;
+    uint32_t dmrs_symbol_mask_size;
+    uint32_t dmrs_is_type1;
+    uint32_t nof_cdm_groups_without_data;
+    uint32_t start_symbol_index;
+    uint32_t nof_symbols;
+    uint32_t nof_codewords;
+    uint32_t tbs_lbrm_bytes;
+} srsran_phy_zig_pdsch_validator_params;
+
+int32_t srsran_phy_zig_pdsch_validate(const srsran_phy_zig_pdsch_validator_params* params);
+
+typedef struct {
+    uint32_t duration;
+    uint32_t cp_extended;
+    uint32_t start_symbol_index;
+    uint32_t cce_to_reg_interleaved;
+    uint32_t reg_bundle_size;
+    uint32_t interleaver_size;
+    uint32_t aggregation_level;
+    uint32_t nof_freq_resources;
+    uint32_t cce_index;
+    uint32_t payload_empty;
+    uint32_t nof_layers;
+} srsran_phy_zig_pdcch_validator_params;
+
+int32_t srsran_phy_zig_pdcch_validate(const srsran_phy_zig_pdcch_validator_params* params);
+
+typedef struct {
+    uint64_t dmrs_symbol_mask;
+    uint32_t bwp_start_rb;
+    uint32_t bwp_size_rb;
+    uint32_t ce_nof_prb;
+    uint32_t nof_tx_layers;
+    uint32_t ce_nof_tx_layers;
+    uint32_t rx_ports_count;
+    uint32_t ce_nof_rx_ports;
+    uint32_t harq_ack_bits;
+    uint32_t csi_part1_bits;
+    uint32_t tbs_lbrm_bytes;
+    uint32_t cp_extended;
+    uint32_t dmrs_symbol_mask_size;
+    uint32_t start_symbol_index;
+    uint32_t nof_symbols;
+    uint32_t has_dmrs_configuration;
+    uint32_t dmrs_is_type1;
+    uint32_t nof_cdm_groups_without_data;
+    uint32_t freq_alloc_bwp_valid;
+    uint32_t freq_alloc_contiguous;
+    uint32_t transform_nof_prbs_valid;
+    uint32_t csi_part2_size_valid;
+    uint32_t dc_position_present;
+    uint32_t dc_position;
+} srsran_phy_zig_pusch_validator_params;
+
+int32_t srsran_phy_zig_pusch_validate(const srsran_phy_zig_pusch_validator_params* params);
+
 int8_t   srsran_phy_zig_llr_saturated_sum(int8_t a, int8_t b);
 int8_t   srsran_phy_zig_llr_promotion_sum(int8_t a, int8_t b);
 int8_t   srsran_phy_zig_llr_quantize(float value, float range_limit);

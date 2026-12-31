@@ -315,6 +315,133 @@ pub export fn srsran_phy_zig_prg_step64(x1: ?*u32, x2: ?*u32) callconv(.c) u64 {
     return result;
 }
 
+pub const PdschValidatorParams = extern struct {
+    dmrs_symbol_mask: u64,
+    reserved_symbol_mask: u64,
+    bwp_start_rb: u32,
+    bwp_size_rb: u32,
+    freq_alloc_bwp_valid: u32,
+    vrb_mask_contiguous: u32,
+    cp_extended: u32,
+    dmrs_symbol_mask_size: u32,
+    dmrs_is_type1: u32,
+    nof_cdm_groups_without_data: u32,
+    start_symbol_index: u32,
+    nof_symbols: u32,
+    nof_codewords: u32,
+    tbs_lbrm_bytes: u32,
+};
+
+pub export fn srsran_phy_zig_pdsch_validate(params: ?*const PdschValidatorParams) callconv(.c) i32 {
+    const p = params orelse return 1;
+    const nof_symbols_slot: u32 = if (p.cp_extended != 0) 12 else 14;
+    if (p.freq_alloc_bwp_valid == 0) return 1;
+    if (p.dmrs_symbol_mask_size != nof_symbols_slot) return 2;
+    if (p.dmrs_symbol_mask == 0) return 3;
+    const first_dmrs: u32 = @intCast(@ctz(p.dmrs_symbol_mask));
+    if (first_dmrs < p.start_symbol_index) return 4;
+    const last_dmrs: u32 = 63 - @as(u32, @intCast(@clz(p.dmrs_symbol_mask)));
+    if (last_dmrs >= p.start_symbol_index + p.nof_symbols) return 5;
+    if (nof_symbols_slot < p.start_symbol_index + p.nof_symbols) return 6;
+    if (p.dmrs_is_type1 == 0) return 7;
+    if (p.nof_cdm_groups_without_data > 2) return 8;
+    if (p.vrb_mask_contiguous == 0) return 9;
+    if (p.nof_codewords != 1) return 10;
+    if (p.tbs_lbrm_bytes == 0) return 11;
+    if ((p.reserved_symbol_mask & p.dmrs_symbol_mask) != 0) return 12;
+    return 0;
+}
+
+pub const PdcchValidatorParams = extern struct {
+    duration: u32,
+    cp_extended: u32,
+    start_symbol_index: u32,
+    cce_to_reg_interleaved: u32,
+    reg_bundle_size: u32,
+    interleaver_size: u32,
+    aggregation_level: u32,
+    nof_freq_resources: u32,
+    cce_index: u32,
+    payload_empty: u32,
+    nof_layers: u32,
+};
+
+pub export fn srsran_phy_zig_pdcch_validate(params: ?*const PdcchValidatorParams) callconv(.c) i32 {
+    const p = params orelse return 1;
+    if (p.duration < 1 or p.duration > 3) return 1;
+    const slot_duration: u32 = if (p.cp_extended != 0) 12 else 14;
+    if (p.start_symbol_index + p.duration > slot_duration) return 2;
+    const interleaved = p.cce_to_reg_interleaved != 0;
+    const duration3 = p.duration == 3;
+    if (interleaved and
+        ((duration3 and p.reg_bundle_size != 3) or (!duration3 and p.reg_bundle_size != 2)) and
+        p.reg_bundle_size != 6) return 3;
+    if (interleaved and p.interleaver_size != 2 and p.interleaver_size != 3 and p.interleaver_size != 6) return 4;
+    if (p.aggregation_level != 1 and p.aggregation_level != 2 and p.aggregation_level != 4 and
+        p.aggregation_level != 8 and p.aggregation_level != 16) return 5;
+    const nof_coreset_cce = p.nof_freq_resources * p.duration;
+    if (p.cce_index + p.aggregation_level > nof_coreset_cce) return 6;
+    if (p.payload_empty != 0) return 7;
+    if (p.nof_layers != 1) return 8;
+    return 0;
+}
+
+pub const PuschValidatorParams = extern struct {
+    dmrs_symbol_mask: u64,
+    bwp_start_rb: u32,
+    bwp_size_rb: u32,
+    ce_nof_prb: u32,
+    nof_tx_layers: u32,
+    ce_nof_tx_layers: u32,
+    rx_ports_count: u32,
+    ce_nof_rx_ports: u32,
+    harq_ack_bits: u32,
+    csi_part1_bits: u32,
+    tbs_lbrm_bytes: u32,
+    cp_extended: u32,
+    dmrs_symbol_mask_size: u32,
+    start_symbol_index: u32,
+    nof_symbols: u32,
+    has_dmrs_configuration: u32,
+    dmrs_is_type1: u32,
+    nof_cdm_groups_without_data: u32,
+    freq_alloc_bwp_valid: u32,
+    freq_alloc_contiguous: u32,
+    transform_nof_prbs_valid: u32,
+    csi_part2_size_valid: u32,
+    dc_position_present: u32,
+    dc_position: u32,
+};
+
+pub export fn srsran_phy_zig_pusch_validate(params: ?*const PuschValidatorParams) callconv(.c) i32 {
+    const p = params orelse return 1;
+    const nof_symbols_slot: u32 = if (p.cp_extended != 0) 12 else 14;
+    if (p.bwp_start_rb + p.bwp_size_rb > p.ce_nof_prb) return 1;
+    if (p.nof_tx_layers > p.ce_nof_tx_layers) return 2;
+    if (p.rx_ports_count > p.ce_nof_rx_ports) return 3;
+    if (p.freq_alloc_bwp_valid == 0) return 4;
+    if (p.harq_ack_bits > 11 or p.csi_part1_bits > 11) return 5;
+    if (p.csi_part2_size_valid == 0) return 6;
+    if (p.tbs_lbrm_bytes == 0) return 7;
+    if (p.dmrs_symbol_mask_size != nof_symbols_slot) return 8;
+    if (p.dmrs_symbol_mask == 0) return 9;
+    const first_dmrs: u32 = @intCast(@ctz(p.dmrs_symbol_mask));
+    if (first_dmrs < p.start_symbol_index) return 10;
+    const last_dmrs: u32 = 63 - @as(u32, @intCast(@clz(p.dmrs_symbol_mask)));
+    if (last_dmrs >= p.start_symbol_index + p.nof_symbols) return 11;
+    if (nof_symbols_slot < p.start_symbol_index + p.nof_symbols) return 12;
+    if (p.has_dmrs_configuration != 0) {
+        if (p.dmrs_is_type1 == 0) return 13;
+        if (p.nof_cdm_groups_without_data != 2) return 14;
+    } else {
+        if (p.nof_tx_layers != 1) return 15;
+        if (p.freq_alloc_contiguous == 0) return 16;
+        if (p.transform_nof_prbs_valid == 0) return 17;
+    }
+    if (p.dc_position_present != 0 and p.dc_position >= p.ce_nof_prb * 12) return 18;
+    return 0;
+}
+
 const polar_nmax: u32 = 1024;
 const polar_emax: u32 = 8192;
 

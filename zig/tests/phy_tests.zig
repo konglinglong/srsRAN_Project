@@ -66,6 +66,209 @@ test "M9 PHY short block encoder helpers" {
     try std.testing.expectEqual(@as(u32, 0), phy.srsran_phy_zig_short_block_encode(&out32, 32, &in3, 0, 1));
 }
 
+test "M9 PHY PDSCH validator helpers" {
+    const base = phy.PdschValidatorParams{
+        .dmrs_symbol_mask = (1 << 2) | (1 << 7) | (1 << 11),
+        .reserved_symbol_mask = 0,
+        .bwp_start_rb = 0,
+        .bwp_size_rb = 52,
+        .freq_alloc_bwp_valid = 1,
+        .vrb_mask_contiguous = 1,
+        .cp_extended = 0,
+        .dmrs_symbol_mask_size = 14,
+        .dmrs_is_type1 = 1,
+        .nof_cdm_groups_without_data = 1,
+        .start_symbol_index = 2,
+        .nof_symbols = 12,
+        .nof_codewords = 1,
+        .tbs_lbrm_bytes = 3168,
+    };
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_pdsch_validate(&base));
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_pdsch_validate(null));
+
+    var p = base;
+    p.freq_alloc_bwp_valid = 0;
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_pdsch_validate(&p));
+    p = base;
+    p.dmrs_symbol_mask_size = 1;
+    try std.testing.expectEqual(@as(i32, 2), phy.srsran_phy_zig_pdsch_validate(&p));
+    p = base;
+    p.dmrs_symbol_mask = 0;
+    try std.testing.expectEqual(@as(i32, 3), phy.srsran_phy_zig_pdsch_validate(&p));
+    p = base;
+    p.dmrs_symbol_mask = (1 << 2) | (1 << 7) | (1 << 11);
+    p.start_symbol_index = 3;
+    try std.testing.expectEqual(@as(i32, 4), phy.srsran_phy_zig_pdsch_validate(&p));
+    p = base;
+    p.dmrs_symbol_mask = 1 << 13;
+    p.nof_symbols = 10;
+    try std.testing.expectEqual(@as(i32, 5), phy.srsran_phy_zig_pdsch_validate(&p));
+    p = base;
+    p.nof_symbols = 13;
+    try std.testing.expectEqual(@as(i32, 6), phy.srsran_phy_zig_pdsch_validate(&p));
+    p = base;
+    p.dmrs_is_type1 = 0;
+    try std.testing.expectEqual(@as(i32, 7), phy.srsran_phy_zig_pdsch_validate(&p));
+    p = base;
+    p.nof_cdm_groups_without_data = 3;
+    try std.testing.expectEqual(@as(i32, 8), phy.srsran_phy_zig_pdsch_validate(&p));
+    p = base;
+    p.vrb_mask_contiguous = 0;
+    try std.testing.expectEqual(@as(i32, 9), phy.srsran_phy_zig_pdsch_validate(&p));
+    p = base;
+    p.nof_codewords = 2;
+    try std.testing.expectEqual(@as(i32, 10), phy.srsran_phy_zig_pdsch_validate(&p));
+    p = base;
+    p.tbs_lbrm_bytes = 0;
+    try std.testing.expectEqual(@as(i32, 11), phy.srsran_phy_zig_pdsch_validate(&p));
+    p = base;
+    p.reserved_symbol_mask = 1 << 7;
+    try std.testing.expectEqual(@as(i32, 12), phy.srsran_phy_zig_pdsch_validate(&p));
+    // Extended CP uses 12 symbols per slot.
+    p = base;
+    p.cp_extended = 1;
+    p.dmrs_symbol_mask_size = 12;
+    p.dmrs_symbol_mask = (1 << 2) | (1 << 8);
+    p.nof_symbols = 10;
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_pdsch_validate(&p));
+}
+
+test "M9 PHY PDCCH validator helpers" {
+    const base = phy.PdcchValidatorParams{
+        .duration = 1,
+        .cp_extended = 0,
+        .start_symbol_index = 0,
+        .cce_to_reg_interleaved = 0,
+        .reg_bundle_size = 2,
+        .interleaver_size = 2,
+        .aggregation_level = 1,
+        .nof_freq_resources = 6,
+        .cce_index = 0,
+        .payload_empty = 0,
+        .nof_layers = 1,
+    };
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_pdcch_validate(&base));
+    var p = base;
+    p.duration = 4;
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_pdcch_validate(&p));
+    p = base;
+    p.start_symbol_index = 14;
+    try std.testing.expectEqual(@as(i32, 2), phy.srsran_phy_zig_pdcch_validate(&p));
+    p = base;
+    p.cce_to_reg_interleaved = 1;
+    p.duration = 1;
+    p.reg_bundle_size = 3;
+    try std.testing.expectEqual(@as(i32, 3), phy.srsran_phy_zig_pdcch_validate(&p));
+    p = base;
+    p.cce_to_reg_interleaved = 1;
+    p.interleaver_size = 4;
+    try std.testing.expectEqual(@as(i32, 4), phy.srsran_phy_zig_pdcch_validate(&p));
+    p = base;
+    p.aggregation_level = 3;
+    try std.testing.expectEqual(@as(i32, 5), phy.srsran_phy_zig_pdcch_validate(&p));
+    p = base;
+    p.aggregation_level = 8;
+    try std.testing.expectEqual(@as(i32, 6), phy.srsran_phy_zig_pdcch_validate(&p));
+    p = base;
+    p.payload_empty = 1;
+    try std.testing.expectEqual(@as(i32, 7), phy.srsran_phy_zig_pdcch_validate(&p));
+    p = base;
+    p.nof_layers = 2;
+    try std.testing.expectEqual(@as(i32, 8), phy.srsran_phy_zig_pdcch_validate(&p));
+}
+
+test "M9 PHY PUSCH validator helpers" {
+    const base = phy.PuschValidatorParams{
+        .dmrs_symbol_mask = (1 << 2) | (1 << 11),
+        .bwp_start_rb = 0,
+        .bwp_size_rb = 25,
+        .ce_nof_prb = 273,
+        .nof_tx_layers = 1,
+        .ce_nof_tx_layers = 2,
+        .rx_ports_count = 4,
+        .ce_nof_rx_ports = 4,
+        .harq_ack_bits = 0,
+        .csi_part1_bits = 1,
+        .tbs_lbrm_bytes = 3168,
+        .cp_extended = 0,
+        .dmrs_symbol_mask_size = 14,
+        .start_symbol_index = 0,
+        .nof_symbols = 14,
+        .has_dmrs_configuration = 1,
+        .dmrs_is_type1 = 1,
+        .nof_cdm_groups_without_data = 2,
+        .freq_alloc_bwp_valid = 1,
+        .freq_alloc_contiguous = 1,
+        .transform_nof_prbs_valid = 1,
+        .csi_part2_size_valid = 1,
+        .dc_position_present = 0,
+        .dc_position = 0,
+    };
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_pusch_validate(&base));
+    var p = base;
+    p.ce_nof_prb = 20;
+    try std.testing.expectEqual(@as(i32, 1), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.nof_tx_layers = 3;
+    try std.testing.expectEqual(@as(i32, 2), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.rx_ports_count = 5;
+    try std.testing.expectEqual(@as(i32, 3), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.freq_alloc_bwp_valid = 0;
+    try std.testing.expectEqual(@as(i32, 4), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.harq_ack_bits = 12;
+    try std.testing.expectEqual(@as(i32, 5), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.csi_part2_size_valid = 0;
+    try std.testing.expectEqual(@as(i32, 6), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.tbs_lbrm_bytes = 0;
+    try std.testing.expectEqual(@as(i32, 7), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.dmrs_symbol_mask_size = 1;
+    try std.testing.expectEqual(@as(i32, 8), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.dmrs_symbol_mask = 0;
+    try std.testing.expectEqual(@as(i32, 9), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.start_symbol_index = 3;
+    try std.testing.expectEqual(@as(i32, 10), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.nof_symbols = 5;
+    try std.testing.expectEqual(@as(i32, 11), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.nof_symbols = 15;
+    try std.testing.expectEqual(@as(i32, 12), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.dmrs_is_type1 = 0;
+    try std.testing.expectEqual(@as(i32, 13), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.nof_cdm_groups_without_data = 1;
+    try std.testing.expectEqual(@as(i32, 14), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.has_dmrs_configuration = 0;
+    p.nof_tx_layers = 2;
+    try std.testing.expectEqual(@as(i32, 15), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.has_dmrs_configuration = 0;
+    p.freq_alloc_contiguous = 0;
+    try std.testing.expectEqual(@as(i32, 16), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.has_dmrs_configuration = 0;
+    p.transform_nof_prbs_valid = 0;
+    try std.testing.expectEqual(@as(i32, 17), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.dc_position_present = 1;
+    p.dc_position = 273 * 12;
+    try std.testing.expectEqual(@as(i32, 18), phy.srsran_phy_zig_pusch_validate(&p));
+    p = base;
+    p.dc_position_present = 1;
+    p.dc_position = 273 * 12 - 1;
+    try std.testing.expectEqual(@as(i32, 0), phy.srsran_phy_zig_pusch_validate(&p));
+}
+
 test "M9 PHY short block detector helpers" {
     // One-bit detection uses the first rate-matched sample.
     var out1: [1]u8 = undefined;
