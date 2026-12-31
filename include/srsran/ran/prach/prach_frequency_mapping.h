@@ -24,6 +24,9 @@
 
 #include "srsran/ran/prach/prach_subcarrier_spacing.h"
 #include "srsran/ran/subcarrier_spacing.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 namespace srsran {
 
@@ -44,7 +47,93 @@ constexpr prach_frequency_mapping_information PRACH_FREQUENCY_MAPPING_INFORMATIO
 /// \param[in] pusch_scs_Hz PUSCH subcarrier spacing (parameter \f$\Delta f\f$).
 /// \return The requested PRACH frequency mapping information if the combination of input parameters is valid, \c
 /// PRACH_FREQUENCY_MAPPING_INFORMATION_RESERVED otherwise.
-prach_frequency_mapping_information prach_frequency_mapping_get(prach_subcarrier_spacing prach_scs,
-                                                                subcarrier_spacing       pusch_scs);
+inline prach_frequency_mapping_information prach_frequency_mapping_get(prach_subcarrier_spacing prach_scs,
+                                                                        subcarrier_spacing       pusch_scs)
+{
+  prach_frequency_mapping_information result = PRACH_FREQUENCY_MAPPING_INFORMATION_RESERVED;
+#ifdef SRSRAN_USE_ZIG_RAN
+  unsigned nof_rb_ra = 0;
+  unsigned k_bar     = 0;
+  srsran_ran_zig_prach_frequency_mapping(
+      static_cast<unsigned>(prach_scs), static_cast<unsigned>(pusch_scs), &nof_rb_ra, &k_bar);
+  result.nof_rb_ra = nof_rb_ra;
+  result.k_bar     = k_bar;
+  return result;
+#else
+  switch (prach_scs) {
+    case prach_subcarrier_spacing::kHz1_25:
+      if (pusch_scs == subcarrier_spacing::kHz15) {
+        result.nof_rb_ra = 6;
+        result.k_bar     = 7;
+      } else if (pusch_scs == subcarrier_spacing::kHz30) {
+        result.nof_rb_ra = 3;
+        result.k_bar     = 1;
+      } else if (pusch_scs == subcarrier_spacing::kHz60) {
+        result.nof_rb_ra = 2;
+        result.k_bar     = 133;
+      }
+      break;
+    case prach_subcarrier_spacing::kHz5:
+      if (pusch_scs == subcarrier_spacing::kHz15) {
+        result.nof_rb_ra = 24;
+        result.k_bar     = 12;
+      } else if (pusch_scs == subcarrier_spacing::kHz30) {
+        result.nof_rb_ra = 12;
+        result.k_bar     = 10;
+      } else if (pusch_scs == subcarrier_spacing::kHz60) {
+        result.nof_rb_ra = 6;
+        result.k_bar     = 7;
+      }
+      break;
+    case prach_subcarrier_spacing::kHz15:
+      if (pusch_scs == subcarrier_spacing::kHz15) {
+        result.nof_rb_ra = 12;
+        result.k_bar     = 2;
+      } else if (pusch_scs == subcarrier_spacing::kHz30) {
+        result.nof_rb_ra = 6;
+        result.k_bar     = 2;
+      } else if (pusch_scs == subcarrier_spacing::kHz60) {
+        result.nof_rb_ra = 3;
+        result.k_bar     = 2;
+      }
+      break;
+    case prach_subcarrier_spacing::kHz30:
+      if (pusch_scs == subcarrier_spacing::kHz15) {
+        result.nof_rb_ra = 24;
+        result.k_bar     = 2;
+      } else if (pusch_scs == subcarrier_spacing::kHz30) {
+        result.nof_rb_ra = 12;
+        result.k_bar     = 2;
+      } else if (pusch_scs == subcarrier_spacing::kHz60) {
+        result.nof_rb_ra = 6;
+        result.k_bar     = 2;
+      }
+      break;
+    case prach_subcarrier_spacing::kHz60:
+      if (pusch_scs == subcarrier_spacing::kHz60) {
+        result.nof_rb_ra = 12;
+        result.k_bar     = 2;
+      } else if (pusch_scs == subcarrier_spacing::kHz120) {
+        result.nof_rb_ra = 6;
+        result.k_bar     = 2;
+      }
+      break;
+    case prach_subcarrier_spacing::kHz120:
+      if (pusch_scs == subcarrier_spacing::kHz60) {
+        result.nof_rb_ra = 24;
+        result.k_bar     = 2;
+      } else if (pusch_scs == subcarrier_spacing::kHz120) {
+        result.nof_rb_ra = 12;
+        result.k_bar     = 2;
+      }
+      break;
+    case prach_subcarrier_spacing::invalid:
+      // Ignore.
+      break;
+  }
+
+  return result;
+#endif
+}
 
 } // namespace srsran
