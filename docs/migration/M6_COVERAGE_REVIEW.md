@@ -33,8 +33,8 @@
 | NRPPA | 保留 | 当前只有 dummy 实现，无协议算法逻辑。 |
 | 非法输入断言/death tests | 低 | 既有协议 death/validator 测试保留；Zig C ABI 对空指针/越界输入有防御分支，未新增 panic 路径。 |
 | 真实 aarch64 运行 | 保留 | 仅完成交叉编译；无真实 aarch64 硬件。 |
-| 双 B210 RF | 阻塞（环境） | M6 七次尝试（含重上电后 attempt6/7）及 M4 均出现实验室 underflow/late；attempt7 达到 RACH/RRC Connected 但仍失败；M3 有成功归档。需实验室恢复后补跑正式门禁。 |
+| 双 B210 RF | 通过 | `results_b210_m6_attempt8`：双 B210 直连新主机 + 本地 Open5GS，PDU Session `10.45.1.2`、双向 ping 0% 丢包（5/5 及扩展 10/10）、RF failure=0。 |
 
 ## 3. 结论
 
-M6 代码迁移、ABI 隔离、单测、回退、跨架构和 ZeroMQ 验证均通过；剩余项是明确保留的生成代码/协议框架边界，以及需要外部 B210 环境恢复的最后真实 RF 门禁。
+M6 代码迁移、ABI 隔离、单测、回退、跨架构、ZeroMQ 与双 B210 正式 RF 门禁均通过；剩余项仅为明确保留的生成代码/协议框架边界。

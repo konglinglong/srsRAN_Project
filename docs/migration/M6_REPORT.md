@@ -1,6 +1,6 @@
 # M6 完成报告：协议栈与控制面
 
-- 状态：Incomplete（实现持续增量迁移；双 B210 重上电后的重试仍受实验环境 underflow/late 阻塞，见第 4 节）
+- 状态：Completed（实现、软件门禁与双 B210 正式 RF 门禁全部通过）
 - 日期：2026-12-31
 - 分支：`zig-migration`
 - 代码提交：`0669620`、`329487a`、`4d96f5f`、`d203949`、`0f262ba`、`79ee1fe`、`3c87298`、`9c773b8`、`8bfc9aa`、`87dc8f5`、`8510a90`、`90c4b69`、`39f19e9`、`29b45f3`、`81eaaf0`、`08bc3a3`、`3977173`、`771aea9`、`b47c665`、`68e2960`、`09c8c14`、`2abfcc2`、`4ce8d26`、`d702fc7`、`dee5c4b`、`132d4d9`、`e2065c8`、`234815f`、`cc8e07d`、`0153372`、`e92c076`、`b34ceac`、`e1c883c`、`a0a9920`
@@ -78,10 +78,14 @@ ctest --test-dir build-zig/cmake-test \
   - RACH、RRC Connected、PDU Session `10.45.1.2`、RRC reconfiguration 成功；
   - UE→网关、VM→UE ping 均 **5/5、0% 丢包**；
   - PUSCH **`crc=OK 45`、`crc=KO 0`**。
-- 双 B210 尝试：
-  - 结果目录：`/data/workspace/srs/results_b210_m6/`、`results_b210_m6_retry/`、`results_b210_m6_final/`、`results_b210_m6_attempt4/`、`results_b210_m6_attempt5/`、`results_b210_m6_attempt6/`、`results_b210_m6_attempt7/`；
-  - 前五次尝试均检测到 B210 并完成 UHD 初始化，实验室主机持续出现 `Real-time failure in RF: underflow` / `late`，未建立 PDU Session（attempt5 归档了 `gnb_b210.log` 与 `run_stdout.log`）；
-  - 2026-12-31 两块 B210 重新上电后，先恢复 WestBridge 模式设备的 UHD firmware 并重挂 QEMU USB：attempt6 仅完成 UHD 初始化且 srsUE 未进入 PDU Session；attempt7 达到 RACH/RRC Connected，但 gNB 仍记录 42 次 `underflow` / `late`，srsUE 出现 `Scheduling request failed` 并收到 `RRC Release`，仍未建立 PDU Session（归档 `/data/workspace/srs/results_b210_m6_attempt7/gnb_b210.log`、`ue_stdout_tail.log`、`run_stdout.log`）；同环境 M4 也出现相同 underflow（`results_b210_m4/gnb_b210.log`），M3 曾成功（`results_b210_m3`）。判定为外部 B210/QEMU USB 实时环境退化，而非 M6 迁移逻辑差异，需实验室 RF 环境恢复后补跑正式 M6 B210 门禁。
+- 双 B210 验证：
+  - 早期尝试目录：`/data/workspace/srs/results_b210_m6/`、`results_b210_m6_retry/`、`results_b210_m6_final/`、`results_b210_m6_attempt4/`、`results_b210_m6_attempt5/`、`results_b210_m6_attempt6/`、`results_b210_m6_attempt7/`，其中前六次受 RF `underflow`/`late` 阻塞；attempt7 达到 RACH/RRC Connected 但仍有 42 次 RF failure；
+  - 最终通过尝试：`/data/workspace/srs/results_b210_m6_attempt8/`（2026-12-31，新主机双 B210 直连，本地 Open5GS `10.53.1.1/10.53.1.2`，gNB 绑定 CPU 0-7、srsUE 绑定 CPU 8-15）：
+    - B210 设备 `jiagui_11`（gNB）与 `jiagui_22`（srsUE）均完成 UHD 初始化；
+    - attempted RACH 恢复后完成 RACH、RRC Connected、`PDU Session Establishment successful IP: 10.45.1.2`、`RRC NR reconfiguration successful`；
+    - UE→网关 ping **5/5 0% 丢包**（扩展 **10/10 0% 丢包**），host→UE ping **5/5 0% 丢包**（扩展 **10/10 0% 丢包**）；
+    - gNB `Real-time failure` 计数 **0**；
+    - 证据：`gnb_b210.log`、`gnb_stdout.log`、`ue_stdout.log`、`ping_ue_to_gw.log`、`ping_ue_to_gw_extended.log`、`ping_host_to_ue.log`、`ping_host_to_ue_extended.log`、`run_stdout.log`。
 
 ## 4. 退出条件核对
 
@@ -93,4 +97,4 @@ ctest --test-dir build-zig/cmake-test \
 | C++ 回退路径 | 通过：全部受影响目标 `ENABLE_ZIG_*=OFF` 构建成功 |
 | aarch64 交叉构建 | 通过：exit 0 |
 | ZeroMQ Open5GS 接入/PDU/ping/CRC | 通过：m6_final53，crc=OK 45、KO 0 |
-| 首次双 B210 验证 | 阻塞：实验室 B210 underflow/late 环境问题，已保留日志与复现证据；待环境恢复补跑 |
+| 首次双 B210 验证 | 通过：results_b210_m6_attempt8，PDU Session、双向 ping 0% 丢包、RF failure=0 |

@@ -39,11 +39,13 @@ Zig test declarations: 170 tests
    VM->UE 5/5 received, 0% loss
    crc=OK 45, crc=KO 0
 
-9. B210 attempts (environment-blocked)
-   results_b210_m6/, results_b210_m6_retry/, results_b210_m6_final/, results_b210_m6_attempt4/, results_b210_m6_attempt5/, results_b210_m6_attempt6/ and results_b210_m6_attempt7/:
-   B210 detected, RACH/RRC Connected reached, then continuous
-   "Real-time failure in RF: underflow" / "late" and Scheduling request failed; no PDU Session.
-   After B210 re-power on 2026-12-31, WestBridge-mode device firmware was loaded and
-   QEMU USB remounted; attempt7 reached RACH/RRC Connected but recorded 42 RF
-   underflow/late failures, Scheduling request failed and RRC Release, no PDU Session.
-   Same lab underflow observed in results_b210_m4/gnb_b210.log; M3 success archived in results_b210_m3/.
+9. Dual B210 RF gate (PASS)
+   results_b210_m6_attempt8/ (2026-12-31, new host with both B210 direct-attached, local Open5GS):
+   - B210 jiagui_11 (gNB) and jiagui_22 (srsUE) initialized successfully.
+   - RACH Complete, RRC Connected, PDU Session Establishment successful (IP 10.45.1.2),
+     RRC NR reconfiguration successful.
+   - UE->GW ping: 5/5, 0% loss (extended 10/10, 0% loss).
+   - Host->UE ping: 5/5, 0% loss (extended 10/10, 0% loss).
+   - gNB "Real-time failure" count: 0.
+   Earlier attempts (results_b210_m6/ ... results_b210_m6_attempt7/) were blocked by
+   lab/RF underflow/late and are retained as diagnostic evidence.
