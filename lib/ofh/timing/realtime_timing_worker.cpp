@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 #include "../support/logger_utils.h"
 #include "../support/metrics_helpers.h"
 #include "srsran/instrumentation/traces/ofh_traces.h"
@@ -66,8 +69,15 @@ realtime_timing_worker::realtime_timing_worker(srslog::basic_logger&      logger
 static unsigned get_symbol_index(std::chrono::nanoseconds                 fractional_ns,
                                  std::chrono::duration<double, std::nano> symbol_duration)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  const int32_t idx =
+      srsran_ofh_zig_timing_symbol_index(static_cast<uint64_t>(fractional_ns.count()), symbol_duration.count());
+  srsran_assert(idx >= 0, "Zig OFH timing symbol index calculation failed");
+  return static_cast<unsigned>(idx);
+#else
   // Perform operation with enough precision to avoid rounding errors when the amount of fractional nanoseconds is big.
   return fractional_ns / symbol_duration;
+#endif
 }
 
 void realtime_timing_worker::start()
@@ -119,13 +129,33 @@ void realtime_timing_worker::timing_loop(const stop_event_token& token) noexcept
 /// Returns the difference between cur and prev taking into account a potential wrap around of the values.
 static unsigned circular_distance(unsigned cur, unsigned prev, unsigned size)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  const int32_t distance = srsran_ofh_zig_timing_circular_distance(cur, prev, size);
+  srsran_assert(distance >= 0, "Zig OFH timing circular distance calculation failed");
+  return static_cast<unsigned>(distance);
+#else
   return (cur >= prev) ? (cur - prev) : (size + cur - prev);
+#endif
 }
 
 /// Calculates the current slot point given the GPS time.
 static slot_point
 calculate_slot_point(subcarrier_spacing scs, uint64_t gps_seconds, uint32_t fractional_us, uint32_t slot_duration_us)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  uint32_t sfn            = 0;
+  uint32_t subframe_index = 0;
+  uint32_t slot_subframe_index = 0;
+  const int32_t status = srsran_ofh_zig_timing_slot_components(gps_seconds,
+                                                               fractional_us,
+                                                               slot_duration_us,
+                                                               get_nof_slots_per_subframe(scs),
+                                                               &sfn,
+                                                               &subframe_index,
+                                                               &slot_subframe_index);
+  srsran_assert(status == 0, "Zig OFH timing slot component calculation failed");
+  return {to_numerology_value(scs), sfn, subframe_index, slot_subframe_index};
+#else
   unsigned subframe_index      = (fractional_us / (SUBFRAME_DURATION_MSEC * 1000)) % NOF_SUBFRAMES_PER_FRAME;
   unsigned slot_subframe_index = (fractional_us / slot_duration_us) % get_nof_slots_per_subframe(scs);
 
@@ -134,6 +164,7 @@ calculate_slot_point(subcarrier_spacing scs, uint64_t gps_seconds, uint32_t frac
   unsigned                  sfn = (gps_seconds * NUM_FRAMES_PER_SEC + (fractional_us / FRAME_DURATION_US)) % NOF_SFNS;
 
   return {to_numerology_value(scs), sfn, subframe_index, slot_subframe_index};
+#endif
 }
 
 void realtime_timing_worker::poll()
@@ -150,8 +181,11 @@ void realtime_timing_worker::poll()
 
   // The clock may jump backwards as it is continuously being adjusted by PTP, in this case, do not update the symbol
   // index.
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((delta_ns < 0) ? 1 : 0)) != 0) {
+#ifdef SRSRAN_USE_ZIG_OFH
+  const int32_t poll_flags = srsran_ofh_zig_timing_poll_flags(
+      static_cast<int64_t>(delta_ns), delta, nof_symbols_per_slot);
+  srsran_assert(poll_flags >= 0, "Zig OFH timing poll classification failed");
+  if (SRSRAN_UNLIKELY((poll_flags & 1) != 0)) {
 #else
   if (delta_ns < 0) {
 #endif
@@ -167,20 +201,32 @@ void realtime_timing_worker::poll()
   previous_symb_index       = current_symbol_index;
 
   // Are we still in the same symbol as before?
+#ifdef SRSRAN_USE_ZIG_OFH
+  if ((poll_flags & 2) != 0) {
+#else
   if (delta == 0) {
+#endif
     SRSRAN_RTSAN_SCOPED_DISABLER(d);
     std::this_thread::sleep_for(sleep_time);
     return;
   }
 
   // Check if we have missed more than one symbol.
+#ifdef SRSRAN_USE_ZIG_OFH
+  if (SRSRAN_UNLIKELY((poll_flags & 4) != 0)) {
+#else
   if (SRSRAN_UNLIKELY(delta > 1)) {
+#endif
     logger.info("Real-time timing worker woke up late, skipped '{}' symbols, current symbol is '{}'",
                 delta,
                 current_symbol_index % nof_symbols_per_slot);
     metrics_collector.update_skipped_symbols(delta);
   }
+#ifdef SRSRAN_USE_ZIG_OFH
+  if (SRSRAN_UNLIKELY((poll_flags & 8) != 0)) {
+#else
   if (SRSRAN_UNLIKELY(delta >= 3)) {
+#endif
     log_conditional_warning(
         logger,
         enable_log_warnings_for_lates,
@@ -192,7 +238,11 @@ void realtime_timing_worker::poll()
         sleeping_time.count());
   }
 
+#ifdef SRSRAN_USE_ZIG_OFH
+  if (SRSRAN_UNLIKELY((poll_flags & 16) != 0)) {
+#else
   if (SRSRAN_UNLIKELY(delta >= nof_symbols_per_slot)) {
+#endif
     log_conditional_warning(
         logger,
         enable_log_warnings_for_lates,

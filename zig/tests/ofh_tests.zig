@@ -637,3 +637,43 @@ test "M12 P15 OFH receiver Ethernet and eCPRI filtering helpers" {
     try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_ecpri_rx_filter_status(2, 4, &ul, 2, &prach, 2));
     try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_ecpri_rx_filter_status(0, 4, null, 2, &prach, 2));
 }
+
+test "M12 P16 OFH realtime timing worker helpers" {
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_timing_symbol_index(0, 1000.0));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_timing_symbol_index(999, 1000.0));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_timing_symbol_index(1000, 1000.0));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_timing_symbol_index(1500, 1000.0));
+    try std.testing.expectEqual(@as(i32, 5), ofh.srsran_ofh_zig_timing_symbol_index(5000, 1000.0));
+    try std.testing.expectEqual(@as(i32, 2000), ofh.srsran_ofh_zig_timing_symbol_index(1000, 0.5));
+    try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_timing_symbol_index(1, 0.0));
+
+    try std.testing.expectEqual(@as(i32, 2), ofh.srsran_ofh_zig_timing_circular_distance(5, 3, 10));
+    try std.testing.expectEqual(@as(i32, 8), ofh.srsran_ofh_zig_timing_circular_distance(3, 5, 10));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_timing_circular_distance(5, 5, 10));
+    try std.testing.expectEqual(@as(i32, 5), ofh.srsran_ofh_zig_timing_circular_distance(0, 5, 10));
+
+    var sfn: u32 = 0;
+    var subframe: u32 = 0;
+    var slot: u32 = 0;
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_timing_slot_components(0, 0, 500, 20, &sfn, &subframe, &slot));
+    try std.testing.expectEqual(@as(u32, 0), sfn);
+    try std.testing.expectEqual(@as(u32, 0), subframe);
+    try std.testing.expectEqual(@as(u32, 0), slot);
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_timing_slot_components(0, 1500, 500, 20, &sfn, &subframe, &slot));
+    try std.testing.expectEqual(@as(u32, 0), sfn);
+    try std.testing.expectEqual(@as(u32, 1), subframe);
+    try std.testing.expectEqual(@as(u32, 3), slot);
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_timing_slot_components(1, 10500, 500, 20, &sfn, &subframe, &slot));
+    try std.testing.expectEqual(@as(u32, 101), sfn);
+    try std.testing.expectEqual(@as(u32, 0), subframe);
+    try std.testing.expectEqual(@as(u32, 1), slot);
+    try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_timing_slot_components(0, 0, 0, 20, &sfn, &subframe, &slot));
+    try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_timing_slot_components(0, 0, 500, 20, null, &subframe, &slot));
+
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_timing_poll_flags(-1, 5, 14));
+    try std.testing.expectEqual(@as(i32, 2), ofh.srsran_ofh_zig_timing_poll_flags(0, 0, 14));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_timing_poll_flags(0, 1, 14));
+    try std.testing.expectEqual(@as(i32, 4), ofh.srsran_ofh_zig_timing_poll_flags(0, 2, 14));
+    try std.testing.expectEqual(@as(i32, 12), ofh.srsran_ofh_zig_timing_poll_flags(0, 3, 14));
+    try std.testing.expectEqual(@as(i32, 28), ofh.srsran_ofh_zig_timing_poll_flags(0, 14, 14));
+}

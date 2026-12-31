@@ -561,6 +561,66 @@ pub export fn srsran_ofh_zig_ecpri_rx_filter_status(
     return 2;
 }
 
+pub export fn srsran_ofh_zig_timing_symbol_index(
+    fractional_ns: u64,
+    symbol_duration_ns: f64,
+) callconv(.c) i32 {
+    if (symbol_duration_ns <= 0) return -1;
+    const value = @as(f64, @floatFromInt(fractional_ns)) / symbol_duration_ns;
+    if (value < 0 or value > 4294967295.0) return -1;
+    return @intFromFloat(value);
+}
+
+pub export fn srsran_ofh_zig_timing_circular_distance(
+    cur: u32,
+    prev: u32,
+    size: u32,
+) callconv(.c) i32 {
+    const c: i64 = @intCast(cur);
+    const p: i64 = @intCast(prev);
+    const s: i64 = @intCast(size);
+    const result = if (c >= p) c - p else s + c - p;
+    if (result < 0 or result > 2147483647) return -1;
+    return @intCast(result);
+}
+
+pub export fn srsran_ofh_zig_timing_slot_components(
+    gps_seconds: u64,
+    fractional_us: u32,
+    slot_duration_us: u32,
+    nof_slots_per_subframe: u32,
+    out_sfn: ?*u32,
+    out_subframe: ?*u32,
+    out_slot_subframe: ?*u32,
+) callconv(.c) i32 {
+    const o_sfn = out_sfn orelse return -1;
+    const o_subframe = out_subframe orelse return -1;
+    const o_slot = out_slot_subframe orelse return -1;
+    if (slot_duration_us == 0 or nof_slots_per_subframe == 0) return -1;
+    const frac: u64 = fractional_us;
+    const subframe: u64 = (frac / 1000) % 10;
+    const slot_subframe: u64 = (frac / @as(u64, slot_duration_us)) % @as(u64, nof_slots_per_subframe);
+    const sfn: u64 = (gps_seconds * 100 + frac / 10000) % 1024;
+    o_sfn.* = @intCast(sfn);
+    o_subframe.* = @intCast(subframe);
+    o_slot.* = @intCast(slot_subframe);
+    return 0;
+}
+
+pub export fn srsran_ofh_zig_timing_poll_flags(
+    time_delta_ns: i64,
+    delta_symbols: u32,
+    nof_symbols_per_slot: u32,
+) callconv(.c) i32 {
+    if (time_delta_ns < 0) return 1;
+    var flags: u32 = 0;
+    if (delta_symbols == 0) flags |= 2;
+    if (delta_symbols > 1) flags |= 4;
+    if (delta_symbols >= 3) flags |= 8;
+    if (delta_symbols >= nof_symbols_per_slot) flags |= 16;
+    return @intCast(flags);
+}
+
 pub export fn srsran_ofh_zig_prb_data_size(compr_type: u32, data_width: u32) callconv(.c) i32 {
     if (data_width > 16) return -1;
     const base: u32 = data_width * 3;

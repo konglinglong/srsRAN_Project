@@ -148,6 +148,21 @@ int32_t srsran_ofh_zig_ecpri_rx_filter_status(uint32_t       msg_type,
                                                const uint32_t* prach_eaxc,
                                                uint32_t       prach_eaxc_len);
 
+/* OFH realtime timing worker calculations. */
+int32_t srsran_ofh_zig_timing_symbol_index(uint64_t fractional_ns, double symbol_duration_ns);
+int32_t srsran_ofh_zig_timing_circular_distance(uint32_t cur, uint32_t prev, uint32_t size);
+int32_t srsran_ofh_zig_timing_slot_components(uint64_t gps_seconds,
+                                               uint32_t fractional_us,
+                                               uint32_t slot_duration_us,
+                                               uint32_t nof_slots_per_subframe,
+                                               uint32_t* out_sfn,
+                                               uint32_t* out_subframe,
+                                               uint32_t* out_slot_subframe);
+/* Poll flags: bit0 backward, bit1 same symbol, bit2 skipped>1, bit3 warn>=3, bit4 warn>=symbols_per_slot. */
+int32_t srsran_ofh_zig_timing_poll_flags(int64_t time_delta_ns,
+                                          uint32_t delta_symbols,
+                                          uint32_t nof_symbols_per_slot);
+
 /* Returns number of bytes for one PRB (fragment calculator definition), or -1 on invalid arguments. */
 int32_t srsran_ofh_zig_prb_data_size(uint32_t compr_type, uint32_t data_width);
 
