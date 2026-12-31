@@ -792,6 +792,16 @@ int srsran_ran_zig_get_ri_li_cqi_cri_sizes(uint8_t pmi_codebook,
                                             struct srsran_ran_zig_ri_li_cqi_cri_sizes* out);
 int srsran_ran_zig_csi_report_get_size_pmi(uint8_t codebook, uint8_t ri, uint32_t* out_size);
 
+/* PRACH TDD pattern fitting helper. Returns 0 fits, 1 failed slot in interval [out_start,out_stop), 2 invalid input. */
+int srsran_ran_zig_prach_fits_in_tdd_pattern(const struct srsran_ran_zig_tdd_config* tdd_cfg,
+                                              const uint8_t* prach_slots,
+                                              uint32_t nof_prach_slots,
+                                              uint32_t nof_slots_per_ref_slot,
+                                              uint32_t start_slot_pusch_scs,
+                                              uint32_t prach_length_slots,
+                                              uint32_t* out_start,
+                                              uint32_t* out_stop);
+
 #ifdef __cplusplus
 }
 #endif

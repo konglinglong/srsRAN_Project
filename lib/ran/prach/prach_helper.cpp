@@ -33,6 +33,27 @@
 
 using namespace srsran;
 
+#ifdef SRSRAN_USE_ZIG_RAN
+static srsran_ran_zig_tdd_config make_zig_tdd_config(const tdd_ul_dl_config_common& cfg)
+{
+  srsran_ran_zig_tdd_config out{};
+  out.p1_period_slots = cfg.pattern1.dl_ul_tx_period_nof_slots;
+  out.p1_dl_slots     = cfg.pattern1.nof_dl_slots;
+  out.p1_dl_symbols   = cfg.pattern1.nof_dl_symbols;
+  out.p1_ul_slots     = cfg.pattern1.nof_ul_slots;
+  out.p1_ul_symbols   = cfg.pattern1.nof_ul_symbols;
+  if (cfg.pattern2.has_value()) {
+    out.has_p2          = 1U;
+    out.p2_period_slots = cfg.pattern2->dl_ul_tx_period_nof_slots;
+    out.p2_dl_slots     = cfg.pattern2->nof_dl_slots;
+    out.p2_dl_symbols   = cfg.pattern2->nof_dl_symbols;
+    out.p2_ul_slots     = cfg.pattern2->nof_ul_slots;
+    out.p2_ul_symbols   = cfg.pattern2->nof_ul_symbols;
+  }
+  return out;
+}
+#endif
+
 error_type<std::string>
 srsran::prach_helper::prach_config_index_is_valid(uint8_t prach_cfg_idx, frequency_range fr, duplex_mode mode)
 {
@@ -142,6 +163,39 @@ error_type<interval<uint8_t>> srsran::prach_helper::prach_fits_in_tdd_pattern(su
                                                                               uint8_t            prach_cfg_idx,
                                                                               const tdd_ul_dl_config_common& tdd_cfg)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  const frequency_range fr = (pusch_scs < subcarrier_spacing::kHz120) ? frequency_range::FR1 : frequency_range::FR2;
+
+  const prach_configuration prach_cfg = prach_configuration_get(fr, duplex_mode::TDD, prach_cfg_idx);
+  if (prach_cfg.format == prach_format_type::invalid) {
+    return make_unexpected(interval<uint8_t>{});
+  }
+  const prach_symbols_slots_duration dur = get_prach_duration_info(prach_cfg, pusch_scs);
+
+  subcarrier_spacing ref_slot_scs = subcarrier_spacing::kHz15;
+  if (fr == frequency_range::FR2) {
+    ref_slot_scs = subcarrier_spacing::kHz60;
+  }
+
+  const unsigned nof_slots_per_ref_slot = pow2(to_numerology_value(pusch_scs) - to_numerology_value(ref_slot_scs));
+  const srsran_ran_zig_tdd_config zig_tdd = make_zig_tdd_config(tdd_cfg);
+
+  uint32_t  fail_start = 0;
+  uint32_t  fail_stop  = 0;
+  const int rc = srsran_ran_zig_prach_fits_in_tdd_pattern(&zig_tdd,
+                                                           prach_cfg.slots.empty() ? nullptr : prach_cfg.slots.data(),
+                                                           static_cast<uint32_t>(prach_cfg.slots.size()),
+                                                           nof_slots_per_ref_slot,
+                                                           dur.start_slot_pusch_scs,
+                                                           dur.prach_length_slots,
+                                                           &fail_start,
+                                                           &fail_stop);
+  if (rc == 0) {
+    return {};
+  }
+  return make_unexpected(interval<uint8_t>{static_cast<uint8_t>(fail_start), static_cast<uint8_t>(fail_stop)});
+#else
+
   const frequency_range fr = (pusch_scs < subcarrier_spacing::kHz120) ? frequency_range::FR1 : frequency_range::FR2;
 
   const prach_configuration prach_cfg = prach_configuration_get(fr, duplex_mode::TDD, prach_cfg_idx);
@@ -175,6 +229,7 @@ error_type<interval<uint8_t>> srsran::prach_helper::prach_fits_in_tdd_pattern(su
   }
 
   return {};
+#endif
 }
 
 std::optional<uint8_t> srsran::prach_helper::find_valid_prach_config_index(subcarrier_spacing pusch_scs,

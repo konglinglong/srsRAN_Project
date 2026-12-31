@@ -22,6 +22,7 @@
 
 #include "srsran/ran/prach/prach_helper.h"
 #include "srsran/ran/prach/prach_configuration.h"
+#include "srsran/ran/tdd/tdd_ul_dl_config.h"
 #include <gtest/gtest.h>
 
 using namespace srsran;
@@ -119,4 +120,46 @@ TEST(prach_helper_test, root_sequence_index)
   const auto error = prach_helper::prach_root_sequence_index_is_valid(138, prach_format_type::A1);
   ASSERT_FALSE(error.has_value());
   EXPECT_NE(error.error().find("valid values for format A1 are [0, 137)"), std::string::npos);
+}
+
+TEST(prach_helper_test, tdd_pattern_fit_all_ul)
+{
+  tdd_ul_dl_config_common all_ul{};
+  all_ul.ref_scs                         = subcarrier_spacing::kHz30;
+  all_ul.pattern1.dl_ul_tx_period_nof_slots = 1;
+  all_ul.pattern1.nof_dl_slots              = 0;
+  all_ul.pattern1.nof_dl_symbols            = 0;
+  all_ul.pattern1.nof_ul_slots              = 1;
+  all_ul.pattern1.nof_ul_symbols            = 0;
+
+  unsigned valid_idx = 0;
+  for (unsigned idx = 0; idx != 256; ++idx) {
+    if (prach_configuration_get(frequency_range::FR1, duplex_mode::TDD, idx).format != prach_format_type::invalid) {
+      valid_idx = idx;
+      break;
+    }
+  }
+  EXPECT_TRUE(prach_helper::prach_fits_in_tdd_pattern(subcarrier_spacing::kHz30, valid_idx, all_ul).has_value());
+  EXPECT_TRUE(prach_helper::find_valid_prach_config_index(subcarrier_spacing::kHz30, 0, all_ul).has_value());
+}
+
+TEST(prach_helper_test, tdd_pattern_fit_all_dl)
+{
+  tdd_ul_dl_config_common all_dl{};
+  all_dl.ref_scs                         = subcarrier_spacing::kHz30;
+  all_dl.pattern1.dl_ul_tx_period_nof_slots = 1;
+  all_dl.pattern1.nof_dl_slots              = 1;
+  all_dl.pattern1.nof_dl_symbols            = 0;
+  all_dl.pattern1.nof_ul_slots              = 0;
+  all_dl.pattern1.nof_ul_symbols            = 0;
+
+  unsigned valid_idx = 0;
+  for (unsigned idx = 0; idx != 256; ++idx) {
+    if (prach_configuration_get(frequency_range::FR1, duplex_mode::TDD, idx).format != prach_format_type::invalid) {
+      valid_idx = idx;
+      break;
+    }
+  }
+  EXPECT_FALSE(prach_helper::prach_fits_in_tdd_pattern(subcarrier_spacing::kHz30, valid_idx, all_dl).has_value());
+  EXPECT_FALSE(prach_helper::find_valid_prach_config_index(subcarrier_spacing::kHz30, 0, all_dl).has_value());
 }

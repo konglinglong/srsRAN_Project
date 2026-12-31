@@ -4607,3 +4607,40 @@ pub export fn srsran_ran_zig_csi_report_get_size_pmi(
     }
     return 0;
 }
+
+/// Checks whether PRACH slots fit in full UL slots of a TDD pattern.
+/// Returns 0 on success; 1 if a PRACH slot is not full UL (writes failed interval start/stop);
+/// 2 for invalid input.
+pub export fn srsran_ran_zig_prach_fits_in_tdd_pattern(
+    tdd_cfg_opt: ?*const TddConfig,
+    prach_slots_opt: ?[*]const u8,
+    nof_prach_slots: u32,
+    nof_slots_per_ref_slot: u32,
+    start_slot_pusch_scs: u32,
+    prach_length_slots: u32,
+    out_start_opt: ?*u32,
+    out_stop_opt: ?*u32,
+) callconv(.c) c_int {
+    const tdd_cfg = tdd_cfg_opt orelse return 2;
+    if (nof_prach_slots != 0 and prach_slots_opt == null) return 2;
+    if (prach_slots_opt == null and nof_prach_slots == 0) return 0;
+    const out_start = out_start_opt orelse return 2;
+    const out_stop = out_stop_opt orelse return 2;
+    const prach_slots = prach_slots_opt.?;
+    var slot_idx: u32 = 0;
+    while (slot_idx < nof_prach_slots) : (slot_idx += 1) {
+        const ref_slot_index = prach_slots[slot_idx];
+        const start_slot_index = @as(u32, ref_slot_index) * nof_slots_per_ref_slot + start_slot_pusch_scs;
+        var prach_slot_idx: u32 = 0;
+        while (prach_slot_idx < prach_length_slots) : (prach_slot_idx += 1) {
+            const slot_index = start_slot_index + prach_slot_idx;
+            const nof_symbols = srsran_ran_zig_tdd_nof_active_symbols(tdd_cfg, slot_index, 0, 0);
+            if (nof_symbols != 14) {
+                out_start.* = start_slot_index;
+                out_stop.* = start_slot_index + prach_length_slots;
+                return 1;
+            }
+        }
+    }
+    return 0;
+}

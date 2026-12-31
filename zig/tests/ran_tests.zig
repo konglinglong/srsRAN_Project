@@ -1105,3 +1105,50 @@ test "M11 CSI report on PUXCH bit widths" {
     try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_csi_report_get_size_pmi(0, 1, &size));
     try std.testing.expectEqual(@as(u32, 0), size);
 }
+
+test "M11 PRACH fits in TDD pattern" {
+    const all_ul = ran.TddConfig{
+        .p1_period_slots = 1,
+        .p1_dl_slots = 0,
+        .p1_dl_symbols = 0,
+        .p1_ul_slots = 1,
+        .p1_ul_symbols = 0,
+        .has_p2 = 0,
+        .p2_period_slots = 0,
+        .p2_dl_slots = 0,
+        .p2_dl_symbols = 0,
+        .p2_ul_slots = 0,
+        .p2_ul_symbols = 0,
+    };
+    const slots = [_]u8{ 2, 5 };
+    var start_slot: u32 = 0;
+    var stop_slot: u32 = 0;
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_prach_fits_in_tdd_pattern(&all_ul, &slots, 2, 2, 1, 2, &start_slot, &stop_slot),
+    );
+
+    const all_dl = ran.TddConfig{
+        .p1_period_slots = 1,
+        .p1_dl_slots = 1,
+        .p1_dl_symbols = 0,
+        .p1_ul_slots = 0,
+        .p1_ul_symbols = 0,
+        .has_p2 = 0,
+        .p2_period_slots = 0,
+        .p2_dl_slots = 0,
+        .p2_dl_symbols = 0,
+        .p2_ul_slots = 0,
+        .p2_ul_symbols = 0,
+    };
+    try std.testing.expectEqual(
+        @as(c_int, 1),
+        ran.srsran_ran_zig_prach_fits_in_tdd_pattern(&all_dl, &slots, 2, 2, 1, 2, &start_slot, &stop_slot),
+    );
+    try std.testing.expectEqual(@as(u32, 5), start_slot);
+    try std.testing.expectEqual(@as(u32, 7), stop_slot);
+    try std.testing.expectEqual(
+        @as(c_int, 2),
+        ran.srsran_ran_zig_prach_fits_in_tdd_pattern(null, &slots, 2, 2, 1, 2, &start_slot, &stop_slot),
+    );
+}
