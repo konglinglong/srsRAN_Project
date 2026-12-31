@@ -1657,3 +1657,7 @@ Zig test declarations: 213 tests
      three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 52.4 Mbps;
      PUSCH crc=OK 12171 crc=KO 0; binary sha256 b11d4201...
    .cpp count stays 1143; apps_unbranched_cpp=0; dual B210 stability intentionally not run (policy).
+
+91. Slice 5d34f4d (M11 P8c third-party and generated code boundary audit)
+   scripts/m11_p8c_third_party_audit.py --verify: P8c third-party audit verify OK checks=5 passed=5
+   docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json status=completed; external_components=8; generated_asn1_cpp=48; manifest_asn1=43

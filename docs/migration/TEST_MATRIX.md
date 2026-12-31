@@ -56,3 +56,5 @@
 - **表/常量自动生成**：固化 C++ 表提取脚本并对生成结果记录输入 fingerprint；避免手工抄表遗漏，减少 review 负担。
 - **C ABI 布局自检**：为 `extern struct`/C header 增加 `sizeof/offsetof` 静态断言或测试，避免 shadow/对齐/字段顺序漂移导致只有部分测试通过。
 - **证据与文档自动化**：一次批次提交统一生成/更新 `M11_REPORT.md`、`M11_COVERAGE_REVIEW.md`、`M11_VALIDATION.txt`、`TEST_MATRIX.md` 摘要，避免每微切片更新 6 份文档的高开销。
+
+- M11 P8c：第三方/生成代码边界审计 `5d34f4d`，`docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json` status=completed（5/5 checks，external 8 组件白名单、48 generated ASN.1、manifest external 来源均白名单）。

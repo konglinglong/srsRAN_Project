@@ -212,3 +212,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 - **分支覆盖**：剩余 25 个 app `.cpp` 全部含 `SRSRAN_USE_ZIG_APPS` 分支与 fallback；apps 全目录 188 个 `.cpp` 经 `scripts/m11_p5b_audit.py --verify` 通过（188 migrated / 0 thin），`apps_unbranched_cpp=0`。
 - **验证**：Zig 303/303、`zig build test` 196/196、M11 CTest 307/307、fallback 153/153、`mac_test` 135/135 Zig ON/fallback、app `--help` rc=0、app/example 目标双配置编译、直接 gNB 1060 对象/192 归档 sha256 `b11d4201...`、32/32 矩阵、aarch64/native、ZeroMQ TCP 52.4 Mbps / crc=OK 12171；证据 `results_zmq/m11_p5b/`。
 - **cutover 评估**：保留 OFF fallback 以维持全 `ENABLE_ZIG_*=OFF` 可构建/测试要求；未删除 `.cpp` 或减少 C++ 对象，最终 cutover/对象移除在 P6 统一执行。
+
+### 4.18 P8c 第三方与生成代码边界审计（`5d34f4d`）
+
+- `scripts/m11_p8c_third_party_audit.py --verify` 通过（5/5 checks）：8 个 external 组件逐组件 tree hash/文件统计、`lib/asn1` 48 个生成文件、manifest external 来源均属白名单、manifest 保留 43 个 generated ASN.1 源文件；`docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json` status=completed。

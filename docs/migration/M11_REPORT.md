@@ -509,6 +509,12 @@
 - **逐文件审计**：`docs/migration/M11_P5B_AUDIT.json` 由 `scripts/m11_p5b_audit.py` 生成与校验：**apps 全目录 188 个 `.cpp` 均为 `zig_migrated_with_fallback`、0 个 thin adapter**，逐文件记录 sha256、行数与 Zig C ABI 调用清单。
 - **门禁**：`zig fmt --check`、Debug/ReleaseSafe `test-fast` 通过；Zig 测试 **303/303**；`zig build test` **196/196**；M11 CTest **307/307**；PSUP **6/6**；全 OFF fallback **153/153**；`mac_test` oracle **135/135** Zig ON/fallback；app 可执行 `srscu`/`srscucp`/`srscuup`/`srsdu`/`srsdu_low` `--help` 均 rc=0；app/example 目标 Zig ON 与 fallback 编译通过；直接 gNB **1060 对象/192 归档** sha256 `b11d4201ce8ec3b92450900af43b18fac4047764bf6c252b6ec7a7348009eba7`；32/32 配置矩阵一致；aarch64/native 恢复通过；ZeroMQ 三向 ping 0% 丢包、TCP **52.4 Mbps**、PUSCH `crc=OK 12171 / KO 0`；`.cpp` 数量保持 1143。
 
+### 2.82 M11 P8c 第三方与生成代码边界审计（`5d34f4d`）
+
+- **审计工具**：新增 `scripts/m11_p8c_third_party_audit.py`，对 `external/` 第三方目录逐组件统计文件数/字节/扩展名/tree SHA-256，并交叉校验 `M11_P8A_FINAL_WHITELIST.json`、`lib/asn1` 48 个生成文件与直接构建 manifest 的来源边界。
+- **结果**：`docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json` status=completed，5/5 checks 通过：48 个 generated ASN.1 全在白名单、self-developed unbranched=0、8 个 external 组件存在、direct manifest 中 어外源仅来自白名单组件、generated ASN.1 边界在 manifest 中保留 43 个源文件。
+- **冻结白名单**：external 组件 Backward/CLI11/TartanLlama/cameron314/fmt/nlohmann/rigtorp/uWebSockets + 系统 UHD/DPDK/ZeroMQ/yaml-cpp + generated `lib/asn1`；均不作为自研逻辑计进度。
+
 ## 3. 验证证据
 
 ### Zig 与 C++ 单测

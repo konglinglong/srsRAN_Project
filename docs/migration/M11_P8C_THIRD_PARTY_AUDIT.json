@@ -1,0 +1,140 @@
+{
+  "audit_date": "2026-12-31",
+  "checks": {
+    "external_components_present": true,
+    "manifest_external_sources_all_whitelisted": true,
+    "manifest_includes_generated_asn1_boundary": true,
+    "p8a_unbranched_self_developed_zero": true,
+    "p8a_whitelist_48_generated_asn1": true
+  },
+  "evidence": {
+    "direct_manifest": "zig/apps/cpp_build_manifest.txt",
+    "p8a_whitelist": "docs/migration/M11_P8A_FINAL_WHITELIST.json",
+    "p8b_closeout": "docs/migration/M11_P8B_CLOSURE.json"
+  },
+  "external_components": [
+    {
+      "component": "Backward",
+      "extensions": {
+        ".hpp": 1
+      },
+      "file_count": 1,
+      "path": "external/Backward",
+      "present": true,
+      "reason": "stacktrace/backtrace library",
+      "total_bytes": 140985,
+      "tree_sha256": "aaaa5b9a3b522545f02fbb6e008052c5edbe473b7919184af8d2fe0e24e1d2b6"
+    },
+    {
+      "component": "CLI",
+      "extensions": {
+        ".hpp": 1
+      },
+      "file_count": 1,
+      "path": "external/CLI",
+      "present": true,
+      "reason": "CLI11 command line parser",
+      "total_bytes": 420699,
+      "tree_sha256": "b226a0decb1366679c9dc95a480dcb079a4f49bdf16364c8d2f52cda32c1ff8d"
+    },
+    {
+      "component": "TartanLlama",
+      "extensions": {
+        ".hpp": 1
+      },
+      "file_count": 1,
+      "path": "external/TartanLlama",
+      "present": true,
+      "reason": "optional/expected helpers",
+      "total_bytes": 92783,
+      "tree_sha256": "cb0bdbb6d37cd1dccb1ee920a1999b9f6ca9e93ceb5a32d069dc910a5fcb04bb"
+    },
+    {
+      "component": "cameron314",
+      "extensions": {
+        ".h": 1
+      },
+      "file_count": 1,
+      "path": "external/cameron314",
+      "present": true,
+      "reason": "concurrent queue",
+      "total_bytes": 156207,
+      "tree_sha256": "7ed79b3a62db15eebe340dc55fe70bb618b4a35f53c9f7bb502e344dcebe2170"
+    },
+    {
+      "component": "fmt",
+      "extensions": {
+        ".cc": 2,
+        ".h": 14,
+        ".txt": 1,
+        "<none>": 1
+      },
+      "file_count": 18,
+      "path": "external/fmt",
+      "present": true,
+      "reason": "formatting library",
+      "total_bytes": 590318,
+      "tree_sha256": "3ee42ab18559f1f2f4cdecb5844fd3b2ea58e3af502deebaa383aa9a6969c159"
+    },
+    {
+      "component": "nlohmann",
+      "extensions": {
+        ".hpp": 2
+      },
+      "file_count": 2,
+      "path": "external/nlohmann",
+      "present": true,
+      "reason": "JSON library",
+      "total_bytes": 960092,
+      "tree_sha256": "2a319675e0f014758298466ac74bde2bebfc22b2e245a9de4d3af56e2c8d2fe9"
+    },
+    {
+      "component": "rigtorp",
+      "extensions": {
+        ".h": 2
+      },
+      "file_count": 2,
+      "path": "external/rigtorp",
+      "present": true,
+      "reason": "SPSC queue",
+      "total_bytes": 18298,
+      "tree_sha256": "5497a9d994030a8ebd221ca162d023945c0d6c83dc37e795232a4fd66d3f119f"
+    },
+    {
+      "component": "uWebSockets",
+      "extensions": {
+        ".c": 6,
+        ".h": 46,
+        ".txt": 2
+      },
+      "file_count": 54,
+      "path": "external/uWebSockets",
+      "present": true,
+      "reason": "websocket/HTTP server",
+      "total_bytes": 459289,
+      "tree_sha256": "8f245f1b6af1233abc005e529d8dc31c29fe957e98d36405cab0a9a807317cad"
+    }
+  ],
+  "generated_asn1_cpp_count": 48,
+  "manifest_external_sources": [
+    "external/fmt/src/format.cc",
+    "external/fmt/src/os.cc",
+    "external/uWebSockets/uSockets/bsd.c",
+    "external/uWebSockets/uSockets/context.c",
+    "external/uWebSockets/uSockets/eventing/epoll_kqueue.c",
+    "external/uWebSockets/uSockets/loop.c",
+    "external/uWebSockets/uSockets/socket.c",
+    "external/uWebSockets/uSockets/udp.c"
+  ],
+  "manifest_generated_asn1_sources": 43,
+  "manifest_unique_sources": 1060,
+  "phase": "P8c",
+  "schema_version": 1,
+  "status": "completed",
+  "system_third_party_runtime_whitelist": [
+    "UHD",
+    "DPDK (optional, default OFF)",
+    "ZeroMQ",
+    "yaml-cpp"
+  ]
+}

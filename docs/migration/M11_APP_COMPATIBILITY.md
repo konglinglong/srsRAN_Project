@@ -96,3 +96,5 @@
 
 - `docs/migration/M11_P5B_AUDIT.json` 由 `scripts/m11_p5b_audit.py` 生成并通过 `--verify`：apps 全目录 188 个 `.cpp` 均为 `zig_migrated_with_fallback`（`thin_adapters = 0`），`apps_unbranched_cpp = 0`；逐文件记录 sha256/行数/Zig C ABI 调用清单。
 - P5b 保留 `#else` fallback 与既有 `.cpp`：强制要求全 `ENABLE_ZIG_*=OFF` 可构建/测试；第三方 CLI11/YAML/ASIO/UHD 绑定保持薄 C++ 层；直接 gNB 1060 对象/192 归档未减少，最终 fallback cutover 与对象移除留待 P6 统一评估执行。
+
+- P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
