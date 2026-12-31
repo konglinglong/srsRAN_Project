@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 #include "iq_compression_bfp_impl.h"
 #include "iq_compression_death_impl.h"
 #include "iq_compression_none_impl.h"
@@ -57,6 +60,57 @@ std::unique_ptr<iq_compressor> srsran::ofh::create_iq_compressor(compression_typ
                                                                  float                 iq_scaling,
                                                                  const std::string&    impl_type)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  const uint32_t type_val = static_cast<uint32_t>(type);
+  const int32_t impl_class = srsran_ofh_zig_impl_type_class(reinterpret_cast<const uint8_t*>(impl_type.data()), static_cast<uint32_t>(impl_type.size()));
+  bool supports_avx2 = false;
+  bool supports_avx512 = false;
+#ifdef __x86_64__
+  supports_avx2 = cpu_supports_feature(cpu_feature::avx2);
+  if (type_val == 0) {
+    supports_avx512 = cpu_supports_feature(cpu_feature::avx512f) && cpu_supports_feature(cpu_feature::avx512vl) && cpu_supports_feature(cpu_feature::avx512bw);
+  } else if (type_val == 1) {
+    supports_avx512 = cpu_supports_feature(cpu_feature::avx512f) && cpu_supports_feature(cpu_feature::avx512vl) && cpu_supports_feature(cpu_feature::avx512bw) && cpu_supports_feature(cpu_feature::avx512dq) && cpu_supports_feature(cpu_feature::avx512cd);
+  }
+#endif
+#ifdef __ARM_NEON
+  const int supports_neon = 1;
+#else
+  const int supports_neon = 0;
+#endif
+  const int32_t selected = srsran_ofh_zig_compression_impl_select(type_val, static_cast<uint32_t>(impl_class), supports_avx2 ? 1 : 0, supports_avx512 ? 1 : 0, supports_neon);
+  if (selected == 4) {
+    return std::make_unique<iq_compression_death_impl>();
+  }
+  if (selected < 0) {
+    report_fatal_error("Compression type '{}' is not implemented", to_string(type));
+  }
+  if (selected == 0) {
+    if (type_val == 0) return std::make_unique<iq_compression_none_impl>(logger, iq_scaling);
+    if (type_val == 1) return std::make_unique<iq_compression_bfp_impl>(logger, iq_scaling);
+  }
+  if (selected == 1) {
+#ifdef __x86_64__
+    if (type_val == 0) return std::make_unique<iq_compression_none_avx512>(logger, iq_scaling);
+    if (type_val == 1) return std::make_unique<iq_compression_bfp_avx512>(logger, iq_scaling);
+#endif
+  }
+  if (selected == 2) {
+#ifdef __x86_64__
+    if (type_val == 0) return std::make_unique<iq_compression_none_avx2>(logger, iq_scaling);
+    if (type_val == 1) return std::make_unique<iq_compression_bfp_avx2>(logger, iq_scaling);
+#endif
+  }
+  if (selected == 3) {
+#ifdef __ARM_NEON
+    if (type_val == 0) return std::make_unique<iq_compression_none_neon>(logger, iq_scaling);
+    if (type_val == 1) return std::make_unique<iq_compression_bfp_neon>(logger, iq_scaling);
+#endif
+  }
+  if (type_val == 0) return std::make_unique<iq_compression_none_impl>(logger, iq_scaling);
+  if (type_val == 1) return std::make_unique<iq_compression_bfp_impl>(logger, iq_scaling);
+  return std::make_unique<iq_compression_death_impl>();
+#else
   switch (type) {
     case compression_type::none:
 #ifdef __x86_64__
@@ -113,11 +167,61 @@ std::unique_ptr<iq_compressor> srsran::ofh::create_iq_compressor(compression_typ
     default:
       report_fatal_error("Compression type '{}' is not implemented", to_string(type));
   }
+#endif
 }
 
 std::unique_ptr<iq_decompressor>
 srsran::ofh::create_iq_decompressor(compression_type type, srslog::basic_logger& logger, const std::string& impl_type)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  const uint32_t type_val = static_cast<uint32_t>(type);
+  const int32_t impl_class = srsran_ofh_zig_impl_type_class(reinterpret_cast<const uint8_t*>(impl_type.data()), static_cast<uint32_t>(impl_type.size()));
+  bool supports_avx2 = false;
+  bool supports_avx512 = false;
+#ifdef __x86_64__
+  supports_avx2 = cpu_supports_feature(cpu_feature::avx2);
+  if (type_val == 0 || type_val == 1) {
+    supports_avx512 = cpu_supports_feature(cpu_feature::avx512f) && cpu_supports_feature(cpu_feature::avx512vl) && cpu_supports_feature(cpu_feature::avx512bw) && cpu_supports_feature(cpu_feature::avx512vbmi);
+  }
+#endif
+#ifdef __ARM_NEON
+  const int supports_neon = 1;
+#else
+  const int supports_neon = 0;
+#endif
+  const int32_t selected = srsran_ofh_zig_compression_impl_select(type_val, static_cast<uint32_t>(impl_class), supports_avx2 ? 1 : 0, supports_avx512 ? 1 : 0, supports_neon);
+  if (selected == 4) {
+    return std::make_unique<iq_compression_death_impl>();
+  }
+  if (selected < 0) {
+    report_fatal_error("Compression type '{}' is not implemented", to_string(type));
+  }
+  if (selected == 0) {
+    if (type_val == 0) return std::make_unique<iq_compression_none_impl>(logger);
+    if (type_val == 1) return std::make_unique<iq_compression_bfp_impl>(logger);
+  }
+  if (selected == 1) {
+#ifdef __x86_64__
+    if (type_val == 0) return std::make_unique<iq_compression_none_avx512>(logger);
+    if (type_val == 1) return std::make_unique<iq_compression_bfp_avx512>(logger);
+#endif
+  }
+  if (selected == 2) {
+#ifdef __x86_64__
+    if (type_val == 0) return std::make_unique<iq_compression_none_avx2>(logger);
+    if (type_val == 1) return std::make_unique<iq_compression_bfp_avx2>(logger);
+#endif
+  }
+  if (selected == 3) {
+#ifdef __ARM_NEON
+    if (type_val == 0) return std::make_unique<iq_compression_none_neon>(logger);
+    if (type_val == 1) return std::make_unique<iq_compression_bfp_neon>(logger);
+#endif
+  }
+  if (type_val == 0) return std::make_unique<iq_compression_none_impl>(logger);
+  if (type_val == 1) return std::make_unique<iq_compression_bfp_impl>(logger);
+  return std::make_unique<iq_compression_death_impl>();
+#else
   switch (type) {
     case compression_type::none:
 #ifdef __x86_64__
@@ -174,6 +278,7 @@ srsran::ofh::create_iq_decompressor(compression_type type, srslog::basic_logger&
     default:
       report_fatal_error("Compression type '{}' is not implemented", to_string(type));
   }
+#endif
 }
 
 std::unique_ptr<iq_decompressor> srsran::ofh::create_iq_decompressor_selector(

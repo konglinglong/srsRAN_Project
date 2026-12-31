@@ -440,3 +440,20 @@ test "M12 P9b OFH no-compression per-PRB compress and decompress" {
     try std.testing.expectEqual(@as(u16, 0), dec[1]);
     for (dec[2..24]) |v| try std.testing.expectEqual(@as(u16, 0), v);
 }
+
+test "M12 P9c OFH compression factory and selector decision helpers" {
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_impl_type_class("auto", 4));
+    try std.testing.expectEqual(@as(i32, 2), ofh.srsran_ofh_zig_impl_type_class("avx512", 6));
+    try std.testing.expectEqual(@as(i32, 3), ofh.srsran_ofh_zig_impl_type_class("avx2", 4));
+    try std.testing.expectEqual(@as(i32, 4), ofh.srsran_ofh_zig_impl_type_class("neon", 4));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_impl_type_class("generic", 7));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_impl_type_class(null, 0));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_compression_impl_select(1, 1, 1, 1, 0));
+    try std.testing.expectEqual(@as(i32, 2), ofh.srsran_ofh_zig_compression_impl_select(0, 1, 1, 0, 0));
+    try std.testing.expectEqual(@as(i32, 3), ofh.srsran_ofh_zig_compression_impl_select(1, 4, 0, 0, 1));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_compression_impl_select(0, 0, 1, 1, 1));
+    try std.testing.expectEqual(@as(i32, 4), ofh.srsran_ofh_zig_compression_impl_select(2, 1, 1, 1, 1));
+    try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_compression_impl_select(7, 0, 0, 0, 0));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_type_index_valid(6, 7));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_type_index_valid(7, 7));
+}

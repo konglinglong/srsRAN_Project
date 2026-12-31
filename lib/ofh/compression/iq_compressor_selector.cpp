@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 #include "srsran/support/error_handling.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 namespace {
@@ -50,6 +53,14 @@ void iq_compressor_selector::compress(span<uint8_t>                buffer,
                                       span<const cbf16_t>          iq_data,
                                       const ru_compression_params& params)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  srsran_assert(srsran_ofh_zig_type_index_valid(static_cast<uint32_t>(params.type), static_cast<uint32_t>(compressors.size())) != 0,
+                "Compression type '{}' is out of range",
+                to_string(params.type));
   auto& compressor = compressors[static_cast<unsigned>(params.type)];
   compressor->compress(buffer, iq_data, params);
+#else
+  auto& compressor = compressors[static_cast<unsigned>(params.type)];
+  compressor->compress(buffer, iq_data, params);
+#endif
 }

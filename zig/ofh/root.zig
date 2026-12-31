@@ -233,6 +233,37 @@ pub export fn srsran_ofh_zig_none_decompress(
     return 1;
 }
 
+pub export fn srsran_ofh_zig_impl_type_class(name: ?[*]const u8, name_len: u32) callconv(.c) i32 {
+    if (name == null) return 0;
+    const s = name.?[0..name_len];
+    if (std.mem.eql(u8, s, "auto")) return 1;
+    if (std.mem.eql(u8, s, "avx512")) return 2;
+    if (std.mem.eql(u8, s, "avx2")) return 3;
+    if (std.mem.eql(u8, s, "neon")) return 4;
+    return 0;
+}
+
+pub export fn srsran_ofh_zig_compression_impl_select(
+    compr_type: u32,
+    impl_class: u32,
+    supports_avx2: c_int,
+    supports_avx512: c_int,
+    supports_neon: c_int,
+) callconv(.c) i32 {
+    if (compr_type <= 1) {
+        if ((impl_class == 2 or impl_class == 1) and supports_avx512 != 0) return 1;
+        if ((impl_class == 3 or impl_class == 1) and supports_avx2 != 0) return 2;
+        if ((impl_class == 4 or impl_class == 1) and supports_neon != 0) return 3;
+        return 0;
+    }
+    if (compr_type <= 6) return 4;
+    return -1;
+}
+
+pub export fn srsran_ofh_zig_type_index_valid(compr_type: u32, nof_types: u32) callconv(.c) i32 {
+    return if (compr_type < nof_types) 1 else 0;
+}
+
 pub export fn srsran_ofh_zig_prb_data_size(compr_type: u32, data_width: u32) callconv(.c) i32 {
     if (data_width > 16) return -1;
     const base: u32 = data_width * 3;

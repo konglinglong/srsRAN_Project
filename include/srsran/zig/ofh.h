@@ -56,6 +56,15 @@ int32_t srsran_ofh_zig_none_decompress(uint16_t*      out,
                                        uint32_t       nof_prbs,
                                        uint32_t       data_width);
 
+/* Compression factory/selector decision helpers. */
+int32_t srsran_ofh_zig_impl_type_class(const uint8_t* name, uint32_t name_len);
+int32_t srsran_ofh_zig_compression_impl_select(uint32_t compr_type,
+                                               uint32_t impl_class,
+                                               int      supports_avx2,
+                                               int      supports_avx512,
+                                               int      supports_neon);
+int32_t srsran_ofh_zig_type_index_valid(uint32_t compr_type, uint32_t nof_types);
+
 /* Returns number of bytes for one PRB (fragment calculator definition), or -1 on invalid arguments. */
 int32_t srsran_ofh_zig_prb_data_size(uint32_t compr_type, uint32_t data_width);
 
