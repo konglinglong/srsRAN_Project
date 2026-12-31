@@ -426,7 +426,7 @@
 | 退出条件 | 结果 |
 |---|---|
 | 迁移并下线自研 C++ 应用装配/main/CLI11/YAML/unit 编排 | **未完成**：应用层 57 个导出与信号/生命周期/cmdline/配置校验/配置翻译/核心 PSUP/GTP-U/IE/RAN TDD/PDCCH 映射/SCH segmentation/SRS table/VRB/PTRS/Type0-CSS/CORESET/SRS-info/SearchSpace0/CSI-report/PUSCH-antenna/PRACH-frequency/PUSCH-UCI-beta/PRACH-cyclic/CSI-RS-freq/SRS-bw/resource-alloc-freq/PBCH-MIB/SSB-mapping/SSB-GSCN/PUSCH-MCS/PDSCH-MCS/SCH-seg/CSI-RS-helpers/SSB-freq-gen/CCE-PRB/Type0-CSS/PDCCH-candidates/PTRS/CSI-report-helpers/SRS-info/SearchSpace/CORESET0/VRB-PRB/DL-SCH-info/PUCCH-info 切片已迁移（其中 26 个 RAN `.cpp` 已物理删除）；自研 C++ 约 1117 个 `.cpp`，应用装配/main/CLI11/YAML/unit 编排与核心模块仍保留 |
-| 全量相关单测、集成测试与配置矩阵 | 通过：Zig 253/253；M11 CTest 265/265；PSUP 6/6；fallback 111/111；配置矩阵 32/32 输出一致 |
+| 全量相关单测、集成测试与配置矩阵 | 通过：Zig 253/253；M11 CTest 266/266；PSUP 6/6；fallback 112/112；配置矩阵 32/32 输出一致 |
 | `zig build` 独立生成最终 gnb 且不调用 CMake 构建自研 C++ | **构建编排子条件通过**：`zig build gnb` 使用 manifest + 系统编译器直接编译并链接，不调用 CMake；但仍编译剩余自研 C++ 对象 |
 | ZeroMQ 快速回归 | 通过：`results_zmq/m11_final63/zmq/` |
 | 最终双 B210 端到端与长稳 | **待最终执行**：历史 `results_b210_m11_stability_13669a3/` 通过；按策略中间迭代不重跑，待全部自研代码迁移到 Zig 后执行最终门禁 |
