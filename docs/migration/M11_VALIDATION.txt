@@ -1130,3 +1130,24 @@ Zig test declarations: 213 tests
      three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 51.7 Mbps;
      PUSCH crc=OK 12089 crc=KO 0; binary sha256 dfddb025...
    Dual B210 stability intentionally not run for this intermediate iteration (policy).
+
+63. Slice d2d9d33 (RAN 4-port TypeI precoding beam constructors to Zig; honest migration slice)
+   ./scripts/zig-fast.sh build test-fast (Debug): exit 0
+   ./scripts/zig-fast.sh build test-fast -Dtest-optimize=ReleaseSafe: exit 0
+   Zig test declarations: 270/270 (apps groups 29, apps exports 57; config +1; up +3; ran +29)
+   ./scripts/zig-fast.sh build test: 196/196 CTest passed (exit 0)
+   M11 CTest (Zig ON): 288/288 passed (results_zmq/m11_final82/m11_ctest.log)
+   precoding_codebooks_test: 4/4 passed; precoding_matrix_table_generator regression: 7/7 passed (results_zmq/m11_final82/m11_new_tests.log, m11_precoding_regression.log)
+   psup_packing_test: 6/6 passed (results_zmq/m11_final82/m11_psup_tests.log)
+   C++ fallback (all ENABLE_ZIG_*=OFF): affected targets + tests + gnb exit 0;
+     app 56/56 + psup 6/6 + tdd 3/3 + cce 3/3 + gtpu 3/3 + gtpu_ie 4/4 + sch 1/1 + srs 1/1 + vrb 1/1 + ptrs 2/2 + css0 3/3 + coreset0 1/1 + srsinfo 2/2 + ss0 2/2 + csi 3/3 + pusch-ant 2/2 + prach-preamble 2/2 + pdsch-ant 2/2 + uci-part2 3/3 + drx 4/4 + e1ap-cause 2/2 + f1ap-cause 2/2 + ngap-cause 2/2 + precoding 4/4 + prach-helper 6/6 + csi-puxch 2/2 + csi-pucch-size/validate/unpack 7/7 + csi-pusch-size 2/2 + csi-puxch-unpack 3/3 => 134/134; asn1_cause_conversion_test 6/6, precoding_matrix_table_generator 7/7, CSI PUCCH/PUSCH helper 270/270 and CsiReportPucchValidator 7/7 also passed
+   No C++ source deleted or moved to header: .cpp count stays 1143; direct gnb C++ objects stay 1061.
+   Direct gnb build exit 0 (1061 C++ objects, 192 archives); gNB sha256
+     0135b11c45de1da808a75c8ac4810529f39278b767bcd7a0b47d11974a45e550
+   ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu: exit 0
+   Config matrix (direct gnb vs fallback gnb): 32/32 identical
+     results_zmq/m11_final82/config_matrix.txt
+   ZeroMQ smoke (results_zmq/m11_final82/zmq/): RACH/RRC/PDU Session 10.45.1.2/RRC reconfiguration;
+     three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 52.2 Mbps;
+     PUSCH crc=OK 12116 crc=KO 0; binary sha256 0135b11c...
+   Dual B210 stability intentionally not run for this intermediate iteration (policy).
