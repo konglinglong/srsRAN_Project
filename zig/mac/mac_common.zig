@@ -1,0 +1,404 @@
+// Copyright 2021-2026 Software Radio Systems Limited
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// M11 P0 domain module; declarations are re-exported by root.zig.
+
+const std = @import("std");
+const tbs_impl = @import("tbs");
+const root = @import("root.zig");
+
+pub const invalid_u32: u32 = 0xffffffff;
+
+pub const cqi_to_mcs_table = [_][16]i32{
+    .{ -1, 0, 0, 2, 4, 6, 8, 11, 13, 15, 18, 20, 22, 24, 26, 28 },
+    .{ -1, 0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27 },
+    .{ -1, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28 },
+};
+
+pub const ul_snr_mcs_table = [_]f64{
+    -5.7998, -3.5500, -2.925,  -2.5625, -1.0500, 0.98266, 1.6250,  2.5425,  3.4175,  4.3548,
+    5.3695,  5.8250,  6.6375,  7.6375,  9.5875,  10.4000, 11.1540, 12.1070, 12.5250, 13.0625,
+    13.5250, 13.9375, 14.1160, 14.5525, 14.9725, 15.3450, 15.9175, 16.0425, 16.591,
+};
+
+pub const ul_snr_256qam_mcs_table = [_]f64{
+    1.7998,  3.5500,  4.925,   5.5625,  6.0500,  7.98266, 8.6250,  9.5425,  10.4175, 11.3548,
+    12.3695, 12.8250, 13.1375, 13.8475, 14.6875, 15.554,  15.9540, 16.1070, 16.8250, 17.0625,
+    17.4250, 17.9375, 18.1160, 18.5525, 18.8725, 19.0150, 20.591,  21.691,
+};
+
+pub const buffer_size_levels_5bit = [_]u32{
+    0,     10,    14,    20,    28,    38,     53,     74,     102,  142,  198,   276,
+    384,   535,   745,   1038,  1446,  2014,   2806,   3909,   5446, 7587, 10570, 14726,
+    20516, 28581, 39818, 55474, 77284, 107669, 150000, 150000,
+};
+
+pub const buffer_size_levels_8bit = [_]u32{
+    0,        10,       11,       12,       13,       14,       15,       16,       17,       18,       19,       20,
+    22,       23,       25,       26,       28,       30,       32,       34,       36,       38,       40,       43,
+    46,       49,       52,       55,       59,       62,       66,       71,       75,       80,       85,       91,
+    97,       103,      110,      117,      124,      132,      141,      150,      160,      170,      181,      193,
+    205,      218,      233,      248,      264,      281,      299,      318,      339,      361,      384,      409,
+    436,      464,      494,      526,      560,      597,      635,      677,      720,      767,      817,      870,
+    926,      987,      1051,     1119,     1191,     1269,     1351,     1439,     1532,     1631,     1737,     1850,
+    1970,     2098,     2234,     2379,     2533,     2698,     2873,     3059,     3258,     3469,     3694,     3934,
+    4189,     4461,     4751,     5059,     5387,     5737,     6109,     6506,     6928,     7378,     7857,     8367,
+    8910,     9488,     10104,    10760,    11458,    12202,    12994,    13838,    14736,    15692,    16711,    17795,
+    18951,    20181,    21491,    22885,    24371,    25953,    27638,    29431,    31342,    33376,    35543,    37850,
+    40307,    42923,    45709,    48676,    51836,    55200,    58784,    62599,    66663,    70990,    75598,    80505,
+    85730,    91295,    97221,    103532,   110252,   117409,   125030,   133146,   141789,   150992,   160793,   171231,
+    182345,   194182,   206786,   220209,   234503,   249725,   265935,   283197,   301579,   321155,   342002,   364202,
+    387842,   413018,   439827,   468377,   498780,   531156,   565634,   602350,   641449,   683087,   727427,   774645,
+    824928,   878475,   935498,   996222,   1060888,  1129752,  1203085,  1281179,  1364342,  1452903,  1547213,  1647644,
+    1754595,  1868488,  1989774,  2118933,  2256475,  2402946,  2558924,  2725027,  2901912,  3090279,  3290873,  3504487,
+    3731968,  3974215,  4232186,  4506902,  4799451,  5110989,  5442750,  5796046,  6172275,  6572925,  6999582,  7453933,
+    7937777,  8453028,  9001725,  9586039,  10208280, 10870913, 11576557, 12328006, 13128233, 13980403, 14887889, 15854280,
+    16883401, 17979324, 19146385, 20389201, 21712690, 23122088, 24622972, 26221280, 27923336, 29735875, 31666069, 33721553,
+    35910462, 38241455, 40723756, 43367187, 46182206, 49179951, 52372284, 55771835, 59392055, 63247269, 67352729, 71724679,
+    76380419, 81338368, 81338368,
+};
+
+pub export fn srsran_mac_zig_cqi_to_mcs(cqi: u32, mcs_table: u32) callconv(.c) u32 {
+    if (cqi == 0 or cqi >= 16 or mcs_table >= 3) return invalid_u32;
+    const val = cqi_to_mcs_table[mcs_table][@intCast(cqi)];
+    return if (val < 0) invalid_u32 else @intCast(val);
+}
+
+pub export fn srsran_mac_zig_snr_to_mcs_ul(snr: f64, mcs_table: u32, use_transform_precoder: c_int) callconv(.c) u32 {
+    var table: []const f64 = undefined;
+    switch (mcs_table) {
+        0 => table = &ul_snr_mcs_table,
+        1 => table = &ul_snr_256qam_mcs_table,
+        2 => table = &ul_snr_mcs_table,
+        else => return 0,
+    }
+    if (use_transform_precoder != 0 and mcs_table != 1) {
+        table = table[0..28];
+    }
+    if (snr <= table[0]) return 0;
+    if (snr >= table[table.len - 1]) return @intCast(table.len - 1);
+    var i: usize = 1;
+    while (i < table.len and table[i] <= snr) : (i += 1) {}
+    return @intCast(i - 1);
+}
+
+pub export fn srsran_mac_zig_sr_diff_mod_zero(slot_diff: u32, period_slots: u32) callconv(.c) u32 {
+    if (period_slots == 0) return 0;
+    return if (slot_diff % period_slots == 0) 1 else 0;
+}
+
+pub export fn srsran_mac_zig_bsr_buffer_size(index: u32, format: u32) callconv(.c) u32 {
+    if (index == 0) return 0;
+    const max_offset: u32 = 550000;
+    switch (format) {
+        0, 2 => {
+            const clamped: usize = @min(@as(usize, @intCast(index)), buffer_size_levels_5bit.len - 1);
+            const base = if (index >= buffer_size_levels_5bit.len - 1) max_offset else 0;
+            return buffer_size_levels_5bit[clamped] + base;
+        },
+        1, 3 => {
+            const clamped: usize = @min(@as(usize, @intCast(index)), buffer_size_levels_8bit.len - 1);
+            const base = if (index >= buffer_size_levels_8bit.len - 1) max_offset else 0;
+            return buffer_size_levels_8bit[clamped] + base;
+        },
+        else => return 0,
+    }
+}
+
+pub export fn srsran_mac_zig_sbsr_lcg_id(byte: u8) callconv(.c) u32 {
+    return (@as(u32, byte) & 0xe0) >> 5;
+}
+
+pub export fn srsran_mac_zig_sbsr_buffer_size(byte: u8) callconv(.c) u32 {
+    return @as(u32, byte) & 0x1f;
+}
+
+pub export fn srsran_mac_zig_ph_to_db_range(ph: u32, out_min: ?*i32, out_max: ?*i32) callconv(.c) u32 {
+    if (out_min == null or out_max == null) return 0;
+    if (ph == 0) {
+        out_min.?.* = -32;
+        out_max.?.* = -32;
+    } else if (ph == 63) {
+        out_min.?.* = 38;
+        out_max.?.* = 38;
+    } else if (ph < 55) {
+        out_min.?.* = -33 + @as(i32, @intCast(ph));
+        out_max.?.* = -32 + @as(i32, @intCast(ph));
+    } else {
+        out_min.?.* = -33 + @as(i32, @intCast(ph));
+        out_max.?.* = -31 + @as(i32, @intCast(ph));
+    }
+    return 1;
+}
+
+pub export fn srsran_mac_zig_p_cmax_to_dbm_range(p_cmax: u32, out_min: ?*i32, out_max: ?*i32) callconv(.c) u32 {
+    if (out_min == null or out_max == null) return 0;
+    if (p_cmax == 0) {
+        out_min.?.* = -29;
+        out_max.?.* = -29;
+    } else if (p_cmax == 63) {
+        out_min.?.* = 33;
+        out_max.?.* = 33;
+    } else {
+        out_min.?.* = -30 + @as(i32, @intCast(p_cmax));
+        out_max.?.* = -29 + @as(i32, @intCast(p_cmax));
+    }
+    return 1;
+}
+
+pub export fn srsran_mac_zig_harq_max_pdu_len(cell_nof_prbs: u32, nof_ports: u32) callconv(.c) u32 {
+    if (nof_ports == 0 or nof_ports > 4) return 0;
+    const bits: u32 = 156 * cell_nof_prbs * nof_ports * 8;
+    return (bits + 7) / 8;
+}
+
+pub export fn srsran_mac_zig_ta_avg_n_ta_diff(samples: ?[*]const i64, count: u32) callconv(.c) i64 {
+    if (samples == null or count == 0) return 0;
+    const s = samples.?[0..count];
+    if (count == 1) return s[0];
+    if (count == 2) return @divTrunc(s[0] + s[1], 2);
+
+    var sum: f64 = 0;
+    for (s) |v| sum += @as(f64, @floatFromInt(v));
+    const mean = sum / @as(f64, @floatFromInt(count));
+
+    var variance_sum: f64 = 0;
+    for (s) |v| {
+        const d = @as(f64, @floatFromInt(v)) - mean;
+        variance_sum += d * d;
+    }
+    const std_dev = @sqrt(variance_sum / @as(f64, @floatFromInt(count - 1)));
+    const limit = 1.75 * std_dev;
+
+    var kept_sum: i64 = 0;
+    var kept_count: u32 = 0;
+    for (s) |v| {
+        if (@abs(@as(f64, @floatFromInt(v)) - mean) <= limit) {
+            kept_sum +%= v;
+            kept_count += 1;
+        }
+    }
+    if (kept_count == 0) return 0;
+    return @divTrunc(kept_sum, @as(i64, @intCast(kept_count)));
+}
+
+pub export fn srsran_mac_zig_ta_new_command(n_ta_diff: i64, scs_pow2: u32, target: f32) callconv(.c) u32 {
+    const scaled: i64 = n_ta_diff *% @as(i64, @intCast(scs_pow2));
+    const val: f32 = @as(f32, @floatFromInt(scaled)) / 1024.0 + 31.0 - target;
+    const rounded: f32 = @round(val);
+    if (rounded <= 0.0) return 0;
+    if (rounded >= 64.0) return 63;
+    return @intFromFloat(rounded);
+}
+
+pub export fn srsran_mac_zig_ta_threshold_reached(new_t_a: u32, threshold: i32) callconv(.c) u32 {
+    const diff: i32 = if (new_t_a >= 31) @as(i32, @intCast(new_t_a - 31)) else 31 - @as(i32, @intCast(new_t_a));
+    return if (diff >= threshold) 1 else 0;
+}
+
+pub export fn srsran_mac_zig_drx_in_on_duration(
+    slot_mod: u32,
+    win_start: u32,
+    win_stop: u32,
+    period: u32,
+) callconv(.c) u32 {
+    if (period == 0) return 0;
+    var in_window = slot_mod >= win_start and slot_mod < win_stop;
+    if (!in_window and win_stop >= period) {
+        in_window = slot_mod < (win_stop % period);
+    }
+    return if (in_window) 1 else 0;
+}
+
+pub export fn srsran_mac_zig_rnti_candidate(counter: u32, range: u32, min_rnti: u32) callconv(.c) u32 {
+    if (range == 0) return min_rnti;
+    return (counter % range) +% min_rnti;
+}
+
+pub export fn srsran_mac_zig_nominal_rbg_size(bwp_nof_prb: u32, is_config_1: c_int) callconv(.c) u32 {
+    if (bwp_nof_prb == 0 or bwp_nof_prb > 275) return 0;
+    if (bwp_nof_prb <= 36) return if (is_config_1 != 0) 2 else 4;
+    if (bwp_nof_prb <= 72) return if (is_config_1 != 0) 4 else 8;
+    if (bwp_nof_prb <= 144) return if (is_config_1 != 0) 8 else 16;
+    return 16;
+}
+
+pub export fn srsran_mac_zig_nof_rbgs(crb_start: u32, crb_stop: u32, nominal_p: u32) callconv(.c) u32 {
+    if (nominal_p == 0 or crb_stop < crb_start) return 0;
+    const len = crb_stop - crb_start;
+    const rem = crb_start % nominal_p;
+    return (len + rem + nominal_p - 1) / nominal_p;
+}
+
+pub export fn srsran_mac_zig_rbg_size(
+    crb_start: u32,
+    crb_stop: u32,
+    nominal_p: u32,
+    rbg_idx: u32,
+) callconv(.c) u32 {
+    const nof = srsran_mac_zig_nof_rbgs(crb_start, crb_stop, nominal_p);
+    if (nominal_p == 0 or rbg_idx >= nof) return 0;
+    if (rbg_idx == 0) return nominal_p - (crb_start % nominal_p);
+    if (rbg_idx == nof - 1) {
+        const ret = crb_stop % nominal_p;
+        return if (ret > 0) ret else nominal_p;
+    }
+    return nominal_p;
+}
+
+pub export fn srsran_mac_zig_prb_to_rbg_idx(prb_idx: u32, nominal_p: u32, first_rbg_size: u32) callconv(.c) u32 {
+    const shift: u32 = switch (nominal_p) {
+        2 => 1,
+        4 => 2,
+        8 => 3,
+        16 => 4,
+        else => return 0,
+    };
+    if (prb_idx + nominal_p < first_rbg_size) return 0;
+    return (prb_idx + nominal_p - first_rbg_size) >> @intCast(shift);
+}
+
+pub export fn srsran_mac_zig_find_free_drb_lcid(used: ?[*]const u16, count: u32) callconv(.c) u32 {
+    if (used == null and count != 0) return 0xffffffff;
+    var lcid: u32 = 4;
+    while (lcid <= 32) : (lcid += 1) {
+        var found = false;
+        if (used) |ptr| {
+            var i: u32 = 0;
+            while (i < count) : (i += 1) {
+                if (ptr[i] == lcid) {
+                    found = true;
+                    break;
+                }
+            }
+        }
+        if (!found) return lcid;
+    }
+    return 0xffffffff;
+}
+
+pub export fn srsran_mac_zig_drx_long_cycle_enable(
+    ue_supported: c_int,
+    cell_has_drx: c_int,
+    cell_long_cycle_ms: u32,
+) callconv(.c) u32 {
+    return if (ue_supported != 0 and cell_has_drx != 0 and cell_long_cycle_ms != 0) 1 else 0;
+}
+
+pub export fn srsran_mac_zig_srs_start_symbol(
+    max_nof_symbols: u32,
+    has_tdd: c_int,
+    pattern1_ul_symbols: u32,
+    has_pattern2: c_int,
+    pattern2_ul_symbols: u32,
+) callconv(.c) u32 {
+    var starting_sym: u32 = if (max_nof_symbols >= 14) 0 else 14 - max_nof_symbols;
+    if (has_tdd != 0) {
+        starting_sym = @min(starting_sym, 14 - @min(pattern1_ul_symbols, 14));
+        if (has_pattern2 != 0) {
+            starting_sym = @min(starting_sym, 14 - @min(pattern2_ul_symbols, 14));
+        }
+    }
+    return @max(starting_sym, 14 - 6);
+}
+
+pub export fn srsran_mac_zig_pack_sfn_time(sfn: u32, subframe_idx: u32, timestamp_ns: u64) callconv(.c) u64 {
+    const timestamp_mask: u64 = (@as(u64, 1) << 50) - 1;
+    const packed_sfn_sf: u64 = (@as(u64, sfn) << 4) | @as(u64, subframe_idx & 0xf);
+    return (packed_sfn_sf << 50) | (timestamp_ns & timestamp_mask);
+}
+
+pub export fn srsran_mac_zig_unpack_sfn_sf(packed_mapping: u64) callconv(.c) u32 {
+    const sfn_mask: u64 = ((@as(u64, 1) << 14) - 1) << 50;
+    return @intCast((packed_mapping & sfn_mask) >> 50);
+}
+
+pub export fn srsran_mac_zig_load_time_ns(packed_mapping: u64, now_ns: u64) callconv(.c) u64 {
+    const timestamp_bits: u6 = 50;
+    const timestamp_mask: u64 = (@as(u64, 1) << timestamp_bits) - 1;
+    const period: u64 = @as(u64, 1) << timestamp_bits;
+    const truncated = packed_mapping & timestamp_mask;
+    const base = now_ns & ~timestamp_mask;
+    var candidate = base +% truncated;
+    if (candidate > now_ns +% (period / 2)) {
+        candidate -%= period;
+    } else if (candidate < now_ns -% (period / 2)) {
+        candidate +%= period;
+    }
+    return candidate;
+}
+
+pub export fn srsran_mac_zig_rach_is_cfra(preamble_id: u32, preamble_count: u32, nof_cb_preambles: u32) callconv(.c) u32 {
+    if (preamble_id >= nof_cb_preambles and preamble_id < preamble_count + nof_cb_preambles) return 1;
+    return 0;
+}
+
+pub export fn srsran_mac_zig_harq_report_status(is_valid: c_int, bit: c_int) callconv(.c) u32 {
+    if (is_valid == 0) return 2;
+    return if (bit != 0) 1 else 0;
+}
+
+pub export fn srsran_mac_zig_drb_setup_precheck(
+    qos_exists: c_int,
+    rlc_mode_match: c_int,
+    ul_tnl_empty: c_int,
+    drb_exists: c_int,
+) callconv(.c) u32 {
+    if (qos_exists == 0) return 1;
+    if (rlc_mode_match == 0) return 2;
+    if (ul_tnl_empty != 0) return 3;
+    if (drb_exists != 0) return 4;
+    return 0;
+}
+
+pub export fn srsran_mac_zig_drb_mod_precheck(drb_exists: c_int, ul_tnl_empty: c_int) callconv(.c) u32 {
+    if (drb_exists == 0) return 1;
+    if (ul_tnl_empty != 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_mac_zig_coreset0_validation(
+    scs_common: u32,
+    ssb_scs: u32,
+    coreset0_idx: u32,
+    searchspace0_idx: u32,
+) callconv(.c) u32 {
+    if (scs_common == 0 and ssb_scs == 0) {
+        if (coreset0_idx >= 15) return 1;
+        if (searchspace0_idx > 9) return 2;
+        return 0;
+    }
+    if (scs_common == 1 and ssb_scs == 1) {
+        if (coreset0_idx >= 16) return 1;
+        return 0;
+    }
+    return 0;
+}
+
+pub export fn srsran_mac_zig_pf_metric(estim_rate: f64, avg_rate: f64, fairness_coeff: f64) callconv(.c) f64 {
+    const max_metric_weight: f64 = 1.0e12;
+    if (estim_rate <= 0) return 0;
+    if (avg_rate != 0) {
+        if (fairness_coeff >= 10.0) return 1.0 / avg_rate;
+        return estim_rate / std.math.pow(f64, avg_rate, fairness_coeff);
+    }
+    return max_metric_weight;
+}
+
+pub export fn srsran_mac_zig_combine_qos_metrics(
+    pf_weight: f64,
+    gbr_weight: f64,
+    prio_weight: f64,
+    delay_weight: f64,
+    gbr_prioritized: c_int,
+) callconv(.c) f64 {
+    var pf = pf_weight;
+    if (gbr_prioritized != 0 and gbr_weight > 1.0) {
+        pf = @max(1.0, pf);
+    }
+    return gbr_weight * pf * prio_weight * delay_weight;
+}
+
+pub export fn srsran_mac_zig_clamp_slot_elapsed(valid_prev: c_int, slot_diff: u32) callconv(.c) u32 {
+    if (valid_prev == 0) return 1;
+    return @min(slot_diff, 20);
+}

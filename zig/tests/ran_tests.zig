@@ -1539,3 +1539,18 @@ test "M11 PUSCH TPMI select four layers four ports" {
     try std.testing.expectEqual(@as(u32, 0), info.layers[3].tpmi);
     try std.testing.expectApproxEqAbs(@as(f32, 3.345492), info.layers[3].avg_sinr_db, 0.05);
 }
+
+test "M11 RAN C ABI struct layout static checks" {
+    try std.testing.expectEqual(@as(usize, 24), @sizeOf(ran.QosMapping));
+    try std.testing.expectEqual(@as(usize, 4), @offsetOf(ran.QosMapping, "priority"));
+    try std.testing.expectEqual(@as(usize, 8), @offsetOf(ran.QosMapping, "packet_delay_budget_ms"));
+    try std.testing.expectEqual(@as(usize, 16), @offsetOf(ran.QosMapping, "average_window_ms"));
+    try std.testing.expectEqual(@as(usize, 22), @offsetOf(ran.QosMapping, "max_data_burst_volume"));
+    try std.testing.expectEqual(@as(usize, 36), @sizeOf(ran.UlschResult));
+    try std.testing.expectEqual(@as(usize, 32), @offsetOf(ran.UlschResult, "nof_dc_overlap_bits"));
+    try std.testing.expectEqual(@as(usize, 44), @sizeOf(ran.TddConfig));
+    try std.testing.expectEqual(@as(usize, 20), @offsetOf(ran.TddConfig, "has_p2"));
+    try std.testing.expectEqual(@as(usize, 40), @offsetOf(ran.TddConfig, "p2_ul_symbols"));
+    try std.testing.expectEqual(@as(usize, 12), @sizeOf(ran.DciField));
+    try std.testing.expectEqual(@as(usize, 8), @offsetOf(ran.DciField, "present"));
+}

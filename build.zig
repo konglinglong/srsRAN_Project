@@ -202,14 +202,14 @@ pub fn build(b: *std.Build) void {
     const run_config_tests = b.addRunArtifact(config_tests);
 
     const tbs_mod = b.addModule("tbs", .{
-        .root_source_file = b.path("zig/ran/tbs.zig"),
+        .root_source_file = b.path("zig/shared/tbs.zig"),
         .target = target,
         .optimize = optimize,
         .pic = true,
     });
 
     const tbs_test_impl_mod = b.createModule(.{
-        .root_source_file = b.path("zig/ran/tbs.zig"),
+        .root_source_file = b.path("zig/shared/tbs.zig"),
         .target = target,
         .optimize = test_optimize,
         .pic = true,
@@ -579,6 +579,25 @@ pub fn build(b: *std.Build) void {
     cpp_smoke_run.setCwd(b.path("."));
     cpp_smoke_run.step.dependOn(&cpp_smoke_compile.step);
 
+    const cpp_abi_layout_compile = b.addSystemCommand(&.{
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wl,-z,noexecstack",
+        "-I",
+    });
+    cpp_abi_layout_compile.addDirectoryArg(b.path("include"));
+    cpp_abi_layout_compile.addFileArg(b.path("zig/tests/cpp_abi_layout_smoke.cpp"));
+    cpp_abi_layout_compile.addArgs(&.{ "-o", "zig-out/bin/zig_abi_layout_smoke" });
+    cpp_abi_layout_compile.setCwd(b.path("."));
+    cpp_abi_layout_compile.step.dependOn(&mkdir_out.step);
+
+    const cpp_abi_layout_run = b.addSystemCommand(&.{"zig-out/bin/zig_abi_layout_smoke"});
+    cpp_abi_layout_run.setCwd(b.path("."));
+    cpp_abi_layout_run.step.dependOn(&cpp_abi_layout_compile.step);
+
     const test_step = b.step("test", "Run Zig, C++ ABI smoke, and CMake srsvec tests");
     test_step.dependOn(&fmt_cmd.step);
     test_step.dependOn(&run_srsvec_tests.step);
@@ -596,6 +615,7 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&run_radio_tests.step);
     test_step.dependOn(&run_apps_tests.step);
     test_step.dependOn(&cpp_smoke_run.step);
+    test_step.dependOn(&cpp_abi_layout_run.step);
 
     const test_fast_step = b.step("test-fast", "Run Zig tests and C++ ABI smoke without CMake reconfiguration");
     test_fast_step.dependOn(&fmt_cmd.step);
@@ -614,6 +634,7 @@ pub fn build(b: *std.Build) void {
     test_fast_step.dependOn(&run_radio_tests.step);
     test_fast_step.dependOn(&run_apps_tests.step);
     test_fast_step.dependOn(&cpp_smoke_run.step);
+    test_fast_step.dependOn(&cpp_abi_layout_run.step);
 
     const test_cpp_step = b.step("test-cpp", "Run the existing C++ srsvec test against the Zig implementation");
 

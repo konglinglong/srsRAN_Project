@@ -457,3 +457,18 @@ test "M11 MAC DL-SCH PDU encoder helpers" {
     try std.testing.expectEqual(@as(u8, 0), buf[17]);
     try std.testing.expectEqual(@as(u8, 0), buf[19]);
 }
+
+test "M11 MAC C ABI struct layout static checks" {
+    try std.testing.expectEqual(@as(usize, 24), @sizeOf(mac.MacUlSubpduParseZig));
+    try std.testing.expectEqual(@as(usize, 0), @offsetOf(mac.MacUlSubpduParseZig, "lcid"));
+    try std.testing.expectEqual(@as(usize, 12), @offsetOf(mac.MacUlSubpduParseZig, "payload_length"));
+    try std.testing.expectEqual(@as(usize, 20), @offsetOf(mac.MacUlSubpduParseZig, "f_bit"));
+    try std.testing.expectEqual(@as(usize, 16), @sizeOf(mac.MacDlSduEncoderPlan));
+    try std.testing.expectEqual(@as(usize, 12), @offsetOf(mac.MacDlSduEncoderPlan, "payload_offset"));
+    try std.testing.expectEqual(@as(usize, 36), @sizeOf(mac.RarUlGrantZig));
+    try std.testing.expectEqual(@as(usize, 24), @offsetOf(mac.RarUlGrantZig, "tpc"));
+    try std.testing.expectEqual(@as(usize, 24), @sizeOf(mac.PucchDefaultResourceZig));
+    try std.testing.expectEqual(@as(usize, 16), @offsetOf(mac.PucchDefaultResourceZig, "cs_indexes"));
+    try std.testing.expectEqual(@as(usize, 8), @sizeOf(mac.PrbsTbs));
+    try std.testing.expectEqual(@as(usize, 4), @offsetOf(mac.PrbsTbs, "tbs_bytes"));
+}
