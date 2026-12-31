@@ -21,6 +21,9 @@
  */
 
 #include "port_channel_estimator_helpers.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "port_channel_estimator_average_impl.h"
 #include "srsran/srsvec/conversion.h"
 #include "srsran/srsvec/convolution.h"
@@ -224,7 +227,11 @@ void srsran::apply_fd_smoothing(span<cf_t>                                   enl
           enlarged_pilots_in.subspan(MAX_V_PILOTS, enlarged_pilots_in.size() - 2 * MAX_V_PILOTS);
       // Create virtual pilots.
       unsigned nof_v_pilots = std::min<unsigned>(MAX_V_PILOTS, rc.rc_filter.size() / 2);
+#ifdef SRSRAN_USE_ZIG_PHY
+      if (srsran_phy_zig_p4_eq_f64(static_cast<double>(nof_rb), static_cast<double>(1)) != 0) {
+#else
       if (nof_rb == 1) {
+#endif
         nof_v_pilots = pilots_lse.size() / nof_rb;
       }
       span<cf_t> enlarged_pilots =

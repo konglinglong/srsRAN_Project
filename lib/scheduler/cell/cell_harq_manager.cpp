@@ -21,6 +21,9 @@
  */
 
 #include "cell_harq_manager.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/scheduler/resource_grid_util.h"
 #include "srsran/scheduler/result/pdsch_info.h"
 #include "srsran/scheduler/result/pusch_info.h"
@@ -89,7 +92,14 @@ public:
 
 protected:
   unsigned get_current_index(slot_point sl) const { return mod(sl.to_uint()); }
-  unsigned mod(unsigned idx) const { return idx % history.size(); }
+  unsigned mod(unsigned idx) const
+  {
+#ifdef SRSRAN_USE_ZIG_MAC
+    return srsran_mac_zig_p4_harq_mod(idx, static_cast<uint32_t>(history.size()));
+#else
+    return idx % history.size();
+#endif
+  }
 
   cell_harq_repository<IsDl>&              harq_pool;
   unsigned                                 ntn_cs_koffset;

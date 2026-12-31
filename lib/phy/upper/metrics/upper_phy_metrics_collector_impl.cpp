@@ -21,12 +21,19 @@
  */
 
 #include "upper_phy_metrics_collector_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 using namespace srsran;
 
 void upper_phy_metrics_collector_impl::collect_metrics(upper_phy_metrics& metrics)
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((last_timestamp == std::chrono::time_point<std::chrono::high_resolution_clock>()) ? 1 : 0)) != 0) {
+#else
   if (last_timestamp == std::chrono::time_point<std::chrono::high_resolution_clock>()) {
+#endif
     last_timestamp         = std::chrono::high_resolution_clock::now();
     metrics.metrics_period = {};
     return;

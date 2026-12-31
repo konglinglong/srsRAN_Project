@@ -21,6 +21,9 @@
  */
 
 #include "logging_error_notifier_decorator.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "decorator_helpers/error_notifier_dummy.h"
 #include "message_loggers.h"
 
@@ -38,7 +41,13 @@ void logging_error_notifier_decorator::on_error_indication(const error_indicatio
 {
   log_error_indication(msg, sector_id, logger);
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(notifier) != 0) {
+    notifier->on_error_indication(msg);
+  }
+#else
   notifier->on_error_indication(msg);
+#endif
 }
 
 void logging_error_notifier_decorator::set_error_message_notifier(error_message_notifier& error_notifier)

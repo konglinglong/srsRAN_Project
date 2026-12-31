@@ -21,6 +21,9 @@
  */
 
 #include "srs.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 using namespace srsran;
 using namespace fapi_adaptor;
@@ -65,5 +68,11 @@ void srsran::fapi_adaptor::convert_srs_fapi_to_phy(uplink_pdu_slot_repository::s
   // Fill the antenna port indices starting from 0.
   static_vector<unsigned, srs_constants::max_nof_rx_ports> ports(nof_rx_antennas);
   std::iota(ports.begin(), ports.end(), 0);
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(&ports) != 0) {
+    pdu.config.ports.assign(ports.begin(), ports.end());
+  }
+#else
   pdu.config.ports.assign(ports.begin(), ports.end());
+#endif
 }

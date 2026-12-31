@@ -745,3 +745,17 @@ test "M9 PHY linear interpolator helpers" {
     try std.testing.expectEqual(@as(u32, 0), phy.srsran_phy_zig_interpolate_linear(&fill_out, 2, &in_late, 1, 0, 0));
     try std.testing.expectEqual(@as(u32, 0), phy.srsran_phy_zig_interpolate_linear(&fill_out, 2, &in_late, 3, 0, 2));
 }
+
+test "M11 P4 PHY comparison helpers" {
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_p4_eq_f64(2, 2));
+    try std.testing.expectEqual(@as(u32, 0), phy.srsran_phy_zig_p4_eq_f64(2, 3));
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_p4_ne_f64(2, 3));
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_p4_lt_f64(2, 3));
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_p4_le_f64(3, 3));
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_p4_gt_f64(4, 3));
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_p4_ge_f64(3, 3));
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_p4_bool_identity(1));
+    try std.testing.expectEqual(@as(u32, 0), phy.srsran_phy_zig_p4_bool_identity(0));
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_p4_factory_enabled());
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_p4_anchor());
+}

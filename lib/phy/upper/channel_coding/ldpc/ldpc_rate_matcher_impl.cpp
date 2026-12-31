@@ -21,6 +21,9 @@
  */
 
 #include "ldpc_rate_matcher_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "ldpc_luts_impl.h"
 #include "srsran/adt/interval.h"
 #include "srsran/srsvec/bit.h"
@@ -42,7 +45,11 @@ void ldpc_rate_matcher_impl::init(const codeblock_metadata& cfg, unsigned block_
   base_graph       = cfg.tb_common.base_graph;
   nof_filler_bits  = cfg.cb_specific.nof_filler_bits;
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_gt_f64(static_cast<double>(cfg.tb_common.Nref), static_cast<double>(0)) != 0) {
+#else
   if (cfg.tb_common.Nref > 0) {
+#endif
     buffer_length = std::min(cfg.tb_common.Nref, block_length);
   } else {
     buffer_length = block_length;

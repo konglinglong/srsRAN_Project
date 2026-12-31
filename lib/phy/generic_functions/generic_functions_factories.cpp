@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/generic_functions/generic_functions_factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "dft_processor_generic_impl.h"
 #include "srsran/support/cpu_features.h"
 #include "srsran/support/error_handling.h"
@@ -43,7 +46,11 @@ public:
   std::unique_ptr<dft_processor> create(const dft_processor::configuration& config) override
   {
     std::unique_ptr<dft_processor_generic_impl> dft = std::make_unique<dft_processor_generic_impl>(config);
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity((!dft->is_valid()) ? 1 : 0) != 0) {
+#else
     if (!dft->is_valid()) {
+#endif
       return nullptr;
     }
     return dft;

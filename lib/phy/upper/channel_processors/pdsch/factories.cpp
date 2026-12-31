@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/upper/channel_processors/pdsch/factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "logging_pdsch_processor_decorator.h"
 #include "pdsch_block_processor_hw_impl.h"
 #include "pdsch_block_processor_impl.h"
@@ -227,7 +230,11 @@ public:
 
   std::shared_ptr<pdsch_processor_flexible_impl::pdsch_block_processor_pool> create()
   {
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(static_cast<double>((!pool) ? 1 : 0)) != 0) {
+#else
     if (!pool) {
+#endif
       // Create vector of PDSCH block processors.
       std::vector<std::unique_ptr<pdsch_block_processor>> instances(nof_concurrent_threads);
       std::generate(instances.begin(), instances.end(), [this]() { return block_processor_factory->create(); });

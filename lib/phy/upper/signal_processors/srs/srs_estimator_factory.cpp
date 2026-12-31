@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/upper/signal_processors/srs/srs_estimator_factory.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "logging_srs_estimator_decorator.h"
 #include "srs_estimator_generic_impl.h"
 #include "srs_estimator_pool.h"
@@ -79,7 +82,11 @@ public:
   // See interface for documentation.
   std::unique_ptr<srs_estimator> create() override
   {
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(static_cast<double>((!pool) ? 1 : 0)) != 0) {
+#else
     if (!pool) {
+#endif
       std::vector<std::unique_ptr<srs_estimator>> estimators(nof_concurrent_threads);
 
       for (auto& estimator : estimators) {

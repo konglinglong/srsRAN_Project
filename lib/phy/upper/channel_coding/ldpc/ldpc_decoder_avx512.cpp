@@ -24,10 +24,18 @@
 /// \brief LDPC decoder - definition of the AVX512-optimized implementation.
 
 #include "ldpc_decoder_avx512.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "avx512_support.h"
 #include "ldpc_graph_impl.h"
 #include "srsran/srsvec/circ_shift.h"
 #include "srsran/srsvec/copy.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+namespace {
+[[maybe_unused]] const uint32_t srsran_phy_p4_anchor_value = srsran_phy_zig_p4_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 using namespace srsran::ldpc;

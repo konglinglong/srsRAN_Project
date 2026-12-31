@@ -21,6 +21,9 @@
  */
 
 #include "port_channel_estimator_average_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "port_channel_estimator_helpers.h"
 #include "srsran/phy/constants.h"
 #include "srsran/phy/support/re_buffer.h"
@@ -319,7 +322,11 @@ void port_channel_estimator_average_impl::compute_hop(const srsran::resource_gri
     }
 
     unsigned hop_offset = 0;
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_eq_f64(static_cast<double>(hop), static_cast<double>(1)) != 0) {
+#else
     if (hop == 1) {
+#endif
       hop_offset = pilots.size().nof_symbols - nof_dmrs_symbols;
     }
 

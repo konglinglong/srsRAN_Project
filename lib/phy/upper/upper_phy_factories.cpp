@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/upper/upper_phy_factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "downlink_processor_multi_executor_impl.h"
 #include "downlink_processor_pool_impl.h"
 #include "metrics/upper_phy_metrics_collector_impl.h"
@@ -621,7 +624,11 @@ create_ul_processor_factory(const upper_phy_factory_configuration& config,
   report_fatal_error_if_not(prach_factory, "Invalid PRACH detector factory.");
 
   // Create PRACH detector pool factory if more than one thread is used.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_gt_f64(static_cast<double>(dependencies.executors.prach_executor.max_concurrency), static_cast<double>(1)) != 0) {
+#else
   if (dependencies.executors.prach_executor.max_concurrency > 1) {
+#endif
     prach_factory = create_prach_detector_pool_factory(std::move(prach_factory),
                                                        dependencies.executors.prach_executor.max_concurrency);
     report_fatal_error_if_not(prach_factory, "Invalid PRACH detector pool factory.");

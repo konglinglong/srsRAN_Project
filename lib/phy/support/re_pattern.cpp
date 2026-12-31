@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/support/re_pattern.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 using namespace srsran;
 
@@ -40,7 +43,11 @@ void re_pattern::get_inclusion_mask(bounded_bitset<MAX_RB * NRE>& mask, unsigned
     unsigned i_re_begin = i_crb_lowest * NRE;
     unsigned i_re_end   = std::min(NRE * (i_crb_highest + 1), static_cast<unsigned>(mask.size()));
 
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_lt_f64(static_cast<double>(i_re_begin), static_cast<double>(mask.size())) != 0) {
+#else
     if (i_re_begin < mask.size()) {
+#endif
       mask.fill(i_re_begin, i_re_end, true);
     }
 

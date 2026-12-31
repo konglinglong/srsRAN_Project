@@ -21,6 +21,9 @@
  */
 
 #include "downlink_processor_baseband_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/gateways/baseband/buffer/baseband_gateway_buffer_writer_view.h"
 #include "srsran/instrumentation/traces/ru_traces.h"
 #include "srsran/phy/lower/lower_phy_baseband_metrics.h"
@@ -65,7 +68,11 @@ downlink_processor_baseband_impl::downlink_processor_baseband_impl(
 static void fill_zeros(baseband_gateway_buffer_writer& buffer, const baseband_gateway_transmitter_metadata& md)
 {
   // If discontinuous mode is disabled, fill the non-processed regions with zeros and report full buffer metadata.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((md.is_empty) ? 1 : 0)) != 0) {
+#else
   if (md.is_empty) {
+#endif
     for (unsigned i_channel = 0, i_channel_end = buffer.get_nof_channels(); i_channel != i_channel_end; ++i_channel) {
       srsvec::zero(buffer.get_channel_buffer(i_channel));
     }

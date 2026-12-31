@@ -21,6 +21,9 @@
  */
 
 #include "pusch_processor_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "pusch_decoder_buffer_dummy.h"
 #include "pusch_processor_notifier_adaptor.h"
 #include "pusch_processor_validator_impl.h"
@@ -77,7 +80,11 @@ public:
     unsigned nof_csi_part_2_bits = uci_part2_get_size(part1, csi_part2_size);
 
     // Skip if the number of CSI Part 2 bits is zero.
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_eq_f64(static_cast<double>(nof_csi_part_2_bits), static_cast<double>(0)) != 0) {
+#else
     if (nof_csi_part_2_bits == 0) {
+#endif
       return;
     }
 

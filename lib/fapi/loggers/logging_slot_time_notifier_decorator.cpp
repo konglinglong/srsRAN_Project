@@ -21,6 +21,9 @@
  */
 
 #include "logging_slot_time_notifier_decorator.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "decorator_helpers/slot_time_notifier_dummy.h"
 #include "message_loggers.h"
 
@@ -39,7 +42,13 @@ void logging_slot_time_notifier_decorator::on_slot_indication(const slot_indicat
 {
   log_slot_indication(msg, sector_id, logger);
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(notifier) != 0) {
+    notifier->on_slot_indication(msg);
+  }
+#else
   notifier->on_slot_indication(msg);
+#endif
 }
 
 void logging_slot_time_notifier_decorator::set_slot_time_message_notifier(slot_time_message_notifier& time_notifier)

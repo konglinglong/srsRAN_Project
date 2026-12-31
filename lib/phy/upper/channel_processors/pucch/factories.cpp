@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/upper/channel_processors/pucch/factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "logging_pucch_processor_decorator.h"
 #include "pucch_demodulator_impl.h"
 #include "pucch_detector_format0.h"
@@ -156,7 +159,11 @@ public:
 
   std::unique_ptr<pucch_processor> create() override
   {
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(static_cast<double>((!processors) ? 1 : 0)) != 0) {
+#else
     if (!processors) {
+#endif
       std::vector<std::unique_ptr<pucch_processor>> instances(nof_concurrent_threads);
       std::generate(instances.begin(), instances.end(), [this]() { return factory->create(); });
       processors = std::make_shared<pucch_processor_pool::processor_pool>(instances);

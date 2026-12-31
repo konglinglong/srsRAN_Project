@@ -21,6 +21,9 @@
  */
 
 #include "phy_fapi_fastpath_adaptor_impl.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/support/srsran_assert.h"
 
 using namespace srsran;
@@ -35,7 +38,11 @@ phy_fapi_fastpath_adaptor_impl::phy_fapi_fastpath_adaptor_impl(
 
 phy_fapi_sector_fastpath_adaptor& phy_fapi_fastpath_adaptor_impl::get_sector_adaptor(unsigned cell_id)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  srsran_assert(srsran_fapi_zig_p4_index_exceeds(cell_id, static_cast<uint32_t>(sector_adaptors.size())) == 0,
+#else
   srsran_assert(cell_id < sector_adaptors.size(),
+#endif
                 "Invalid cell identifier '{}'. Valid cell id range '[0-{})'",
                 cell_id,
                 sector_adaptors.size());

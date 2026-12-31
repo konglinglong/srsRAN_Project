@@ -21,6 +21,9 @@
  */
 
 #include "ldpc_encoder_neon.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "neon_support.h"
 #include "srsran/srsvec/binary.h"
 #include "srsran/srsvec/bit.h"
@@ -41,7 +44,11 @@ ldpc_encoder_neon::strategy_method ldpc_encoder_neon::select_hr_strategy(ldpc_ba
                                                                          uint8_t              current_ls_index,
                                                                          unsigned             node_size_neon)
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>(node_size_neon), static_cast<double>(NODE_SIZE_NEON_PH)) != 0) {
+#else
   if (node_size_neon != NODE_SIZE_NEON_PH) {
+#endif
     return select_hr_strategy<NODE_SIZE_NEON_PH - 1>(current_bg, current_ls_index, node_size_neon);
   }
 

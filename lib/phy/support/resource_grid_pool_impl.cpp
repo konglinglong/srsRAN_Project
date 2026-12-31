@@ -21,6 +21,9 @@
  */
 
 #include "resource_grid_pool_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/instrumentation/traces/du_traces.h"
 #include "srsran/phy/support/resource_grid.h"
 #include "srsran/phy/support/resource_grid_context.h"
@@ -68,7 +71,11 @@ void resource_grid_pool_wrapper::release()
 void resource_grid_pool_wrapper::notify_release_scope()
 {
   // Skip zeroing if the grid is empty.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(grid->get_reader().is_empty() ? 1 : 0) != 0) {
+#else
   if (grid->get_reader().is_empty()) {
+#endif
     release();
     return;
   }

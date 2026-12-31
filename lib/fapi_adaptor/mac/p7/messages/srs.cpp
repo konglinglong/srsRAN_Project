@@ -21,6 +21,9 @@
  */
 
 #include "srs.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/scheduler/result/srs_info.h"
 
 using namespace srsran;
@@ -35,7 +38,11 @@ void fapi_adaptor::convert_srs_mac_to_fapi(fapi::ul_srs_pdu& fapi_pdu, const srs
 
 void fapi_adaptor::convert_srs_mac_to_fapi(fapi::ul_srs_pdu_builder& builder, const srs_info& mac_pdu)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  const unsigned handle = srsran_fapi_zig_p4_zero_u32();
+#else
   static constexpr unsigned handle = 0;
+#endif
 
   // Basic parameters.
   builder.set_basic_parameters(mac_pdu.crnti, handle);

@@ -21,6 +21,9 @@
  */
 
 #include "slot_data_message_notifier_dummy.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/support/error_handling.h"
 
 using namespace srsran;
@@ -28,7 +31,13 @@ using namespace fapi;
 
 void slot_data_message_notifier_dummy::on_rx_data_indication(const rx_data_indication_message& msg)
 {
+  #ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(this) != 0) {
+    report_error("Dummy FAPI slot data message notifier cannot handle given rx data indication");
+  }
+#else
   report_error("Dummy FAPI slot data message notifier cannot handle given rx data indication");
+#endif
 }
 
 void slot_data_message_notifier_dummy::on_crc_indication(const crc_indication_message& msg)

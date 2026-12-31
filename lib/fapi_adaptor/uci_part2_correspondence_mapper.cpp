@@ -21,6 +21,9 @@
  */
 
 #include "srsran/fapi_adaptor/uci_part2_correspondence_mapper.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "uci_part2_mapper_functions.h"
 #include "srsran/ran/csi_report/csi_report_configuration.h"
 
@@ -41,7 +44,11 @@ uci_part2_correspondence_mapper::map(const csi_report_configuration& csi_report)
                                                       static_cast<unsigned>(csi_report.quantities));
 
   srsran_assert(
+#ifdef SRSRAN_USE_ZIG_FAPI
+      srsran_fapi_zig_p4_index_exceeds(index, static_cast<uint32_t>(correspondence_map.size())) == 0,
+#else
       index < correspondence_map.size(),
+#endif
       "Invalid UCI Part2 correspondence calculated index, index value is '{}' while map size has '{}' entries",
       index,
       correspondence_map.size());

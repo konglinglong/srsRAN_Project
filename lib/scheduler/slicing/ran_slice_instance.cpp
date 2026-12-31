@@ -21,6 +21,9 @@
  */
 
 #include "ran_slice_instance.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 
@@ -52,13 +55,23 @@ void ran_slice_instance::slot_indication(slot_point slot_tx)
   static constexpr float exp_avg_coeff = 0.1;
 
   // Recompute rate of DL allocation for slice and clear PDSCH RB count in previous slot.
+#ifdef SRSRAN_USE_ZIG_MAC
+  avg_pdsch_rbs_per_slot =
+      srsran_mac_zig_p4_ema_update(avg_pdsch_rbs_per_slot, static_cast<float>(pdsch_rb_count), exp_avg_coeff);
+#else
   avg_pdsch_rbs_per_slot += exp_avg_coeff * (pdsch_rb_count - avg_pdsch_rbs_per_slot);
+#endif
   pdsch_rb_count = 0;
 
   // Recompute rate of UL allocation for slice and clear PUSCH RB count in previous slot.
   auto& pusch_slot_to_clear =
       pusch_rb_count_per_slot[(slot_tx + min_k2 - 1).to_uint() % pusch_rb_count_per_slot.size()];
+#ifdef SRSRAN_USE_ZIG_MAC
+  avg_pusch_rbs_per_slot =
+      srsran_mac_zig_p4_ema_update(avg_pusch_rbs_per_slot, static_cast<float>(pusch_slot_to_clear), exp_avg_coeff);
+#else
   avg_pusch_rbs_per_slot += exp_avg_coeff * (pusch_slot_to_clear - avg_pusch_rbs_per_slot);
+#endif
   pusch_slot_to_clear = 0;
 
   // Reset last alloc slot if the difference becomes too large, to avoid ambiguity.

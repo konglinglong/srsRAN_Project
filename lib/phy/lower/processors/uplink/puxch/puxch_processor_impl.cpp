@@ -21,6 +21,9 @@
  */
 
 #include "puxch_processor_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/lower/lower_phy_rx_symbol_context.h"
 #include "srsran/phy/support/resource_grid_context.h"
 #include "srsran/phy/support/resource_grid_writer.h"
@@ -34,7 +37,11 @@ bool puxch_processor_impl::process_symbol(const baseband_gateway_buffer_reader& 
   srsran_assert(notifier != nullptr, "Notifier has not been connected.");
 
   // Check if the slot has changed.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>(context.slot.to_uint()), static_cast<double>(current_slot.to_uint())) != 0) {
+#else
   if (context.slot != current_slot) {
+#endif
     // Update slot.
     current_slot = context.slot;
 

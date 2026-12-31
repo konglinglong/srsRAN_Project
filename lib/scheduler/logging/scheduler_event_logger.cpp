@@ -21,6 +21,9 @@
  */
 
 #include "scheduler_event_logger.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/ran/csi_report/csi_report_formatters.h"
 #include "srsran/ran/pusch/pusch_tpmi_formatter.h"
 #include "srsran/support/format/fmt_to_c_str.h"
@@ -32,7 +35,12 @@ scheduler_event_logger::scheduler_event_logger(du_cell_index_t cell_index_, pci_
   cell_index(cell_index_),
   pci(pci_),
   logger(srslog::fetch_basic_logger("SCHED")),
+#ifdef SRSRAN_USE_ZIG_MAC
+  mode(static_cast<mode_t>(srsran_mac_zig_p4_event_log_mode(logger.debug.enabled() ? 1 : 0,
+                                                            logger.info.enabled() ? 1 : 0)))
+#else
   mode(logger.debug.enabled() ? mode_t::debug : (logger.info.enabled() ? mode_t::info : mode_t::none))
+#endif
 {
   if (mode == debug) {
     fmt::format_to(std::back_inserter(fmtbuf), "\n- Cell creation: idx={} pci={}", fmt::underlying(cell_index), pci);

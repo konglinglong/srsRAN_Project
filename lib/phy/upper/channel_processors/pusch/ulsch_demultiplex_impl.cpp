@@ -21,6 +21,9 @@
  */
 
 #include "ulsch_demultiplex_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/upper/channel_processors/pusch/pusch_decoder_buffer.h"
 #include "srsran/ran/dmrs.h"
 #include "srsran/ran/pusch/pusch_constants.h"
@@ -82,7 +85,11 @@ re_set_select(const ulsch_demultiplex_impl::re_set_type& re_set, unsigned d, uns
     int found = re_set.find_lowest(startpos, re_set.size());
     srsran_assert(found >= 0, "It must always find a true.");
 
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_eq_f64(static_cast<double>(d_count % d), static_cast<double>(0)) != 0) {
+#else
     if (d_count % d == 0) {
+#endif
       result.set(found);
       ++count;
     }

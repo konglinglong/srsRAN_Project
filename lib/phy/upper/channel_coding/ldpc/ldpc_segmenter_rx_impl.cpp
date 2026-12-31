@@ -21,6 +21,9 @@
  */
 
 #include "ldpc_segmenter_rx_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/upper/channel_coding/ldpc/ldpc.h"
 #include "srsran/phy/upper/codeblock_metadata.h"
 #include "srsran/srsvec/bit.h"
@@ -68,7 +71,11 @@ void ldpc_segmenter_rx_impl::segment(static_vector<described_rx_codeblock, MAX_N
 
   params.nof_segments    = ldpc::compute_nof_codeblocks(tbs_bits, params.base_graph);
   params.nof_tb_bits_out = params.nof_tb_bits_in;
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_gt_f64(static_cast<double>(params.nof_segments), static_cast<double>(1)) != 0) {
+#else
   if (params.nof_segments > 1) {
+#endif
     params.nof_tb_bits_out += units::bits(params.nof_segments * SEG_CRC_LENGTH.value());
   }
   params.lifting_size   = compute_lifting_size(tbs_bits, params.base_graph, params.nof_segments);

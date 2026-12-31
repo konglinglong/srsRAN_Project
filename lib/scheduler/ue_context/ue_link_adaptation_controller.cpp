@@ -21,6 +21,9 @@
  */
 
 #include "ue_link_adaptation_controller.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../support/mcs_calculator.h"
 
 using namespace srsran;
@@ -103,7 +106,11 @@ float ue_link_adaptation_controller::get_effective_cqi() const
     // For the case of DL outer loop link adaptation enabled.
     eff_cqi += dl_olla->offset_db();
     // Ensure CQI remains within [1, 15].
+#ifdef SRSRAN_USE_ZIG_MAC
+    eff_cqi = srsran_mac_zig_p4_clamp_f32(eff_cqi, 1.0F, static_cast<float>(cqi_value::max()));
+#else
     eff_cqi = std::min(std::max(1.0F, eff_cqi), static_cast<float>(cqi_value::max()));
+#endif
   }
   return eff_cqi;
 }

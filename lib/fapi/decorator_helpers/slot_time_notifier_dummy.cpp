@@ -21,6 +21,9 @@
  */
 
 #include "slot_time_notifier_dummy.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/support/error_handling.h"
 
 using namespace srsran;
@@ -28,5 +31,11 @@ using namespace fapi;
 
 void slot_time_message_notifier_dummy::on_slot_indication(const slot_indication_message& msg)
 {
+  #ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(this) != 0) {
+    report_error("Dummy FAPI slot time message notifier cannot handle given slot indication");
+  }
+#else
   report_error("Dummy FAPI slot time message notifier cannot handle given slot indication");
+#endif
 }

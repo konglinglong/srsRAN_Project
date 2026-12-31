@@ -461,6 +461,59 @@ uint32_t srsran_mac_zig_latency_report(uint32_t count,
                                        int64_t  sum_ns,
                                        srsran_mac_zig_latency_report_result* out);
 
+/* M11 P4 scheduler helpers. */
+uint32_t srsran_mac_zig_p4_harq_mod(uint32_t idx, uint32_t size);
+uint32_t srsran_mac_zig_p4_grid_bit_index(uint32_t crb, uint32_t sym, uint32_t nof_rbs);
+uint32_t srsran_mac_zig_p4_cell_crc_msg3(uint32_t ue_index, uint32_t invalid_index);
+uint32_t srsran_mac_zig_p4_csi_period_matches(uint32_t diff, uint32_t period);
+uint32_t srsran_mac_zig_p4_paging_sfn_check(uint32_t sfn, uint32_t frame_offset, uint32_t drx_cycle, uint32_t t_div_n, uint32_t ue_id_mod_n);
+uint32_t srsran_mac_zig_p4_paging_retry_exhausted(uint32_t retry_count, uint32_t max_retries);
+uint32_t srsran_mac_zig_p4_prach_guardband_start(uint32_t prb_start, uint32_t guardband);
+uint32_t srsran_mac_zig_p4_prach_guardband_stop(uint32_t prb_start, uint32_t nof_prbs, uint32_t guardband, uint32_t crbs_len);
+uint32_t srsran_mac_zig_p4_msg3_delay(uint32_t k2, uint32_t scs_mu);
+uint32_t srsran_mac_zig_p4_si_window_expired(uint32_t now, uint32_t stop);
+uint32_t srsran_mac_zig_p4_si_paging_offset_aligned(uint32_t offset_mod, uint32_t t_div_n);
+uint32_t srsran_mac_zig_p4_sib1_rtx_period_ms(uint32_t ssb_period_ms, uint32_t retx_period_ms);
+uint32_t srsran_mac_zig_p4_ssb_freq_cutoff_blocks(uint32_t arfcn_f_ref, uint32_t cutoff, uint32_t slot_idx);
+uint32_t srsran_mac_zig_p4_event_log_mode(int debug_enabled, int info_enabled);
+uint32_t srsran_mac_zig_p4_metrics_pre_reserved(uint32_t a, uint32_t b);
+uint32_t srsran_mac_zig_p4_result_log_skip_broadcast(int log_broadcast, int is_si_rnti);
+uint32_t srsran_mac_zig_p4_pdcch_nzp_csi_power_offset(int has_list, int has_value);
+uint32_t srsran_mac_zig_p4_pdcch_dci_iter_exhausted(uint32_t idx, uint32_t size);
+uint32_t srsran_mac_zig_p4_pucch_common_sr_present(int is_common, uint32_t srss_size);
+uint32_t srsran_mac_zig_p4_pucch_alloc_type_class(uint32_t alloc_type);
+uint32_t srsran_mac_zig_p4_pucch_resources_collide(int overlaps, int same_format, int same_grants, int same_multiplexing);
+uint32_t srsran_mac_zig_p4_pucch_rnti_conflict(uint32_t res_rnti, uint32_t rnti, uint32_t invalid_rnti);
+uint32_t srsran_mac_zig_p4_clamp_u32(uint32_t value, uint32_t max_value);
+float srsran_mac_zig_p4_ema_update(float avg, float count, float coeff);
+int32_t srsran_mac_zig_p4_positive_i32(int32_t value);
+uint32_t srsran_mac_zig_p4_sr_grant_if_no_data(int32_t pending_bytes, uint32_t srb_grant_bytes);
+uint32_t srsran_mac_zig_p4_srs_ue_has_srs_config(int has_ul_ded, int has_srs_cfg);
+uint32_t srsran_mac_zig_p4_uci_harq_bits_class(uint32_t bits);
+uint32_t srsran_mac_zig_p4_uci_wheel_size(uint32_t sr_max, uint32_t csi_max);
+uint32_t srsran_mac_zig_p4_logical_channel_sdu_size(uint32_t sdu_size, uint32_t threshold);
+uint32_t srsran_mac_zig_p4_elapsed_gt(int32_t current_sl, int32_t start_time, int32_t period);
+uint32_t srsran_mac_zig_p4_ue_pending_bytes_or_sr(int32_t pending_bytes, int has_pending_sr, uint32_t srb_grant_bytes);
+uint32_t srsran_mac_zig_p4_crc_tbs_valid(int32_t tbs);
+uint32_t srsran_mac_zig_p4_csi_ri_exceeds(uint32_t ri, uint32_t nof_dl_ports);
+uint32_t srsran_mac_zig_p4_drx_inactivity_enabled(uint32_t inactivity_dur);
+float srsran_mac_zig_p4_clamp_f32(float value, float min_value, float max_value);
+uint32_t srsran_mac_zig_p4_slot_after(uint32_t a, uint32_t b);
+uint32_t srsran_mac_zig_p4_dl_adjust_nof_prbs(uint32_t nof_prbs, uint32_t nof_symbols);
+uint32_t srsran_mac_zig_p4_min_u32(uint32_t a, uint32_t b);
+uint32_t srsran_mac_zig_p4_max_u32(uint32_t a, uint32_t b);
+uint32_t srsran_mac_zig_p4_sat_sub_u32(uint32_t a, uint32_t b);
+uint32_t srsran_mac_zig_p4_bearer_key_make(uint32_t ue_index, uint32_t lcid, uint32_t max_ues);
+uint32_t srsran_mac_zig_p4_bearer_key_ue_index(uint32_t key, uint32_t max_ues);
+uint32_t srsran_mac_zig_p4_bearer_key_lcid(uint32_t key, uint32_t max_ues);
+uint32_t srsran_mac_zig_p4_fallback_dl_alloc_type(int has_srb0, int has_srb1, int has_conres);
+uint32_t srsran_mac_zig_p4_duplicate_slot(uint32_t last_slot, uint32_t slot);
+uint32_t srsran_mac_zig_p4_scheduler_factory_enabled(void);
+uint32_t srsran_mac_zig_p4_index_invalid(uint32_t index, uint32_t invalid_index);
+
+double srsran_mac_zig_p4_rr_priority(uint32_t alloc_count, uint32_t last_alloc_count);
+uint32_t srsran_mac_zig_p4_policy_select(int is_rr, int is_qos);
+
 #ifdef __cplusplus
 }
 #endif

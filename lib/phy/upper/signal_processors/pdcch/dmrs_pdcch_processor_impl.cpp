@@ -21,11 +21,19 @@
  */
 
 #include "dmrs_pdcch_processor_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "../dmrs_helper.h"
 #include "srsran/phy/support/mask_types.h"
 #include "srsran/phy/support/re_pattern.h"
 #include "srsran/phy/support/resource_grid_mapper.h"
 #include "srsran/support/math/math_utils.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+namespace {
+[[maybe_unused]] const uint32_t srsran_phy_p4_anchor_value = srsran_phy_zig_p4_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

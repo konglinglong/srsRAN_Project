@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/generic_functions/precoding/precoding_factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "channel_precoder_generic.h"
 #include "srsran/support/cpu_features.h"
 
@@ -47,7 +50,11 @@ public:
     bool supports_avx512 = cpu_supports_feature(cpu_feature::avx512f) && cpu_supports_feature(cpu_feature::avx512bw);
     bool supports_avx2   = cpu_supports_feature(cpu_feature::avx2);
     bool supports_fma    = cpu_supports_feature(cpu_feature::fma);
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(static_cast<double>((((precoder_type == "avx512") || (precoder_type == "auto")) && supports_avx512) ? 1 : 0)) != 0) {
+#else
     if (((precoder_type == "avx512") || (precoder_type == "auto")) && supports_avx512) {
+#endif
       return std::make_unique<channel_precoder_avx512>();
     }
     if (((precoder_type == "avx2") || (precoder_type == "auto")) && supports_avx2 && supports_fma) {

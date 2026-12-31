@@ -21,6 +21,9 @@
  */
 
 #include "rx_buffer_pool_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "rx_buffer_impl.h"
 #include "srsran/phy/upper/rx_buffer_pool.h"
 #include "srsran/phy/upper/trx_buffer_identifier.h"
@@ -46,7 +49,11 @@ rx_buffer_pool_impl::reserve(slot_point slot, trx_buffer_identifier id, unsigned
 
   // Find an available buffer if no buffer was found with the same identifier if new data is true, otherwise return an
   // invalid buffer.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity((id_found == identifiers.end()) ? 1 : 0) != 0) {
+#else
   if (id_found == identifiers.end()) {
+#endif
     if (new_data) {
       id_found = std::find(identifiers.begin(), identifiers.end(), trx_buffer_identifier::invalid());
     } else {

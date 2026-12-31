@@ -33,6 +33,9 @@
 //    uint8_t get_lifting_index(lifting_size_t ls) {...}
 //    const BG_edge_matrix_t* get_edge_matrix(ldpc_base_graph_type bg)
 #include "ldpc_luts_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "ldpc_graph_impl.h"
 #include "srsran/support/srsran_assert.h"
 #include <array>
@@ -4529,7 +4532,11 @@ BG_matrix_t srsran::ldpc::get_graph(ldpc_base_graph_type bg, lifting_size_t ls)
 
   unsigned nof_BG_check_nodes    = BG1_M;
   unsigned nof_BG_var_nodes_full = BG1_N_FULL;
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((bg == ldpc_base_graph_type::BG2) ? 1 : 0)) != 0) {
+#else
   if (bg == ldpc_base_graph_type::BG2) {
+#endif
     nof_BG_check_nodes    = BG2_M;
     nof_BG_var_nodes_full = BG2_N_FULL;
   }

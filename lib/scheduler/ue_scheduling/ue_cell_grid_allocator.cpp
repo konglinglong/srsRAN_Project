@@ -21,6 +21,9 @@
  */
 
 #include "ue_cell_grid_allocator.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../support/dci_builder.h"
 #include "../ue_context/ue_drx_controller.h"
 #include "grant_params_selector.h"
@@ -106,10 +109,18 @@ ue_cell_grid_allocator::alloc_dl_pdcch(const ue_cell& ue_cc, const search_space_
     // CORESET, stop attempting to allocate new PDCCHs in the slot.
     unsigned nof_cces_left = ss_info.coreset->get_nof_cces();
     for (const auto& dl_pdcch : pdcch_alloc.result.dl.dl_pdcchs) {
+#ifdef SRSRAN_USE_ZIG_MAC
+      nof_cces_left = srsran_mac_zig_p4_sat_sub_u32(nof_cces_left, static_cast<uint32_t>(to_nof_cces(dl_pdcch.ctx.cces.aggr_lvl)));
+#else
       nof_cces_left -= std::min(nof_cces_left, to_nof_cces(dl_pdcch.ctx.cces.aggr_lvl));
+#endif
     }
     for (const auto& ul_pdcch : pdcch_alloc.result.dl.ul_pdcchs) {
+#ifdef SRSRAN_USE_ZIG_MAC
+      nof_cces_left = srsran_mac_zig_p4_sat_sub_u32(nof_cces_left, static_cast<uint32_t>(to_nof_cces(ul_pdcch.ctx.cces.aggr_lvl)));
+#else
       nof_cces_left -= std::min(nof_cces_left, to_nof_cces(ul_pdcch.ctx.cces.aggr_lvl));
+#endif
     }
     return make_unexpected(nof_cces_left == 0 ? alloc_status::skip_slot : alloc_status::skip_ue);
   }

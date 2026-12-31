@@ -21,7 +21,15 @@
  */
 
 #include "srsran/phy/lower/lower_phy_factory.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "lower_phy_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+namespace {
+[[maybe_unused]] const uint32_t srsran_phy_p4_anchor_value = srsran_phy_zig_p4_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

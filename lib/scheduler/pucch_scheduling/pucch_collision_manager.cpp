@@ -21,6 +21,9 @@
  */
 
 #include "pucch_collision_manager.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../support/pucch/pucch_default_resource.h"
 #include "srsran/adt/bounded_bitset.h"
 #include "srsran/adt/expected.h"
@@ -119,6 +122,13 @@ static detail::resource_info make_ded_resource_info(const pucch_resource& res, c
 /// Checks if two PUCCH resources collide.
 static bool do_resources_collide(const detail::resource_info& res1, const detail::resource_info& res2)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_p4_pucch_resources_collide(
+             res1.grants.overlaps(res2.grants) ? 1 : 0,
+             res1.format == res2.format ? 1 : 0,
+             res1.grants == res2.grants ? 1 : 0,
+             res1.multiplexing_index == res2.multiplexing_index ? 1 : 0) != 0;
+#else
   if (not res1.grants.overlaps(res2.grants)) {
     // Resources that do not overlap in time and frequency do not collide.
     return false;
@@ -137,6 +147,7 @@ static bool do_resources_collide(const detail::resource_info& res1, const detail
   // Resources with the same format and time/frequency grants only collide if they have the same multiplexing index.
   // Note: resources with Format 2/3 always collide as they are not multiplexed (multiplexing index is always 0).
   return res1.multiplexing_index == res2.multiplexing_index;
+#endif
 }
 
 namespace {

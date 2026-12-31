@@ -21,6 +21,9 @@
  */
 
 #include "pdcch.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/fapi_adaptor/precoding_matrix_mapper.h"
 
 using namespace srsran;
@@ -50,7 +53,12 @@ static freq_resource_bitmap calculate_coreset0_freq_res_bitmap(const coreset_con
 {
   freq_resource_bitmap freq_bitmap_coreset0(pdcch_constants::MAX_NOF_FREQ_RESOURCES);
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  unsigned num_bits = srsran_fapi_zig_p4_div_u32(coreset_cfg.coreset0_crbs().length(),
+                                                  pdcch_constants::NOF_RB_PER_FREQ_RESOURCE);
+#else
   unsigned num_bits = coreset_cfg.coreset0_crbs().length() / pdcch_constants::NOF_RB_PER_FREQ_RESOURCE;
+#endif
   freq_bitmap_coreset0.fill(0, num_bits);
 
   return freq_bitmap_coreset0;

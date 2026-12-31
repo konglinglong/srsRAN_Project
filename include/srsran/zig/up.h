@@ -196,6 +196,20 @@ uint32_t srsran_up_zig_rohc_profile_bitmap_valid(uint32_t bitmap);
 uint32_t srsran_up_zig_rohc_profile_is_enabled(uint32_t bitmap, uint32_t profile_index);
 uint32_t srsran_up_zig_rohc_profile_set(uint32_t bitmap, uint32_t profile_index, int enable);
 
+/* M11 P4 UP (PDCP/RLC) migration helpers. */
+uint32_t srsran_up_zig_pdcp_factory_nof_crypto_workers(uint32_t max_nof_crypto_workers);
+uint32_t srsran_up_zig_pdcp_metrics_should_report(int same_report, uint32_t tx_counter, uint32_t rx_counter);
+uint32_t srsran_up_zig_pdcp_pdu_dc_mask(void);
+uint32_t srsran_up_zig_rlc_mode_class(uint32_t mode);
+uint32_t srsran_up_zig_rlc_metrics_should_report(uint32_t lower_counter, uint32_t higher_counter, uint32_t rx_high_counter);
+uint32_t srsran_up_zig_rlc_tm_rx_sdu_length(uint32_t pdu_len);
+uint32_t srsran_up_zig_rlc_tm_tx_sdu_fits(uint32_t sdu_len, uint32_t grant_len);
+uint32_t srsran_up_zig_rlc_tm_tx_sdu_empty(uint32_t buf_len);
+uint32_t srsran_up_zig_rlc_am_pdu_empty(uint32_t buf_len);
+uint32_t srsran_up_zig_rlc_am_has_payload(uint32_t buf_len, uint32_t header_len);
+uint32_t srsran_up_zig_rlc_am_poll_requested(uint32_t poll_bit);
+uint32_t srsran_up_zig_rlc_am_status_needed(int status_changed, int status_requested);
+
 #ifdef __cplusplus
 }
 #endif

@@ -21,6 +21,9 @@
  */
 
 #include "dft_processor_ci16_avx2.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include <immintrin.h>
 
 using namespace srsran;
@@ -301,7 +304,11 @@ private:
 template <unsigned THIS_SIZE>
 std::unique_ptr<dft_processor_ci16> create_dft_ci16_avx2(unsigned dft_size, dft_processor_ci16::direction direction)
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_eq_f64(static_cast<double>(dft_size), static_cast<double>(THIS_SIZE)) != 0) {
+#else
   if (dft_size == THIS_SIZE) {
+#endif
     if (direction == dft_processor_ci16::direction::direct) {
       return std::make_unique<dft_processor_ci16_avx2_impl<THIS_SIZE, -1>>();
     } else {

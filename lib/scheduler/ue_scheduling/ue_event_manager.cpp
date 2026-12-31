@@ -21,6 +21,9 @@
  */
 
 #include "ue_event_manager.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../logging/scheduler_event_logger.h"
 #include "../logging/scheduler_metrics_handler.h"
 #include "../srs/srs_scheduler.h"
@@ -39,9 +42,30 @@ class ue_cell_event_manager::ue_dl_buffer_occupancy_manager final : public sched
   using bearer_key                        = uint32_t;
   static constexpr size_t NOF_BEARER_KEYS = MAX_NOF_DU_UES * MAX_NOF_RB_LCIDS;
 
-  static bearer_key    get_bearer_key(du_ue_index_t ue_index, lcid_t lcid) { return lcid * MAX_NOF_DU_UES + ue_index; }
-  static du_ue_index_t get_ue_index(bearer_key key) { return to_du_ue_index(key % MAX_NOF_DU_UES); }
-  static lcid_t        get_lcid(bearer_key key) { return uint_to_lcid(key / MAX_NOF_DU_UES); }
+  static bearer_key get_bearer_key(du_ue_index_t ue_index, lcid_t lcid)
+  {
+#ifdef SRSRAN_USE_ZIG_MAC
+    return srsran_mac_zig_p4_bearer_key_make(static_cast<uint32_t>(ue_index), static_cast<uint32_t>(lcid), MAX_NOF_DU_UES);
+#else
+    return lcid * MAX_NOF_DU_UES + ue_index;
+#endif
+  }
+  static du_ue_index_t get_ue_index(bearer_key key)
+  {
+#ifdef SRSRAN_USE_ZIG_MAC
+    return to_du_ue_index(static_cast<uint16_t>(srsran_mac_zig_p4_bearer_key_ue_index(key, MAX_NOF_DU_UES)));
+#else
+    return to_du_ue_index(key % MAX_NOF_DU_UES);
+#endif
+  }
+  static lcid_t get_lcid(bearer_key key)
+  {
+#ifdef SRSRAN_USE_ZIG_MAC
+    return uint_to_lcid(static_cast<uint8_t>(srsran_mac_zig_p4_bearer_key_lcid(key, MAX_NOF_DU_UES)));
+#else
+    return uint_to_lcid(key / MAX_NOF_DU_UES);
+#endif
+  }
 
 public:
   ue_dl_buffer_occupancy_manager(ue_cell_event_manager& parent_) : parent(parent_), pending_evs(NOF_BEARER_KEYS)

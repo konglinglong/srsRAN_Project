@@ -21,6 +21,9 @@
  */
 
 #include "pusch_decoder_empty_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/upper/channel_coding/ldpc/ldpc.h"
 #include "srsran/phy/upper/channel_processors/pusch/pusch_decoder_notifier.h"
 #include "srsran/phy/upper/channel_processors/pusch/pusch_decoder_result.h"
@@ -95,7 +98,11 @@ void pusch_decoder_empty_impl::decoder_buffer_impl::on_end_softbits()
   result.tb_crc_ok            = false;
 
   // Reset rate matching data if it a new transmission.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((is_new_data) ? 1 : 0)) != 0) {
+#else
   if (is_new_data) {
+#endif
     for (unsigned i_cb = 0; i_cb != nof_codeblocks; ++i_cb) {
       srsvec::zero(rm_buffer->get_codeblock_soft_bits(i_cb, codeblock_size.value()));
     }

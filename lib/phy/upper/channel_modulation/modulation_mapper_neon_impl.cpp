@@ -21,6 +21,9 @@
  */
 
 #include "modulation_mapper_neon_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include <arm_neon.h>
 
 using namespace srsran;
@@ -192,7 +195,11 @@ void modulation_mapper_neon_impl::modulate(span<cf_t> symbols, const bit_buffer&
 
 float modulation_mapper_neon_impl::modulate(span<ci8_t> symbols, const bit_buffer& input, modulation_scheme scheme)
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((scheme == modulation_scheme::QAM256) ? 1 : 0)) != 0) {
+#else
   if (scheme == modulation_scheme::QAM256) {
+#endif
     return modulate_qam256(symbols, input);
   }
 

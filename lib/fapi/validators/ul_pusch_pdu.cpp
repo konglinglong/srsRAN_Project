@@ -21,6 +21,9 @@
  */
 
 #include "ul_pusch_pdu.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "field_checkers.h"
 #include "srsran/fapi/messages/ul_tti_request.h"
 #include "srsran/fapi/validator_report.h"
@@ -82,6 +85,11 @@ static bool validate_cyclic_prefix(unsigned value, validator_report& report)
 /// Validates the QAM modulation order property of the PUSCH PDU, as per SCF-222 v4.0 Section 3.4.3.2.
 static bool validate_qam_mod_order(unsigned value, bool transform_precoding, validator_report& report)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_pusch_dmrs_symbols_valid(value, transform_precoding ? 1 : 0) != 0) {
+    return true;
+  }
+#else
   if (value == 2U || value == 4U || value == 6U || value == 8U) {
     return true;
   }
@@ -89,6 +97,7 @@ static bool validate_qam_mod_order(unsigned value, bool transform_precoding, val
   if (transform_precoding && value == 1U) {
     return true;
   }
+#endif
 
   report.append(value, "QAM modulation order", msg_type, pdu_type);
 

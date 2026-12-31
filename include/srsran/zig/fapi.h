@@ -274,6 +274,39 @@ struct srsran_fapi_zig_pucch_mac_config {
 void srsran_fapi_zig_convert_pucch_mac_to_fapi(const struct srsran_fapi_zig_pucch_mac_config* in,
                                                struct srsran_fapi_zig_pucch_mac_config* out);
 
+/* M11 P4 FAPI/FAPI-adaptor helpers. */
+uint32_t srsran_fapi_zig_p4_decorator_mode(int has_bufferer, int has_logging);
+uint32_t srsran_fapi_zig_p4_ptr_valid(const void* ptr);
+uint32_t srsran_fapi_zig_p4_factory_enabled(void);
+uint32_t srsran_fapi_zig_p4_nonzero_u32(uint32_t value);
+float srsran_fapi_zig_p4_sinr_to_db(uint32_t sinr);
+float srsran_fapi_zig_p4_rsrp_to_dbm(int32_t rsrp);
+float srsran_fapi_zig_p4_rssi_to_dbm(int32_t rssi);
+uint32_t srsran_fapi_zig_p4_slots_ahead_ns(uint32_t nof_slots, uint32_t slots_per_subframe);
+uint32_t srsran_fapi_zig_p4_csi_start_rb_aligned(uint32_t value);
+uint32_t srsran_fapi_zig_p4_reg_bundle_size_valid(int interleaved, uint32_t duration, uint32_t value);
+uint32_t srsran_fapi_zig_p4_pdsch_dmrs_add_pos_valid(uint32_t value);
+uint32_t srsran_fapi_zig_p4_or_flags(int a, int b);
+uint32_t srsran_fapi_zig_p4_prach_start_preamble_linked(uint32_t value, uint32_t linked_value);
+uint32_t srsran_fapi_zig_p4_pusch_dmrs_symbols_valid(uint32_t value, int transform_precoding);
+uint32_t srsran_fapi_zig_p4_srs_comb_size_valid(uint32_t value);
+uint32_t srsran_fapi_zig_p4_pdsch_cw_is_first(uint32_t cw_index);
+uint32_t srsran_fapi_zig_p4_csi_type_supported(int is_nzp, int is_zp);
+float srsran_fapi_zig_p4_prs_power_offset_or_zero(int has_value, float value);
+uint32_t srsran_fapi_zig_p4_precoding_ports_case(uint32_t nof_ports);
+uint32_t srsran_fapi_zig_p4_index_exceeds(uint32_t index, uint32_t size);
+uint32_t srsran_fapi_zig_p4_next_offset(uint32_t offset);
+uint32_t srsran_fapi_zig_p4_add_offset(uint32_t offset, uint32_t index);
+uint32_t srsran_fapi_zig_p4_ta_is_negative(float ta_seconds);
+
+/* M11 P4 FAPI additional helpers. */
+uint32_t srsran_fapi_zig_p4_slot_diff_above_ahead(int32_t difference, uint32_t nof_slots_ahead);
+uint32_t srsran_fapi_zig_p4_slot_diff_current_or_past(int32_t difference);
+uint32_t srsran_fapi_zig_p4_eq_u32(uint32_t a, uint32_t b);
+uint32_t srsran_fapi_zig_p4_zero_u32(void);
+uint32_t srsran_fapi_zig_p4_div_u32(uint32_t a, uint32_t b);
+float srsran_fapi_zig_p4_snr_to_db(int32_t snr);
+
 #ifdef __cplusplus
 }
 #endif

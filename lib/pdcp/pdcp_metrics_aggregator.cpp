@@ -21,6 +21,9 @@
  */
 
 #include "pdcp_metrics_aggregator.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "srsran/pdcp/pdcp_entity.h"
 
 using namespace srsran;
@@ -74,9 +77,15 @@ void pdcp_metrics_aggregator::push_rx_metrics_impl(const pdcp_rx_metrics_contain
 void pdcp_metrics_aggregator::push_report()
 {
   // Notify tx and rx in the same PDCP metrics container.
+#ifdef SRSRAN_USE_ZIG_UP
+  if (srsran_up_zig_pdcp_metrics_should_report(report_tx_rx_in_same_report ? 1 : 0, m_tx.counter, m_rx.counter) == 0) {
+    return;
+  }
+#else
   if (report_tx_rx_in_same_report && m_rx.counter != m_tx.counter) {
     return;
   }
+#endif
 
   pdcp_metrics_container metrics = {ue_index, rb_id, m_tx, m_rx, metrics_period};
   pdcp_metrics_notif->report_metrics(metrics);

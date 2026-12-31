@@ -21,6 +21,9 @@
  */
 
 #include "pucch_allocator_helpers.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../support/sched_result_helpers.h"
 #include "srsran/ran/pucch/pucch_configuration.h"
 #include "srsran/ran/pucch/pucch_info.h"
@@ -56,7 +59,11 @@ bool srsran::check_ul_collisions(span<const grant_info>    grants,
                                  const cell_configuration& cell_cfg,
                                  bool                      is_common)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_p4_pucch_common_sr_present(is_common ? 1 : 0, static_cast<uint32_t>(result.srss.size())) != 0) {
+#else
   if (is_common and not result.srss.empty()) {
+#endif
     // [Implementation defined] Since we configure SRS to occupy the whole band, common PUCCH resources will
     // always collide with SRS grants.
     // TODO: refine this check once we restrict SRS to not collide with common PUCCH resources.

@@ -21,6 +21,9 @@
  */
 
 #include "demodulation_mapper_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "demodulation_mapper_qam16.h"
 #include "demodulation_mapper_qam256.h"
 #include "demodulation_mapper_qam64.h"
@@ -33,7 +36,11 @@ using namespace srsran;
 static log_likelihood_ratio demod_BPSK_symbol(cf_t z, float noise_var, float range_limit)
 {
   // Note: "noise_var > 0" is false also when "noise_var" is NaN.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((!(noise_var > 0)) ? 1 : 0)) != 0) {
+#else
   if (!(noise_var > 0)) {
+#endif
     return 0;
   }
   float l_value = 2.0F * M_SQRT2f32 * (std::real(z) + std::imag(z)) / noise_var;

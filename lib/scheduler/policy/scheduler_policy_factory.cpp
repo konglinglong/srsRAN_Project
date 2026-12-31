@@ -21,6 +21,9 @@
  */
 
 #include "scheduler_policy_factory.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "scheduler_time_qos.h"
 #include "scheduler_time_rr.h"
 
@@ -29,6 +32,18 @@ using namespace srsran;
 std::unique_ptr<scheduler_policy> srsran::create_scheduler_strategy(const scheduler_ue_expert_config& expert_cfg_,
                                                                     du_cell_index_t                   cell_index)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  switch (srsran_mac_zig_p4_policy_select(
+      std::holds_alternative<time_rr_scheduler_config>(expert_cfg_.policy_cfg) ? 1 : 0,
+      std::holds_alternative<time_qos_scheduler_config>(expert_cfg_.policy_cfg) ? 1 : 0)) {
+    case 0:
+      return std::make_unique<scheduler_time_rr>(expert_cfg_);
+    case 1:
+      return std::make_unique<scheduler_time_qos>(expert_cfg_, cell_index);
+    default:
+      return nullptr;
+  }
+#else
   if (std::holds_alternative<time_rr_scheduler_config>(expert_cfg_.policy_cfg)) {
     return std::make_unique<scheduler_time_rr>(expert_cfg_);
   }
@@ -36,4 +51,5 @@ std::unique_ptr<scheduler_policy> srsran::create_scheduler_strategy(const schedu
     return std::make_unique<scheduler_time_qos>(expert_cfg_, cell_index);
   }
   return nullptr;
+#endif
 }

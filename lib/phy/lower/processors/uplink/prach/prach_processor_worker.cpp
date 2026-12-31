@@ -21,6 +21,9 @@
  */
 
 #include "prach_processor_worker.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/gateways/baseband/buffer/baseband_gateway_buffer_reader_view.h"
 #include "srsran/instrumentation/traces/ru_traces.h"
 #include "srsran/ran/prach/prach_preamble_information.h"
@@ -46,7 +49,11 @@ void prach_processor_worker::run_state_wait(const baseband_gateway_buffer_reader
   }
 
   // Ignore symbol if the sector and port do not match with the prach_context.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>(context.sector), static_cast<double>(prach_context.sector)) != 0) {
+#else
   if (context.sector != prach_context.sector) {
+#endif
     return;
   }
 

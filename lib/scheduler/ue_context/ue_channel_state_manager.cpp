@@ -21,6 +21,9 @@
  */
 
 #include "ue_channel_state_manager.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/srslog/srslog.h"
 
 using namespace srsran;
@@ -54,7 +57,11 @@ bool ue_channel_state_manager::handle_csi_report(const csi_report_data& csi_repo
 
   // Update recommended number of layers based on RI.
   if (csi_report.ri.has_value()) {
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_p4_csi_ri_exceeds(static_cast<uint32_t>(csi_report.ri.value().to_uint()), nof_dl_ports) != 0) {
+#else
     if (csi_report.ri.value() > nof_dl_ports) {
+#endif
       return false;
     }
     recommended_dl_layers = csi_report.ri.value().to_uint();

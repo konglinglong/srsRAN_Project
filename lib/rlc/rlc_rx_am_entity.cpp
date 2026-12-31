@@ -21,6 +21,9 @@
  */
 
 #include "rlc_rx_am_entity.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "srsran/adt/scope_exit.h"
 #include "srsran/instrumentation/traces/up_traces.h"
 
@@ -95,7 +98,11 @@ void rlc_rx_am_entity::handle_pdu(byte_buffer_slice buf)
 {
   trace_point rx_tp = up_tracer.now();
   metrics.metrics_add_pdus(1, buf.length());
+#ifdef SRSRAN_USE_ZIG_UP
+  if (srsran_up_zig_rlc_am_pdu_empty(static_cast<uint32_t>(buf.length())) != 0) {
+#else
   if (buf.empty()) {
+#endif
     logger.log_warning("Dropped empty PDU.");
     return;
   }
@@ -130,6 +137,18 @@ void rlc_rx_am_entity::handle_data_pdu(byte_buffer_slice buf)
   auto on_function_exit = make_scope_exit([&]() {
     logger.log_debug(
         "Post-processing for AMD PDU: status_changed={} status_requested={}", status_changed, status_requested);
+#ifdef SRSRAN_USE_ZIG_UP
+    const bool needs_status = srsran_up_zig_rlc_am_status_needed(status_changed ? 1 : 0, status_requested ? 1 : 0) != 0;
+    if (needs_status) {
+      refresh_status_report();
+    }
+    if (status_requested) {
+      do_status.store(true, std::memory_order_relaxed);
+    }
+    if (needs_status) {
+      notify_status_report_changed();
+    }
+#else
     if (status_changed || status_requested) {
       refresh_status_report();
     }
@@ -139,6 +158,7 @@ void rlc_rx_am_entity::handle_data_pdu(byte_buffer_slice buf)
     if (status_changed || status_requested) {
       notify_status_report_changed();
     }
+#endif
   });
 
   rlc_am_pdu_header header = {};
@@ -151,7 +171,11 @@ void rlc_rx_am_entity::handle_data_pdu(byte_buffer_slice buf)
 
   // length check: there must be at least one payload byte
   size_t header_len = header.get_packed_size();
+#ifdef SRSRAN_USE_ZIG_UP
+  if (srsran_up_zig_rlc_am_has_payload(static_cast<uint32_t>(buf.length()), static_cast<uint32_t>(header_len)) == 0) {
+#else
   if (buf.length() <= header_len) {
+#endif
     logger.log_warning("Dropped malformed PDU without payload. pdu_len={} header_len={}", buf.length(), header_len);
     return;
   }
@@ -166,7 +190,11 @@ void rlc_rx_am_entity::handle_data_pdu(byte_buffer_slice buf)
   // Also, we do this before discarding duplicate SDUs/SDU segments
   // because t-PollRetransmit may transmit a PDU that was already
   // received.
+#ifdef SRSRAN_USE_ZIG_UP
+  if (srsran_up_zig_rlc_am_poll_requested(header.p) != 0) {
+#else
   if (header.p != 0U) {
+#endif
     logger.log_debug("Status report requested via polling bit.");
     status_requested = true;
   }

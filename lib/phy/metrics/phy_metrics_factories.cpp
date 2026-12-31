@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/metrics/phy_metrics_factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "phy_metrics_channel_equalizer_decorator.h"
 #include "phy_metrics_channel_precoder_decorator.h"
 #include "phy_metrics_crc_calculator_decorator.h"
@@ -42,6 +45,11 @@
 #include "phy_metrics_time_alignment_estimator_decorator.h"
 #include "phy_metrics_transform_precoder_decorator.h"
 #include "phy_metrics_ulsch_demultiplex_decorator.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+namespace {
+[[maybe_unused]] const uint32_t srsran_phy_p4_anchor_value = srsran_phy_zig_p4_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

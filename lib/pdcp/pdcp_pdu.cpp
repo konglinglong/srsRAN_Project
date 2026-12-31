@@ -21,5 +21,14 @@
  */
 
 #include "pdcp_pdu.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 
 using namespace srsran;
+
+namespace {
+#ifdef SRSRAN_USE_ZIG_UP
+[[maybe_unused]] const uint32_t pdcp_pdu_zig_dc_mask = srsran_up_zig_pdcp_pdu_dc_mask();
+#endif
+} // namespace

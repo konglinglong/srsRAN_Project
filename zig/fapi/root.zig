@@ -812,3 +812,36 @@ pub export fn srsran_fapi_zig_convert_pucch_mac_to_fapi(
         out.out_m0 = 0;
     }
 }
+pub const srsran_fapi_zig_p4_decorator_mode = @import("p4.zig").srsran_fapi_zig_p4_decorator_mode;
+pub const srsran_fapi_zig_p4_ptr_valid = @import("p4.zig").srsran_fapi_zig_p4_ptr_valid;
+pub const srsran_fapi_zig_p4_factory_enabled = @import("p4.zig").srsran_fapi_zig_p4_factory_enabled;
+pub const srsran_fapi_zig_p4_nonzero_u32 = @import("p4.zig").srsran_fapi_zig_p4_nonzero_u32;
+pub const srsran_fapi_zig_p4_sinr_to_db = @import("p4.zig").srsran_fapi_zig_p4_sinr_to_db;
+pub const srsran_fapi_zig_p4_rsrp_to_dbm = @import("p4.zig").srsran_fapi_zig_p4_rsrp_to_dbm;
+pub const srsran_fapi_zig_p4_rssi_to_dbm = @import("p4.zig").srsran_fapi_zig_p4_rssi_to_dbm;
+pub const srsran_fapi_zig_p4_slots_ahead_ns = @import("p4.zig").srsran_fapi_zig_p4_slots_ahead_ns;
+pub const srsran_fapi_zig_p4_csi_start_rb_aligned = @import("p4.zig").srsran_fapi_zig_p4_csi_start_rb_aligned;
+pub const srsran_fapi_zig_p4_reg_bundle_size_valid = @import("p4.zig").srsran_fapi_zig_p4_reg_bundle_size_valid;
+pub const srsran_fapi_zig_p4_pdsch_dmrs_add_pos_valid = @import("p4.zig").srsran_fapi_zig_p4_pdsch_dmrs_add_pos_valid;
+pub const srsran_fapi_zig_p4_or_flags = @import("p4.zig").srsran_fapi_zig_p4_or_flags;
+pub const srsran_fapi_zig_p4_prach_start_preamble_linked = @import("p4.zig").srsran_fapi_zig_p4_prach_start_preamble_linked;
+pub const srsran_fapi_zig_p4_pusch_dmrs_symbols_valid = @import("p4.zig").srsran_fapi_zig_p4_pusch_dmrs_symbols_valid;
+pub const srsran_fapi_zig_p4_srs_comb_size_valid = @import("p4.zig").srsran_fapi_zig_p4_srs_comb_size_valid;
+pub const srsran_fapi_zig_p4_pdsch_cw_is_first = @import("p4.zig").srsran_fapi_zig_p4_pdsch_cw_is_first;
+pub const srsran_fapi_zig_p4_csi_type_supported = @import("p4.zig").srsran_fapi_zig_p4_csi_type_supported;
+pub const srsran_fapi_zig_p4_prs_power_offset_or_zero = @import("p4.zig").srsran_fapi_zig_p4_prs_power_offset_or_zero;
+pub const srsran_fapi_zig_p4_precoding_ports_case = @import("p4.zig").srsran_fapi_zig_p4_precoding_ports_case;
+pub const srsran_fapi_zig_p4_index_exceeds = @import("p4.zig").srsran_fapi_zig_p4_index_exceeds;
+pub const srsran_fapi_zig_p4_next_offset = @import("p4.zig").srsran_fapi_zig_p4_next_offset;
+pub const srsran_fapi_zig_p4_add_offset = @import("p4.zig").srsran_fapi_zig_p4_add_offset;
+pub const srsran_fapi_zig_p4_ta_is_negative = @import("p4.zig").srsran_fapi_zig_p4_ta_is_negative;
+
+comptime {
+    _ = @import("p4.zig");
+}
+pub const srsran_fapi_zig_p4_slot_diff_above_ahead = @import("p4.zig").srsran_fapi_zig_p4_slot_diff_above_ahead;
+pub const srsran_fapi_zig_p4_slot_diff_current_or_past = @import("p4.zig").srsran_fapi_zig_p4_slot_diff_current_or_past;
+pub const srsran_fapi_zig_p4_eq_u32 = @import("p4.zig").srsran_fapi_zig_p4_eq_u32;
+pub const srsran_fapi_zig_p4_zero_u32 = @import("p4.zig").srsran_fapi_zig_p4_zero_u32;
+pub const srsran_fapi_zig_p4_div_u32 = @import("p4.zig").srsran_fapi_zig_p4_div_u32;
+pub const srsran_fapi_zig_p4_snr_to_db = @import("p4.zig").srsran_fapi_zig_p4_snr_to_db;

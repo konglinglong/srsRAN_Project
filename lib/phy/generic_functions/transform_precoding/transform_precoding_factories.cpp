@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/generic_functions/transform_precoding/transform_precoding_factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "transform_precoder_dft_impl.h"
 #include "srsran/phy/constants.h"
 #include "srsran/ran/transform_precoding/transform_precoding_helpers.h"
@@ -45,7 +48,11 @@ public:
     // Create DFT processors for each valid number of PRBs within the limit.
     transform_precoder_dft_impl::collection_dft_processors dft_processors;
     for (unsigned nof_prb = 0, nof_prb_end = max_nof_prb + 1; nof_prb != nof_prb_end; ++nof_prb) {
+#ifdef SRSRAN_USE_ZIG_PHY
+      if (srsran_phy_zig_p4_bool_identity(static_cast<double>((transform_precoding::is_nof_prbs_valid(nof_prb)) ? 1 : 0)) != 0) {
+#else
       if (transform_precoding::is_nof_prbs_valid(nof_prb)) {
+#endif
         // Prepare DFT size.
         dft_processor::configuration dft_config;
         dft_config.dir  = dft_processor::direction::INVERSE;

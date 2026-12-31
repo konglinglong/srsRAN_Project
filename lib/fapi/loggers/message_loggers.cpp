@@ -21,6 +21,9 @@
  */
 
 #include "message_loggers.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/fapi/messages/crc_indication.h"
 #include "srsran/fapi/messages/dl_tti_request.h"
 #include "srsran/fapi/messages/error_indication.h"
@@ -60,13 +63,21 @@ void srsran::fapi::log_error_indication(const error_indication_message& msg,
 /// Converts the given FAPI CRC SINR to dB as per SCF-222 v4.0 section 3.4.8.
 static float to_crc_ul_sinr(int sinr)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_sinr_to_db(sinr);
+#else
   return static_cast<float>(sinr) * 0.002F;
+#endif
 }
 
 /// Converts the given FAPI CRC RSRP to dB as per SCF-222 v4.0 section 3.4.8.
 static float to_crc_ul_rsrp(unsigned rsrp)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_rsrp_to_dbm(static_cast<int32_t>(rsrp));
+#else
   return static_cast<float>(static_cast<int>(rsrp) - 1280) * 0.1F;
+#endif
 }
 
 void srsran::fapi::log_crc_indication(const crc_indication_message& msg,
@@ -203,19 +214,31 @@ void srsran::fapi::log_dl_tti_request(const dl_tti_request_message& msg,
 /// Converts the given FAPI RACH occasion RSSI to dB as per SCF-222 v4.0 section 3.4.11.
 static float to_rach_rssi_dB(int fapi_rssi)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_rssi_to_dbm(static_cast<int32_t>(fapi_rssi));
+#else
   return (fapi_rssi - 140000) * 0.001F;
+#endif
 }
 
 /// Converts the given FAPI RACH preamble power to dB as per SCF-222 v4.0 section 3.4.11.
 static float to_rach_preamble_power_dB(int fapi_power)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_rssi_to_dbm(static_cast<int32_t>(fapi_power));
+#else
   return static_cast<float>(fapi_power - 140000) * 0.001F;
+#endif
 }
 
 /// Converts the given FAPI RACH preamble SNR to dB as per SCF-222 v4.0 section 3.4.11.
 static float to_rach_preamble_snr_dB(int fapi_snr)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_snr_to_db(static_cast<int32_t>(fapi_snr));
+#else
   return (fapi_snr - 128) * 0.5F;
+#endif
 }
 
 void srsran::fapi::log_rach_indication(const rach_indication_message& msg,

@@ -21,6 +21,9 @@
  */
 
 #include "crc_calculator_clmul_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "immintrin.h"
 #include "srsran/srsvec/copy.h"
 #include "srsran/srsvec/zero.h"
@@ -117,7 +120,11 @@ static inline uint32_t crc32_calc_pclmulqdq(span<const uint8_t> data, const crc_
   const __m128i swap = _mm_setr_epi32(0x0c0d0e0f, 0x08090a0b, 0x04050607, 0x00010203);
 
   // Folding all data into single 16 byte data block.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_le_f64(static_cast<double>(data_len), static_cast<double>(16)) != 0) {
+#else
   if (data_len <= 16) {
+#endif
     // Data block fits into 16 byte block:
     // - adjust data block, and
     // - 4 least significant bytes need to be zero.

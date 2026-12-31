@@ -21,6 +21,9 @@
  */
 
 #include "ue.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../support/dmrs_helpers.h"
 #include "srsran/srslog/srslog.h"
 
@@ -223,5 +226,10 @@ unsigned ue::pending_ul_newtx_bytes() const
   }
 
   // If there are no pending bytes, check if a SR is pending.
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_p4_ue_pending_bytes_or_sr(
+      static_cast<int32_t>(pending_bytes), lc_ch_mgr.has_pending_sr() ? 1 : 0, SR_GRANT_BYTES);
+#else
   return pending_bytes > 0 ? pending_bytes : (lc_ch_mgr.has_pending_sr() ? SR_GRANT_BYTES : 0);
+#endif
 }

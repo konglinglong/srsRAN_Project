@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/upper/channel_coding/channel_coding_factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "crc_calculator_generic_impl.h"
 #include "crc_calculator_lut_impl.h"
 #include "ldpc/ldpc_decoder_generic.h"
@@ -68,7 +71,11 @@ public:
   std::unique_ptr<crc_calculator> create(crc_generator_poly poly) override
   {
     // Use generic factory if the order is 6 bits or explicitly set to generic.
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(static_cast<double>(((poly == crc_generator_poly::CRC6) || (type == "generic")) ? 1 : 0)) != 0) {
+#else
     if ((poly == crc_generator_poly::CRC6) || (type == "generic")) {
+#endif
       return std::make_unique<crc_calculator_generic_impl>(poly);
     }
 

@@ -21,9 +21,17 @@
  */
 
 #include "srsran/phy/upper/signal_processors/ssb/factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "dmrs_pbch_processor_impl.h"
 #include "pss_processor_impl.h"
 #include "sss_processor_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+namespace {
+[[maybe_unused]] const uint32_t srsran_phy_p4_anchor_value = srsran_phy_zig_p4_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

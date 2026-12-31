@@ -21,6 +21,9 @@
  */
 
 #include "mac_to_fapi_fastpath_translator.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "messages/pdcch.h"
 #include "messages/pdsch.h"
 #include "messages/prach.h"
@@ -295,7 +298,11 @@ void mac_to_fapi_fastpath_translator::on_new_downlink_data(const mac_dl_data_res
   // Add SIB1 PDUs to the Tx_Data.request message.
   for (const auto& pdu : dl_data.si_pdus) {
     builder.add_pdu(fapi_index, pdu.cw_index, pdu.pdu);
+#ifdef SRSRAN_USE_ZIG_FAPI
+    if (srsran_fapi_zig_p4_pdsch_cw_is_first(pdu.cw_index) != 0) {
+#else
     if (pdu.cw_index == 0) {
+#endif
       ++fapi_index;
     }
   }
@@ -303,7 +310,11 @@ void mac_to_fapi_fastpath_translator::on_new_downlink_data(const mac_dl_data_res
   // Add RAR PDUs to the Tx_Data.request message.
   for (const auto& pdu : dl_data.rar_pdus) {
     builder.add_pdu(fapi_index, pdu.cw_index, pdu.pdu);
+#ifdef SRSRAN_USE_ZIG_FAPI
+    if (srsran_fapi_zig_p4_pdsch_cw_is_first(pdu.cw_index) != 0) {
+#else
     if (pdu.cw_index == 0) {
+#endif
       ++fapi_index;
     }
   }
@@ -311,7 +322,11 @@ void mac_to_fapi_fastpath_translator::on_new_downlink_data(const mac_dl_data_res
   // Add UE specific PDUs to the Tx_Data.request message.
   for (const auto& pdu : dl_data.ue_pdus) {
     builder.add_pdu(fapi_index, pdu.cw_index, pdu.pdu);
+#ifdef SRSRAN_USE_ZIG_FAPI
+    if (srsran_fapi_zig_p4_pdsch_cw_is_first(pdu.cw_index) != 0) {
+#else
     if (pdu.cw_index == 0) {
+#endif
       ++fapi_index;
     }
   }
@@ -319,7 +334,11 @@ void mac_to_fapi_fastpath_translator::on_new_downlink_data(const mac_dl_data_res
   // Add Paging PDU to the Tx_Data.request message.
   for (const auto& pdu : dl_data.paging_pdus) {
     builder.add_pdu(fapi_index, pdu.cw_index, pdu.pdu);
+#ifdef SRSRAN_USE_ZIG_FAPI
+    if (srsran_fapi_zig_p4_pdsch_cw_is_first(pdu.cw_index) != 0) {
+#else
     if (pdu.cw_index == 0) {
+#endif
       ++fapi_index;
     }
   }

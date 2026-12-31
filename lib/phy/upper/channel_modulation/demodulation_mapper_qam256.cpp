@@ -21,6 +21,9 @@
  */
 
 #include "demodulation_mapper_qam256.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "demodulation_mapper_intervals.h"
 #include "srsran/phy/upper/log_likelihood_ratio.h"
 
@@ -408,7 +411,11 @@ void srsran::demodulate_soft_QAM256(span<log_likelihood_ratio> llrs,
 
     float rcp_noise = 0;
     // Note: "noise_var > 0" is false also when "noise_var" is NaN.
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_gt_f64(static_cast<double>(*noise_it), static_cast<double>(0)) != 0) {
+#else
     if (*noise_it > 0) {
+#endif
       rcp_noise = 1 / (*noise_it);
     }
     *llr_it++ = demod_256QAM_symbol_01(std::real(*symbols_it), rcp_noise);

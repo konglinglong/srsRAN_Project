@@ -21,9 +21,17 @@
  */
 
 #include "srsran/phy/upper/signal_processors/pucch/factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "dmrs_pucch_estimator_format2.h"
 #include "dmrs_pucch_estimator_formats3_4.h"
 #include "dmrs_pucch_estimator_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+namespace {
+[[maybe_unused]] const uint32_t srsran_phy_p4_anchor_value = srsran_phy_zig_p4_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

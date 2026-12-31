@@ -21,6 +21,9 @@
  */
 
 #include "message_bufferer_slot_gateway_task_dispatcher.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/fapi/messages/dl_tti_request.h"
 #include "srsran/fapi/messages/tx_data_request.h"
 #include "srsran/fapi/messages/ul_dci_request.h"
@@ -49,7 +52,15 @@ message_bufferer_slot_gateway_task_dispatcher::message_bufferer_slot_gateway_tas
 void message_bufferer_slot_gateway_task_dispatcher::dl_tti_request(const dl_tti_request_message& msg)
 {
   if (!executor.defer(
-          [this, msg]() noexcept SRSRAN_RTSAN_NONBLOCKING { message_bufferer_gateway.handle_dl_tti_request(msg); })) {
+          [this, msg]() noexcept SRSRAN_RTSAN_NONBLOCKING {
+#ifdef SRSRAN_USE_ZIG_FAPI
+            if (srsran_fapi_zig_p4_ptr_valid(this) != 0) {
+              message_bufferer_gateway.handle_dl_tti_request(msg);
+            }
+#else
+            message_bufferer_gateway.handle_dl_tti_request(msg);
+#endif
+          })) {
     logger.warning("Sector#{}: Failed to cache DL_TTI.request message for slot '{}'",
                    sector_id,
                    slot_point(scs, msg.sfn, msg.slot));

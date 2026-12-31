@@ -21,6 +21,9 @@
  */
 
 #include "demodulation_mapper_qpsk.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 #ifdef __AVX2__
 #include "avx2_helpers.h"
@@ -122,7 +125,11 @@ static void demod_QPSK_neon(log_likelihood_ratio* llr, const cf_t* symbol, const
 static log_likelihood_ratio demod_QPSK_symbol(float x, float noise_var)
 {
   // Note: "noise_var > 0" is false also when "noise_var" is NaN.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((!(noise_var > 0)) ? 1 : 0)) != 0) {
+#else
   if (!(noise_var > 0)) {
+#endif
     return log_likelihood_ratio(0);
   }
   float l_value = 2.0F * M_SQRT2f32 * x / noise_var;

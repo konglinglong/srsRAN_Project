@@ -21,6 +21,9 @@
  */
 
 #include "phy_to_fapi_time_event_fastpath_translator.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "fapi_to_phy_fastpath_translator.h"
 #include "srsran/fapi/message_builders.h"
 #include "srsran/fapi/message_validators.h"
@@ -54,6 +57,13 @@ void phy_to_fapi_time_event_fastpath_translator::on_tti_boundary(const upper_phy
   translator.handle_new_slot(context.slot);
 
   // Delivering the slot.indication message must always be the last step.
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(time_notifier) != 0) {
+    time_notifier->on_slot_indication(
+        fapi::build_slot_indication_message(context.slot.sfn(), context.slot.slot_index(), context.time_point));
+  }
+#else
   time_notifier->on_slot_indication(
       fapi::build_slot_indication_message(context.slot.sfn(), context.slot.slot_index(), context.time_point));
+#endif
 }

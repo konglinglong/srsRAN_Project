@@ -21,6 +21,9 @@
  */
 
 #include "dmrs_pucch_estimator_formats3_4.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/upper/pucch_formats3_4_helpers.h"
 #include "srsran/ran/pucch/pucch_constants.h"
 
@@ -70,7 +73,11 @@ dmrs_pucch_estimator_formats3_4::generate_dmrs_pattern(const estimate_config& co
   mask.rb_mask.resize(nof_prb_grid);
   mask.rb_mask.fill(config.starting_prb, config.starting_prb + config.nof_prb, true);
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((config.second_hop_prb.has_value()) ? 1 : 0)) != 0) {
+#else
   if (config.second_hop_prb.has_value()) {
+#endif
     // Set second hop PRB allocation.
     mask.rb_mask2.resize(nof_prb_grid);
     mask.rb_mask2.fill(*config.second_hop_prb, *config.second_hop_prb + config.nof_prb, true);

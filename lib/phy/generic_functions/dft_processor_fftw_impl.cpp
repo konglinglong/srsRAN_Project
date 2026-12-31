@@ -21,6 +21,9 @@
  */
 
 #include "dft_processor_fftw_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/support/srsran_assert.h"
 #include <pwd.h>
 #include <unistd.h>
@@ -45,7 +48,11 @@ static void dft_processor_fftw_import_wisdom(const char* full_path)
   }
 
   // Lock and import wisdom file.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_eq_f64(static_cast<double>(lockf(fileno(fd), F_LOCK, 0)), static_cast<double>(-1)) != 0) {
+#else
   if (lockf(fileno(fd), F_LOCK, 0) == -1) {
+#endif
     fmt::print(stderr, "Error locking FFTW wisdom file.\n");
     std::fclose(fd);
     return;

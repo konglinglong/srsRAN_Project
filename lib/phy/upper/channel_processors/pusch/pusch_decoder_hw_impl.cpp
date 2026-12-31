@@ -21,6 +21,9 @@
  */
 
 #include "pusch_decoder_hw_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/upper/channel_processors/pusch/pusch_decoder_notifier.h"
 #include "srsran/phy/upper/channel_processors/pusch/pusch_decoder_result.h"
 #include "srsran/phy/upper/rx_buffer.h"
@@ -44,7 +47,11 @@ static unsigned get_tb_and_crc_size(unsigned tb_size, unsigned nof_cbs)
   unsigned tb_and_crc_size = tb_size;
   // If only one codeblock is transmitted, the CRC is taken into account by the decoder. If more than one codeblock is
   // transmitted, there is an extra CRC of length 24 bits.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_gt_f64(static_cast<double>(nof_cbs), static_cast<double>(1)) != 0) {
+#else
   if (nof_cbs > 1) {
+#endif
     tb_and_crc_size += LONG_CRC_LENGTH;
   }
 

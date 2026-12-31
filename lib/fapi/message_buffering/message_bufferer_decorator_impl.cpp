@@ -21,12 +21,18 @@
  */
 
 #include "message_bufferer_decorator_impl.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 using namespace srsran;
 using namespace fapi;
 
 slot_message_gateway& message_bufferer_decorator_impl::get_slot_message_gateway()
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  srsran_assert(srsran_fapi_zig_p4_ptr_valid(&dispatcher) != 0, "Invalid FAPI message dispatcher");
+#endif
   return dispatcher;
 }
 

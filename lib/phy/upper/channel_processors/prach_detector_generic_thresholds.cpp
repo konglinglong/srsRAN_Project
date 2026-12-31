@@ -21,6 +21,9 @@
  */
 
 #include "prach_detector_generic_thresholds.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/adt/span.h"
 #include "srsran/adt/to_array.h"
 #include "srsran/ran/prach/prach_format_type.h"
@@ -32,7 +35,11 @@ using namespace detail;
 /// Overloaded less-than comparison operator.
 static bool operator<(const threshold_params& lhs, const threshold_params& rhs)
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_lt_f64(static_cast<double>(lhs.nof_rx_ports), static_cast<double>(rhs.nof_rx_ports)) != 0) {
+#else
   if (lhs.nof_rx_ports < rhs.nof_rx_ports) {
+#endif
     return true;
   }
   if (lhs.nof_rx_ports > rhs.nof_rx_ports) {

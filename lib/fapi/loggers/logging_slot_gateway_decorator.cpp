@@ -21,6 +21,9 @@
  */
 
 #include "logging_slot_gateway_decorator.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "message_loggers.h"
 
 using namespace srsran;
@@ -30,7 +33,13 @@ void logging_slot_gateway_decorator::dl_tti_request(const dl_tti_request_message
 {
   log_dl_tti_request(msg, sector_id, logger);
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(&gateway) != 0) {
+    gateway.dl_tti_request(msg);
+  }
+#else
   gateway.dl_tti_request(msg);
+#endif
 }
 
 void logging_slot_gateway_decorator::ul_tti_request(const ul_tti_request_message& msg)

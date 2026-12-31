@@ -21,6 +21,9 @@
  */
 
 #include "srs_estimator_generic_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srs_validator_generic_impl.h"
 #include "srsran/adt/complex.h"
 #include "srsran/adt/expected.h"
@@ -172,7 +175,11 @@ srs_estimator_result srs_estimator_generic_impl::estimate(const resource_grid_re
         }
 
         // Avoid accumulation for the first symbol containing SRS.
+#ifdef SRSRAN_USE_ZIG_PHY
+        if (srsran_phy_zig_p4_eq_f64(static_cast<double>(i_symbol), static_cast<double>(config.resource.start_symbol.value())) != 0) {
+#else
         if (i_symbol == config.resource.start_symbol.value()) {
+#endif
           srsvec::copy(mean_lse, rx_sequence);
         } else {
           srsvec::add(mean_lse, rx_sequence, mean_lse);

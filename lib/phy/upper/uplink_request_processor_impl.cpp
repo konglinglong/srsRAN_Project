@@ -21,6 +21,9 @@
  */
 
 #include "uplink_request_processor_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/support/shared_resource_grid.h"
 #include "srsran/phy/upper/upper_phy_rx_symbol_request_notifier.h"
 #include "srsran/srslog/srslog.h"
@@ -41,7 +44,11 @@ void uplink_request_processor_impl::process_prach_request(const prach_buffer_con
   // Grab a PRACH buffer from the pool.
   auto buffer = prach_pool.get();
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((!buffer) ? 1 : 0)) != 0) {
+#else
   if (!buffer) {
+#endif
     logger.warning("PRACH buffer pool depleted. Ignoring PRACH request");
     return;
   }

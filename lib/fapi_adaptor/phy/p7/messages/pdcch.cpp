@@ -21,6 +21,9 @@
  */
 
 #include "pdcch.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/fapi_adaptor/precoding_matrix_repository.h"
 #include "srsran/srsvec/bit.h"
 
@@ -79,7 +82,12 @@ static void fill_coreset(pdcch_processor::coreset_description& coreset, const fa
   coreset.frequency_resources = fapi_pdu.freq_domain_resource;
 
   // Configure CCE-to-REG mapping depending on PDCCH CORESET.
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_eq_u32(static_cast<uint32_t>(fapi_pdu.coreset_type),
+                                static_cast<uint32_t>(fapi::pdcch_coreset_type::pbch_or_coreset0)) != 0) {
+#else
   if (fapi_pdu.coreset_type == fapi::pdcch_coreset_type::pbch_or_coreset0) {
+#endif
     // The PDCCH is located in CORESET0.
     coreset.cce_to_reg_mapping = pdcch_processor::cce_to_reg_mapping_type::CORESET0;
 

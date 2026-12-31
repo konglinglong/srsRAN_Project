@@ -21,6 +21,9 @@
  */
 
 #include "uplink_processor_pool_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/ran/slot_point.h"
 
 using namespace srsran;
@@ -44,7 +47,11 @@ uplink_slot_processor& uplink_processor_pool_impl::get_slot_processor(slot_point
 {
   srsran_assert(slot.valid(), "Invalid slot ({}) when requesting an uplink processor", slot);
   uplink_processor* processor = assigned_processors[slot.system_slot()].load(std::memory_order_acquire);
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((processor) ? 1 : 0)) != 0) {
+#else
   if (processor) {
+#endif
     return processor->get_slot_processor(slot);
   }
   return default_processor->get_slot_processor(slot);

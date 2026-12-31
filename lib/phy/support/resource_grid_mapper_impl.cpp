@@ -21,6 +21,9 @@
  */
 
 #include "resource_grid_mapper_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/support/precoding_configuration.h"
 #include "srsran/phy/support/re_pattern.h"
 #include "srsran/srsvec/sc_prod.h"
@@ -343,7 +346,11 @@ void resource_grid_mapper_impl::map(resource_grid_writer&           writer,
   for (unsigned i = 0, end = crb_indices.size() - 1; i != end; ++i) {
     unsigned i_crb      = crb_indices[i];
     unsigned i_crb_next = crb_indices[i + 1];
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_ne_f64(static_cast<double>(i_crb + 1), static_cast<double>(i_crb_next)) != 0) {
+#else
     if (i_crb + 1 != i_crb_next) {
+#endif
       crb_intervals.emplace_back(interval<unsigned>{interval_start, i_crb + 1});
       interval_start = i_crb_next;
     }

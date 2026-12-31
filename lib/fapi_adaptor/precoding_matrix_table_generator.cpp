@@ -21,6 +21,9 @@
  */
 
 #include "srsran/fapi_adaptor/precoding_matrix_table_generator.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "precoding_matrix_mapper_functions.h"
 #include "precoding_matrix_repository_builder.h"
 #include "srsran/fapi_adaptor/precoding_matrix_mapper.h"
@@ -39,7 +42,11 @@ static unsigned generate_ssb(unsigned offset, unsigned nof_ports, precoding_matr
   unsigned                pm_index  = offset + get_ssb_precoding_matrix_index();
   repo_builder.add(pm_index, precoding);
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_next_offset(offset++);
+#else
   return ++offset;
+#endif
 }
 
 /// Generates PDCCH codebooks and precoding matrices for the given number of ports.
@@ -49,7 +56,11 @@ static unsigned generate_pdcch(unsigned offset, unsigned nof_ports, precoding_ma
   unsigned                pm_index  = offset + get_pdcch_precoding_matrix_index();
   repo_builder.add(pm_index, precoding);
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_next_offset(offset++);
+#else
   return ++offset;
+#endif
 }
 
 /// Generates CSI-RS codebooks and precoding matrices for the given number of ports.
@@ -59,7 +70,11 @@ static unsigned generate_csi_rs(unsigned offset, unsigned nof_ports, precoding_m
   unsigned                pm_index  = offset + get_csi_rs_precoding_matrix_index();
   repo_builder.add(pm_index, precoding);
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_next_offset(offset++);
+#else
   return ++offset;
+#endif
 }
 
 /// Generates PDSCH omnidirectional codebook and precoding matrices for the given number of ports.
@@ -70,7 +85,11 @@ generate_pdsch_omnidirectional(unsigned offset, unsigned nof_ports, precoding_ma
   unsigned                pm_index  = offset + get_pdsch_omnidirectional_precoding_matrix_index();
   repo_builder.add(pm_index, precoding);
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_next_offset(offset++);
+#else
   return ++offset;
+#endif
 }
 
 /// Generates one-port PDSCH codebooks and precoding matrices.
@@ -80,7 +99,11 @@ static unsigned generate_pdsch_one_port(unsigned offset, precoding_matrix_reposi
   unsigned                pm_index  = offset + get_pdsch_one_port_precoding_matrix_index();
   repo_builder.add(pm_index, precoding);
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_next_offset(offset++);
+#else
   return ++offset;
+#endif
 }
 
 /// Generates the identity matrix.
@@ -90,7 +113,11 @@ generate_identity_matrix(unsigned offset, precoding_matrix_repository_builder& r
   precoding_weight_matrix precoding = make_identity(nof_layers);
   repo_builder.add(0, precoding);
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_next_offset(offset++);
+#else
   return ++offset;
+#endif
 }
 
 /// Generates one-port codebooks and precoding matrices.
@@ -123,7 +150,11 @@ static unsigned generate_pdsch_2_ports_1_layer(unsigned offset, precoding_matrix
     repo_builder.add(pm_index, precoding);
     offset = pm_index;
   }
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_next_offset(offset++);
+#else
   return ++offset;
+#endif
 }
 
 /// Generates two-port PDSCH codebooks and precoding matrices for two layers.
@@ -137,7 +168,11 @@ static unsigned generate_pdsch_2_ports_2_layers(unsigned offset, precoding_matri
     offset = pm_index;
   }
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_next_offset(offset++);
+#else
   return ++offset;
+#endif
 }
 
 /// Generates two-port codebooks and precoding matrices.
@@ -175,7 +210,11 @@ static unsigned generate_pdsch_4_ports_1_layer(unsigned offset, precoding_matrix
     }
   }
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_next_offset(offset++);
+#else
   return ++offset;
+#endif
 }
 
 /// Generates four-port PDSCH codebooks and precoding matrices for two layers.
@@ -193,7 +232,11 @@ static unsigned generate_pdsch_4_ports_2_layers(unsigned offset, precoding_matri
     }
   }
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_next_offset(offset++);
+#else
   return ++offset;
+#endif
 }
 
 /// Generates four-port PDSCH codebooks and precoding matrices for three layers.
@@ -209,7 +252,11 @@ static unsigned generate_pdsch_4_ports_3_layers(unsigned offset, precoding_matri
     }
   }
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_next_offset(offset++);
+#else
   return ++offset;
+#endif
 }
 
 /// Generates four-port PDSCH codebooks and precoding matrices for four layers.
@@ -225,7 +272,11 @@ static unsigned generate_pdsch_4_ports_4_layers(unsigned offset, precoding_matri
     }
   }
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_next_offset(offset++);
+#else
   return ++offset;
+#endif
 }
 
 /// Generates four-port codebooks and precoding matrices.

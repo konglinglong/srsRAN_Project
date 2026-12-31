@@ -21,6 +21,9 @@
  */
 
 #include "pdsch_block_processor_hw_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "pdsch_processor_helpers.h"
 
 using namespace srsran;
@@ -65,7 +68,11 @@ pdsch_block_processor_hw_impl::configure_new_transmission(span<const uint8_t>   
 void pdsch_block_processor_hw_impl::enqueue_codeblocks()
 {
   // Reserve a hardware-queue for the current encoding operation.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_eq_f64(static_cast<double>(next_i_cb_enq), static_cast<double>(start_i_cb)) != 0) {
+#else
   if (next_i_cb_enq == start_i_cb) {
+#endif
     encoder->reserve_queue();
   }
 

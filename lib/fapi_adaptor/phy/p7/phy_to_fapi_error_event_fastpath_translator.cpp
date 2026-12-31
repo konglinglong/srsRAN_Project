@@ -21,6 +21,9 @@
  */
 
 #include "phy_to_fapi_error_event_fastpath_translator.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/fapi/message_builders.h"
 
 using namespace srsran;
@@ -44,8 +47,15 @@ phy_to_fapi_error_event_fastpath_translator::phy_to_fapi_error_event_fastpath_tr
 
 void phy_to_fapi_error_event_fastpath_translator::on_late_downlink_message(srsran::slot_point dl_frame_slot)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(error_notifier) != 0) {
+    error_notifier->on_error_indication(fapi::build_msg_error_indication(
+        dl_frame_slot.sfn(), dl_frame_slot.slot_index(), fapi::message_type_id::dl_tti_request));
+  }
+#else
   error_notifier->on_error_indication(fapi::build_msg_error_indication(
       dl_frame_slot.sfn(), dl_frame_slot.slot_index(), fapi::message_type_id::dl_tti_request));
+#endif
 }
 
 void phy_to_fapi_error_event_fastpath_translator::on_late_uplink_message(srsran::slot_point ul_frame_slot)

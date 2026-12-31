@@ -21,6 +21,9 @@
  */
 
 #include "ldpc_decoder_generic.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/srsvec/copy.h"
 #include "srsran/support/srsran_assert.h"
 
@@ -70,7 +73,11 @@ void ldpc_decoder_generic::analyze_var_to_check_msgs(span<log_likelihood_ratio> 
 static log_likelihood_ratio scale_llr(log_likelihood_ratio llr, float scaling_factor)
 {
   srsran_assert((scaling_factor > 0) && (scaling_factor < 1), "Scaling factor should be in the interval (0, 1).");
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((log_likelihood_ratio::isinf(llr)) ? 1 : 0)) != 0) {
+#else
   if (log_likelihood_ratio::isinf(llr)) {
+#endif
     return llr;
   }
   // Since scaling_factor belongs to (0, 1), there is no risk of overflow.

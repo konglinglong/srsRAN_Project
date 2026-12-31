@@ -21,6 +21,9 @@
  */
 
 #include "pucch_allocator_impl.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../support/pucch/pucch_default_resource.h"
 #include "pucch_allocator_helpers.h"
 #include "pucch_resource_manager.h"
@@ -50,6 +53,22 @@ struct pucch_allocator_impl::alloc_context {
 
   const char* type_str() const
   {
+#ifdef SRSRAN_USE_ZIG_MAC
+    switch (srsran_mac_zig_p4_pucch_alloc_type_class(static_cast<uint32_t>(type))) {
+      case 0:
+        return "common HARQ-ACK";
+      case 1:
+        return "common+ded HARQ-ACK";
+      case 2:
+        return "ded HARQ-ACK";
+      case 3:
+        return "SR";
+      case 4:
+        return "CSI";
+      default:
+        return "unknown";
+    }
+#else
     switch (type) {
       case alloc_type::common_harq_ack:
         return "common HARQ-ACK";
@@ -64,6 +83,7 @@ struct pucch_allocator_impl::alloc_context {
       default:
         return "unknown";
     }
+#endif
   }
 
   /// Helper for logging PUCCH allocation skip events.

@@ -21,6 +21,9 @@
  */
 
 #include "slice_ue_repository.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 
@@ -128,7 +131,11 @@ unsigned slice_ue::pending_ul_newtx_bytes() const
     harqs_in_bytes = sum_allocated_ul_harq_bytes(u);
     pending_bytes -= harqs_in_bytes;
     if (pending_bytes > 0) {
+#ifdef SRSRAN_USE_ZIG_MAC
+      return static_cast<unsigned>(srsran_mac_zig_p4_positive_i32(pending_bytes));
+#else
       return std::max(pending_bytes, 0);
+#endif
     }
   }
 
@@ -141,7 +148,11 @@ unsigned slice_ue::pending_ul_newtx_bytes() const
       harqs_in_bytes = sum_allocated_ul_harq_bytes(u);
     }
     pending_bytes -= harqs_in_bytes;
+#ifdef SRSRAN_USE_ZIG_MAC
+    return srsran_mac_zig_p4_sr_grant_if_no_data(pending_bytes, SR_GRANT_BYTES);
+#else
     return pending_bytes <= 0 ? SR_GRANT_BYTES : 0;
+#endif
   }
 
   return 0;

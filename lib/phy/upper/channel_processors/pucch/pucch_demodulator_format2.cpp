@@ -24,6 +24,9 @@
 /// \brief PUCCH Format 2 demodulator definition.
 
 #include "pucch_demodulator_format2.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/support/mask_types.h"
 #include "srsran/phy/support/resource_grid_reader.h"
 #include "srsran/srsvec/copy.h"
@@ -80,7 +83,11 @@ static inline void extract_re(span<cbf16_t> out, span<const cbf16_t> in)
 #else
   for (unsigned k = 0, k_end = nof_prb * NRE, count = 0; k != k_end; ++k) {
     // Skip DM-RS.
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_eq_f64(static_cast<double>(k % 3), static_cast<double>(1)) != 0) {
+#else
     if (k % 3 == 1) {
+#endif
       continue;
     }
 

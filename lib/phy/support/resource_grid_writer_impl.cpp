@@ -21,6 +21,9 @@
  */
 
 #include "resource_grid_writer_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/adt/interval.h"
 #include "srsran/phy/support/resource_grid.h"
 #include "srsran/srsvec/conversion.h"
@@ -69,7 +72,11 @@ span<const cf_t> resource_grid_writer_impl::put(unsigned                        
                 symbols.size());
 
   // Do a straight copy if the elements of the mask are all contiguous.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((mask_count and mask.is_contiguous()) ? 1 : 0)) != 0) {
+#else
   if (mask_count and mask.is_contiguous()) {
+#endif
     srsvec::convert(symb.subspan(mask.find_lowest(), mask_count), symbols.first(mask_count));
     return symbols.last(symbols.size() - mask_count);
   }

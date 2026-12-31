@@ -21,6 +21,9 @@
  */
 
 #include "time_alignment_estimator_dft_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/adt/bounded_bitset.h"
 #include "srsran/adt/complex.h"
 #include "srsran/adt/span.h"
@@ -61,7 +64,11 @@ static float fractional_sample_delay(span<const float> peak_center_correlation)
   span<const float> den_weights;
 
   // Select weight depending on the number of samples.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_eq_f64(static_cast<double>(peak_center_correlation.size()), static_cast<double>(5)) != 0) {
+#else
   if (peak_center_correlation.size() == 5) {
+#endif
     num_weights = num_weights_5;
     den_weights = den_weights_5;
   } else if (peak_center_correlation.size() == 3) {

@@ -21,6 +21,9 @@
  */
 
 #include "pdsch_modulator_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/support/resource_grid_mapper.h"
 #include "srsran/srsvec/bit.h"
 #include "srsran/support/math/math_utils.h"
@@ -72,7 +75,11 @@ void pdsch_modulator_impl::map(resource_grid_writer& grid,
   // Merge DM-RS RE pattern into the reserved RE patterns.
   reserved.merge(dmrs_pattern);
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((std::isnormal(config.scaling)) ? 1 : 0)) != 0) {
+#else
   if (std::isnormal(config.scaling)) {
+#endif
     scaling *= config.scaling;
   }
   precoding_configuration precoding2 = config.precoding;

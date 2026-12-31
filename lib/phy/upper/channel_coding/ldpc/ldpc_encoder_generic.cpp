@@ -21,6 +21,9 @@
  */
 
 #include "ldpc_encoder_generic.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/srsvec/binary.h"
 #include "srsran/srsvec/circ_shift.h"
 #include "srsran/srsvec/copy.h"
@@ -35,7 +38,11 @@ void ldpc_encoder_generic::select_strategy()
   uint8_t              current_ls_index = current_graph->get_lifting_index();
 
   if (current_bg == ldpc_base_graph_type::BG1) {
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_eq_f64(static_cast<double>(current_ls_index), static_cast<double>(6)) != 0) {
+#else
     if (current_ls_index == 6) {
+#endif
       high_rate = &ldpc_encoder_generic::high_rate_bg1_i6;
       return;
     }

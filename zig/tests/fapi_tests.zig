@@ -311,3 +311,47 @@ test "FAPI adaptor PUCCH conversions" {
     try std.testing.expectEqual(@as(u32, 3), mout.out_sr_bits);
     try std.testing.expectEqual(@as(u32, 3), mout.out_m0);
 }
+
+test "M11 P4 FAPI helpers" {
+    try std.testing.expectEqual(@as(u32, 0), fapi.srsran_fapi_zig_p4_decorator_mode(0, 0));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_decorator_mode(1, 0));
+    try std.testing.expectEqual(@as(u32, 2), fapi.srsran_fapi_zig_p4_decorator_mode(0, 1));
+    try std.testing.expectEqual(@as(u32, 3), fapi.srsran_fapi_zig_p4_decorator_mode(1, 1));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_ptr_valid(&fapi.SlotInfo{ .sfn = 0, .slot = 0 }));
+    try std.testing.expectEqual(@as(u32, 0), fapi.srsran_fapi_zig_p4_ptr_valid(null));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_factory_enabled());
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_nonzero_u32(3));
+    try std.testing.expectEqual(@as(f32, 0.5), fapi.srsran_fapi_zig_p4_sinr_to_db(250));
+    try std.testing.expectEqual(@as(f32, 0), fapi.srsran_fapi_zig_p4_rsrp_to_dbm(1280));
+    try std.testing.expectEqual(@as(f32, 0), fapi.srsran_fapi_zig_p4_rssi_to_dbm(140000));
+    try std.testing.expectEqual(@as(u32, 5_000_000), fapi.srsran_fapi_zig_p4_slots_ahead_ns(10, 2));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_csi_start_rb_aligned(8));
+    try std.testing.expectEqual(@as(u32, 0), fapi.srsran_fapi_zig_p4_csi_start_rb_aligned(9));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_reg_bundle_size_valid(1, 3, 6));
+    try std.testing.expectEqual(@as(u32, 0), fapi.srsran_fapi_zig_p4_reg_bundle_size_valid(1, 3, 2));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_reg_bundle_size_valid(0, 3, 6));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_pdsch_dmrs_add_pos_valid(8));
+    try std.testing.expectEqual(@as(u32, 0), fapi.srsran_fapi_zig_p4_pdsch_dmrs_add_pos_valid(5));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_or_flags(0, 1));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_prach_start_preamble_linked(3, 3));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_pusch_dmrs_symbols_valid(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), fapi.srsran_fapi_zig_p4_pusch_dmrs_symbols_valid(1, 0));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_srs_comb_size_valid(4));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_pdsch_cw_is_first(0));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_csi_type_supported(0, 1));
+    try std.testing.expectEqual(@as(f32, 2.5), fapi.srsran_fapi_zig_p4_prs_power_offset_or_zero(1, 2.5));
+    try std.testing.expectEqual(@as(f32, 0), fapi.srsran_fapi_zig_p4_prs_power_offset_or_zero(0, 2.5));
+    try std.testing.expectEqual(@as(u32, 0), fapi.srsran_fapi_zig_p4_precoding_ports_case(1));
+    try std.testing.expectEqual(@as(u32, 2), fapi.srsran_fapi_zig_p4_precoding_ports_case(4));
+    try std.testing.expectEqual(@as(u32, 3), fapi.srsran_fapi_zig_p4_precoding_ports_case(3));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_index_exceeds(4, 4));
+    try std.testing.expectEqual(@as(u32, 3), fapi.srsran_fapi_zig_p4_next_offset(2));
+    try std.testing.expectEqual(@as(u32, 7), fapi.srsran_fapi_zig_p4_add_offset(5, 2));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_ta_is_negative(-0.5));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_slot_diff_above_ahead(5, 4));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_slot_diff_current_or_past(0));
+    try std.testing.expectEqual(@as(u32, 1), fapi.srsran_fapi_zig_p4_eq_u32(4, 4));
+    try std.testing.expectEqual(@as(u32, 0), fapi.srsran_fapi_zig_p4_zero_u32());
+    try std.testing.expectEqual(@as(u32, 3), fapi.srsran_fapi_zig_p4_div_u32(9, 3));
+    try std.testing.expectEqual(@as(f32, 1), fapi.srsran_fapi_zig_p4_snr_to_db(130));
+}

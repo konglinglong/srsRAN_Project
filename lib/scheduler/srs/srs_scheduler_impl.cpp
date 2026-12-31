@@ -21,6 +21,9 @@
  */
 
 #include "srs_scheduler_impl.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../cell/resource_grid.h"
 #include "srsran/srslog/srslog.h"
 
@@ -105,7 +108,13 @@ void srs_scheduler_impl::add_ue(const ue_cell_configuration& ue_cfg)
 
 void srs_scheduler_impl::add_ue_to_grid(const ue_cell_configuration& ue_cfg, bool is_reconf)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const bool has_ul_ded = ue_cfg.init_bwp().ul_ded.has_value();
+  const bool has_srs_cfg = has_ul_ded and ue_cfg.init_bwp().ul_ded->srs_cfg.has_value();
+  if (srsran_mac_zig_p4_srs_ue_has_srs_config(has_ul_ded ? 1 : 0, has_srs_cfg ? 1 : 0) == 0) {
+#else
   if (not ue_cfg.init_bwp().ul_ded.has_value() or not ue_cfg.init_bwp().ul_ded->srs_cfg.has_value()) {
+#endif
     return;
   }
   const srs_config& srs_cfg = ue_cfg.init_bwp().ul_ded->srs_cfg.value();
@@ -157,7 +166,13 @@ void srs_scheduler_impl::add_ue_to_grid(const ue_cell_configuration& ue_cfg, boo
 
 void srs_scheduler_impl::rem_ue(const ue_cell_configuration& ue_cfg)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const bool has_ul_ded = ue_cfg.init_bwp().ul_ded.has_value();
+  const bool has_srs_cfg = has_ul_ded and ue_cfg.init_bwp().ul_ded->srs_cfg.has_value();
+  if (srsran_mac_zig_p4_srs_ue_has_srs_config(has_ul_ded ? 1 : 0, has_srs_cfg ? 1 : 0) == 0) {
+#else
   if (not ue_cfg.init_bwp().ul_ded.has_value() or not ue_cfg.init_bwp().ul_ded->srs_cfg.has_value()) {
+#endif
     return;
   }
   const srs_config& srs_cfg = ue_cfg.init_bwp().ul_ded->srs_cfg.value();

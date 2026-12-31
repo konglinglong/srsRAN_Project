@@ -24,6 +24,9 @@
 /// \brief Channel equalizer implementation for the Zero Forcing and the Minimum Mean Square Error.
 
 #include "channel_equalizer_generic_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "equalize_zf_1xn.h"
 #include "equalize_zf_2xn.h"
 #include "srsran/adt/interval.h"
@@ -105,7 +108,11 @@ void equalize_zf_single_tx_layer(unsigned                              nof_ports
                                  span<const float>                     noise_var,
                                  float                                 tx_scaling)
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>(NOF_PORTS), static_cast<double>(nof_ports)) != 0) {
+#else
   if (NOF_PORTS != nof_ports) {
+#endif
     // Recursive call.
     return equalize_zf_single_tx_layer<NOF_PORTS - 1>(
         nof_ports, eq_symbols, eq_noise_vars, ch_symbols, ch_estimates, noise_var, tx_scaling);

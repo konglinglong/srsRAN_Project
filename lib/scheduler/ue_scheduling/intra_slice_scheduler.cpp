@@ -21,6 +21,9 @@
  */
 
 #include "intra_slice_scheduler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../logging/scheduler_metrics_handler.h"
 #include "srsran/ran/pdcch/search_space.h"
 #include "srsran/support/math/mod_math_utils.h"
@@ -103,7 +106,12 @@ void intra_slice_scheduler::slice_ue_group_scheduler::fill_ue_candidate_group(
   // Build list of candidates, starting from the UE group offset.
   unsigned                             count                = 0;
   unsigned                             last_candidate_count = 0;
-  const unsigned                       group_size  = std::min(nof_ues, parent->expert_cfg.pre_policy_rr_ue_group_size);
+#ifdef SRSRAN_USE_ZIG_MAC
+  const unsigned group_size =
+      srsran_mac_zig_p4_min_u32(static_cast<uint32_t>(nof_ues), parent->expert_cfg.pre_policy_rr_ue_group_size);
+#else
+  const unsigned group_size = std::min(nof_ues, parent->expert_cfg.pre_policy_rr_ue_group_size);
+#endif
   auto                                 start_ue_it = slice_ues.lower_bound(to_du_ue_index(group_offset));
   const bounded_bitset<MAX_NOF_DU_UES> ues_with_data = slice_ues.get_ues_with_pending_newtx_data(is_dl);
   for (auto ue_it = start_ue_it; count != nof_ues; ++ue_it) {

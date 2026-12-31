@@ -21,6 +21,9 @@
  */
 
 #include "amplitude_controller_clipping_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/srsvec/clip.h"
 #include "srsran/srsvec/compare.h"
 #include "srsran/srsvec/dot_prod.h"
@@ -47,7 +50,11 @@ amplitude_controller_metrics amplitude_controller_clipping_impl::process(span<cf
   metrics.avg_power_fs  = avg_power / full_scale_pwr;
   metrics.peak_power_fs = peak_power / full_scale_pwr;
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>(((!std::isnormal(avg_power)) || (!std::isnormal(peak_power))) ? 1 : 0)) != 0) {
+#else
   if ((!std::isnormal(avg_power)) || (!std::isnormal(peak_power))) {
+#endif
     // If the signal has zero power, do nothing.
     metrics.papr_lin = 1.0F;
     return metrics;

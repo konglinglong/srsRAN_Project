@@ -767,6 +767,16 @@ endfunction()
 # Add the subdirectories
 ########################################################################
 
+# M11 P4: enable Zig FAPI/PHY branches for all legacy libraries when their Zig options are ON.
+if (ENABLE_ZIG_FAPI)
+    add_compile_definitions(SRSRAN_USE_ZIG_FAPI)
+    link_libraries(srsran_fapi_zig)
+endif()
+if (ENABLE_ZIG_PHY)
+    add_compile_definitions(SRSRAN_USE_ZIG_PHY)
+    link_libraries(srsran_phy_zig)
+endif()
+
 add_subdirectory(apps)
 add_subdirectory(configs)
 add_subdirectory(docs)

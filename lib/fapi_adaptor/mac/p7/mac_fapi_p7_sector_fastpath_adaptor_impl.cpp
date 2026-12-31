@@ -21,6 +21,9 @@
  */
 
 #include "mac_fapi_p7_sector_fastpath_adaptor_impl.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/srslog/srslog.h"
 
 using namespace srsran;
@@ -33,7 +36,14 @@ generate_translator_config(const mac_fapi_p7_sector_fastpath_adaptor_config& con
   out_config.cell_nof_prbs = config.cell_nof_prbs;
   out_config.sector_id     = config.sector_id;
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(&out_config) != 0) {
+    return out_config;
+  }
   return out_config;
+#else
+  return out_config;
+#endif
 }
 
 static mac_to_fapi_fastpath_translator_dependencies

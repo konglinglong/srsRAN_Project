@@ -21,6 +21,9 @@
  */
 
 #include "prach_generator_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/support/complex_exponential_table.h"
 #include "srsran/ran/prach/prach_cyclic_shifts.h"
 #include "srsran/ran/prach/prach_preamble_information.h"
@@ -273,7 +276,11 @@ span<const cf_t> prach_generator_impl::generate(const prach_generator::configura
   unsigned root_sequence_index = config.root_sequence_index + config.preamble_index;
   unsigned cyclic_shift        = 0;
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>(N_cs), static_cast<double>(0)) != 0) {
+#else
   if (N_cs != 0) {
+#endif
     unsigned nof_sequences_per_root = sequence_length / N_cs;
     root_sequence_index             = config.root_sequence_index + config.preamble_index / nof_sequences_per_root;
     cyclic_shift                    = (config.preamble_index % nof_sequences_per_root) * N_cs;

@@ -21,6 +21,9 @@
  */
 
 #include "pdsch_processor_flexible_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "pdsch_processor_helpers.h"
 #include "pdsch_processor_validator_impl.h"
 #include "srsran/adt/scope_exit.h"
@@ -82,7 +85,11 @@ void pdsch_processor_flexible_impl::process(resource_grid_writer&               
       auto ptrs_task = [this]() noexcept SRSRAN_RTSAN_NONBLOCKING {
         auto execute_on_exit = make_scope_exit([this]() {
           // Decrement asynchronous task counter.
+#ifdef SRSRAN_USE_ZIG_PHY
+          if (srsran_phy_zig_p4_eq_f64(static_cast<double>(async_task_counter.fetch_sub(1)), static_cast<double>(1)) != 0) {
+#else
           if (async_task_counter.fetch_sub(1) == 1) {
+#endif
             // Notify end of the processing.
             notifier->on_finish_processing();
           }

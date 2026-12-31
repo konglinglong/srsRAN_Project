@@ -21,6 +21,9 @@
  */
 
 #include "srsran/fapi_adaptor/precoding_matrix_mapper.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "precoding_matrix_mapper_functions.h"
 #include "srsran/srslog/srslog.h"
 #include "srsran/support/srsran_assert.h"
@@ -48,17 +51,29 @@ precoding_matrix_mapper::precoding_matrix_mapper(unsigned sector_id_,
 
 unsigned precoding_matrix_mapper::map(const mac_csi_rs_precoding_info& precoding_info) const
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_add_offset(csi_rs_codebook_offsets[0], get_csi_rs_precoding_matrix_index());
+#else
   return csi_rs_codebook_offsets[0] + get_csi_rs_precoding_matrix_index();
+#endif
 }
 
 unsigned precoding_matrix_mapper::map(const mac_ssb_precoding_info& precoding_info) const
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_add_offset(ssb_codebook_offsets[0], get_ssb_precoding_matrix_index());
+#else
   return ssb_codebook_offsets[0] + get_ssb_precoding_matrix_index();
+#endif
 }
 
 unsigned precoding_matrix_mapper::map(const mac_pdcch_precoding_info& precoding_info) const
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_add_offset(pdcch_codebook_offsets[0], get_pdcch_precoding_matrix_index());
+#else
   return pdcch_codebook_offsets[0] + get_pdcch_precoding_matrix_index();
+#endif
 }
 
 /// Returns the precoding matrix index for the PDSCH codebook using the given offset, precoding information and number
@@ -112,7 +127,11 @@ unsigned precoding_matrix_mapper::map(const mac_pdsch_precoding_info& precoding_
   if (!precoding_info.report) {
     logger.debug("Sector#{}: Omnidirectional PDSCH precoding matrix, nof_layers={}", sector_id, nof_layers);
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+    return srsran_fapi_zig_p4_add_offset(pdsch_omni_offset, get_pdsch_omnidirectional_precoding_matrix_index());
+#else
     return pdsch_omni_offset + get_pdsch_omnidirectional_precoding_matrix_index();
+#endif
   }
 
   unsigned layer_index = nof_layers - 1U;

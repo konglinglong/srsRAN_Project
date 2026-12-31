@@ -21,6 +21,9 @@
  */
 
 #include "ofdm_modulator_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/constants.h"
 #include "srsran/phy/support/resource_grid_reader.h"
 #include "srsran/ran/subcarrier_spacing.h"
@@ -62,7 +65,11 @@ void ofdm_symbol_modulator_impl::modulate(span<cf_t>                  output,
 {
   // Recalculate phase compensation if the center frequency has changed.
   double center_freq_Hz = next_center_freq_Hz.load(std::memory_order::memory_order_relaxed);
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>(center_freq_Hz), static_cast<double>(current_center_freq_Hz)) != 0) {
+#else
   if (center_freq_Hz != current_center_freq_Hz) {
+#endif
     phase_compensation_table = phase_compensation_lut(scs, cp, dft_size, center_freq_Hz, false);
     current_center_freq_Hz   = center_freq_Hz;
   }

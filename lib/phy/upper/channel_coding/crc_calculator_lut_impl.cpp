@@ -21,6 +21,9 @@
  */
 
 #include "crc_calculator_lut_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/srsvec/bit.h"
 #include "srsran/support/math/math_utils.h"
 
@@ -84,7 +87,11 @@ crc_calculator_checksum_t crc_calculator_lut_impl::calculate_bit(srsran::span<co
   // Pack bits into bytes.
   unsigned nbytes = input.size() / 8;
   unsigned res8   = input.size() % 8;
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_gt_f64(static_cast<double>(res8), static_cast<double>(0)) != 0) {
+#else
   if (res8 > 0) {
+#endif
     a = 1;
   }
 

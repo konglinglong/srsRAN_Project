@@ -21,6 +21,9 @@
  */
 
 #include "prs_generator_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "prs_generator_validator_impl.h"
 #include "srsran/phy/support/resource_grid_writer.h"
 #include "srsran/phy/upper/signal_processors/prs/prs_generator_configuration.h"
@@ -33,7 +36,11 @@ using namespace srsran;
 [[maybe_unused]] static bool handle_validation(std::string& msg, const error_type<std::string>& err)
 {
   bool is_success = err.has_value();
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((!is_success) ? 1 : 0)) != 0) {
+#else
   if (!is_success) {
+#endif
     msg = err.error();
   }
   return is_success;

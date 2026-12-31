@@ -21,6 +21,9 @@
  */
 
 #include "sib1_scheduler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../support/dci_builder.h"
 #include "../support/dmrs_helpers.h"
 #include "../support/pdcch/pdcch_type0_helpers.h"
@@ -50,8 +53,14 @@ sib1_scheduler::sib1_scheduler(const cell_configuration& cfg_,
   sib1_payload_size{sib1_payload_size_}
 {
   // Compute derived SIB1 parameters.
+#ifdef SRSRAN_USE_ZIG_MAC
+  sib1_rtx_period = std::chrono::milliseconds{
+      srsran_mac_zig_p4_sib1_rtx_period_ms(ssb_periodicity_to_value(cfg_.ssb_cfg.ssb_period),
+                                          sib1_rtx_periodicity_to_value(expert_cfg.sib1_retx_period))};
+#else
   sib1_rtx_period = std::chrono::milliseconds{std::max(ssb_periodicity_to_value(cfg_.ssb_cfg.ssb_period),
                                                        sib1_rtx_periodicity_to_value(expert_cfg.sib1_retx_period))};
+#endif
 
   for (size_t i_ssb = 0; i_ssb < MAX_NUM_BEAMS; i_ssb++) {
     if (not is_nth_ssb_beam_active(cell_cfg.ssb_cfg.ssb_bitmap, i_ssb)) {

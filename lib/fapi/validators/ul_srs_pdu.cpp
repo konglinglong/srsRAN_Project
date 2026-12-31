@@ -21,6 +21,9 @@
  */
 
 #include "ul_srs_pdu.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "field_checkers.h"
 #include "srsran/fapi/messages/ul_tti_request.h"
 #include "srsran/ran/srs/srs_configuration.h"
@@ -82,9 +85,15 @@ static bool validate_cyclic_prefix(unsigned value, validator_report& report)
 /// Validates the number of antenna ports property of the SRS PDU, as per SCF-222 v4.0 Section 3.4.3.3
 static bool validate_nof_antenna_ports(unsigned value, validator_report& report)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_srs_comb_size_valid(value) != 0) {
+    return true;
+  }
+#else
   if (value == 1 || value == 2 || value == 4) {
     return true;
   }
+#endif
 
   report.append(value, "Number of antenna ports", msg_type, pdu_type);
 

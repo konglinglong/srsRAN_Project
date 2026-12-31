@@ -21,6 +21,9 @@
  */
 
 #include "polar_allocator_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/srsvec/zero.h"
 
 using namespace srsran;
@@ -35,7 +38,11 @@ void polar_allocator_impl::allocate(span<uint8_t> input_encoder, span<const uint
   srsran_assert(input_encoder.size() == N, "Invalid input span size");
   srsvec::zero(input_encoder);
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_eq_f64(static_cast<double>(nPC), static_cast<double>(0)) != 0) {
+#else
   if (nPC == 0) {
+#endif
     K_set_mask.for_each(0, K_set_mask.size(), [&input_encoder, &message, i = 0](size_t i_o) mutable {
       input_encoder[i_o] = message[i++];
     });

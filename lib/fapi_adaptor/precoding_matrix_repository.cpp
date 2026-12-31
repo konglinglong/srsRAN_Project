@@ -21,13 +21,23 @@
  */
 
 #include "srsran/fapi_adaptor/precoding_matrix_repository.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 using namespace srsran;
 using namespace fapi_adaptor;
 
 const precoding_weight_matrix& precoding_matrix_repository::get_precoding_matrix(unsigned index) const
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  srsran_assert(srsran_fapi_zig_p4_index_exceeds(index, static_cast<uint32_t>(repo.size())) == 0,
+                "Invalid precoding matrix index={}, repository size={}",
+                index,
+                repo.size());
+#else
   srsran_assert(index < repo.size(), "Invalid precoding matrix index={}, repository size={}", index, repo.size());
+#endif
   srsran_assert(repo[index].get_nof_layers() != 0, "Invalid precoding matrix index={}", index);
 
   return repo[index];

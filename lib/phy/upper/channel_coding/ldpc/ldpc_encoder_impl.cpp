@@ -21,6 +21,9 @@
  */
 
 #include "ldpc_encoder_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "ldpc_luts_impl.h"
 
 using namespace srsran;
@@ -59,7 +62,11 @@ ldpc_encoder_buffer& ldpc_encoder_impl::encode(const bit_buffer& input, const co
   // the codeblock by 2 * lifting size before returning it as output.
   codeblock_length = std::max(cb_length + 2UL * lifting_size, static_cast<size_t>(min_codeblock_length));
   // The encoder works with a codeblock length that is a multiple of the lifting size.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>(codeblock_length % lifting_size), static_cast<double>(0)) != 0) {
+#else
   if (codeblock_length % lifting_size != 0) {
+#endif
     codeblock_length = (codeblock_length / lifting_size + 1) * lifting_size;
   }
 

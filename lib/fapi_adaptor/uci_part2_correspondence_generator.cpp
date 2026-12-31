@@ -21,6 +21,9 @@
  */
 
 #include "srsran/fapi_adaptor/uci_part2_correspondence_generator.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "uci_part2_mapper_functions.h"
 #include "srsran/ran/csi_report/csi_report_on_pusch_helpers.h"
 #include "srsran/ran/csi_report/csi_report_on_puxch_utils.h"
@@ -32,7 +35,11 @@ using namespace fapi_adaptor;
 template <typename T>
 static auto add_map_entry(T& container, unsigned index) -> typename T::reference
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_index_exceeds(index, static_cast<uint32_t>(container.size())) != 0) {
+#else
   if (index >= container.size()) {
+#endif
     container.resize(index + 1U);
   }
 

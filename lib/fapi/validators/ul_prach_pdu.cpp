@@ -21,6 +21,9 @@
  */
 
 #include "ul_prach_pdu.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "field_checkers.h"
 #include "srsran/fapi/messages/ul_tti_request.h"
 #include "srsran/fapi/validator_report.h"
@@ -130,7 +133,11 @@ static bool validate_start_preamble_index(unsigned value, validator_report& repo
   static constexpr unsigned MAX_VALUE                        = 63;
   static constexpr unsigned LINKED_BY_PRACH_RES_CONFIG_INDEX = 255;
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_prach_start_preamble_linked(value, LINKED_BY_PRACH_RES_CONFIG_INDEX) != 0) {
+#else
   if (value == LINKED_BY_PRACH_RES_CONFIG_INDEX) {
+#endif
     return true;
   }
 

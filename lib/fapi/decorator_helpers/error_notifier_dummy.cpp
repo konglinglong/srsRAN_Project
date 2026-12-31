@@ -21,11 +21,20 @@
  */
 
 #include "error_notifier_dummy.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/support/error_handling.h"
 
 using namespace srsran;
 
 void fapi::error_message_notifier_dummy::on_error_indication(const error_indication_message& msg)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(this) != 0) {
+    report_error("Dummy FAPI slot error message notifier cannot handle given error indication");
+  }
+#else
   report_error("Dummy FAPI slot error message notifier cannot handle given error indication");
+#endif
 }

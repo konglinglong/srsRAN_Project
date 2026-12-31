@@ -21,6 +21,9 @@
  */
 
 #include "transform_precoder_dft_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/constants.h"
 #include "srsran/ran/transform_precoding/transform_precoding_helpers.h"
 #include "srsran/srsvec/copy.h"
@@ -73,7 +76,11 @@ void transform_precoder_dft_impl::deprecode_ofdm_symbol_noise(span<float> out, s
         }
         return acc;
       });
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>(count), static_cast<double>(0)) != 0) {
+#else
   if (count != 0) {
+#endif
     eq_noise_vars_mean /= count;
   }
 

@@ -21,6 +21,9 @@
  */
 
 #include "scheduler_metrics_handler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../config/cell_configuration.h"
 #include "srsran/ran/resource_allocation/rb_bitmap.h"
 #include "srsran/ran/slot_point.h"
@@ -66,7 +69,12 @@ cell_metrics_handler::cell_metrics_handler(
   // Pre-reserve space.
   ues.reserve(MAX_NOF_DU_UES);
   rnti_to_ue_index_lookup.reserve(MAX_NOF_DU_UES);
+#ifdef SRSRAN_USE_ZIG_MAC
+  const unsigned pre_reserved_event_capacity =
+      srsran_mac_zig_p4_metrics_pre_reserved(3U * MAX_NOF_DU_UES, metrics_cfg->max_ue_events_per_report);
+#else
   const unsigned pre_reserved_event_capacity = std::min(3U * MAX_NOF_DU_UES, metrics_cfg->max_ue_events_per_report);
+#endif
   pending_events.reserve(pre_reserved_event_capacity);
   unsigned tdd_period_slots =
       cell_cfg.tdd_cfg_common.has_value() ? nof_slots_per_tdd_period(*cell_cfg.tdd_cfg_common) : 0U;

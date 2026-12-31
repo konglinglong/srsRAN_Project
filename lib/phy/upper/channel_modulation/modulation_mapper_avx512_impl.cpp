@@ -21,6 +21,9 @@
  */
 
 #include "modulation_mapper_avx512_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/srsvec/bit.h"
 #include <immintrin.h>
 
@@ -112,7 +115,11 @@ float modulation_mapper_avx512_impl::modulate_qam64(span<ci8_t> symbols, const b
   const uint8_t* input_ptr    = input.get_buffer().data();
   unsigned       i_symbol     = 0;
   unsigned       i_symbol_end = 0;
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ge_f64(static_cast<double>(symbols.size()), static_cast<double>(64)) != 0) {
+#else
   if (symbols.size() >= 64) {
+#endif
     // The input stride is 48 bytes but the register is 64 bytes. Skip the last 64 symbols to avoid reading out of the
     // input bounds.
     i_symbol_end = ((symbols.size() - 64) / 64) * 64;

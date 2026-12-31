@@ -21,6 +21,9 @@
  */
 
 #include "dmrs_pdsch_processor_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "../dmrs_helper.h"
 #include "srsran/phy/support/resource_grid_mapper.h"
 #include "srsran/srsvec/copy.h"
@@ -85,7 +88,11 @@ void dmrs_pdsch_processor_impl::apply_cdm(span<cf_t>       sequence,
 {
   // Set l_prime to 1 if the symbol follows another one.
   unsigned l_prime = 0;
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>(symbol), static_cast<double>(0)) != 0) {
+#else
   if (symbol != 0) {
+#endif
     l_prime = config.symbols_mask.test(symbol - 1) ? 1 : 0;
   }
 

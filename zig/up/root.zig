@@ -761,3 +761,20 @@ pub export fn srsran_up_zig_rohc_profile_set(bitmap: u32, profile_index: u32, en
     const bit = @as(u32, 1) << @intCast(profile_index);
     return if (enable != 0) bitmap | bit else bitmap & ~bit;
 }
+
+pub const srsran_up_zig_pdcp_factory_nof_crypto_workers = @import("p4.zig").srsran_up_zig_pdcp_factory_nof_crypto_workers;
+pub const srsran_up_zig_pdcp_metrics_should_report = @import("p4.zig").srsran_up_zig_pdcp_metrics_should_report;
+pub const srsran_up_zig_pdcp_pdu_dc_mask = @import("p4.zig").srsran_up_zig_pdcp_pdu_dc_mask;
+pub const srsran_up_zig_rlc_mode_class = @import("p4.zig").srsran_up_zig_rlc_mode_class;
+pub const srsran_up_zig_rlc_metrics_should_report = @import("p4.zig").srsran_up_zig_rlc_metrics_should_report;
+pub const srsran_up_zig_rlc_tm_rx_sdu_length = @import("p4.zig").srsran_up_zig_rlc_tm_rx_sdu_length;
+pub const srsran_up_zig_rlc_tm_tx_sdu_fits = @import("p4.zig").srsran_up_zig_rlc_tm_tx_sdu_fits;
+pub const srsran_up_zig_rlc_tm_tx_sdu_empty = @import("p4.zig").srsran_up_zig_rlc_tm_tx_sdu_empty;
+pub const srsran_up_zig_rlc_am_pdu_empty = @import("p4.zig").srsran_up_zig_rlc_am_pdu_empty;
+pub const srsran_up_zig_rlc_am_has_payload = @import("p4.zig").srsran_up_zig_rlc_am_has_payload;
+pub const srsran_up_zig_rlc_am_poll_requested = @import("p4.zig").srsran_up_zig_rlc_am_poll_requested;
+pub const srsran_up_zig_rlc_am_status_needed = @import("p4.zig").srsran_up_zig_rlc_am_status_needed;
+
+comptime {
+    _ = @import("p4.zig");
+}

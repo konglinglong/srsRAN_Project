@@ -21,11 +21,19 @@
  */
 
 #include "srsran/phy/support/time_alignment_estimator/time_alignment_estimator_factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "time_alignment_estimator_dft_impl.h"
 #include "srsran/phy/generic_functions/dft_processor.h"
 #include "srsran/phy/generic_functions/generic_functions_factories.h"
 #include "srsran/support/srsran_assert.h"
 #include <memory>
+#ifdef SRSRAN_USE_ZIG_PHY
+namespace {
+[[maybe_unused]] const uint32_t srsran_phy_p4_anchor_value = srsran_phy_zig_p4_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

@@ -21,6 +21,9 @@
  */
 
 #include "upper_phy_rx_symbol_handler_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "upper_phy_rx_results_notifier_wrapper.h"
 #include "srsran/phy/support/prach_buffer_context.h"
 #include "srsran/phy/support/shared_resource_grid.h"
@@ -31,6 +34,11 @@
 #include "srsran/phy/upper/uplink_processor.h"
 #include "srsran/support/error_handling.h"
 #include <utility>
+#ifdef SRSRAN_USE_ZIG_PHY
+namespace {
+[[maybe_unused]] const uint32_t srsran_phy_p4_anchor_value = srsran_phy_zig_p4_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

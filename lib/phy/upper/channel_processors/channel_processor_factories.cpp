@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/upper/channel_processors/channel_processor_factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "prach_detector_generic_impl.h"
 #include "prach_detector_pool.h"
 #include "prach_generator_impl.h"
@@ -90,7 +93,11 @@ public:
 
   std::unique_ptr<prach_detector> create() override
   {
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(static_cast<double>((!pool) ? 1 : 0)) != 0) {
+#else
     if (!pool) {
+#endif
       std::vector<std::unique_ptr<prach_detector>> detectors(nof_concurrent_threads);
       std::generate(detectors.begin(), detectors.end(), [this]() { return factory->create(); });
       pool = std::make_shared<prach_detector_pool::detector_pool>(detectors);

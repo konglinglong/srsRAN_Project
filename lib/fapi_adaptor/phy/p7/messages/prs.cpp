@@ -21,6 +21,9 @@
  */
 
 #include "prs.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/fapi_adaptor/precoding_matrix_repository.h"
 #include "srsran/phy/upper/signal_processors/prs/prs_generator_configuration.h"
 
@@ -42,7 +45,14 @@ void srsran::fapi_adaptor::convert_prs_fapi_to_phy(prs_generator_configuration& 
   generator_config.start_symbol    = fapi_pdu.first_symbol;
   generator_config.prb_start       = fapi_pdu.start_rb;
   generator_config.freq_alloc      = interval<uint16_t>::start_and_len(fapi_pdu.start_rb, fapi_pdu.num_rbs);
+#ifdef SRSRAN_USE_ZIG_FAPI
+  generator_config.power_offset_dB =
+      fapi_pdu.prs_power_offset.has_value()
+          ? srsran_fapi_zig_p4_prs_power_offset_or_zero(1, fapi_pdu.prs_power_offset.value())
+          : srsran_fapi_zig_p4_prs_power_offset_or_zero(0, 0.0F);
+#else
   generator_config.power_offset_dB = fapi_pdu.prs_power_offset.has_value() ? fapi_pdu.prs_power_offset.value() : 0.f;
+#endif
   generator_config.precoding       = precoding_configuration::make_wideband(
       pm_repo.get_precoding_matrix(fapi_pdu.precoding_and_beamforming.prgs.front().pm_index));
 }

@@ -21,6 +21,9 @@
  */
 
 #include "uci_allocator_impl.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../support/csi_report_helpers.h"
 #include "../support/sr_helper.h"
 #include "srsran/ran/csi_report/csi_report_config_helpers.h"
@@ -49,6 +52,19 @@ static void update_uci_on_pusch_harq_offsets(uci_info::harq_info& uci_harq, cons
 
   // The values of \c beta_offsets are set according to Section 9.3, TS38.213.
   const uint16_t harq_ack_nof_bits = uci_harq.harq_ack_nof_bits;
+#ifdef SRSRAN_USE_ZIG_MAC
+  switch (srsran_mac_zig_p4_uci_harq_bits_class(harq_ack_nof_bits)) {
+    case 0:
+      uci_harq.beta_offset_harq_ack = beta_offsets.beta_offset_ack_idx_1.value();
+      break;
+    case 1:
+      uci_harq.beta_offset_harq_ack = beta_offsets.beta_offset_ack_idx_2.value();
+      break;
+    default:
+      uci_harq.beta_offset_harq_ack = beta_offsets.beta_offset_ack_idx_3.value();
+      break;
+  }
+#else
   if (harq_ack_nof_bits <= 2) {
     uci_harq.beta_offset_harq_ack = beta_offsets.beta_offset_ack_idx_1.value();
   } else if (harq_ack_nof_bits > 2 and harq_ack_nof_bits <= 11) {
@@ -56,6 +72,7 @@ static void update_uci_on_pusch_harq_offsets(uci_info::harq_info& uci_harq, cons
   } else {
     uci_harq.beta_offset_harq_ack = beta_offsets.beta_offset_ack_idx_3.value();
   }
+#endif
 }
 
 static void add_csi_to_uci_on_pusch(uci_info::csi_info& uci_csi, const ue_cell_configuration& ue_cell_cfg)

@@ -21,6 +21,9 @@
  */
 
 #include "ue_fallback_scheduler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../pdcch_scheduling/pdcch_resource_allocator.h"
 #include "../pucch_scheduling/pucch_allocator.h"
 #include "../support/csi_rs_helpers.h"
@@ -257,6 +260,13 @@ void ue_fallback_scheduler::schedule_ul_new_tx_and_retx(cell_resource_allocator&
 
 ue_fallback_scheduler::dl_new_tx_alloc_type ue_fallback_scheduler::get_dl_new_tx_alloc_type(const ue& u)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const uint32_t alloc_type = srsran_mac_zig_p4_fallback_dl_alloc_type(
+      u.logical_channels().has_pending_bytes(LCID_SRB0) ? 1 : 0,
+      u.logical_channels().has_pending_bytes(LCID_SRB1) ? 1 : 0,
+      u.logical_channels().is_con_res_id_pending() ? 1 : 0);
+  return static_cast<dl_new_tx_alloc_type>(alloc_type);
+#else
   if (u.logical_channels().has_pending_bytes(LCID_SRB0)) {
     return dl_new_tx_alloc_type::srb0;
   }
@@ -264,6 +274,7 @@ ue_fallback_scheduler::dl_new_tx_alloc_type ue_fallback_scheduler::get_dl_new_tx
     return dl_new_tx_alloc_type::srb1;
   }
   return u.logical_channels().is_con_res_id_pending() ? dl_new_tx_alloc_type::conres_only : dl_new_tx_alloc_type::error;
+#endif
 }
 
 bool ue_fallback_scheduler::schedule_dl_new_tx(cell_resource_allocator& res_alloc,

@@ -21,6 +21,9 @@
  */
 
 #include "phy_fapi_p7_sector_fastpath_adaptor_impl.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/fapi/slot_last_message_notifier.h"
 
 using namespace srsran;
@@ -73,7 +76,13 @@ upper_phy_timing_notifier& phy_fapi_p7_sector_fastpath_adaptor_impl::get_timing_
 void phy_fapi_p7_sector_fastpath_adaptor_impl::set_slot_time_message_notifier(
     fapi::slot_time_message_notifier& fapi_time_slot_notifier)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(&time_translator) != 0) {
+    time_translator.set_slot_time_message_notifier(fapi_time_slot_notifier);
+  }
+#else
   time_translator.set_slot_time_message_notifier(fapi_time_slot_notifier);
+#endif
 }
 
 void phy_fapi_p7_sector_fastpath_adaptor_impl::set_error_message_notifier(

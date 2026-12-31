@@ -21,6 +21,9 @@
  */
 
 #include "ofdm_demodulator_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/constants.h"
 #include "srsran/phy/support/resource_grid_writer.h"
 #include "srsran/ran/subcarrier_spacing.h"
@@ -60,7 +63,11 @@ ofdm_symbol_demodulator_impl::ofdm_symbol_demodulator_impl(const ofdm_demodulato
   // Set the right size to the internal phase compensation buffer.
   compensated_output.resize(dft_size);
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>(ofdm_config.nof_samples_window_offset), static_cast<double>(0)) != 0) {
+#else
   if (ofdm_config.nof_samples_window_offset != 0) {
+#endif
     // Verify the window is valid.
     srsran_assert(ofdm_config.nof_samples_window_offset < (144 * ofdm_config.dft_size) / 2048,
                   "The DFT window offset (i.e., {}) must be lower than {}.",

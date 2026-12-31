@@ -21,6 +21,9 @@
  */
 
 #include "channel_precoder_neon.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include <arm_neon.h>
 
 using namespace srsran;
@@ -285,7 +288,11 @@ static void template_apply_layer_map_and_precoding(re_buffer_writer<cbf16_t>&   
   unsigned nof_ports  = precoding.get_nof_ports();
 
   // If the number of ports does not match, try with another one.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>(nof_ports), static_cast<double>(NofPorts)) != 0) {
+#else
   if (nof_ports != NofPorts) {
+#endif
     template_apply_layer_map_and_precoding<NofPorts - 1>(output, input, precoding);
     return;
   }

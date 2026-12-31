@@ -21,6 +21,9 @@
  */
 
 #include "ptrs_pdsch_generator_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/support/resource_grid_mapper.h"
 #include "srsran/ran/precoding/precoding_weight_matrix_formatters.h"
 #include "srsran/ran/ptrs/ptrs_pattern.h"
@@ -102,7 +105,11 @@ void ptrs_pdsch_generator_generic_impl::generate(resource_grid_writer& grid, con
        i_symbol != i_symbol_end;
        ++i_symbol) {
     // Skip if the OFDM symbol does not contain PT-RS.
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(static_cast<double>((!pattern.symbol_mask.test(i_symbol)) ? 1 : 0)) != 0) {
+#else
     if (!pattern.symbol_mask.test(i_symbol)) {
+#endif
       continue;
     }
 

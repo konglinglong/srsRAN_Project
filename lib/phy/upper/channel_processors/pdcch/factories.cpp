@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/upper/channel_processors/pdcch/factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "logging_pdcch_processor_decorator.h"
 #include "pdcch_encoder_impl.h"
 #include "pdcch_modulator_impl.h"
@@ -129,7 +132,11 @@ public:
 
   std::unique_ptr<pdcch_processor> create() override
   {
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(static_cast<double>((!processors) ? 1 : 0)) != 0) {
+#else
     if (!processors) {
+#endif
       std::vector<std::unique_ptr<pdcch_processor>> procs(nof_concurrent_threads);
       std::generate(procs.begin(), procs.end(), [this]() { return factory->create(); });
       processors = std::make_shared<pdcch_processor_pool::pdcch_processor_pool_type>(procs);

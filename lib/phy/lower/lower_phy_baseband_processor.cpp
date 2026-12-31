@@ -21,6 +21,9 @@
  */
 
 #include "lower_phy_baseband_processor.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/adt/interval.h"
 #include "srsran/instrumentation/traces/ru_traces.h"
 #include "srsran/ran/slot_point.h"
@@ -123,7 +126,11 @@ void lower_phy_baseband_processor::dl_process(baseband_gateway_timestamp timesta
     std::chrono::nanoseconds minimum_elapsed(
         static_cast<uint64_t>(expected_elapsed_s * 1e9 * system_time_throttling_ratio));
 
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_lt_f64(static_cast<double>(elapsed.count()), static_cast<double>(minimum_elapsed.count())) != 0) {
+#else
     if (elapsed < minimum_elapsed) {
+#endif
       std::this_thread::sleep_until(*last_tx_time + minimum_elapsed);
     }
   }

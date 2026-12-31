@@ -21,6 +21,9 @@
  */
 
 #include "dft_processor_generic_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/srsvec/simd.h"
 #include "srsran/support/math/math_utils.h"
 #include <cmath>
@@ -110,7 +113,11 @@ public:
     unsigned k = 0;
 
 #if SRSRAN_SIMD_CF_SIZE
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_ge_f64(static_cast<double>(N / 2), static_cast<double>(SRSRAN_SIMD_CF_SIZE)) != 0) {
+#else
     if (N / 2 >= SRSRAN_SIMD_CF_SIZE) {
+#endif
       for (; k != ((N / 2) / SRSRAN_SIMD_CF_SIZE) * SRSRAN_SIMD_CF_SIZE; k += SRSRAN_SIMD_CF_SIZE) {
         simd_cf_t p = srsran_simd_cfi_loadu(&out[k]);
         simd_cf_t q = srsran_simd_cf_prod(srsran_simd_cfi_loadu(&table[k]), srsran_simd_cfi_loadu(&out[k + N / 2]));

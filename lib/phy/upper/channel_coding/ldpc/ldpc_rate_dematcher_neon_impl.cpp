@@ -21,6 +21,9 @@
  */
 
 #include "ldpc_rate_dematcher_neon_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "neon_support.h"
 #include <arm_neon.h>
 
@@ -64,7 +67,11 @@ void ldpc_rate_dematcher_neon_impl::combine_softbits(span<log_likelihood_ratio> 
     vst1q_s8_x2(reinterpret_cast<int8_t*>(&out[index]), result);
   }
   // Process batch of 16 values.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((process_16_val_tail) ? 1 : 0)) != 0) {
+#else
   if (process_16_val_tail) {
+#endif
     int8x16_t in0_s8 = vld1q_s8(reinterpret_cast<const int8_t*>(&in0[index]));
     int8x16_t in1_s8 = vld1q_s8(reinterpret_cast<const int8_t*>(&in1[index]));
     int8x16_t result = vqaddq_s8(in0_s8, in1_s8);

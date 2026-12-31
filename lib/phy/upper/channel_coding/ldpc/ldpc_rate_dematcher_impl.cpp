@@ -21,6 +21,9 @@
  */
 
 #include "ldpc_rate_dematcher_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "ldpc_graph_impl.h"
 #include "ldpc_luts_impl.h"
 #include "srsran/srsvec/copy.h"
@@ -59,7 +62,11 @@ void ldpc_rate_dematcher_impl::rate_dematch(span<log_likelihood_ratio>       out
                 MAX_CODEBLOCK_SIZE);
 
   // If N_ref is given, limit the buffer size. Otherwise, use default.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_gt_f64(static_cast<double>(cfg.tb_common.Nref), static_cast<double>(0)) != 0) {
+#else
   if (cfg.tb_common.Nref > 0) {
+#endif
     buffer_length = std::min(cfg.tb_common.Nref, block_length);
   } else {
     buffer_length = block_length;

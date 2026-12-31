@@ -21,6 +21,9 @@
  */
 
 #include "resource_grid_reader_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/srsvec/conversion.h"
 #include "srsran/srsvec/copy.h"
 
@@ -182,7 +185,11 @@ void resource_grid_reader_impl::get(span<cf_t> symbols,
   span<const cbf16_t> rg_symbol = data.get_view({l, port});
 
   // Copy resource elements.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_eq_f64(static_cast<double>(stride), static_cast<double>(1)) != 0) {
+#else
   if (stride == 1) {
+#endif
     srsvec::convert(symbols, rg_symbol.subspan(k_init, symbols.size()));
   } else {
     std::generate(symbols.begin(), symbols.end(), [&rg_symbol, stride, n = k_init]() mutable {

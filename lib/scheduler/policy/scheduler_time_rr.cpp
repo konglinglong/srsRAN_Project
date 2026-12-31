@@ -21,6 +21,9 @@
  */
 
 #include "scheduler_time_rr.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../slicing/slice_ue_repository.h"
 
 using namespace srsran;
@@ -34,7 +37,11 @@ void scheduler_time_rr::compute_ue_dl_priorities(slot_point               pdcch_
   // We perform round-robin by assigning priorities based on the difference between the current slot and the last slot
   // the UE has been allocated.
   for (ue_newtx_candidate& candidate : ue_candidates) {
+#ifdef SRSRAN_USE_ZIG_MAC
+    candidate.priority = srsran_mac_zig_p4_rr_priority(dl_alloc_count, ue_last_dl_alloc_count[candidate.ue->ue_index()]);
+#else
     candidate.priority = dl_alloc_count - ue_last_dl_alloc_count[candidate.ue->ue_index()];
+#endif
   }
 }
 
@@ -44,7 +51,11 @@ void scheduler_time_rr::compute_ue_ul_priorities(slot_point               pdcch_
 {
   // \ref compute_ue_dl_priorities
   for (ue_newtx_candidate& candidate : ue_candidates) {
+#ifdef SRSRAN_USE_ZIG_MAC
+    candidate.priority = srsran_mac_zig_p4_rr_priority(ul_alloc_count, ue_last_ul_alloc_count[candidate.ue->ue_index()]);
+#else
     candidate.priority = ul_alloc_count - ue_last_ul_alloc_count[candidate.ue->ue_index()];
+#endif
   }
 }
 

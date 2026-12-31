@@ -21,6 +21,9 @@
  */
 
 #include "logging_decorator_impl.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 using namespace srsran;
 using namespace fapi;
@@ -35,7 +38,13 @@ logging_decorator_impl::logging_decorator_impl(unsigned                    secto
   time_notifier(sector_id, logger),
   gateway(sector_id, logger, gateway_)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(&last_msg_notifier_) != 0) {
+    last_msg_notifier.set_slot_last_message_notifier(last_msg_notifier_);
+  }
+#else
   last_msg_notifier.set_slot_last_message_notifier(last_msg_notifier_);
+#endif
 }
 
 logging_decorator_impl::logging_decorator_impl(unsigned                        sector_id,

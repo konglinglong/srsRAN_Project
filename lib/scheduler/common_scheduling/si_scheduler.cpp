@@ -21,6 +21,9 @@
  */
 
 #include "si_scheduler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../support/dci_builder.h"
 #include "srsran/ran/pdcch/dci_packing.h"
 
@@ -170,7 +173,11 @@ void si_scheduler::try_schedule_short_message(cell_slot_resource_allocator& slot
   // If t_div_n doesn't evenly divide paging_offset_mod, there is no integer solution for UE_ID, so this is not a PF.
   const unsigned paging_offset_mod = (pdcch_slot.sfn() + paging_frame_offset) % drx_cycle;
   const unsigned t_div_n           = drx_cycle / N;
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_p4_si_paging_offset_aligned(paging_offset_mod, t_div_n) == 0) {
+#else
   if (paging_offset_mod % t_div_n != 0) {
+#endif
     return;
   }
 

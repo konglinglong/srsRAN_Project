@@ -21,6 +21,9 @@
  */
 
 #include "uci_pdus.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "field_checkers.h"
 #include "srsran/fapi/messages/uci_indication.h"
 
@@ -137,8 +140,13 @@ static bool validate_harq_payload_size(uci_pdu_type                             
                                        uci_pusch_or_pucch_f2_3_4_detection_status status,
                                        validator_report&                          report)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_or_flags(status == srsran::uci_pusch_or_pucch_f2_3_4_detection_status::crc_failure ? 1 : 0,
+                                  status == srsran::uci_pusch_or_pucch_f2_3_4_detection_status::dtx ? 1 : 0) != 0) {
+#else
   if (status == srsran::uci_pusch_or_pucch_f2_3_4_detection_status::crc_failure ||
       status == srsran::uci_pusch_or_pucch_f2_3_4_detection_status::dtx) {
+#endif
     static const unsigned EXPECTED_BIT_LENGTH_VALUE_ON_FAILURE = 0;
 
     return validate_field_eq(EXPECTED_BIT_LENGTH_VALUE_ON_FAILURE,

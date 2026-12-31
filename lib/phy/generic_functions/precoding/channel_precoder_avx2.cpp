@@ -21,6 +21,9 @@
  */
 
 #include "channel_precoder_avx2.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include <immintrin.h>
 
 using namespace srsran;
@@ -234,7 +237,11 @@ void channel_precoder_avx2::apply_layer_map_and_precoding(re_buffer_writer<cbf16
   }
 
   unsigned i_re = 0;
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_eq_f64(static_cast<double>(nof_layers), static_cast<double>(1)) != 0) {
+#else
   if (nof_layers == 1) {
+#endif
     for (unsigned i_re_end = (nof_re / AVX2_CI8_SIZE) * AVX2_CI8_SIZE; i_re != i_re_end; i_re += AVX2_CI8_SIZE) {
       // Load input.
       __m256i in8 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(input.data() + i_re));

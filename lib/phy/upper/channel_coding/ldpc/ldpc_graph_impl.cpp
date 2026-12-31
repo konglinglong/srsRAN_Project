@@ -21,6 +21,9 @@
  */
 
 #include "ldpc_graph_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "ldpc_luts_impl.h"
 
 using namespace srsran;
@@ -33,7 +36,11 @@ ldpc_graph_impl::ldpc_graph_impl(ldpc_base_graph_type _bg, ldpc::lifting_size_t 
   parity_check_matrix(get_graph(_bg, _ls)),
   adjacency_matrix(get_adjacency_matrix(_bg))
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((_bg == ldpc_base_graph_type::BG1) ? 1 : 0)) != 0) {
+#else
   if (_bg == ldpc_base_graph_type::BG1) {
+#endif
     nof_BG_check_nodes     = BG1_M;
     nof_BG_var_nodes_full  = BG1_N_FULL;
     nof_BG_var_nodes_short = BG1_N_SHORT;

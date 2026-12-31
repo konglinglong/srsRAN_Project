@@ -21,6 +21,9 @@
  */
 
 #include "pucch_detector_format0.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/support/resource_grid_reader.h"
 #include "srsran/srsvec/dot_prod.h"
 #include <algorithm>
@@ -120,7 +123,11 @@ pucch_detector_format0::detect(const srsran::resource_grid_reader&          grid
 
   // Select table.
   span<const pucch_detector_format0_entry> m_cs_table;
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_eq_f64(static_cast<double>(config.nof_harq_ack), static_cast<double>(0)) != 0) {
+#else
   if (config.nof_harq_ack == 0) {
+#endif
     m_cs_table = span<const pucch_detector_format0_entry>(pucch_detector_format0_noharq_sr);
   } else if (config.nof_harq_ack == 1) {
     if (config.sr_opportunity) {

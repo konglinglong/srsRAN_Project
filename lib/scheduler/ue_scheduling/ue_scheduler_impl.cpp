@@ -21,6 +21,9 @@
  */
 
 #include "ue_scheduler_impl.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../logging/scheduler_metrics_handler.h"
 
 using namespace srsran;
@@ -180,7 +183,12 @@ void ue_scheduler_impl::run_slot_impl(slot_point slot_tx)
     // Only mutex if the cell group has more than one cell (Carrier Aggregation case).
     lock.lock();
   }
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_p4_duplicate_slot(static_cast<uint32_t>(last_sl_ind.to_uint()),
+                                       static_cast<uint32_t>(slot_tx.to_uint())) != 0) {
+#else
   if (last_sl_ind == slot_tx) {
+#endif
     // This slot has already been processed by a cell of the same cell group.
     return;
   }

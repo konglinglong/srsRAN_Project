@@ -21,6 +21,9 @@
  */
 
 #include "ssb_scheduler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/ran/frame_types.h"
 #include "srsran/ran/pdcch/pdcch_type0_css_coreset_config.h"
 #include "srsran/ran/ssb/ssb_mapping.h"
@@ -105,7 +108,11 @@ void ssb_scheduler::ssb_alloc_case_A_C(ssb_information_list& ssb_list,
   // The OFDM symbols allocations for Case A and case C are identical; the only difference is the cutoff frequency,
   // which is 3GHz for case A and C paired, but 1.88GHz for case C unpaired.
   // For frequency lower than cutoff, SSB is allocated in slot 0 and 1 only.
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_p4_ssb_freq_cutoff_blocks(cell_cfg.dl_carrier.arfcn_f_ref, freq_arfcn_cut_off, slot_idx) != 0) {
+#else
   if (cell_cfg.dl_carrier.arfcn_f_ref <= freq_arfcn_cut_off and slot_idx > 1) {
+#endif
     return;
   }
 

@@ -21,6 +21,9 @@
  */
 
 #include "srsran/pdcp/pdcp_factory.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "pdcp_entity_impl.h"
 
 /// Notice this would be the only place were we include concrete class implementation files.
@@ -43,5 +46,9 @@ std::unique_ptr<pdcp_entity> srsran::create_pdcp_entity(pdcp_entity_creation_mes
                                             *msg.ue_ul_executor,
                                             *msg.ue_ctrl_executor,
                                             *msg.crypto_executor,
+#ifdef SRSRAN_USE_ZIG_UP
+                                            srsran_up_zig_pdcp_factory_nof_crypto_workers(msg.max_nof_crypto_workers));
+#else
                                             msg.max_nof_crypto_workers);
+#endif
 }

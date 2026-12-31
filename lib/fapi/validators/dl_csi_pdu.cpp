@@ -21,6 +21,9 @@
  */
 
 #include "dl_csi_pdu.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "field_checkers.h"
 #include "srsran/fapi/messages/dl_tti_request.h"
 #include "srsran/fapi/validator_report.h"
@@ -67,7 +70,11 @@ static bool validate_nof_rb(unsigned value, validator_report& report)
   static constexpr unsigned MIN_VALUE = 24;
   static constexpr unsigned MAX_VALUE = 276;
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_csi_start_rb_aligned(value) == 0) {
+#else
   if (value % 4 != 0) {
+#endif
     report.append(value, std::make_pair(MIN_VALUE, MAX_VALUE), "Number of RBs", msg_type, pdu_type);
     return false;
   }

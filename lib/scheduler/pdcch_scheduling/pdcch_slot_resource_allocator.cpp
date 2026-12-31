@@ -21,6 +21,9 @@
  */
 
 #include "pdcch_slot_resource_allocator.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../cell/resource_grid.h"
 #include "../support/pdcch/pdcch_mapping.h"
 #include "srsran/ran/pdcch/cce_to_prb_mapping.h"
@@ -118,7 +121,11 @@ bool pdcch_slot_allocator::alloc_dfs_node(cell_slot_resource_allocator& slot_all
 {
   // Get CCE location table, i.e. the current node possible leaves.
   span<const uint8_t> cce_locs = record.pdcch_candidates;
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_p4_pdcch_dci_iter_exhausted(dci_iter_index, static_cast<uint32_t>(cce_locs.size())) != 0) {
+#else
   if (dci_iter_index >= cce_locs.size()) {
+#endif
     // All possible CCE position leaves have been attempted. Early return.
     return false;
   }

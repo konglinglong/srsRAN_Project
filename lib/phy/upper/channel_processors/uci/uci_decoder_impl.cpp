@@ -21,6 +21,9 @@
  */
 
 #include "uci_decoder_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/ran/uci/uci_info.h"
 #include "srsran/srsvec/copy.h"
 
@@ -121,7 +124,11 @@ uci_decoder_impl::decode(span<uint8_t> message, span<const log_likelihood_ratio>
   unsigned msg_size = message.size();
 
   // UCI messages between 1 and 11 bits will be handled by the short block decoder.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_le_f64(static_cast<double>(msg_size), static_cast<double>(MAX_UCI_BLOCK_SIZE)) != 0) {
+#else
   if (msg_size <= MAX_UCI_BLOCK_SIZE) {
+#endif
     return detect_short_block(message, llr, config);
   }
 

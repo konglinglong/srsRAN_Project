@@ -186,6 +186,17 @@ uint32_t srsran_phy_zig_interpolate_linear(float*         out,
                                            uint32_t       offset,
                                            uint32_t       stride);
 
+/* M11 P4 PHY helpers. */
+uint32_t srsran_phy_zig_p4_eq_f64(double a, double b);
+uint32_t srsran_phy_zig_p4_ne_f64(double a, double b);
+uint32_t srsran_phy_zig_p4_lt_f64(double a, double b);
+uint32_t srsran_phy_zig_p4_le_f64(double a, double b);
+uint32_t srsran_phy_zig_p4_gt_f64(double a, double b);
+uint32_t srsran_phy_zig_p4_ge_f64(double a, double b);
+uint32_t srsran_phy_zig_p4_bool_identity(double value);
+uint32_t srsran_phy_zig_p4_factory_enabled(void);
+uint32_t srsran_phy_zig_p4_anchor(void);
+
 #ifdef __cplusplus
 }
 #endif

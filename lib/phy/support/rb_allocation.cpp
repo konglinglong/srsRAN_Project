@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/support/rb_allocation.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/ran/resource_allocation/vrb_to_prb.h"
 
 using namespace srsran;
@@ -31,7 +34,11 @@ rb_allocation srsran::rb_allocation::make_type0(const vrb_bitmap&               
   rb_allocation result;
 
   result.vrb_mask = vrb_bitmap;
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((vrb_to_prb_config.has_value()) ? 1 : 0)) != 0) {
+#else
   if (vrb_to_prb_config.has_value()) {
+#endif
     result.vrb_to_prb_config = *vrb_to_prb_config;
   }
 

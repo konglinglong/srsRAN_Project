@@ -21,6 +21,9 @@
  */
 
 #include "pbch_encoder_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/srsvec/bit.h"
 #include "srsran/srsvec/copy.h"
 #include "srsran/support/error_handling.h"
@@ -61,7 +64,11 @@ void pbch_encoder_impl::payload_generate(span<uint8_t> a, const srsran::pbch_enc
   a[G[10]] = (msg.hrf ? 1 : 0);
 
   // Put SSB related in a_hat[A_hat + 5] to a_hat[A_hat + 7].
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_eq_f64(static_cast<double>(msg.L_max), static_cast<double>(64)) != 0) {
+#else
   if (msg.L_max == 64) {
+#endif
     a[G[11]] = (uint8_t)((msg.ssb_idx >> 5U) & 1U); // 6th bit of SSB index
     a[G[12]] = (uint8_t)((msg.ssb_idx >> 4U) & 1U); // 5th bit of SSB index
     a[G[13]] = (uint8_t)((msg.ssb_idx >> 3U) & 1U); // 4th bit of SSB index

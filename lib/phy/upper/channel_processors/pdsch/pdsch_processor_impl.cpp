@@ -21,6 +21,9 @@
  */
 
 #include "pdsch_processor_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "pdsch_processor_helpers.h"
 #include "pdsch_processor_validator_impl.h"
 #include "srsran/srsvec/bit.h"
@@ -33,7 +36,11 @@ using namespace srsran;
 [[maybe_unused]] static bool handle_validation(std::string& msg, const error_type<std::string>& err)
 {
   bool is_success = err.has_value();
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((!is_success) ? 1 : 0)) != 0) {
+#else
   if (!is_success) {
+#endif
     msg = err.error();
   }
   return is_success;

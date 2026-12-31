@@ -21,6 +21,9 @@
  */
 
 #include "paging_scheduler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../support/dci_builder.h"
 #include "../support/dmrs_helpers.h"
 #include "../support/pdsch/pdsch_default_time_allocation.h"
@@ -129,7 +132,11 @@ void paging_scheduler::run_slot(cell_resource_allocator& res_grid)
   // Check for maximum paging retries.
   auto it = paging_pending_ues.begin();
   while (it != paging_pending_ues.end()) {
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_p4_paging_retry_exhausted(it->second.retry_count, expert_cfg.pg.max_paging_retries) != 0) {
+#else
     if (it->second.retry_count >= expert_cfg.pg.max_paging_retries) {
+#endif
       it = paging_pending_ues.erase(it);
     } else {
       ++it;
@@ -152,7 +159,11 @@ void paging_scheduler::run_slot(cell_resource_allocator& res_grid)
 
     // Check for paging frame.
     // (SFN + PF_offset) mod T = (T div N)*(UE_ID mod N). See TS 38.304, clause 7.1.
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_p4_paging_sfn_check(pdcch_slot.sfn(), paging_frame_offset, drx_cycle, t_div_n, ue_id_mod_n) == 0) {
+#else
     if (((pdcch_slot.sfn() + paging_frame_offset) % drx_cycle) != (t_div_n * ue_id_mod_n)) {
+#endif
       continue;
     }
 

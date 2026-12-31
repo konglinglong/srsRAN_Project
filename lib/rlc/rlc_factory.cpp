@@ -21,6 +21,9 @@
  */
 
 #include "srsran/rlc/rlc_factory.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "rlc_am_entity.h"
 #include "rlc_tm_entity.h"
 #include "rlc_um_entity.h"
@@ -29,8 +32,13 @@ using namespace srsran;
 
 std::unique_ptr<rlc_entity> srsran::create_rlc_entity(const rlc_entity_creation_message& msg)
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  switch (srsran_up_zig_rlc_mode_class(static_cast<uint32_t>(msg.config.mode))) {
+    case 0:
+#else
   switch (msg.config.mode) {
     case rlc_mode::tm:
+#endif
       return std::make_unique<rlc_tm_entity>(msg.gnb_du_id,
                                              msg.ue_index,
                                              msg.rb_id,
@@ -45,9 +53,13 @@ std::unique_ptr<rlc_entity> srsran::create_rlc_entity(const rlc_entity_creation_
                                              *msg.pcell_executor,
                                              *msg.ue_executor,
                                              *msg.timers);
+#ifdef SRSRAN_USE_ZIG_UP
+    case 1:
+#else
     case rlc_mode::um_unidir_dl:
     case rlc_mode::um_unidir_ul:
     case rlc_mode::um_bidir:
+#endif
       return std::make_unique<rlc_um_entity>(msg.gnb_du_id,
                                              msg.ue_index,
                                              msg.rb_id,
@@ -62,7 +74,11 @@ std::unique_ptr<rlc_entity> srsran::create_rlc_entity(const rlc_entity_creation_
                                              *msg.pcell_executor,
                                              *msg.ue_executor,
                                              *msg.timers);
+#ifdef SRSRAN_USE_ZIG_UP
+    case 2:
+#else
     case rlc_mode::am:
+#endif
       return std::make_unique<rlc_am_entity>(msg.gnb_du_id,
                                              msg.ue_index,
                                              msg.rb_id,

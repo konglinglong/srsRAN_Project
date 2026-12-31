@@ -21,6 +21,9 @@
  */
 
 #include "ue_cell.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../support/dmrs_helpers.h"
 #include "../support/mcs_calculator.h"
 #include "../support/pdcch_aggregation_level_calculator.h"
@@ -186,7 +189,11 @@ int ue_cell::handle_crc_pdu(slot_point pusch_slot, const ul_crc_pdu_indication& 
   // Update UL HARQ state.
   int tbs = h_ul->ul_crc_info(crc_pdu.tb_crc_success);
 
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_p4_crc_tbs_valid(tbs) != 0) {
+#else
   if (tbs >= 0) {
+#endif
     // HARQ with matching ID and UCI slot was found.
 
     // Update link adaptation controller.

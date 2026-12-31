@@ -21,6 +21,9 @@
  */
 
 #include "uplink_processor_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/gateways/baseband/buffer/baseband_gateway_buffer_reader_view.h"
 #include "srsran/phy/lower/lower_phy_baseband_metrics.h"
 #include "srsran/phy/lower/lower_phy_rx_symbol_context.h"
@@ -120,7 +123,11 @@ void lower_phy_uplink_processor_impl::process_alignment(const baseband_gateway_b
 
   // Calculate the number of samples from the beginning of the buffer to the next subframe.
   unsigned nof_samples_next_sf = 0;
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>(i_sample_sf), static_cast<double>(0)) != 0) {
+#else
   if (i_sample_sf != 0) {
+#endif
     nof_samples_next_sf = nof_samples_per_subframe - i_sample_sf;
   }
 

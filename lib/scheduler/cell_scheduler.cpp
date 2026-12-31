@@ -21,6 +21,9 @@
  */
 
 #include "cell_scheduler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "logging/scheduler_metrics_handler.h"
 #include "ue_scheduling/ue_scheduler_impl.h"
 
@@ -64,8 +67,14 @@ void cell_scheduler::handle_slice_reconfiguration_request(const du_cell_slice_re
 
 void cell_scheduler::handle_crc_indication(const ul_crc_indication& crc_ind)
 {
-  bool has_msg3_crcs = std::any_of(
-      crc_ind.crcs.begin(), crc_ind.crcs.end(), [](const auto& pdu) { return pdu.ue_index == INVALID_DU_UE_INDEX; });
+  bool has_msg3_crcs = std::any_of(crc_ind.crcs.begin(), crc_ind.crcs.end(), [](const auto& pdu) {
+#ifdef SRSRAN_USE_ZIG_MAC
+    return srsran_mac_zig_p4_cell_crc_msg3(static_cast<uint32_t>(pdu.ue_index),
+                                           static_cast<uint32_t>(INVALID_DU_UE_INDEX)) != 0;
+#else
+    return pdu.ue_index == INVALID_DU_UE_INDEX;
+#endif
+  });
 
   if (has_msg3_crcs) {
     ul_crc_indication msg3_crcs{}, ue_crcs{};

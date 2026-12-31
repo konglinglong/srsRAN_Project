@@ -21,6 +21,9 @@
  */
 
 #include "fapi_to_mac_error_msg_fastpath_translator.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/fapi/messages/error_indication.h"
 #include "srsran/mac/mac_cell_slot_handler.h"
 #include "srsran/mac/mac_cell_timing_context.h"
@@ -90,6 +93,11 @@ static mac_cell_slot_handler::error_event to_error_event(fapi::error_code_id cod
 
 void fapi_to_mac_error_msg_fastpath_translator::on_error_indication(const fapi::error_indication_message& msg)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(mac_slot_handler) == 0) {
+    return;
+  }
+#endif
   mac_slot_handler->handle_error_indication(slot_point(to_numerology_value(scs), msg.sfn, msg.slot),
                                             to_error_event(msg.error_code, msg.message_id));
 }

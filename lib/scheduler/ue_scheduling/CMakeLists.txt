@@ -29,3 +29,8 @@ set(SOURCES
 )
 
 add_library(ue_sched OBJECT ${SOURCES})
+
+if (ENABLE_ZIG_MAC)
+    target_compile_definitions(ue_sched PRIVATE SRSRAN_USE_ZIG_MAC)
+    target_link_libraries(ue_sched srsran_mac_zig)
+endif()

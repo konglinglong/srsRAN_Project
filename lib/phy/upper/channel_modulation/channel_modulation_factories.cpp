@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/upper/channel_modulation/channel_modulation_factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "demodulation_mapper_impl.h"
 #include "evm_calculator_generic_impl.h"
 #include "modulation_mapper_lut_impl.h"
@@ -49,7 +52,11 @@ public:
     }
 #endif // __x86_64__
 #ifdef __ARM_NEON
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(static_cast<double>((cpu_supports_feature(cpu_feature::neon)) ? 1 : 0)) != 0) {
+#else
     if (cpu_supports_feature(cpu_feature::neon)) {
+#endif
       return std::make_unique<modulation_mapper_neon_impl>();
     }
 #endif // __ARM_NEON

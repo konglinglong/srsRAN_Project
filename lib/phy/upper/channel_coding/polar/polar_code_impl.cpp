@@ -21,6 +21,9 @@
  */
 
 #include "polar_code_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/srsvec/copy.h"
 #include "srsran/support/srsran_assert.h"
 
@@ -303,7 +306,11 @@ unsigned srsran::polar_code_impl::setdiff_stable(const uint16_t* x,
   for (uint16_t i = 0; i != len1; ++i) {
     // is x[i] in y ?
     unsigned flag = 0;
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_le_f64(static_cast<double>(x[i]), static_cast<double>(T)) != 0) {
+#else
     if (x[i] <= T) {
+#endif
       flag = 1;
     } else {
       for (uint16_t j = 0; j != len2; ++j) {

@@ -21,6 +21,9 @@
  */
 
 #include "logical_channel_system.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/scheduler/scheduler_feedback_handler.h"
 
 using namespace srsran;
@@ -42,7 +45,11 @@ static unsigned get_mac_sdu_size(unsigned sdu_and_subheader_bytes)
     return 0;
   }
   const unsigned sdu_size = sdu_and_subheader_bytes - MIN_MAC_SDU_SUBHEADER_SIZE;
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_p4_logical_channel_sdu_size(sdu_size, MAC_SDU_SUBHEADER_LENGTH_THRES);
+#else
   return sdu_size < MAC_SDU_SUBHEADER_LENGTH_THRES ? sdu_size : sdu_size - 1;
+#endif
 }
 
 logical_channel_system::logical_channel_system()

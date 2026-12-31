@@ -21,6 +21,9 @@
  */
 
 #include "message_bufferer_slot_time_notifier_decorator.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "message_bufferer_slot_gateway_task_dispatcher.h"
 #include "srsran/fapi/message_builders.h"
 #include "srsran/fapi/messages/slot_indication.h"
@@ -49,7 +52,12 @@ message_bufferer_slot_time_notifier_decorator::message_bufferer_slot_time_notifi
     message_bufferer_slot_gateway_task_dispatcher& gateway_task_dispatcher_) :
   scs(scs_),
   l2_nof_slots_ahead(l2_nof_slots_ahead_),
+#ifdef SRSRAN_USE_ZIG_FAPI
+  l2_nof_slots_ahead_ns(srsran_fapi_zig_p4_slots_ahead_ns(l2_nof_slots_ahead,
+                                                          slot_point(scs, 0).nof_slots_per_subframe())),
+#else
   l2_nof_slots_ahead_ns(l2_nof_slots_ahead * 1000000 / slot_point(scs, 0).nof_slots_per_subframe()),
+#endif
   gateway_task_dispatcher(gateway_task_dispatcher_),
   notifier(dummy_notifier)
 {

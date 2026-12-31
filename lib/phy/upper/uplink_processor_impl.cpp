@@ -21,6 +21,9 @@
  */
 
 #include "uplink_processor_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/adt/scope_exit.h"
 #include "srsran/instrumentation/traces/du_traces.h"
 #include "srsran/phy/support/prach_buffer.h"
@@ -139,7 +142,11 @@ void uplink_processor_impl::handle_rx_symbol(unsigned end_symbol_index, bool is_
   auto execute_on_exit = make_scope_exit([this]() { state_machine.finish_handle_rx_symbol(); });
 
   // Verify that the symbol index is in increasing order.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_lt_f64(static_cast<double>(end_symbol_index), static_cast<double>(nof_processed_symbols)) != 0) {
+#else
   if (end_symbol_index < nof_processed_symbols) {
+#endif
     logger.warning(current_slot.sfn(),
                    current_slot.slot_index(),
                    "Unexpected symbol index {} is back in time, expected {}.",

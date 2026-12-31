@@ -21,6 +21,9 @@
  */
 
 #include "pdsch_block_processor_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "pdsch_processor_helpers.h"
 
 using namespace srsran;
@@ -128,7 +131,11 @@ unsigned pdsch_block_processor_impl::get_max_block_size() const
     return codeblock_symbols.size();
   }
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>(next_i_cb), static_cast<double>(last_i_cb + 1)) != 0) {
+#else
   if (next_i_cb != last_i_cb + 1) {
+#endif
     unsigned rm_length       = segment_buffer->get_rm_length(next_i_cb);
     unsigned bits_per_symbol = get_bits_per_symbol(modulation);
     return rm_length / bits_per_symbol;

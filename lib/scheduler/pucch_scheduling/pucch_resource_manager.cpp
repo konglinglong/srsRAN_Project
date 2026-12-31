@@ -21,6 +21,9 @@
  */
 
 #include "pucch_resource_manager.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "pucch_collision_manager.h"
 #include "srsran/adt/static_vector.h"
 #include "srsran/ran/rnti.h"
@@ -168,7 +171,13 @@ const pucch_resource* pucch_resource_manager::ue_reservation_guard::reserve_sr_r
 
   // Check if the wanted resource is already allocated to another UE in this slot.
   auto& res_rnti = ctx.ues_using_pucch_res[cell_res_id];
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_p4_pucch_rnti_conflict(static_cast<uint32_t>(res_rnti),
+                                            static_cast<uint32_t>(rnti),
+                                            static_cast<uint32_t>(rnti_t::INVALID_RNTI)) != 0) {
+#else
   if (res_rnti != rnti_t::INVALID_RNTI and res_rnti != rnti) {
+#endif
     return nullptr;
   }
 
@@ -214,7 +223,13 @@ const pucch_resource* pucch_resource_manager::ue_reservation_guard::reserve_csi_
 
   // Check if the wanted resource is already allocated to another UE in this slot.
   auto& res_rnti = ctx.ues_using_pucch_res[cell_res_id];
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_p4_pucch_rnti_conflict(static_cast<uint32_t>(res_rnti),
+                                            static_cast<uint32_t>(rnti),
+                                            static_cast<uint32_t>(rnti_t::INVALID_RNTI)) != 0) {
+#else
   if (res_rnti != rnti_t::INVALID_RNTI and res_rnti != rnti) {
+#endif
     return nullptr;
   }
 
@@ -469,7 +484,13 @@ pucch_resource_manager::ue_reservation_guard::reserve_harq_resource_by_res_indic
 
   // Check first if the wanted PUCCH resource is available.
   auto& res_rnti = ctx.ues_using_pucch_res[cell_res_id];
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_p4_pucch_rnti_conflict(static_cast<uint32_t>(res_rnti),
+                                            static_cast<uint32_t>(rnti),
+                                            static_cast<uint32_t>(rnti_t::INVALID_RNTI)) != 0) {
+#else
   if (res_rnti != rnti_t::INVALID_RNTI and res_rnti != rnti) {
+#endif
     return nullptr;
   }
 

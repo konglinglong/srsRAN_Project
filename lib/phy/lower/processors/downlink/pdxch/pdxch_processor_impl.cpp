@@ -21,6 +21,9 @@
  */
 
 #include "pdxch_processor_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/instrumentation/traces/critical_traces.h"
 #include "srsran/phy/support/resource_grid_reader.h"
 
@@ -110,7 +113,11 @@ pdxch_processor_baseband::slot_result pdxch_processor_impl::process_slot(slot_co
   }
 
   // If the slot of the request does not match the current slot, then notify a late event.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>(context.slot.to_uint()), static_cast<double>(request.slot.to_uint())) != 0) {
+#else
   if (context.slot != request.slot) {
+#endif
     notifier->on_pdxch_request_late(resource_grid_context{.slot = request.slot, .sector = context.sector});
     return {};
   }

@@ -21,6 +21,9 @@
  */
 
 #include "slot_last_message_notifier_dispatcher.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "slot_last_message_notifier_dummy.h"
 
 using namespace srsran;
@@ -32,7 +35,13 @@ slot_last_message_notifier_dispatcher::slot_last_message_notifier_dispatcher() :
 
 void slot_last_message_notifier_dispatcher::on_last_message(slot_point slot)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(notifier) != 0) {
+    notifier->on_last_message(slot);
+  }
+#else
   notifier->on_last_message(slot);
+#endif
 }
 
 void slot_last_message_notifier_dispatcher::set_slot_last_message_notifier(

@@ -21,6 +21,9 @@
  */
 
 #include "dmrs_pbch_processor_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/support/resource_grid_writer.h"
 #include "srsran/srsvec/conversion.h"
 
@@ -31,7 +34,11 @@ unsigned dmrs_pbch_processor_impl::c_init(const config_t& config)
   // Default values for L_max == 4
   uint64_t i_ssb = (config.ssb_idx & 0b11U) + 4UL * config.hrf; // Least 2 significant bits
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((config.L_max == 8 || config.L_max == 64) ? 1 : 0)) != 0) {
+#else
   if (config.L_max == 8 || config.L_max == 64) {
+#endif
     i_ssb = config.ssb_idx & 0b111U; // Least 3 significant bits
   }
 

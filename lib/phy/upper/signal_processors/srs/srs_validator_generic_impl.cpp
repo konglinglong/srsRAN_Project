@@ -21,6 +21,9 @@
  */
 
 #include "srs_validator_generic_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/upper/signal_processors/srs/srs_estimator_configuration.h"
 #include "srsran/ran/resource_block.h"
 #include "srsran/ran/srs/srs_information.h"
@@ -30,7 +33,11 @@ using namespace srsran;
 error_type<std::string> srs_validator_generic_impl::is_valid(const srs_estimator_configuration& config) const
 {
   // Check the SRS resource is valid.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((!config.resource.is_valid()) ? 1 : 0)) != 0) {
+#else
   if (!config.resource.is_valid()) {
+#endif
     return make_unexpected("Invalid SRS resource configuration.");
   }
 

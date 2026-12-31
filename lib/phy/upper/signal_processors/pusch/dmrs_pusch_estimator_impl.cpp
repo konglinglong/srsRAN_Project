@@ -21,6 +21,9 @@
  */
 
 #include "dmrs_pusch_estimator_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "../dmrs_helper.h"
 #include "srsran/srsvec/copy.h"
 #include "srsran/srsvec/sc_prod.h"
@@ -90,7 +93,11 @@ void dmrs_pusch_estimator_impl::estimate(channel_estimate&              estimate
       estimate.set_noise_variance(ch_est_results.get_noise_variance(), i_port);
       estimate.set_snr(ch_est_results.get_snr(), i_port);
 
+#ifdef SRSRAN_USE_ZIG_PHY
+      if (srsran_phy_zig_p4_eq_f64(static_cast<double>(pending_ports.fetch_sub(1)), static_cast<double>(1)) != 0) {
+#else
       if (pending_ports.fetch_sub(1) == 1) {
+#endif
         notifier.on_estimation_complete();
       }
     };

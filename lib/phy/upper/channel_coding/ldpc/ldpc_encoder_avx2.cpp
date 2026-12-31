@@ -21,6 +21,9 @@
  */
 
 #include "ldpc_encoder_avx2.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "avx2_support.h"
 #include "srsran/srsvec/binary.h"
 #include "srsran/srsvec/bit.h"
@@ -41,7 +44,11 @@ ldpc_encoder_avx2::strategy_method ldpc_encoder_avx2::select_hr_strategy(ldpc_ba
                                                                          uint8_t              current_ls_index,
                                                                          unsigned             node_size_avx2)
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>(node_size_avx2), static_cast<double>(NODE_SIZE_AVX2_PH)) != 0) {
+#else
   if (node_size_avx2 != NODE_SIZE_AVX2_PH) {
+#endif
     return select_hr_strategy<NODE_SIZE_AVX2_PH - 1>(current_bg, current_ls_index, node_size_avx2);
   }
 

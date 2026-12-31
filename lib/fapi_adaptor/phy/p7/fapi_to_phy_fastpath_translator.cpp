@@ -21,6 +21,9 @@
  */
 
 #include "fapi_to_phy_fastpath_translator.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "messages/csi_rs.h"
 #include "messages/pdcch.h"
 #include "messages/pdsch.h"
@@ -207,7 +210,12 @@ static expected<downlink_pdus> translate_dl_tti_pdus_to_phy_pdus(const fapi::dl_
   for (const auto& pdu : msg.pdus) {
     switch (pdu.pdu_type) {
       case fapi::dl_pdu_type::CSI_RS: {
+#ifdef SRSRAN_USE_ZIG_FAPI
+        if (srsran_fapi_zig_p4_csi_type_supported(pdu.csi_rs_pdu.type == csi_rs_type::CSI_RS_NZP ? 1 : 0,
+                                                  pdu.csi_rs_pdu.type == csi_rs_type::CSI_RS_ZP ? 1 : 0) == 0) {
+#else
         if (pdu.csi_rs_pdu.type != csi_rs_type::CSI_RS_NZP && pdu.csi_rs_pdu.type != csi_rs_type::CSI_RS_ZP) {
+#endif
           logger.warning("Sector#{}: Skipping DL_TTI.request: Only NZP-CSI-RS and ZP-CSI-RS PDU types are supported",
                          sector_id);
 

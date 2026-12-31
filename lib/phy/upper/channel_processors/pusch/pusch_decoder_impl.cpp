@@ -21,6 +21,9 @@
  */
 
 #include "pusch_decoder_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/instrumentation/traces/du_traces.h"
 #include "srsran/phy/upper/channel_processors/pusch/pusch_decoder_notifier.h"
 #include "srsran/phy/upper/channel_processors/pusch/pusch_decoder_result.h"
@@ -34,7 +37,11 @@ using namespace srsran;
 // Select the CRC for the decoder based on the TBS and the number of codeblocks.
 static crc_calculator* select_crc(pusch_decoder_impl::sch_crc& crcs, unsigned tbs, unsigned nof_blocks)
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_gt_f64(static_cast<double>(nof_blocks), static_cast<double>(1)) != 0) {
+#else
   if (nof_blocks > 1) {
+#endif
     return crcs.crc24B.get();
   }
   // From here, we have only 1 codeblock.

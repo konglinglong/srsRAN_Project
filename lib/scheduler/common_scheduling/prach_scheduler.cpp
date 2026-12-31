@@ -21,6 +21,9 @@
  */
 
 #include "prach_scheduler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/ran/band_helper.h"
 #include "srsran/ran/frame_types.h"
 #include "srsran/ran/prach/prach_cyclic_shifts.h"
@@ -118,9 +121,18 @@ prach_scheduler::prach_scheduler(const cell_configuration& cfg_) :
         prach_frequency_mapping_get(info.scs, cell_cfg.ul_cfg_common.init_ul_bwp.generic_params.scs).nof_rb_ra;
     // This is the start of the PRBs dedicated to PRACH.
     const unsigned     prb_start = rach_cfg_common().rach_cfg_generic.msg1_frequency_start + id_fd_ra * prach_nof_prbs;
+#ifdef SRSRAN_USE_ZIG_MAC
+    const prb_interval prach_prbs{
+        srsran_mac_zig_p4_prach_guardband_start(prb_start, prach_to_pusch_guardband),
+        srsran_mac_zig_p4_prach_guardband_stop(prb_start,
+                                               prach_nof_prbs,
+                                               prach_to_pusch_guardband,
+                                               cell_cfg.ul_cfg_common.init_ul_bwp.generic_params.crbs.length())};
+#else
     const prb_interval prach_prbs{prb_start - std::min(prach_to_pusch_guardband, prb_start),
                                   std::min(prb_start + prach_nof_prbs + prach_to_pusch_guardband,
                                            cell_cfg.ul_cfg_common.init_ul_bwp.generic_params.crbs.length())};
+#endif
     const crb_interval crbs = prb_to_crb(cell_cfg.ul_cfg_common.init_ul_bwp.generic_params, prach_prbs);
 
     if (is_long_preamble(prach_cfg.format)) {

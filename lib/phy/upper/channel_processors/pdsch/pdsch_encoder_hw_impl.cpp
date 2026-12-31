@@ -21,6 +21,9 @@
  */
 
 #include "pdsch_encoder_hw_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/upper/channel_coding/crc_calculator.h"
 #include "srsran/support/units.h"
 #include <climits>
@@ -38,7 +41,11 @@ void pdsch_encoder_hw_impl::encode(span<uint8_t>        codeword,
   unsigned max_required_buff_size =
       std::max(static_cast<unsigned>(transport_block.size_bytes()),
                static_cast<unsigned>(units::bits(codeword.size()).round_up_to_bytes().value()));
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_gt_f64(static_cast<double>(!cb_mode && max_required_buff_size), static_cast<double>(max_buffer_size)) != 0) {
+#else
   if (!cb_mode && max_required_buff_size > max_buffer_size) {
+#endif
     cb_mode = true;
   }
 

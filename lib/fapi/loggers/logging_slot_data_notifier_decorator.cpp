@@ -21,6 +21,9 @@
  */
 
 #include "logging_slot_data_notifier_decorator.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "decorator_helpers/slot_data_message_notifier_dummy.h"
 #include "message_loggers.h"
 
@@ -39,7 +42,13 @@ void logging_slot_data_notifier_decorator::on_rx_data_indication(const rx_data_i
 {
   log_rx_data_indication(msg, sector_id, logger);
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(notifier) != 0) {
+    notifier->on_rx_data_indication(msg);
+  }
+#else
   notifier->on_rx_data_indication(msg);
+#endif
 }
 
 void logging_slot_data_notifier_decorator::on_crc_indication(const crc_indication_message& msg)

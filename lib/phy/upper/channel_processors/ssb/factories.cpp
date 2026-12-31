@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/upper/channel_processors/ssb/factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "logging_ssb_processor_decorator.h"
 #include "pbch_encoder_impl.h"
 #include "pbch_modulator_impl.h"
@@ -139,7 +142,11 @@ public:
 
   std::unique_ptr<ssb_processor> create() override
   {
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(static_cast<double>((!processors) ? 1 : 0)) != 0) {
+#else
     if (!processors) {
+#endif
       std::vector<std::unique_ptr<ssb_processor>> instances(nof_concurrent_threads);
       std::generate(instances.begin(), instances.end(), [this]() { return factory->create(); });
       processors = std::make_shared<ssb_processor_pool::ssb_processor_pool_type>(instances);

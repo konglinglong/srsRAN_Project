@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/upper/channel_processors/pusch/factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "logging_pusch_processor_decorator.h"
 #include "pusch_codeblock_decoder.h"
 #include "pusch_decoder_empty_impl.h"
@@ -283,7 +286,11 @@ public:
 
   std::unique_ptr<pusch_processor> create() override
   {
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_le_f64(static_cast<double>(nof_regular_processors), static_cast<double>(1)) != 0) {
+#else
     if (nof_regular_processors <= 1) {
+#endif
       return regular_factory->create();
     }
 

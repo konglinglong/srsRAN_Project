@@ -21,6 +21,9 @@
  */
 
 #include "crc_calculator_neon_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/srsvec/copy.h"
 #include "srsran/srsvec/zero.h"
 #include <arm_neon.h>
@@ -97,7 +100,11 @@ static inline uint64x2_t neon_vmull_p64(uint64x2_t a_u64x2, uint64x2_t b_u64x2, 
 {
   uint64x1_t a_u64 = vget_low_u64(a_u64x2);
   uint64x1_t b_u64 = vget_low_u64(b_u64x2);
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>((opcode & 0x01)), static_cast<double>(0)) != 0) {
+#else
   if ((opcode & 0x01) != 0) {
+#endif
     a_u64 = vget_high_u64(a_u64x2);
   }
   if ((opcode & 0x10) != 0) {

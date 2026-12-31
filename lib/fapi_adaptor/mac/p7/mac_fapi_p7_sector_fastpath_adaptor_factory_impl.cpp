@@ -21,6 +21,9 @@
  */
 
 #include "mac_fapi_p7_sector_fastpath_adaptor_factory_impl.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "mac_fapi_p7_sector_fastpath_adaptor_impl.h"
 #include "srsran/fapi/decorator.h"
 #include "srsran/fapi/decorator_factory.h"
@@ -42,7 +45,11 @@ public:
   {
     srsran_assert(adaptor, "Invalid MAC-FAPI sector adaptor");
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+    if (srsran_fapi_zig_p4_ptr_valid(decorator.get()) != 0) {
+#else
     if (decorator) {
+#endif
       decorator->set_slot_data_message_notifier(adaptor->get_slot_data_message_notifier());
       decorator->set_error_message_notifier(adaptor->get_error_message_notifier());
       decorator->set_slot_time_message_notifier(adaptor->get_slot_time_message_notifier());
@@ -112,7 +119,11 @@ std::unique_ptr<mac_fapi_p7_sector_fastpath_adaptor> srsran::fapi_adaptor::creat
                                                                      dependencies.gateway,
                                                                      dependencies.last_msg_notifier});
   }
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_nonzero_u32(config.l2_nof_slots_ahead) != 0) {
+#else
   if (config.l2_nof_slots_ahead != 0) {
+#endif
     srsran_assert(dependencies.bufferer_task_executor, "Invalid executor for the FAPI message bufferer decorator");
     decorator_cfg.bufferer_cfg.emplace(fapi::message_bufferer_decorator_config{config.sector_id,
                                                                                config.l2_nof_slots_ahead,

@@ -29,3 +29,8 @@ set(SOURCES
         si_message_scheduler.cpp)
 
 add_library(common_sched OBJECT ${SOURCES})
+
+if (ENABLE_ZIG_MAC)
+    target_compile_definitions(common_sched PRIVATE SRSRAN_USE_ZIG_MAC)
+    target_link_libraries(common_sched srsran_mac_zig)
+endif()

@@ -21,6 +21,9 @@
  */
 
 #include "polar_deallocator_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 using namespace srsran;
 
@@ -32,7 +35,11 @@ void polar_deallocator_impl::deallocate(span<uint8_t>       message,
   span<const uint16_t>                    PC_set = code.get_PC_set();
 
   K_set.for_each(0, K_set.size(), [&PC_set, &message, &output_decoder, iPC = 0, iK = 0](uint16_t i_o) mutable {
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_eq_f64(static_cast<double>(i_o), static_cast<double>(PC_set[iPC])) != 0) {
+#else
     if (i_o == PC_set[iPC]) { // skip
+#endif
       iPC = iPC + 1;
     } else {
       message[iK] = output_decoder[i_o];

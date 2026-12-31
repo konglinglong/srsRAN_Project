@@ -21,6 +21,9 @@
  */
 
 #include "mac_fapi_fastpath_adaptor_factory_impl.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "mac_fapi_fastpath_adaptor_impl.h"
 #include "mac_fapi_sector_fastpath_adaptor_impl.h"
 #include "p7/mac_fapi_p7_sector_fastpath_adaptor_factory_impl.h"
@@ -47,7 +50,14 @@ mac_fapi_fastpath_adaptor_factory_impl::create(const mac_fapi_fastpath_adaptor_c
     sectors.push_back(std::move(sector_adaptor));
   }
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_factory_enabled() != 0) {
+      return std::make_unique<mac_fapi_fastpath_adaptor_impl>(std::move(sectors));
+  }
+  return nullptr;
+#else
   return std::make_unique<mac_fapi_fastpath_adaptor_impl>(std::move(sectors));
+#endif
 }
 
 std::unique_ptr<mac_fapi_fastpath_adaptor_factory> srsran::fapi_adaptor::create_mac_fapi_fastpath_adaptor_factory()

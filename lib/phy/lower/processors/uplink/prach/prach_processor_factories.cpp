@@ -21,10 +21,18 @@
  */
 
 #include "srsran/phy/lower/processors/uplink/prach/prach_processor_factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "prach_processor_impl.h"
 #include "prach_processor_worker.h"
 #include "srsran/phy/lower/modulation/modulation_factories.h"
 #include "srsran/phy/lower/sampling_rate.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+namespace {
+[[maybe_unused]] const uint32_t srsran_phy_p4_anchor_value = srsran_phy_zig_p4_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

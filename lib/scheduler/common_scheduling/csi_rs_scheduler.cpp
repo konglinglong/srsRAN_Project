@@ -21,6 +21,9 @@
  */
 
 #include "csi_rs_scheduler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/ran/csi_rs/csi_rs_config_helpers.h"
 
 using namespace srsran;
@@ -94,7 +97,12 @@ void csi_rs_scheduler::run_slot(cell_slot_resource_allocator& res_grid)
   // Schedule zp-CSI-RS PDUs.
   for (unsigned i = 0; i != cell_cfg.zp_csi_rs_list.size(); ++i) {
     const zp_csi_rs_resource& zp_csi = cell_cfg.zp_csi_rs_list[i];
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_p4_csi_period_matches((res_grid.slot - *zp_csi.offset).to_uint(),
+                                             static_cast<uint32_t>(*zp_csi.period)) != 0) {
+#else
     if ((res_grid.slot - *zp_csi.offset).to_uint() % (unsigned)*zp_csi.period == 0) {
+#endif
       res_grid.result.dl.csi_rs.push_back(cached_csi_rs[i]);
     }
   }
@@ -103,7 +111,12 @@ void csi_rs_scheduler::run_slot(cell_slot_resource_allocator& res_grid)
   for (unsigned i = 0; i != cell_cfg.nzp_csi_rs_list.size(); ++i) {
     const nzp_csi_rs_resource& nzp_csi    = cell_cfg.nzp_csi_rs_list[i];
     const auto&                csi_rs_pdu = cached_csi_rs[cell_cfg.zp_csi_rs_list.size() + i];
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_p4_csi_period_matches((res_grid.slot - *nzp_csi.csi_res_offset).to_uint(),
+                                             static_cast<uint32_t>(*nzp_csi.csi_res_period)) != 0) {
+#else
     if ((res_grid.slot - *nzp_csi.csi_res_offset).to_uint() % (unsigned)*nzp_csi.csi_res_period == 0) {
+#endif
       res_grid.result.dl.csi_rs.push_back(csi_rs_pdu);
     }
   }

@@ -21,6 +21,9 @@
  */
 
 #include "resource_grid_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/srsvec/zero.h"
 #include "srsran/support/srsran_assert.h"
 
@@ -41,7 +44,11 @@ void resource_grid_impl::set_all_zero()
 {
   // For each non-empty port, set the underlying resource elements to zero.
   for (unsigned port = 0; port != nof_ports; ++port) {
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(static_cast<double>((!reader.is_port_empty(port)) ? 1 : 0)) != 0) {
+#else
     if (!reader.is_port_empty(port)) {
+#endif
       srsvec::zero(rg_buffer.get_view<static_cast<unsigned>(resource_grid_dimensions::port)>({port}));
     }
   }

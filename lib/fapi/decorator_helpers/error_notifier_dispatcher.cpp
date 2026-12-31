@@ -21,6 +21,9 @@
  */
 
 #include "error_notifier_dispatcher.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "error_notifier_dummy.h"
 
 using namespace srsran;
@@ -32,7 +35,13 @@ error_message_notifier_dispatcher::error_message_notifier_dispatcher() : notifie
 
 void error_message_notifier_dispatcher::on_error_indication(const error_indication_message& msg)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(notifier) != 0) {
+    notifier->on_error_indication(msg);
+  }
+#else
   notifier->on_error_indication(msg);
+#endif
 }
 
 void error_message_notifier_dispatcher::set_error_message_notifier(error_message_notifier& error_notifier)

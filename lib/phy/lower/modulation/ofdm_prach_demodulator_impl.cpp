@@ -21,6 +21,9 @@
  */
 
 #include "ofdm_prach_demodulator_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/constants.h"
 #include "srsran/ran/prach/prach_frequency_mapping.h"
 #include "srsran/ran/prach/prach_preamble_information.h"
@@ -201,7 +204,11 @@ void ofdm_prach_demodulator_impl::demodulate(prach_buffer&                      
         span<const cf_t> upper_grid = dft_output.first(prach_grid_size / 2);
 
         // If the sequence map starts at the lower half of the frequency band.
+#ifdef SRSRAN_USE_ZIG_PHY
+        if (srsran_phy_zig_p4_lt_f64(static_cast<double>(k_start), static_cast<double>(prach_grid_size / 2)) != 0) {
+#else
         if (k_start < prach_grid_size / 2) {
+#endif
           // Number of subcarrier to fill in the lower half of the grid.
           unsigned N = std::min(prach_grid_size / 2 - k_start, preamble_info.sequence_length);
 

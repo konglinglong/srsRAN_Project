@@ -21,6 +21,9 @@
  */
 
 #include "downlink_processor_multi_executor_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/instrumentation/traces/du_traces.h"
 #include "srsran/phy/upper/channel_processors/pdcch/formatters.h"
 #include "srsran/phy/upper/channel_processors/pdsch/formatters.h"
@@ -82,7 +85,11 @@ void downlink_processor_multi_executor_impl::process_pdcch(const pdcch_processor
     trace_point process_pdcch_tp = l1_dl_tracer.now();
 
     // Do not execute if the grid is not available.
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(static_cast<double>((current_grid) ? 1 : 0)) != 0) {
+#else
     if (current_grid) {
+#endif
       pdcch_proc->process(current_grid.get_writer(), pdu_ref);
     }
 

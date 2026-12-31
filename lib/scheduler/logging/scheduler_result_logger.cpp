@@ -21,6 +21,9 @@
  */
 
 #include "scheduler_result_logger.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/ran/csi_report/csi_report_formatters.h"
 #include "srsran/scheduler/result/sched_result.h"
 #include "srsran/srslog/srslog.h"
@@ -172,7 +175,12 @@ static auto make_dl_pdcch_log_list(const pdcch_dl_info_list& pdcchs, bool log_br
   using pdcch_entry_type = decltype(make_dl_pdcch_log_entry(std::declval<pdcch_dl_information>()));
   static_vector<pdcch_entry_type, MAX_DL_PDCCH_PDUS_PER_SLOT> list;
   for (const pdcch_dl_information& pdcch : pdcchs) {
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_p4_result_log_skip_broadcast(log_broadcast ? 1 : 0,
+                                                    pdcch.ctx.rnti == rnti_t::SI_RNTI ? 1 : 0) != 0) {
+#else
     if (not log_broadcast and pdcch.ctx.rnti == rnti_t::SI_RNTI) {
+#endif
       continue;
     }
     list.push_back(make_dl_pdcch_log_entry(pdcch));

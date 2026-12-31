@@ -21,6 +21,9 @@
  */
 
 #include "uci_scheduler_impl.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../cell/resource_grid.h"
 #include "../support/sched_result_helpers.h"
 #include "uci_allocator_impl.h"
@@ -36,7 +39,11 @@ uci_scheduler_impl::uci_scheduler_impl(const cell_configuration& cell_cfg_,
   cell_cfg(cell_cfg_), uci_alloc(uci_alloc_), ues(ues_), logger(srslog::fetch_basic_logger("SCHED"))
 {
   // Max size of the UCI resource slot wheel, dimensioned based on the UCI periods.
+#ifdef SRSRAN_USE_ZIG_MAC
+  periodic_uci_slot_wheel.resize(srsran_mac_zig_p4_uci_wheel_size(MAX_SR_PERIOD, MAX_CSI_REPORT_PERIOD));
+#else
   periodic_uci_slot_wheel.resize(std::max(MAX_SR_PERIOD, MAX_CSI_REPORT_PERIOD));
+#endif
 
   // Pre-reserve space for the UEs that will be added.
   updated_ues.reserve(MAX_NOF_DU_UES);

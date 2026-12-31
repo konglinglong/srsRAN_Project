@@ -21,6 +21,9 @@
  */
 
 #include "inter_slice_scheduler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../policy/scheduler_policy_factory.h"
 #include "../support/pusch/pusch_td_resource_indices.h"
 #include "../ue_scheduling/ue_cell_grid_allocator.h"
@@ -64,10 +67,17 @@ inter_slice_scheduler::inter_slice_scheduler(const cell_configuration& cell_cfg_
   for (const slice_rrm_policy_config& rrm : cell_cfg.rrm_policy_members) {
     auto rrm_adjusted = rrm;
     // Adjust maximum PRBs per slice based on the number of PRBs in a cell.
+#ifdef SRSRAN_USE_ZIG_MAC
+    rrm_adjusted.rbs      = {srsran_mac_zig_p4_clamp_u32(rrm_adjusted.rbs.dedicated(), cell_max_rbs),
+                             srsran_mac_zig_p4_clamp_u32(rrm_adjusted.rbs.min(), cell_max_rbs),
+                             srsran_mac_zig_p4_clamp_u32(rrm_adjusted.rbs.max(), cell_max_rbs)};
+    rrm_adjusted.priority = srsran_mac_zig_p4_clamp_u32(rrm.priority, slice_rrm_policy_config::max_priority);
+#else
     rrm_adjusted.rbs      = {std::min(rrm_adjusted.rbs.dedicated(), cell_max_rbs),
                              std::min(rrm_adjusted.rbs.min(), cell_max_rbs),
                              std::min(rrm_adjusted.rbs.max(), cell_max_rbs)};
     rrm_adjusted.priority = std::min(rrm.priority, slice_rrm_policy_config::max_priority);
+#endif
     // Set policy scheduler based on slice configuration.
     scheduler_ue_expert_config slice_scheduler_ue_expert_cfg{cell_cfg.expert_cfg.ue};
     slice_scheduler_ue_expert_cfg.policy_cfg = rrm.policy_sched_cfg;

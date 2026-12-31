@@ -21,3 +21,8 @@
 set(SOURCES scheduler_result_logger.cpp scheduler_metrics_handler.cpp scheduler_event_logger.cpp)
 add_library(scheduler_logger STATIC ${SOURCES})
 target_link_libraries(scheduler_logger srsran_sched srsran_ran srslog)
+
+if (ENABLE_ZIG_MAC)
+    target_compile_definitions(scheduler_logger PRIVATE SRSRAN_USE_ZIG_MAC)
+    target_link_libraries(scheduler_logger srsran_mac_zig)
+endif()

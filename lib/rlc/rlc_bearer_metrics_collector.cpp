@@ -21,6 +21,9 @@
  */
 
 #include "rlc_bearer_metrics_collector.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 
 using namespace srsran;
 
@@ -87,9 +90,15 @@ void rlc_bearer_metrics_collector::push_rx_high_metrics_impl(const rlc_rx_metric
 
 void rlc_bearer_metrics_collector::push_report()
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  if (srsran_up_zig_rlc_metrics_should_report(m_lower.counter, m_higher.counter, m_rx_high.counter) == 0) {
+    return;
+  }
+#else
   if (m_lower.counter != m_higher.counter || m_lower.counter != m_rx_high.counter) {
     return;
   }
+#endif
   rlc_metrics report = {du, ue, rb, {m_higher, m_lower}, m_rx_high, 0, metrics_period};
   rlc_metrics_notif->report_metrics(report);
 }

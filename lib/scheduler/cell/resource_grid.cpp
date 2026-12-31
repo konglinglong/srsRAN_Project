@@ -21,6 +21,9 @@
  */
 
 #include "resource_grid.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/support/compiler.h"
 
 using namespace srsran;
@@ -91,7 +94,12 @@ bool carrier_subslot_resource_grid::collides(ofdm_symbol_range symbols, crb_inte
   // carrier bitmap RB bit=0 corresponds to CRB=carrier offset. Thus, we need to shift the CRB interval.
   crbs.displace_by(-(int)offset());
   for (unsigned i = symbols.start(); i < symbols.stop(); ++i) {
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (slot_rbs.any(srsran_mac_zig_p4_grid_bit_index(static_cast<uint32_t>(crbs.start()), i, nof_rbs()),
+                     srsran_mac_zig_p4_grid_bit_index(static_cast<uint32_t>(crbs.stop()), i, nof_rbs()))) {
+#else
     if (slot_rbs.any(crbs.start() + i * nof_rbs(), crbs.stop() + i * nof_rbs())) {
+#endif
       return true;
     }
   }

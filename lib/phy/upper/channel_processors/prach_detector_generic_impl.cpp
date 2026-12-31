@@ -21,6 +21,9 @@
  */
 
 #include "prach_detector_generic_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "prach_detector_generic_thresholds.h"
 #include "srsran/adt/interval.h"
 #include "srsran/phy/upper/channel_processors/prach_detector_phy_validator.h"
@@ -111,7 +114,11 @@ prach_detection_result prach_detector_generic_impl::detect(const prach_buffer& i
   // number of root sequences needed.
   unsigned nof_shifts    = 1;
   unsigned nof_sequences = 64;
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_ne_f64(static_cast<double>(N_cs), static_cast<double>(0)) != 0) {
+#else
   if (N_cs != 0) {
+#endif
     nof_shifts    = std::min(prach_constants::MAX_NUM_PREAMBLES, L_ra / N_cs);
     nof_sequences = divide_ceil(64, nof_shifts);
   }

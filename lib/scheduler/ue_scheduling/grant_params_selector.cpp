@@ -21,6 +21,9 @@
  */
 
 #include "grant_params_selector.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../slicing/slice_ue_repository.h"
 #include "../support/csi_report_helpers.h"
 #include "../support/dmrs_helpers.h"
@@ -71,9 +74,13 @@ static std::optional<mcs_prbs_selection> compute_newtx_required_mcs_and_prbs(con
   // [Implementation-defined] In case of partial slots and nof. PRBs allocated equals to 1 probability of KO is
   // high due to code not being able to cope with interference. So the solution is to increase the PRB allocation
   // to greater than 1 PRB.
+#ifdef SRSRAN_USE_ZIG_MAC
+  prbs_tbs.nof_prbs = srsran_mac_zig_p4_dl_adjust_nof_prbs(prbs_tbs.nof_prbs, pdsch_cfg.symbols.length());
+#else
   if (prbs_tbs.nof_prbs == 1 and pdsch_cfg.symbols.length() < NOF_OFDM_SYM_PER_SLOT_NORMAL_CP) {
     prbs_tbs.nof_prbs = 2;
   }
+#endif
 
   return mcs_prbs_selection{mcs.value(), prbs_tbs.nof_prbs};
 }

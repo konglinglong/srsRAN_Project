@@ -21,6 +21,9 @@
  */
 
 #include "fapi_to_mac_data_msg_fastpath_translator.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/fapi/messages/crc_indication.h"
 #include "srsran/fapi/messages/rach_indication.h"
 #include "srsran/fapi/messages/rx_data_indication.h"
@@ -72,19 +75,31 @@ static mac_cell_control_information_handler_dummy dummy_cell_control_handler;
 /// Converts the given FAPI UCI SINR to dB as per SCF-222 v4.0 section 3.4.9.
 static float to_uci_ul_sinr(int sinr)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_sinr_to_db(sinr);
+#else
   return static_cast<float>(sinr) * 0.002F;
+#endif
 }
 
 /// Converts the given FAPI UCI RSSI to dB as per SCF-222 v4.0 section 3.4.9.
 static float to_uci_ul_rssi(unsigned rssi)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_rsrp_to_dbm(static_cast<int32_t>(rssi));
+#else
   return static_cast<float>(rssi - 1280) * 0.1F;
+#endif
 }
 
 /// Converts the given FAPI UCI RSRP to dBFS as per SCF-222 v4.0 section 3.4.9.
 static float to_uci_ul_rsrp(uint16_t rsrp)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_rsrp_to_dbm(static_cast<int32_t>(rsrp));
+#else
   return (static_cast<float>(rsrp) - 1280.0F) * 0.1F;
+#endif
 }
 
 /// Converts the given FAPI UCI SINR to dB as per SCF-222 v4.0 section 3.4.9.

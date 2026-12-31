@@ -21,13 +21,20 @@
  */
 
 #include "srsran/fapi_adaptor/uci_part2_correspondence_repository.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 using namespace srsran;
 using namespace fapi_adaptor;
 
 span<const uint16_t> uci_part2_correspondence_repository::get_uci_part2_correspondence(unsigned index) const
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  srsran_assert(srsran_fapi_zig_p4_index_exceeds(index, static_cast<uint32_t>(repo_map.size())) == 0,
+#else
   srsran_assert(index < repo_map.size(),
+#endif
                 "Invalid UCI Part2 correspondence index, index value is '{}' while repository size has '{}' entries",
                 index,
                 repo_map.size());

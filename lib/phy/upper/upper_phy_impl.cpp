@@ -21,8 +21,16 @@
  */
 
 #include "upper_phy_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "upper_phy_rx_symbol_handler_printer_decorator.h"
 #include "srsran/phy/upper/upper_phy_timing_notifier.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+namespace {
+[[maybe_unused]] const uint32_t srsran_phy_p4_anchor_value = srsran_phy_zig_p4_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

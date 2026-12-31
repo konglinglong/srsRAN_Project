@@ -21,6 +21,9 @@
  */
 
 #include "rlc_tx_tm_entity.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 
 using namespace srsran;
 
@@ -97,7 +100,11 @@ size_t rlc_tx_tm_entity::pull_pdu(span<uint8_t> mac_sdu_buf) noexcept SRSRAN_RTS
   }
 
   // Get a new SDU, if none is currently being transmitted
+#ifdef SRSRAN_USE_ZIG_UP
+  if (srsran_up_zig_rlc_tm_tx_sdu_empty(static_cast<uint32_t>(sdu.buf.length())) != 0) {
+#else
   if (sdu.buf.empty()) {
+#endif
     if (not sdu_queue.read(sdu)) {
       logger.log_debug("SDU queue empty. grant_len={}", grant_len);
       return 0;
@@ -106,7 +113,11 @@ size_t rlc_tx_tm_entity::pull_pdu(span<uint8_t> mac_sdu_buf) noexcept SRSRAN_RTS
   }
 
   size_t sdu_len = sdu.buf.length();
+#ifdef SRSRAN_USE_ZIG_UP
+  if (srsran_up_zig_rlc_tm_tx_sdu_fits(static_cast<uint32_t>(sdu_len), static_cast<uint32_t>(grant_len)) == 0) {
+#else
   if (sdu_len > grant_len) {
+#endif
     logger.log_info("SDU exeeds provided space. front_len={} grant_len={}", sdu_len, grant_len);
     metrics_low.metrics_add_small_alloc(1);
     return 0;

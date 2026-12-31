@@ -21,6 +21,9 @@
  */
 
 #include "pdcch_resource_allocator_impl.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../support/pdcch/pdcch_mapping.h"
 #include "../support/pdcch/pdcch_pdu_parameters.h"
 #include "pdcch_slot_resource_allocator.h"
@@ -191,7 +194,15 @@ pdcch_ul_information* pdcch_resource_allocator_impl::alloc_ul_pdcch_helper(cell_
           ? "0_0"
           : "0_1";
   // Populate power offsets.
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_p4_pdcch_nzp_csi_power_offset(
+          cell_cfg.nzp_csi_rs_list.empty() ? 0 : 1,
+          (not cell_cfg.nzp_csi_rs_list.empty() and cell_cfg.nzp_csi_rs_list.front().pwr_ctrl_offset_ss_db.has_value())
+              ? 1
+              : 0) != 0) {
+#else
   if (not cell_cfg.nzp_csi_rs_list.empty() and cell_cfg.nzp_csi_rs_list.front().pwr_ctrl_offset_ss_db.has_value()) {
+#endif
     // [Implementation-defined] It is assumed that same powerControlOffset and powerControlOffsetSS is configured in
     // NZP-CSI-RS-Resource across all resources.
     pdcch.ctx.tx_pwr.pwr_ctrl_offset_ss = cell_cfg.nzp_csi_rs_list.front().pwr_ctrl_offset_ss_db.value();
@@ -240,7 +251,15 @@ pdcch_dl_information* pdcch_resource_allocator_impl::alloc_dl_pdcch_helper(cell_
           ? "1_0"
           : "1_1";
   // Populate power offsets.
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_p4_pdcch_nzp_csi_power_offset(
+          cell_cfg.nzp_csi_rs_list.empty() ? 0 : 1,
+          (not cell_cfg.nzp_csi_rs_list.empty() and cell_cfg.nzp_csi_rs_list.front().pwr_ctrl_offset_ss_db.has_value())
+              ? 1
+              : 0) != 0) {
+#else
   if (not cell_cfg.nzp_csi_rs_list.empty() and cell_cfg.nzp_csi_rs_list.front().pwr_ctrl_offset_ss_db.has_value()) {
+#endif
     // [Implementation-defined] It is assumed that same powerControlOffset and powerControlOffsetSS is configured in
     // NZP-CSI-RS-Resource across all resources.
     pdcch.ctx.tx_pwr.pwr_ctrl_offset_ss = cell_cfg.nzp_csi_rs_list.front().pwr_ctrl_offset_ss_db.value();

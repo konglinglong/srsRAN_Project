@@ -24,6 +24,9 @@
 /// \brief PUSCH demodulator implementation definition.
 
 #include "pusch_demodulator_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/upper/channel_processors/pusch/pusch_codeword_buffer.h"
 #include "srsran/phy/upper/channel_processors/pusch/pusch_demodulator_notifier.h"
 #include "srsran/srsvec/simd.h"
@@ -232,7 +235,11 @@ static float filter_infinite_and_accumulate(unsigned& count, span<const float> i
   const simd_f_t simd_neg_infinity = srsran_simd_f_set1(-std::numeric_limits<float>::infinity());
   const simd_i_t simd_one          = srsran_simd_i_set1(1);
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_gt_f64(static_cast<double>(input.size()), static_cast<double>(2 * SRSRAN_SIMD_F_SIZE)) != 0) {
+#else
   if (input.size() > 2 * SRSRAN_SIMD_F_SIZE) {
+#endif
     simd_i_t simd_count = srsran_simd_i_set1(0);
     simd_f_t simd_sum   = srsran_simd_f_set1(0.0);
     for (unsigned i_end = (input.size() / SRSRAN_SIMD_F_SIZE) * SRSRAN_SIMD_F_SIZE; i != i_end;

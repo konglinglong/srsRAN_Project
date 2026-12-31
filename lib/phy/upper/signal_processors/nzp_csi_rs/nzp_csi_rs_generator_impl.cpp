@@ -21,6 +21,9 @@
  */
 
 #include "nzp_csi_rs_generator_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/support/re_pattern.h"
 #include "srsran/phy/support/resource_grid_mapper.h"
 #include "srsran/ran/csi_rs/csi_rs_config_helpers.h"
@@ -87,7 +90,11 @@ static unsigned get_nof_skipped_elements(const nzp_csi_rs_generator::config_t& c
   if (config.freq_density == csi_rs_freq_density_type::three) {
     nof_advance = 3 * first_prb;
   } else if (config.freq_density == csi_rs_freq_density_type::one) {
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_eq_f64(static_cast<double>(config.csi_rs_mapping_table_row), static_cast<double>(2)) != 0) {
+#else
     if (config.csi_rs_mapping_table_row == 2) {
+#endif
       nof_advance = first_prb;
     } else {
       nof_advance = 2 * first_prb;

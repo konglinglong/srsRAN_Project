@@ -21,6 +21,9 @@
  */
 
 #include "ul_pucch_pdu.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "field_checkers.h"
 #include "srsran/fapi/messages/ul_tti_request.h"
 #include "srsran/fapi/validator_report.h"
@@ -127,7 +130,12 @@ static bool validate_start_symbol_index(unsigned value, validator_report& report
 /// Validates the duration symbols property of the PUCCH PDU, as per SCF-222 v4.0 Section 3.4.3.3.
 static bool validate_duration_symbols(unsigned value, pucch_format format_type, validator_report& report)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_or_flags(format_type == pucch_format::FORMAT_0 ? 1 : 0,
+                                  format_type == pucch_format::FORMAT_2 ? 1 : 0) != 0) {
+#else
   if (format_type == pucch_format::FORMAT_0 || format_type == pucch_format::FORMAT_2) {
+#endif
     static constexpr unsigned MIN_VALUE = 1;
     static constexpr unsigned MAX_VALUE = 2;
 

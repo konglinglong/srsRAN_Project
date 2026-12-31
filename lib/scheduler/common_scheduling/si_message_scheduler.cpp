@@ -21,6 +21,9 @@
  */
 
 #include "si_message_scheduler.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../support/dci_builder.h"
 #include "../support/dmrs_helpers.h"
 #include "../support/pdcch/search_space_helper.h"
@@ -95,7 +98,12 @@ void si_message_scheduler::update_si_message_windows(slot_point sl_tx)
 
     if (not pending_messages[i].window.empty()) {
       // SI message is already in the window. Check for window end.
+#ifdef SRSRAN_USE_ZIG_MAC
+      if (srsran_mac_zig_p4_si_window_expired(static_cast<uint32_t>(sl_tx.to_uint()),
+                                              static_cast<uint32_t>(pending_messages[i].window.stop().to_uint())) != 0) {
+#else
       if (pending_messages[i].window.stop() <= sl_tx) {
+#endif
         if (pending_messages[i].nof_tx_in_current_window == 0) {
           logger.warning("SI message {} window ended, but no transmissions were made.", i);
         }

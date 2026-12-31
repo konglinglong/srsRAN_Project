@@ -21,6 +21,9 @@
  */
 
 #include "srsran/phy/upper/signal_processors/nzp_csi_rs/factories.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "nzp_csi_rs_generator_impl.h"
 #include "nzp_csi_rs_generator_pool.h"
 #include "srsran/phy/support/support_formatters.h"
@@ -67,7 +70,11 @@ public:
 
   std::unique_ptr<nzp_csi_rs_generator> create() override
   {
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(static_cast<double>((!generators) ? 1 : 0)) != 0) {
+#else
     if (!generators) {
+#endif
       std::vector<std::unique_ptr<nzp_csi_rs_generator>> instances(nof_concurrent_threads);
 
       for (auto& processor : instances) {

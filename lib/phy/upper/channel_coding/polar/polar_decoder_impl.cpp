@@ -21,6 +21,9 @@
  */
 
 #include "polar_decoder_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/srsvec/binary.h"
 #include "srsran/srsvec/zero.h"
 
@@ -214,7 +217,11 @@ void polar_decoder_impl::rate_0_node()
   uint16_t bit_pos       = state.active_node_per_stage[0];
   uint8_t  stage         = state.stage;
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_eq_f64(static_cast<double>(bit_pos), static_cast<double>(code_size - 1)) != 0) {
+#else
   if (bit_pos == code_size - 1) {
+#endif
     state.flag_finished = true;
   } else {
     // Update active node at all the stages.

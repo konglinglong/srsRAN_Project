@@ -21,6 +21,9 @@
  */
 
 #include "scheduler_impl.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "ue_scheduling/ue_scheduler_impl.h"
 #include "srsran/scheduler/config/scheduler_cell_config_validator.h"
 #include "srsran/support/rtsan.h"
@@ -211,7 +214,11 @@ const sched_result& scheduler_impl::slot_indication(slot_point      sl_tx,
   srsran_assert(cells.contains(cell_index), "cell={} does not exist", fmt::underlying(cell_index));
   cell_scheduler& cell = *cells[cell_index];
 
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_p4_index_invalid(static_cast<uint32_t>(cell_index), 0) != 0) {
+#else
   if (cell_index == to_du_cell_index(0)) {
+#endif
     // Set scheduler logger context only once per slot.
     logger.set_context(sl_tx.sfn(), sl_tx.slot_index());
   }

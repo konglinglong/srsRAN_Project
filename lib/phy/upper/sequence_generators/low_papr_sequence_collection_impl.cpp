@@ -21,6 +21,9 @@
  */
 
 #include "low_papr_sequence_collection_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/support/math/math_utils.h"
 
 using namespace srsran;
@@ -36,7 +39,11 @@ low_papr_sequence_collection_impl::low_papr_sequence_collection_impl(low_papr_se
 
   // Calculate number of bases.
   unsigned nof_bases = MAX_NOF_BASES;
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>(((NRE / 2) <= M_zc && M_zc <= (5 * NRE)) ? 1 : 0)) != 0) {
+#else
   if ((NRE / 2) <= M_zc && M_zc <= (5 * NRE)) {
+#endif
     nof_bases = 1;
   }
 

@@ -24,6 +24,9 @@
 /// \brief PUCCH detector definition for Format 1.
 
 #include "pucch_detector_format1.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/adt/bounded_bitset.h"
 #include "srsran/adt/tensor.h"
 #include "srsran/phy/constants.h"
@@ -111,7 +114,11 @@ static float detect_symbol(span<uint8_t> bits, cf_t cross_term)
   srsran_assert(nof_bits <= 2, "PUCCH Format 1 supports max 2 bits, requested {}.", nof_bits);
 
   // Case BPSK.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_eq_f64(static_cast<double>(nof_bits), static_cast<double>(1)) != 0) {
+#else
   if (nof_bits == 1) {
+#endif
     cf_t  rx_symbol    = cf_t(M_SQRT1_2, M_SQRT1_2);
     float metric_cross = std::real(rx_symbol * cross_term);
     if (metric_cross > 0) {

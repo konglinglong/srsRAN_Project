@@ -21,6 +21,9 @@
  */
 
 #include "phy_to_fapi_results_event_fastpath_translator.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/fapi/message_builders.h"
 #include "srsran/fapi/message_validators.h"
 #include "srsran/support/math/math_utils.h"
@@ -65,7 +68,11 @@ static float convert_to_dBFS(float value_dB, float full_scale_reference)
 
 void phy_to_fapi_results_event_fastpath_translator::on_new_prach_results(const ul_prach_results& result)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_index_exceeds(0, static_cast<uint32_t>(result.result.preambles.size())) != 0) {
+#else
   if (result.result.preambles.empty()) {
+#endif
     return;
   }
 
@@ -75,7 +82,13 @@ void phy_to_fapi_results_event_fastpath_translator::on_new_prach_results(const u
   if (std::all_of(
           result.result.preambles.begin(),
           result.result.preambles.end(),
-          [](const prach_detection_result::preamble_indication& ind) { return ind.time_advance.to_seconds() < 0.0; })) {
+          [](const prach_detection_result::preamble_indication& ind) {
+#ifdef SRSRAN_USE_ZIG_FAPI
+            return srsran_fapi_zig_p4_ta_is_negative(static_cast<float>(ind.time_advance.to_seconds())) != 0;
+#else
+            return ind.time_advance.to_seconds() < 0.0;
+#endif
+          })) {
     logger.warning("Sector#{}: All detected PRACH preambles have a negative TA value in slot={}, no PRACH.ind message "
                    "will be generated",
                    sector_id,
@@ -152,8 +165,13 @@ void phy_to_fapi_results_event_fastpath_translator::on_new_pusch_results_data(co
 /// Returns true if the UCI payload is valid given a FAPI detection status.
 static bool is_fapi_uci_payload_valid(uci_pusch_or_pucch_f2_3_4_detection_status status)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_or_flags(status == uci_pusch_or_pucch_f2_3_4_detection_status::crc_pass ? 1 : 0,
+                                     status == uci_pusch_or_pucch_f2_3_4_detection_status::no_dtx ? 1 : 0) != 0;
+#else
   return (status == uci_pusch_or_pucch_f2_3_4_detection_status::crc_pass ||
           status == uci_pusch_or_pucch_f2_3_4_detection_status::no_dtx);
+#endif
 }
 
 /// Converts and returns the given UCI status to FAPI UCI STATUS.

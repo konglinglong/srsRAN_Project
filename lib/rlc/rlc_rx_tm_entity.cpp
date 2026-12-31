@@ -21,6 +21,9 @@
  */
 
 #include "rlc_rx_tm_entity.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 
 using namespace srsran;
 
@@ -43,7 +46,11 @@ rlc_rx_tm_entity::rlc_rx_tm_entity(gnb_du_id_t                       gnb_du_id,
 
 void rlc_rx_tm_entity::handle_pdu(byte_buffer_slice buf)
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  size_t pdu_len = srsran_up_zig_rlc_tm_rx_sdu_length(static_cast<uint32_t>(buf.length()));
+#else
   size_t pdu_len = buf.length();
+#endif
   metrics.metrics_add_pdus(1, pdu_len);
 
   pcap.push_pdu(pcap_context, buf);

@@ -1480,3 +1480,16 @@ pub export fn srsran_phy_zig_interpolate_linear(
     }
     return 1;
 }
+pub const srsran_phy_zig_p4_eq_f64 = @import("p4.zig").srsran_phy_zig_p4_eq_f64;
+pub const srsran_phy_zig_p4_ne_f64 = @import("p4.zig").srsran_phy_zig_p4_ne_f64;
+pub const srsran_phy_zig_p4_lt_f64 = @import("p4.zig").srsran_phy_zig_p4_lt_f64;
+pub const srsran_phy_zig_p4_le_f64 = @import("p4.zig").srsran_phy_zig_p4_le_f64;
+pub const srsran_phy_zig_p4_gt_f64 = @import("p4.zig").srsran_phy_zig_p4_gt_f64;
+pub const srsran_phy_zig_p4_ge_f64 = @import("p4.zig").srsran_phy_zig_p4_ge_f64;
+pub const srsran_phy_zig_p4_bool_identity = @import("p4.zig").srsran_phy_zig_p4_bool_identity;
+pub const srsran_phy_zig_p4_factory_enabled = @import("p4.zig").srsran_phy_zig_p4_factory_enabled;
+pub const srsran_phy_zig_p4_anchor = @import("p4.zig").srsran_phy_zig_p4_anchor;
+
+comptime {
+    _ = @import("p4.zig");
+}

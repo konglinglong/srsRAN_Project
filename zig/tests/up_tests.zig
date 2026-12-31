@@ -354,3 +354,29 @@ test "M11 GTP-U IE recovery/private extension/error indication" {
     );
     try std.testing.expectEqual(@as(u32, 3), info.peer_addr_len);
 }
+
+test "M11 P4 UP PDCP/RLC helpers" {
+    try std.testing.expectEqual(@as(u32, 3), up.srsran_up_zig_pdcp_factory_nof_crypto_workers(3));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_pdcp_metrics_should_report(0, 1, 2));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_pdcp_metrics_should_report(1, 1, 2));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_pdcp_metrics_should_report(1, 4, 4));
+    try std.testing.expectEqual(@as(u32, 0x80), up.srsran_up_zig_pdcp_pdu_dc_mask());
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_rlc_mode_class(0));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_rlc_mode_class(1));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_rlc_mode_class(3));
+    try std.testing.expectEqual(@as(u32, 2), up.srsran_up_zig_rlc_mode_class(4));
+    try std.testing.expectEqual(@as(u32, 3), up.srsran_up_zig_rlc_mode_class(9));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_rlc_metrics_should_report(5, 5, 5));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_rlc_metrics_should_report(5, 5, 6));
+    try std.testing.expectEqual(@as(u32, 11), up.srsran_up_zig_rlc_tm_rx_sdu_length(11));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_rlc_tm_tx_sdu_fits(10, 10));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_rlc_tm_tx_sdu_fits(11, 10));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_rlc_tm_tx_sdu_empty(0));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_rlc_tm_tx_sdu_empty(1));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_rlc_am_pdu_empty(0));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_rlc_am_has_payload(4, 3));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_rlc_am_has_payload(3, 3));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_rlc_am_poll_requested(1));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_rlc_am_status_needed(0, 0));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_rlc_am_status_needed(0, 1));
+}

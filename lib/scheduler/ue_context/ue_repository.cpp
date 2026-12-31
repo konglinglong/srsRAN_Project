@@ -21,6 +21,9 @@
  */
 
 #include "ue_repository.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/scheduler/resource_grid_util.h"
 #include "srsran/srslog/srslog.h"
 
@@ -114,7 +117,11 @@ void ue_repository::slot_indication(slot_point sl_tx)
       // Already removed.
       continue;
     }
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_p4_slot_after(p.first.to_uint(), sl_tx.to_uint()) != 0) {
+#else
     if (p.first > sl_tx) {
+#endif
       // UE is not yet ready to be removed as there may be still pending allocations for it in the resource grid.
       continue;
     }

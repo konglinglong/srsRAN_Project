@@ -21,6 +21,9 @@
  */
 
 #include "tx_precoding_and_beamforming_pdu.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "field_checkers.h"
 
 using namespace srsran;
@@ -54,7 +57,11 @@ static bool validate_prg_size(unsigned value, validator_report& report, unsigned
 static bool
 validate_nof_beam_indexes_per_prg(unsigned value, unsigned expected, validator_report& report, unsigned pdu_type)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  return srsran_fapi_zig_p4_eq_u32(value, expected) != 0;
+#else
   return validate_field_eq(expected, value, "Number of beam indexes", msg_type, pdu_type, report);
+#endif
 }
 
 bool srsran::fapi::validate_tx_precoding_and_beamforming_pdu(const tx_precoding_and_beamforming_pdu& pdu,

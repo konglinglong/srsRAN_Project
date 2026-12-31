@@ -123,7 +123,11 @@ bool ue_drx_controller::is_active_time() const
 }
 void ue_drx_controller::update_inactivity_timer(slot_point pdcch_slot)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_p4_drx_inactivity_enabled(inactivity_dur) != 0) {
+#else
   if (inactivity_dur != 0) {
+#endif
     // "  2> if the PDCCH indicates a new transmission (DL or UL) [...] start or restart drx-InactivityTimer in the
     //       first symbol after the end of the PDCCH reception."
     slot_point inactivity_timer_end_slot = pdcch_slot + inactivity_dur;

@@ -21,6 +21,9 @@
  */
 
 #include "fapi_to_mac_time_msg_fastpath_translator.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/fapi/messages/slot_indication.h"
 #include "srsran/mac/mac_cell_slot_handler.h"
 #include "srsran/mac/mac_cell_timing_context.h"
@@ -51,5 +54,11 @@ fapi_to_mac_time_msg_fastpath_translator::fapi_to_mac_time_msg_fastpath_translat
 
 void fapi_to_mac_time_msg_fastpath_translator::on_slot_indication(const fapi::slot_indication_message& msg)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(mac_slot_handler) != 0) {
+    mac_slot_handler->handle_slot_indication({slot_point(to_numerology_value(scs), msg.sfn, msg.slot), msg.time_point});
+  }
+#else
   mac_slot_handler->handle_slot_indication({slot_point(to_numerology_value(scs), msg.sfn, msg.slot), msg.time_point});
+#endif
 }

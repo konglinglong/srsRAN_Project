@@ -21,6 +21,9 @@
  */
 
 #include "pdcch_modulator_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/support/re_pattern.h"
 #include "srsran/phy/support/resource_grid_mapper.h"
 #include "srsran/ran/precoding/precoding_codebooks.h"
@@ -51,7 +54,11 @@ void pdcch_modulator_impl::modulate(span<cf_t> d_pdcch, span<const uint8_t> b_ha
   modulator->modulate(d_pdcch, b_hat_packed, modulation_scheme::QPSK);
 
   // Apply scaling to conform power.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((std::isnormal(scaling)) ? 1 : 0)) != 0) {
+#else
   if (std::isnormal(scaling)) {
+#endif
     srsvec::sc_prod(d_pdcch, d_pdcch, scaling);
   }
 }

@@ -21,6 +21,9 @@
  */
 
 #include "message_bufferer_slot_gateway_impl.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "srsran/srslog/srslog.h"
 
 using namespace srsran;
@@ -59,7 +62,11 @@ void message_bufferer_slot_gateway_impl::handle_message(T&& msg, P pool, Functio
 
   int difference = msg_slot - current_slot;
 
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_slot_diff_above_ahead(difference, l2_nof_slots_ahead) != 0) {
+#else
   if (difference > int(l2_nof_slots_ahead)) {
+#endif
     logger.warning("Sector#{}: Skipping FAPI message as the difference '{}' between the slot of the message and the "
                    "current slot '{}' "
                    "is bigger than the configured delay '{}'",
@@ -72,7 +79,11 @@ void message_bufferer_slot_gateway_impl::handle_message(T&& msg, P pool, Functio
   }
 
   // Same slot or older, no need to store the message.
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_slot_diff_current_or_past(difference) != 0) {
+#else
   if (difference <= 0) {
+#endif
     func(std::forward<T>(msg));
 
     return;

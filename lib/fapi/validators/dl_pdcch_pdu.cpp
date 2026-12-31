@@ -21,6 +21,9 @@
  */
 
 #include "dl_pdcch_pdu.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include "field_checkers.h"
 #include "srsran/fapi/messages/dl_tti_request.h"
 #include "srsran/fapi/validator_report.h"
@@ -101,6 +104,12 @@ static bool validate_reg_bundle_size(message_type_id         msg_type,
                                      unsigned                duration,
                                      validator_report&       report)
 {
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_reg_bundle_size_valid(
+          cce_type == cce_to_reg_mapping_type::interleaved ? 1 : 0, duration, value) != 0) {
+    return true;
+  }
+#else
   if (cce_type == cce_to_reg_mapping_type::interleaved) {
     if (duration == 3) {
       if (value == 3 || value == 6) {
@@ -116,6 +125,7 @@ static bool validate_reg_bundle_size(message_type_id         msg_type,
       return true;
     }
   }
+#endif
 
   report.append(value, "REG bundle size", msg_type, pdu_type);
   return false;

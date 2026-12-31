@@ -21,6 +21,9 @@
  */
 
 #include "pusch_codeblock_decoder.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 using namespace srsran;
 
@@ -57,7 +60,11 @@ std::optional<unsigned> pusch_codeblock_decoder::decode(bit_buffer              
   srsran_assert(crc != nullptr, "Invalid CRC calculator.");
 
   // Decode with early stop.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((use_early_stop) ? 1 : 0)) != 0) {
+#else
   if (use_early_stop) {
+#endif
     return decoder->decode(cb_data, rm_buffer, crc, decoder_config);
   }
 

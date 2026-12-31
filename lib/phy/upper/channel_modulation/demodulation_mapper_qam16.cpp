@@ -21,6 +21,9 @@
  */
 
 #include "demodulation_mapper_qam16.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/phy/upper/log_likelihood_ratio.h"
 
 #ifdef __AVX2__
@@ -197,7 +200,11 @@ static void demod_QAM16_neon(log_likelihood_ratio* llr, const cf_t* symbol, cons
 static log_likelihood_ratio demod_16QAM_symbol_01(float x, float noise_var)
 {
   // Note: "noise_var > 0" is false also when "noise_var" is NaN.
+#ifdef SRSRAN_USE_ZIG_PHY
+  if (srsran_phy_zig_p4_bool_identity(static_cast<double>((!(noise_var > 0)) ? 1 : 0)) != 0) {
+#else
   if (!(noise_var > 0)) {
+#endif
     return log_likelihood_ratio(0);
   }
 
