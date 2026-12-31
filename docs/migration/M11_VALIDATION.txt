@@ -1,0 +1,89 @@
+M11 validation summary (commit 13669a3)
+
+Zig test declarations: 213 tests
+  srsvec 44 + support 17 + srslog 8 + pcap 4 + config 4 + ran 17 + fapi 13 + proto 63 + up 7 + mac 6 + phy 15 + ofh 8 + radio 2 + apps 5
+  ./scripts/zig-fast.sh build test-fast: exit 0 (Debug)
+  ./scripts/zig-fast.sh build test-fast -Dtest-optimize=ReleaseSafe: exit 0
+  ./scripts/zig-fast.sh build test: 196/196 CTest passed (exit 0)
+  Logs: results_zmq/m11_final1/native_build.log, zig_build_test.log,
+        test_fast_debug.log, test_fast_safe.log (Debug/ReleaseSafe exit 0)
+  New exports: apps 13
+
+1. M11 CTest (Zig ON: ENABLE_ZIG_APPS/OFH/RADIO=ON)
+   ctest --test-dir build-zig/cmake-test -R '^(ecpri_|vlan_ethernet|ethernet_frame_pool|slot_symbol_point|ofh_|ru_ofh_config_validator|sequence_identifier_generator|radio_zmq_validator|radio_uhd_validator|RadioZmqValidatorTest|radio_zmq_loopback|worker_manager_cpu_affinity_test|ru_ofh_config_validator_app_test|du_high_scheduler_cell_metrics_consumer_stdout_test)' --output-on-failure -j 4
+   166/166 passed (exit 0); log results_zmq/m11_final1/m11_ctest.log
+   Includes new worker_manager_cpu_affinity_test (1), ru_ofh_config_validator_app_test (5),
+   du_high_scheduler_cell_metrics_consumer_stdout_test (1), plus M10 OFH/RU/radio 159 regression tests.
+
+2. C++ fallback build/test (all ENABLE_ZIG_*=OFF including APPS)
+   cmake -S . -B build-zig/cmake-fallback -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
+     -DENABLE_ZIG_SRSVEC=OFF -DENABLE_ZIG_SUPPORT=OFF -DENABLE_ZIG_SRSLOG=OFF -DENABLE_ZIG_PCAP=OFF \
+     -DENABLE_ZIG_CONFIG=OFF -DENABLE_ZIG_RAN=OFF -DENABLE_ZIG_FAPI=OFF -DENABLE_ZIG_PROTO=OFF \
+     -DENABLE_ZIG_UP=OFF -DENABLE_ZIG_MAC=OFF -DENABLE_ZIG_PHY=OFF -DENABLE_ZIG_OFH=OFF -DENABLE_ZIG_RADIO=OFF -DENABLE_ZIG_APPS=OFF
+   Affected targets built (exit 0): srsran_support, srsran_cpu_affinities_helper,
+   srsran_split_7_2_app_unit_helpers, srsran_resource_usage_app_service, gnb,
+   worker_manager_cpu_affinity_test, ru_ofh_config_validator_app_test,
+   du_high_scheduler_cell_metrics_consumer_stdout_test.
+   CTest: worker_manager_cpu_affinity_test + ru_ofh_config_validator_app_test +
+   du_high_scheduler_cell_metrics_consumer_stdout_test: 7/7 passed (exit 0)
+   Logs: results_zmq/m11_final1/fallback_apps_build.log, fallback_apps_ctest.log
+
+3. New C++ oracle coverage (Zig ON and fallback OFF)
+   worker_manager_cpu_affinity_test: 1/1 (single/list/range parsing against available CPUs)
+   ru_ofh_config_validator_app_test: 5/5 (valid, cell count, timing window, ports/duplicates, scaling)
+   Zig apps_tests.zig: 5 groups covering affinity parser, RU cell validator, top/hal validator,
+   translation helpers/MAC parser, slice autoderive, metrics, energy diff/power, signal registration.
+
+4. Config compatibility matrix
+   build-zig/cmake/apps/gnb/gnb (Zig ON) vs build-zig/cmake-fallback/apps/gnb/gnb (all OFF)
+   on configs/*.yml|yaml + gnb_zmq_info.yaml + gnb_b210_n3.yaml with --dryrun:
+   32/32 exit code and stdout/stderr identical (results_zmq/m11_final1/config_matrix.txt).
+
+5. Build integration / cross / signal
+   ./scripts/zig-fast.sh build gnb: exit 0 (results_zmq/m11_final1/gnb_build.log)
+     gNB sha256 8e3540388655cc91fc98ec45c212081498dfed9863b5f56b763d28809b89d846
+     contains srsran_apps_zig symbol hits 41
+   ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu: exit 0
+     (results_zmq/m11_final1/aarch64_build.log); native restore exit 0 (native_build.log)
+   Signal dispatch driver: registered interrupt/cleanup handlers, raise(SIGTERM):
+     received_signal=15 expected=15, exit 0 (results_zmq/m11_final1/signal_dispatch.log)
+
+6. ASAN+UBSAN (build-zig/cmake-asan, RelWithDebInfo, ENABLE_ASAN=ON ENABLE_UBSAN=ON,
+   ENABLE_ZIG_APPS=ON)
+   2/2 new app tests rc=0, no sanitizer diagnostics:
+     worker_manager_cpu_affinity_test, ru_ofh_config_validator_app_test
+   Evidence: results_zmq/m11_final1/asan/summary.txt and per-test logs.
+   (M10 ASAN suite 15/15 rc=0 retained under results_zmq/m10_final1/asan/summary.txt.)
+
+7. ZeroMQ smoke (results_zmq/m11_final1/zmq/)
+   Config: GNB_CONFIG_NAME=gnb_zmq_info.yaml, UE_CONFIG_NAME=ue_zmq.conf, SKIP_CORE=1
+   RACH Complete, RRC Connected, PDU Session 10.45.1.2, RRC NR reconfiguration successful
+   UE->gateway 5/5 0% loss; host->UE 5/5 0% loss; UE->host 5/5 0% loss
+   iPerf3 uplink UDP 10 Mbps: receiver 9.95 Mbps, 0/8632 lost (0%)
+   iPerf3 downlink UDP 10 Mbps: receiver 9.94 Mbps, 0/8632 lost (0%)
+   iPerf3 uplink UDP 3 Mbps capacity: receiver 2.98 Mbps, 0/2590 lost (0%)
+   iPerf3 uplink TCP: receiver 51.2 Mbps
+   PUSCH full info log: crc=OK 11971, crc=KO 0 (gnb_pusch_crc_summary.txt)
+   gNB binary sha256 8e354038...; srsran_apps_zig symbol hits 41
+   Evidence: results_zmq/m11_final1/zmq/ (gnb_info.log.gz, gnb_info.log, gnb_pusch_crc_summary.txt,
+   ue.log, ping_*.txt, iperf3_*.log, run_stdout.log, config copies, sha256/symbol file)
+
+8. Dual B210 32-minute stability gate (results_b210_m11_stability/, final binary)
+   STABILITY_MINUTES=32, measured stability_seconds=1920 (06:54:52Z -> 07:26:52Z)
+   RACH Complete, RRC Connected, PDU Session 10.45.1.2, RRC NR reconfiguration successful
+   Initial: UE->GW 5/5 0% loss (extended 10/10), host->UE 5/5 0% loss (extended 10/10)
+   Continuous stability pings: UE->GW 1919/1919 0% loss; host->UE 1919/1919 0% loss
+   Final: UE->GW 5/5 0% loss; host->UE 5/5 0% loss
+   stability_status.log: 65 checkpoints, all gnb_alive=1 ue_alive=1 rf_failures=0
+   gnb_b210.log contains 0 "Real-time failure" entries (empty log)
+   gNB sha256 8e3540388655cc91fc98ec45c212081498dfed9863b5f56b763d28809b89d846
+   (srsran_ofh_zig symbol hits 71, srsran_radio_zig symbol hits 8, srsran_apps_zig symbol hits 41)
+   Evidence: results_b210_m11_stability/ (run_stdout.log, stability_status.log,
+   stability_summary.txt, gnb_stdout.log, gnb_b210.log(.gz), ue_stdout.log, ue_summary.log,
+   ping_*.log, run_b210_stability_m11.sh, config copies, sha256/symbol files)
+
+9. Reproducibility
+   Stability script/configs archived under results_b210_m11_stability/
+   (run_b210_stability_m11.sh, gnb_b210_n3.yaml, ue_b210.conf, gnb_sha256.txt,
+   gnb_ofh_zig_symbols.txt, gnb_radio_zig_symbols.txt). M10 passing stability evidence remains
+   under results_b210_m10_stability/ and results_b210_m10_stability_c8cbd9c/.
