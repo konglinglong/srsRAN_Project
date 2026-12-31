@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 #include "../support/network_order_binary_serializer.h"
 
 using namespace srsran;
@@ -34,12 +37,15 @@ void cplane_message_builder_dynamic_compression_impl::serialize_compression_head
     const ru_compression_params&     compr,
     data_direction                   direction) const
 {
-  // Downlink always encodes a 0.
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((direction == data_direction::downlink) ? 1 : 0)) != 0) {
+#ifdef SRSRAN_USE_ZIG_OFH
+  const int32_t value = srsran_ofh_zig_cplane_dynamic_compr_header(
+      direction == data_direction::downlink ? 1 : 0,
+      compr.data_width,
+      static_cast<uint32_t>(to_value(compr.type)));
+  serializer.write(static_cast<uint8_t>(value));
 #else
+  // Downlink always encodes a 0.
   if (direction == data_direction::downlink) {
-#endif
     static constexpr uint8_t reserved = 0;
     serializer.write(reserved);
     return;
@@ -51,4 +57,5 @@ void cplane_message_builder_dynamic_compression_impl::serialize_compression_head
   value |= uint8_t(to_value(compr.type));
 
   serializer.write(value);
+#endif
 }

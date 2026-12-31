@@ -264,6 +264,51 @@ pub export fn srsran_ofh_zig_type_index_valid(compr_type: u32, nof_types: u32) c
     return if (compr_type < nof_types) 1 else 0;
 }
 
+pub const OfhCompressionHeaderDecoded = extern struct {
+    data_width: u32,
+    compr_type: u32,
+};
+
+fn ofhBuildDynamicComprHeaderByte(data_width: u32, compr_type: u32) u8 {
+    const width_nibble: u32 = if (data_width == 16) 0 else (data_width & 0x0f);
+    return @intCast(((width_nibble << 4) | (compr_type & 0x0f)) & 0xff);
+}
+
+pub export fn srsran_ofh_zig_cplane_dynamic_compr_header(
+    is_downlink: c_int,
+    data_width: u32,
+    compr_type: u32,
+) callconv(.c) i32 {
+    if (is_downlink != 0) return 0;
+    return @intCast(ofhBuildDynamicComprHeaderByte(data_width, compr_type));
+}
+
+pub export fn srsran_ofh_zig_uplane_dynamic_compr_header(data_width: u32, compr_type: u32) callconv(.c) i32 {
+    return @intCast(ofhBuildDynamicComprHeaderByte(data_width, compr_type));
+}
+
+pub export fn srsran_ofh_zig_uplane_compr_header_size(is_static: c_int, compr_type: u32) callconv(.c) i32 {
+    if (compr_type > 6) return -1;
+    const base: u32 = if (is_static != 0) 8 else 10;
+    const selective_extra: u32 = if (compr_type == 5 or compr_type == 6) 2 else 0;
+    return @intCast(base + selective_extra);
+}
+
+pub export fn srsran_ofh_zig_decode_dynamic_compr_header(
+    value: u8,
+    out: ?*OfhCompressionHeaderDecoded,
+) callconv(.c) i32 {
+    const o = out orelse return 2;
+    const compr_type: u32 = value & 0x0f;
+    if (compr_type > 6) return 1;
+    const width_nibble: u32 = value >> 4;
+    o.* = .{
+        .data_width = if (width_nibble == 0) 16 else width_nibble,
+        .compr_type = compr_type,
+    };
+    return 0;
+}
+
 pub export fn srsran_ofh_zig_prb_data_size(compr_type: u32, data_width: u32) callconv(.c) i32 {
     if (data_width > 16) return -1;
     const base: u32 = data_width * 3;

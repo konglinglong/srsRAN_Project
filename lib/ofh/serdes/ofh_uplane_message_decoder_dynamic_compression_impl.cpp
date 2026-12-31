@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 #include "../support/network_order_binary_deserializer.h"
 
 using namespace srsran;
@@ -34,8 +37,8 @@ uplane_message_decoder_dynamic_compression_impl::decode_compression_header(
     decoder_uplane_section_params&     results,
     network_order_binary_deserializer& deserializer)
 {
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(deserializer.remaining_bytes() < 2 * sizeof(uint8_t))) ? 1 : 0)) != 0) {
+#ifndef SRSRAN_USE_ZIG_OFH
+  if (SRSRAN_UNLIKELY(deserializer.remaining_bytes() < 2 * sizeof(uint8_t))) {
 #else
   if (SRSRAN_UNLIKELY(deserializer.remaining_bytes() < 2 * sizeof(uint8_t))) {
 #endif
@@ -47,6 +50,22 @@ uplane_message_decoder_dynamic_compression_impl::decode_compression_header(
     return uplane_message_decoder_impl::decoded_section_status::incomplete;
   }
 
+#ifdef SRSRAN_USE_ZIG_OFH
+  uint8_t                                         value = deserializer.read<uint8_t>();
+  srsran_ofh_zig_compr_header_decoded             decoded = {};
+  const int32_t                                   status = srsran_ofh_zig_decode_dynamic_compr_header(value, &decoded);
+  if (SRSRAN_UNLIKELY(status == 1)) {
+    logger.info("Sector#{}: detected malformed Open Fronthaul message as the decoded compression type '{}' is invalid",
+                sector_id,
+                value & 0x0f);
+    return uplane_message_decoder_impl::decoded_section_status::malformed;
+  }
+  srsran_assert(status == 0, "Zig OFH dynamic compression header decode failed with status {}", status);
+  results.ud_comp_hdr.type       = to_compression_type(decoded.compr_type);
+  results.ud_comp_hdr.data_width = decoded.data_width;
+  deserializer.advance(1U);
+  return uplane_message_decoder_impl::decoded_section_status::ok;
+#else
   uint8_t value            = deserializer.read<uint8_t>();
   results.ud_comp_hdr.type = to_compression_type(value & 0x0f);
 
@@ -66,4 +85,5 @@ uplane_message_decoder_dynamic_compression_impl::decode_compression_header(
   deserializer.advance(1U);
 
   return uplane_message_decoder_impl::decoded_section_status::ok;
+#endif
 }

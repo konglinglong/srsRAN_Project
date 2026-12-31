@@ -65,6 +65,19 @@ int32_t srsran_ofh_zig_compression_impl_select(uint32_t compr_type,
                                                int      supports_neon);
 int32_t srsran_ofh_zig_type_index_valid(uint32_t compr_type, uint32_t nof_types);
 
+/* Control/User plane dynamic compression header encode/decode helpers. */
+int32_t srsran_ofh_zig_cplane_dynamic_compr_header(int is_downlink, uint32_t data_width, uint32_t compr_type);
+int32_t srsran_ofh_zig_uplane_dynamic_compr_header(uint32_t data_width, uint32_t compr_type);
+int32_t srsran_ofh_zig_uplane_compr_header_size(int is_static, uint32_t compr_type);
+
+typedef struct {
+    uint32_t data_width;
+    uint32_t compr_type;
+} srsran_ofh_zig_compr_header_decoded;
+
+/* Returns 0 on success, 1 malformed/reserved type, 2 invalid pointer. */
+int32_t srsran_ofh_zig_decode_dynamic_compr_header(uint8_t value, srsran_ofh_zig_compr_header_decoded* out);
+
 /* Returns number of bytes for one PRB (fragment calculator definition), or -1 on invalid arguments. */
 int32_t srsran_ofh_zig_prb_data_size(uint32_t compr_type, uint32_t data_width);
 

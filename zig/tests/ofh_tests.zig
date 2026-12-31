@@ -457,3 +457,25 @@ test "M12 P9c OFH compression factory and selector decision helpers" {
     try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_type_index_valid(6, 7));
     try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_type_index_valid(7, 7));
 }
+
+test "M12 P10a OFH dynamic compression header helpers" {
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_cplane_dynamic_compr_header(1, 9, 1));
+    try std.testing.expectEqual(@as(i32, 0x91), ofh.srsran_ofh_zig_cplane_dynamic_compr_header(0, 9, 1));
+    try std.testing.expectEqual(@as(i32, 0x00), ofh.srsran_ofh_zig_cplane_dynamic_compr_header(0, 16, 0));
+    try std.testing.expectEqual(@as(i32, 0x91), ofh.srsran_ofh_zig_uplane_dynamic_compr_header(9, 1));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_uplane_dynamic_compr_header(16, 0));
+    try std.testing.expectEqual(@as(i32, 8), ofh.srsran_ofh_zig_uplane_compr_header_size(1, 1));
+    try std.testing.expectEqual(@as(i32, 10), ofh.srsran_ofh_zig_uplane_compr_header_size(0, 1));
+    try std.testing.expectEqual(@as(i32, 10), ofh.srsran_ofh_zig_uplane_compr_header_size(1, 5));
+    try std.testing.expectEqual(@as(i32, 12), ofh.srsran_ofh_zig_uplane_compr_header_size(0, 6));
+    try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_uplane_compr_header_size(0, 7));
+    var decoded: ofh.OfhCompressionHeaderDecoded = undefined;
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_decode_dynamic_compr_header(0x91, &decoded));
+    try std.testing.expectEqual(@as(u32, 9), decoded.data_width);
+    try std.testing.expectEqual(@as(u32, 1), decoded.compr_type);
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_decode_dynamic_compr_header(0x00, &decoded));
+    try std.testing.expectEqual(@as(u32, 16), decoded.data_width);
+    try std.testing.expectEqual(@as(u32, 0), decoded.compr_type);
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_decode_dynamic_compr_header(0x07, &decoded));
+    try std.testing.expectEqual(@as(i32, 2), ofh.srsran_ofh_zig_decode_dynamic_compr_header(0x00, null));
+}
