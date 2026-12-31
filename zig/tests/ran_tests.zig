@@ -1015,3 +1015,43 @@ test "M11 F1AP cause conversion" {
     try std.testing.expectEqual(@as(u8, 2), kind);
     try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_f1ap_to_nrppa_cause(2, 7, &kind, &value));
 }
+
+test "M11 PRACH helper validations" {
+    var intervals: [2]ran.PrachInterval = undefined;
+    var nof: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_prach_config_index_is_valid(0, 0, 0, &intervals, 2, &nof));
+    try std.testing.expectEqual(@as(u32, 2), nof);
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_prach_config_index_is_valid(107, 0, 0, &intervals, 2, &nof));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_prach_config_index_is_valid(108, 0, 0, &intervals, 2, &nof));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_prach_config_index_is_valid(198, 0, 0, &intervals, 2, &nof));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_prach_config_index_is_valid(86, 0, 1, &intervals, 2, &nof));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_prach_config_index_is_valid(87, 0, 1, &intervals, 2, &nof));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_prach_config_index_is_valid(169, 0, 1, &intervals, 2, &nof));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_prach_config_index_is_valid(143, 1, 1, &intervals, 2, &nof));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_prach_config_index_is_valid(144, 1, 1, &intervals, 2, &nof));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_prach_config_index_is_valid(111, 1, 1, &intervals, 2, &nof));
+
+    try std.testing.expectEqual(@as(u8, 0), ran.srsran_ran_zig_prach_zero_correlation_zone_is_valid(0, 8, 0));
+    try std.testing.expectEqual(@as(u8, 0), ran.srsran_ran_zig_prach_zero_correlation_zone_is_valid(11, 8, 0));
+    try std.testing.expectEqual(@as(u8, 2), ran.srsran_ran_zig_prach_zero_correlation_zone_is_valid(5, 8, 0));
+    try std.testing.expectEqual(@as(u8, 1), ran.srsran_ran_zig_prach_zero_correlation_zone_is_valid(5, 14, 0));
+    try std.testing.expectEqual(@as(u8, 3), ran.srsran_ran_zig_prach_zero_correlation_zone_is_valid(11, 8, 1));
+    try std.testing.expectEqual(@as(u8, 0), ran.srsran_ran_zig_prach_zero_correlation_zone_is_valid(14, 8, 1));
+
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_prach_nof_ssb_per_ro_and_cb_preambles_is_valid(3, 64));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_prach_nof_ssb_per_ro_and_cb_preambles_is_valid(3, 63));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_prach_nof_ssb_per_ro_and_cb_preambles_is_valid(4, 32));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_prach_nof_ssb_per_ro_and_cb_preambles_is_valid(4, 36));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_prach_nof_ssb_per_ro_and_cb_preambles_is_valid(5, 3));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_prach_nof_ssb_per_ro_and_cb_preambles_is_valid(6, 9));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_prach_nof_ssb_per_ro_and_cb_preambles_is_valid(7, 4));
+
+    var max_idx: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_prach_root_sequence_index_is_valid(837, 3, &max_idx));
+    try std.testing.expectEqual(@as(u32, 837), max_idx);
+    try std.testing.expectEqual(@as(c_int, 2), ran.srsran_ran_zig_prach_root_sequence_index_is_valid(838, 0, &max_idx));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_prach_root_sequence_index_is_valid(137, 4, &max_idx));
+    try std.testing.expectEqual(@as(u32, 137), max_idx);
+    try std.testing.expectEqual(@as(c_int, 2), ran.srsran_ran_zig_prach_root_sequence_index_is_valid(138, 4, &max_idx));
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_prach_root_sequence_index_is_valid(0, 14, &max_idx));
+}

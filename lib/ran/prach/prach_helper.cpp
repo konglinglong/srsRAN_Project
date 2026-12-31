@@ -26,12 +26,40 @@
 #include "srsran/ran/prach/prach_configuration.h"
 #include "srsran/ran/prach/prach_preamble_information.h"
 #include "srsran/ran/tdd/tdd_ul_dl_config.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#include <array>
+#endif
 
 using namespace srsran;
 
 error_type<std::string>
 srsran::prach_helper::prach_config_index_is_valid(uint8_t prach_cfg_idx, frequency_range fr, duplex_mode mode)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  std::array<srsran_ran_zig_prach_interval, 2> zig_intervals{};
+  uint32_t                                      nof_intervals = 0;
+  const bool is_supported =
+      srsran_ran_zig_prach_config_index_is_valid(prach_cfg_idx,
+                                                 static_cast<uint8_t>(fr),
+                                                 static_cast<uint8_t>(mode),
+                                                 zig_intervals.data(),
+                                                 static_cast<uint32_t>(zig_intervals.size()),
+                                                 &nof_intervals) != 0;
+  if (not is_supported) {
+    std::array<interval<uint8_t>, 2> intervals{};
+    for (uint32_t i = 0; i != nof_intervals; ++i) {
+      intervals[i] = interval<uint8_t>{zig_intervals[i].start, zig_intervals[i].stop};
+    }
+    return make_unexpected(fmt::format("PRACH configuration index {} not supported. For {} and {}, the supported PRACH "
+                                       "configuration indices are {}.\n",
+                                       prach_cfg_idx,
+                                       to_string(fr),
+                                       to_string(mode),
+                                       span<const interval<uint8_t>>(intervals.data(), nof_intervals)));
+  }
+  return {};
+#else
   // Supported PRACH Configuration Index values for FDD in FR1, as per TS38.211 Table 6.3.3.2-2.
   static constexpr auto fr1_tdd_intervals = to_array<interval<uint8_t>>({{0, 87}, {145, 169}});
   // Supported PRACH Configuration Index values for TDD in FR1, as per TS38.211 Table 6.3.3.2-3.
@@ -57,6 +85,7 @@ srsran::prach_helper::prach_config_index_is_valid(uint8_t prach_cfg_idx, frequen
   }
 
   return {};
+#endif
 }
 
 error_type<std::string> srsran::prach_helper::zero_correlation_zone_is_valid(uint8_t         zero_correlation_zone,
@@ -65,6 +94,24 @@ error_type<std::string> srsran::prach_helper::zero_correlation_zone_is_valid(uin
                                                                              duplex_mode     dplx_mode)
 {
   const prach_configuration prach_config = prach_configuration_get(freq_range, dplx_mode, prach_cfg_idx);
+#ifdef SRSRAN_USE_ZIG_RAN
+  const uint8_t zig_status = srsran_ran_zig_prach_zero_correlation_zone_is_valid(
+      zero_correlation_zone, static_cast<uint8_t>(prach_config.format), static_cast<uint8_t>(dplx_mode));
+  if (zig_status == 1) {
+    return make_unexpected(fmt::format("Invalid PRACH configuration index: {}\n", prach_cfg_idx));
+  }
+  if (zig_status == 2) {
+    return make_unexpected(fmt::format(
+        "PRACH Zero Correlation Zone index (i.e., {}) with Format B4 is not supported for FDD. Use 0 or 11.\n",
+        zero_correlation_zone));
+  }
+  if (zig_status == 3) {
+    return make_unexpected(fmt::format(
+        "PRACH Zero Correlation Zone index (i.e., {}) with Format B4 is not supported for TDD. Use 0 or 14.\n",
+        zero_correlation_zone));
+  }
+  return {};
+#else
   if (prach_config.format == prach_format_type::invalid) {
     return make_unexpected(fmt::format("Invalid PRACH configuration index: {}\n", prach_cfg_idx));
   }
@@ -88,6 +135,7 @@ error_type<std::string> srsran::prach_helper::zero_correlation_zone_is_valid(uin
   }
 
   return {};
+#endif
 }
 
 error_type<interval<uint8_t>> srsran::prach_helper::prach_fits_in_tdd_pattern(subcarrier_spacing pusch_scs,
@@ -152,6 +200,10 @@ error_type<std::string>
 srsran::prach_helper::nof_ssb_per_ro_and_nof_cb_preambles_per_ssb_is_valid(ssb_per_rach_occasions nof_ssb_per_ro,
                                                                            uint8_t nof_cb_preambles_per_ssb)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  const bool is_valid = srsran_ran_zig_prach_nof_ssb_per_ro_and_cb_preambles_is_valid(
+                            static_cast<uint8_t>(nof_ssb_per_ro), nof_cb_preambles_per_ssb) != 0;
+#else
   bool is_valid = true;
 
   if (nof_ssb_per_ro <= ssb_per_rach_occasions::one) {
@@ -181,6 +233,7 @@ srsran::prach_helper::nof_ssb_per_ro_and_nof_cb_preambles_per_ssb_is_valid(ssb_p
       is_valid = false;
     }
   }
+#endif
 
   if (not is_valid) {
     return make_unexpected(
@@ -195,6 +248,22 @@ srsran::prach_helper::nof_ssb_per_ro_and_nof_cb_preambles_per_ssb_is_valid(ssb_p
 error_type<std::string> srsran::prach_helper::prach_root_sequence_index_is_valid(unsigned          prach_root_seq_idx,
                                                                                  prach_format_type format)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint32_t           max_prach_root_seq_idx = 0;
+  const int          zig_status =
+      srsran_ran_zig_prach_root_sequence_index_is_valid(prach_root_seq_idx, static_cast<uint8_t>(format), &max_prach_root_seq_idx);
+  if (zig_status == 1) {
+    return make_unexpected(fmt::format("Invalid PRACH format {}.\n", to_string(format)));
+  }
+  if (zig_status == 2) {
+    return make_unexpected(
+        fmt::format("Invalid PRACH root sequence index {}: valid values for format {} are [0, {}).\n",
+                    prach_root_seq_idx,
+                    to_string(format),
+                    max_prach_root_seq_idx));
+  }
+  return {};
+#else
   if (format >= prach_format_type::invalid) {
     return make_unexpected(fmt::format("Invalid PRACH format {}.\n", to_string(format)));
   }
@@ -210,4 +279,5 @@ error_type<std::string> srsran::prach_helper::prach_root_sequence_index_is_valid
   }
 
   return {};
+#endif
 }

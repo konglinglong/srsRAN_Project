@@ -4425,3 +4425,87 @@ pub export fn srsran_ran_zig_f1ap_to_nrppa_cause(
     }
     return 0;
 }
+
+pub const PrachInterval = extern struct {
+    start: u8,
+    stop: u8,
+};
+
+fn prachConfigIndexIntervals(frequency_range: u8, duplex_mode: u8) []const PrachInterval {
+    if (duplex_mode == 0) {
+        return &[_]PrachInterval{ .{ .start = 0, .stop = 108 }, .{ .start = 198, .stop = 219 } };
+    }
+    if (frequency_range == 0) {
+        return &[_]PrachInterval{ .{ .start = 0, .stop = 87 }, .{ .start = 145, .stop = 169 } };
+    }
+    return &[_]PrachInterval{.{ .start = 112, .stop = 144 }};
+}
+
+pub export fn srsran_ran_zig_prach_config_index_is_valid(
+    prach_cfg_idx: u8,
+    frequency_range: u8,
+    duplex_mode: u8,
+    out_intervals_opt: ?[*]PrachInterval,
+    out_capacity: u32,
+    out_nof_intervals_opt: ?*u32,
+) callconv(.c) c_int {
+    const intervals = prachConfigIndexIntervals(frequency_range, duplex_mode);
+    if (out_nof_intervals_opt) |out_nof| out_nof.* = @intCast(intervals.len);
+    if (out_intervals_opt) |out_intervals| {
+        const n = @min(@as(u32, @intCast(intervals.len)), out_capacity);
+        var i: u32 = 0;
+        while (i < n) : (i += 1) out_intervals[i] = intervals[i];
+    }
+    for (intervals) |range| {
+        if (prach_cfg_idx >= range.start and prach_cfg_idx < range.stop) return 1;
+    }
+    return 0;
+}
+
+/// Returns 0 valid, 1 invalid format, 2 invalid B4 zone for FDD, 3 invalid B4 zone for TDD.
+pub export fn srsran_ran_zig_prach_zero_correlation_zone_is_valid(
+    zero_correlation_zone: u8,
+    format: u8,
+    duplex_mode: u8,
+) callconv(.c) u8 {
+    if (format >= 14) return 1;
+    if (format == 8) {
+        if (duplex_mode == 0) {
+            if (zero_correlation_zone != 0 and zero_correlation_zone != 11) return 2;
+        } else {
+            if (zero_correlation_zone != 0 and zero_correlation_zone != 14) return 3;
+        }
+    }
+    return 0;
+}
+
+pub export fn srsran_ran_zig_prach_nof_ssb_per_ro_and_cb_preambles_is_valid(
+    nof_ssb_per_ro: u8,
+    nof_cb_preambles_per_ssb: u8,
+) callconv(.c) c_int {
+    if (nof_ssb_per_ro <= 3) {
+        if (nof_cb_preambles_per_ssb < 4 or nof_cb_preambles_per_ssb > 64 or nof_cb_preambles_per_ssb % 4 != 0) return 0;
+    } else if (nof_ssb_per_ro == 4) {
+        if (nof_cb_preambles_per_ssb < 4 or nof_cb_preambles_per_ssb > 32 or nof_cb_preambles_per_ssb % 4 != 0) return 0;
+    } else if (nof_ssb_per_ro == 5) {
+        if (nof_cb_preambles_per_ssb < 1 or nof_cb_preambles_per_ssb > 16) return 0;
+    } else if (nof_ssb_per_ro == 6) {
+        if (nof_cb_preambles_per_ssb < 1 or nof_cb_preambles_per_ssb > 8) return 0;
+    } else if (nof_ssb_per_ro == 7) {
+        if (nof_cb_preambles_per_ssb < 1 or nof_cb_preambles_per_ssb > 4) return 0;
+    }
+    return 1;
+}
+
+/// Returns 0 valid, 1 invalid format, 2 root sequence index out of range.
+pub export fn srsran_ran_zig_prach_root_sequence_index_is_valid(
+    prach_root_seq_idx: u32,
+    format: u8,
+    out_max_opt: ?*u32,
+) callconv(.c) c_int {
+    if (format >= 14) return 1;
+    const max_idx: u32 = if (format < 4) 837 else 137;
+    if (out_max_opt) |out_max| out_max.* = max_idx;
+    if (prach_root_seq_idx > max_idx) return 2;
+    return 0;
+}

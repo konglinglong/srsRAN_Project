@@ -755,6 +755,26 @@ int srsran_ran_zig_f1ap_to_nrppa_cause(uint8_t f1ap_kind,
                                         uint8_t* out_nrppa_kind,
                                         uint8_t* out_nrppa_value);
 
+/* PRACH helper validation rules (TS38.211/TS38.331). */
+struct srsran_ran_zig_prach_interval {
+    uint8_t start;
+    uint8_t stop;
+};
+int srsran_ran_zig_prach_config_index_is_valid(uint8_t prach_cfg_idx,
+                                                uint8_t frequency_range,
+                                                uint8_t duplex_mode,
+                                                struct srsran_ran_zig_prach_interval* out_intervals,
+                                                uint32_t out_capacity,
+                                                uint32_t* out_nof_intervals);
+uint8_t srsran_ran_zig_prach_zero_correlation_zone_is_valid(uint8_t zero_correlation_zone,
+                                                              uint8_t format,
+                                                              uint8_t duplex_mode);
+int srsran_ran_zig_prach_nof_ssb_per_ro_and_cb_preambles_is_valid(uint8_t nof_ssb_per_ro,
+                                                                   uint8_t nof_cb_preambles_per_ssb);
+int srsran_ran_zig_prach_root_sequence_index_is_valid(uint32_t prach_root_seq_idx,
+                                                       uint8_t format,
+                                                       uint32_t* out_max);
+
 #ifdef __cplusplus
 }
 #endif
