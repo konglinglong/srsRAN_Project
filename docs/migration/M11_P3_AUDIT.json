@@ -1,0 +1,196 @@
+{
+  "audit_date": "2026-12-31",
+  "evidence": {
+    "config_matrix": "results_zmq/m11_p3/config_matrix.txt 32/32 identical",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "rule": "Every .cpp under lib/mac/mac_dl and lib/mac/mac_ul is individually audited with sha256/lines/classification/zig_calls",
+    "zig_build_test": "196/196",
+    "zig_tests": "297/297",
+    "zmq": "results_zmq/m11_p3/zmq/"
+  },
+  "migrated_files": [
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/mac_dl/cell_dl_harq_buffer_pool.cpp",
+      "lines": 197,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
+      "sha256": "78d37837494609f7a0a12363bb0933b1c28c1098f3aeece2550bde8a42335f89",
+      "zig_calls": [
+        "srsran_mac_zig_harq_max_pdu_len"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/mac_dl/dl_sch_pdu_assembler.cpp",
+      "lines": 591,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
+      "sha256": "9c00ceed3ae9c14f53f7838b02a5f87aa8dc17d3cffc40ec612fd68083cd18a8",
+      "zig_calls": [
+        "srsran_mac_zig_dl_sch_add_padding",
+        "srsran_mac_zig_dl_sch_add_sdu",
+        "srsran_mac_zig_dl_sch_add_tag_cmd",
+        "srsran_mac_zig_dl_sch_add_ue_con_res_id",
+        "srsran_mac_zig_dl_sch_encode_sdu",
+        "srsran_mac_zig_dl_sch_encode_subheader",
+        "srsran_mac_zig_dl_sch_get_sdu_encoder",
+        "srsran_mac_zig_dl_sch_sdu_subheader_size"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/mac_dl/mac_cell_processor.cpp",
+      "lines": 660,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
+      "sha256": "83044d7890dbacf4224d9f5916b28493d9a06def09c90efdad2157e3ee7f2843",
+      "zig_calls": [
+        "srsran_mac_zig_dl_symbols_present"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/mac_dl/mac_cell_time_mapper_impl.cpp",
+      "lines": 174,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
+      "sha256": "231b56d209a1128f649a2f49d09ab9c8dabc75e6e9a6d45bc6a101a0deb37e9a",
+      "zig_calls": [
+        "srsran_mac_zig_load_time_ns",
+        "srsran_mac_zig_pack_sfn_time",
+        "srsran_mac_zig_unpack_sfn_sf"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/mac_dl/mac_dl_metric_handler.cpp",
+      "lines": 222,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
+      "sha256": "d63d7664996e8f51cf965252bc03ea4300ea6b202faf65a789dbcb1fb0fbe10b",
+      "zig_calls": [
+        "srsran_mac_zig_latency_report",
+        "srsran_mac_zig_latency_report_result",
+        "srsran_mac_zig_latency_save_sample",
+        "srsran_mac_zig_latency_update",
+        "srsran_mac_zig_slot_duration_ns"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/mac_dl/mac_dl_processor.cpp",
+      "lines": 110,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
+      "sha256": "b3e5b8e170ef6c676912c9a3953626dbb25a0904e8ab0f09591d5d45251ca8ad",
+      "zig_calls": [
+        "srsran_mac_zig_cell_index_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/mac_dl/mac_dl_ue_repository.cpp",
+      "lines": 123,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
+      "sha256": "49e85069945f4ab26c02aec7290be16ec3f47a5dba123bf71e44e972c8ec0096",
+      "zig_calls": [
+        "srsran_mac_zig_conres_len_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/mac_dl/paging_pdu_assembler.cpp",
+      "lines": 119,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
+      "sha256": "99072f64fb796aaa9c4f836c8bfe744ef2101364f3905ffd5ad84d341624606a",
+      "zig_calls": [
+        "srsran_mac_zig_paging_padding_bytes",
+        "srsran_mac_zig_paging_tbs_fits"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/mac_dl/rar_pdu_assembler.cpp",
+      "lines": 169,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
+      "sha256": "ec76b078a811fc59dbd6501b76f2288b4b7c04a60c83a6d00971967706c725d2",
+      "zig_calls": [
+        "srsran_mac_zig_encode_rar_pdu",
+        "srsran_mac_zig_rar_ul_grant"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/mac_dl/sib_pdu_assembler.cpp",
+      "lines": 233,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
+      "sha256": "65358a2ec148e6ffca56457766a4e7490e55efee77499312e694ea08b811e071",
+      "zig_calls": [
+        "srsran_mac_zig_sib_segment_advance",
+        "srsran_mac_zig_sib_tbs_fits",
+        "srsran_mac_zig_sib_version_match"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/mac_dl/ssb_assembler.cpp",
+      "lines": 65,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
+      "sha256": "c3bb600b52f2576a3fd35f0c7be35913ef4a7ab1d2c074570d7ab528e0981428",
+      "zig_calls": [
+        "srsran_mac_zig_ssb_pdcch_config_sib1"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/mac_ul/mac_ul_processor.cpp",
+      "lines": 152,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
+      "sha256": "60d3a323a0e6de5853466ea9240d30b2ff530ddcb086d757ee84aeac4cb394c0",
+      "zig_calls": [
+        "srsran_mac_zig_pdu_empty"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/mac_ul/mac_ul_sch_pdu.cpp",
+      "lines": 167,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
+      "sha256": "3ff727c8bde41ad65a0f412f4b7a2fb3191451bec405347208164f2822147692",
+      "zig_calls": [
+        "srsran_mac_zig_mac_ul_subpdu_parse",
+        "srsran_mac_zig_parse_ul_sch_subpdu"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/mac_ul/mac_ul_ue_manager.cpp",
+      "lines": 132,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
+      "sha256": "637a4da6ec9c339582e14880226b40dedc5f9e11596cb6a312ba870db797ec2a",
+      "zig_calls": [
+        "srsran_mac_zig_list_empty"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/mac_ul/pdu_rx_handler.cpp",
+      "lines": 447,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
+      "sha256": "b78d9ed2ffa0d92848d197e6f4d54c47f6e7ed078b3f9deed0c23742febaa410",
+      "zig_calls": [
+        "srsran_mac_zig_bsr_is_positive",
+        "srsran_mac_zig_is_bsr_lcid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/mac_ul/ul_bsr.cpp",
+      "lines": 212,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
+      "sha256": "27c4d6124976b571220056325f100ac14d73a1d99415c238c5128e8d46bdeb50",
+      "zig_calls": [
+        "srsran_mac_zig_bsr_buffer_size"
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "scope": "P3 MAC DL/UL assembly, parser and state-machine migration audit",
+  "thin_adapters": []
+}

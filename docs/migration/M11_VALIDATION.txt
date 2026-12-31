@@ -1576,3 +1576,23 @@ Zig test declarations: 213 tests
      three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 52.7 Mbps;
      PUSCH crc=OK 12291 crc=KO 0; binary sha256 edb17ac3...
    .cpp count stays 1143; dual B210 stability intentionally not run (policy).
+83. Slice c7523fc (M11 P3 MAC DL/UL assembly, parser and state helpers to Zig)
+   zig fmt --check build.zig zig: exit 0
+   ./scripts/zig-fast.sh build test-fast (Debug, --summary all): exit 0
+   ./scripts/zig-fast.sh build test-fast -Dtest-optimize=ReleaseSafe (--summary all): exit 0
+   Zig test declarations: 297/297 (adds P3 helper + latency C ABI layout test)
+   ./scripts/zig-fast.sh build test: 196/196 CTest passed (exit 0; includes zig_abi_layout_smoke compile+run)
+   M11 CTest (Zig ON): 307/307 passed (results_zmq/m11_p3/m11_ctest.log)
+   psup_packing_test: 6/6; ConfigTranslatorsAppTest 2/2 passed
+   mac_test oracle (Zig ON): 135/135 tests passed (results_zmq/m11_p3/p3_mac_test_zig_on.log)
+   C++ fallback (all ENABLE_ZIG_*=OFF): affected targets + gnb exit 0; fallback CTest 153/153 passed (results_zmq/m11_p3/fallback_ctest.log); mac_test 135/135 passed (results_zmq/m11_p3/p3_mac_test_fallback.log)
+   scripts/m11_p3_audit.py --verify: P3 audit verify OK migrated=16 thin=0 (results_zmq/m11_p3/p3_audit_verify.log)
+   Direct gnb build exit 0 (1061 C++ objects, 192 archives); gNB sha256
+     46b87d16478486f201752547198d033010220843d3630ba1da9a716590e6818e
+   ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu: exit 0
+   ./scripts/zig-fast.sh build -Dcmake=false (native restore): exit 0
+   Config matrix (direct gnb vs fallback gnb): 32/32 identical (results_zmq/m11_p3/config_matrix.txt)
+   ZeroMQ smoke (results_zmq/m11_p3/zmq/): RACH/RRC/PDU Session 10.45.1.2/RRC reconfiguration;
+     three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 52.9 Mbps;
+     PUSCH crc=OK 12174 crc=KO 0; binary sha256 46b87d16...
+   .cpp count stays 1143; dual B210 stability intentionally not run (policy).
