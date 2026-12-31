@@ -2789,6 +2789,110 @@ const srs_bw_table3 = [_][2]u32{
     .{ 4, 1 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 2 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 2 }, .{ 4, 3 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 4 }, .{ 4, 3 }, .{ 4, 3 }, .{ 4, 1 }, .{ 4, 5 }, .{ 4, 1 }, .{ 4, 4 }, .{ 4, 6 }, .{ 4, 1 }, .{ 4, 7 }, .{ 4, 5 }, .{ 4, 2 }, .{ 4, 3 }, .{ 4, 8 }, .{ 4, 4 }, .{ 4, 2 }, .{ 4, 1 }, .{ 4, 1 }, .{ 4, 9 }, .{ 12, 2 }, .{ 4, 4 }, .{ 4, 2 }, .{ 4, 1 }, .{ 4, 10 }, .{ 4, 5 }, .{ 4, 4 }, .{ 4, 7 }, .{ 4, 11 }, .{ 4, 1 }, .{ 4, 12 }, .{ 4, 6 }, .{ 4, 4 }, .{ 4, 2 }, .{ 4, 13 }, .{ 4, 9 }, .{ 4, 14 }, .{ 4, 15 }, .{ 4, 5 }, .{ 8, 2 }, .{ 4, 3 }, .{ 4, 16 }, .{ 4, 8 }, .{ 4, 2 }, .{ 4, 11 }, .{ 4, 17 }, .{ 4, 1 }, .{ 4, 2 },
 };
 
+pub const PtrsPatternParams = extern struct {
+    rnti: u32,
+    dmrs_type: u32,
+    dmrs_symbol_mask: u32,
+    rb_begin: u32,
+    rb_count: u32,
+    time_start: u32,
+    time_stop: u32,
+    freq_density: u32,
+    time_density: u32,
+    re_offset: u32,
+    nof_ports: u32,
+};
+
+pub const PtrsPatternResult = extern struct {
+    rb_begin: u32,
+    rb_end: u32,
+    rb_stride: u32,
+    nof_re_offsets: u32,
+    re_offset: [6]u8,
+    symbol_mask: u32,
+};
+
+const ptrs_k_re_ref_type1 = [4][4]u8{
+    .{ 0, 2, 1, 3 },
+    .{ 2, 4, 3, 5 },
+    .{ 6, 8, 7, 9 },
+    .{ 8, 10, 9, 11 },
+};
+const ptrs_k_re_ref_type2 = [4][6]u8{
+    .{ 0, 1, 2, 3, 4, 5 },
+    .{ 1, 6, 3, 8, 5, 10 },
+    .{ 6, 7, 8, 9, 10, 11 },
+    .{ 7, 0, 9, 2, 11, 4 },
+};
+
+pub export fn srsran_ran_zig_get_ptrs_pattern(
+    params: ?*const PtrsPatternParams,
+    out_opt: ?*PtrsPatternResult,
+) callconv(.c) c_int {
+    const p = params orelse return 0;
+    const out = out_opt orelse return 0;
+    out.* = .{
+        .rb_begin = 0,
+        .rb_end = 0,
+        .rb_stride = 0,
+        .nof_re_offsets = 0,
+        .re_offset = [_]u8{ 0, 0, 0, 0, 0, 0 },
+        .symbol_mask = 0,
+    };
+    if (p.dmrs_type != 1 and p.dmrs_type != 2) return 0;
+    if (p.re_offset > 3) return 0;
+    if (p.freq_density != 2 and p.freq_density != 4) return 0;
+    if (p.time_density != 1 and p.time_density != 2 and p.time_density != 4) return 0;
+    if (p.rb_count == 0) return 0;
+
+    const max_ports: u32 = if (p.dmrs_type == 1) 4 else 6;
+    if (p.nof_ports == 0 or p.nof_ports > max_ports) return 0;
+    const row: []const u8 = if (p.dmrs_type == 1)
+        ptrs_k_re_ref_type1[p.re_offset][0..]
+    else
+        ptrs_k_re_ref_type2[p.re_offset][0..];
+    var k: u32 = 0;
+    while (k < p.nof_ports) : (k += 1) out.re_offset[k] = row[k];
+    out.nof_re_offsets = p.nof_ports;
+
+    var k_rb_ref: u32 = p.rnti % p.freq_density;
+    if (p.rb_count % p.freq_density != 0) {
+        k_rb_ref = p.rnti % (p.rb_count % p.freq_density);
+    }
+    out.rb_begin = k_rb_ref + p.rb_begin;
+    out.rb_end = p.rb_begin + p.rb_count;
+    out.rb_stride = p.freq_density;
+
+    const l_ptrs: i32 = @intCast(p.time_density);
+    const stop: i32 = @intCast(p.time_stop);
+    var i: i32 = 0;
+    var l_ref: i32 = @intCast(p.time_start);
+    var symbol_mask: u32 = 0;
+    while (l_ref + i * l_ptrs < stop) {
+        const startpos: i32 = @max(l_ref + (i - 1) * l_ptrs + 1, l_ref);
+        const endpos: i32 = l_ref + i * l_ptrs;
+        var dmrs_pos: i32 = -1;
+        var pos: i32 = endpos;
+        while (pos >= startpos) : (pos -= 1) {
+            if (pos >= 0 and pos < 32 and ((p.dmrs_symbol_mask >> @intCast(pos)) & 1) != 0) {
+                dmrs_pos = pos;
+                break;
+            }
+        }
+        if (dmrs_pos >= 0) {
+            i = 1;
+            l_ref = dmrs_pos;
+            continue;
+        }
+        const sym: i32 = l_ref + i * l_ptrs;
+        if (sym < 0 or sym >= 32) return 0;
+        symbol_mask |= @as(u32, 1) << @intCast(sym);
+        i += 1;
+    }
+    out.symbol_mask = symbol_mask;
+    return 1;
+}
+
 pub export fn srsran_ran_zig_vrb_to_prb_interleaved_indices(
     coreset_start: c_uint,
     nof_rbs: c_uint,

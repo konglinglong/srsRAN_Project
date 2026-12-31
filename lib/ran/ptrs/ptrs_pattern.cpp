@@ -21,9 +21,13 @@
  */
 
 #include "srsran/ran/ptrs/ptrs_pattern.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_RAN
 static span<const uint8_t> get_k_re_ref(dmrs_config_type dmrs_type, ptrs_re_offset offset, unsigned nof_ports)
 {
   // TS38.211 Table 7.4.1.2.2-1 for DM-RS Configuration type 1.
@@ -52,8 +56,55 @@ static span<const uint8_t> get_k_re_ref(dmrs_config_type dmrs_type, ptrs_re_offs
   return k_re_ref.first(nof_ports);
 }
 
+#endif
+
 ptrs_pattern srsran::get_ptrs_pattern(const ptrs_pattern_configuration& pattern_config)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_assert(pattern_config.rb_mask.is_contiguous(), "Only contiguous allocations are supported.");
+  int rb_begin = pattern_config.rb_mask.find_lowest();
+  int rb_end   = pattern_config.rb_mask.find_highest();
+  srsran_assert((rb_begin >= 0) && (rb_begin <= rb_end), "Invalid RB mask (i.e., {}).", pattern_config.rb_mask);
+
+  srsran_ran_zig_ptrs_pattern_params params{};
+  params.rnti             = to_value(pattern_config.rnti);
+  params.dmrs_type        = static_cast<unsigned>(pattern_config.dmrs_type);
+  params.rb_begin         = static_cast<uint32_t>(rb_begin);
+  params.rb_count         = static_cast<uint32_t>(pattern_config.rb_mask.count());
+  params.time_start       = pattern_config.time_allocation.start();
+  params.time_stop        = pattern_config.time_allocation.stop();
+  params.freq_density     = to_value(pattern_config.freq_density);
+  params.time_density     = to_value(pattern_config.time_density);
+  params.re_offset        = to_value(pattern_config.re_offset);
+  params.nof_ports        = pattern_config.nof_ports;
+  uint32_t dmrs_symbol_mask = 0;
+  for (size_t i = 0; i != pattern_config.dmrs_symbol_mask.size(); ++i) {
+    if (pattern_config.dmrs_symbol_mask.test(i)) {
+      dmrs_symbol_mask |= (1U << i);
+    }
+  }
+  params.dmrs_symbol_mask = dmrs_symbol_mask;
+
+  srsran_ran_zig_ptrs_pattern_result result{};
+  const int rc = srsran_ran_zig_get_ptrs_pattern(&params, &result);
+  srsran_assert(rc != 0, "Invalid PT-RS pattern configuration.");
+
+  ptrs_pattern pattern;
+  pattern.rb_begin  = result.rb_begin;
+  pattern.rb_end    = result.rb_end;
+  pattern.rb_stride = result.rb_stride;
+  for (uint32_t i = 0; i != result.nof_re_offsets; ++i) {
+    pattern.re_offset.push_back(result.re_offset[i]);
+  }
+  pattern.symbol_mask = bounded_bitset<MAX_NSYMB_PER_SLOT>(pattern_config.dmrs_symbol_mask.size());
+  for (size_t i = 0; i != pattern_config.dmrs_symbol_mask.size(); ++i) {
+    if (((result.symbol_mask >> i) & 1U) != 0) {
+      pattern.symbol_mask.set(i);
+    }
+  }
+  return pattern;
+#else
+
   srsran_assert(pattern_config.rb_mask.is_contiguous(), "Only contiguous allocations are supported.");
   int rb_begin = pattern_config.rb_mask.find_lowest();
   int rb_end   = pattern_config.rb_mask.find_highest();
@@ -110,4 +161,5 @@ ptrs_pattern srsran::get_ptrs_pattern(const ptrs_pattern_configuration& pattern_
                       .rb_stride   = K_ptrs,
                       .re_offset   = {k_re_ref.begin(), k_re_ref.end()},
                       .symbol_mask = symbol_mask};
+#endif
 }

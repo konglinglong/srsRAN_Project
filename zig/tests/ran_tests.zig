@@ -468,3 +468,49 @@ test "M11 VRB to PRB interleaved indices" {
         ran.srsran_ran_zig_vrb_to_prb_interleaved_indices(0, 10, 5, 2, 2, 2, &v2p, 9, &p2v, p2v.len),
     );
 }
+
+test "M11 PT-RS pattern calculation" {
+    var p = ran.PtrsPatternParams{
+        .rnti = 1,
+        .dmrs_type = 1,
+        .dmrs_symbol_mask = (1 << 2) | (1 << 11),
+        .rb_begin = 10,
+        .rb_count = 12,
+        .time_start = 0,
+        .time_stop = 14,
+        .freq_density = 2,
+        .time_density = 4,
+        .re_offset = 0,
+        .nof_ports = 2,
+    };
+    var r: ran.PtrsPatternResult = undefined;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_ptrs_pattern(&p, &r));
+    try std.testing.expectEqual(@as(u32, 11), r.rb_begin);
+    try std.testing.expectEqual(@as(u32, 22), r.rb_end);
+    try std.testing.expectEqual(@as(u32, 2), r.rb_stride);
+    try std.testing.expectEqual(@as(u32, 2), r.nof_re_offsets);
+    try std.testing.expectEqual(@as(u8, 0), r.re_offset[0]);
+    try std.testing.expectEqual(@as(u8, 2), r.re_offset[1]);
+    try std.testing.expectEqual(@as(u32, (1 << 0) | (1 << 6) | (1 << 10)), r.symbol_mask);
+
+    p.dmrs_type = 2;
+    p.nof_ports = 6;
+    p.re_offset = 3;
+    p.rb_begin = 0;
+    p.rb_count = 5;
+    p.rnti = 3;
+    p.freq_density = 4;
+    p.time_density = 2;
+    p.dmrs_symbol_mask = 0;
+    p.time_stop = 8;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_get_ptrs_pattern(&p, &r));
+    try std.testing.expectEqual(@as(u32, 0), r.rb_begin);
+    try std.testing.expectEqual(@as(u32, 5), r.rb_end);
+    try std.testing.expectEqual(@as(u32, 4), r.rb_stride);
+    try std.testing.expectEqual(@as(u32, 6), r.nof_re_offsets);
+    try std.testing.expectEqualSlices(u8, &.{ 7, 0, 9, 2, 11, 4 }, r.re_offset[0..6]);
+    try std.testing.expectEqual(@as(u32, (1 << 0) | (1 << 2) | (1 << 4) | (1 << 6)), r.symbol_mask);
+
+    p.nof_ports = 7;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_ptrs_pattern(&p, &r));
+}

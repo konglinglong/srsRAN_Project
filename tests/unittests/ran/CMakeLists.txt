@@ -109,6 +109,10 @@ add_executable(resource_allocation_frequency_test resource_allocation/resource_a
 target_link_libraries(resource_allocation_frequency_test srsran_support srsran_ran)
 add_test(resource_allocation_frequency_test resource_allocation_frequency_test)
 
+add_executable(ptrs_pattern_test ptrs_pattern_test.cpp)
+target_link_libraries(ptrs_pattern_test srsran_ran gtest gtest_main)
+gtest_discover_tests(ptrs_pattern_test)
+
 add_executable(vrb_to_prb_test resource_allocation/vrb_to_prb_test.cpp)
 target_link_libraries(vrb_to_prb_test srsran_ran srslog gtest gtest_main)
 add_test(vrb_to_prb_test vrb_to_prb_test)

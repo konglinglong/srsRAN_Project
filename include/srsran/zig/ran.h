@@ -489,6 +489,31 @@ int srsran_ran_zig_vrb_to_prb_interleaved_indices(unsigned coreset_start,
                                                   uint16_t* out_p2v,
                                                   uint32_t  p2v_cap);
 
+/* PTRS pattern calculation. */
+struct srsran_ran_zig_ptrs_pattern_params {
+    uint32_t rnti;
+    uint32_t dmrs_type;
+    uint32_t dmrs_symbol_mask;
+    uint32_t rb_begin;
+    uint32_t rb_count;
+    uint32_t time_start;
+    uint32_t time_stop;
+    uint32_t freq_density;
+    uint32_t time_density;
+    uint32_t re_offset;
+    uint32_t nof_ports;
+};
+struct srsran_ran_zig_ptrs_pattern_result {
+    uint32_t rb_begin;
+    uint32_t rb_end;
+    uint32_t rb_stride;
+    uint32_t nof_re_offsets;
+    uint8_t  re_offset[6];
+    uint32_t symbol_mask;
+};
+int srsran_ran_zig_get_ptrs_pattern(const struct srsran_ran_zig_ptrs_pattern_params* params,
+                                    struct srsran_ran_zig_ptrs_pattern_result*       out);
+
 /* SRS bandwidth configuration table lookup. */
 struct srsran_ran_zig_srs_bandwidth_config {
     uint32_t m_srs;
