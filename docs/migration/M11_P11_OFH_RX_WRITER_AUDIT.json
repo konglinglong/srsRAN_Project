@@ -1,0 +1,49 @@
+{
+  "audit_date": "2026-12-31",
+  "checks": {
+    "header_declarations": true,
+    "prach_writer_zig_calls_and_fallback": true,
+    "rg_writer_zig_calls_and_fallback": true,
+    "zig_prach_window_export": true,
+    "zig_rg_clip_export": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "32/32 identical",
+    "direct_gnb_sha256": "7f4a18fa52c3fbae7511f95372af01cbe5bcd514ef38515ef7c0e7bc545d8273",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "uplink_data_flow_tests_fallback": "29 tests (5+24), 0 failures",
+    "uplink_data_flow_tests_zig_on": "29 tests (5+24), 0 failures",
+    "writer_tests_fallback": "32 tests (8+24), 0 failures",
+    "writer_tests_zig_on": "32 tests (8+24), 0 failures",
+    "zig_test_declarations": "311/311",
+    "zmq": "three-way ping 0% loss; TCP 52.8 Mbps; crc=OK 12249 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ofh.h": {
+      "lines": 329,
+      "sha256": "00a95d209160260197794b414e2e32be860ebb5840b6d813f1f4fd295bad64a8"
+    },
+    "lib/ofh/receiver/ofh_uplane_prach_symbol_data_flow_writer.cpp": {
+      "lines": 154,
+      "sha256": "0fc67ea4dc6242910ecd544c1bd5dba60150a3f213c91566969cf2c4507f7833"
+    },
+    "lib/ofh/receiver/ofh_uplane_rx_symbol_data_flow_writer.cpp": {
+      "lines": 120,
+      "sha256": "40bcd35b9d6590fbf2544c8d8e0c205e9be29862e9d65283db0a59b0d0e556c7"
+    },
+    "zig/ofh/root.zig": {
+      "lines": 1054,
+      "sha256": "fb79b6337d12bf0084f103618dbbaff4e66a91382a5ca4f39c30b2821fbec5dd"
+    },
+    "zig/tests/ofh_tests.zig": {
+      "lines": 543,
+      "sha256": "05f217bfebe4dee58e70a1920e77f9afa61a02916200a3744a958d48b80be166"
+    }
+  },
+  "phase": "P11",
+  "schema_version": 1,
+  "scope": "M12 P11 OFH receiver U-plane resource-grid and PRACH writer PRB/RE clipping windows",
+  "status": "completed"
+}
