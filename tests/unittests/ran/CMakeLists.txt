@@ -95,6 +95,10 @@ add_executable(prach_helper_test prach/prach_helper_test.cpp)
 target_link_libraries(prach_helper_test srsran_ran srslog gtest gtest_main)
 gtest_discover_tests(prach_helper_test)
 
+add_executable(prach_configuration_lookup_test prach/prach_configuration_lookup_test.cpp)
+target_link_libraries(prach_configuration_lookup_test srsran_ran gtest gtest_main)
+gtest_discover_tests(prach_configuration_lookup_test)
+
 add_executable(precoding_codebooks_test precoding/precoding_codebooks_test.cpp)
 target_link_libraries(precoding_codebooks_test srsran_ran gtest gtest_main)
 gtest_discover_tests(precoding_codebooks_test)

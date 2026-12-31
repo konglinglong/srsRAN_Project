@@ -943,6 +943,24 @@ int srsran_ran_zig_make_four_layer_four_ports_type1_sp(uint32_t beam_azimuth_id,
                                                         uint32_t pol_shift_id,
                                                         struct srsran_ran_zig_precoding_matrix* out);
 
+/* PRACH configuration lookup tables (TS38.211 Tables 6.3.3.2-2/3/4). */
+struct srsran_ran_zig_prach_configuration {
+    uint8_t  format;
+    uint32_t x;
+    uint8_t  y[2];
+    uint32_t nof_y;
+    uint8_t  slots[40];
+    uint32_t nof_slots;
+    uint8_t  starting_symbol;
+    uint8_t  nof_prach_slots_within_subframe;
+    uint8_t  nof_occasions_within_slot;
+    uint8_t  duration;
+};
+int srsran_ran_zig_prach_configuration_get(uint8_t frequency_range,
+                                            uint8_t duplex_mode,
+                                            uint8_t prach_config_index,
+                                            struct srsran_ran_zig_prach_configuration* out);
+
 #ifdef __cplusplus
 }
 #endif

@@ -21,9 +21,14 @@
  */
 
 #include "srsran/ran/prach/prach_configuration.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/support/srsran_assert.h"
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_RAN
 static prach_configuration prach_configuration_get_fr1_paired(uint8_t prach_config_index)
 {
   // TS38.211 Table 6.3.3.2-2.
@@ -891,8 +896,30 @@ static prach_configuration prach_configuration_get_fr2_unpaired(uint8_t prach_co
   return table[prach_config_index];
 }
 
+#endif
+
 prach_configuration srsran::prach_configuration_get(frequency_range fr, duplex_mode dm, uint8_t prach_config_index)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_prach_configuration zig{};
+  const int rc = srsran_ran_zig_prach_configuration_get(
+      static_cast<uint8_t>(fr), static_cast<uint8_t>(dm), prach_config_index, &zig);
+  srsran_assert(rc == 0, "Invalid PRACH configuration lookup (error code {}).", rc);
+  prach_configuration result{};
+  result.format = static_cast<prach_format_type>(zig.format);
+  result.x      = zig.x;
+  for (uint32_t i = 0; i != zig.nof_y; ++i) {
+    result.y.push_back(zig.y[i]);
+  }
+  for (uint32_t i = 0; i != zig.nof_slots; ++i) {
+    result.slots.push_back(zig.slots[i]);
+  }
+  result.starting_symbol                  = zig.starting_symbol;
+  result.nof_prach_slots_within_subframe  = zig.nof_prach_slots_within_subframe;
+  result.nof_occasions_within_slot        = zig.nof_occasions_within_slot;
+  result.duration                         = zig.duration;
+  return result;
+#else
   if ((fr == frequency_range::FR1) && (dm == duplex_mode::FDD || dm == duplex_mode::SUL)) {
     return prach_configuration_get_fr1_paired(prach_config_index);
   }
@@ -906,4 +933,5 @@ prach_configuration srsran::prach_configuration_get(frequency_range fr, duplex_m
   }
 
   return PRACH_CONFIG_RESERVED;
+#endif
 }

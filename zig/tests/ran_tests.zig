@@ -1444,3 +1444,25 @@ test "M11 precoding 4-port TypeI codebooks" {
     try std.testing.expectApproxEqAbs(@as(f32, 0.25), m.coef[15].real, 1e-6); // layer3 port3? wait check
     try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_make_one_layer_four_ports_type1_sp_mode1(8, 0, &m));
 }
+
+test "M11 PRACH configuration lookup" {
+    var cfg: ran.PrachConfigurationZig = undefined;
+    // FR1 FDD index 0: format 0, x=16, y={1}, slots={1}
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_prach_configuration_get(0, 0, 0, &cfg));
+    try std.testing.expectEqual(@as(u8, 0), cfg.format);
+    try std.testing.expectEqual(@as(u32, 16), cfg.x);
+    try std.testing.expectEqual(@as(u32, 1), cfg.nof_y);
+    try std.testing.expectEqual(@as(u8, 1), cfg.y[0]);
+    try std.testing.expectEqual(@as(u8, 1), cfg.slots[0]);
+    // FR1 TDD index 7: format 0, slots 10 entries ...
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_prach_configuration_get(0, 1, 7, &cfg));
+    try std.testing.expectEqual(@as(u32, 1), cfg.nof_slots);
+    try std.testing.expectEqual(@as(u8, 9), cfg.slots[0]);
+    // FR1 SUL uses paired table for FDD/SUL.
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_prach_configuration_get(0, 3, 1, &cfg));
+    try std.testing.expectEqual(@as(u8, 4), cfg.slots[0]);
+    // Reserved/invalid combination or index.
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_prach_configuration_get(1, 0, 0, &cfg));
+    try std.testing.expectEqual(@as(u8, 14), cfg.format);
+    try std.testing.expectEqual(@as(u32, 0xFFFFFFFF), cfg.x);
+}
