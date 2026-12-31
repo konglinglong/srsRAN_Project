@@ -73,6 +73,10 @@ add_executable(prach_preamble_information_test prach_preamble_information_test.c
 target_link_libraries(prach_preamble_information_test srsran_ran gtest gtest_main)
 gtest_discover_tests(prach_preamble_information_test)
 
+add_executable(e1ap_cause_converters_test cause/e1ap_cause_converters_test.cpp)
+target_link_libraries(e1ap_cause_converters_test srsran_ran gtest gtest_main)
+gtest_discover_tests(e1ap_cause_converters_test)
+
 add_executable(drx_config_test drx_config_test.cpp)
 target_link_libraries(drx_config_test srsran_ran gtest gtest_main)
 gtest_discover_tests(drx_config_test)

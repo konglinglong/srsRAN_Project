@@ -739,6 +739,12 @@ const uint64_t* srsran_ran_zig_drx_valid_on_duration_timer_values(uint32_t* out_
 const uint64_t* srsran_ran_zig_drx_valid_inactivity_timer_values(uint32_t* out_len);
 const uint64_t* srsran_ran_zig_drx_valid_retx_timer_values(uint32_t* out_len);
 
+/* E1AP cause to NGAP cause conversion (TS38.463/TS38.413). */
+int srsran_ran_zig_e1ap_to_ngap_cause(uint8_t e1ap_kind,
+                                       uint8_t value,
+                                       uint8_t* out_ngap_kind,
+                                       uint8_t* out_ngap_value);
+
 #ifdef __cplusplus
 }
 #endif

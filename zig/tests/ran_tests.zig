@@ -938,3 +938,45 @@ test "M11 DRX valid tables" {
     try std.testing.expectEqual(@as(u64, 320), retx.?[16]);
     try std.testing.expect(ran.srsran_ran_zig_drx_valid_long_cycle_values(null) == null);
 }
+
+test "M11 E1AP cause conversion" {
+    var kind: u8 = 0;
+    var value: u8 = 0;
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_e1ap_to_ngap_cause(0, 8, &kind, &value),
+    );
+    try std.testing.expectEqual(@as(u8, 0), kind);
+    try std.testing.expectEqual(@as(u8, 30), value);
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_e1ap_to_ngap_cause(0, 23, &kind, &value),
+    );
+    try std.testing.expectEqual(@as(u8, 42), value);
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_e1ap_to_ngap_cause(1, 2, &kind, &value),
+    );
+    try std.testing.expectEqual(@as(u8, 1), kind);
+    try std.testing.expectEqual(@as(u8, 1), value);
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_e1ap_to_ngap_cause(2, 5, &kind, &value),
+    );
+    try std.testing.expectEqual(@as(u8, 3), kind);
+    try std.testing.expectEqual(@as(u8, 5), value);
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_e1ap_to_ngap_cause(3, 4, &kind, &value),
+    );
+    try std.testing.expectEqual(@as(u8, 4), kind);
+    try std.testing.expectEqual(@as(u8, 5), value);
+    try std.testing.expectEqual(
+        @as(c_int, 1),
+        ran.srsran_ran_zig_e1ap_to_ngap_cause(4, 0, &kind, &value),
+    );
+    try std.testing.expectEqual(
+        @as(c_int, 1),
+        ran.srsran_ran_zig_e1ap_to_ngap_cause(0, 34, &kind, &value),
+    );
+}

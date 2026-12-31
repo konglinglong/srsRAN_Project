@@ -22,9 +22,13 @@
 
 #include "srsran/ran/cause/e1ap_cause_converters.h"
 #include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_RAN
 static constexpr uint8_t e1ap_to_ngap_cause_radio_network[] = {
     (uint8_t)ngap_cause_radio_network_t::unspecified, // unspecified
     (uint8_t)ngap_cause_radio_network_t::unspecified, // unknown_or_already_allocated_gnb_cu_cp_ue_e1ap_id
@@ -78,9 +82,47 @@ static constexpr uint8_t e1ap_to_ngap_cause_misc[] = {
     (uint8_t)ngap_cause_misc_t::om_intervention,                      // om_intervention
     (uint8_t)ngap_cause_misc_t::unspecified,                          // unspecified
 };
+#endif
 
 ngap_cause_t srsran::e1ap_to_ngap_cause(e1ap_cause_t e1ap_cause)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint8_t e1ap_kind  = 255;
+  uint8_t e1ap_value = 0;
+  if (const auto* rn_result = std::get_if<e1ap_cause_radio_network_t>(&e1ap_cause)) {
+    e1ap_kind  = 0;
+    e1ap_value = static_cast<uint8_t>(*rn_result);
+  } else if (const auto* transport_result = std::get_if<e1ap_cause_transport_t>(&e1ap_cause)) {
+    e1ap_kind  = 1;
+    e1ap_value = static_cast<uint8_t>(*transport_result);
+  } else if (const auto* protocol_result = std::get_if<cause_protocol_t>(&e1ap_cause)) {
+    e1ap_kind  = 2;
+    e1ap_value = static_cast<uint8_t>(*protocol_result);
+  } else if (const auto* misc_result = std::get_if<cause_misc_t>(&e1ap_cause)) {
+    e1ap_kind  = 3;
+    e1ap_value = static_cast<uint8_t>(*misc_result);
+  }
+
+  uint8_t    ngap_kind  = 255;
+  uint8_t    ngap_value = 0;
+  const int  rc         = srsran_ran_zig_e1ap_to_ngap_cause(e1ap_kind, e1ap_value, &ngap_kind, &ngap_value);
+  if (rc == 0) {
+    switch (ngap_kind) {
+      case 0:
+        return ngap_cause_radio_network_t(ngap_value);
+      case 1:
+        return ngap_cause_transport_t(ngap_value);
+      case 3:
+        return cause_protocol_t(ngap_value);
+      case 4:
+        return ngap_cause_misc_t(ngap_value);
+      default:
+        break;
+    }
+  }
+  report_fatal_error("Cannot convert cause to NGAP type: {}", e1ap_cause);
+  return {};
+#else
   if (const auto* result = std::get_if<e1ap_cause_radio_network_t>(&e1ap_cause)) {
     return ngap_cause_radio_network_t(e1ap_to_ngap_cause_radio_network[uint8_t(*result)]);
   }
@@ -96,4 +138,5 @@ ngap_cause_t srsran::e1ap_to_ngap_cause(e1ap_cause_t e1ap_cause)
 
   report_fatal_error("Cannot convert cause to NGAP type: {}", e1ap_cause);
   return {};
+#endif
 }

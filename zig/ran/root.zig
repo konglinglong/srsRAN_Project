@@ -4307,3 +4307,44 @@ pub export fn srsran_ran_zig_drx_valid_retx_timer_values(out_len_opt: ?*u32) cal
     out_len.* = @intCast(drx_valid_retx_timer_values.len);
     return &drx_valid_retx_timer_values;
 }
+
+const e1ap_to_ngap_cause_radio_network = [_]u8{ 0, 0, 0, 0, 25, 0, 0, 34, 30, 30, 37, 38, 28, 26, 29, 0, 0, 0, 23, 0, 0, 0, 0, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+const e1ap_to_ngap_cause_transport = [_]u8{ 0, 1, 1 };
+const e1ap_to_ngap_cause_misc = [_]u8{ 0, 1, 2, 3, 5 };
+
+/// Converts E1AP cause kind/value to NGAP cause kind/value.
+/// Input kind: 0 radio network, 1 transport, 2 protocol, 3 misc.
+/// Output kind: 0 NGAP radio network, 1 NGAP transport, 3 NGAP protocol, 4 NGAP misc.
+/// Returns 0 on success, 1 invalid kind/value.
+pub export fn srsran_ran_zig_e1ap_to_ngap_cause(
+    e1ap_kind: u8,
+    value: u8,
+    out_kind_opt: ?*u8,
+    out_value_opt: ?*u8,
+) callconv(.c) c_int {
+    const out_kind = out_kind_opt orelse return 1;
+    const out_value = out_value_opt orelse return 1;
+    switch (e1ap_kind) {
+        0 => {
+            if (value >= e1ap_to_ngap_cause_radio_network.len) return 1;
+            out_kind.* = 0;
+            out_value.* = e1ap_to_ngap_cause_radio_network[value];
+        },
+        1 => {
+            if (value >= e1ap_to_ngap_cause_transport.len) return 1;
+            out_kind.* = 1;
+            out_value.* = e1ap_to_ngap_cause_transport[value];
+        },
+        2 => {
+            out_kind.* = 3;
+            out_value.* = value;
+        },
+        3 => {
+            if (value >= e1ap_to_ngap_cause_misc.len) return 1;
+            out_kind.* = 4;
+            out_value.* = e1ap_to_ngap_cause_misc[value];
+        },
+        else => return 1,
+    }
+    return 0;
+}
