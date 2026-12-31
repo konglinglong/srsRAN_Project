@@ -4056,10 +4056,12 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/compression/iq_compression_bfp_impl.cpp",
-      "lines": 167,
+      "lines": 188,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "ec6836aabcae5669e296a13b73c088208f312a2b93c4096b043abb33893b24a6",
+      "sha256": "7ddd5c0e67468079c8138180b7de4bc010e29c6c76ca14324d5a20276eaa9416",
       "zig_calls": [
+        "srsran_ofh_zig_bfp_compress_prb",
+        "srsran_ofh_zig_bfp_decompress_prb",
         "srsran_ran_zig_p7_bool_identity"
       ]
     },

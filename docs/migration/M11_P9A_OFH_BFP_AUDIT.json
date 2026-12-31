@@ -1,0 +1,48 @@
+{
+  "audit_date": "2026-12-31",
+  "checks": {
+    "c_header_declarations": true,
+    "cpp_fallback_retained": true,
+    "cpp_zig_compress_branch": true,
+    "cpp_zig_decompress_branch": true,
+    "zig_compress_prb_export": true,
+    "zig_decompress_prb_export": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "32/32 identical",
+    "direct_gnb": "1060 objects / 192 archives; sha256 ff3bf2f4d93e90b1695bb9267322aea565ee597436b35cd802b31a3453180150",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "ofh_compression_helpers_test_fallback": "4 tests / 0 failures (results_zmq/m11_p9a/ofh_helpers_fallback.json)",
+    "ofh_compression_helpers_test_zig_on": "4 tests / 0 failures (results_zmq/m11_p9a/ofh_helpers_zig_on.json)",
+    "zig_test_declarations": "305/305",
+    "zmq": "three-way ping 0% loss; TCP 52.9 Mbps; crc=OK 12197 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ofh.h": {
+      "lines": 270,
+      "sha256": "bb19c881fae775400fe294cb642b73aaa72c9b6614f19354b474c666f2f812de"
+    },
+    "lib/ofh/compression/iq_compression_bfp_impl.cpp": {
+      "lines": 188,
+      "sha256": "7ddd5c0e67468079c8138180b7de4bc010e29c6c76ca14324d5a20276eaa9416"
+    },
+    "tests/unittests/ofh/compression/ofh_compression_helpers_test.cpp": {
+      "lines": 147,
+      "sha256": "d51db5c68d97cbe2b4ed1f9a6328fe671b1c500830b778cc5943cfbb44eb11d9"
+    },
+    "zig/ofh/root.zig": {
+      "lines": 807,
+      "sha256": "933fdcfac0caa0bd911234387834ea740a5d325492fc20f1bd49017df0fb1db0"
+    },
+    "zig/tests/ofh_tests.zig": {
+      "lines": 423,
+      "sha256": "dd48fe081cdfbdc0850ed4ba6642cabc892e2da9144e25dc3792b05a27c8d2f7"
+    }
+  },
+  "phase": "P9a",
+  "schema_version": 1,
+  "scope": "M12 P9a real algorithm migration: OFH BFP per-PRB compress/decompress",
+  "status": "completed"
+}
