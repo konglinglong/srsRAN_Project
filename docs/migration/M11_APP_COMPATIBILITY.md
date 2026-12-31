@@ -99,7 +99,7 @@
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
 
-- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 968 个 Zig C ABI 导出与 967 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 972 个 Zig C ABI 导出与 971 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
 
 
 ## P7/P8a 最终边界与第三方白名单冻结
@@ -124,3 +124,5 @@
 - P10c（`d5e4509`）：OFH U-plane builder 的 udCompLen 启用判定/长度计算及 PRB 载荷大小改由 `zig/ofh/root.zig` 决策，C++ builder 保留适配与 fallback；`M11_P10C_OFH_UPLANE_BUILDER_AUDIT.json` 5/5 checks，OFH serdes C++ oracle Zig ON/fallback 56/56。
 
 - P11（`bad5afd`）：OFH 接收端 U-plane 资源网格 writer 的 PRB 裁剪与 PRACH writer 的 RE 窗口裁剪迁入 `zig/ofh/root.zig`，C++ writer 保留写入循环与 fallback；`M11_P11_OFH_RX_WRITER_AUDIT.json` 6/6 checks，接收端 writer/data-flow 测试 Zig ON/fallback 各 61/61。
+
+- P12（`c31ff4f`）：OFH 接收端 filter class、C-Plane/PRACH symbol 校验及 U-plane section PRB 校验迁入 `zig/ofh/root.zig`，C++ 保留日志与 fallback；`M11_P12_OFH_RX_FILTER_AUDIT.json` 7/7 checks，uplink data/prach data-flow 测试 Zig ON/fallback 各 29/29。

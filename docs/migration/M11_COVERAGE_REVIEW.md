@@ -132,7 +132,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 | P8a | 最终边界与白名单冻结审计 | **已完成 `66b7b91`**：`M11_P8A_FINAL_WHITELIST.json` total=1143/migrated=1095/whitelist=48/unbranched=0/missing_calls=0 | M11 收口 |
 | P8b | 最终收口验证 | **已完成 `5c277b5`**：`M11_P8B_CLOSURE.json` status=completed，12/12 checks | M11 收口 |
 | P8c | 第三方/生成代码边界审计 | **已完成 `5d34f4d`**：`M11_P8C_THIRD_PARTY_AUDIT.json` status=completed，5/5 checks | M11 收口 |
-| P8d | C ABI 导出/头文件一致性审计 | **已完成 `500170c`**：968 Zig exports / 967 header decls，5/5 checks，missing=0/0 | M11 收口 |
+| P8d | C ABI 导出/头文件一致性审计 | **已完成 `500170c`**：972 Zig exports / 971 header decls，5/5 checks，missing=0/0 | M11 收口 |
 
 ### 4.3 批次验收建议
 - 批次定义：同一目录或同一公开接口组（建议 5–20 个相关文件/逻辑单元），统一 C ABI facade 与综合测试；
@@ -241,7 +241,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 
 ### 4.19 P8d C ABI 导出/头文件一致性审计（`500170c`）
 
-- `scripts/m11_p8d_abi_audit.py --verify` 通过（5/5 checks）：968 Zig C ABI exports、967 C header declarations、missing_in_zig=0、missing_in_header=0、仅 `main` 无 header 声明；`docs/migration/M11_P8D_ABI_AUDIT.json` status=completed。
+- `scripts/m11_p8d_abi_audit.py --verify` 通过（5/5 checks）：972 Zig C ABI exports、971 C header declarations、missing_in_zig=0、missing_in_header=0、仅 `main` 无 header 声明；`docs/migration/M11_P8D_ABI_AUDIT.json` status=completed。
 
 ### 4.20 M12 P9a OFH BFP 真实算法迁移（`37fd911`）
 
@@ -270,3 +270,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.26 M12 P11 OFH 接收端 U-plane/PRACH writer 窗口裁剪逻辑迁移（`bad5afd`）
 
 - `srsran_ofh_zig_uplane_rg_section_clip` / `srsran_ofh_zig_prach_section_window` 实现接收端资源网格与 PRACH 写入的 PRB/RE 窗口裁剪；`M11_P11_OFH_RX_WRITER_AUDIT.json` 6/6 checks；Zig 311/311、接收端 writer/data-flow 测试 Zig ON/fallback 各 61/61、M11 307/307、fallback 153/153、直接 gNB `7f4a18fa...`、ZeroMQ 52.8 Mbps/crc=OK 12249；证据 `results_zmq/m11_p11/`。
+
+### 4.27 M12 P12 OFH 接收端报文过滤与 PRB/符号校验迁移（`c31ff4f`）
+
+- `srsran_ofh_zig_uplane_filter_class` / `cplane_symbol_valid` / `prach_start_symbol_valid` / `uplane_section_prb_status` 实现 filter 分类、C-Plane 符号与 PRACH start-symbol 校验以及 section PRB 边界/模式校验；`M11_P12_OFH_RX_FILTER_AUDIT.json` 7/7 checks；Zig 312/312、uplink data/prach data-flow 测试 Zig ON/fallback 各 29/29、M11 307/307、fallback 153/153、直接 gNB `cbfbb778...`、ZeroMQ 52.1 Mbps/crc=OK 12155；证据 `results_zmq/m11_p12/`。

@@ -1,0 +1,52 @@
+{
+  "audit_date": "2026-12-31",
+  "checks": {
+    "bound_helper_zig_and_fallback": true,
+    "header_declarations": true,
+    "uplink_data_and_prach_zig_and_fallback": true,
+    "zig_filter_class_export": true,
+    "zig_prb_status_export": true,
+    "zig_symbol_valid_exports": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "32/32 identical",
+    "direct_gnb_sha256": "cbfbb778274f714d5423195ab6fd4fcd5aef19c32d1b2ff85bb808ae48ce1452",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "uplink_data_flow_tests_fallback": "29 tests (5+24), 0 failures",
+    "uplink_data_flow_tests_zig_on": "29 tests (5+24), 0 failures",
+    "zig_test_declarations": "312/312",
+    "zmq": "three-way ping 0% loss; TCP 52.1 Mbps; crc=OK 12155 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ofh.h": {
+      "lines": 349,
+      "sha256": "71f56027017c8e09ddcb1bd2632851771a47342c8af77228d4ee4a755703ecbd"
+    },
+    "lib/ofh/receiver/ofh_data_flow_uplane_uplink_data_impl.cpp": {
+      "lines": 131,
+      "sha256": "a9309023967b1640d667ee940af292ef4c2bb5351c548cfbaeed94a914c0f1b9"
+    },
+    "lib/ofh/receiver/ofh_data_flow_uplane_uplink_prach_impl.cpp": {
+      "lines": 150,
+      "sha256": "9451558b543fa6ec0490ec6f7277ffb10e2970e8c31f1e2eb4c4a780b3ea6723"
+    },
+    "lib/ofh/support/uplane_bound_check_helpers.h": {
+      "lines": 161,
+      "sha256": "8706eda06ed80fd378f0c8ede2c092990d3273425e85498bf0cdf21d35e36248"
+    },
+    "zig/ofh/root.zig": {
+      "lines": 1108,
+      "sha256": "e6360f843e1a457c730556c2c90b34d0757ccdf3347a79ec636debf8a5b2592a"
+    },
+    "zig/tests/ofh_tests.zig": {
+      "lines": 571,
+      "sha256": "08dee42f4ff2a62bbaae8bc781f663901cddd47129d6c22500aaf98a55c03ac9"
+    }
+  },
+  "phase": "P12",
+  "schema_version": 1,
+  "scope": "M12 P12 OFH receiver packet filter classification, C-Plane symbol checks, PRACH start-symbol checks and U-plane PRB range validation",
+  "status": "completed"
+}

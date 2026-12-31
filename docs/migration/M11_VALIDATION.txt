@@ -1663,7 +1663,7 @@ Zig test declarations: 213 tests
    docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json status=completed; external_components=8; generated_asn1_cpp=48; manifest_asn1=43
 
 92. Slice 500170c (M11 P8d C ABI export/header consistency audit)
-   scripts/m11_p8d_abi_audit.py --verify: P8d ABI audit verify OK checks=5 passed=5 exports=968 headers=967
+   scripts/m11_p8d_abi_audit.py --verify: P8d ABI audit verify OK checks=5 passed=5 exports=972 headers=971
    docs/migration/M11_P8D_ABI_AUDIT.json status=completed; missing_in_zig=0; missing_in_header=0; only main no header
 
 87. P6 final gate (final code 0e5a437)
@@ -1736,3 +1736,11 @@ Zig test declarations: 213 tests
    scripts/m11_p11_ofh_rx_writer_audit.py --verify: OK checks=6 passed=6
    Direct gnb: 1060 objects/192 archives; sha256 7f4a18fa52c3fbae7511f95372af01cbe5bcd514ef38515ef7c0e7bc545d8273
    Config matrix 32/32; aarch64 cross/native restore exit 0; ZeroMQ TCP 52.8 Mbps/crc=OK 12249 KO 0
+
+100. Slice c31ff4f (M12 P12 OFH receiver packet filter and PRB/symbol validation to Zig)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 312/312; zig build test: 196/196
+   uplink data-flow tests Zig ON/fallback: data 5/5 + PRACH 24/24, 0 failures each
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m11_p12_ofh_rx_filter_audit.py --verify: OK checks=7 passed=7
+   Direct gnb: 1060 objects/192 archives; sha256 cbfbb778274f714d5423195ab6fd4fcd5aef19c32d1b2ff85bb808ae48ce1452
+   Config matrix 32/32; aarch64 cross/native restore exit 0; ZeroMQ TCP 52.1 Mbps/crc=OK 12155 KO 0

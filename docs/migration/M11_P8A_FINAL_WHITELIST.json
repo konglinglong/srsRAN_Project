@@ -6071,30 +6071,33 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 2,
       "file": "lib/ofh/receiver/ofh_data_flow_uplane_uplink_data_impl.cpp",
-      "lines": 124,
+      "lines": 131,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "ec319980846777a2de27756295b7246c61b291b01646ef4e5b76350adad0f37f",
+      "sha256": "a9309023967b1640d667ee940af292ef4c2bb5351c548cfbaeed94a914c0f1b9",
       "zig_calls": [
+        "srsran_ofh_zig_uplane_filter_class",
         "srsran_ran_zig_p7_bool_identity"
       ],
       "zig_macros": [
+        "SRSRAN_USE_ZIG_OFH",
         "SRSRAN_USE_ZIG_RAN"
       ]
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 2,
       "file": "lib/ofh/receiver/ofh_data_flow_uplane_uplink_prach_impl.cpp",
-      "lines": 139,
+      "lines": 150,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "6c4a21100736d45a869da7265fbc7e2ecdf55ea364f98503b73eb5e2d7f629b9",
+      "sha256": "9451558b543fa6ec0490ec6f7277ffb10e2970e8c31f1e2eb4c4a780b3ea6723",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ofh_zig_prach_start_symbol_valid",
+        "srsran_ofh_zig_uplane_filter_class"
       ],
       "zig_macros": [
-        "SRSRAN_USE_ZIG_RAN"
+        "SRSRAN_USE_ZIG_OFH"
       ]
     },
     {

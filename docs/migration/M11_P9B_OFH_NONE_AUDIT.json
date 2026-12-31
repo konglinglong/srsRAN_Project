@@ -20,20 +20,20 @@
   },
   "files": {
     "include/srsran/zig/ofh.h": {
-      "lines": 329,
-      "sha256": "00a95d209160260197794b414e2e32be860ebb5840b6d813f1f4fd295bad64a8"
+      "lines": 349,
+      "sha256": "71f56027017c8e09ddcb1bd2632851771a47342c8af77228d4ee4a755703ecbd"
     },
     "lib/ofh/compression/iq_compression_none_impl.cpp": {
       "lines": 143,
       "sha256": "76205c874fd0c2b2bb234484cf9ae8cdf36044baafd99cc50c0c67b4fc3166b8"
     },
     "zig/ofh/root.zig": {
-      "lines": 1054,
-      "sha256": "fb79b6337d12bf0084f103618dbbaff4e66a91382a5ca4f39c30b2821fbec5dd"
+      "lines": 1108,
+      "sha256": "e6360f843e1a457c730556c2c90b34d0757ccdf3347a79ec636debf8a5b2592a"
     },
     "zig/tests/ofh_tests.zig": {
-      "lines": 543,
-      "sha256": "05f217bfebe4dee58e70a1920e77f9afa61a02916200a3744a958d48b80be166"
+      "lines": 571,
+      "sha256": "08dee42f4ff2a62bbaae8bc781f663901cddd47129d6c22500aaf98a55c03ac9"
     }
   },
   "phase": "P9b",
