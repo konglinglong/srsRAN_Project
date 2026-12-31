@@ -767,3 +767,16 @@ test "M11 CSI report configuration helpers" {
     try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_csi_report_is_pusch_configured(1));
     try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_csi_report_is_pusch_configured(2));
 }
+
+test "M11 PUSCH antenna port and precoding info row index" {
+    try std.testing.expectEqual(
+        @as(u32, 0),
+        ran.srsran_ran_zig_get_pusch_antenna_port_mapping_row_index(1),
+    );
+    try std.testing.expectEqual(
+        @as(u32, 2),
+        ran.srsran_ran_zig_get_pusch_antenna_port_mapping_row_index(0),
+    );
+    try std.testing.expectEqual(@as(u32, 7), ran.srsran_ran_zig_get_pusch_precoding_info_row_index(7));
+    try std.testing.expectEqual(@as(u32, 27), ran.srsran_ran_zig_get_pusch_precoding_info_row_index(27));
+}

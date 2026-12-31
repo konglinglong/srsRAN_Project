@@ -2893,6 +2893,15 @@ pub export fn srsran_ran_zig_get_ptrs_pattern(
     return 1;
 }
 
+pub export fn srsran_ran_zig_get_pusch_antenna_port_mapping_row_index(transform_precoder: u8) callconv(.c) u32 {
+    if (transform_precoder != 0) return 0;
+    return 2;
+}
+
+pub export fn srsran_ran_zig_get_pusch_precoding_info_row_index(tpmi: u32) callconv(.c) u32 {
+    return tpmi;
+}
+
 pub const CsiReportMeasParams = extern struct {
     has_codebook: u8,
     report_qty_type: u8,

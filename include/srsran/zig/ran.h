@@ -502,6 +502,10 @@ struct srsran_ran_zig_srs_information_result {
 int srsran_ran_zig_get_srs_information(const struct srsran_ran_zig_srs_information_params* params,
                                         struct srsran_ran_zig_srs_information_result* out);
 
+/* PUSCH antenna port / precoding info row index helpers. */
+uint32_t srsran_ran_zig_get_pusch_antenna_port_mapping_row_index(uint8_t transform_precoder);
+uint32_t srsran_ran_zig_get_pusch_precoding_info_row_index(uint32_t tpmi);
+
 /* CSI report configuration helpers. */
 struct srsran_ran_zig_csi_report_meas_params {
     uint8_t has_codebook;
