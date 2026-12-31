@@ -21,10 +21,14 @@
  */
 
 #include "ul_bsr.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/srslog/srslog.h"
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_MAC
 /// TS 38.321, Table 6.1.3.1-1 Buffer size levels (in bytes) for 5-bit Buffer Size field, all values <= except marked
 static constexpr auto buffer_size_levels_5bit = to_array<uint32_t>(
     {/* == */ 0, 10,    14,    20,    28,    38,    53,    74,     102,    142,           198,
@@ -84,6 +88,8 @@ static constexpr auto buffer_size_levels_8bit =
                         35910462,   38241455, 40723756, 43367187, 46182206,
                         49179951,   52372284, 55771835, 59392055, 63247269,
                         67352729,   71724679, 76380419, 81338368, /* > */ 81338368});
+
+#endif
 
 expected<long_bsr_report> srsran::decode_lbsr(bsr_format format, byte_buffer_view payload)
 {
@@ -170,6 +176,9 @@ expected<long_bsr_report> srsran::decode_lbsr(bsr_format format, byte_buffer_vie
 /// \return The actual buffer size level in Bytes.
 uint32_t srsran::buff_size_field_to_bytes(size_t buff_size_index, bsr_format format)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_bsr_buffer_size(static_cast<uint32_t>(buff_size_index), static_cast<uint32_t>(format));
+#else
   // [Implementation-defined] Difference between the 2nd largest and the largest UL buffer size in bytes.
   // The resulting value of largest UL buffer (700kB) is approx. the amount of UL data that can be transmitted during 1
   // frame, assuming (i) 1 UE; (ii) 2 layers-UL MIMO; (iii) 2D1S7U TDD pattern. This value is enough to guarantee that
@@ -199,4 +208,5 @@ uint32_t srsran::buff_size_field_to_bytes(size_t buff_size_index, bsr_format for
       break;
   }
   return 0;
+#endif
 }

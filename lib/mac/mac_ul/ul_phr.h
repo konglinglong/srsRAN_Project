@@ -24,6 +24,9 @@
 
 #include "srsran/adt/byte_buffer.h"
 #include "srsran/ran/logical_channel/phr_report.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 namespace srsran {
 
@@ -32,6 +35,12 @@ namespace srsran {
 /// \return Returns the dB interval to which reported PH maps to.
 inline ph_db_range ph_to_db_range(unsigned ph)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  int32_t min_db = 0;
+  int32_t max_db = 0;
+  srsran_mac_zig_ph_to_db_range(ph, &min_db, &max_db);
+  return ph_db_range{min_db, max_db};
+#else
   static const int ph_min_db_value = -32;
   static const int ph_max_db_value = 38;
 
@@ -47,6 +56,7 @@ inline ph_db_range ph_to_db_range(unsigned ph)
     return {ph_min_db_value + ph - 1, ph_min_db_value + ph};
   }
   return {ph_min_db_value + ph - 1, ph_min_db_value + ph + 1};
+#endif
 }
 
 /// \brief Converts P_CMAX,f,c value reported by UE to dBm interval based on mapping defined in Table 10.1.18.1-1 of
@@ -55,6 +65,12 @@ inline ph_db_range ph_to_db_range(unsigned ph)
 /// \return Returns the dBm interval to which reported P_CMAX,f,c maps to.
 inline p_cmax_dbm_range p_cmax_to_dbm_range(unsigned p_cmax)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  int32_t min_dbm = 0;
+  int32_t max_dbm = 0;
+  srsran_mac_zig_p_cmax_to_dbm_range(p_cmax, &min_dbm, &max_dbm);
+  return p_cmax_dbm_range{min_dbm, max_dbm};
+#else
   static const int p_cmax_min_db_value = -29;
   static const int p_cmax_max_db_value = 33;
 
@@ -67,6 +83,7 @@ inline p_cmax_dbm_range p_cmax_to_dbm_range(unsigned p_cmax)
     return {p_cmax_max_db_value, p_cmax_max_db_value};
   }
   return {p_cmax_min_db_value + p_cmax - 1, p_cmax_min_db_value + p_cmax};
+#endif
 }
 
 /// \brief Decode Single Entry PHR.

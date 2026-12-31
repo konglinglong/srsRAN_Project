@@ -21,10 +21,14 @@
  */
 
 #include "mcs_calculator.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/adt/span.h"
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_MAC
 static constexpr unsigned CQI_TABLE_SIZE = 16;
 
 // The table below performs the mapping of the CQI into the closest MCS, based on the corresponding spectral efficiency.
@@ -107,8 +111,17 @@ static constexpr std::array<double, 29> ul_snr_qam64_lowse_mcs_table = {
     // clang-format on
 };
 
+#endif
+
 std::optional<sch_mcs_index> srsran::map_cqi_to_mcs(unsigned cqi, pdsch_mcs_table mcs_table)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const uint32_t mcs = srsran_mac_zig_cqi_to_mcs(cqi, static_cast<uint32_t>(mcs_table));
+  if (mcs == 0xffffffffU) {
+    return std::nullopt;
+  }
+  return sch_mcs_index{static_cast<uint8_t>(mcs)};
+#else
   std::optional<sch_mcs_index> mcs;
   if (cqi == 0 or cqi >= CQI_TABLE_SIZE) {
     return std::nullopt;
@@ -127,10 +140,15 @@ std::optional<sch_mcs_index> srsran::map_cqi_to_mcs(unsigned cqi, pdsch_mcs_tabl
 
   // NOTE: if the MCS needs to be tweaked to compensate for any low BLER, do it here.
   return mcs;
+#endif
 }
 
 sch_mcs_index srsran::map_snr_to_mcs_ul(double snr, pusch_mcs_table mcs_table, bool use_transform_precoder)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  return sch_mcs_index{static_cast<uint8_t>(srsran_mac_zig_snr_to_mcs_ul(
+      snr, static_cast<uint32_t>(mcs_table), use_transform_precoder ? 1 : 0))};
+#else
   // The objective of this function is to find the maximum MCS that can be used for a given SNR. A possible approach to
   // this problem would be to get the iterator to the biggest element of the SNR vector not greater than the target SNR.
   // Instead, we do the following: (i) we rely on the built-in function std::upper_bound(), which returns an iterator to
@@ -166,4 +184,5 @@ sch_mcs_index srsran::map_snr_to_mcs_ul(double snr, pusch_mcs_table mcs_table, b
   // NOTE: By design, it_ub > ul_snr_mcs_table.begin(). All SNR values such it_ub == ul_snr_mcs_table.begin() are
   // handled above, in the "if (snr <= ul_snr_mcs_table.front())" statement above.
   return it_ub - selected_mcs_table.begin() - 1;
+#endif
 }

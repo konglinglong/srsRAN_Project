@@ -21,6 +21,9 @@
  */
 
 #include "sr_helper.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 bool srsran::sr_helper::is_sr_opportunity_slot(const pucch_config& pucch_cfg, slot_point sl_tx)
 {
@@ -30,9 +33,16 @@ bool srsran::sr_helper::is_sr_opportunity_slot(const pucch_config& pucch_cfg, sl
 
   for (const auto& sr_res : sr_resource_cfg_list) {
     // Check if this slot corresponds to an SR opportunity for the UE.
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_sr_diff_mod_zero((sl_tx - sr_res.offset).to_uint(),
+                                        sr_periodicity_to_slot(sr_res.period)) != 0) {
+      return true;
+    }
+#else
     if ((sl_tx - sr_res.offset).to_uint() % sr_periodicity_to_slot(sr_res.period) == 0) {
       return true;
     }
+#endif
   }
 
   return false;

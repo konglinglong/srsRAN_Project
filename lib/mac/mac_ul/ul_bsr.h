@@ -28,6 +28,9 @@
 #include "srsran/adt/static_vector.h"
 #include "srsran/adt/to_array.h"
 #include "srsran/mac/bsr_config.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 namespace srsran {
 
@@ -45,8 +48,13 @@ inline lcg_bsr_report decode_sbsr(byte_buffer_view payload)
 {
   srsran_sanity_check(not payload.empty(), "Trying to decode SBSR but payload is empty.");
   lcg_bsr_report sbsr = {};
+#ifdef SRSRAN_USE_ZIG_MAC
+  sbsr.lcg_id      = uint_to_lcg_id(srsran_mac_zig_sbsr_lcg_id(payload[0]));
+  sbsr.buffer_size = static_cast<uint8_t>(srsran_mac_zig_sbsr_buffer_size(payload[0]));
+#else
   sbsr.lcg_id         = uint_to_lcg_id((payload[0] & 0xe0U) >> 5U);
   sbsr.buffer_size    = payload[0] & 0x1fU;
+#endif
   return sbsr;
 }
 

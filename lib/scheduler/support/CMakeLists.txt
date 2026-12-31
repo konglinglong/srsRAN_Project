@@ -38,3 +38,8 @@ add_library(sched_support STATIC
         csi_report_helpers.cpp
         pusch_power_controller.cpp
         pucch_power_controller.cpp)
+
+if (ENABLE_ZIG_MAC)
+    target_compile_definitions(sched_support PRIVATE SRSRAN_USE_ZIG_MAC)
+    target_link_libraries(sched_support srsran_mac_zig)
+endif()

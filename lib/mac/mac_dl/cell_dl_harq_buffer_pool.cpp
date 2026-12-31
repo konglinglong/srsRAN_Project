@@ -21,6 +21,9 @@
  */
 
 #include "cell_dl_harq_buffer_pool.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/ran/pdsch/pdsch_constants.h"
 
 using namespace srsran;
@@ -29,9 +32,13 @@ using namespace srsran;
 static units::bytes derive_max_pdu_length(unsigned cell_nof_prbs, unsigned nof_ports)
 {
   srsran_assert(nof_ports >= 1 and nof_ports <= pdsch_constants::CODEWORD_MAX_NOF_LAYERS, "Invalid number of ports");
+#ifdef SRSRAN_USE_ZIG_MAC
+  return units::bytes{srsran_mac_zig_harq_max_pdu_len(cell_nof_prbs, nof_ports)};
+#else
   units::bits cw_max_size{pdsch_constants::MAX_NRE_PER_RB * cell_nof_prbs * nof_ports *
                           pdsch_constants::MAX_MODULATION_ORDER};
   return cw_max_size.round_up_to_bytes();
+#endif
 }
 
 // (Implementation-defined) Batch of DL HARQ buffers to allocate every time the cache is getting depleted.

@@ -59,3 +59,8 @@ target_link_libraries(srsran_mac
         srsran_pcap
         rrc_nr_asn1
         srsran_instrumentation)
+
+if (ENABLE_ZIG_MAC)
+    target_compile_definitions(srsran_mac PUBLIC SRSRAN_USE_ZIG_MAC)
+    target_link_libraries(srsran_mac srsran_mac_zig)
+endif()
