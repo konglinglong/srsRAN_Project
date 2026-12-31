@@ -24,6 +24,10 @@ set(SOURCES
         worker_manager_appconfig_validator.cpp)
 
 add_library(srsran_cpu_affinities_helper STATIC cli11_cpu_affinities_parser_helper.cpp)
+if (ENABLE_ZIG_APPS)
+    target_compile_definitions(srsran_cpu_affinities_helper PRIVATE SRSRAN_USE_ZIG_APPS)
+    target_link_libraries(srsran_cpu_affinities_helper PRIVATE srsran_apps_zig)
+endif()
 
 add_library(srsran_worker_manager_app_service STATIC ${SOURCES})
 target_include_directories(srsran_worker_manager_app_service PRIVATE ${CMAKE_SOURCE_DIR})

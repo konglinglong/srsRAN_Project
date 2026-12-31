@@ -1,0 +1,234 @@
+// Copyright 2021-2026 Software Radio Systems Limited
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+const std = @import("std");
+const apps = @import("apps");
+
+test "M11 CPU affinity parser" {
+    const available_bits = [_]u8{0x0F};
+    var ranges: [8]apps.CpuRange = undefined;
+    var result: apps.CpuParseResult = undefined;
+    var count: u32 = 0;
+
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_parse_cpu_affinity("0", 1, &available_bits, available_bits.len, 8, &ranges, ranges.len, &count, &result));
+    try std.testing.expectEqual(@as(u32, 1), count);
+    try std.testing.expectEqual(@as(u32, 0), ranges[0].start);
+    try std.testing.expectEqual(@as(u32, 1), ranges[0].end);
+
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_parse_cpu_affinity("0,1,3", 5, &available_bits, available_bits.len, 8, &ranges, ranges.len, &count, &result));
+    try std.testing.expectEqual(@as(u32, 3), count);
+    try std.testing.expectEqual(@as(u32, 0), ranges[0].start);
+    try std.testing.expectEqual(@as(u32, 1), ranges[1].start);
+    try std.testing.expectEqual(@as(u32, 3), ranges[2].start);
+
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_parse_cpu_affinity("0-2", 3, &available_bits, available_bits.len, 8, &ranges, ranges.len, &count, &result));
+    try std.testing.expectEqual(@as(u32, 1), count);
+    try std.testing.expectEqual(@as(u32, 0), ranges[0].start);
+    try std.testing.expectEqual(@as(u32, 3), ranges[0].end);
+
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_parse_cpu_affinity("0-1,3", 5, &available_bits, available_bits.len, 8, &ranges, ranges.len, &count, &result));
+    try std.testing.expectEqual(@as(u32, 2), count);
+    try std.testing.expectEqual(@as(u32, 2), ranges[0].end);
+    try std.testing.expectEqual(@as(u32, 3), ranges[1].start);
+
+    // Unavailable CPU.
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_parse_cpu_affinity("4", 1, &available_bits, available_bits.len, 8, &ranges, ranges.len, &count, &result));
+    try std.testing.expectEqual(@as(u32, 2), result.code);
+    try std.testing.expectEqual(@as(u32, 4), result.cpu);
+    try std.testing.expectEqualStrings("4", result.token.?[0..result.token_len]);
+
+    // Invalid integer.
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_parse_cpu_affinity("abc", 3, &available_bits, available_bits.len, 8, &ranges, ranges.len, &count, &result));
+    try std.testing.expectEqual(@as(u32, 1), result.code);
+    try std.testing.expectEqualStrings("abc", result.token.?[0..result.token_len]);
+
+    // Invalid range order.
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_parse_cpu_affinity("2-2", 3, &available_bits, available_bits.len, 8, &ranges, ranges.len, &count, &result));
+    try std.testing.expectEqual(@as(u32, 6), result.code);
+    try std.testing.expectEqual(@as(u32, 2), result.range_start);
+    try std.testing.expectEqual(@as(u32, 2), result.range_end);
+
+    // Range with empty component.
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_parse_cpu_affinity("0-", 2, &available_bits, available_bits.len, 8, &ranges, ranges.len, &count, &result));
+    try std.testing.expectEqual(@as(u32, 3), result.code);
+
+    // Trailing comma yields an empty entry.
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_parse_cpu_affinity("0,", 2, &available_bits, available_bits.len, 8, &ranges, ranges.len, &count, &result));
+    try std.testing.expectEqual(@as(u32, 1), result.code);
+    try std.testing.expectEqual(@as(u32, 0), result.token_len);
+}
+
+test "M11 RU OFH application configuration validation" {
+    var dl_ports = [_]u32{0};
+    var ul_ports = [_]u32{0};
+    var prach_ports = [_]u32{4};
+    var params = apps.RuOfhCellParams{
+        .syms_per_slot = 14,
+        .slots_per_subframe = 2,
+        .t1a_min_cp_dl_us = 258,
+        .t1a_max_cp_dl_us = 500,
+        .t1a_min_cp_ul_us = 285,
+        .t1a_max_cp_ul_us = 500,
+        .t1a_min_up_us = 85,
+        .t1a_max_up_us = 300,
+        .nof_antennas_dl = 1,
+        .nof_antennas_ul = 1,
+        .nof_prach_ports = 1,
+        .dl_ports = &dl_ports,
+        .nof_dl_ports = 1,
+        .ul_ports = &ul_ports,
+        .nof_ul_ports = 1,
+        .prach_ports = &prach_ports,
+        .nof_prach_port_ids = 1,
+        .scaling_kind = 2,
+        .has_backoff = 0,
+        .ru_reference_level_dbfs = -12.0,
+        .subcarrier_rms_backoff_db = 30.0,
+        .iq_scaling = 0.1,
+    };
+    var symbol_duration: f64 = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+    try std.testing.expectApproxEqAbs(@as(f64, 1000.0 / 28.0), symbol_duration, 1e-9);
+
+    params.t1a_max_cp_dl_us = params.t1a_min_cp_dl_us + 10;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+    params.t1a_max_cp_dl_us = 500;
+
+    params.t1a_max_cp_ul_us = params.t1a_min_cp_ul_us + 10;
+    try std.testing.expectEqual(@as(i32, 2), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+    params.t1a_max_cp_ul_us = 500;
+
+    params.t1a_max_up_us = params.t1a_min_up_us + 10;
+    try std.testing.expectEqual(@as(i32, 3), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+    params.t1a_max_up_us = 300;
+
+    params.nof_dl_ports = 0;
+    try std.testing.expectEqual(@as(i32, 4), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+    params.nof_dl_ports = 1;
+
+    var ul_ports2 = [_]u32{ 0, 1 };
+    params.nof_antennas_ul = 2;
+    try std.testing.expectEqual(@as(i32, 5), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+    params.ul_ports = &ul_ports2;
+    params.nof_ul_ports = 2;
+    try std.testing.expectEqual(@as(i32, 6), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+    params.nof_antennas_ul = 1;
+    params.nof_ul_ports = 1;
+    params.ul_ports = &ul_ports;
+    params.nof_prach_ports = 2;
+    try std.testing.expectEqual(@as(i32, 7), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+    params.nof_prach_ports = 1;
+
+    var dup_ports = [_]u32{ 0, 0 };
+    params.dl_ports = &dup_ports;
+    params.nof_dl_ports = 2;
+    params.nof_antennas_dl = 2;
+    try std.testing.expectEqual(@as(i32, 8), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+    params.dl_ports = &dl_ports;
+    params.nof_dl_ports = 1;
+    params.nof_antennas_dl = 1;
+
+    params.ul_ports = &dup_ports;
+    params.nof_ul_ports = 2;
+    try std.testing.expectEqual(@as(i32, 9), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+    params.ul_ports = &ul_ports;
+    params.nof_ul_ports = 1;
+
+    params.prach_ports = &dup_ports;
+    params.nof_prach_port_ids = 2;
+    try std.testing.expectEqual(@as(i32, 10), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+    params.prach_ports = &prach_ports;
+    params.nof_prach_port_ids = 1;
+
+    params.scaling_kind = 1;
+    params.has_backoff = 1;
+    params.ru_reference_level_dbfs = 0.0;
+    params.subcarrier_rms_backoff_db = 0.0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+    params.ru_reference_level_dbfs = 1.0;
+    try std.testing.expectEqual(@as(i32, 11), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+    params.ru_reference_level_dbfs = std.math.nan(f32);
+    try std.testing.expectEqual(@as(i32, 11), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+    params.ru_reference_level_dbfs = -12.0;
+    params.subcarrier_rms_backoff_db = -1.0;
+    try std.testing.expectEqual(@as(i32, 12), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+    params.scaling_kind = 2;
+    params.iq_scaling = -0.1;
+    try std.testing.expectEqual(@as(i32, 13), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+    params.scaling_kind = 0;
+    try std.testing.expectEqual(@as(i32, 14), apps.srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration));
+
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_ru_ofh_top(1, 2, 1, 1));
+    try std.testing.expectEqual(@as(i32, 2), apps.srsran_apps_zig_validate_ru_ofh_top(1, 1, 2, 1));
+    try std.testing.expectEqual(@as(i32, 3), apps.srsran_apps_zig_validate_ru_ofh_top(1, 1, 1, 2));
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_ofh_top(1, 1, 1, 1));
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_ru_ofh_hal(1, 0, 1));
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_ofh_hal(1, 5, 1));
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_ru_ofh_hal(1, 0, 0));
+}
+
+test "M11 RU OFH translation helpers" {
+    var sym_start: u32 = 0;
+    var sym_end: u32 = 0;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_ru_ofh_rx_symbols(3, 5, 1000.0, &sym_start, &sym_end));
+    try std.testing.expectEqual(@as(u32, 3), sym_start);
+    try std.testing.expectEqual(@as(u32, 5), sym_end);
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_ru_ofh_rx_symbols(3, 4, 2000.0, &sym_start, &sym_end));
+    try std.testing.expectEqual(@as(u32, 1), sym_start);
+    try std.testing.expectEqual(@as(u32, 2), sym_end);
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_ru_ofh_rx_symbols(3, 4, 0.0, &sym_start, &sym_end));
+
+    var out_syms: [6]u32 = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_ru_ofh_tx_symbols(6, 4, 10, 8, 14, 12, 2000.0, &out_syms));
+    try std.testing.expectEqualSlices(u32, &[_]u32{ 3, 2, 5, 4, 7, 6 }, &out_syms);
+
+    var mac: [6]u8 = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_parse_mac_address("70:b3:d5:e1:5b:06", 17, &mac));
+    try std.testing.expectEqualSlices(u8, &[_]u8{ 0x70, 0xb3, 0xd5, 0xe1, 0x5b, 0x06 }, &mac);
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_parse_mac_address("a:b:c:d:e:f", 11, &mac));
+    try std.testing.expectEqualSlices(u8, &[_]u8{ 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f }, &mac);
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_parse_mac_address("70:b3:d5:e1:5b", 14, &mac));
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_parse_mac_address("zz:b3:d5:e1:5b:06", 17, &mac));
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_parse_mac_address("", 0, &mac));
+}
+
+test "M11 gNB slice autoderivation" {
+    const du_sst = [_]u32{ 1, 1, 2, 2 };
+    const du_sd = [_]u32{ 0xffffff, 0xffffff, 5, 5 };
+    const cu_sst = [_]u32{1};
+    const cu_sd = [_]u32{0xffffff};
+    var out_sst: [4]u32 = undefined;
+    var out_sd: [4]u32 = undefined;
+    var out_count: u32 = 0;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_autoderive_slices(&du_sst, &du_sd, du_sst.len, &cu_sst, &cu_sd, cu_sst.len, &out_sst, &out_sd, out_sst.len, &out_count));
+    try std.testing.expectEqual(@as(u32, 1), out_count);
+    try std.testing.expectEqual(@as(u32, 2), out_sst[0]);
+    try std.testing.expectEqual(@as(u32, 5), out_sd[0]);
+
+    const cu_sst_all = [_]u32{ 1, 2 };
+    const cu_sd_all = [_]u32{ 0xffffff, 5 };
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_autoderive_slices(&du_sst, &du_sd, du_sst.len, &cu_sst_all, &cu_sd_all, cu_sst_all.len, &out_sst, &out_sd, out_sst.len, &out_count));
+    try std.testing.expectEqual(@as(u32, 0), out_count);
+}
+
+test "M11 metrics and signal helpers" {
+    var cpu_pct: f32 = 0;
+    var util: f32 = 0;
+    var memory_bytes: u32 = 0;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_measurements_to_metrics(1000, 1_000_000, 250, 250, 1024, &cpu_pct, &util, &memory_bytes));
+    try std.testing.expectApproxEqAbs(@as(f32, 0.5), cpu_pct, 1e-6);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.0005), util, 1e-9);
+    try std.testing.expectEqual(@as(u32, 1024 * 1024), memory_bytes);
+
+    try std.testing.expectEqual(@as(u64, 10), apps.srsran_apps_zig_calculate_energy_diff(20, 10));
+    try std.testing.expectEqual(@as(u64, std.math.maxInt(u64) - 5), apps.srsran_apps_zig_calculate_energy_diff(5, 10));
+    try std.testing.expectApproxEqAbs(@as(f64, 10.0), apps.srsran_apps_zig_power_usage_watts(1000, 100), 1e-12);
+
+    // Registering handlers should succeed; signals are not raised by this test.
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_register_cleanup_signal_handler(dummySignal));
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_register_interrupt_signal_handler(dummySignal));
+}
+
+fn dummySignal(sig: c_int) callconv(.c) void {
+    _ = sig;
+}

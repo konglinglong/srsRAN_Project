@@ -19,3 +19,21 @@
 #
 
 add_subdirectory(units)
+
+add_executable(worker_manager_cpu_affinity_test worker_manager_cpu_affinity_test.cpp)
+target_link_libraries(worker_manager_cpu_affinity_test srsran_cpu_affinities_helper srsran_support gtest gtest_main)
+target_include_directories(worker_manager_cpu_affinity_test PRIVATE ${CMAKE_SOURCE_DIR})
+if (ENABLE_ZIG_APPS)
+    target_compile_definitions(worker_manager_cpu_affinity_test PRIVATE SRSRAN_USE_ZIG_APPS)
+    target_link_libraries(worker_manager_cpu_affinity_test srsran_apps_zig)
+endif()
+gtest_discover_tests(worker_manager_cpu_affinity_test)
+
+add_executable(ru_ofh_config_validator_app_test ru_ofh_config_validator_test.cpp)
+target_link_libraries(ru_ofh_config_validator_app_test srsran_split_7_2_app_unit_helpers srsran_support gtest gtest_main)
+target_include_directories(ru_ofh_config_validator_app_test PRIVATE ${CMAKE_SOURCE_DIR})
+if (ENABLE_ZIG_APPS)
+    target_compile_definitions(ru_ofh_config_validator_app_test PRIVATE SRSRAN_USE_ZIG_APPS)
+    target_link_libraries(ru_ofh_config_validator_app_test srsran_apps_zig)
+endif()
+gtest_discover_tests(ru_ofh_config_validator_app_test)

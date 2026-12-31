@@ -22,10 +22,79 @@
 
 #include "cli11_cpu_affinities_parser_helper.h"
 #include "os_sched_affinity_manager.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#include <array>
+#else
 #include "srsran/adt/expected.h"
 #include "srsran/adt/interval.h"
+#endif
 
 using namespace srsran;
+
+#ifdef SRSRAN_USE_ZIG_APPS
+
+void srsran::parse_affinity_mask(os_sched_affinity_bitmask& mask,
+                                 const std::string&         value,
+                                 const std::string&         property_name)
+{
+  const os_sched_affinity_bitmask& available = os_sched_affinity_bitmask::available_cpus();
+  std::array<uint8_t, os_sched_affinity_bitmask::MAX_CPUS / 8> avail_bits{};
+  for (size_t i = 0, e = available.size(); i != e; ++i) {
+    if (available.test(i)) {
+      avail_bits[i / 8] |= static_cast<uint8_t>(1U << (i % 8));
+    }
+  }
+
+  std::array<srsran_apps_zig_cpu_range, os_sched_affinity_bitmask::MAX_CPUS> ranges{};
+  uint32_t                                                                   nof_ranges = 0;
+  srsran_apps_zig_cpu_parse_result                                           result = {};
+  int32_t                                                                    status = srsran_apps_zig_parse_cpu_affinity(
+      value.data(), value.size(), avail_bits.data(), avail_bits.size(), available.size(), ranges.data(), ranges.size(), &nof_ranges, &result);
+  if (status != 1) {
+    auto token_view = [](const char* ptr, uint32_t len) { return std::string(ptr ? ptr : "", len); };
+    auto invalid_cpu_msg = [&available](uint32_t cpu) {
+      auto ids = available.get_cpu_ids();
+      return fmt::format("Invalid CPU core selected '{}'. Valid CPU ids: {}", cpu, span<const size_t>(ids));
+    };
+    std::string err;
+    switch (result.code) {
+      case 1:
+        err = fmt::format("Could not parse '{}' string as a CPU index", token_view(result.token, result.token_len));
+        break;
+      case 2:
+        err = invalid_cpu_msg(result.cpu);
+        break;
+      case 3:
+        err = fmt::format("{}. Could not parse '{}' as a range",
+                          fmt::format("Could not parse '{}' string as a CPU index",
+                                      token_view(result.token, result.token_len)),
+                          token_view(result.outer_token, result.outer_token_len));
+        break;
+      case 4:
+        err = fmt::format("{}. Could not parse '{}' as a range",
+                          invalid_cpu_msg(result.cpu),
+                          token_view(result.outer_token, result.outer_token_len));
+        break;
+      case 5:
+        err = fmt::format("Could not parse '{}' as a range", token_view(result.outer_token, result.outer_token_len));
+        break;
+      case 6:
+        err = fmt::format("Invalid CPU core range detected [{}-{}]", result.range_start, result.range_end);
+        break;
+      default:
+        err = "Too many CPU ranges in affinity mask";
+        break;
+    }
+    report_error("{} in the '{}' property", err, property_name);
+  }
+
+  for (uint32_t i = 0; i != nof_ranges; ++i) {
+    mask.fill(ranges[i].start, ranges[i].end);
+  }
+}
+
+#else
 
 template <typename Integer>
 static expected<Integer, std::string> parse_int(const std::string& value)
@@ -127,3 +196,5 @@ void srsran::parse_affinity_mask(os_sched_affinity_bitmask& mask,
     }
   }
 }
+
+#endif

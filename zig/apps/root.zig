@@ -1,0 +1,604 @@
+// Copyright 2021-2026 Software Radio Systems Limited
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+const std = @import("std");
+
+// ---------------------------------------------------------------------------
+// CPU affinity parsing
+// ---------------------------------------------------------------------------
+
+pub const CpuRange = extern struct {
+    start: u32,
+    end: u32,
+};
+
+pub const CpuParseResult = extern struct {
+    code: u32,
+    cpu: u32,
+    range_start: u32,
+    range_end: u32,
+    token: ?[*]const u8,
+    token_len: u32,
+    outer_token: ?[*]const u8,
+    outer_token_len: u32,
+};
+
+const CpuParseError = enum(u32) {
+    ok = 0,
+    parse_int = 1,
+    invalid_cpu = 2,
+    range_parse_int = 3,
+    range_invalid_cpu = 4,
+    range_not_two = 5,
+    range_order = 6,
+    too_many_ranges = 7,
+};
+
+const ParseOneResult = union(enum) {
+    ok: u32,
+    parse_int,
+    invalid_cpu: u32,
+};
+
+fn isSpace(c: u8) bool {
+    return c == ' ' or c == '\t' or c == '\n' or c == '\r' or c == '\x0b' or c == '\x0c';
+}
+
+// Mimics std::stoi: leading whitespace, optional sign, decimal digits, ignores trailing characters.
+fn parseStoi(token: []const u8) ?i32 {
+    var i: usize = 0;
+    while (i < token.len and isSpace(token[i])) i += 1;
+    if (i >= token.len) return null;
+    var negative = false;
+    if (token[i] == '+' or token[i] == '-') {
+        negative = token[i] == '-';
+        i += 1;
+    }
+    const digits_start = i;
+    var value: i64 = 0;
+    const limit: i64 = if (negative) 2147483648 else 2147483647;
+    while (i < token.len and token[i] >= '0' and token[i] <= '9') : (i += 1) {
+        const digit: i64 = token[i] - '0';
+        if (value > @divTrunc(limit - digit, 10)) return null;
+        value = value * 10 + digit;
+    }
+    if (i == digits_start) return null;
+    if (negative) {
+        if (value == 2147483648) return std.math.minInt(i32);
+        return @intCast(-value);
+    }
+    return @intCast(value);
+}
+
+fn isCpuAvailable(cpu_idx: u32, available_bits: ?[*]const u8, available_bits_len: u32, nof_cpus: u32) bool {
+    if (cpu_idx >= nof_cpus) return false;
+    const byte_idx: u32 = cpu_idx >> 3;
+    if (byte_idx >= available_bits_len) return false;
+    const bits = available_bits orelse return false;
+    const mask: u8 = @as(u8, 1) << @intCast(cpu_idx & 7);
+    return (bits[byte_idx] & mask) != 0;
+}
+
+fn parseOneCpu(token: []const u8, available_bits: ?[*]const u8, available_bits_len: u32, nof_cpus: u32) ParseOneResult {
+    const parsed = parseStoi(token) orelse return .parse_int;
+    const cpu_u32: u32 = @bitCast(parsed);
+    if (!isCpuAvailable(cpu_u32, available_bits, available_bits_len, nof_cpus)) {
+        return .{ .invalid_cpu = cpu_u32 };
+    }
+    return .{ .ok = cpu_u32 };
+}
+
+fn setTokenOut(result: *CpuParseResult, token: []const u8) void {
+    result.token = token.ptr;
+    result.token_len = @intCast(token.len);
+}
+
+fn setOuterTokenOut(result: *CpuParseResult, token: []const u8) void {
+    result.outer_token = token.ptr;
+    result.outer_token_len = @intCast(token.len);
+}
+
+pub export fn srsran_apps_zig_parse_cpu_affinity(
+    value: ?[*]const u8,
+    value_len: u32,
+    available_bits: ?[*]const u8,
+    available_bits_len: u32,
+    nof_cpus: u32,
+    out_ranges: ?[*]CpuRange,
+    max_ranges: u32,
+    out_nof_ranges: ?*u32,
+    result: ?*CpuParseResult,
+) callconv(.c) i32 {
+    const out_res = result orelse return 0;
+    const out_count = out_nof_ranges orelse return 0;
+    out_res.* = .{
+        .code = 0,
+        .cpu = 0,
+        .range_start = 0,
+        .range_end = 0,
+        .token = null,
+        .token_len = 0,
+        .outer_token = null,
+        .outer_token_len = 0,
+    };
+    out_count.* = 0;
+    if (value == null and value_len != 0) return 0;
+    if (out_ranges == null and max_ranges != 0) return 0;
+    const src: []const u8 = if (value_len == 0) "" else (value orelse return 0)[0..value_len];
+
+    var count: u32 = 0;
+    var pos: usize = 0;
+    while (true) {
+        const entry_start = pos;
+        while (pos < src.len and src[pos] != ',') pos += 1;
+        const entry = src[entry_start..pos];
+        const at_end = pos >= src.len;
+
+        // A '-' in the entry switches to range parsing, matching the original parser.
+        if (std.mem.indexOfScalar(u8, entry, '-') != null) {
+            var tokens: [3]?[]const u8 = .{ null, null, null };
+            var token_count: usize = 0;
+            var range_pos: usize = 0;
+            while (true) {
+                const component_start = range_pos;
+                while (range_pos < entry.len and entry[range_pos] != '-') range_pos += 1;
+                if (token_count < tokens.len) tokens[token_count] = entry[component_start..range_pos];
+                token_count += 1;
+                if (range_pos >= entry.len) break;
+                range_pos += 1;
+            }
+            if (token_count != 2) {
+                out_res.code = @backingInt(CpuParseError.range_not_two);
+                setOuterTokenOut(out_res, entry);
+                return 0;
+            }
+            const t0 = tokens[0].?;
+            const t1 = tokens[1].?;
+            const p0 = parseOneCpu(t0, available_bits, available_bits_len, nof_cpus);
+            switch (p0) {
+                .ok => {},
+                .parse_int => {
+                    out_res.code = @backingInt(CpuParseError.range_parse_int);
+                    setTokenOut(out_res, t0);
+                    setOuterTokenOut(out_res, entry);
+                    return 0;
+                },
+                .invalid_cpu => |cpu| {
+                    out_res.code = @backingInt(CpuParseError.range_invalid_cpu);
+                    out_res.cpu = cpu;
+                    setTokenOut(out_res, t0);
+                    setOuterTokenOut(out_res, entry);
+                    return 0;
+                },
+            }
+            const p1 = parseOneCpu(t1, available_bits, available_bits_len, nof_cpus);
+            switch (p1) {
+                .ok => {},
+                .parse_int => {
+                    out_res.code = @backingInt(CpuParseError.range_parse_int);
+                    setTokenOut(out_res, t1);
+                    setOuterTokenOut(out_res, entry);
+                    return 0;
+                },
+                .invalid_cpu => |cpu| {
+                    out_res.code = @backingInt(CpuParseError.range_invalid_cpu);
+                    out_res.cpu = cpu;
+                    setTokenOut(out_res, t1);
+                    setOuterTokenOut(out_res, entry);
+                    return 0;
+                },
+            }
+            const start = p0.ok;
+            const stop = p1.ok;
+            if (stop <= start) {
+                out_res.code = @backingInt(CpuParseError.range_order);
+                out_res.range_start = start;
+                out_res.range_end = stop;
+                return 0;
+            }
+            if (count >= max_ranges) {
+                out_res.code = @backingInt(CpuParseError.too_many_ranges);
+                return 0;
+            }
+            out_ranges.?[count] = .{ .start = start, .end = stop + 1 };
+            count += 1;
+        } else {
+            switch (parseOneCpu(entry, available_bits, available_bits_len, nof_cpus)) {
+                .ok => |cpu| {
+                    if (count >= max_ranges) {
+                        out_res.code = @backingInt(CpuParseError.too_many_ranges);
+                        return 0;
+                    }
+                    out_ranges.?[count] = .{ .start = cpu, .end = cpu + 1 };
+                    count += 1;
+                },
+                .parse_int => {
+                    out_res.code = @backingInt(CpuParseError.parse_int);
+                    setTokenOut(out_res, entry);
+                    return 0;
+                },
+                .invalid_cpu => |cpu| {
+                    out_res.code = @backingInt(CpuParseError.invalid_cpu);
+                    out_res.cpu = cpu;
+                    setTokenOut(out_res, entry);
+                    return 0;
+                },
+            }
+        }
+        if (at_end) break;
+        pos += 1;
+    }
+    out_count.* = count;
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
+// RU OFH application validation
+// ---------------------------------------------------------------------------
+
+pub const RuOfhCellParams = extern struct {
+    syms_per_slot: u32,
+    slots_per_subframe: u32,
+    t1a_min_cp_dl_us: i64,
+    t1a_max_cp_dl_us: i64,
+    t1a_min_cp_ul_us: i64,
+    t1a_max_cp_ul_us: i64,
+    t1a_min_up_us: i64,
+    t1a_max_up_us: i64,
+    nof_antennas_dl: u32,
+    nof_antennas_ul: u32,
+    nof_prach_ports: u32,
+    dl_ports: ?[*]const u32,
+    nof_dl_ports: u32,
+    ul_ports: ?[*]const u32,
+    nof_ul_ports: u32,
+    prach_ports: ?[*]const u32,
+    nof_prach_port_ids: u32,
+    scaling_kind: u32,
+    has_backoff: u32,
+    ru_reference_level_dbfs: f32,
+    subcarrier_rms_backoff_db: f32,
+    iq_scaling: f32,
+};
+
+pub export fn srsran_apps_zig_validate_ru_ofh_top(
+    config_cells: u32,
+    cell_configs: u32,
+    cell_affinities: u32,
+    txrx_affinities: u32,
+) callconv(.c) i32 {
+    if (config_cells != cell_configs) return 1;
+    if (cell_affinities != cell_configs) return 2;
+    if (txrx_affinities > cell_configs) return 3;
+    return 0;
+}
+
+fn windowExceeds(diff_us: i64, symbol_duration_us: f64) bool {
+    return @as(f64, @floatFromInt(diff_us)) > symbol_duration_us;
+}
+
+fn hasDuplicates(ports: ?[*]const u32, nof_ports: u32) bool {
+    if (nof_ports <= 1) return false;
+    const p = ports orelse return true;
+    var i: u32 = 0;
+    while (i < nof_ports) : (i += 1) {
+        var j: u32 = i + 1;
+        while (j < nof_ports) : (j += 1) {
+            if (p[i] == p[j]) return true;
+        }
+    }
+    return false;
+}
+
+pub export fn srsran_apps_zig_validate_ru_ofh_cell(
+    params: ?*const RuOfhCellParams,
+    out_symbol_duration_us: ?*f64,
+) callconv(.c) i32 {
+    const p = params orelse return -1;
+    if (p.syms_per_slot == 0 or p.slots_per_subframe == 0) return -1;
+    const per_subframe: f64 = @floatFromInt(p.syms_per_slot * p.slots_per_subframe);
+    const symbol_duration_us: f64 = 1e3 / per_subframe;
+    if (out_symbol_duration_us) |out| out.* = symbol_duration_us;
+
+    if (!windowExceeds(p.t1a_max_cp_dl_us - p.t1a_min_cp_dl_us, symbol_duration_us)) return 1;
+    if (!windowExceeds(p.t1a_max_cp_ul_us - p.t1a_min_cp_ul_us, symbol_duration_us)) return 2;
+    if (!windowExceeds(p.t1a_max_up_us - p.t1a_min_up_us, symbol_duration_us)) return 3;
+
+    if (p.nof_antennas_dl != p.nof_dl_ports) return 4;
+    if (p.nof_antennas_ul > p.nof_ul_ports) return 5;
+    if (p.nof_antennas_ul > p.nof_prach_port_ids) return 6;
+    if (p.nof_prach_ports > p.nof_prach_port_ids) return 7;
+    if (hasDuplicates(p.dl_ports, p.nof_dl_ports)) return 8;
+    if (hasDuplicates(p.ul_ports, p.nof_ul_ports)) return 9;
+    if (hasDuplicates(p.prach_ports, p.nof_prach_port_ids)) return 10;
+
+    switch (p.scaling_kind) {
+        1 => {
+            if (!(p.ru_reference_level_dbfs <= 0.0)) return 11;
+            if (p.has_backoff != 0 and !(p.subcarrier_rms_backoff_db >= 0.0)) return 12;
+        },
+        2 => {
+            if (!(p.iq_scaling >= 0.0)) return 13;
+        },
+        else => return 14,
+    }
+    return 0;
+}
+
+pub export fn srsran_apps_zig_validate_ru_ofh_hal(
+    has_hal: u32,
+    eal_args_len: u32,
+    dpdk_compiled: u32,
+) callconv(.c) i32 {
+    if (dpdk_compiled != 0 and has_hal != 0 and eal_args_len == 0) return 1;
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// RU OFH translation helpers
+// ---------------------------------------------------------------------------
+
+fn ratioUsToSymbols(us: i64, symbol_duration_ns: f64) f64 {
+    return (@as(f64, @floatFromInt(us)) * 1000.0) / symbol_duration_ns;
+}
+
+fn floorToU32(ratio: f64, out: *u32) bool {
+    if (!(ratio >= 0.0) or !std.math.isFinite(ratio)) return false;
+    const rounded = @floor(ratio);
+    if (rounded > 4294967295.0) return false;
+    out.* = @intFromFloat(rounded);
+    return true;
+}
+
+fn ceilToU32(ratio: f64, out: *u32) bool {
+    if (!(ratio >= 0.0) or !std.math.isFinite(ratio)) return false;
+    const rounded = @ceil(ratio);
+    if (rounded > 4294967295.0) return false;
+    out.* = @intFromFloat(rounded);
+    return true;
+}
+
+pub export fn srsran_apps_zig_ru_ofh_rx_symbols(
+    ta4_min_us: i64,
+    ta4_max_us: i64,
+    symbol_duration_ns: f64,
+    out_sym_start: ?*u32,
+    out_sym_end: ?*u32,
+) callconv(.c) i32 {
+    const o_start = out_sym_start orelse return 0;
+    const o_end = out_sym_end orelse return 0;
+    if (!(symbol_duration_ns > 0.0) or !std.math.isFinite(symbol_duration_ns)) return 0;
+    var start_val: u32 = 0;
+    var end_val: u32 = 0;
+    if (!floorToU32(ratioUsToSymbols(ta4_min_us, symbol_duration_ns), &start_val)) return 0;
+    if (!ceilToU32(ratioUsToSymbols(ta4_max_us, symbol_duration_ns), &end_val)) return 0;
+    o_start.* = start_val;
+    o_end.* = end_val;
+    return 1;
+}
+
+pub export fn srsran_apps_zig_ru_ofh_tx_symbols(
+    t1a_max_cp_dl_us: i64,
+    t1a_min_cp_dl_us: i64,
+    t1a_max_cp_ul_us: i64,
+    t1a_min_cp_ul_us: i64,
+    t1a_max_up_us: i64,
+    t1a_min_up_us: i64,
+    symbol_duration_ns: f64,
+    out_syms: ?[*]u32,
+) callconv(.c) i32 {
+    const out = out_syms orelse return 0;
+    if (!(symbol_duration_ns > 0.0) or !std.math.isFinite(symbol_duration_ns)) return 0;
+    const inputs = [_]i64{
+        t1a_max_cp_dl_us,
+        t1a_min_cp_dl_us,
+        t1a_max_cp_ul_us,
+        t1a_min_cp_ul_us,
+        t1a_max_up_us,
+        t1a_min_up_us,
+    };
+    const use_floor = [_]bool{ true, false, true, false, true, false };
+    var i: usize = 0;
+    while (i < inputs.len) : (i += 1) {
+        const ratio = ratioUsToSymbols(inputs[i], symbol_duration_ns);
+        var value: u32 = 0;
+        const ok = if (use_floor[i]) floorToU32(ratio, &value) else ceilToU32(ratio, &value);
+        if (!ok) return 0;
+        out[i] = value;
+    }
+    return 1;
+}
+
+fn hexDigit(c: u8) ?u8 {
+    if (c >= '0' and c <= '9') return c - '0';
+    if (c >= 'a' and c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' and c <= 'F') return c - 'A' + 10;
+    return null;
+}
+
+pub export fn srsran_apps_zig_parse_mac_address(
+    mac_str: ?[*]const u8,
+    mac_len: u32,
+    out_mac: ?[*]u8,
+) callconv(.c) i32 {
+    const out = out_mac orelse return 0;
+    if (mac_str == null and mac_len != 0) return 0;
+    const src: []const u8 = if (mac_len == 0) "" else (mac_str orelse return 0)[0..mac_len];
+    var pos: usize = 0;
+    var idx: usize = 0;
+    while (idx < 6) : (idx += 1) {
+        while (pos < src.len and (src[pos] == ' ' or src[pos] == '\t')) pos += 1;
+        var count: usize = 0;
+        var value: u32 = 0;
+        while (pos < src.len and count < 2) {
+            const digit = hexDigit(src[pos]) orelse break;
+            value = value * 16 + digit;
+            pos += 1;
+            count += 1;
+        }
+        if (count == 0) return 0;
+        out[idx] = @intCast(value);
+        if (idx < 5) {
+            if (pos >= src.len or src[pos] != ':') return 0;
+            pos += 1;
+        }
+    }
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
+// gNB slicing autoderivation
+// ---------------------------------------------------------------------------
+
+fn slicePairExists(sst: []const u32, sd: []const u32, count: usize, p_sst: u32, p_sd: u32) bool {
+    var i: usize = 0;
+    while (i < count) : (i += 1) {
+        if (sst[i] == p_sst and sd[i] == p_sd) return true;
+    }
+    return false;
+}
+
+pub export fn srsran_apps_zig_autoderive_slices(
+    du_sst: ?[*]const u32,
+    du_sd: ?[*]const u32,
+    nof_du: u32,
+    cu_sst: ?[*]const u32,
+    cu_sd: ?[*]const u32,
+    nof_cu: u32,
+    out_sst: ?[*]u32,
+    out_sd: ?[*]u32,
+    out_cap: u32,
+    out_count: ?*u32,
+) callconv(.c) i32 {
+    const count_out = out_count orelse return 0;
+    count_out.* = 0;
+    if (nof_du != 0 and (du_sst == null or du_sd == null)) return 0;
+    if (nof_cu != 0 and (cu_sst == null or cu_sd == null)) return 0;
+    if (out_cap != 0 and (out_sst == null or out_sd == null)) return 0;
+
+    const d_sst: []const u32 = if (nof_du == 0) &.{} else du_sst.?[0..nof_du];
+    const d_sd: []const u32 = if (nof_du == 0) &.{} else du_sd.?[0..nof_du];
+    const c_sst: []const u32 = if (nof_cu == 0) &.{} else cu_sst.?[0..nof_cu];
+    const c_sd: []const u32 = if (nof_cu == 0) &.{} else cu_sd.?[0..nof_cu];
+    const o_sst: []u32 = if (out_cap == 0) &.{} else out_sst.?[0..out_cap];
+    const o_sd: []u32 = if (out_cap == 0) &.{} else out_sd.?[0..out_cap];
+
+    var count: usize = 0;
+    var i: usize = 0;
+    while (i < d_sst.len) : (i += 1) {
+        const sst = d_sst[i];
+        const sd = d_sd[i];
+        if (slicePairExists(c_sst, c_sd, c_sst.len, sst, sd)) continue;
+        if (slicePairExists(o_sst, o_sd, count, sst, sd)) continue;
+        if (count >= out_cap) return 0;
+        o_sst[count] = sst;
+        o_sd[count] = sd;
+        count += 1;
+    }
+    count_out.* = @intCast(count);
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
+// Application metrics helpers
+// ---------------------------------------------------------------------------
+
+pub export fn srsran_apps_zig_measurements_to_metrics(
+    period_us: u64,
+    duration_ns: u64,
+    user_us: u64,
+    system_us: u64,
+    max_rss_kb: i64,
+    out_cpu_usage_percentage: ?*f32,
+    out_cpu_utilization_nof_cpus: ?*f32,
+    out_memory_bytes: ?*u32,
+) callconv(.c) i32 {
+    const o_pct = out_cpu_usage_percentage orelse return 0;
+    const o_util = out_cpu_utilization_nof_cpus orelse return 0;
+    const o_mem = out_memory_bytes orelse return 0;
+    const total_cpu_us: u64 = user_us +% system_us;
+    const total_f: f64 = @floatFromInt(total_cpu_us);
+    o_pct.* = @floatCast(total_f / @as(f64, @floatFromInt(period_us)));
+    o_util.* = @floatCast(total_f / @as(f64, @floatFromInt(duration_ns)));
+    const rss_u: u64 = @bitCast(max_rss_kb);
+    const mem_u64: u64 = rss_u *% 1024;
+    o_mem.* = @truncate(mem_u64);
+    return 1;
+}
+
+pub export fn srsran_apps_zig_calculate_energy_diff(current_uj: u64, previous_uj: u64) callconv(.c) u64 {
+    const diff_u: u64 = current_uj -% previous_uj;
+    const diff_i: i64 = @bitCast(diff_u);
+    if (diff_i < 0) {
+        const max_u: u64 = ~@as(u64, 0);
+        return (max_u - previous_uj) +% current_uj;
+    }
+    return diff_u;
+}
+
+pub export fn srsran_apps_zig_power_usage_watts(consumed_energy_uj: u64, time_diff_us: u64) callconv(.c) f64 {
+    const energy_f: f64 = @floatFromInt(consumed_energy_uj);
+    const time_f: f64 = @floatFromInt(time_diff_us);
+    return energy_f / time_f;
+}
+
+// ---------------------------------------------------------------------------
+// Signal handling
+// ---------------------------------------------------------------------------
+
+const SignalHandler = *const fn (c_int) callconv(.c) void;
+
+const SIGINT: c_int = 2;
+const SIGHUP: c_int = 1;
+const SIGKILL: c_int = 9;
+const SIGALRM: c_int = 14;
+const SIGTERM: c_int = 15;
+const TERMINATION_TIMEOUT_S: c_uint = 5;
+
+extern "c" fn signal(sig: c_int, handler: ?*const fn (c_int) callconv(.c) void) ?*const fn (c_int) callconv(.c) void;
+extern "c" fn alarm(seconds: c_uint) c_uint;
+extern "c" fn raise(sig: c_int) c_int;
+extern "c" fn write(fd: c_int, buf: [*]const u8, count: usize) isize;
+
+var interrupt_handler = std.atomic.Value(usize).init(0);
+var cleanup_handler = std.atomic.Value(usize).init(0);
+
+fn signalHandler(sig: c_int) callconv(.c) void {
+    if (sig == SIGALRM) {
+        const msg = "Could not stop application after 5 seconds. Forcing exit.\n";
+        _ = write(2, msg.ptr, msg.len);
+        const cleanup_raw = cleanup_handler.swap(0, .monotonic);
+        if (cleanup_raw != 0) {
+            const handler: SignalHandler = @ptrFromInt(cleanup_raw);
+            handler(sig);
+        }
+        _ = raise(SIGKILL);
+        return;
+    }
+    const handler_raw = interrupt_handler.swap(0, .monotonic);
+    if (handler_raw != 0) {
+        const handler: SignalHandler = @ptrFromInt(handler_raw);
+        handler(sig);
+        _ = alarm(TERMINATION_TIMEOUT_S);
+    }
+}
+
+pub export fn srsran_apps_zig_register_interrupt_signal_handler(
+    handler: ?*const fn (c_int) callconv(.c) void,
+) callconv(.c) i32 {
+    const value: usize = if (handler) |h| @intFromPtr(h) else 0;
+    interrupt_handler.store(value, .monotonic);
+    _ = signal(SIGINT, &signalHandler);
+    _ = signal(SIGTERM, &signalHandler);
+    _ = signal(SIGHUP, &signalHandler);
+    _ = signal(SIGALRM, &signalHandler);
+    return 1;
+}
+
+pub export fn srsran_apps_zig_register_cleanup_signal_handler(
+    handler: ?*const fn (c_int) callconv(.c) void,
+) callconv(.c) i32 {
+    const value: usize = if (handler) |h| @intFromPtr(h) else 0;
+    cleanup_handler.store(value, .monotonic);
+    return 1;
+}

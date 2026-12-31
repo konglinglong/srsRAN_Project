@@ -32,3 +32,7 @@ set(SOURCES
 add_library(srsran_split_7_2_app_unit_helpers STATIC ${SOURCES})
 target_link_libraries(srsran_split_7_2_app_unit_helpers PRIVATE srsran_ru_ofh srsran_cpu_affinities_helper srsran_app_helpers)
 target_include_directories(srsran_split_7_2_app_unit_helpers PRIVATE ${CMAKE_SOURCE_DIR})
+if (ENABLE_ZIG_APPS)
+    target_compile_definitions(srsran_split_7_2_app_unit_helpers PRIVATE SRSRAN_USE_ZIG_APPS)
+    target_link_libraries(srsran_split_7_2_app_unit_helpers PRIVATE srsran_apps_zig)
+endif()

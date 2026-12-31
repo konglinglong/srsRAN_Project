@@ -489,6 +489,44 @@ pub fn build(b: *std.Build) void {
     });
     const run_radio_tests = b.addRunArtifact(radio_tests);
 
+    const apps_mod = b.addModule("apps", .{
+        .root_source_file = b.path("zig/apps/root.zig"),
+        .target = target,
+        .optimize = optimize,
+        .pic = true,
+        .link_libc = true,
+    });
+
+    const apps_lib = b.addLibrary(.{
+        .name = "srsran_apps_zig",
+        .linkage = .static,
+        .root_module = apps_mod,
+        .use_llvm = true,
+    });
+    b.installArtifact(apps_lib);
+
+    const apps_test_impl_mod = b.createModule(.{
+        .root_source_file = b.path("zig/apps/root.zig"),
+        .target = target,
+        .optimize = test_optimize,
+        .pic = true,
+        .link_libc = true,
+    });
+    const apps_test_mod = b.createModule(.{
+        .root_source_file = b.path("zig/tests/apps_tests.zig"),
+        .target = target,
+        .optimize = test_optimize,
+        .imports = &.{
+            .{ .name = "apps", .module = apps_test_impl_mod },
+        },
+    });
+    const apps_tests = b.addTest(.{
+        .name = "apps_zig_tests",
+        .root_module = apps_test_mod,
+        .use_llvm = true,
+    });
+    const run_apps_tests = b.addRunArtifact(apps_tests);
+
     const fmt_cmd = b.addSystemCommand(&.{ "zig", "fmt", "--check", "build.zig", "zig" });
     fmt_cmd.setCwd(b.path("."));
 
@@ -530,6 +568,7 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&run_phy_tests.step);
     test_step.dependOn(&run_ofh_tests.step);
     test_step.dependOn(&run_radio_tests.step);
+    test_step.dependOn(&run_apps_tests.step);
     test_step.dependOn(&cpp_smoke_run.step);
 
     const test_fast_step = b.step("test-fast", "Run Zig tests and C++ ABI smoke without CMake reconfiguration");
@@ -547,6 +586,7 @@ pub fn build(b: *std.Build) void {
     test_fast_step.dependOn(&run_phy_tests.step);
     test_fast_step.dependOn(&run_ofh_tests.step);
     test_fast_step.dependOn(&run_radio_tests.step);
+    test_fast_step.dependOn(&run_apps_tests.step);
     test_fast_step.dependOn(&cpp_smoke_run.step);
 
     const test_cpp_step = b.step("test-cpp", "Run the existing C++ srsvec test against the Zig implementation");
@@ -614,7 +654,11 @@ pub fn build(b: *std.Build) void {
             .prefix = "-DSRSRAN_ZIG_RADIO_LIB=",
             .make_absolute = true,
         });
-        cmake_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON", "-DENABLE_ZIG_PCAP=ON", "-DENABLE_ZIG_CONFIG=ON", "-DENABLE_ZIG_RAN=ON", "-DENABLE_ZIG_FAPI=ON", "-DENABLE_ZIG_PROTO=ON", "-DENABLE_ZIG_UP=ON", "-DENABLE_ZIG_MAC=ON", "-DENABLE_ZIG_PHY=ON", "-DENABLE_ZIG_OFH=ON", "-DENABLE_ZIG_RADIO=ON" });
+        cmake_configure.addArtifactArg2(apps_lib, .{
+            .prefix = "-DSRSRAN_ZIG_APPS_LIB=",
+            .make_absolute = true,
+        });
+        cmake_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON", "-DENABLE_ZIG_PCAP=ON", "-DENABLE_ZIG_CONFIG=ON", "-DENABLE_ZIG_RAN=ON", "-DENABLE_ZIG_FAPI=ON", "-DENABLE_ZIG_PROTO=ON", "-DENABLE_ZIG_UP=ON", "-DENABLE_ZIG_MAC=ON", "-DENABLE_ZIG_PHY=ON", "-DENABLE_ZIG_OFH=ON", "-DENABLE_ZIG_RADIO=ON", "-DENABLE_ZIG_APPS=ON" });
         cmake_configure.setCwd(b.path("."));
 
         const cmake_build = b.addSystemCommand(&.{
@@ -695,7 +739,11 @@ pub fn build(b: *std.Build) void {
             .prefix = "-DSRSRAN_ZIG_RADIO_LIB=",
             .make_absolute = true,
         });
-        cmake_test_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON", "-DENABLE_ZIG_PCAP=ON", "-DENABLE_ZIG_CONFIG=ON", "-DENABLE_ZIG_RAN=ON", "-DENABLE_ZIG_FAPI=ON", "-DENABLE_ZIG_PROTO=ON", "-DENABLE_ZIG_UP=ON", "-DENABLE_ZIG_MAC=ON", "-DENABLE_ZIG_PHY=ON", "-DENABLE_ZIG_OFH=ON", "-DENABLE_ZIG_RADIO=ON" });
+        cmake_test_configure.addArtifactArg2(apps_lib, .{
+            .prefix = "-DSRSRAN_ZIG_APPS_LIB=",
+            .make_absolute = true,
+        });
+        cmake_test_configure.addArgs(&.{ "-DENABLE_ZIG_SUPPORT=ON", "-DENABLE_ZIG_SRSLOG=ON", "-DENABLE_ZIG_PCAP=ON", "-DENABLE_ZIG_CONFIG=ON", "-DENABLE_ZIG_RAN=ON", "-DENABLE_ZIG_FAPI=ON", "-DENABLE_ZIG_PROTO=ON", "-DENABLE_ZIG_UP=ON", "-DENABLE_ZIG_MAC=ON", "-DENABLE_ZIG_PHY=ON", "-DENABLE_ZIG_OFH=ON", "-DENABLE_ZIG_RADIO=ON", "-DENABLE_ZIG_APPS=ON" });
         cmake_test_configure.setCwd(b.path("."));
 
         const cmake_test_build = b.addSystemCommand(&.{

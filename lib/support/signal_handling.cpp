@@ -21,13 +21,34 @@
  */
 
 #include "srsran/support/signal_handling.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/support/srsran_assert.h"
+#include "srsran/zig/apps.h"
+#else
 #include "fmt/core.h"
 #include <atomic>
 #include <csignal>
 #include <cstdio>
 #include <unistd.h>
+#endif
 
 using namespace srsran;
+
+#ifdef SRSRAN_USE_ZIG_APPS
+
+void srsran::register_interrupt_signal_handler(srsran_signal_handler handler)
+{
+  int32_t status = srsran_apps_zig_register_interrupt_signal_handler(handler);
+  srsran_assert(status == 1, "Zig signal handler registration failed");
+}
+
+void srsran::register_cleanup_signal_handler(srsran_signal_handler handler)
+{
+  int32_t status = srsran_apps_zig_register_cleanup_signal_handler(handler);
+  srsran_assert(status == 1, "Zig cleanup signal handler registration failed");
+}
+
+#else
 
 /// Termination timeout value measured in seconds.
 static constexpr unsigned TERMINATION_TIMEOUT_S =
@@ -79,3 +100,5 @@ void srsran::register_cleanup_signal_handler(srsran_signal_handler handler)
 {
   cleanup_handler.store(handler);
 }
+
+#endif

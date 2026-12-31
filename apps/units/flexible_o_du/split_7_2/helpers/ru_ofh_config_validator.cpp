@@ -22,8 +22,187 @@
 
 #include "ru_ofh_config_validator.h"
 #include "srsran/ran/cyclic_prefix.h"
+#include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 
 using namespace srsran;
+
+#ifdef SRSRAN_USE_ZIG_APPS
+
+static int32_t validate_cell_with_zig(const ru_ofh_unit_cell_config&       ofh_cell,
+                                      const ru_ofh_cell_validation_config& cell_cfg,
+                                      double&                              symbol_duration_us)
+{
+  srsran_apps_zig_ru_ofh_cell_params params{};
+  params.syms_per_slot     = get_nsymb_per_slot(cyclic_prefix::NORMAL);
+  params.slots_per_subframe = get_nof_slots_per_subframe(cell_cfg.scs);
+  params.t1a_min_cp_dl_us  = ofh_cell.cell.T1a_min_cp_dl.count();
+  params.t1a_max_cp_dl_us  = ofh_cell.cell.T1a_max_cp_dl.count();
+  params.t1a_min_cp_ul_us  = ofh_cell.cell.T1a_min_cp_ul.count();
+  params.t1a_max_cp_ul_us  = ofh_cell.cell.T1a_max_cp_ul.count();
+  params.t1a_min_up_us     = ofh_cell.cell.T1a_min_up.count();
+  params.t1a_max_up_us     = ofh_cell.cell.T1a_max_up.count();
+  params.nof_antennas_dl   = cell_cfg.nof_antennas_dl;
+  params.nof_antennas_ul   = cell_cfg.nof_antennas_ul;
+  params.nof_prach_ports   = cell_cfg.nof_prach_ports;
+  params.dl_ports          = ofh_cell.ru_dl_port_id.data();
+  params.nof_dl_ports      = static_cast<uint32_t>(ofh_cell.ru_dl_port_id.size());
+  params.ul_ports          = ofh_cell.ru_ul_port_id.data();
+  params.nof_ul_ports      = static_cast<uint32_t>(ofh_cell.ru_ul_port_id.size());
+  params.prach_ports       = ofh_cell.ru_prach_port_id.data();
+  params.nof_prach_port_ids = static_cast<uint32_t>(ofh_cell.ru_prach_port_id.size());
+  if (const auto* ru_scaling = std::get_if<ru_ofh_scaling_config>(&ofh_cell.cell.iq_scaling_config)) {
+    params.scaling_kind            = 1;
+    params.ru_reference_level_dbfs = ru_scaling->ru_reference_level_dBFS;
+    params.has_backoff             = ru_scaling->subcarrier_rms_backoff_dB.has_value() ? 1U : 0U;
+    params.subcarrier_rms_backoff_db =
+        ru_scaling->subcarrier_rms_backoff_dB.value_or(0.0F);
+  } else if (const auto* legacy_scaling = std::get_if<ru_ofh_legacy_scaling_config>(&ofh_cell.cell.iq_scaling_config)) {
+    params.scaling_kind = 2;
+    params.iq_scaling   = legacy_scaling->iq_scaling;
+  } else {
+    params.scaling_kind = 0;
+  }
+  int32_t rc = srsran_apps_zig_validate_ru_ofh_cell(&params, &symbol_duration_us);
+  srsran_assert(rc >= 0, "Invalid Zig RU OFH validation status");
+  return rc;
+}
+
+bool srsran::validate_ru_ofh_config(const ru_ofh_unit_config&                 config,
+                                    span<const ru_ofh_cell_validation_config> cell_config)
+{
+  const uint32_t cell_count       = static_cast<uint32_t>(config.cells.size());
+  const uint32_t cell_cfg_count   = static_cast<uint32_t>(cell_config.size());
+  const uint32_t cell_affinities  = static_cast<uint32_t>(config.expert_execution_cfg.cell_affinities.size());
+  const uint32_t txrx_affinities  = static_cast<uint32_t>(config.expert_execution_cfg.txrx_affinities.size());
+  int32_t        top_status = srsran_apps_zig_validate_ru_ofh_top(
+      cell_count, cell_cfg_count, cell_affinities, txrx_affinities);
+  switch (top_status) {
+    case 0:
+      break;
+    case 1:
+      fmt::print("Number of cells in the DU={} don't match the number of cells in the RU={}\n",
+                 cell_cfg_count,
+                 cell_count);
+      return false;
+    case 2:
+      fmt::print("Using different number of cells for Open Fronthaul expert execution '{}' than the number of defined "
+                 "cells '{}'\n",
+                 cell_affinities,
+                 cell_cfg_count);
+      return false;
+    case 3:
+      fmt::print("Using more txrx cells for Open Fronthaul expert execution '{}' than the number of defined cells '{}'\n",
+                 txrx_affinities,
+                 cell_cfg_count);
+      return false;
+    default:
+      return false;
+  }
+
+  for (unsigned i = 0, e = config.cells.size(); i != e; ++i) {
+    const ru_ofh_unit_cell_config&       ofh_cell = config.cells[i];
+    const ru_ofh_cell_validation_config& cell_cfg = cell_config[i];
+    double                               symbol_duration_us = 0.0;
+    int32_t                              rc = validate_cell_with_zig(ofh_cell, cell_cfg, symbol_duration_us);
+    switch (rc) {
+      case 0:
+        break;
+      case 1:
+        fmt::print("Transmission timing window length for DL Control-Plane must be bigger than the symbol duration "
+                   "({:.2f}us).\n",
+                   symbol_duration_us);
+        return false;
+      case 2:
+        fmt::print("Transmission timing window length for UL Control-Plane must be bigger than the symbol duration "
+                   "({:.2f}us).\n",
+                   symbol_duration_us);
+        return false;
+      case 3:
+        fmt::print("Transmission timing window length for DL User-Plane must be bigger than the symbol duration "
+                   "({:.2f}us).\n",
+                   symbol_duration_us);
+        return false;
+      case 4:
+        fmt::print("RU number of downlink ports={} must match the number of transmission antennas={}\n",
+                   ofh_cell.ru_dl_port_id.size(),
+                   cell_cfg.nof_antennas_dl);
+        return false;
+      case 5:
+        fmt::print("RU number of uplink ports={} must be equal or greater than the number of reception antennas={}\n",
+                   ofh_cell.ru_ul_port_id.size(),
+                   cell_cfg.nof_antennas_ul);
+        return false;
+      case 6:
+        fmt::print("RU number of PRACH ports={} must be equal or greater than the number of reception antennas={}\n",
+                   ofh_cell.ru_prach_port_id.size(),
+                   cell_cfg.nof_antennas_ul);
+        return false;
+      case 7:
+        fmt::print("RU number of PRACH ports={} must be equal or greater than the cell number of PRACH ports={}\n",
+                   ofh_cell.ru_prach_port_id.size(),
+                   cell_cfg.nof_prach_ports);
+        return false;
+      case 8:
+        fmt::print("Detected duplicated downlink port identifiers\n");
+        return false;
+      case 9:
+        fmt::print("Detected duplicated uplink port identifiers\n");
+        return false;
+      case 10:
+        fmt::print("Detected duplicated uplink PRACH port identifiers\n");
+        return false;
+      case 11: {
+        interval<float, true> ref_level_range(-std::numeric_limits<float>::infinity(), 0.0f);
+        const auto*           ru_scaling = std::get_if<ru_ofh_scaling_config>(&ofh_cell.cell.iq_scaling_config);
+        fmt::print("RU Reference level, i.e., {} dBFS lies outside of the valid range {}\n",
+                   ru_scaling->ru_reference_level_dBFS,
+                   ref_level_range);
+        return false;
+      }
+      case 12: {
+        interval<float, true> backoff_range(0.0f, std::numeric_limits<float>::infinity());
+        const auto*           ru_scaling = std::get_if<ru_ofh_scaling_config>(&ofh_cell.cell.iq_scaling_config);
+        fmt::print("Subcarrier back-off, i.e., {} dB lies outside of the valid range {}\n",
+                   *ru_scaling->subcarrier_rms_backoff_dB,
+                   backoff_range);
+        return false;
+      }
+      case 13: {
+        interval<float, true> iq_scaling_range(0.0f, std::numeric_limits<float>::infinity());
+        const auto*           legacy_scaling = std::get_if<ru_ofh_legacy_scaling_config>(&ofh_cell.cell.iq_scaling_config);
+        fmt::print("IQ scaling, i.e., {} lies outside of the valid range {}\n",
+                   legacy_scaling->iq_scaling,
+                   iq_scaling_range);
+        return false;
+      }
+      case 14:
+        fmt::print("Missing IQ scaling configuration!\n");
+        return false;
+      default:
+        return false;
+    }
+  }
+
+  const uint32_t dpdk_compiled = 0;
+#ifdef DPDK_FOUND
+  const uint32_t dpdk_compiled_flag = 1;
+#else
+  const uint32_t dpdk_compiled_flag = 0;
+#endif
+  (void)dpdk_compiled;
+  const uint32_t has_hal    = config.hal_config.has_value() ? 1U : 0U;
+  const uint32_t eal_len    = config.hal_config.has_value() ? static_cast<uint32_t>(config.hal_config->eal_args.size()) : 0U;
+  if (srsran_apps_zig_validate_ru_ofh_hal(has_hal, eal_len, dpdk_compiled_flag) != 0) {
+    fmt::print("It is mandatory to fill the EAL configuration arguments to initialize DPDK correctly\n");
+    return false;
+  }
+  return true;
+}
+
+#else
 
 /// Validates that the given ports are not duplicated. Returns true on success, otherwise false.
 template <typename T>
@@ -219,3 +398,5 @@ bool srsran::validate_ru_ofh_config(const ru_ofh_unit_config&                 co
 
   return true;
 }
+
+#endif

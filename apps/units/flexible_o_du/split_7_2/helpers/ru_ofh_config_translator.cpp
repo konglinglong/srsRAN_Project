@@ -23,11 +23,23 @@
 #include "ru_ofh_config_translator.h"
 #include "apps/services/worker_manager/worker_manager_config.h"
 #include "ru_ofh_config.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 
 using namespace srsran;
 
 static bool parse_mac_address(const std::string& mac_str, span<uint8_t> mac)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  std::array<uint8_t, ether::ETH_ADDR_LEN> parsed = {};
+  if (srsran_apps_zig_parse_mac_address(mac_str.data(), mac_str.size(), parsed.data()) != 1) {
+    fmt::print("Invalid MAC address provided: {}\n", mac_str);
+    return false;
+  }
+  std::copy(parsed.begin(), parsed.end(), mac.begin());
+  return true;
+#else
   std::array<unsigned, 6> data       = {};
   int                     bytes_read = std::sscanf(
       mac_str.c_str(), "%02x:%02x:%02x:%02x:%02x:%02x", &data[0], &data[1], &data[2], &data[3], &data[4], &data[5]);
@@ -39,6 +51,7 @@ static bool parse_mac_address(const std::string& mac_str, span<uint8_t> mac)
   std::copy(data.begin(), data.end(), mac.begin());
 
   return true;
+#endif
 }
 
 /// Converts reception window timing parameters from microseconds to number of symbols given the symbol duration.
@@ -48,8 +61,17 @@ rx_timing_window_params_us_to_symbols(std::chrono::microseconds                T
                                       std::chrono::duration<double, std::nano> symbol_duration)
 {
   ofh::rx_window_timing_parameters rx_window_timing_params;
+#ifdef SRSRAN_USE_ZIG_APPS
+  int32_t status = srsran_apps_zig_ru_ofh_rx_symbols(Ta4_min.count(),
+                                                    Ta4_max.count(),
+                                                    symbol_duration.count(),
+                                                    &rx_window_timing_params.sym_start,
+                                                    &rx_window_timing_params.sym_end);
+  srsran_assert(status == 1, "Zig OFH RX timing conversion failed");
+#else
   rx_window_timing_params.sym_start = std::floor(Ta4_min / symbol_duration);
   rx_window_timing_params.sym_end   = std::ceil(Ta4_max / symbol_duration);
+#endif
 
   return rx_window_timing_params;
 }
@@ -65,12 +87,31 @@ tx_timing_window_params_us_to_symbols(std::chrono::microseconds                T
                                       std::chrono::duration<double, std::nano> symbol_duration)
 {
   ofh::tx_window_timing_parameters tx_window_timing_params;
+#ifdef SRSRAN_USE_ZIG_APPS
+  uint32_t syms[6] = {};
+  int32_t  status  = srsran_apps_zig_ru_ofh_tx_symbols(T1a_max_cp_dl.count(),
+                                                      T1a_min_cp_dl.count(),
+                                                      T1a_max_cp_ul.count(),
+                                                      T1a_min_cp_ul.count(),
+                                                      T1a_max_up.count(),
+                                                      T1a_min_up.count(),
+                                                      symbol_duration.count(),
+                                                      syms);
+  srsran_assert(status == 1, "Zig OFH TX timing conversion failed");
+  tx_window_timing_params.sym_cp_dl_start = syms[0];
+  tx_window_timing_params.sym_cp_dl_end   = syms[1];
+  tx_window_timing_params.sym_cp_ul_start = syms[2];
+  tx_window_timing_params.sym_cp_ul_end   = syms[3];
+  tx_window_timing_params.sym_up_dl_start = syms[4];
+  tx_window_timing_params.sym_up_dl_end   = syms[5];
+#else
   tx_window_timing_params.sym_cp_dl_start = std::floor(T1a_max_cp_dl / symbol_duration);
   tx_window_timing_params.sym_cp_dl_end   = std::ceil(T1a_min_cp_dl / symbol_duration);
   tx_window_timing_params.sym_cp_ul_start = std::floor(T1a_max_cp_ul / symbol_duration);
   tx_window_timing_params.sym_cp_ul_end   = std::ceil(T1a_min_cp_ul / symbol_duration);
   tx_window_timing_params.sym_up_dl_start = std::floor(T1a_max_up / symbol_duration);
   tx_window_timing_params.sym_up_dl_end   = std::ceil(T1a_min_up / symbol_duration);
+#endif
 
   return tx_window_timing_params;
 }

@@ -1,0 +1,134 @@
+/*
+ * Copyright 2021-2026 Software Radio Systems Limited
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+#pragma once
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* M11 application assembly helpers backed by Zig. */
+
+typedef struct {
+    uint32_t start;
+    uint32_t end;
+} srsran_apps_zig_cpu_range;
+
+typedef struct {
+    uint32_t    code;
+    uint32_t    cpu;
+    uint32_t    range_start;
+    uint32_t    range_end;
+    const char* token;
+    uint32_t    token_len;
+    const char* outer_token;
+    uint32_t    outer_token_len;
+} srsran_apps_zig_cpu_parse_result;
+
+/* Parses a comma-separated CPU affinity list into [start, end) ranges. Returns 1 on success, 0 on error. */
+int32_t srsran_apps_zig_parse_cpu_affinity(const char*                          value,
+                                           uint32_t                             value_len,
+                                           const uint8_t*                       available_bits,
+                                           uint32_t                             available_bits_len,
+                                           uint32_t                             nof_cpus,
+                                           srsran_apps_zig_cpu_range*           out_ranges,
+                                           uint32_t                             max_ranges,
+                                           uint32_t*                            out_nof_ranges,
+                                           srsran_apps_zig_cpu_parse_result*    result);
+
+/* RU OFH application configuration validation. */
+typedef struct {
+    uint32_t        syms_per_slot;
+    uint32_t        slots_per_subframe;
+    int64_t         t1a_min_cp_dl_us;
+    int64_t         t1a_max_cp_dl_us;
+    int64_t         t1a_min_cp_ul_us;
+    int64_t         t1a_max_cp_ul_us;
+    int64_t         t1a_min_up_us;
+    int64_t         t1a_max_up_us;
+    uint32_t        nof_antennas_dl;
+    uint32_t        nof_antennas_ul;
+    uint32_t        nof_prach_ports;
+    const uint32_t* dl_ports;
+    uint32_t        nof_dl_ports;
+    const uint32_t* ul_ports;
+    uint32_t        nof_ul_ports;
+    const uint32_t* prach_ports;
+    uint32_t        nof_prach_port_ids;
+    uint32_t        scaling_kind;
+    uint32_t        has_backoff;
+    float           ru_reference_level_dbfs;
+    float           subcarrier_rms_backoff_db;
+    float           iq_scaling;
+} srsran_apps_zig_ru_ofh_cell_params;
+
+int32_t srsran_apps_zig_validate_ru_ofh_top(uint32_t config_cells,
+                                            uint32_t cell_configs,
+                                            uint32_t cell_affinities,
+                                            uint32_t txrx_affinities);
+
+int32_t srsran_apps_zig_validate_ru_ofh_cell(const srsran_apps_zig_ru_ofh_cell_params* params,
+                                             double*                                  out_symbol_duration_us);
+
+int32_t srsran_apps_zig_validate_ru_ofh_hal(uint32_t has_hal,
+                                            uint32_t eal_args_len,
+                                            uint32_t dpdk_compiled);
+
+int32_t srsran_apps_zig_ru_ofh_rx_symbols(int64_t  ta4_min_us,
+                                          int64_t  ta4_max_us,
+                                          double   symbol_duration_ns,
+                                          uint32_t* out_sym_start,
+                                          uint32_t* out_sym_end);
+
+int32_t srsran_apps_zig_ru_ofh_tx_symbols(int64_t  t1a_max_cp_dl_us,
+                                          int64_t  t1a_min_cp_dl_us,
+                                          int64_t  t1a_max_cp_ul_us,
+                                          int64_t  t1a_min_cp_ul_us,
+                                          int64_t  t1a_max_up_us,
+                                          int64_t  t1a_min_up_us,
+                                          double   symbol_duration_ns,
+                                          uint32_t* out_syms);
+
+int32_t srsran_apps_zig_parse_mac_address(const char* mac_str,
+                                          uint32_t    mac_len,
+                                          uint8_t*    out_mac);
+
+/* Derives the slices served by CU-CP from the DU cells slices. Returns 1 on success, 0 on error. */
+int32_t srsran_apps_zig_autoderive_slices(const uint32_t* du_sst,
+                                          const uint32_t* du_sd,
+                                          uint32_t        nof_du,
+                                          const uint32_t* cu_sst,
+                                          const uint32_t* cu_sd,
+                                          uint32_t        nof_cu,
+                                          uint32_t*       out_sst,
+                                          uint32_t*       out_sd,
+                                          uint32_t        out_cap,
+                                          uint32_t*       out_count);
+
+/* Application metrics helpers. */
+int32_t  srsran_apps_zig_measurements_to_metrics(uint64_t period_us,
+                                                 uint64_t duration_ns,
+                                                 uint64_t user_us,
+                                                 uint64_t system_us,
+                                                 int64_t  max_rss_kb,
+                                                 float*   out_cpu_usage_percentage,
+                                                 float*   out_cpu_utilization_nof_cpus,
+                                                 uint32_t* out_memory_bytes);
+
+uint64_t srsran_apps_zig_calculate_energy_diff(uint64_t current_uj, uint64_t previous_uj);
+
+double srsran_apps_zig_power_usage_watts(uint64_t consumed_energy_uj, uint64_t time_diff_us);
+
+/* Signal handler registration. */
+typedef void (*srsran_apps_zig_signal_handler)(int signal);
+
+int32_t srsran_apps_zig_register_interrupt_signal_handler(srsran_apps_zig_signal_handler handler);
+int32_t srsran_apps_zig_register_cleanup_signal_handler(srsran_apps_zig_signal_handler handler);
+
+#ifdef __cplusplus
+}
+#endif

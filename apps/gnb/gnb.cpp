@@ -65,6 +65,9 @@
 #include "srsran/support/sysinfo.h"
 #include "srsran/support/versioning/build_info.h"
 #include "srsran/support/versioning/version.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include <atomic>
 #ifdef DPDK_FOUND
 #include "srsran/hal/dpdk/dpdk_eal_factory.h"
@@ -179,6 +182,40 @@ static void register_app_logs(const gnb_appconfig&            gnb_cfg,
 
 static void autoderive_slicing_args(du_high_unit_config& du_hi_cfg, cu_cp_unit_config& cu_cp_config)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  std::vector<uint32_t> du_sst;
+  std::vector<uint32_t> du_sd;
+  for (const auto& cell_cfg : du_hi_cfg.cells_cfg) {
+    for (const auto& slice : cell_cfg.cell.slice_cfg) {
+      du_sst.push_back(slice.sst);
+      du_sd.push_back(slice.sd);
+    }
+  }
+  std::vector<uint32_t> cu_sst;
+  std::vector<uint32_t> cu_sd;
+  for (const auto& slice : cu_cp_config.slice_cfg) {
+    cu_sst.push_back(slice.sst.value());
+    cu_sd.push_back(slice.sd.value());
+  }
+  std::vector<uint32_t> out_sst(du_sst.size());
+  std::vector<uint32_t> out_sd(du_sd.size());
+  uint32_t              out_count = 0;
+  int32_t               status    = srsran_apps_zig_autoderive_slices(du_sst.data(),
+                                                                      du_sd.data(),
+                                                                      static_cast<uint32_t>(du_sst.size()),
+                                                                      cu_sst.data(),
+                                                                      cu_sd.data(),
+                                                                      static_cast<uint32_t>(cu_sst.size()),
+                                                                      out_sst.data(),
+                                                                      out_sd.data(),
+                                                                      static_cast<uint32_t>(out_sst.size()),
+                                                                      &out_count);
+  srsran_assert(status == 1, "Zig slice autoderivation failed");
+  for (unsigned i = 0; i != out_count; ++i) {
+    cu_cp_config.slice_cfg.push_back(s_nssai_t{slice_service_type{static_cast<uint8_t>(out_sst[i])},
+                                               slice_differentiator::create(out_sd[i]).value()});
+  }
+#else
   std::vector<s_nssai_t> du_slices;
   for (const auto& cell_cfg : du_hi_cfg.cells_cfg) {
     for (const auto& slice : cell_cfg.cell.slice_cfg) {
@@ -196,6 +233,7 @@ static void autoderive_slicing_args(du_high_unit_config& du_hi_cfg, cu_cp_unit_c
       cu_cp_config.slice_cfg.push_back(slice);
     }
   }
+#endif
 }
 
 static void autoderive_cu_up_parameters_after_parsing(cu_up_unit_config& cu_up_cfg, const cu_cp_unit_config& cu_cp_cfg)

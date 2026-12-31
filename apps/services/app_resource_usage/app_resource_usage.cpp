@@ -25,6 +25,10 @@
 #include "apps/helpers/metrics/metrics_helpers.h"
 #include "apps/services/app_resource_usage/metrics/app_resource_usage_metrics_consumer.h"
 #include "apps/services/app_resource_usage/metrics/app_resource_usage_metrics_producer.h"
+#include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 
 using namespace srsran;
 using namespace app_services;
@@ -84,9 +88,31 @@ void app_resource_usage::update_cpu_usage_metric(const cpu_snapshot&     current
 
   // Save current snapshot.
   last_snapshot->cpu_usage = current_cpu_snapshot;
+#ifdef SRSRAN_USE_ZIG_APPS
+  const uint64_t period_us = static_cast<uint64_t>(
+      std::chrono::duration_cast<std::chrono::microseconds>(measurements.duration).count());
+  float    cpu_pct       = 0.0F;
+  float    cpu_util      = 0.0F;
+  uint32_t memory_bytes  = 0;
+  int32_t  status        = srsran_apps_zig_measurements_to_metrics(
+      period_us,
+      static_cast<uint64_t>(measurements.duration.count()),
+      static_cast<uint64_t>(measurements.user_time.count()),
+      static_cast<uint64_t>(measurements.system_time.count()),
+      measurements.max_rss,
+      &cpu_pct,
+      &cpu_util,
+      &memory_bytes);
+  srsran_assert(status == 1, "Zig resource usage metrics calculation failed");
+  metrics                       = {};
+  metrics.cpu_stats.cpu_usage_percentage     = cpu_pct;
+  metrics.cpu_stats.cpu_utilization_nof_cpus = cpu_util;
+  metrics.memory_stats.memory_usage          = units::bytes(memory_bytes);
+#else
   // Update metrics.
   metrics = res_usage_measurements_to_metrics(
       measurements, std::chrono::duration_cast<std::chrono::microseconds>(measurements.duration));
+#endif
 }
 
 void app_resource_usage::update_power_consumption_metric(resource_usage_metrics& metrics)
@@ -94,8 +120,13 @@ void app_resource_usage::update_power_consumption_metric(resource_usage_metrics&
   auto current_energy_snapshot = energy_usage_now();
 
   // In the following calculations we use only package consumption.
+#ifdef SRSRAN_USE_ZIG_APPS
+  uint64_t consumed_energy = srsran_apps_zig_calculate_energy_diff(
+      current_energy_snapshot.probe.package_consumed_uj, last_snapshot->energy_usage.probe.package_consumed_uj);
+#else
   uint64_t consumed_energy = calculate_energy_diff(current_energy_snapshot.probe.package_consumed_uj,
                                                    last_snapshot->energy_usage.probe.package_consumed_uj);
+#endif
 
   std::chrono::microseconds time_diff = std::chrono::duration_cast<std::chrono::microseconds>(
       current_energy_snapshot.probe_time - last_snapshot->energy_usage.probe_time);
@@ -103,7 +134,12 @@ void app_resource_usage::update_power_consumption_metric(resource_usage_metrics&
   // Save current snapshot.
   last_snapshot->energy_usage = current_energy_snapshot;
   // Update metrics.
+#ifdef SRSRAN_USE_ZIG_APPS
+  metrics.power_usage_watts =
+      srsran_apps_zig_power_usage_watts(consumed_energy, static_cast<uint64_t>(time_diff.count()));
+#else
   metrics.power_usage_watts = static_cast<double>(consumed_energy) / static_cast<double>(time_diff.count());
+#endif
 }
 
 energy_snapshot app_resource_usage::energy_usage_now()
