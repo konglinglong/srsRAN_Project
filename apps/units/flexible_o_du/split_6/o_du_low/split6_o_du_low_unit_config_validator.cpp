@@ -22,11 +22,24 @@
 
 #include "split6_o_du_low_unit_config_validator.h"
 #include "apps/units/flexible_o_du/o_du_low/du_low_config_validator.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 
 using namespace srsran;
 
 bool srsran::validate_split6_o_du_low_unit_config(const split6_o_du_low_unit_config& config)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  const auto* ru          = std::get_if<ru_sdr_unit_config>(&config.ru_cfg);
+  const uint32_t is_ru_sdr = ru != nullptr ? 1U : 0U;
+  const uint32_t is_zmq    = (ru != nullptr && ru->device_driver == "zmq") ? 1U : 0U;
+  if (srsran_apps_zig_validate_split6_o_du_low_config(is_ru_sdr, is_zmq) != 0) {
+    return true;
+  }
+  fmt::println("Split 6 O-DU low does not support 'zmq' driver");
+  return false;
+#else
   if (auto* ru = std::get_if<ru_sdr_unit_config>(&config.ru_cfg)) {
     if (ru->device_driver == "zmq") {
       fmt::println("Split 6 O-DU low does not support 'zmq' driver");
@@ -35,4 +48,5 @@ bool srsran::validate_split6_o_du_low_unit_config(const split6_o_du_low_unit_con
   }
 
   return true;
+#endif
 }

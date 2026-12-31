@@ -107,10 +107,10 @@ SRC apps/units/o_cu_cp/e2/libsrsran_o_cu_cp_e2_app_unit.a apps/units/o_cu_cp/e2/
 SRC apps/units/o_cu_up/libsrsran_o_cu_up_app_unit.a apps/units/o_cu_up/o_cu_up_application_unit_impl.cpp 9
 SRC apps/units/o_cu_up/libsrsran_o_cu_up_app_unit.a apps/units/o_cu_up/o_cu_up_builder.cpp 9
 SRC apps/units/o_cu_up/libsrsran_o_cu_up_app_unit.a apps/units/o_cu_up/o_cu_up_unit_impl.cpp 9
-SRC apps/units/o_cu_up/cu_up/libsrsran_cu_up_app_unit.a apps/units/o_cu_up/cu_up/cu_up_unit_config_cli11_schema.cpp 9
-SRC apps/units/o_cu_up/cu_up/libsrsran_cu_up_app_unit.a apps/units/o_cu_up/cu_up/cu_up_unit_config_translators.cpp 9
-SRC apps/units/o_cu_up/cu_up/libsrsran_cu_up_app_unit.a apps/units/o_cu_up/cu_up/cu_up_unit_config_validator.cpp 9
-SRC apps/units/o_cu_up/cu_up/libsrsran_cu_up_app_unit.a apps/units/o_cu_up/cu_up/cu_up_unit_config_yaml_writer.cpp 9
+SRC apps/units/o_cu_up/cu_up/libsrsran_cu_up_app_unit.a apps/units/o_cu_up/cu_up/cu_up_unit_config_cli11_schema.cpp 12
+SRC apps/units/o_cu_up/cu_up/libsrsran_cu_up_app_unit.a apps/units/o_cu_up/cu_up/cu_up_unit_config_translators.cpp 12
+SRC apps/units/o_cu_up/cu_up/libsrsran_cu_up_app_unit.a apps/units/o_cu_up/cu_up/cu_up_unit_config_validator.cpp 12
+SRC apps/units/o_cu_up/cu_up/libsrsran_cu_up_app_unit.a apps/units/o_cu_up/cu_up/cu_up_unit_config_yaml_writer.cpp 12
 SRC apps/units/o_cu_up/cu_up/metrics/libsrsran_cu_up_unit_metrics_helpers.a apps/units/o_cu_up/cu_up/metrics/cu_up_pdcp_metrics_producer.cpp 9
 SRC apps/units/o_cu_up/cu_up/metrics/libsrsran_cu_up_unit_metrics_helpers.a apps/units/o_cu_up/cu_up/metrics/cu_up_pdcp_metrics_consumers.cpp 9
 SRC apps/units/o_cu_up/e2/libsrsran_o_cu_up_app_unit_e2.a apps/units/o_cu_up/e2/o_cu_up_e2_config_cli11_schema.cpp 9

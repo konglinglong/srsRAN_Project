@@ -438,3 +438,64 @@ test "M11 DU low configuration validation" {
 
     try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_low_config(null, &result));
 }
+
+test "M11 CU-UP configuration validation" {
+    var qos = [_]apps.CuUpQosParams{
+        .{ .five_qi = 9, .mode = "am", .mode_len = 2 },
+        .{ .five_qi = 5, .mode = "um-bidir", .mode_len = 8 },
+    };
+    var params = apps.CuUpValidateParams{
+        .qos = &qos,
+        .nof_qos = qos.len,
+        .cu_up_trace_enabled = 0,
+        .tracing_enabled = 0,
+        .attach_detach_period_ms = 0,
+        .reestablish_period_ms = 0,
+    };
+    var result: apps.CuUpValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_cu_up_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 0), result.code);
+
+    // Invalid RLC mode reports the offending entry index.
+    qos[1].mode = "um";
+    qos[1].mode_len = 2;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_up_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 1), result.code);
+    try std.testing.expectEqual(@as(u32, 1), result.qos_index);
+    qos[1].mode = "um-bidir";
+    qos[1].mode_len = 8;
+
+    // Trace requires tracing enabled.
+    params.cu_up_trace_enabled = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_up_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 2), result.code);
+    params.tracing_enabled = 1;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_cu_up_config(&params, &result));
+
+    // Attach-detach and re-establish test modes are mutually exclusive.
+    params.attach_detach_period_ms = 100;
+    params.reestablish_period_ms = 100;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_up_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 3), result.code);
+    params.reestablish_period_ms = 0;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_cu_up_config(&params, &result));
+
+    // Invalid empty QoS vector is allowed, but null pointer with count is rejected.
+    params.nof_qos = 0;
+    params.qos = null;
+    params.cu_up_trace_enabled = 0;
+    params.attach_detach_period_ms = 0;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_cu_up_config(&params, &result));
+    params.nof_qos = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_up_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 11), result.code);
+
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_up_config(null, &result));
+}
+
+test "M11 Split 6 O-DU low configuration validation" {
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_split6_o_du_low_config(1, 0));
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_split6_o_du_low_config(0, 1));
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_split6_o_du_low_config(1, 1));
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_split6_o_du_low_config(0, 0));
+}

@@ -861,6 +861,72 @@ pub export fn srsran_apps_zig_validate_du_low_config(
 }
 
 // ---------------------------------------------------------------------------
+// CU-UP and Split 6 configuration validation
+// ---------------------------------------------------------------------------
+
+pub const CuUpQosParams = extern struct {
+    five_qi: u32,
+    mode: ?[*]const u8,
+    mode_len: u32,
+};
+
+pub const CuUpValidateParams = extern struct {
+    qos: ?[*]const CuUpQosParams,
+    nof_qos: u32,
+    cu_up_trace_enabled: u32,
+    tracing_enabled: u32,
+    attach_detach_period_ms: i64,
+    reestablish_period_ms: i64,
+};
+
+pub const CuUpValidateResult = extern struct {
+    code: u32,
+    qos_index: u32,
+};
+
+pub export fn srsran_apps_zig_validate_cu_up_config(
+    params: ?*const CuUpValidateParams,
+    result: ?*CuUpValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0, .qos_index = 0 };
+    if (p.nof_qos != 0 and p.qos == null) {
+        out.code = 11;
+        return 0;
+    }
+    const qos: []const CuUpQosParams = if (p.nof_qos == 0) &.{} else p.qos.?[0..p.nof_qos];
+    for (qos, 0..) |entry, idx| {
+        const mode = sliceOrNull(entry.mode, entry.mode_len) orelse {
+            out.code = 11;
+            return 0;
+        };
+        if (!std.mem.eql(u8, mode, "am") and !std.mem.eql(u8, mode, "um-bidir")) {
+            out.code = 1;
+            out.qos_index = @intCast(idx);
+            return 0;
+        }
+    }
+    if (p.cu_up_trace_enabled != 0 and p.tracing_enabled == 0) {
+        out.code = 2;
+        return 0;
+    }
+    if (p.attach_detach_period_ms != 0 and p.reestablish_period_ms != 0) {
+        out.code = 3;
+        return 0;
+    }
+    return 1;
+}
+
+pub export fn srsran_apps_zig_validate_split6_o_du_low_config(
+    is_ru_sdr: u32,
+    is_zmq_driver: u32,
+) callconv(.c) i32 {
+    if (is_ru_sdr != 0 and is_zmq_driver != 0) return 0;
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

@@ -200,6 +200,33 @@ typedef struct {
 int32_t srsran_apps_zig_validate_du_low_config(const srsran_apps_zig_du_low_validate_params* params,
                                                srsran_apps_zig_du_low_validate_result*      result);
 
+/* CU-UP application configuration validation. */
+typedef struct {
+    uint32_t    five_qi;
+    const char* mode;
+    uint32_t    mode_len;
+} srsran_apps_zig_cu_up_qos_params;
+
+typedef struct {
+    const srsran_apps_zig_cu_up_qos_params* qos;
+    uint32_t                                nof_qos;
+    uint32_t                                cu_up_trace_enabled;
+    uint32_t                                tracing_enabled;
+    int64_t                                 attach_detach_period_ms;
+    int64_t                                 reestablish_period_ms;
+} srsran_apps_zig_cu_up_validate_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t qos_index;
+} srsran_apps_zig_cu_up_validate_result;
+
+int32_t srsran_apps_zig_validate_cu_up_config(const srsran_apps_zig_cu_up_validate_params* params,
+                                              srsran_apps_zig_cu_up_validate_result*      result);
+
+/* Split 6 O-DU low configuration validation. */
+int32_t srsran_apps_zig_validate_split6_o_du_low_config(uint32_t is_ru_sdr, uint32_t is_zmq_driver);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 
