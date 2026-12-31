@@ -21,6 +21,9 @@
  */
 
 #include "split6_o_du_application_unit_impl.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/e2/e2_metric_connector_manager.h"
 #include "apps/units/flexible_o_du/o_du_high/du_high/du_high_config_translators.h"
 #include "apps/units/flexible_o_du/o_du_high/o_du_high_unit_config_translators.h"
@@ -64,7 +67,11 @@ void split6_o_du_application_unit_impl::on_configuration_parameters_autoderivati
 
 bool split6_o_du_application_unit_impl::on_configuration_validation() const
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((!plugin->on_configuration_validation()) ? 1 : 0)) != 0) {
+#else
   if (!plugin->on_configuration_validation()) {
+#endif
     return false;
   }
 

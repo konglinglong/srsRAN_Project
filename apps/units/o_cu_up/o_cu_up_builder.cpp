@@ -21,6 +21,9 @@
  */
 
 #include "o_cu_up_builder.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/e2/e2_metric_connector_manager.h"
 #include "apps/helpers/metrics/metrics_helpers.h"
 #include "apps/services/worker_manager/worker_manager.h"
@@ -43,7 +46,11 @@ static pdcp_metrics_notifier* build_pdcp_metrics_config(std::vector<app_services
 {
   pdcp_metrics_notifier* out = nullptr;
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((!cu_up_metrics_cfg.layers_cfg.enable_pdcp) ? 1 : 0)) != 0) {
+#else
   if (!cu_up_metrics_cfg.layers_cfg.enable_pdcp) {
+#endif
     return out;
   }
 

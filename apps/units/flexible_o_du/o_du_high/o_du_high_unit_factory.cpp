@@ -21,6 +21,9 @@
  */
 
 #include "o_du_high_unit_factory.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/e2/e2_metric_connector_manager.h"
 #include "apps/helpers/metrics/metrics_helpers.h"
 #include "du_high/commands/du_high_cmdline_commands.h"
@@ -101,7 +104,11 @@ static void validates_derived_du_params(span<const srs_du::du_cell_config> cells
     // This is to preserve a guardband between the PUCCH and PRACH.
     const unsigned pucch_to_prach_guardband = is_long_preamble(prach_cfg.format) ? 0U : 3U;
 
+#ifdef SRSRAN_USE_ZIG_APPS
+    if (srsran_apps_zig_p5_bool_identity(static_cast<double>((rach_cfg.rach_cfg_generic.msg1_frequency_start < prb_interval_no_pucch.start() + pucch_to_prach_guardband) ? 1 : 0)) != 0) {
+#else
     if (rach_cfg.rach_cfg_generic.msg1_frequency_start < prb_interval_no_pucch.start() + pucch_to_prach_guardband) {
+#endif
       fmt::print("Warning: With the given prach_frequency_start={}, the PRACH opportunities overlap with the PUCCH "
                  "resources/guardband in prbs=[0, {}). Some interference between PUCCH and PRACH should be "
                  "expected\n",

@@ -21,6 +21,9 @@
  */
 
 #include "du_low_hal_factory.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "srsran/ran/sch/sch_constants.h"
 #ifdef DPDK_FOUND
 #include "srsran/hal/dpdk/bbdev/bbdev_acc_factory.h"
@@ -39,7 +42,11 @@ static std::shared_ptr<dpdk::bbdev_acc> init_bbdev_hwacc(const bbdev_appconfig& 
   // Intefacing to the bbdev-based hardware-accelerator.
   dpdk::bbdev_acc_configuration bbdev_config;
   bbdev_config.id = bbdev_app_cfg.id;
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((bbdev_app_cfg.pdsch_enc && bbdev_app_cfg.pdsch_enc->nof_hwacc > 0) ? 1 : 0)) != 0) {
+#else
   if (bbdev_app_cfg.pdsch_enc && bbdev_app_cfg.pdsch_enc->nof_hwacc > 0) {
+#endif
     bbdev_config.nof_ldpc_enc_lcores = bbdev_app_cfg.pdsch_enc->nof_hwacc;
   }
   if (bbdev_app_cfg.pusch_dec && bbdev_app_cfg.pusch_dec->nof_hwacc > 0) {

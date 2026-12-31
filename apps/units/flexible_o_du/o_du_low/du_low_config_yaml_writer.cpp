@@ -21,6 +21,9 @@
  */
 
 #include "du_low_config_yaml_writer.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/metrics_config_yaml_writer.h"
 #include "du_low_config.h"
 
@@ -32,7 +35,11 @@ static void fill_du_low_log_section(YAML::Node node, const du_low_unit_logger_co
   node["hal_level"]         = srslog::basic_level_to_string(config.hal_level);
   node["broadcast_enabled"] = config.broadcast_enabled;
   node["hex_max_size"]      = config.hex_max_size;
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((!config.phy_rx_symbols_filename.empty()) ? 1 : 0)) != 0) {
+#else
   if (!config.phy_rx_symbols_filename.empty()) {
+#endif
     node["phy_rx_symbols_filename"] = config.phy_rx_symbols_filename;
   }
   if (config.phy_rx_symbols_port.has_value()) {

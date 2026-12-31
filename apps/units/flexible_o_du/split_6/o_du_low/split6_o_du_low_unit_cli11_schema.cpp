@@ -21,6 +21,9 @@
  */
 
 #include "split6_o_du_low_unit_cli11_schema.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/logger/logger_appconfig_cli11_utils.h"
 #include "apps/units/flexible_o_du/o_du_low/du_low_config_cli11_schema.h"
 #include "apps/units/flexible_o_du/split_7_2/helpers/ru_ofh_config_cli11_schema.h"
@@ -74,7 +77,11 @@ static void manage_ru(const CLI::App& app, split6_o_du_low_unit_config& config)
   unsigned nof_ru_types = (nof_ofh_entries != 0) ? 1 : 0;
   nof_ru_types += (nof_sdr_entries != 0) ? 1 : 0;
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((nof_ru_types > 1) ? 1 : 0)) != 0) {
+#else
   if (nof_ru_types > 1) {
+#endif
     srsran_terminate(
         "Radio Unit configuration allows either a SDR or Open Fronthaul but not both types at the same time");
   }

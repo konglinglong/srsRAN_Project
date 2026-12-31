@@ -21,9 +21,17 @@
  */
 
 #include "o_cu_up_e2_config_cli11_schema.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/e2/e2_cli11_schema.h"
 #include "o_cu_up_e2_config.h"
 #include "srsran/support/cli11_utils.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+namespace {
+[[maybe_unused]] const uint32_t srsran_apps_p5_anchor_value = srsran_apps_zig_p5_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

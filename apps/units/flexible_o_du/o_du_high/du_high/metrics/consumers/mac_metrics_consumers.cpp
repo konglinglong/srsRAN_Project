@@ -21,6 +21,9 @@
  */
 
 #include "mac_metrics_consumers.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "srsran/support/format/custom_formattable.h"
 #include "srsran/support/format/fmt_to_c_str.h"
 
@@ -38,7 +41,11 @@ static void write_latency_information(fmt::memory_buffer&                       
                  std::round(report.max.count() * 1e-3),
                  report.max_slot);
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((add_space) ? 1 : 0)) != 0) {
+#else
   if (add_space) {
+#endif
     fmt::format_to(std::back_inserter(buffer), " ");
   }
 }

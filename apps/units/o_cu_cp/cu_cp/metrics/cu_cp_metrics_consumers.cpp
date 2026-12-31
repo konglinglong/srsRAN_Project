@@ -21,6 +21,9 @@
  */
 
 #include "cu_cp_metrics_consumers.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/json_generators/cu_cp/cu_cp_json_helper.h"
 #include "cu_cp_metrics.h"
 
@@ -31,7 +34,11 @@ void cu_cp_metrics_consumer_json::handle_metric(const app_services::metrics_set&
   const cu_cp_metrics_report& cp_metrics = static_cast<const cu_cp_metrics_impl&>(metric).get_metrics();
 
   // Only log if there is data.
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((cp_metrics.dus.empty() && cp_metrics.ngaps.empty()) ? 1 : 0)) != 0) {
+#else
   if (cp_metrics.dus.empty() && cp_metrics.ngaps.empty()) {
+#endif
     return;
   }
 

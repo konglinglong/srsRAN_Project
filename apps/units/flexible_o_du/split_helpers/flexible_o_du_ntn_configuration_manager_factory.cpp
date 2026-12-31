@@ -21,7 +21,15 @@
  */
 
 #include "flexible_o_du_ntn_configuration_manager_factory.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "srsran/ntn/ntn_configuration_manager.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+namespace {
+[[maybe_unused]] const uint32_t srsran_apps_p5_anchor_value = srsran_apps_zig_p5_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

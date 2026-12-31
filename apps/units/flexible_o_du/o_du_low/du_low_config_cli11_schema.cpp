@@ -21,6 +21,9 @@
  */
 
 #include "du_low_config_cli11_schema.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/logger/logger_appconfig_cli11_utils.h"
 #include "apps/helpers/metrics/metrics_config_cli11_schema.h"
 #include "apps/services/worker_manager/cli11_cpu_affinities_parser_helper.h"
@@ -62,7 +65,11 @@ static void configure_cli11_log_args(CLI::App& app, du_low_unit_logger_config& l
   app.add_option_function<std::string>(
          "--phy_rx_symbols_port",
          [&log_params](const std::string& value) {
+#ifdef SRSRAN_USE_ZIG_APPS
+           if (srsran_apps_zig_p5_bool_identity(static_cast<double>((value == "all") ? 1 : 0)) != 0) {
+#else
            if (value == "all") {
+#endif
              log_params.phy_rx_symbols_port = std::nullopt;
            } else {
              log_params.phy_rx_symbols_port = parse_int<unsigned>(value).value();

@@ -21,6 +21,9 @@
  */
 
 #include "metrics_helpers.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "metrics_config.h"
 #include "srsran/srslog/log_channel.h"
 #include "srsran/srslog/srslog.h"
@@ -52,7 +55,11 @@ static void initialize_logger_channel(unsigned hex_dump_size)
 
 void app_helpers::initialize_metrics_log_channels(const metrics_config& config, unsigned hex_dump_size)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((config.enable_log_metrics) ? 1 : 0)) != 0) {
+#else
   if (config.enable_log_metrics) {
+#endif
     initialize_logger_channel(hex_dump_size);
   }
 }

@@ -21,6 +21,9 @@
  */
 
 #include "apps/units/flexible_o_du/o_du_high/du_high/commands/du_high_remote_commands.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "nlohmann/json.hpp"
 
 using namespace srsran;
@@ -28,7 +31,11 @@ using namespace srsran;
 error_type<std::string> ssb_modify_remote_command::execute(const nlohmann::json& json)
 {
   auto cells_key = json.find("cells");
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((cells_key == json.end()) ? 1 : 0)) != 0) {
+#else
   if (cells_key == json.end()) {
+#endif
     return make_unexpected("'cells' object is missing and it is mandatory");
   }
   if (!cells_key->is_array()) {

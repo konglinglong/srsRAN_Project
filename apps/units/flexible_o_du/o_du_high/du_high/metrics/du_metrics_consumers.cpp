@@ -21,6 +21,9 @@
  */
 
 #include "du_metrics_consumers.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/json_generators/du_high/scheduler.h"
 #include "apps/helpers/metrics/json_generators/o_du_high.h"
 #include "du_metrics.h"
@@ -31,7 +34,11 @@ void du_metrics_consumer_stdout::handle_metric(const app_services::metrics_set& 
 {
   const srs_du::du_metrics_report& report = static_cast<const du_metrics_impl&>(metric).get_report();
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((!print_metrics.load(std::memory_order_relaxed)) ? 1 : 0)) != 0) {
+#else
   if (!print_metrics.load(std::memory_order_relaxed)) {
+#endif
     return;
   }
 

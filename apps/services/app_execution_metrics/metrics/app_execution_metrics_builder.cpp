@@ -21,6 +21,9 @@
  */
 
 #include "app_execution_metrics_builder.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "app_execution_metrics_consumer.h"
 #include "app_execution_metrics_producer.h"
 #include "apps/helpers/metrics/metrics_config.h"
@@ -39,7 +42,11 @@ executor_metrics_notifier& srsran::build_app_execution_metrics_config(app_servic
   exec_metric_cfg.metric_name = executor_metrics_properties_impl().name();
   exec_metric_cfg.producers.push_back(std::move(producer));
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((metrics_cfg.enable_log_metrics) ? 1 : 0)) != 0) {
+#else
   if (metrics_cfg.enable_log_metrics) {
+#endif
     exec_metric_cfg.consumers.push_back(
         std::make_unique<app_execution_metrics_consumer_log>(app_helpers::fetch_logger_metrics_log_channel()));
   }

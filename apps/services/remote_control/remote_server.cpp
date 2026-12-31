@@ -21,6 +21,9 @@
  */
 
 #include "apps/services/remote_control/remote_server.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/services/remote_control/remote_command.h"
 #include "apps/services/remote_control/remote_control_appconfig.h"
 #include "nlohmann/json.hpp"
@@ -49,7 +52,11 @@ static std::string build_error_response(std::string_view error, std::optional<st
 {
   nlohmann::json response;
   response["error"] = error;
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((cmd) ? 1 : 0)) != 0) {
+#else
   if (cmd) {
+#endif
     response["cmd"] = std::move(*cmd);
   }
   response["timestamp"] = app_helpers::get_time_stamp();

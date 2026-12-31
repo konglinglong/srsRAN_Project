@@ -21,6 +21,9 @@
  */
 
 #include "flexible_o_du_metrics_consumers.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "flexible_o_du_app_service_metrics.h"
 
 using namespace srsran;
@@ -30,7 +33,11 @@ void flexible_o_du_metrics_consumer_json::handle_metric(const app_services::metr
   const flexible_o_du_metrics& odu_metrics =
       static_cast<const flexible_o_du_app_service_metrics_impl&>(metric).get_metrics();
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((odu_metrics.du.low) ? 1 : 0)) != 0) {
+#else
   if (odu_metrics.du.low) {
+#endif
     odu_low_metrics_handler.handle_metric(*odu_metrics.du.low);
   }
 

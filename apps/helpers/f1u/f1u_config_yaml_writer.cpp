@@ -21,6 +21,9 @@
  */
 
 #include "apps/helpers/f1u/f1u_config_yaml_writer.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/f1u/f1u_appconfig.h"
 #include "apps/helpers/network/udp_config_yaml_writer.h"
 #include <yaml-cpp/yaml.h>
@@ -31,7 +34,11 @@ static void fill_cu_up_f1u_socket_entry(YAML::Node& node, const f1u_socket_appco
 {
   node["bind_addr"] = config.bind_addr;
   node["ext_addr"]  = config.udp_config.ext_addr;
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((config.sst.has_value()) ? 1 : 0)) != 0) {
+#else
   if (config.sst.has_value()) {
+#endif
     node["sst"] = *config.sst;
   }
   if (config.sd.has_value()) {

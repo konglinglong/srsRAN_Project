@@ -21,6 +21,9 @@
  */
 
 #include "apps/services/buffer_pool/metrics/buffer_pool_metrics_builder.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/metrics_config.h"
 #include "apps/helpers/metrics/metrics_helpers.h"
 #include "apps/services/buffer_pool/metrics/buffer_pool_metrics_consumer.h"
@@ -38,7 +41,11 @@ metrics_config app_services::build_buffer_pool_metrics_config(metrics_notifier& 
   config.callback    = buffer_pool_metrics_callback;
   config.producers.emplace_back(std::make_unique<buffer_pool_metrics_producer_impl>(notifier));
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((metrics_cfg.enable_log_metrics) ? 1 : 0)) != 0) {
+#else
   if (metrics_cfg.enable_log_metrics) {
+#endif
     config.consumers.push_back(
         std::make_unique<buffer_pool_metrics_consumer_log>(app_helpers::fetch_logger_metrics_log_channel()));
   }

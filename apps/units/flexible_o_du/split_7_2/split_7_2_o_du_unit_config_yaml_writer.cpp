@@ -21,10 +21,18 @@
  */
 
 #include "split_7_2_o_du_unit_config_yaml_writer.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/units/flexible_o_du/o_du_high/o_du_high_unit_config_yaml_writer.h"
 #include "apps/units/flexible_o_du/o_du_low/du_low_config_yaml_writer.h"
 #include "apps/units/flexible_o_du/split_7_2/helpers/ru_ofh_config_yaml_writer.h"
 #include "split_7_2_o_du_unit_config.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+namespace {
+[[maybe_unused]] const uint32_t srsran_apps_p5_anchor_value = srsran_apps_zig_p5_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

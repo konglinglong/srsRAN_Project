@@ -21,6 +21,9 @@
  */
 
 #include "du_high_config_cli11_schema.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/logger/logger_appconfig_cli11_utils.h"
 #include "apps/helpers/metrics/metrics_config_cli11_schema.h"
 #include "apps/services/worker_manager/cli11_cpu_affinities_parser_helper.h"
@@ -58,7 +61,11 @@ static std::function<std::string()> get_vector_default_function(span<const Integ
   static_assert(std::is_integral_v<Integer>, "Invalid Integer");
 
   return [value]() -> std::string {
+#ifdef SRSRAN_USE_ZIG_APPS
+    if (srsran_apps_zig_p5_bool_identity(static_cast<double>((value.empty()) ? 1 : 0)) != 0) {
+#else
     if (value.empty()) {
+#endif
       return {};
     }
 

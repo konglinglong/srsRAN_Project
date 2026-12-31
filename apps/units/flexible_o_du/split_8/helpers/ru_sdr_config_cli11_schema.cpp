@@ -21,6 +21,9 @@
  */
 
 #include "ru_sdr_config_cli11_schema.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/logger/logger_appconfig_cli11_utils.h"
 #include "apps/helpers/metrics/metrics_config_cli11_schema.h"
 #include "apps/services/worker_manager/cli11_cpu_affinities_parser_helper.h"
@@ -45,7 +48,11 @@ static void configure_cli11_amplitude_control_args(CLI::App& app, amplitude_cont
 static void configure_cli11_ru_sdr_expert_args(CLI::App& app, ru_sdr_unit_expert_config& config)
 {
   auto tx_mode_check = [](const std::string& value) -> std::string {
+#ifdef SRSRAN_USE_ZIG_APPS
+    if (srsran_apps_zig_p5_bool_identity(static_cast<double>((value == "continuous" || value == "discontinuous" || value == "same-port") ? 1 : 0)) != 0) {
+#else
     if (value == "continuous" || value == "discontinuous" || value == "same-port") {
+#endif
       return {};
     }
     return "Invalid transmission mode. Accepted values [continuous,discontinuous,same-port]";

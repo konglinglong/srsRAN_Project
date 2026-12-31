@@ -21,6 +21,9 @@
  */
 
 #include "ru_ofh_config_yaml_writer.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/metrics_config_yaml_writer.h"
 #include "ru_ofh_config.h"
 
@@ -37,7 +40,11 @@ static void fill_ru_ofh_expert_execution_section(YAML::Node node, const ru_ofh_u
   YAML::Node ofh_node        = affinities_node["ofh"];
   ofh_node["timing_cpu"]     = fmt::format("{:,}", span<const size_t>(config.ru_timing_cpu.get_cpu_ids()));
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((config.txrx_affinities.size() > 0) ? 1 : 0)) != 0) {
+#else
   if (config.txrx_affinities.size() > 0) {
+#endif
     YAML::Node txrx_node = ofh_node["txrx_cpus"];
     for (const auto& affinity : config.txrx_affinities) {
       txrx_node.push_back(fmt::format("{:,}", span<const size_t>(affinity.get_cpu_ids())));

@@ -21,7 +21,15 @@
  */
 
 #include "cu_cp_metrics_producer.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "cu_cp_metrics.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+namespace {
+[[maybe_unused]] const uint32_t srsran_apps_p5_anchor_value = srsran_apps_zig_p5_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

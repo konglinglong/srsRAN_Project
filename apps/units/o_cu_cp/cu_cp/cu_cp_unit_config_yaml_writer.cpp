@@ -21,6 +21,9 @@
  */
 
 #include "cu_cp_unit_config_yaml_writer.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/metrics_config_yaml_writer.h"
 #include "cu_cp_unit_config.h"
 #include "srsran/adt/span.h"
@@ -32,7 +35,11 @@ static YAML::Node build_cu_cp_tai_slice_section(const cu_cp_unit_plmn_item::tai_
   YAML::Node node;
 
   node["sst"] = config.sst;
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((config.sd) ? 1 : 0)) != 0) {
+#else
   if (config.sd) {
+#endif
     node["sd"] = config.sd;
   }
 

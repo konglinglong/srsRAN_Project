@@ -21,6 +21,9 @@
  */
 
 #include "split6_flexible_o_du_low_session.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "srsran/du/du_low/du_low.h"
 #include "srsran/du/du_operation_controller.h"
 #include "srsran/fapi_adaptor/mac/p7/mac_fapi_p7_sector_adaptor.h"
@@ -79,7 +82,11 @@ void split6_flexible_o_du_low_session::set_dependencies(
   ru->get_controller().get_operation_controller().start();
 
   // Initialize metrics collector.
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((report_period.count() != 0 && notifier) ? 1 : 0)) != 0) {
+#else
   if (report_period.count() != 0 && notifier) {
+#endif
     metrics_collector = split6_o_du_low_metrics_collector_impl(
         odu_low->get_metrics_collector(), ru->get_metrics_collector(), notifier, std::move(timer), report_period);
   }

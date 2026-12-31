@@ -21,6 +21,9 @@
  */
 
 #include "du_high_config_cli11_ntn_schema.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "du_high_config.h"
 #include "srsran/support/cli11_utils.h"
 
@@ -123,7 +126,11 @@ void srsran::configure_cli11_ntn_args(CLI::App& app, ntn_config& config)
   CLI::App* epoch_time_subcmd = add_subcommand(app, "epoch_time", "Epoch time for the NTN assistance information");
   configure_cli11_epoch_time(*epoch_time_subcmd, epoch_time);
   epoch_time_subcmd->parse_complete_callback([&]() {
+#ifdef SRSRAN_USE_ZIG_APPS
+    if (srsran_apps_zig_p5_bool_identity(static_cast<double>((app.get_subcommand("epoch_time")->count() != 0) ? 1 : 0)) != 0) {
+#else
     if (app.get_subcommand("epoch_time")->count() != 0) {
+#endif
       config.epoch_time = epoch_time;
     }
   });

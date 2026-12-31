@@ -21,6 +21,9 @@
  */
 
 #include "worker_manager.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "srsran/adt/byte_buffer.h"
 #include "srsran/adt/mpmc_queue.h"
 #include "srsran/ru/ofh/ru_ofh_executor_mapper_factory.h"
@@ -63,7 +66,11 @@ public:
   {
     // These layers have very low throughput, so no point in instantiating more than one strand.
     // This means that there is no parallelization in pcap writing across these layers.
+#ifdef SRSRAN_USE_ZIG_APPS
+    if (srsran_apps_zig_p5_bool_identity(static_cast<double>((config.is_f1ap_enabled or config.is_ngap_enabled or config.is_e1ap_enabled or config.is_e2ap_enabled) ? 1 : 0)) != 0) {
+#else
     if (config.is_f1ap_enabled or config.is_ngap_enabled or config.is_e1ap_enabled or config.is_e2ap_enabled) {
+#endif
       common_exec =
           make_task_strand_ptr<concurrent_queue_policy::lockfree_mpmc>(pool_task_exec, task_worker_queue_size);
     }

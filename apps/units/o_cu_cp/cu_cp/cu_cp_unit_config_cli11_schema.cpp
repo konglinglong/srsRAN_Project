@@ -21,6 +21,9 @@
  */
 
 #include "cu_cp_unit_config_cli11_schema.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/logger/logger_appconfig_cli11_utils.h"
 #include "apps/helpers/metrics/metrics_config_cli11_schema.h"
 #include "cu_cp_unit_config.h"
@@ -102,7 +105,11 @@ static void configure_cli11_supported_ta_args(CLI::App& app, cu_cp_unit_supporte
     ss >> tac;
 
     // Values 0 and 0xfffffe are reserved.
+#ifdef SRSRAN_USE_ZIG_APPS
+    if (srsran_apps_zig_p5_bool_identity(static_cast<double>((tac == 0U || tac == 0xfffffeU) ? 1 : 0)) != 0) {
+#else
     if (tac == 0U || tac == 0xfffffeU) {
+#endif
       return "TAC values 0 or 0xfffffe are reserved";
     }
 

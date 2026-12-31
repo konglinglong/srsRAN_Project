@@ -21,6 +21,9 @@
  */
 
 #include "cu_up_unit_config_yaml_writer.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/metrics_config_yaml_writer.h"
 #include "apps/helpers/network/udp_config_yaml_writer.h"
 #include "cu_up_unit_config.h"
@@ -136,7 +139,11 @@ static void fill_cu_up_qos_section(YAML::Node node, span<const cu_up_unit_qos_co
     auto node_entry = std::find_if(qos_node.begin(), qos_node.end(), [five = qos.five_qi](const YAML::Node& tmp) {
       return static_cast<uint16_t>(five) == tmp["five_qi"].as<uint16_t>();
     });
+#ifdef SRSRAN_USE_ZIG_APPS
+    if (srsran_apps_zig_p5_bool_identity(static_cast<double>((node_entry != qos_node.end()) ? 1 : 0)) != 0) {
+#else
     if (node_entry != qos_node.end()) {
+#endif
       YAML::Node node_five = *node_entry;
       fill_cu_up_qos_entry(node_five, qos);
     } else {

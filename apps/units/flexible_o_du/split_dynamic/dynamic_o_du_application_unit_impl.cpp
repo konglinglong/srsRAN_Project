@@ -21,12 +21,20 @@
  */
 
 #include "dynamic_o_du_application_unit_impl.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "dynamic_o_du_factory.h"
 #include "dynamic_o_du_translators.h"
 #include "dynamic_o_du_unit_cli11_schema.h"
 #include "dynamic_o_du_unit_config_validator.h"
 #include "dynamic_o_du_unit_config_yaml_writer.h"
 #include "dynamic_o_du_unit_logger_registrator.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+namespace {
+[[maybe_unused]] const uint32_t srsran_apps_p5_anchor_value = srsran_apps_zig_p5_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

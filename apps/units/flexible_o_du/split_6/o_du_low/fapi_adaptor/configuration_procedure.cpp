@@ -21,6 +21,9 @@
  */
 
 #include "configuration_procedure.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "srsran/fapi/config_message_notifier.h"
 #include "srsran/fapi/error_message_notifier.h"
 #include "srsran/fapi/messages/config_messages.h"
@@ -100,7 +103,11 @@ void configuration_procedure::config_request(const fapi::config_request& msg)
   bool config_updated = false;
 
   // [Implementation defined] Do not allow configuring the cell in the running state.
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((current_status != cell_status::RUNNING) ? 1 : 0)) != 0) {
+#else
   if (current_status != cell_status::RUNNING) {
+#endif
     config_updated = update_cell_config(msg);
   }
 

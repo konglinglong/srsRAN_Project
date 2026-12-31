@@ -21,6 +21,9 @@
  */
 
 #include "dynamic_o_du_unit_cli11_schema.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/metrics_config_cli11_schema.h"
 #include "apps/services/worker_manager/cli11_cpu_affinities_parser_helper.h"
 #include "apps/units/flexible_o_du/o_du_high/o_du_high_unit_config_cli11_schema.h"
@@ -62,7 +65,11 @@ static void configure_cli11_cell_affinity_args(CLI::App& app, ru_dummy_cpu_affin
       "--ru_pinning",
       [&config](const std::string& value) {
         config.ru_cpu_cfg.pinning_policy = to_affinity_mask_policy(value);
+#ifdef SRSRAN_USE_ZIG_APPS
+        if (srsran_apps_zig_p5_bool_identity(static_cast<double>((config.ru_cpu_cfg.pinning_policy == sched_affinity_mask_policy::last) ? 1 : 0)) != 0) {
+#else
         if (config.ru_cpu_cfg.pinning_policy == sched_affinity_mask_policy::last) {
+#endif
           report_error("Incorrect value={} used in {} property", value, "ru_pinning");
         }
       },

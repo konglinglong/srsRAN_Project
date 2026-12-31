@@ -21,6 +21,9 @@
  */
 
 #include "split6_flexible_o_du_low_session_factory.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/services/metrics/metrics_config.h"
 #include "apps/services/worker_manager/worker_manager.h"
 #include "apps/units/flexible_o_du/o_du_low/du_low_config_validator.h"
@@ -47,7 +50,11 @@ using namespace srsran;
 std::optional<std::chrono::system_clock::time_point>
 split6_flexible_o_du_low_session_factory::start_time_calculator::calculate_start_time() const
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((jitter.count() == 0) ? 1 : 0)) != 0) {
+#else
   if (jitter.count() == 0) {
+#endif
     return std::nullopt;
   }
 

@@ -21,6 +21,9 @@
  */
 
 #include "flexible_o_du_factory.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/e2/e2_metric_connector_manager.h"
 #include "apps/services/worker_manager/worker_manager.h"
 #include "apps/units/flexible_o_du/flexible_o_du_commands.h"
@@ -169,7 +172,11 @@ generate_ntn_configuration_manager_config(const gnb_id_t& gnb_id, span<const du_
   srs_ntn::ntn_configuration_manager_config out_cfg = {};
   for (const auto& cell : du_hi_cells) {
     const auto& cell_cfg = cell.cell;
+#ifdef SRSRAN_USE_ZIG_APPS
+    if (srsran_apps_zig_p5_bool_identity(static_cast<double>((cell_cfg.ntn_cfg.has_value()) ? 1 : 0)) != 0) {
+#else
     if (cell_cfg.ntn_cfg.has_value()) {
+#endif
       auto&                      out_cell = out_cfg.cells.emplace_back();
       expected<plmn_identity>    plmn     = plmn_identity::parse(cell_cfg.plmn);
       expected<nr_cell_identity> nci      = nr_cell_identity::create(gnb_id, cell_cfg.sector_id.value());

@@ -21,6 +21,9 @@
  */
 
 #include "ru_ofh_config_cli11_schema.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/logger/logger_appconfig_cli11_utils.h"
 #include "apps/helpers/metrics/metrics_config_cli11_schema.h"
 #include "apps/services/worker_manager/cli11_cpu_affinities_parser_helper.h"
@@ -37,7 +40,11 @@ static void configure_cli11_ru_ofh_base_cell_args(CLI::App& app, ru_ofh_unit_bas
       "--ru_bandwidth_MHz",
       [&config](const std::string& value) {
         unsigned bandwidth;
+#ifdef SRSRAN_USE_ZIG_APPS
+        if (srsran_apps_zig_p5_bool_identity(static_cast<double>((CLI::detail::lexical_cast(value, bandwidth)) ? 1 : 0)) != 0) {
+#else
         if (CLI::detail::lexical_cast(value, bandwidth)) {
+#endif
           config.ru_operating_bw = MHz_to_bs_channel_bandwidth(bandwidth);
         } else {
           config.ru_operating_bw.reset();

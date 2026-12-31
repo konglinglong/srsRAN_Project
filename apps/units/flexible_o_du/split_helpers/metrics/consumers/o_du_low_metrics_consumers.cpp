@@ -21,6 +21,9 @@
  */
 
 #include "o_du_low_metrics_consumers.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/helpers.h"
 #include "apps/helpers/metrics/json_generators/o_du_low.h"
 #include "srsran/du/du_low/o_du_low_metrics.h"
@@ -361,7 +364,11 @@ void o_du_low_metrics_consumer_log::handle_metric(const srs_du::o_du_low_metrics
                  validate_fp_value(upper_metrics.ldpc_metrics.decoder_metrics.avg_nof_iterations));
 
   // Verbose logging.
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((verbose) ? 1 : 0)) != 0) {
+#else
   if (verbose) {
+#endif
     log_upper_phy_metrics_verbose(buffer, upper_metrics);
   }
 

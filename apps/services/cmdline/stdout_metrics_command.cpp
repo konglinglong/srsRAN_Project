@@ -21,6 +21,9 @@
  */
 
 #include "stdout_metrics_command.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 
 using namespace srsran;
 using namespace app_services;
@@ -54,7 +57,11 @@ toggle_stdout_metrics_app_command::toggle_stdout_metrics_app_command(
 {
   srsran_assert(!metric_subcommands.empty(), "Metrics subcommand list empty");
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((is_auto_start_enabled) ? 1 : 0)) != 0) {
+#else
   if (is_auto_start_enabled) {
+#endif
     execute_subcommand(0);
   }
 }

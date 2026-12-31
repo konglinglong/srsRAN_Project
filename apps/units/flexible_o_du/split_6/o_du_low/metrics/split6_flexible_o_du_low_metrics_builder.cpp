@@ -21,6 +21,9 @@
  */
 
 #include "split6_flexible_o_du_low_metrics_builder.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/metrics_config.h"
 #include "apps/helpers/metrics/metrics_helpers.h"
 #include "split6_flexible_o_du_low_app_service_metrics.h"
@@ -37,7 +40,11 @@ srsran::build_split6_flexible_o_du_low_metrics_config(std::vector<app_services::
                                                       std::chrono::nanoseconds                   symbol_duration)
 {
   split6_flexible_o_du_low_metrics_notifier* output = nullptr;
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((!metrics_cfg.enabled()) ? 1 : 0)) != 0) {
+#else
   if (!metrics_cfg.enabled()) {
+#endif
     return output;
   }
 

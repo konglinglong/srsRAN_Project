@@ -21,6 +21,9 @@
  */
 
 #include "pdcp.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "helpers.h"
 #include "srsran/pdcp/pdcp_entity.h"
 #include "srsran/pdcp/pdcp_rx_metrics.h"
@@ -38,7 +41,11 @@ static nlohmann::json generate_pdcp_tx(const pdcp_tx_metrics_container& metrics,
                                                                         1e-3 / static_cast<double>(metrics.num_pdus)
                                                                   : 0.0);
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((metrics.min_pdu_latency_ns) ? 1 : 0)) != 0) {
+#else
   if (metrics.min_pdu_latency_ns) {
+#endif
     json["min_latency_us"] = validate_fp_value(static_cast<double>(metrics.min_pdu_latency_ns.value()) * 1e-3);
   }
 

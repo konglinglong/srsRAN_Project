@@ -21,6 +21,9 @@
  */
 
 #include "udp_config_yaml_writer.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "udp_appconfig.h"
 
 using namespace srsran;
@@ -34,7 +37,11 @@ void srsran::fill_udp_config_in_yaml_schema(YAML::Node node, const udp_appconfig
   node["max_tx_segments"] = config.tx_max_segments;
   node["pool_threshold"]  = config.pool_threshold;
   node["reuse_addr"]      = config.reuse_addr;
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((config.dscp.has_value()) ? 1 : 0)) != 0) {
+#else
   if (config.dscp.has_value()) {
+#endif
     node["dscp"] = *config.dscp;
   }
 }

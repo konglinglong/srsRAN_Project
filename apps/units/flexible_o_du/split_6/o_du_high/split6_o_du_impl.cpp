@@ -21,11 +21,19 @@
  */
 
 #include "split6_o_du_impl.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "srsran/fapi_adaptor/mac/mac_fapi_fastpath_adaptor.h"
 #include "srsran/fapi_adaptor/mac/mac_fapi_sector_fastpath_adaptor.h"
 #include "srsran/fapi_adaptor/mac/p7/mac_fapi_p7_sector_fastpath_adaptor.h"
 #include "srsran/fapi_adaptor/phy/p7/phy_fapi_p7_sector_adaptor.h"
 #include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+namespace {
+[[maybe_unused]] const uint32_t srsran_apps_p5_anchor_value = srsran_apps_zig_p5_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

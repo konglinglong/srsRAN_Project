@@ -21,10 +21,18 @@
  */
 
 #include "f1u_cli11_schema.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/f1u/f1u_appconfig.h"
 #include "apps/helpers/network/udp_cli11_schema.h"
 #include "srsran/support/cli11_utils.h"
 #include "srsran/support/config_parsers.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+namespace {
+[[maybe_unused]] const uint32_t srsran_apps_p5_anchor_value = srsran_apps_zig_p5_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

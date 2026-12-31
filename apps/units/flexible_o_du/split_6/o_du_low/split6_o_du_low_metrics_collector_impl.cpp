@@ -21,6 +21,9 @@
  */
 
 #include "split6_o_du_low_metrics_collector_impl.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "metrics/split6_flexible_o_du_low_metrics.h"
 #include "srsran/du/du_low/o_du_low_metrics_collector.h"
 #include "srsran/ru/ru_metrics_collector.h"
@@ -61,7 +64,11 @@ split6_o_du_low_metrics_collector_impl::split6_o_du_low_metrics_collector_impl(
   ru(ru_ ? ru_ : &dummy_ru)
 {
   // When no notifier is configured, do not start timer to collect metrics.
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((!notifier || report_period.count() == 0) ? 1 : 0)) != 0) {
+#else
   if (!notifier || report_period.count() == 0) {
+#endif
     return;
   }
 

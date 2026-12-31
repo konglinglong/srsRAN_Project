@@ -21,12 +21,20 @@
  */
 
 #include "flexible_o_du_impl.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "srsran/du/du_low/du_low.h"
 #include "srsran/du/du_low/o_du_low.h"
 #include "srsran/du/o_du.h"
 #include "srsran/phy/upper/upper_phy.h"
 #include "srsran/ru/ru.h"
 #include "srsran/ru/ru_controller.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+namespace {
+[[maybe_unused]] const uint32_t srsran_apps_p5_anchor_value = srsran_apps_zig_p5_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

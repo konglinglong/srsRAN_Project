@@ -21,6 +21,9 @@
  */
 
 #include "du_high_config_yaml_writer.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/metrics_config_yaml_writer.h"
 #include "du_high_config.h"
 #include "srsran/adt/span.h"
@@ -95,7 +98,11 @@ static YAML::Node build_du_high_ntn_section(const ntn_config& config)
 
   node["cell_specific_koffset"] = config.cell_specific_koffset;
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((config.ntn_ul_sync_validity_dur) ? 1 : 0)) != 0) {
+#else
   if (config.ntn_ul_sync_validity_dur) {
+#endif
     node["ntn_ul_sync_validity_dur"] = config.ntn_ul_sync_validity_dur.value();
   }
 

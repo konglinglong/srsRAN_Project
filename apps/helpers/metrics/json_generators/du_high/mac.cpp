@@ -21,6 +21,9 @@
  */
 
 #include "mac.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "helpers.h"
 #include "srsran/mac/mac_metrics.h"
 
@@ -50,7 +53,11 @@ nlohmann::json srsran::app_helpers::json_generators::generate(const mac_dl_metri
 {
   nlohmann::json json;
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((metrics.cells.empty()) ? 1 : 0)) != 0) {
+#else
   if (metrics.cells.empty()) {
+#endif
     return json;
   }
 

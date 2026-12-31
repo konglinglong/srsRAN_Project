@@ -21,10 +21,18 @@
  */
 
 #include "ru_metrics_consumers.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/helpers.h"
 #include "apps/helpers/metrics/json_generators/ru/ofh.h"
 #include "srsran/ru/ru_metrics.h"
 #include "srsran/support/format/fmt_to_c_str.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+namespace {
+[[maybe_unused]] const uint32_t srsran_apps_p5_anchor_value = srsran_apps_zig_p5_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 using namespace app_helpers;

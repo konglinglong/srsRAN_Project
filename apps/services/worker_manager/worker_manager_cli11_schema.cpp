@@ -21,6 +21,9 @@
  */
 
 #include "worker_manager_cli11_schema.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "cli11_cpu_affinities_parser_helper.h"
 #include "worker_manager_appconfig.h"
 #include "srsran/adt/expected.h"
@@ -57,7 +60,11 @@ static void configure_cli11_cpu_affinities_args(CLI::App& app, cpu_affinities_ap
       "--main_pool_pinning",
       [&config](const std::string& value) {
         config.main_pool_cpu_cfg.pinning_policy = to_affinity_mask_policy(value);
+#ifdef SRSRAN_USE_ZIG_APPS
+        if (srsran_apps_zig_p5_bool_identity(static_cast<double>((config.main_pool_cpu_cfg.pinning_policy == sched_affinity_mask_policy::last) ? 1 : 0)) != 0) {
+#else
         if (config.main_pool_cpu_cfg.pinning_policy == sched_affinity_mask_policy::last) {
+#endif
           report_error("Incorrect value={} used in {} property", value, "main_pool_pinning");
         }
       },

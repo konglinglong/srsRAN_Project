@@ -21,6 +21,9 @@
  */
 
 #include "dynamic_o_du_unit_config_yaml_writer.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/metrics_config_yaml_writer.h"
 #include "apps/units/flexible_o_du/o_du_high/o_du_high_unit_config_yaml_writer.h"
 #include "apps/units/flexible_o_du/o_du_low/du_low_config_yaml_writer.h"
@@ -58,7 +61,11 @@ static void fill_ru_dummy_config(YAML::Node node, const ru_dummy_unit_config& co
   for (auto cell : cell_affinities_node) {
     const auto& expert = config.cell_affinities[index];
 
+#ifdef SRSRAN_USE_ZIG_APPS
+    if (srsran_apps_zig_p5_bool_identity(static_cast<double>((expert.ru_cpu_cfg.mask.any()) ? 1 : 0)) != 0) {
+#else
     if (expert.ru_cpu_cfg.mask.any()) {
+#endif
       cell["ru_cpus"] = fmt::format("{:,}", span<const size_t>(expert.ru_cpu_cfg.mask.get_cpu_ids()));
     }
     cell["ru_pinning"] = to_string(expert.ru_cpu_cfg.pinning_policy);

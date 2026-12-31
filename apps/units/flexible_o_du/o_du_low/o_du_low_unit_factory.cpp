@@ -21,6 +21,9 @@
  */
 
 #include "o_du_low_unit_factory.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/services/worker_manager/worker_manager.h"
 #include "du_low_config.h"
 #include "du_low_config_translator.h"
@@ -46,7 +49,11 @@ static srs_du::du_low_dependencies generate_du_low_dependencies(const o_du_low_u
   upper_phy_factory_dependencies& upper_phy_common_deps = out_deps.upper_phy_common_deps;
   upper_phy_common_deps.executors                       = dependencies.workers.get_upper_phy_execution_config();
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((hal_dependencies.hw_encoder_factory) ? 1 : 0)) != 0) {
+#else
   if (hal_dependencies.hw_encoder_factory) {
+#endif
     upper_phy_common_deps.hw_encoder_factory = hal_dependencies.hw_encoder_factory;
   }
 

@@ -21,6 +21,9 @@
  */
 
 #include "scheduler.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "helpers.h"
 #include "json_generators/generator_helpers.h"
 #include "srsran/scheduler/scheduler_metrics.h"
@@ -58,7 +61,11 @@ void to_json(nlohmann::json& json, const scheduler_ue_metrics& metrics)
   json["ue"]   = metrics.ue_index;
   json["pci"]  = metrics.pci;
   json["rnti"] = metrics.rnti;
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((metrics.cqi_stats.get_nof_observations() > 0) ? 1 : 0)) != 0) {
+#else
   if (metrics.cqi_stats.get_nof_observations() > 0) {
+#endif
     json["cqi"] = static_cast<uint8_t>(std::round(metrics.cqi_stats.get_mean()));
   }
 

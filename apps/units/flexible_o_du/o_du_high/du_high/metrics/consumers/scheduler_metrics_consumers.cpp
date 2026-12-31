@@ -21,6 +21,9 @@
  */
 
 #include "scheduler_metrics_consumers.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "srsran/support/engineering_notation.h"
 #include "srsran/support/format/custom_formattable.h"
 #include "srsran/support/format/fmt_to_c_str.h"
@@ -54,7 +57,11 @@ static const char* event_to_string(scheduler_cell_event::event_type ev)
 
 void scheduler_cell_metrics_consumer_stdout::handle_metric(const std::optional<scheduler_metrics_report>& report)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((!report) ? 1 : 0)) != 0) {
+#else
   if (!report) {
+#endif
     return;
   }
 

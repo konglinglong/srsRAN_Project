@@ -21,6 +21,9 @@
  */
 
 #include "logger_appconfig_cli11_schema.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "logger_appconfig.h"
 #include "logger_appconfig_cli11_utils.h"
 #include "srsran/support/cli11_utils.h"
@@ -59,7 +62,11 @@ static void configure_cli11_log_args(CLI::App& app, logger_appconfig& log_params
   // Post-parsing callback. This allows us to set the log level to "all" level, if no level is provided.
   app.callback([&]() {
     // Do nothing when all_level is not defined or it is defined as warning.
+#ifdef SRSRAN_USE_ZIG_APPS
+    if (srsran_apps_zig_p5_bool_identity(static_cast<double>((app.count("--all_level") == 0 || log_params.all_level == srslog::basic_levels::warning) ? 1 : 0)) != 0) {
+#else
     if (app.count("--all_level") == 0 || log_params.all_level == srslog::basic_levels::warning) {
+#endif
       return;
     }
 

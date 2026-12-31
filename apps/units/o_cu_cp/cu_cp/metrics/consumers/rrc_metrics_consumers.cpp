@@ -21,6 +21,9 @@
  */
 
 #include "rrc_metrics_consumers.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "srsran/support/format/fmt_to_c_str.h"
 
 using namespace srsran;
@@ -28,7 +31,11 @@ using namespace srsran;
 void rrc_metrics_consumer_log::handle_metric(const std::vector<cu_cp_metrics_report::du_info>& report,
                                              const mobility_management_metrics&                mobility_metrics)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((report.empty()) ? 1 : 0)) != 0) {
+#else
   if (report.empty()) {
+#endif
     return;
   }
 

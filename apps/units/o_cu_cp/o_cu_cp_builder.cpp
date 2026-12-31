@@ -21,6 +21,9 @@
  */
 
 #include "o_cu_cp_builder.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/metrics_helpers.h"
 #include "apps/services/metrics/metrics_config.h"
 #include "apps/units/o_cu_cp/cu_cp/metrics/cu_cp_metrics.h"
@@ -53,7 +56,11 @@ build_cu_cp_metrics_config(std::vector<app_services::metrics_config>& cu_cp_serv
   metrics_service_cfg.producers.push_back(std::move(metrics_generator));
 
   const app_helpers::metrics_config& unit_metrics_cfg = cu_cp_metrics_cfg.common_metrics_cfg;
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((unit_metrics_cfg.enable_json_metrics) ? 1 : 0)) != 0) {
+#else
   if (unit_metrics_cfg.enable_json_metrics) {
+#endif
     metrics_service_cfg.consumers.push_back(
         std::make_unique<cu_cp_metrics_consumer_json>(app_helpers::fetch_json_metrics_log_channel()));
   }

@@ -21,6 +21,9 @@
  */
 
 #include "flexible_o_du_metrics_builder.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/metrics_config.h"
 #include "apps/helpers/metrics/metrics_helpers.h"
 #include "apps/units/flexible_o_du/flexible_o_du_commands.h"
@@ -52,7 +55,11 @@ flexible_o_du_metrics_notifier* srsran::build_flexible_o_du_metrics_config(
   metrics_subcommands.push_back(std::make_unique<ru_metrics_subcommand_stdout>(*metrics_stdout));
   odu_metric.consumers.push_back(std::move(metrics_stdout));
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((metrics_cfg.enable_log_metrics) ? 1 : 0)) != 0) {
+#else
   if (metrics_cfg.enable_log_metrics) {
+#endif
     odu_metric.consumers.push_back(std::make_unique<flexible_o_du_metrics_consumer_log>(
         app_helpers::fetch_logger_metrics_log_channel(), pci_cell_map, metrics_cfg.enable_verbose, symbol_duration));
   }

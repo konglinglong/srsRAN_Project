@@ -21,6 +21,9 @@
  */
 
 #include "o_cu_up_application_unit_impl.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "cu_up/cu_up_logger_registrator.h"
 #include "cu_up/cu_up_unit_config_cli11_schema.h"
 #include "cu_up/cu_up_unit_config_translators.h"
@@ -31,6 +34,11 @@
 #include "e2/o_cu_up_e2_config_yaml_writer.h"
 #include "o_cu_up_builder.h"
 #include "o_cu_up_unit_config.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+namespace {
+[[maybe_unused]] const uint32_t srsran_apps_p5_anchor_value = srsran_apps_zig_p5_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

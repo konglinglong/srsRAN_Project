@@ -21,13 +21,20 @@
  */
 
 #include "ngap_metrics_consumers.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 
 using namespace srsran;
 
 void ngap_metrics_consumer_log::handle_metric(const std::vector<ngap_info>&      report,
                                               const mobility_management_metrics& mobility_metrics)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((report.empty()) ? 1 : 0)) != 0) {
+#else
   if (report.empty()) {
+#endif
     return;
   }
 

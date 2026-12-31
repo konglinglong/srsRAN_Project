@@ -21,9 +21,17 @@
  */
 
 #include "o_du_high.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/helpers.h"
 #include "du_high/mac.h"
 #include "srsran/du/du_high/du_metrics_report.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+namespace {
+[[maybe_unused]] const uint32_t srsran_apps_p5_anchor_value = srsran_apps_zig_p5_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 using namespace app_helpers;

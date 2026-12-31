@@ -21,6 +21,9 @@
  */
 
 #include "cu_up_pdcp_metrics_consumers.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/metrics/json_generators/cu_up/pdcp.h"
 #include "cu_up_pdcp_metrics.h"
 #include "srsran/pdcp/pdcp_metrics.h"
@@ -68,7 +71,11 @@ void cu_up_pdcp_metrics_consumer_json::handle_metric(const app_services::metrics
   aggr_tx.sum_pdu_latency_ns += tx_metric.sum_pdu_latency_ns;
   aggr_tx.sum_crypto_processing_latency_ns += tx_metric.sum_crypto_processing_latency_ns;
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((tx_metric.min_pdu_latency_ns) ? 1 : 0)) != 0) {
+#else
   if (tx_metric.min_pdu_latency_ns) {
+#endif
     aggr_tx.min_pdu_latency_ns =
         std::min(aggr_tx.min_pdu_latency_ns.value_or(UINT32_MAX), tx_metric.min_pdu_latency_ns.value());
   }
