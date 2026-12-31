@@ -21,6 +21,9 @@
  */
 
 #include "cu_up_appconfig_cli11_schema.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/f1u/f1u_cli11_schema.h"
 #include "apps/helpers/logger/logger_appconfig_cli11_schema.h"
 #include "apps/helpers/tracing/tracer_appconfig_cli11_schema.h"
@@ -31,6 +34,11 @@
 #include "apps/services/worker_manager/worker_manager_cli11_schema.h"
 #include "cu_up_appconfig.h"
 #include "srsran/support/cli11_utils.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+namespace {
+[[maybe_unused]] const uint32_t srsran_apps_p5b_anchor_value = srsran_apps_zig_p5b_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

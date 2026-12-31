@@ -35,6 +35,9 @@
 /// The RX measurements are displayed upon completion of the sweep, and can optionally be written into a CSV file.
 
 #include "radio_notifier_sample.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "srsran/gateways/baseband/baseband_gateway_receiver.h"
 #include "srsran/gateways/baseband/baseband_gateway_transmitter.h"
 #include "srsran/gateways/baseband/buffer/baseband_gateway_buffer_dynamic.h"
@@ -84,7 +87,11 @@ static std::unique_ptr<radio_session> radio = nullptr;
 /// Function to call when the application is interrupted.
 static void interrupt_signal_handler(int signal)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5b_bool_identity(static_cast<double>((radio != nullptr) ? 1 : 0)) != 0) {
+#else
   if (radio != nullptr) {
+#endif
     radio->stop();
   }
   stop = true;

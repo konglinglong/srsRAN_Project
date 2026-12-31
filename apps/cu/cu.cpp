@@ -21,6 +21,9 @@
  */
 
 #include "apps/cu/cu_appconfig_cli11_schema.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/f1u/f1u_appconfig.h"
 #include "apps/helpers/metrics/metrics_helpers.h"
 #include "apps/services/app_execution_metrics/executor_metrics_manager.h"
@@ -86,7 +89,9 @@ using namespace srsran;
 static std::string config_file;
 
 /// Flag that indicates if the application is running or being shutdown.
+#ifndef SRSRAN_USE_ZIG_APPS
 static std::atomic<bool> is_app_running = {true};
+#endif
 /// Maximum number of configuration files allowed to be concatenated in the command line.
 static constexpr unsigned MAX_CONFIG_FILES = 10;
 
@@ -101,7 +106,12 @@ static void populate_cli11_generic_args(CLI::App& app)
 /// Function to call when the application is interrupted.
 static void interrupt_signal_handler(int signal)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  srsran_apps_zig_request_app_stop();
+#else
+  (void)signal;
   is_app_running = false;
+#endif
 }
 
 static signal_dispatcher cleanup_signal_dispatcher;
@@ -206,6 +216,9 @@ int main(int argc, char** argv)
   app_services::application_message_banners::announce_app_and_version(app_name);
 
   // Set interrupt and cleanup signal handlers.
+#ifdef SRSRAN_USE_ZIG_APPS
+  srsran_apps_zig_app_lifecycle_reset();
+#endif
   register_interrupt_signal_handler(interrupt_signal_handler);
   register_cleanup_signal_handler(cleanup_signal_handler);
 
@@ -502,9 +515,15 @@ int main(int argc, char** argv)
                                     ? exec_metrics_service.service->create_session(workers.get_metrics_executor())
                                     : app_services::app_executor_metrics_service::create_dummy_session();
 
+#ifdef SRSRAN_USE_ZIG_APPS
+    while (srsran_apps_zig_is_app_running() != 0) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(250));
+    }
+#else
     while (is_app_running) {
       std::this_thread::sleep_for(std::chrono::milliseconds(250));
     }
+#endif
   }
 
   metrics_mngr.stop();

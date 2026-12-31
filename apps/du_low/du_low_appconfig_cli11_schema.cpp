@@ -21,6 +21,9 @@
  */
 
 #include "du_low_appconfig_cli11_schema.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/hal/hal_cli11_schema.h"
 #include "apps/helpers/logger/logger_appconfig_cli11_schema.h"
 #include "apps/helpers/tracing/tracer_appconfig_cli11_schema.h"
@@ -60,7 +63,11 @@ void srsran::configure_cli11_with_du_low_appconfig_schema(CLI::App& app, du_low_
   configure_cli11_with_hal_appconfig_schema(app, *config.hal_config);
 #else
   app.failure_message([](const CLI::App* application, const CLI::Error& e) -> std::string {
+#ifdef SRSRAN_USE_ZIG_APPS
+    if (srsran_apps_zig_p5b_bool_identity(static_cast<double>((std::string(e.what()).find("INI was not able to parse hal.++") == std::string::npos) ? 1 : 0)) != 0) {
+#else
     if (std::string(e.what()).find("INI was not able to parse hal.++") == std::string::npos) {
+#endif
       return CLI::FailureMessage::simple(application, e);
     }
 

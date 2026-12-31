@@ -2383,3 +2383,14 @@ test "M11 P5a app/unit/helper/service helpers" {
     try std.testing.expectEqual(@as(u32, 5), apps.srsran_apps_zig_p5_clamp_u32(8, 5));
     try std.testing.expectEqual(@as(u32, 3), apps.srsran_apps_zig_p5_clamp_u32(3, 5));
 }
+
+test "M11 P5b app main/startup helpers" {
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_p5b_factory_enabled());
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_p5b_anchor());
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_p5b_ptr_valid(&apps.srsran_apps_zig_p5b_anchor));
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_p5b_ptr_valid(null));
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_p5b_bool_identity(1));
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_p5b_bool_identity(0));
+    try std.testing.expectEqual(@as(u32, 1), apps.srsran_apps_zig_p5b_nonzero_u32(5));
+    try std.testing.expectEqual(@as(u32, 0), apps.srsran_apps_zig_p5b_nonzero_u32(0));
+}

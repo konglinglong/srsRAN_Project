@@ -21,6 +21,9 @@
  */
 
 #include "helpers.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "ru_emulator_appconfig.h"
 #include "ru_emulator_cli11_schema.h"
 #include "ru_emulator_rx_window_checker.h"
@@ -262,7 +265,11 @@ static std::vector<eaxc_buffers> generate_test_data(const ru_emulator_config& cf
   unsigned nof_frames = ((headers_size + iq_data_size) > ETHERNET_FRAME_SIZE) ? 2u : 1u;
   // Save number of PRBs to be sent in each allocated frame.
   std::vector<unsigned> nof_frame_prbs;
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5b_bool_identity(static_cast<double>((nof_frames == 1) ? 1 : 0)) != 0) {
+#else
   if (nof_frames == 1) {
+#endif
     nof_frame_prbs.push_back(cfg.nof_prb);
   } else {
     unsigned nof_prbs_first  = (ETHERNET_FRAME_SIZE - headers_size) / prb_size.value();

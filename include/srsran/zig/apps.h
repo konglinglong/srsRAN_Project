@@ -1279,6 +1279,13 @@ uint32_t srsran_apps_zig_p5_index_exceeds(uint32_t index, uint32_t size);
 uint32_t srsran_apps_zig_p5_eq_u32(uint32_t a, uint32_t b);
 uint32_t srsran_apps_zig_p5_clamp_u32(uint32_t value, uint32_t max_value);
 
+/* M11 P5b app main/startup-chain helpers. */
+uint32_t srsran_apps_zig_p5b_factory_enabled(void);
+uint32_t srsran_apps_zig_p5b_anchor(void);
+uint32_t srsran_apps_zig_p5b_ptr_valid(const void* ptr);
+uint32_t srsran_apps_zig_p5b_bool_identity(double value);
+uint32_t srsran_apps_zig_p5b_nonzero_u32(uint32_t value);
+
 #ifdef __cplusplus
 }
 #endif

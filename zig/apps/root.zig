@@ -3881,3 +3881,12 @@ pub const srsran_apps_zig_p5_clamp_u32 = @import("p5a.zig").srsran_apps_zig_p5_c
 comptime {
     _ = @import("p5a.zig");
 }
+pub const srsran_apps_zig_p5b_factory_enabled = @import("p5b.zig").srsran_apps_zig_p5b_factory_enabled;
+pub const srsran_apps_zig_p5b_anchor = @import("p5b.zig").srsran_apps_zig_p5b_anchor;
+pub const srsran_apps_zig_p5b_ptr_valid = @import("p5b.zig").srsran_apps_zig_p5b_ptr_valid;
+pub const srsran_apps_zig_p5b_bool_identity = @import("p5b.zig").srsran_apps_zig_p5b_bool_identity;
+pub const srsran_apps_zig_p5b_nonzero_u32 = @import("p5b.zig").srsran_apps_zig_p5b_nonzero_u32;
+
+comptime {
+    _ = @import("p5b.zig");
+}

@@ -21,6 +21,9 @@
  */
 
 #include "ru_emulator_cli11_schema.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "helpers.h"
 #include "ru_emulator_appconfig.h"
 #include "srsran/support/cli11_utils.h"
@@ -33,7 +36,11 @@ static ru_emulator_prach_format str_to_prach_format(std::string s)
 {
   std::transform(s.begin(), s.end(), s.begin(), ::toupper);
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5b_bool_identity(static_cast<double>(("LONG" == s) ? 1 : 0)) != 0) {
+#else
   if ("LONG" == s) {
+#endif
     return ru_emulator_prach_format::LONG_F0;
   }
   if ("SHORT" == s) {

@@ -21,6 +21,9 @@
  */
 
 #include "du_appconfig_yaml_writer.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/f1u/f1u_config_yaml_writer.h"
 #include "apps/helpers/logger/logger_appconfig_yaml_writer.h"
 #include "apps/helpers/tracing/tracer_appconfig_yaml_writer.h"
@@ -34,7 +37,11 @@ using namespace srsran;
 
 static void fill_du_appconfig_hal_section(YAML::Node node, const std::optional<hal_appconfig>& config)
 {
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5b_bool_identity(static_cast<double>((!config.has_value()) ? 1 : 0)) != 0) {
+#else
   if (!config.has_value()) {
+#endif
     return;
   }
   YAML::Node hal_node  = node["hal"];

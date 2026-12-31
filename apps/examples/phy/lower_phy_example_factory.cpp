@@ -21,6 +21,9 @@
  */
 
 #include "lower_phy_example_factory.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "srsran/phy/lower/lower_phy_factory.h"
 
 using namespace srsran;
@@ -30,7 +33,11 @@ std::unique_ptr<lower_phy> srsran::create_lower_phy(const lower_phy_configuratio
 {
   // Deduce frequency range from the subcarrier spacing.
   frequency_range fr = frequency_range::FR1;
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5b_bool_identity(static_cast<double>((config.scs > subcarrier_spacing::kHz60) ? 1 : 0)) != 0) {
+#else
   if (config.scs > subcarrier_spacing::kHz60) {
+#endif
     fr = frequency_range::FR2;
   }
 

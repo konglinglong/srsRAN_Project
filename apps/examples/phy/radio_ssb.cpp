@@ -30,6 +30,9 @@
 /// The application supports different working profiles, run <tt> radio_ssb -h </tt> for usage details.
 
 #include "../radio/radio_notifier_sample.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "lower_phy_error_logger.h"
 #include "lower_phy_example_factory.h"
 #include "lower_phy_metrics_printer.h"
@@ -212,7 +215,11 @@ static const auto profiles = to_array<configuration_profile>({
        ssb_center_freq  = 2679.65e6;
        ssb_pattern      = ssb_pattern_case::A;
 
+#ifdef SRSRAN_USE_ZIG_APPS
+       if (srsran_apps_zig_p5b_bool_identity(static_cast<double>((zmq_loopback) ? 1 : 0)) != 0) {
+#else
        if (zmq_loopback) {
+#endif
          // Prepare ZMQ addresses using in-process communication instead of TCP. It avoids port collision and allows
          // parallel execution.
          for (unsigned channel_id = 0; channel_id != nof_ports * nof_sectors; ++channel_id) {

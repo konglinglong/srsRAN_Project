@@ -21,6 +21,9 @@
  */
 
 #include "ru_emulator_rx_window_checker.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 
 using namespace srsran;
 using namespace ofh;
@@ -51,7 +54,11 @@ static int calculate_slot_symbol_point_distance(slot_symbol_point lhs, slot_symb
                                         rhs.get_nof_symbols();
 
   int a = static_cast<int>(lhs.to_uint()) - static_cast<int>(rhs.to_uint());
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5b_bool_identity(static_cast<double>((a >= nof_symbols_per_slot_wrap / 2) ? 1 : 0)) != 0) {
+#else
   if (a >= nof_symbols_per_slot_wrap / 2) {
+#endif
     return a - nof_symbols_per_slot_wrap;
   }
   if (a < -nof_symbols_per_slot_wrap / 2) {

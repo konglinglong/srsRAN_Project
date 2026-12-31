@@ -21,6 +21,9 @@
  */
 
 #include "cu_appconfig_yaml_writer.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/f1u/f1u_config_yaml_writer.h"
 #include "apps/helpers/logger/logger_appconfig_yaml_writer.h"
 #include "apps/helpers/tracing/tracer_appconfig_yaml_writer.h"
@@ -29,6 +32,11 @@
 #include "apps/services/buffer_pool/buffer_pool_config_yaml_writer.h"
 #include "apps/services/metrics/metrics_config_yaml_writer.h"
 #include "cu_appconfig.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+namespace {
+[[maybe_unused]] const uint32_t srsran_apps_p5b_anchor_value = srsran_apps_zig_p5b_anchor();
+} // namespace
+#endif
 
 using namespace srsran;
 

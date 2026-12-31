@@ -21,6 +21,9 @@
  */
 
 #include "upper_phy_ssb_example.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "srsran/phy/support/prach_buffer.h"
 #include "srsran/phy/support/prach_buffer_context.h"
 #include "srsran/phy/support/re_pattern.h"
@@ -140,7 +143,11 @@ public:
     cvar_tti_boundary.wait(lock, [this]() { return ((!tti_boundary) || quit); });
 
     // Request RX symbol if UL processing is enabled.
+#ifdef SRSRAN_USE_ZIG_APPS
+    if (srsran_apps_zig_p5b_bool_identity(static_cast<double>((enable_ul_processing) ? 1 : 0)) != 0) {
+#else
     if (enable_ul_processing) {
+#endif
       resource_grid_context rx_symb_context;
       rx_symb_context.sector = 0;
       rx_symb_context.slot   = context.slot;

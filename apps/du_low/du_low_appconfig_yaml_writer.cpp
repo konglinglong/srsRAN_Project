@@ -21,6 +21,9 @@
  */
 
 #include "du_low_appconfig_yaml_writer.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "apps/helpers/logger/logger_appconfig_yaml_writer.h"
 #include "apps/helpers/tracing/tracer_appconfig_yaml_writer.h"
 #include "apps/services/app_execution_metrics/executor_metrics_config_yaml_writer.h"
@@ -35,7 +38,11 @@ static void fill_du_appconfig_expert_execution_section(YAML::Node node, const ex
   {
     YAML::Node affinities_node = node["affinities"];
 
+#ifdef SRSRAN_USE_ZIG_APPS
+    if (srsran_apps_zig_p5b_bool_identity(static_cast<double>((config.affinities.main_pool_cpu_cfg.mask.any()) ? 1 : 0)) != 0) {
+#else
     if (config.affinities.main_pool_cpu_cfg.mask.any()) {
+#endif
       affinities_node["main_pool_cpus"] =
           fmt::format("{:,}", span<const size_t>(config.affinities.main_pool_cpu_cfg.mask.get_cpu_ids()));
     }
