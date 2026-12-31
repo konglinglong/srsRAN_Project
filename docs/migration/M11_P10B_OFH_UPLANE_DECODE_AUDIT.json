@@ -1,0 +1,42 @@
+{
+  "audit_date": "2026-12-31",
+  "checks": {
+    "decoder_zig_calls_and_fallback": true,
+    "header_declarations": true,
+    "zig_compr_length_present_export": true,
+    "zig_prb_iq_size_export": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "32/32 identical",
+    "direct_gnb_sha256": "14fd554e7edb792e28e75e2600e4645e788a7c4d855950e1098ffef9234b1a81",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "serdes_ctest_fallback": "56 tests, 0 failures",
+    "serdes_ctest_zig_on": "56 tests (3+4+2+1+1+20+25), 0 failures",
+    "zig_test_declarations": "309/309",
+    "zmq": "three-way ping 0% loss; TCP 55.2 Mbps; crc=OK 12540 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ofh.h": {
+      "lines": 311,
+      "sha256": "12208f79e569700b693cd11b1168d0b9536bccc0959b99fe5c34beed526b51bf"
+    },
+    "lib/ofh/serdes/ofh_uplane_message_decoder_impl.cpp": {
+      "lines": 568,
+      "sha256": "d753b62bde2abdc038a2980b408e1b89aa7a69cb20c9c4ef46330d4e165e8215"
+    },
+    "zig/ofh/root.zig": {
+      "lines": 972,
+      "sha256": "b39832bec5819f78977924690cb2a1b076ffd2abe7ecfc1e43a9fafa0c7737af"
+    },
+    "zig/tests/ofh_tests.zig": {
+      "lines": 494,
+      "sha256": "5e0b9c7f83fc5bcc43f841a1e4226fe80502e14479c29897496b37c7b1188bc7"
+    }
+  },
+  "phase": "P10b",
+  "schema_version": 1,
+  "scope": "M12 P10b OFH U-plane decoder compression length presence and PRB IQ byte-size helpers",
+  "status": "completed"
+}

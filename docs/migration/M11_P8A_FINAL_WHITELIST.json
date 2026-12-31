@@ -6364,17 +6364,19 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 4,
+      "fallback_branches": 7,
       "file": "lib/ofh/serdes/ofh_uplane_message_decoder_impl.cpp",
-      "lines": 538,
+      "lines": 568,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "47bc53541ef9d0ed47b8d31da96e0dd955056c58783af690269f842b99ce0a85",
+      "sha256": "d753b62bde2abdc038a2980b408e1b89aa7a69cb20c9c4ef46330d4e165e8215",
       "zig_calls": [
+        "srsran_ofh_zig_uplane_compr_length_present",
         "srsran_ofh_zig_uplane_decode_header",
         "srsran_ofh_zig_uplane_decode_section_header",
         "srsran_ofh_zig_uplane_decoded_header",
         "srsran_ofh_zig_uplane_peek_filter_index",
         "srsran_ofh_zig_uplane_peek_slot_symbol",
+        "srsran_ofh_zig_uplane_prb_iq_data_size",
         "srsran_ofh_zig_uplane_section_header"
       ],
       "zig_macros": [
