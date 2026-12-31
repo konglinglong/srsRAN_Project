@@ -227,6 +227,104 @@ int32_t srsran_apps_zig_validate_cu_up_config(const srsran_apps_zig_cu_up_valida
 /* Split 6 O-DU low configuration validation. */
 int32_t srsran_apps_zig_validate_split6_o_du_low_config(uint32_t is_ru_sdr, uint32_t is_zmq_driver);
 
+/* CU-CP AMF configuration validation. */
+typedef struct {
+    const char* ip_addr;
+    uint32_t    ip_addr_len;
+    uint32_t    tas_offset;
+    uint32_t    nof_tas;
+} srsran_apps_zig_cu_cp_amf_item_params;
+
+typedef struct {
+    uint32_t tac;
+    uint32_t plmns_offset;
+    uint32_t nof_plmns;
+} srsran_apps_zig_cu_cp_amf_ta_params;
+
+typedef struct {
+    const char* plmn_id;
+    uint32_t    plmn_id_len;
+    uint32_t    nof_slices;
+} srsran_apps_zig_cu_cp_amf_plmn_params;
+
+typedef struct {
+    const srsran_apps_zig_cu_cp_amf_item_params* amfs;
+    uint32_t                                    nof_amfs;
+    const srsran_apps_zig_cu_cp_amf_ta_params*   tas;
+    uint32_t                                    nof_tas;
+    const srsran_apps_zig_cu_cp_amf_plmn_params* plmns;
+    uint32_t                                    nof_plmns;
+} srsran_apps_zig_cu_cp_amf_validate_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t amf_index;
+    uint32_t ta_index;
+    uint32_t plmn_index;
+} srsran_apps_zig_cu_cp_amf_validate_result;
+
+int32_t srsran_apps_zig_validate_cu_cp_amf_config(const srsran_apps_zig_cu_cp_amf_validate_params* params,
+                                                  srsran_apps_zig_cu_cp_amf_validate_result*      result);
+
+/* CU-CP mobility configuration validation. */
+typedef struct {
+    uint32_t    report_cfg_id;
+    const char* report_type;
+    uint32_t    report_type_len;
+    uint32_t    has_event_triggered;
+    const char* event_triggered;
+    uint32_t    event_triggered_len;
+    uint32_t    has_meas_trigger_quantity;
+    uint32_t    has_threshold_db;
+    uint32_t    has_threshold_2_db;
+    uint32_t    has_offset_db;
+    uint32_t    has_hysteresis;
+    uint32_t    has_time_to_trigger;
+} srsran_apps_zig_cu_cp_report_params;
+
+typedef struct {
+    uint64_t nr_cell_id;
+    uint32_t has_ssb_period;
+    uint32_t ssb_period;
+    uint32_t has_ssb_offset;
+    uint32_t ssb_offset;
+    uint32_t has_periodic_report_cfg_id;
+    uint32_t periodic_report_cfg_id;
+    uint32_t is_external;
+    uint32_t optional_present_mask;
+    uint32_t neighbors_offset;
+    uint32_t nof_neighbors;
+} srsran_apps_zig_cu_cp_cell_params;
+
+typedef struct {
+    uint64_t nr_cell_id;
+    uint32_t report_ids_offset;
+    uint32_t nof_report_ids;
+} srsran_apps_zig_cu_cp_neighbor_params;
+
+typedef struct {
+    const srsran_apps_zig_cu_cp_report_params*   reports;
+    uint32_t                                     nof_reports;
+    const srsran_apps_zig_cu_cp_cell_params*     cells;
+    uint32_t                                     nof_cells;
+    const srsran_apps_zig_cu_cp_neighbor_params* neighbors;
+    uint32_t                                     nof_neighbors;
+    const uint32_t*                              neighbor_report_ids;
+    uint32_t                                     nof_neighbor_report_ids;
+} srsran_apps_zig_cu_cp_mobility_validate_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t report_index;
+    uint32_t cell_index;
+    uint32_t neighbor_index;
+    uint32_t report_cfg_id;
+} srsran_apps_zig_cu_cp_mobility_validate_result;
+
+int32_t srsran_apps_zig_validate_cu_cp_mobility_config(
+    const srsran_apps_zig_cu_cp_mobility_validate_params* params,
+    srsran_apps_zig_cu_cp_mobility_validate_result*      result);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 

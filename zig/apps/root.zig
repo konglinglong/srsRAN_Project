@@ -927,6 +927,404 @@ pub export fn srsran_apps_zig_validate_split6_o_du_low_config(
 }
 
 // ---------------------------------------------------------------------------
+// CU-CP AMF and mobility configuration validation
+// ---------------------------------------------------------------------------
+
+pub const CuCpAmfItemParams = extern struct {
+    ip_addr: ?[*]const u8,
+    ip_addr_len: u32,
+    tas_offset: u32,
+    nof_tas: u32,
+};
+
+pub const CuCpAmfTaParams = extern struct {
+    tac: u32,
+    plmns_offset: u32,
+    nof_plmns: u32,
+};
+
+pub const CuCpAmfPlmnParams = extern struct {
+    plmn_id: ?[*]const u8,
+    plmn_id_len: u32,
+    nof_slices: u32,
+};
+
+pub const CuCpAmfValidateParams = extern struct {
+    amfs: ?[*]const CuCpAmfItemParams,
+    nof_amfs: u32,
+    tas: ?[*]const CuCpAmfTaParams,
+    nof_tas: u32,
+    plmns: ?[*]const CuCpAmfPlmnParams,
+    nof_plmns: u32,
+};
+
+pub const CuCpAmfValidateResult = extern struct {
+    code: u32,
+    amf_index: u32,
+    ta_index: u32,
+    plmn_index: u32,
+};
+
+fn checkBounds(offset: u32, count: u32, total: u32) bool {
+    return @as(u64, offset) + @as(u64, count) <= @as(u64, total);
+}
+
+fn plmnEqual(a: CuCpAmfPlmnParams, b: CuCpAmfPlmnParams) bool {
+    const a_slice = sliceOrNull(a.plmn_id, a.plmn_id_len) orelse return false;
+    const b_slice = sliceOrNull(b.plmn_id, b.plmn_id_len) orelse return false;
+    return std.mem.eql(u8, a_slice, b_slice);
+}
+
+pub export fn srsran_apps_zig_validate_cu_cp_amf_config(
+    params: ?*const CuCpAmfValidateParams,
+    result: ?*CuCpAmfValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0, .amf_index = 0, .ta_index = 0, .plmn_index = 0 };
+    if (p.nof_amfs != 0 and p.amfs == null) {
+        out.code = 255;
+        return 0;
+    }
+    if (p.nof_tas != 0 and p.tas == null) {
+        out.code = 255;
+        return 0;
+    }
+    if (p.nof_plmns != 0 and p.plmns == null) {
+        out.code = 255;
+        return 0;
+    }
+    const amfs: []const CuCpAmfItemParams = if (p.nof_amfs == 0) &.{} else p.amfs.?[0..p.nof_amfs];
+    const tas: []const CuCpAmfTaParams = if (p.nof_tas == 0) &.{} else p.tas.?[0..p.nof_tas];
+    const plmns: []const CuCpAmfPlmnParams = if (p.nof_plmns == 0) &.{} else p.plmns.?[0..p.nof_plmns];
+
+    for (amfs, 0..) |amf, amf_idx| {
+        const ip = sliceOrNull(amf.ip_addr, amf.ip_addr_len) orelse {
+            out.code = 255;
+            return 0;
+        };
+        if (ip.len == 0) {
+            out.code = 1;
+            out.amf_index = @intCast(amf_idx);
+            return 0;
+        }
+        if (!checkBounds(amf.tas_offset, amf.nof_tas, p.nof_tas)) {
+            out.code = 255;
+            return 0;
+        }
+        const amf_tas = tas[amf.tas_offset .. amf.tas_offset + amf.nof_tas];
+
+        if (amf_tas.len > 1) {
+            for (amf_tas, 0..) |outer_ta, outer_idx| {
+                if (!checkBounds(outer_ta.plmns_offset, outer_ta.nof_plmns, p.nof_plmns)) {
+                    out.code = 255;
+                    return 0;
+                }
+                const outer_plmns = plmns[outer_ta.plmns_offset .. outer_ta.plmns_offset + outer_ta.nof_plmns];
+                var inner_idx = outer_idx + 1;
+                while (inner_idx < amf_tas.len) : (inner_idx += 1) {
+                    const inner_ta = amf_tas[inner_idx];
+                    if (!checkBounds(inner_ta.plmns_offset, inner_ta.nof_plmns, p.nof_plmns)) {
+                        out.code = 255;
+                        return 0;
+                    }
+                    if (outer_ta.tac == inner_ta.tac) {
+                        const inner_plmns = plmns[inner_ta.plmns_offset .. inner_ta.plmns_offset + inner_ta.nof_plmns];
+                        for (inner_plmns) |inner_plmn| {
+                            for (outer_plmns) |outer_plmn| {
+                                if (plmnEqual(outer_plmn, inner_plmn)) {
+                                    out.code = 2;
+                                    out.amf_index = @intCast(amf_idx);
+                                    return 0;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        for (amf_tas, 0..) |ta, ta_idx| {
+            if (!checkBounds(ta.plmns_offset, ta.nof_plmns, p.nof_plmns)) {
+                out.code = 255;
+                return 0;
+            }
+            var plmn_idx: u32 = 0;
+            while (plmn_idx < ta.nof_plmns) : (plmn_idx += 1) {
+                const cur = plmns[ta.plmns_offset + plmn_idx];
+                const cur_id = sliceOrNull(cur.plmn_id, cur.plmn_id_len) orelse {
+                    out.code = 255;
+                    return 0;
+                };
+                const cur_global_idx = ta.plmns_offset + plmn_idx;
+                var prev_idx: u32 = 0;
+                while (prev_idx < cur_global_idx) : (prev_idx += 1) {
+                    const prev = plmns[prev_idx];
+                    const prev_id = sliceOrNull(prev.plmn_id, prev.plmn_id_len) orelse {
+                        out.code = 255;
+                        return 0;
+                    };
+                    if (std.mem.eql(u8, cur_id, prev_id)) {
+                        out.code = 3;
+                        out.amf_index = @intCast(amf_idx);
+                        out.ta_index = @intCast(ta_idx);
+                        out.plmn_index = plmn_idx;
+                        return 0;
+                    }
+                }
+                if (cur.nof_slices == 0) {
+                    out.code = 4;
+                    out.amf_index = @intCast(amf_idx);
+                    out.ta_index = @intCast(ta_idx);
+                    out.plmn_index = plmn_idx;
+                    return 0;
+                }
+            }
+        }
+    }
+    return 1;
+}
+
+pub const CuCpReportParams = extern struct {
+    report_cfg_id: u32,
+    report_type: ?[*]const u8,
+    report_type_len: u32,
+    has_event_triggered: u32,
+    event_triggered: ?[*]const u8,
+    event_triggered_len: u32,
+    has_meas_trigger_quantity: u32,
+    has_threshold_db: u32,
+    has_threshold_2_db: u32,
+    has_offset_db: u32,
+    has_hysteresis: u32,
+    has_time_to_trigger: u32,
+};
+
+pub const CuCpCellParams = extern struct {
+    nr_cell_id: u64,
+    has_ssb_period: u32,
+    ssb_period: u32,
+    has_ssb_offset: u32,
+    ssb_offset: u32,
+    has_periodic_report_cfg_id: u32,
+    periodic_report_cfg_id: u32,
+    is_external: u32,
+    optional_present_mask: u32,
+    neighbors_offset: u32,
+    nof_neighbors: u32,
+};
+
+pub const CuCpNeighborParams = extern struct {
+    nr_cell_id: u64,
+    report_ids_offset: u32,
+    nof_report_ids: u32,
+};
+
+pub const CuCpMobilityValidateParams = extern struct {
+    reports: ?[*]const CuCpReportParams,
+    nof_reports: u32,
+    cells: ?[*]const CuCpCellParams,
+    nof_cells: u32,
+    neighbors: ?[*]const CuCpNeighborParams,
+    nof_neighbors: u32,
+    neighbor_report_ids: ?[*]const u32,
+    nof_neighbor_report_ids: u32,
+};
+
+pub const CuCpMobilityValidateResult = extern struct {
+    code: u32,
+    report_index: u32,
+    cell_index: u32,
+    neighbor_index: u32,
+    report_cfg_id: u32,
+};
+
+fn findReportType(reports: []const CuCpReportParams, id: u32) ?[]const u8 {
+    for (reports) |report| {
+        if (report.report_cfg_id == id) {
+            return sliceOrNull(report.report_type, report.report_type_len);
+        }
+    }
+    return null;
+}
+
+pub export fn srsran_apps_zig_validate_cu_cp_mobility_config(
+    params: ?*const CuCpMobilityValidateParams,
+    result: ?*CuCpMobilityValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0, .report_index = 0, .cell_index = 0, .neighbor_index = 0, .report_cfg_id = 0 };
+    if (p.nof_reports != 0 and p.reports == null) {
+        out.code = 255;
+        return 0;
+    }
+    if (p.nof_cells != 0 and p.cells == null) {
+        out.code = 255;
+        return 0;
+    }
+    if (p.nof_neighbors != 0 and p.neighbors == null) {
+        out.code = 255;
+        return 0;
+    }
+    if (p.nof_neighbor_report_ids != 0 and p.neighbor_report_ids == null) {
+        out.code = 255;
+        return 0;
+    }
+    const reports: []const CuCpReportParams = if (p.nof_reports == 0) &.{} else p.reports.?[0..p.nof_reports];
+    const cells: []const CuCpCellParams = if (p.nof_cells == 0) &.{} else p.cells.?[0..p.nof_cells];
+    const neighbors: []const CuCpNeighborParams = if (p.nof_neighbors == 0) &.{} else p.neighbors.?[0..p.nof_neighbors];
+    const neighbor_report_ids: []const u32 = if (p.nof_neighbor_report_ids == 0) &.{} else p.neighbor_report_ids.?[0..p.nof_neighbor_report_ids];
+
+    for (reports, 0..) |report, idx| {
+        var prev_idx: usize = 0;
+        while (prev_idx < idx) : (prev_idx += 1) {
+            if (reports[prev_idx].report_cfg_id == report.report_cfg_id) {
+                out.code = 1;
+                out.report_index = @intCast(idx);
+                return 0;
+            }
+        }
+        const report_type = sliceOrNull(report.report_type, report.report_type_len) orelse {
+            out.code = 255;
+            return 0;
+        };
+        if (std.mem.eql(u8, report_type, "event_triggered")) {
+            if (report.has_event_triggered == 0) {
+                out.code = 2;
+                out.report_index = @intCast(idx);
+                return 0;
+            }
+            const event_type = sliceOrNull(report.event_triggered, report.event_triggered_len) orelse {
+                out.code = 255;
+                return 0;
+            };
+            if (std.mem.eql(u8, event_type, "a1") or std.mem.eql(u8, event_type, "a2") or
+                std.mem.eql(u8, event_type, "a4"))
+            {
+                if (report.has_meas_trigger_quantity == 0 or report.has_threshold_db == 0 or
+                    report.has_hysteresis == 0 or report.has_time_to_trigger == 0)
+                {
+                    out.code = 3;
+                    out.report_index = @intCast(idx);
+                    return 0;
+                }
+            }
+            if (std.mem.eql(u8, event_type, "a3") or std.mem.eql(u8, event_type, "a6")) {
+                if (report.has_meas_trigger_quantity == 0 or report.has_offset_db == 0 or
+                    report.has_hysteresis == 0 or report.has_time_to_trigger == 0)
+                {
+                    out.code = 4;
+                    out.report_index = @intCast(idx);
+                    return 0;
+                }
+            }
+            if (std.mem.eql(u8, event_type, "a5")) {
+                if (report.has_meas_trigger_quantity == 0 or report.has_threshold_db == 0 or
+                    report.has_threshold_2_db == 0 or report.has_hysteresis == 0 or
+                    report.has_time_to_trigger == 0)
+                {
+                    out.code = 5;
+                    out.report_index = @intCast(idx);
+                    return 0;
+                }
+            }
+        }
+    }
+
+    for (cells, 0..) |cell, cell_idx| {
+        var prev_cell: usize = 0;
+        while (prev_cell < cell_idx) : (prev_cell += 1) {
+            if (cells[prev_cell].nr_cell_id == cell.nr_cell_id) {
+                out.code = 6;
+                out.cell_index = @intCast(cell_idx);
+                return 0;
+            }
+        }
+        if (cell.has_ssb_period != 0 and cell.has_ssb_offset != 0 and cell.ssb_offset >= cell.ssb_period) {
+            out.code = 7;
+            out.cell_index = @intCast(cell_idx);
+            return 0;
+        }
+        if (cell.has_periodic_report_cfg_id != 0) {
+            const report_type = findReportType(reports, cell.periodic_report_cfg_id) orelse {
+                out.code = 8;
+                out.cell_index = @intCast(cell_idx);
+                out.report_cfg_id = cell.periodic_report_cfg_id;
+                return 0;
+            };
+            if (!std.mem.eql(u8, report_type, "periodical")) {
+                out.code = 9;
+                out.cell_index = @intCast(cell_idx);
+                out.report_cfg_id = cell.periodic_report_cfg_id;
+                return 0;
+            }
+        }
+        if (cell.is_external != 0) {
+            if ((cell.optional_present_mask & 0xFF) != 0xFF) {
+                out.code = 10;
+                out.cell_index = @intCast(cell_idx);
+                return 0;
+            }
+        } else {
+            if ((cell.optional_present_mask & 0xFE) != 0) {
+                out.code = 11;
+                out.cell_index = @intCast(cell_idx);
+                return 0;
+            }
+        }
+        if (!checkBounds(cell.neighbors_offset, cell.nof_neighbors, p.nof_neighbors)) {
+            out.code = 255;
+            return 0;
+        }
+        const cell_neighbors = neighbors[cell.neighbors_offset .. cell.neighbors_offset + cell.nof_neighbors];
+        for (cell_neighbors, 0..) |neighbor, neighbor_idx| {
+            if (!checkBounds(neighbor.report_ids_offset, neighbor.nof_report_ids, p.nof_neighbor_report_ids)) {
+                out.code = 255;
+                return 0;
+            }
+            const report_ids = neighbor_report_ids[neighbor.report_ids_offset .. neighbor.report_ids_offset + neighbor.nof_report_ids];
+            for (report_ids) |report_id| {
+                const report_type = findReportType(reports, report_id) orelse {
+                    out.code = 12;
+                    out.cell_index = @intCast(cell_idx);
+                    out.neighbor_index = @intCast(neighbor_idx);
+                    out.report_cfg_id = report_id;
+                    return 0;
+                };
+                if (std.mem.eql(u8, report_type, "periodical")) {
+                    out.code = 13;
+                    out.cell_index = @intCast(cell_idx);
+                    out.neighbor_index = @intCast(neighbor_idx);
+                    out.report_cfg_id = report_id;
+                    return 0;
+                }
+            }
+        }
+    }
+
+    for (cells, 0..) |cell, cell_idx| {
+        const cell_neighbors = neighbors[cell.neighbors_offset .. cell.neighbors_offset + cell.nof_neighbors];
+        for (cell_neighbors, 0..) |neighbor, neighbor_idx| {
+            var found = false;
+            for (cells) |candidate| {
+                if (candidate.nr_cell_id == neighbor.nr_cell_id) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                out.code = 14;
+                out.cell_index = @intCast(cell_idx);
+                out.neighbor_index = @intCast(neighbor_idx);
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

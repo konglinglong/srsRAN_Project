@@ -499,3 +499,230 @@ test "M11 Split 6 O-DU low configuration validation" {
     try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_split6_o_du_low_config(1, 1));
     try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_split6_o_du_low_config(0, 0));
 }
+
+test "M11 CU-CP AMF configuration validation" {
+    var amfs = [_]apps.CuCpAmfItemParams{
+        .{ .ip_addr = "127.0.0.1", .ip_addr_len = 9, .tas_offset = 0, .nof_tas = 1 },
+    };
+    var tas = [_]apps.CuCpAmfTaParams{
+        .{ .tac = 7, .plmns_offset = 0, .nof_plmns = 1 },
+    };
+    var plmns = [_]apps.CuCpAmfPlmnParams{
+        .{ .plmn_id = "00101", .plmn_id_len = 5, .nof_slices = 1 },
+    };
+    var params = apps.CuCpAmfValidateParams{
+        .amfs = &amfs,
+        .nof_amfs = 1,
+        .tas = &tas,
+        .nof_tas = 1,
+        .plmns = &plmns,
+        .nof_plmns = 1,
+    };
+    var result: apps.CuCpAmfValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_cu_cp_amf_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 0), result.code);
+
+    // Empty AMF address.
+    amfs[0].ip_addr_len = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_amf_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 1), result.code);
+    amfs[0].ip_addr_len = 9;
+
+    // Empty TAI slice support list.
+    plmns[0].nof_slices = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_amf_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 4), result.code);
+    try std.testing.expectEqual(@as(u32, 0), result.plmn_index);
+    plmns[0].nof_slices = 1;
+
+    // Duplicate PLMN across tracking areas within one AMF.
+    var tas2 = [_]apps.CuCpAmfTaParams{
+        .{ .tac = 7, .plmns_offset = 0, .nof_plmns = 1 },
+        .{ .tac = 7, .plmns_offset = 0, .nof_plmns = 1 },
+    };
+    var plmns1 = [_]apps.CuCpAmfPlmnParams{
+        .{ .plmn_id = "00101", .plmn_id_len = 5, .nof_slices = 1 },
+    };
+    var params_tas = apps.CuCpAmfValidateParams{
+        .amfs = &amfs,
+        .nof_amfs = 1,
+        .tas = &tas2,
+        .nof_tas = 2,
+        .plmns = &plmns1,
+        .nof_plmns = 1,
+    };
+    amfs[0].nof_tas = 2;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_amf_config(&params_tas, &result));
+    try std.testing.expectEqual(@as(u32, 2), result.code);
+    amfs[0].nof_tas = 1;
+
+    // Duplicate PLMN across AMFs.
+    var amfs2 = [_]apps.CuCpAmfItemParams{
+        .{ .ip_addr = "127.0.0.1", .ip_addr_len = 9, .tas_offset = 0, .nof_tas = 1 },
+        .{ .ip_addr = "127.0.0.2", .ip_addr_len = 9, .tas_offset = 1, .nof_tas = 1 },
+    };
+    var tas_global = [_]apps.CuCpAmfTaParams{
+        .{ .tac = 7, .plmns_offset = 0, .nof_plmns = 1 },
+        .{ .tac = 8, .plmns_offset = 1, .nof_plmns = 1 },
+    };
+    var plmns_global = [_]apps.CuCpAmfPlmnParams{
+        .{ .plmn_id = "00101", .plmn_id_len = 5, .nof_slices = 1 },
+        .{ .plmn_id = "00101", .plmn_id_len = 5, .nof_slices = 1 },
+    };
+    var params_global = apps.CuCpAmfValidateParams{
+        .amfs = &amfs2,
+        .nof_amfs = 2,
+        .tas = &tas_global,
+        .nof_tas = 2,
+        .plmns = &plmns_global,
+        .nof_plmns = 2,
+    };
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_amf_config(&params_global, &result));
+    try std.testing.expectEqual(@as(u32, 3), result.code);
+    try std.testing.expectEqual(@as(u32, 1), result.amf_index);
+
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_amf_config(null, &result));
+}
+
+test "M11 CU-CP mobility configuration validation" {
+    var reports = [_]apps.CuCpReportParams{
+        .{
+            .report_cfg_id = 1,
+            .report_type = "event_triggered",
+            .report_type_len = 15,
+            .has_event_triggered = 1,
+            .event_triggered = "a1",
+            .event_triggered_len = 2,
+            .has_meas_trigger_quantity = 1,
+            .has_threshold_db = 1,
+            .has_threshold_2_db = 0,
+            .has_offset_db = 0,
+            .has_hysteresis = 1,
+            .has_time_to_trigger = 1,
+        },
+        .{
+            .report_cfg_id = 2,
+            .report_type = "periodical",
+            .report_type_len = 10,
+            .has_event_triggered = 0,
+            .event_triggered = null,
+            .event_triggered_len = 0,
+            .has_meas_trigger_quantity = 0,
+            .has_threshold_db = 0,
+            .has_threshold_2_db = 0,
+            .has_offset_db = 0,
+            .has_hysteresis = 0,
+            .has_time_to_trigger = 0,
+        },
+    };
+    var neighbors = [_]apps.CuCpNeighborParams{
+        .{ .nr_cell_id = 2, .report_ids_offset = 0, .nof_report_ids = 1 },
+    };
+    var neighbor_report_ids = [_]u32{1};
+    var cells = [_]apps.CuCpCellParams{
+        .{
+            .nr_cell_id = 1,
+            .has_ssb_period = 1,
+            .ssb_period = 20,
+            .has_ssb_offset = 1,
+            .ssb_offset = 1,
+            .has_periodic_report_cfg_id = 1,
+            .periodic_report_cfg_id = 2,
+            .is_external = 0,
+            .optional_present_mask = 0,
+            .neighbors_offset = 0,
+            .nof_neighbors = 1,
+        },
+        .{
+            .nr_cell_id = 2,
+            .has_ssb_period = 0,
+            .ssb_period = 0,
+            .has_ssb_offset = 0,
+            .ssb_offset = 0,
+            .has_periodic_report_cfg_id = 0,
+            .periodic_report_cfg_id = 0,
+            .is_external = 0,
+            .optional_present_mask = 0,
+            .neighbors_offset = 0,
+            .nof_neighbors = 0,
+        },
+    };
+    var params = apps.CuCpMobilityValidateParams{
+        .reports = &reports,
+        .nof_reports = reports.len,
+        .cells = &cells,
+        .nof_cells = cells.len,
+        .neighbors = &neighbors,
+        .nof_neighbors = neighbors.len,
+        .neighbor_report_ids = &neighbor_report_ids,
+        .nof_neighbor_report_ids = neighbor_report_ids.len,
+    };
+    var result: apps.CuCpMobilityValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_cu_cp_mobility_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 0), result.code);
+
+    // Duplicate report config id.
+    reports[1].report_cfg_id = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_mobility_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 1), result.code);
+    reports[1].report_cfg_id = 2;
+
+    // Event-triggered report validations.
+    reports[0].has_event_triggered = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_mobility_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 2), result.code);
+    reports[0].has_event_triggered = 1;
+    reports[0].has_threshold_db = 0;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_mobility_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 3), result.code);
+    reports[0].has_threshold_db = 1;
+    reports[0].event_triggered = "a3";
+    reports[0].event_triggered_len = 2;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_mobility_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 4), result.code);
+    reports[0].event_triggered = "a5";
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_mobility_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 5), result.code);
+    reports[0].event_triggered = "a1";
+
+    // Duplicate cell and SSB offset checks.
+    cells[1].nr_cell_id = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_mobility_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 6), result.code);
+    cells[1].nr_cell_id = 2;
+    cells[0].ssb_offset = 20;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_mobility_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 7), result.code);
+    cells[0].ssb_offset = 1;
+
+    // Periodic report must reference a periodical report config.
+    cells[0].periodic_report_cfg_id = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_mobility_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 9), result.code);
+    cells[0].periodic_report_cfg_id = 2;
+
+    // External/local optional-field masks.
+    cells[0].is_external = 1;
+    cells[0].optional_present_mask = 0x7F;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_mobility_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 10), result.code);
+    cells[0].optional_present_mask = 0xFF;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_cu_cp_mobility_config(&params, &result));
+    cells[0].is_external = 0;
+    cells[0].optional_present_mask = 0x02;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_mobility_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 11), result.code);
+    cells[0].optional_present_mask = 0x01;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_cu_cp_mobility_config(&params, &result));
+    cells[0].optional_present_mask = 0;
+
+    // Neighbor periodic report and completeness checks.
+    neighbor_report_ids[0] = 2;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_mobility_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 13), result.code);
+    neighbor_report_ids[0] = 1;
+    neighbors[0].nr_cell_id = 3;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_cu_cp_mobility_config(&params, &result));
+    try std.testing.expectEqual(@as(u32, 14), result.code);
+    try std.testing.expectEqual(@as(u32, 0), result.neighbor_index);
+}

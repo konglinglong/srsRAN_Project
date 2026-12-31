@@ -31,8 +31,178 @@
 #ifdef SRSRAN_USE_ZIG_CONFIG
 #include "srsran/zig/config.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#include <vector>
+#endif
 
 using namespace srsran;
+
+#ifdef SRSRAN_USE_ZIG_APPS
+
+static uint32_t cu_cp_cell_optional_mask(const cu_cp_unit_cell_config_item& cell)
+{
+  uint32_t mask = 0;
+  if (cell.gnb_id_bit_length.has_value()) {
+    mask |= 1U << 0;
+  }
+  if (cell.pci.has_value()) {
+    mask |= 1U << 1;
+  }
+  if (cell.band.has_value()) {
+    mask |= 1U << 2;
+  }
+  if (cell.ssb_arfcn.has_value()) {
+    mask |= 1U << 3;
+  }
+  if (cell.ssb_scs.has_value()) {
+    mask |= 1U << 4;
+  }
+  if (cell.ssb_period.has_value()) {
+    mask |= 1U << 5;
+  }
+  if (cell.ssb_offset.has_value()) {
+    mask |= 1U << 6;
+  }
+  if (cell.ssb_duration.has_value()) {
+    mask |= 1U << 7;
+  }
+  return mask;
+}
+
+static bool validate_mobility_appconfig(gnb_id_t gnb_id, const cu_cp_unit_mobility_config& config)
+{
+  std::vector<srsran_apps_zig_cu_cp_report_params> reports;
+  reports.reserve(config.report_configs.size());
+  for (const auto& report : config.report_configs) {
+    srsran_apps_zig_cu_cp_report_params params{};
+    params.report_cfg_id          = report.report_cfg_id;
+    params.report_type            = report.report_type.data();
+    params.report_type_len        = static_cast<uint32_t>(report.report_type.size());
+    params.has_event_triggered    = report.event_triggered_report_type.has_value() ? 1U : 0U;
+    if (report.event_triggered_report_type.has_value()) {
+      params.event_triggered     = report.event_triggered_report_type->data();
+      params.event_triggered_len = static_cast<uint32_t>(report.event_triggered_report_type->size());
+    }
+    params.has_meas_trigger_quantity = report.meas_trigger_quantity.has_value() ? 1U : 0U;
+    params.has_threshold_db          = report.meas_trigger_quantity_threshold_db.has_value() ? 1U : 0U;
+    params.has_threshold_2_db        = report.meas_trigger_quantity_threshold_2_db.has_value() ? 1U : 0U;
+    params.has_offset_db             = report.meas_trigger_quantity_offset_db.has_value() ? 1U : 0U;
+    params.has_hysteresis            = report.hysteresis_db.has_value() ? 1U : 0U;
+    params.has_time_to_trigger       = report.time_to_trigger_ms.has_value() ? 1U : 0U;
+    reports.push_back(params);
+  }
+
+  std::vector<srsran_apps_zig_cu_cp_cell_params>     cells;
+  std::vector<srsran_apps_zig_cu_cp_neighbor_params> neighbors;
+  std::vector<uint32_t>                              neighbor_report_ids;
+  cells.reserve(config.cells.size());
+  for (const auto& cell : config.cells) {
+    nr_cell_identity nci = nr_cell_identity::create(cell.nr_cell_id).value();
+
+    srsran_apps_zig_cu_cp_cell_params params{};
+    params.nr_cell_id              = cell.nr_cell_id;
+    params.has_ssb_period          = cell.ssb_period.has_value() ? 1U : 0U;
+    params.ssb_period              = cell.ssb_period.value_or(0);
+    params.has_ssb_offset          = cell.ssb_offset.has_value() ? 1U : 0U;
+    params.ssb_offset              = cell.ssb_offset.value_or(0);
+    params.has_periodic_report_cfg_id = cell.periodic_report_cfg_id.has_value() ? 1U : 0U;
+    params.periodic_report_cfg_id  = cell.periodic_report_cfg_id.value_or(0);
+    params.is_external             = nci.gnb_id(gnb_id.bit_length) != gnb_id ? 1U : 0U;
+    params.optional_present_mask   = cu_cp_cell_optional_mask(cell);
+    params.neighbors_offset        = static_cast<uint32_t>(neighbors.size());
+    params.nof_neighbors           = static_cast<uint32_t>(cell.ncells.size());
+    for (const auto& ncell : cell.ncells) {
+      srsran_apps_zig_cu_cp_neighbor_params neighbor{};
+      neighbor.nr_cell_id        = ncell.nr_cell_id;
+      neighbor.report_ids_offset = static_cast<uint32_t>(neighbor_report_ids.size());
+      neighbor.nof_report_ids    = static_cast<uint32_t>(ncell.report_cfg_ids.size());
+      for (uint64_t report_id : ncell.report_cfg_ids) {
+        neighbor_report_ids.push_back(static_cast<uint32_t>(report_id));
+      }
+      neighbors.push_back(neighbor);
+    }
+    cells.push_back(params);
+  }
+
+  srsran_apps_zig_cu_cp_mobility_validate_params params{};
+  params.reports                 = reports.empty() ? nullptr : reports.data();
+  params.nof_reports             = static_cast<uint32_t>(reports.size());
+  params.cells                   = cells.empty() ? nullptr : cells.data();
+  params.nof_cells               = static_cast<uint32_t>(cells.size());
+  params.neighbors               = neighbors.empty() ? nullptr : neighbors.data();
+  params.nof_neighbors           = static_cast<uint32_t>(neighbors.size());
+  params.neighbor_report_ids     = neighbor_report_ids.empty() ? nullptr : neighbor_report_ids.data();
+  params.nof_neighbor_report_ids = static_cast<uint32_t>(neighbor_report_ids.size());
+
+  srsran_apps_zig_cu_cp_mobility_validate_result result{};
+  if (srsran_apps_zig_validate_cu_cp_mobility_config(&params, &result) != 0) {
+    return true;
+  }
+
+  switch (result.code) {
+    case 1:
+      fmt::print("Report config ids must be unique\n");
+      return false;
+    case 2:
+      fmt::print("Invalid CU-CP configuration. If report type is set to \"event_triggered\" then "
+                 "\"event_triggered_report_type\" must be set\n");
+      return false;
+    case 3:
+      fmt::print("Invalid event A1/A2/A4 measurement report configuration.\n");
+      return false;
+    case 4:
+      fmt::print("Invalid event A3/A6 measurement report configuration.\n");
+      return false;
+    case 5:
+      fmt::print("Invalid event A5 measurement report configuration.\n");
+      return false;
+    case 6:
+      fmt::print("Cells must be unique ({:#x} already present)\n", config.cells[result.cell_index].nr_cell_id);
+      return false;
+    case 7:
+      fmt::print("ssb_offset must be smaller than ssb_period\n");
+      return false;
+    case 8: {
+      const auto& cell = config.cells[result.cell_index];
+      fmt::print("cell={:#x}: report_config_id={} already configured for this cell)\n",
+                 cell.nr_cell_id,
+                 cell.periodic_report_cfg_id.value());
+      return false;
+    }
+    case 9:
+      fmt::print("For the serving cell only periodic reports are allowed\n");
+      return false;
+    case 10:
+      fmt::print("cell={:#x}: For external cells, the gnb_id_bit_length, pci, band, ssb_arfcn, ssb_scs, ssb_period, "
+                 "ssb_offset and ssb_duration must be configured in the mobility config\n",
+                 config.cells[result.cell_index].nr_cell_id);
+      return false;
+    case 11:
+      fmt::print("cell={:#x}: For cells managed by the CU-CP the gnb_id_bit_length, pci, band, ssb_arfcn, ssb_scs, "
+                 "ssb_period, ssb_offset and ssb_duration must not be configured in the mobility config\n",
+                 config.cells[result.cell_index].nr_cell_id);
+      return false;
+    case 12:
+      return false;
+    case 13:
+      fmt::print("cell={:#x}: For neighbor cells no periodic reports are allowed\n",
+                 config.cells[result.cell_index].nr_cell_id);
+      return false;
+    case 14: {
+      const auto& cell  = config.cells[result.cell_index];
+      const auto& ncell = cell.ncells[result.neighbor_index];
+      fmt::print("Neighbor cell config for nci={:#x} incomplete. No valid configuration for cell nci={:#x} found.\n",
+                 cell.nr_cell_id,
+                 ncell.nr_cell_id);
+      return false;
+    }
+    default:
+      return false;
+  }
+}
+
+#else
 
 static bool validate_mobility_appconfig(gnb_id_t gnb_id, const cu_cp_unit_mobility_config& config)
 {
@@ -166,6 +336,8 @@ static bool validate_mobility_appconfig(gnb_id_t gnb_id, const cu_cp_unit_mobili
 
   return true;
 }
+
+#endif
 
 /// Validates the given security configuration. Returns true on success, otherwise false.
 static bool validate_security_appconfig(const cu_cp_unit_security_config& config)
@@ -478,6 +650,81 @@ static bool validate_qos_appconfig(span<const cu_cp_unit_qos_config> config)
   return true;
 }
 
+#ifdef SRSRAN_USE_ZIG_APPS
+
+static bool validate_amf_appconfig(const cu_cp_unit_amf_config&                   amf_config,
+                                   const std::vector<cu_cp_unit_amf_config_item>& extra_amfs)
+{
+  std::vector<srsran_apps_zig_cu_cp_amf_item_params> amfs;
+  std::vector<srsran_apps_zig_cu_cp_amf_ta_params>   tas;
+  std::vector<srsran_apps_zig_cu_cp_amf_plmn_params> plmns;
+
+  auto append_amf = [&](const cu_cp_unit_amf_config_item& item) {
+    srsran_apps_zig_cu_cp_amf_item_params amf{};
+    amf.ip_addr     = item.ip_addr.data();
+    amf.ip_addr_len = static_cast<uint32_t>(item.ip_addr.size());
+    amf.tas_offset  = static_cast<uint32_t>(tas.size());
+    amf.nof_tas     = static_cast<uint32_t>(item.supported_tas.size());
+    amfs.push_back(amf);
+    for (const auto& ta : item.supported_tas) {
+      srsran_apps_zig_cu_cp_amf_ta_params ta_params{};
+      ta_params.tac          = ta.tac;
+      ta_params.plmns_offset = static_cast<uint32_t>(plmns.size());
+      ta_params.nof_plmns    = static_cast<uint32_t>(ta.plmn_list.size());
+      tas.push_back(ta_params);
+      for (const auto& plmn : ta.plmn_list) {
+        srsran_apps_zig_cu_cp_amf_plmn_params plmn_params{};
+        plmn_params.plmn_id     = plmn.plmn_id.data();
+        plmn_params.plmn_id_len = static_cast<uint32_t>(plmn.plmn_id.size());
+        plmn_params.nof_slices  = static_cast<uint32_t>(plmn.tai_slice_support_list.size());
+        plmns.push_back(plmn_params);
+      }
+    }
+  };
+
+  append_amf(amf_config.amf);
+  for (const auto& extra : extra_amfs) {
+    append_amf(extra);
+  }
+
+  srsran_apps_zig_cu_cp_amf_validate_params params{};
+  params.amfs      = amfs.empty() ? nullptr : amfs.data();
+  params.nof_amfs  = static_cast<uint32_t>(amfs.size());
+  params.tas       = tas.empty() ? nullptr : tas.data();
+  params.nof_tas   = static_cast<uint32_t>(tas.size());
+  params.plmns     = plmns.empty() ? nullptr : plmns.data();
+  params.nof_plmns = static_cast<uint32_t>(plmns.size());
+
+  srsran_apps_zig_cu_cp_amf_validate_result result{};
+  if (srsran_apps_zig_validate_cu_cp_amf_config(&params, &result) != 0) {
+    return true;
+  }
+
+  switch (result.code) {
+    case 1:
+      return false;
+    case 2:
+      fmt::print("Supported tracking areas of a AMF must be unique\n");
+      return false;
+    case 3:
+    case 4: {
+      const auto& amf_item = amfs[result.amf_index];
+      const auto& ta       = tas[amf_item.tas_offset + result.ta_index];
+      const auto& plmn     = plmns[ta.plmns_offset + result.plmn_index];
+      if (result.code == 3) {
+        fmt::print("PLMN={} is already supported by another AMF\n", plmn.plmn_id);
+      } else {
+        fmt::print("TAI slice support list for PLMN={} and TAC={} is empty\n", plmn.plmn_id, ta.tac);
+      }
+      return false;
+    }
+    default:
+      return false;
+  }
+}
+
+#else
+
 /// Validates the given AMF configuration. Returns true on success, otherwise false.
 static bool validate_amf_appconfig(const cu_cp_unit_amf_config&                   amf_config,
                                    const std::vector<cu_cp_unit_amf_config_item>& extra_amfs)
@@ -536,6 +783,8 @@ static bool validate_amf_appconfig(const cu_cp_unit_amf_config&                 
 
   return true;
 }
+
+#endif
 
 /// Validates the given CU-CP configuration. Returns true on success, otherwise false.
 static bool validate_cu_cp_appconfig(const gnb_id_t gnb_id, const cu_cp_unit_config& config)
