@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 #include "srsran/ran/resource_block.h"
 
 using namespace srsran;
@@ -78,6 +81,11 @@ generate_section1_control_parameters(const data_flow_cplane_type_1_context& cont
 /// Converts PRACH subcarrier spacing numerology to O-RAN specific value.
 static cplane_scs cplane_convert_scs(prach_subcarrier_spacing scs)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  const int32_t value = srsran_ofh_zig_cplane_prach_scs_convert(static_cast<uint32_t>(scs));
+  srsran_assert(value >= 0, "Zig OFH PRACH SCS conversion failed");
+  return static_cast<cplane_scs>(value);
+#else
   switch (scs) {
     case prach_subcarrier_spacing::kHz1_25:
       return cplane_scs::kHz1_25;
@@ -86,6 +94,7 @@ static cplane_scs cplane_convert_scs(prach_subcarrier_spacing scs)
     default:
       return static_cast<cplane_scs>(to_numerology_value(scs));
   }
+#endif
 }
 
 /// \brief Generates and returns the downlink Open Fronthaul control parameters of section type 3
@@ -114,6 +123,10 @@ generate_prach_control_parameters(const data_flow_cplane_scheduling_prach_contex
   init_common_section_0_1_3_5_fields(
       msg_params.section_fields.common_fields, context.prach_nof_rb, context.nof_repetitions);
 
+#ifdef SRSRAN_USE_ZIG_OFH
+  msg_params.section_fields.frequency_offset = srsran_ofh_zig_cplane_prach_frequency_offset(
+      context.prach_start_re, ra_scs_to_Hz(context.prach_scs), scs_to_khz(context.scs), ru_nof_prb);
+#else
   double offset_to_prach_Hz = context.prach_start_re * ra_scs_to_Hz(context.prach_scs);
   double total_bw_Hz        = 1000 * scs_to_khz(context.scs) * ru_nof_prb * NOF_SUBCARRIERS_PER_RB;
   double freq_offset_Hz     = -(total_bw_Hz / 2 - offset_to_prach_Hz);
@@ -121,6 +134,7 @@ generate_prach_control_parameters(const data_flow_cplane_scheduling_prach_contex
   // Calculate offset in number of (\f$\Delta f\f$).
   double freq_offset                         = freq_offset_Hz / (ra_scs_to_Hz(context.prach_scs) / 2);
   msg_params.section_fields.frequency_offset = static_cast<int>(freq_offset);
+#endif
 
   return msg_params;
 }
@@ -131,12 +145,16 @@ static ecpri::realtime_control_parameters generate_ecpri_control_parameters(uint
   ecpri::realtime_control_parameters params;
   // Only supporting 1 Port, 1 band and 1 CC.
   params.rtc_id = eaxc;
+#ifdef SRSRAN_USE_ZIG_OFH
+  params.seq_id = static_cast<uint16_t>(srsran_ofh_zig_ecpri_control_seq_id(seq_id));
+#else
   params.seq_id = 0;
   // Set seq_id.
   params.seq_id |= (seq_id & 0x00ff) << 8;
   // Set the E bit to 1 and subsequence ID to 0. E bit set to 1 indicates that there is no radio transport layer
   // fragmentation.
   params.seq_id |= uint16_t(1U) << 7;
+#endif
 
   return params;
 }

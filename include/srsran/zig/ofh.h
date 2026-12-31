@@ -120,6 +120,14 @@ int32_t srsran_ofh_zig_uplane_section_prb_status(uint32_t start_prb,
                                                   uint32_t cp_prb_start,
                                                   uint32_t cp_nof_prb);
 
+/* OFH Control-Plane scheduling helpers. */
+int32_t srsran_ofh_zig_cplane_prach_scs_convert(uint32_t prach_scs);
+int32_t srsran_ofh_zig_cplane_prach_frequency_offset(uint32_t prach_start_re,
+                                                      uint32_t prach_scs_hz,
+                                                      uint32_t scs_khz,
+                                                      uint32_t ru_nof_prb);
+int32_t srsran_ofh_zig_ecpri_control_seq_id(uint32_t seq_id);
+
 /* Returns number of bytes for one PRB (fragment calculator definition), or -1 on invalid arguments. */
 int32_t srsran_ofh_zig_prb_data_size(uint32_t compr_type, uint32_t data_width);
 

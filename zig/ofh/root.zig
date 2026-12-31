@@ -457,6 +457,33 @@ pub export fn srsran_ofh_zig_uplane_section_prb_status(
     return 0;
 }
 
+pub export fn srsran_ofh_zig_cplane_prach_scs_convert(prach_scs: u32) callconv(.c) i32 {
+    if (prach_scs == 4) return 12;
+    if (prach_scs == 5) return 14;
+    if (prach_scs <= 3) return @intCast(prach_scs);
+    return -1;
+}
+
+pub export fn srsran_ofh_zig_cplane_prach_frequency_offset(
+    prach_start_re: u32,
+    prach_scs_hz: u32,
+    scs_khz: u32,
+    ru_nof_prb: u32,
+) callconv(.c) i32 {
+    if (prach_scs_hz == 0 or scs_khz == 0 or ru_nof_prb == 0) return 0;
+    const offset_to_prach_hz: f64 =
+        @as(f64, @floatFromInt(prach_start_re)) * @as(f64, @floatFromInt(prach_scs_hz));
+    const total_bw_hz: f64 = 1000.0 * @as(f64, @floatFromInt(scs_khz)) *
+        @as(f64, @floatFromInt(ru_nof_prb)) * 12.0;
+    const freq_offset_hz = -(total_bw_hz / 2.0 - offset_to_prach_hz);
+    const freq_offset = freq_offset_hz / (@as(f64, @floatFromInt(prach_scs_hz)) / 2.0);
+    return @intFromFloat(freq_offset);
+}
+
+pub export fn srsran_ofh_zig_ecpri_control_seq_id(seq_id: u32) callconv(.c) i32 {
+    return @intCast(((seq_id & 0xff) << 8) | (1 << 7));
+}
+
 pub export fn srsran_ofh_zig_prb_data_size(compr_type: u32, data_width: u32) callconv(.c) i32 {
     if (data_width > 16) return -1;
     const base: u32 = data_width * 3;

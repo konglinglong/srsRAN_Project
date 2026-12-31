@@ -569,3 +569,23 @@ test "M12 P12 OFH receiver packet filtering and PRB/symbol validation helpers" {
     try std.testing.expectEqual(@as(i32, 5), ofh.srsran_ofh_zig_uplane_section_prb_status(10, 5, 1, 1, 0, 10));
     try std.testing.expectEqual(@as(i32, 5), ofh.srsran_ofh_zig_uplane_section_prb_status(0, 5, 1, 1, 5, 10));
 }
+
+test "M12 P13 OFH cplane scheduling PRACH and eCPRI control helpers" {
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_cplane_prach_scs_convert(0));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_cplane_prach_scs_convert(1));
+    try std.testing.expectEqual(@as(i32, 2), ofh.srsran_ofh_zig_cplane_prach_scs_convert(2));
+    try std.testing.expectEqual(@as(i32, 3), ofh.srsran_ofh_zig_cplane_prach_scs_convert(3));
+    try std.testing.expectEqual(@as(i32, 12), ofh.srsran_ofh_zig_cplane_prach_scs_convert(4));
+    try std.testing.expectEqual(@as(i32, 14), ofh.srsran_ofh_zig_cplane_prach_scs_convert(5));
+    try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_cplane_prach_scs_convert(6));
+
+    try std.testing.expectEqual(@as(i32, -14688), ofh.srsran_ofh_zig_cplane_prach_frequency_offset(0, 1250, 30, 51));
+    try std.testing.expectEqual(@as(i32, -14640), ofh.srsran_ofh_zig_cplane_prach_frequency_offset(24, 1250, 30, 51));
+    try std.testing.expectEqual(@as(i32, -612), ofh.srsran_ofh_zig_cplane_prach_frequency_offset(0, 15000, 15, 51));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_cplane_prach_frequency_offset(0, 0, 30, 51));
+
+    try std.testing.expectEqual(@as(i32, 128), ofh.srsran_ofh_zig_ecpri_control_seq_id(0));
+    try std.testing.expectEqual(@as(i32, 384), ofh.srsran_ofh_zig_ecpri_control_seq_id(1));
+    try std.testing.expectEqual(@as(i32, 13440), ofh.srsran_ofh_zig_ecpri_control_seq_id(0x1234));
+    try std.testing.expectEqual(@as(i32, 65408), ofh.srsran_ofh_zig_ecpri_control_seq_id(0xffff));
+}
