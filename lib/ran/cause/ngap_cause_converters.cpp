@@ -22,9 +22,37 @@
 
 #include "srsran/ran/cause/ngap_cause_converters.h"
 #include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
+#ifdef SRSRAN_USE_ZIG_RAN
+static void extract_ngap_cause_kind_value(const ngap_cause_t& ngap_cause, uint8_t& kind, uint8_t& value)
+{
+  kind  = 255;
+  value = 0;
+  if (const auto* rn_result = std::get_if<ngap_cause_radio_network_t>(&ngap_cause)) {
+    kind  = 0;
+    value = static_cast<uint8_t>(*rn_result);
+  } else if (const auto* transport_result = std::get_if<ngap_cause_transport_t>(&ngap_cause)) {
+    kind  = 1;
+    value = static_cast<uint8_t>(*transport_result);
+  } else if (const auto* nas_result = std::get_if<cause_nas_t>(&ngap_cause)) {
+    kind  = 2;
+    value = static_cast<uint8_t>(*nas_result);
+  } else if (const auto* protocol_result = std::get_if<cause_protocol_t>(&ngap_cause)) {
+    kind  = 3;
+    value = static_cast<uint8_t>(*protocol_result);
+  } else if (const auto* misc_result = std::get_if<ngap_cause_misc_t>(&ngap_cause)) {
+    kind  = 4;
+    value = static_cast<uint8_t>(*misc_result);
+  }
+}
+#endif
+
+#ifndef SRSRAN_USE_ZIG_RAN
 static constexpr uint8_t ngap_to_f1ap_cause_radio_network[] = {
     (uint8_t)f1ap_cause_radio_network_t::unspecified, // unspecified
     (uint8_t)f1ap_cause_radio_network_t::unspecified, // txnrelocoverall_expiry
@@ -99,8 +127,34 @@ static constexpr uint8_t ngap_to_f1ap_cause_misc[] = {
     (uint8_t)cause_misc_t::unspecified, // unspecified
 };
 
+#endif
+
 f1ap_cause_t srsran::ngap_to_f1ap_cause(ngap_cause_t ngap_cause)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint8_t kind  = 255;
+  uint8_t value = 0;
+  extract_ngap_cause_kind_value(ngap_cause, kind, value);
+  uint8_t   out_kind  = 255;
+  uint8_t   out_value = 0;
+  const int rc        = srsran_ran_zig_ngap_to_f1ap_cause(kind, value, &out_kind, &out_value);
+  if (rc == 0) {
+    switch (out_kind) {
+      case 0:
+        return f1ap_cause_radio_network_t(out_value);
+      case 1:
+        return f1ap_cause_transport_t(out_value);
+      case 2:
+        return cause_protocol_t(out_value);
+      case 3:
+        return cause_misc_t(out_value);
+      default:
+        break;
+    }
+  }
+  report_fatal_error("Cannot convert cause to F1AP type: {}", ngap_cause);
+  return {};
+#else
   if (const auto* result = std::get_if<ngap_cause_radio_network_t>(&ngap_cause)) {
     return f1ap_cause_radio_network_t(ngap_to_f1ap_cause_radio_network[uint8_t(*result)]);
   }
@@ -130,8 +184,10 @@ f1ap_cause_t srsran::ngap_to_f1ap_cause(ngap_cause_t ngap_cause)
 
   report_fatal_error("Cannot convert cause to F1AP type: {}", ngap_cause);
   return {};
+#endif
 }
 
+#ifndef SRSRAN_USE_ZIG_RAN
 static constexpr uint8_t ngap_to_e1ap_cause_radio_network[] = {
     (uint8_t)e1ap_cause_radio_network_t::unspecified, // unspecified
     (uint8_t)e1ap_cause_radio_network_t::unspecified, // txnrelocoverall_expiry
@@ -206,8 +262,34 @@ static constexpr uint8_t ngap_to_e1ap_cause_misc[] = {
     (uint8_t)cause_misc_t::unspecified  // unspecified
 };
 
+#endif
+
 e1ap_cause_t srsran::ngap_to_e1ap_cause(ngap_cause_t ngap_cause)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint8_t kind  = 255;
+  uint8_t value = 0;
+  extract_ngap_cause_kind_value(ngap_cause, kind, value);
+  uint8_t   out_kind  = 255;
+  uint8_t   out_value = 0;
+  const int rc        = srsran_ran_zig_ngap_to_e1ap_cause(kind, value, &out_kind, &out_value);
+  if (rc == 0) {
+    switch (out_kind) {
+      case 0:
+        return e1ap_cause_radio_network_t(out_value);
+      case 1:
+        return e1ap_cause_transport_t(out_value);
+      case 2:
+        return cause_protocol_t(out_value);
+      case 3:
+        return cause_misc_t(out_value);
+      default:
+        break;
+    }
+  }
+  report_fatal_error("Cannot convert cause to E1AP type: {}", ngap_cause);
+  return {};
+#else
   if (const auto* result = std::get_if<ngap_cause_radio_network_t>(&ngap_cause)) {
     return e1ap_cause_radio_network_t(ngap_to_e1ap_cause_radio_network[uint8_t(*result)]);
   }
@@ -237,4 +319,5 @@ e1ap_cause_t srsran::ngap_to_e1ap_cause(ngap_cause_t ngap_cause)
 
   report_fatal_error("Cannot convert cause to E1AP type: {}", ngap_cause);
   return {};
+#endif
 }

@@ -5141,3 +5141,110 @@ pub export fn srsran_ran_zig_csi_report_unpack_pucch(
     if (count != part1_size) return 3;
     return 0;
 }
+
+const ngap_to_f1ap_cause_radio_network = [_]u8{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+const ngap_to_f1ap_cause_transport = [_]u8{ 1, 0 };
+const ngap_to_f1ap_cause_misc = [_]u8{ 4, 4, 4, 4, 4, 4 };
+const ngap_to_e1ap_cause_radio_network = [_]u8{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+const ngap_to_e1ap_cause_transport = [_]u8{ 1, 0 };
+const ngap_to_e1ap_cause_misc = [_]u8{ 4, 4, 4, 4, 4, 4 };
+
+fn ngapToXapCause(
+    ngap_kind: u8,
+    value: u8,
+    normal_release_value: u8,
+    radio_network_table: []const u8,
+    transport_table: []const u8,
+    misc_table: []const u8,
+    out_kind: *u8,
+    out_value: *u8,
+) c_int {
+    switch (ngap_kind) {
+        0 => {
+            if (value >= radio_network_table.len) return 1;
+            out_kind.* = 0;
+            out_value.* = radio_network_table[value];
+        },
+        1 => {
+            if (value >= transport_table.len) return 1;
+            out_kind.* = 1;
+            out_value.* = transport_table[value];
+        },
+        2 => {
+            switch (value) {
+                0 => {
+                    out_kind.* = 0;
+                    out_value.* = normal_release_value;
+                },
+                1 => {
+                    out_kind.* = 0;
+                    out_value.* = 0;
+                },
+                2 => {
+                    out_kind.* = 0;
+                    out_value.* = normal_release_value;
+                },
+                3 => {
+                    out_kind.* = 0;
+                    out_value.* = 0;
+                },
+                else => return 1,
+            }
+        },
+        3 => {
+            out_kind.* = 2;
+            out_value.* = value;
+        },
+        4 => {
+            if (value >= misc_table.len) return 1;
+            out_kind.* = 3;
+            out_value.* = misc_table[value];
+        },
+        else => return 1,
+    }
+    return 0;
+}
+
+/// Converts NGAP cause kind/value to F1AP cause kind/value.
+/// Input kind: 0 radio network, 1 transport, 2 NAS, 3 protocol, 4 misc.
+/// Output kind: 0 F1AP radio network, 1 F1AP transport, 2 F1AP protocol, 3 F1AP misc.
+pub export fn srsran_ran_zig_ngap_to_f1ap_cause(
+    ngap_kind: u8,
+    value: u8,
+    out_kind_opt: ?*u8,
+    out_value_opt: ?*u8,
+) callconv(.c) c_int {
+    const out_kind = out_kind_opt orelse return 1;
+    const out_value = out_value_opt orelse return 1;
+    return ngapToXapCause(
+        ngap_kind,
+        value,
+        10,
+        &ngap_to_f1ap_cause_radio_network,
+        &ngap_to_f1ap_cause_transport,
+        &ngap_to_f1ap_cause_misc,
+        out_kind,
+        out_value,
+    );
+}
+
+/// Converts NGAP cause kind/value to E1AP cause kind/value.
+pub export fn srsran_ran_zig_ngap_to_e1ap_cause(
+    ngap_kind: u8,
+    value: u8,
+    out_kind_opt: ?*u8,
+    out_value_opt: ?*u8,
+) callconv(.c) c_int {
+    const out_kind = out_kind_opt orelse return 1;
+    const out_value = out_value_opt orelse return 1;
+    return ngapToXapCause(
+        ngap_kind,
+        value,
+        20,
+        &ngap_to_e1ap_cause_radio_network,
+        &ngap_to_e1ap_cause_transport,
+        &ngap_to_e1ap_cause_misc,
+        out_kind,
+        out_value,
+    );
+}

@@ -897,6 +897,16 @@ int srsran_ran_zig_csi_report_unpack_pucch(uint64_t raw_bits,
                                             uint32_t nof_csi_rs_resources,
                                             struct srsran_ran_zig_csi_report_pucch_unpack_result* out);
 
+/* NGAP cause to F1AP/E1AP cause conversion tables (TS38.413/TS38.473/TS38.463). */
+int srsran_ran_zig_ngap_to_f1ap_cause(uint8_t ngap_kind,
+                                       uint8_t value,
+                                       uint8_t* out_f1ap_kind,
+                                       uint8_t* out_f1ap_value);
+int srsran_ran_zig_ngap_to_e1ap_cause(uint8_t ngap_kind,
+                                       uint8_t value,
+                                       uint8_t* out_e1ap_kind,
+                                       uint8_t* out_e1ap_value);
+
 #ifdef __cplusplus
 }
 #endif
