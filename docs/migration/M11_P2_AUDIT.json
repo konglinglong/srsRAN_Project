@@ -1,0 +1,400 @@
+{
+  "audit_date": "2026-12-31",
+  "evidence": {
+    "config_matrix": "results_zmq/m11_p2/config_matrix.txt 32/32 identical",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "rule": "Every .cpp under the P2 directories is individually audited with sha256/lines/classification/zig_calls",
+    "targeted_p2_tests": "pusch_td_resource_indices_test, mcs_tbs_calculator_test, sched_config_test (contains csi_helper_test + pucch_resource_generator_test) Zig ON and fallback",
+    "zig_build_test": "196/196",
+    "zig_tests": "296/296",
+    "zmq": "results_zmq/m11_p2/zmq/"
+  },
+  "migrated_files": [
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/csi_report_helpers.cpp",
+      "lines": 54,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "18e91f1714928644bbc6c340b1223f2b027cba0ac5a37f610ab62c217fa68d62",
+      "zig_calls": [
+        "srsran_mac_zig_is_csi_reporting_slot"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/csi_rs_helper.cpp",
+      "lines": 95,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "b9601d67619d06997e463e51e542dab514f96b1ca8d27bbb41630dbacef0a7ca",
+      "zig_calls": [
+        "srsran_mac_zig_is_csi_rs_slot"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/dci_builder.cpp",
+      "lines": 466,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "2d4558566443376af38f8585c9fd38b60f933a570d0c839a8e70452bfa6ee60e",
+      "zig_calls": [
+        "srsran_mac_zig_dci_1_0_harq_timing_indicator",
+        "srsran_mac_zig_dci_1_1_harq_timing_indicator"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/mcs_calculator.cpp",
+      "lines": 188,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "37be9bf91c1d1ef71eaf38e7c75b5ccba3a9d8fcff64b4ec80f81dafdb7ac3f5",
+      "zig_calls": [
+        "srsran_mac_zig_cqi_to_mcs",
+        "srsran_mac_zig_snr_to_mcs_ul"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/mcs_tbs_calculator.cpp",
+      "lines": 431,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "393c57c40d48a5a15ee799ab0d6d10c5f49b45a858077654cbe74fb92c39554c",
+      "zig_calls": [
+        "srsran_mac_zig_tbs_calculate_from_mcs"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/paging_helpers.cpp",
+      "lines": 223,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "69548cd7d89e28d0413aa4ed959b4ed00c4db9c2e2f2414fcb422e50c3918eb1",
+      "zig_calls": [
+        "srsran_mac_zig_paging_slot_in_ss0_match",
+        "srsran_mac_zig_paging_slot_in_ss_gt0_match"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pdcch/pdcch_type0_helpers.cpp",
+      "lines": 81,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "439a259ba91a694c17f90f8df116d5b2c1ff18f9bdcea17b26ac84f26d63c179",
+      "zig_calls": [
+        "srsran_mac_zig_type0_css_n0_slot"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pdcch_aggregation_level_calculator.cpp",
+      "lines": 134,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "78a1a74a6343d6b6b8ecc687e9cd40b2fb063be2cbbb870332adc500faaa283d",
+      "zig_calls": [
+        "srsran_mac_zig_map_cqi_to_aggregation_level"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pdsch/pdsch_config_params.cpp",
+      "lines": 174,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "50c47f806a57eca099848e407ea9a05f509c3bb02b6165b4ec1e64841ebe02f5",
+      "zig_calls": [
+        "srsran_mac_zig_pdsch_config_defaults",
+        "srsran_mac_zig_pdsch_config_defaults_result"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pdsch/pdsch_default_time_allocation.cpp",
+      "lines": 245,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "79a0bd603b64f50be319ccdfa0d5faf44378a384d19be39743be9a36bf53d05f",
+      "zig_calls": [
+        "srsran_mac_zig_pdsch_default_time_allocation_A_get",
+        "srsran_mac_zig_pdsch_default_time_allocation_A_table_get",
+        "srsran_mac_zig_pdsch_td_alloc"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pdsch/pdsch_dmrs_symbol_mask.cpp",
+      "lines": 100,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "d7d100694dac8cab5c35532a1a176df487fef6cdbef4d89c51fcc0acd20ef049",
+      "zig_calls": [
+        "srsran_mac_zig_pdsch_dmrs_type_a_single_mask"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/prbs_calculator.cpp",
+      "lines": 188,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "14228e3ec96aac077c34972df1b8b41978a30c80103b894ebd404f7838ea5dd0",
+      "zig_calls": [
+        "srsran_mac_zig_estimate_required_nof_prbs",
+        "srsran_mac_zig_get_nof_prbs",
+        "srsran_mac_zig_prbs_tbs"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pucch/pucch_default_resource.cpp",
+      "lines": 126,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "b23e418e603c6d192f5a406c637c71a5bb75681afb34dbd611ba3ddd136d029c",
+      "zig_calls": [
+        "srsran_mac_zig_pucch_default_cyclic_shift",
+        "srsran_mac_zig_pucch_default_prb_index",
+        "srsran_mac_zig_pucch_default_resource_get",
+        "srsran_mac_zig_pucch_default_resource_index",
+        "srsran_mac_zig_pucch_default_resource_info"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pucch/pucch_guardbands.cpp",
+      "lines": 110,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "7d4d96251afce99fe5ab9c823d9b0280f65d28be81d52b37e0ac70a1131a44be",
+      "zig_calls": [
+        "srsran_mac_zig_compute_pucch_crbs",
+        "srsran_mac_zig_pucch_guardband_ded_res"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pucch_power_controller.cpp",
+      "lines": 140,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "ca2d722699d7919a2f67b79285fb5fc4e59ea68d78ad659345ba6b0030721cee",
+      "zig_calls": [
+        "srsran_mac_zig_default_tpc_command",
+        "srsran_mac_zig_tpc_adjust_prohibit_time_slots"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pusch/pusch_default_time_allocation.cpp",
+      "lines": 222,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "258e7b091e0bb55354de509d90679b08b91aa8a74801b1a7c26e74d10085572e",
+      "zig_calls": [
+        "srsran_mac_zig_pusch_default_time_allocation_A_get",
+        "srsran_mac_zig_pusch_default_time_allocation_A_table_get",
+        "srsran_mac_zig_pusch_td_alloc"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pusch/pusch_dmrs_symbol_mask.cpp",
+      "lines": 78,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "043e8d02e16202fc787a90434967a18473b053e335db6ff5e436ce03c37e949e",
+      "zig_calls": [
+        "srsran_mac_zig_pusch_dmrs_type_a_single_mask"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pusch/pusch_td_resource_indices.cpp",
+      "lines": 332,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "122b52696a325539ea451bd44f055ee37510064b6eccb1d666a6158bd966adc9",
+      "zig_calls": [
+        "srsran_mac_zig_pusch_td_resource_indices"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/pusch_power_controller.cpp",
+      "lines": 131,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "82d91c842d0a8993f39013366c05f92ed7535d9721d092f71b5b08062de9d9a7",
+      "zig_calls": [
+        "srsran_mac_zig_default_tpc_command",
+        "srsran_mac_zig_pusch_handle_phr_needed",
+        "srsran_mac_zig_pusch_latest_f_cl",
+        "srsran_mac_zig_tpc_adjust_prohibit_time_slots"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/sch_pdu_builder.cpp",
+      "lines": 687,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "c84077611e2c821df849c5deb3a65fdc3df8fc6a30c78edf52733de1411ee030",
+      "zig_calls": [
+        "srsran_mac_zig_pdsch_scrambling_id"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/support/sr_helper.cpp",
+      "lines": 49,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "e18c4b0a3a59c1b26e069ca41563aa0a0e32c89d6757b2ac0c230a00229e502e",
+      "zig_calls": [
+        "srsran_mac_zig_sr_diff_mod_zero"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/cell_configuration.cpp",
+      "lines": 93,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "3e263055946cf0ae01052cc48ab967730ee9d4dd88f9ed8a5dab4eed432d510a",
+      "zig_calls": [
+        "srsran_mac_zig_nof_slots_per_frame"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/csi_helper.cpp",
+      "lines": 618,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "1418166be31cb7054ecbc8fada85b3ad0eadb8eaa94ee474eb42c92d5dd8753a",
+      "zig_calls": [
+        "srsran_mac_zig_csi_find_valid_period",
+        "srsran_mac_zig_csi_freq_occupation_rbs",
+        "srsran_mac_zig_csi_max_rs_period",
+        "srsran_mac_zig_csi_rs_period_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/du_cell_group_config_pool.cpp",
+      "lines": 180,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "ec3d92a1b4fad4ae8a1504e45524f6f3a5a68c0629f157925f5cc89f0ef9637e",
+      "zig_calls": [
+        "srsran_mac_zig_optional_all_present"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/pucch_resource_generator.cpp",
+      "lines": 1277,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "5bfd2b7d4143d81f4815894a1f5b5d0a750ec4aa55b9db7d215c13e59d227d00",
+      "zig_calls": [
+        "srsran_mac_zig_occ_cs_to_cs",
+        "srsran_mac_zig_occ_cs_to_occ"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/rlm_helper.cpp",
+      "lines": 145,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "2a0e9703a786e8277d66a5d3943fe936b3276ca4732c851b9398e1b317380c60",
+      "zig_calls": [
+        "srsran_mac_zig_rlm_n_rlm",
+        "srsran_mac_zig_rlm_select_csi_indices"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/sched_cell_config_helpers.cpp",
+      "lines": 203,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "f1a7c8f7fe7f99b195885782217d8475e560c05f26edead1dfcdfaa683155848",
+      "zig_calls": [
+        "srsran_mac_zig_monitored_pdcch_candidates"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/sched_config_manager.cpp",
+      "lines": 346,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "f4571d5e4a5b8a02efe4e5e0ffc873e7e874309d848b3094c58742abd785d5bf",
+      "zig_calls": [
+        "srsran_mac_zig_cell_index_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/scheduler_cell_config_validator.cpp",
+      "lines": 279,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "2c25f0b5124012eded25145ba0b17914cc1244cefcb2ea458ef90f56932f48eb",
+      "zig_calls": [
+        "srsran_mac_zig_le_u32",
+        "srsran_mac_zig_pusch_td_list_sorted"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/scheduler_ue_config_validator.cpp",
+      "lines": 78,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "8d6cc60fe726f9c7e582ee4e1d11ead41a194d603fb54d39881a7b6875636c71",
+      "zig_calls": [
+        "srsran_mac_zig_cells_present"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/serving_cell_config_factory.cpp",
+      "lines": 1027,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "3f4466cd97358d22de79307625d5448f0d7996d34046100340595f61b9397ced",
+      "zig_calls": [
+        "srsran_mac_zig_max_nof_pdcch_candidates"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/serving_cell_config_validator.cpp",
+      "lines": 742,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "c1c8d5ef7de2e67e8f84a70f2b6c195eedecbfd5059c1757ba730064b7e2c74c",
+      "zig_calls": [
+        "srsran_mac_zig_csi_sr_collision"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/scheduler/config/ue_configuration.cpp",
+      "lines": 927,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "dabca7696f31c81a8068464995d9880a864864017e23a3113c3f5310fc96b3e3",
+      "zig_calls": [
+        "srsran_mac_zig_max_csi_dl_ports"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/config/mac_cell_group_config_factory.cpp",
+      "lines": 116,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "b5451842c222e0a6e744abb23aa9a5c6d0e806e7a25bbec7cffbb6b7fff43ceb",
+      "zig_calls": [
+        "srsran_mac_zig_mac_cell_group_defaults",
+        "srsran_mac_zig_mac_cell_group_params",
+        "srsran_mac_zig_make_initial_mac_cell_group_config"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "lib/mac/config/mac_config_helpers.cpp",
+      "lines": 172,
+      "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; pure helper decisions listed in zig_calls are computed by Zig C ABI",
+      "sha256": "8ca6ef9e6595f30d646e40660d35d369c0b4d0f93c66e05b55bb6e6240c33f6c",
+      "zig_calls": [
+        "srsran_mac_zig_get_pbr_ceil",
+        "srsran_mac_zig_mac_lc_defaults",
+        "srsran_mac_zig_make_default_drb_mac_lc_config",
+        "srsran_mac_zig_make_default_srb_mac_lc_config",
+        "srsran_mac_zig_make_gbr_drb_mac_lc_config",
+        "srsran_mac_zig_make_non_gbr_drb_mac_lc_config"
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "scope": "P2 scheduler support, scheduler config and MAC config pure-logic migration audit",
+  "thin_adapters": []
+}

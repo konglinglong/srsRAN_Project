@@ -1555,3 +1555,24 @@ Zig test declarations: 213 tests
      three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 50.9 Mbps;
      PUSCH crc=OK 12064 crc=KO 0; binary sha256 12d4f607...
    Dual B210 stability intentionally not run for this intermediate iteration (policy).
+82. Slice e4e2a9d (M11 P2 scheduler/MAC configuration pure-logic batch to Zig)
+   zig fmt --check build.zig zig: exit 0
+   ./scripts/zig-fast.sh build test-fast (Debug, --summary all): exit 0
+   ./scripts/zig-fast.sh build test-fast -Dtest-optimize=ReleaseSafe (--summary all): exit 0
+   Zig test declarations: 296/296 (2 new P2 helper test groups incl ABI layout)
+   ./scripts/zig-fast.sh build test: 196/196 CTest passed (exit 0; includes zig_abi_layout_smoke compile+run)
+   M11 CTest (Zig ON): 307/307 passed (results_zmq/m11_p2/m11_ctest.log)
+   psup_packing_test: 6/6 passed; ConfigTranslatorsAppTest 2/2 passed (results_zmq/m11_p2/)
+   P2 targeted oracle Zig ON: pusch_td_resource_indices_test, mcs_tbs_calculator_test, sched_config_test (csi_helper_test + pucch_resource_generator_test) 3/3 targets passed (results_zmq/m11_p2/p2_targeted_tests.log)
+   C++ fallback (all ENABLE_ZIG_*=OFF): affected targets + gnb exit 0; fallback CTest 153/153 passed (results_zmq/m11_p2/fallback_ctest.log)
+   P2 targeted oracle fallback: 3/3 targets passed (results_zmq/m11_p2/fallback_p2_targeted_tests.log)
+   scripts/m11_p2_audit.py --verify: P2 audit verify OK migrated=35 thin=0 (results_zmq/m11_p2/p2_audit_verify.log)
+   Direct gnb build exit 0 (1061 C++ objects, 192 archives; manifest regenerated 74 combos/1067 target-sources); gNB sha256
+     edb17ac3bb9f42d40ddea610e8bea61625db5684efb43b301a3f123e48061926
+   ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu: exit 0
+   ./scripts/zig-fast.sh build -Dcmake=false (native restore): exit 0
+   Config matrix (direct gnb vs fallback gnb): 32/32 identical (results_zmq/m11_p2/config_matrix.txt)
+   ZeroMQ smoke (results_zmq/m11_p2/zmq/): RACH/RRC/PDU Session 10.45.1.2/RRC reconfiguration;
+     three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 52.7 Mbps;
+     PUSCH crc=OK 12291 crc=KO 0; binary sha256 edb17ac3...
+   .cpp count stays 1143; dual B210 stability intentionally not run (policy).
