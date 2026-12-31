@@ -37,6 +37,10 @@ void iq_compression_none_avx2::compress(span<uint8_t>                buffer,
                                         span<const cbf16_t>          iq_data,
                                         const ru_compression_params& params)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  iq_compression_none_impl::compress(buffer, iq_data, params);
+  return;
+#else
   // Number of quantized samples per resource block.
   static constexpr size_t NOF_SAMPLES_PER_PRB = 2 * NOF_SUBCARRIERS_PER_RB;
   // AVX2 register size in a number of 16-bit words.
@@ -105,12 +109,17 @@ void iq_compression_none_avx2::compress(span<uint8_t>                buffer,
 
     sample_idx += NOF_SAMPLES_PER_PRB;
   }
+#endif
 }
 
 void iq_compression_none_avx2::decompress(span<cbf16_t>                iq_data,
                                           span<const uint8_t>          compressed_data,
                                           const ru_compression_params& params)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  iq_compression_none_impl::decompress(iq_data, compressed_data, params);
+  return;
+#else
   // Use generic implementation if AVX2 utils don't support requested bit width.
   if (!mm256::iq_width_packing_supported(params.data_width)) {
     iq_compression_none_impl::decompress(iq_data, compressed_data, params);
@@ -148,4 +157,5 @@ void iq_compression_none_avx2::decompress(span<cbf16_t>                iq_data,
   span<int16_t> unpacked_iq_int16_span(unpacked_iq_data.data(), iq_data.size() * 2);
   // Convert to complex brain float samples.
   q.to_brain_float(iq_data, unpacked_iq_int16_span, 1);
+#endif
 }

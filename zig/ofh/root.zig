@@ -138,8 +138,8 @@ pub export fn srsran_ofh_zig_bfp_decompress_prb(
     const prb_size: u32 = 1 + (ofh_nof_samples_per_prb * data_width + 7) / 8;
     if (comp_prb_len < prb_size) return 0;
     const exponent: u32 = comp_prb.?[0];
-    if (exponent >= 16) return 0;
-    const scaler: i32 = @as(i32, 1) << @intCast(exponent);
+    const scaler_bits: u16 = @truncate(@as(u32, 1) << @intCast(exponent & 31));
+    const scaler: i16 = @bitCast(scaler_bits);
     var i: u32 = 0;
     while (i < ofh_nof_subcarriers_per_rb) : (i += 1) {
         const read_pos: u32 = i * data_width * 2;
@@ -148,8 +148,8 @@ pub export fn srsran_ofh_zig_bfp_decompress_prb(
         if (re_raw < 0 or im_raw < 0) return 0;
         const re: i32 = ofhSignExtend(re_raw, data_width);
         const im: i32 = ofhSignExtend(im_raw, data_width);
-        const re_scaled: f32 = @as(f32, @floatFromInt(re * scaler)) / ofh_bfp_q_gain;
-        const im_scaled: f32 = @as(f32, @floatFromInt(im * scaler)) / ofh_bfp_q_gain;
+        const re_scaled: f32 = @as(f32, @floatFromInt(re * @as(i32, scaler))) / ofh_bfp_q_gain;
+        const im_scaled: f32 = @as(f32, @floatFromInt(im * @as(i32, scaler))) / ofh_bfp_q_gain;
         out.?[i * 2] = ofhFloatToBf16Bits(re_scaled);
         out.?[i * 2 + 1] = ofhFloatToBf16Bits(im_scaled);
     }

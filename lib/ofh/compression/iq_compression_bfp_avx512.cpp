@@ -35,6 +35,7 @@
 using namespace srsran;
 using namespace ofh;
 
+#ifndef SRSRAN_USE_ZIG_OFH
 /// Loads packed 16-bit integers from non-aligned memory.
 static inline __m512i loadu_epi16_avx512(const void* mem_address)
 {
@@ -68,10 +69,16 @@ compress_prb_avx512(span<uint8_t> comp_prb_buffer, const int16_t* uncomp_samples
       comp_prb_buffer.last(comp_prb_buffer.size() - sizeof(exponent)), rb_shifted_epi16, data_width);
 }
 
+#endif
+
 void iq_compression_bfp_avx512::compress(span<uint8_t>                buffer,
                                          span<const cbf16_t>          iq_data,
                                          const ru_compression_params& params)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  iq_compression_bfp_impl::compress(buffer, iq_data, params);
+  return;
+#else
   // Use generic implementation if AVX512 utils don't support requested bit width.
 #ifdef SRSRAN_USE_ZIG_RAN
   if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!mm512::iq_width_packing_supported(params.data_width)) ? 1 : 0)) != 0) {
@@ -168,12 +175,17 @@ void iq_compression_bfp_avx512::compress(span<uint8_t>                buffer,
 
     sample_idx += NOF_SAMPLES_PER_PRB;
   }
+#endif
 }
 
 void iq_compression_bfp_avx512::decompress(span<cbf16_t>                iq_data,
                                            span<const uint8_t>          compressed_data,
                                            const ru_compression_params& params)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  iq_compression_bfp_impl::decompress(iq_data, compressed_data, params);
+  return;
+#else
   // Use generic implementation if AVX512 utils don't support requested bit width.
   if (!mm512::iq_width_packing_supported(params.data_width)) {
     iq_compression_bfp_impl::decompress(iq_data, compressed_data, params);
@@ -225,4 +237,5 @@ void iq_compression_bfp_avx512::decompress(span<cbf16_t>                iq_data,
 
   // Scale unpacked IQ samples using saved exponents and convert to complex samples.
   srsvec::convert(iq_data, unpacked_iq_int16_span, unpacked_iq_scaling_span);
+#endif
 }

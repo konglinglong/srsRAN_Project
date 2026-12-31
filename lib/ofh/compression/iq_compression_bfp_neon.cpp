@@ -38,6 +38,7 @@ using namespace ofh;
   (dst).val[1] = vshrq_n_s16((src).val[1], (exponent));                                                                \
   (dst).val[2] = vshrq_n_s16((src).val[2], (exponent));
 
+#ifndef SRSRAN_USE_ZIG_OFH
 /// Workaround for \c vshrq_n_s16 NEON intrinsic which only accepts an immediate value known at compile time. Note that
 /// we are checking values up to 8 because minimum output bit width used in BFP compression is 8 bits.
 static inline void shift_right_x3vector_s16(int16x8x3_t src, int16x8x3_t& dst, uint8_t exponent)
@@ -76,10 +77,16 @@ static inline void shift_right_x3vector_s16(int16x8x3_t src, int16x8x3_t& dst, u
   }
 }
 
+#endif
+
 void iq_compression_bfp_neon::compress(span<uint8_t>                buffer,
                                        span<const cbf16_t>          iq_data,
                                        const ru_compression_params& params)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  iq_compression_bfp_impl::compress(buffer, iq_data, params);
+  return;
+#else
   // Use generic implementation if NEON utils don't support requested bit width.
 #ifdef SRSRAN_USE_ZIG_RAN
   if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!neon::iq_width_packing_supported(params.data_width)) ? 1 : 0)) != 0) {
@@ -222,12 +229,17 @@ void iq_compression_bfp_neon::compress(span<uint8_t>                buffer,
     sample_idx += NOF_SAMPLES_PER_PRB;
     ++rb;
   }
+#endif
 }
 
 void iq_compression_bfp_neon::decompress(span<cbf16_t>                iq_data,
                                          span<const uint8_t>          compressed_data,
                                          const ru_compression_params& params)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  iq_compression_bfp_impl::decompress(iq_data, compressed_data, params);
+  return;
+#else
   // Use generic implementation if NEON utils don't support requested bit width.
   if (!neon::iq_width_packing_supported(params.data_width)) {
     iq_compression_bfp_impl::decompress(iq_data, compressed_data, params);
@@ -273,4 +285,5 @@ void iq_compression_bfp_neon::decompress(span<cbf16_t>                iq_data,
     q_out.to_brain_float(output_span, unpacked_span, scaler);
     out_idx += NOF_SUBCARRIERS_PER_RB;
   }
+#endif
 }

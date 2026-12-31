@@ -677,3 +677,15 @@ test "M12 P16 OFH realtime timing worker helpers" {
     try std.testing.expectEqual(@as(i32, 12), ofh.srsran_ofh_zig_timing_poll_flags(0, 3, 14));
     try std.testing.expectEqual(@as(i32, 28), ofh.srsran_ofh_zig_timing_poll_flags(0, 14, 14));
 }
+
+test "M12 P17 OFH SIMD boundary BFP decompress exponent parity" {
+    var dec: [24]u16 = @splat(0);
+    var comp: [28]u8 = @splat(0);
+    comp[0] = 16;
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_bfp_decompress_prb(&dec, dec.len, &comp, comp.len, 9));
+    for (dec) |v| try std.testing.expectEqual(@as(u16, 0), v);
+    comp[0] = 32;
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_bfp_decompress_prb(&dec, dec.len, &comp, comp.len, 9));
+    comp[0] = 255;
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_bfp_decompress_prb(&dec, dec.len, &comp, comp.len, 9));
+}
