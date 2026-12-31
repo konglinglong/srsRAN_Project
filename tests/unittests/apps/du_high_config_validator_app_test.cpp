@@ -670,3 +670,40 @@ TEST(du_high_config_translator_app_test, qos_translation)
   EXPECT_TRUE(um_out.f1u.warn_on_drop);
   EXPECT_EQ(um_out.f1u.ul_buffer_size, 3333U);
 }
+
+TEST(du_high_config_translator_app_test, pcch_and_slicing_translation)
+{
+  du_high_unit_config config = make_valid_tdd_config();
+  config.cells_cfg[0].cell.sector_id = 0;
+  config.cells_cfg[0].cell.paging_cfg.default_paging_cycle = 64;
+  config.cells_cfg[0].cell.paging_cfg.nof_pf = pcch_config::nof_pf_per_drx_cycle::halfT;
+  config.cells_cfg[0].cell.paging_cfg.pf_offset = 1;
+  config.cells_cfg[0].cell.paging_cfg.nof_po_per_pf = 4;
+
+  du_high_unit_cell_slice_config slice{};
+  slice.sst = 1;
+  slice.sched_cfg.min_prb_policy_ratio = 20;
+  slice.sched_cfg.max_prb_policy_ratio = 80;
+  slice.sched_cfg.ded_prb_policy_ratio = 10;
+  slice.sched_cfg.priority = 5;
+  config.cells_cfg[0].cell.slice_cfg = {slice};
+  config.cells_cfg[0].cell.scheduler_cfg.policy_cfg.emplace();
+
+  srs_du::du_high_configuration du_cfg{};
+  generate_du_high_config(du_cfg, config);
+  ASSERT_EQ(du_cfg.ran.cells.size(), 1U);
+  const pcch_config& pcch = du_cfg.ran.cells[0].dl_cfg_common.pcch_cfg;
+  EXPECT_EQ(pcch.default_paging_cycle, paging_cycle::rf64);
+  EXPECT_EQ(pcch.nof_pf, pcch_config::nof_pf_per_drx_cycle::halfT);
+  EXPECT_EQ(pcch.paging_frame_offset, 1U);
+  EXPECT_EQ(pcch.ns, pcch_config::nof_po_per_pf::four);
+
+  ASSERT_EQ(du_cfg.ran.cells[0].rrm_policy_members.size(), 1U);
+  const slice_rrm_policy_config& policy = du_cfg.ran.cells[0].rrm_policy_members[0];
+  EXPECT_EQ(policy.rbs.dedicated(), 5U);
+  EXPECT_EQ(policy.rbs.min(), 10U);
+  EXPECT_EQ(policy.rbs.max(), 40U);
+  EXPECT_EQ(policy.priority, 5U);
+  EXPECT_EQ(policy.rrc_member.plmn_id, plmn_identity::parse("00101").value());
+  EXPECT_EQ(policy.rrc_member.s_nssai.sst, slice_service_type{1});
+}

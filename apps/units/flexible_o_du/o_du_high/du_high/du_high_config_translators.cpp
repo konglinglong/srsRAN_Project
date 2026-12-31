@@ -74,6 +74,43 @@ static tdd_ul_dl_config_common generate_tdd_pattern(subcarrier_spacing scs, cons
 static pcch_config generate_pcch_config(const du_high_unit_base_cell_config& cell)
 {
   pcch_config cfg{};
+#ifdef SRSRAN_USE_ZIG_APPS
+  srsran_apps_zig_du_high_pcch_params params{};
+  params.default_paging_cycle = cell.paging_cfg.default_paging_cycle;
+  params.nof_pf               = static_cast<uint32_t>(cell.paging_cfg.nof_pf);
+  params.pf_offset            = cell.paging_cfg.pf_offset;
+  params.nof_po_per_pf        = cell.paging_cfg.nof_po_per_pf;
+
+  srsran_apps_zig_du_high_pcch_result result{};
+  srsran_apps_zig_translate_du_high_pcch_config(&params, &result);
+  switch (result.code) {
+    case 0:
+      break;
+    case 1:
+      report_error(
+          "Invalid default paging cycle={} for cell with pci={}\n", cell.paging_cfg.default_paging_cycle, cell.pci);
+      break;
+    case 2:
+      report_error("Invalid paging frame offset value={} for cell with pci={}. Value must be less than or equal to {}\n",
+                   cell.paging_cfg.pf_offset,
+                   cell.pci,
+                   (static_cast<unsigned>(cell.paging_cfg.nof_pf) - 1));
+      break;
+    case 3:
+      report_error("Invalid number of paging occasions per paging frame={} for cell with pci={}\n",
+                   cell.paging_cfg.nof_po_per_pf,
+                   cell.pci);
+      break;
+    default:
+      report_error("Invalid PCCH configuration\n");
+      break;
+  }
+  cfg.default_paging_cycle = static_cast<paging_cycle>(result.default_paging_cycle);
+  cfg.nof_pf               = cell.paging_cfg.nof_pf;
+  cfg.paging_frame_offset  = result.paging_frame_offset;
+  cfg.ns                   = static_cast<pcch_config::nof_po_per_pf>(result.ns);
+  return cfg;
+#else
   switch (cell.paging_cfg.default_paging_cycle) {
     case 32:
       cfg.default_paging_cycle = paging_cycle::rf32;
@@ -116,6 +153,7 @@ static pcch_config generate_pcch_config(const du_high_unit_base_cell_config& cel
   }
 
   return cfg;
+#endif
 }
 
 static sib2_info create_sib2_info()
@@ -285,10 +323,21 @@ generate_du_slicing_rrm_policy_config(span<const std::string>                   
       rrm_policy_cfgs.back().rrc_member.s_nssai =
           s_nssai_t{slice_service_type{cfg.sst}, slice_differentiator::create(cfg.sd).value()};
       rrm_policy_cfgs.back().rrc_member.plmn_id = plmn_identity::parse(plmn).value();
+#ifdef SRSRAN_USE_ZIG_APPS
+      srsran_apps_zig_slice_rrm_rbs_params rrm_params{};
+      rrm_params.nof_cell_crbs         = nof_cell_crbs;
+      rrm_params.min_prb_policy_ratio  = cfg.sched_cfg.min_prb_policy_ratio;
+      rrm_params.max_prb_policy_ratio  = cfg.sched_cfg.max_prb_policy_ratio;
+      rrm_params.ded_prb_policy_ratio  = cfg.sched_cfg.ded_prb_policy_ratio;
+      srsran_apps_zig_slice_rrm_rbs_result rrm_result{};
+      srsran_apps_zig_compute_slice_rrm_rbs(&rrm_params, &rrm_result);
+      rrm_policy_cfgs.back().rbs = {rrm_result.ded_rbs, rrm_result.min_rbs, rrm_result.max_rbs};
+#else
       unsigned min_rbs                          = (nof_cell_crbs * cfg.sched_cfg.min_prb_policy_ratio) / 100;
       unsigned max_rbs                          = (nof_cell_crbs * cfg.sched_cfg.max_prb_policy_ratio) / 100;
       unsigned ded_rbs                          = (nof_cell_crbs * cfg.sched_cfg.ded_prb_policy_ratio) / 100;
       rrm_policy_cfgs.back().rbs                = {ded_rbs, min_rbs, max_rbs};
+#endif
       rrm_policy_cfgs.back().priority           = cfg.sched_cfg.priority;
       rrm_policy_cfgs.back().policy_sched_cfg   = cfg.sched_cfg.slice_policy_cfg.value_or(default_policy_sched_cfg);
     }

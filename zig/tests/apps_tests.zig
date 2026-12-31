@@ -2058,3 +2058,61 @@ test "M11 DU-high QoS item translation" {
     apps.srsran_apps_zig_translate_du_high_qos_config(&p, &r);
     try std.testing.expectEqual(@as(u32, 3), r.code);
 }
+
+test "M11 DU-high PCCH and slice RRM translation" {
+    var p = apps.DuHighPcchParams{
+        .default_paging_cycle = 128,
+        .nof_pf = 4,
+        .pf_offset = 3,
+        .nof_po_per_pf = 2,
+    };
+    var r: apps.DuHighPcchResult = undefined;
+    apps.srsran_apps_zig_translate_du_high_pcch_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 0), r.code);
+    try std.testing.expectEqual(@as(u32, 128), r.default_paging_cycle);
+    try std.testing.expectEqual(@as(u32, 3), r.paging_frame_offset);
+    try std.testing.expectEqual(@as(u32, 2), r.ns);
+
+    p.default_paging_cycle = 96;
+    apps.srsran_apps_zig_translate_du_high_pcch_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 1), r.code);
+
+    p.default_paging_cycle = 32;
+    p.nof_pf = 4;
+    p.pf_offset = 4;
+    p.nof_po_per_pf = 2;
+    apps.srsran_apps_zig_translate_du_high_pcch_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 2), r.code);
+
+    p.pf_offset = 3;
+    p.nof_po_per_pf = 3;
+    apps.srsran_apps_zig_translate_du_high_pcch_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 3), r.code);
+
+    p.nof_po_per_pf = 4;
+    apps.srsran_apps_zig_translate_du_high_pcch_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 0), r.code);
+    try std.testing.expectEqual(@as(u32, 32), r.default_paging_cycle);
+    try std.testing.expectEqual(@as(u32, 4), r.ns);
+
+    var slice_p = apps.SliceRrmRbsParams{
+        .nof_cell_crbs = 106,
+        .min_prb_policy_ratio = 20,
+        .max_prb_policy_ratio = 80,
+        .ded_prb_policy_ratio = 10,
+    };
+    var slice_r: apps.SliceRrmRbsResult = undefined;
+    apps.srsran_apps_zig_compute_slice_rrm_rbs(&slice_p, &slice_r);
+    try std.testing.expectEqual(@as(u32, 10), slice_r.ded_rbs);
+    try std.testing.expectEqual(@as(u32, 21), slice_r.min_rbs);
+    try std.testing.expectEqual(@as(u32, 84), slice_r.max_rbs);
+
+    slice_p.nof_cell_crbs = 51;
+    slice_p.min_prb_policy_ratio = 33;
+    slice_p.max_prb_policy_ratio = 100;
+    slice_p.ded_prb_policy_ratio = 0;
+    apps.srsran_apps_zig_compute_slice_rrm_rbs(&slice_p, &slice_r);
+    try std.testing.expectEqual(@as(u32, 0), slice_r.ded_rbs);
+    try std.testing.expectEqual(@as(u32, 16), slice_r.min_rbs);
+    try std.testing.expectEqual(@as(u32, 51), slice_r.max_rbs);
+}

@@ -1026,6 +1026,42 @@ void srsran_apps_zig_translate_du_high_qos_config(
     const srsran_apps_zig_du_high_qos_translate_params* params,
     srsran_apps_zig_du_high_qos_translate_result*       result);
 
+/* DU-high PCCH and slice RRM translation. */
+typedef struct {
+    uint32_t default_paging_cycle;
+    uint32_t nof_pf;
+    uint32_t pf_offset;
+    uint32_t nof_po_per_pf;
+} srsran_apps_zig_du_high_pcch_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t default_paging_cycle;
+    uint32_t paging_frame_offset;
+    uint32_t ns;
+} srsran_apps_zig_du_high_pcch_result;
+
+void srsran_apps_zig_translate_du_high_pcch_config(
+    const srsran_apps_zig_du_high_pcch_params* params,
+    srsran_apps_zig_du_high_pcch_result*       result);
+
+typedef struct {
+    uint32_t nof_cell_crbs;
+    uint32_t min_prb_policy_ratio;
+    uint32_t max_prb_policy_ratio;
+    uint32_t ded_prb_policy_ratio;
+} srsran_apps_zig_slice_rrm_rbs_params;
+
+typedef struct {
+    uint32_t ded_rbs;
+    uint32_t min_rbs;
+    uint32_t max_rbs;
+} srsran_apps_zig_slice_rrm_rbs_result;
+
+void srsran_apps_zig_compute_slice_rrm_rbs(
+    const srsran_apps_zig_slice_rrm_rbs_params* params,
+    srsran_apps_zig_slice_rrm_rbs_result*       result);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 

@@ -3590,6 +3590,87 @@ pub export fn srsran_apps_zig_translate_du_high_qos_config(
 }
 
 // ---------------------------------------------------------------------------
+// DU-high PCCH and slice RRM translation
+// ---------------------------------------------------------------------------
+
+pub const DuHighPcchParams = extern struct {
+    default_paging_cycle: u32,
+    nof_pf: u32,
+    pf_offset: u32,
+    nof_po_per_pf: u32,
+};
+
+pub const DuHighPcchResult = extern struct {
+    code: u32,
+    default_paging_cycle: u32,
+    paging_frame_offset: u32,
+    ns: u32,
+};
+
+pub export fn srsran_apps_zig_translate_du_high_pcch_config(
+    params: ?*const DuHighPcchParams,
+    result: ?*DuHighPcchResult,
+) callconv(.c) void {
+    const p = params orelse return;
+    const out = result orelse return;
+    out.* = .{
+        .code = 0,
+        .default_paging_cycle = 0,
+        .paging_frame_offset = 0,
+        .ns = 0,
+    };
+
+    if (p.default_paging_cycle == 32 or p.default_paging_cycle == 64 or
+        p.default_paging_cycle == 128 or p.default_paging_cycle == 256)
+    {
+        out.default_paging_cycle = p.default_paging_cycle;
+    } else {
+        out.code = 1;
+        return;
+    }
+
+    if (p.nof_pf != 0 and p.pf_offset > p.nof_pf - 1) {
+        out.code = 2;
+        return;
+    }
+    out.paging_frame_offset = p.pf_offset;
+
+    if (p.nof_po_per_pf == 1 or p.nof_po_per_pf == 2 or p.nof_po_per_pf == 4) {
+        out.ns = p.nof_po_per_pf;
+    } else {
+        out.code = 3;
+        return;
+    }
+}
+
+pub const SliceRrmRbsParams = extern struct {
+    nof_cell_crbs: u32,
+    min_prb_policy_ratio: u32,
+    max_prb_policy_ratio: u32,
+    ded_prb_policy_ratio: u32,
+};
+
+pub const SliceRrmRbsResult = extern struct {
+    ded_rbs: u32,
+    min_rbs: u32,
+    max_rbs: u32,
+};
+
+pub export fn srsran_apps_zig_compute_slice_rrm_rbs(
+    params: ?*const SliceRrmRbsParams,
+    result: ?*SliceRrmRbsResult,
+) callconv(.c) void {
+    const p = params orelse return;
+    const out = result orelse return;
+    const crbs: u64 = p.nof_cell_crbs;
+    out.* = .{
+        .ded_rbs = @intCast((crbs * p.ded_prb_policy_ratio) / 100),
+        .min_rbs = @intCast((crbs * p.min_prb_policy_ratio) / 100),
+        .max_rbs = @intCast((crbs * p.max_prb_policy_ratio) / 100),
+    };
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 
