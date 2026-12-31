@@ -1994,3 +1994,67 @@ test "M11 DU-high RLC AM translation and NTN t-poll" {
     apps.srsran_apps_zig_translate_du_high_rlc_am_config(&p, &r);
     try std.testing.expectEqual(@as(u32, 2), r.code);
 }
+
+test "M11 DU-high QoS item translation" {
+    var p = apps.DuHighQosTranslateParams{
+        .rlc_mode = "am",
+        .rlc_mode_len = 2,
+        .um_tx_sn_field_length = 12,
+        .um_tx_queue_size = 100,
+        .um_tx_queue_size_bytes = 200,
+        .um_rx_sn_field_length = 12,
+        .um_rx_t_reassembly = 40,
+        .am_tx_queue_size_bytes = 1234,
+        .enable_rlc_metrics = 1,
+        .du_report_period_ms = 500,
+    };
+    var r: apps.DuHighQosTranslateResult = undefined;
+    apps.srsran_apps_zig_translate_du_high_qos_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 0), r.code);
+    try std.testing.expectEqual(@as(u32, 4), r.rlc_mode);
+    try std.testing.expectEqual(@as(u32, 500), r.metrics_period_ms);
+    try std.testing.expectEqual(@as(u32, 1234), r.f1u_rlc_queue_bytes_limit);
+
+    p.rlc_mode = "um-bidir";
+    p.rlc_mode_len = 8;
+    p.um_tx_sn_field_length = 6;
+    p.um_tx_queue_size = 100;
+    p.um_tx_queue_size_bytes = 200;
+    p.um_rx_sn_field_length = 12;
+    p.um_rx_t_reassembly = 40;
+    p.am_tx_queue_size_bytes = 999;
+    p.enable_rlc_metrics = 0;
+    apps.srsran_apps_zig_translate_du_high_qos_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 0), r.code);
+    try std.testing.expectEqual(@as(u32, 1), r.rlc_mode);
+    try std.testing.expectEqual(@as(u32, 6), r.um_tx_sn_field_length);
+    try std.testing.expectEqual(@as(u32, 100), r.um_tx_queue_size);
+    try std.testing.expectEqual(@as(u32, 200), r.um_tx_queue_size_bytes);
+    try std.testing.expectEqual(@as(u32, 12), r.um_rx_sn_field_length);
+    try std.testing.expectEqual(@as(i32, 40), r.um_rx_t_reassembly);
+    try std.testing.expectEqual(@as(u32, 0), r.metrics_period_ms);
+    try std.testing.expectEqual(@as(u32, 200), r.f1u_rlc_queue_bytes_limit);
+
+    p.rlc_mode = "um-unidir-ul";
+    p.rlc_mode_len = 12;
+    p.um_tx_sn_field_length = 5;
+    apps.srsran_apps_zig_translate_du_high_qos_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 0), r.code);
+    try std.testing.expectEqual(@as(u32, 2), r.rlc_mode);
+
+    p.rlc_mode = "bogus";
+    p.rlc_mode_len = 5;
+    apps.srsran_apps_zig_translate_du_high_qos_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 1), r.code);
+
+    p.rlc_mode = "um-bidir";
+    p.rlc_mode_len = 8;
+    p.um_rx_sn_field_length = 5;
+    apps.srsran_apps_zig_translate_du_high_qos_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 2), r.code);
+
+    p.um_rx_sn_field_length = 12;
+    p.um_tx_sn_field_length = 5;
+    apps.srsran_apps_zig_translate_du_high_qos_config(&p, &r);
+    try std.testing.expectEqual(@as(u32, 3), r.code);
+}

@@ -1086,6 +1086,64 @@ static std::map<five_qi_t, srs_du::du_qos_config> generate_du_qos_config(const d
     return out_cfg;
   }
 
+#ifdef SRSRAN_USE_ZIG_APPS
+  for (const auto& qos : config.qos_cfg) {
+    if (out_cfg.find(qos.five_qi) != out_cfg.end()) {
+      report_error("Duplicate 5QI configuration: {}\n", qos.five_qi);
+    }
+
+    srsran_apps_zig_du_high_qos_translate_params params{};
+    params.rlc_mode                 = qos.rlc.mode.data();
+    params.rlc_mode_len             = static_cast<uint32_t>(qos.rlc.mode.size());
+    params.um_tx_sn_field_length    = qos.rlc.um.tx.sn_field_length;
+    params.um_tx_queue_size         = qos.rlc.um.tx.queue_size;
+    params.um_tx_queue_size_bytes   = qos.rlc.um.tx.queue_size_bytes;
+    params.um_rx_sn_field_length    = qos.rlc.um.rx.sn_field_length;
+    params.um_rx_t_reassembly       = qos.rlc.um.rx.t_reassembly;
+    params.am_tx_queue_size_bytes   = qos.rlc.am.tx.queue_size_bytes;
+    params.enable_rlc_metrics       = config.metrics.layers_cfg.enable_rlc ? 1U : 0U;
+    params.du_report_period_ms      = config.metrics.du_report_period;
+
+    srsran_apps_zig_du_high_qos_translate_result result{};
+    srsran_apps_zig_translate_du_high_qos_config(&params, &result);
+    switch (result.code) {
+      case 0:
+        break;
+      case 1:
+        report_error("Invalid RLC mode: {}, mode={}\n", qos.five_qi, qos.rlc.mode);
+        break;
+      case 2:
+        report_error("Invalid RLC UM RX SN: {}, SN={}\n", qos.five_qi, qos.rlc.um.rx.sn_field_length);
+        break;
+      case 3:
+        report_error("Invalid RLC UM TX SN: {}, SN={}\n", qos.five_qi, qos.rlc.um.tx.sn_field_length);
+        break;
+      default:
+        report_error("Invalid DU QoS configuration.\n");
+        break;
+    }
+
+    auto& out_rlc = out_cfg[qos.five_qi].rlc;
+    out_rlc.mode  = static_cast<rlc_mode>(result.rlc_mode);
+    if (out_rlc.mode == rlc_mode::um_bidir) {
+      out_rlc.um.rx.sn_field_length = static_cast<rlc_um_sn_size>(result.um_rx_sn_field_length);
+      out_rlc.um.rx.t_reassembly    = result.um_rx_t_reassembly;
+      out_rlc.um.tx.sn_field_length = static_cast<rlc_um_sn_size>(result.um_tx_sn_field_length);
+      out_rlc.um.tx.queue_size      = result.um_tx_queue_size;
+      out_rlc.um.tx.queue_size_bytes = result.um_tx_queue_size_bytes;
+    } else if (out_rlc.mode == rlc_mode::am) {
+      out_rlc.am = generate_du_rlc_am_config(qos.rlc.am);
+    }
+
+    out_rlc.metrics_period = std::chrono::milliseconds(static_cast<int64_t>(result.metrics_period_ms));
+
+    auto& out_f1u           = out_cfg[qos.five_qi].f1u;
+    out_f1u.t_notify        = qos.f1u_du.t_notify;
+    out_f1u.rlc_queue_bytes_limit = result.f1u_rlc_queue_bytes_limit;
+    out_f1u.warn_on_drop    = config.warn_on_drop;
+    out_f1u.ul_buffer_size  = qos.f1u_du.ul_buffer_size;
+  }
+#else
   for (const auto& qos : config.qos_cfg) {
     if (out_cfg.find(qos.five_qi) != out_cfg.end()) {
       report_error("Duplicate 5QI configuration: {}\n", qos.five_qi);
@@ -1127,6 +1185,7 @@ static std::map<five_qi_t, srs_du::du_qos_config> generate_du_qos_config(const d
     out_f1u.warn_on_drop   = config.warn_on_drop;
     out_f1u.ul_buffer_size = qos.f1u_du.ul_buffer_size;
   }
+#endif
   return out_cfg;
 }
 

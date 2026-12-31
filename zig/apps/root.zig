@@ -3505,6 +3505,91 @@ pub export fn srsran_apps_zig_ntn_rlc_t_poll_retx(
 }
 
 // ---------------------------------------------------------------------------
+// DU-high QoS configuration translation
+// ---------------------------------------------------------------------------
+
+pub const DuHighQosTranslateParams = extern struct {
+    rlc_mode: ?[*]const u8,
+    rlc_mode_len: u32,
+    um_tx_sn_field_length: u32,
+    um_tx_queue_size: u32,
+    um_tx_queue_size_bytes: u32,
+    um_rx_sn_field_length: u32,
+    um_rx_t_reassembly: i32,
+    am_tx_queue_size_bytes: u32,
+    enable_rlc_metrics: u32,
+    du_report_period_ms: u32,
+};
+
+pub const DuHighQosTranslateResult = extern struct {
+    code: u32,
+    rlc_mode: u32,
+    um_rx_sn_field_length: u32,
+    um_rx_t_reassembly: i32,
+    um_tx_sn_field_length: u32,
+    um_tx_queue_size: u32,
+    um_tx_queue_size_bytes: u32,
+    metrics_period_ms: u32,
+    f1u_rlc_queue_bytes_limit: u32,
+};
+
+pub export fn srsran_apps_zig_translate_du_high_qos_config(
+    params: ?*const DuHighQosTranslateParams,
+    result: ?*DuHighQosTranslateResult,
+) callconv(.c) void {
+    const p = params orelse return;
+    const out = result orelse return;
+    out.* = .{
+        .code = 0,
+        .rlc_mode = 0,
+        .um_rx_sn_field_length = 0,
+        .um_rx_t_reassembly = 0,
+        .um_tx_sn_field_length = 0,
+        .um_tx_queue_size = 0,
+        .um_tx_queue_size_bytes = 0,
+        .metrics_period_ms = 0,
+        .f1u_rlc_queue_bytes_limit = 0,
+    };
+    const mode_str = ptrSlice(p.rlc_mode, p.rlc_mode_len);
+    if (std.mem.eql(u8, mode_str, "tm")) {
+        out.rlc_mode = 0;
+    } else if (std.mem.eql(u8, mode_str, "um-bidir")) {
+        out.rlc_mode = 1;
+    } else if (std.mem.eql(u8, mode_str, "um-unidir-ul")) {
+        out.rlc_mode = 2;
+    } else if (std.mem.eql(u8, mode_str, "um-unidir-dl")) {
+        out.rlc_mode = 3;
+    } else if (std.mem.eql(u8, mode_str, "am")) {
+        out.rlc_mode = 4;
+    } else {
+        out.code = 1;
+        return;
+    }
+
+    if (out.rlc_mode == 1) {
+        if (p.um_rx_sn_field_length != 6 and p.um_rx_sn_field_length != 12) {
+            out.code = 2;
+            return;
+        }
+        out.um_rx_sn_field_length = p.um_rx_sn_field_length;
+        out.um_rx_t_reassembly = p.um_rx_t_reassembly;
+        if (p.um_tx_sn_field_length != 6 and p.um_tx_sn_field_length != 12) {
+            out.code = 3;
+            return;
+        }
+        out.um_tx_sn_field_length = p.um_tx_sn_field_length;
+        out.um_tx_queue_size = p.um_tx_queue_size;
+        out.um_tx_queue_size_bytes = p.um_tx_queue_size_bytes;
+    }
+
+    out.metrics_period_ms = if (p.enable_rlc_metrics != 0) p.du_report_period_ms else 0;
+    out.f1u_rlc_queue_bytes_limit = if (std.mem.eql(u8, mode_str, "am"))
+        p.am_tx_queue_size_bytes
+    else
+        p.um_tx_queue_size_bytes;
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

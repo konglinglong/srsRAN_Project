@@ -617,3 +617,56 @@ TEST(du_high_config_translator_app_test, ntn_t_poll_augmentation)
     EXPECT_GE(srb.second.rlc.am.tx.t_poll_retx, 4000);
   }
 }
+
+
+TEST(du_high_config_translator_app_test, qos_translation)
+{
+  du_high_unit_config config = make_valid_tdd_config();
+  config.cells_cfg[0].cell.sector_id = 0;
+  config.warn_on_drop = true;
+  config.metrics.layers_cfg.enable_rlc = true;
+  config.metrics.du_report_period = 500;
+
+  du_high_unit_qos_config am_qos = make_valid_du_high_qos();
+  am_qos.rlc.am.tx.queue_size_bytes = 3333;
+  am_qos.f1u_du.t_notify = 11;
+  am_qos.f1u_du.ul_buffer_size = 2222;
+
+  du_high_unit_qos_config um_qos{};
+  um_qos.five_qi = uint_to_five_qi(5);
+  um_qos.rlc.mode = "um-bidir";
+  um_qos.rlc.um.tx.sn_field_length = 6;
+  um_qos.rlc.um.tx.queue_size = 100;
+  um_qos.rlc.um.tx.queue_size_bytes = 200;
+  um_qos.rlc.um.rx.sn_field_length = 12;
+  um_qos.rlc.um.rx.t_reassembly = 40;
+  um_qos.f1u_du.t_notify = 12;
+  um_qos.f1u_du.ul_buffer_size = 3333;
+
+  config.qos_cfg = {am_qos, um_qos};
+  srs_du::du_high_configuration du_cfg{};
+  generate_du_high_config(du_cfg, config);
+
+  const srs_du::du_qos_config& am_out = du_cfg.ran.qos.at(uint_to_five_qi(9));
+  EXPECT_EQ(am_out.rlc.mode, rlc_mode::am);
+  EXPECT_EQ(am_out.rlc.metrics_period, timer_duration{std::chrono::milliseconds{500}});
+  EXPECT_EQ(am_out.rlc.am.tx.sn_field_length, rlc_am_sn_size::size18bits);
+  EXPECT_FALSE(am_out.rlc.am.rx.max_sn_per_status.has_value());
+  EXPECT_EQ(am_out.f1u.t_notify, 11);
+  EXPECT_EQ(am_out.f1u.rlc_queue_bytes_limit, 3333U);
+  EXPECT_TRUE(am_out.f1u.warn_on_drop);
+  EXPECT_EQ(am_out.f1u.ul_buffer_size, 2222U);
+
+  const srs_du::du_qos_config& um_out = du_cfg.ran.qos.at(uint_to_five_qi(5));
+  EXPECT_EQ(um_out.rlc.mode, rlc_mode::um_bidir);
+  EXPECT_EQ(um_out.rlc.metrics_period, timer_duration{std::chrono::milliseconds{500}});
+  EXPECT_EQ(um_out.rlc.um.tx.sn_field_length, rlc_um_sn_size::size6bits);
+  EXPECT_EQ(um_out.rlc.um.tx.queue_size, 100U);
+  EXPECT_EQ(um_out.rlc.um.tx.queue_size_bytes, 200U);
+  EXPECT_EQ(um_out.rlc.um.rx.sn_field_length, rlc_um_sn_size::size12bits);
+  EXPECT_EQ(um_out.rlc.um.rx.t_reassembly, 40);
+  EXPECT_EQ(um_out.f1u.t_notify, 12);
+  EXPECT_EQ(um_out.f1u.rlc_queue_bytes_limit, 200U);
+  EXPECT_TRUE(um_out.f1u.warn_on_drop);
+  EXPECT_EQ(um_out.f1u.ul_buffer_size, 3333U);
+}

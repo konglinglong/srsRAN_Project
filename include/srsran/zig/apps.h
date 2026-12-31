@@ -996,6 +996,36 @@ void srsran_apps_zig_translate_du_high_rlc_am_config(
     srsran_apps_zig_du_high_rlc_am_translate_result*       result);
 int32_t srsran_apps_zig_ntn_rlc_t_poll_retx(uint32_t cell_specific_koffset, int32_t existing);
 
+/* DU-high QoS item translation. */
+typedef struct {
+    const char* rlc_mode;
+    uint32_t    rlc_mode_len;
+    uint32_t    um_tx_sn_field_length;
+    uint32_t    um_tx_queue_size;
+    uint32_t    um_tx_queue_size_bytes;
+    uint32_t    um_rx_sn_field_length;
+    int32_t     um_rx_t_reassembly;
+    uint32_t    am_tx_queue_size_bytes;
+    uint32_t    enable_rlc_metrics;
+    uint32_t    du_report_period_ms;
+} srsran_apps_zig_du_high_qos_translate_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t rlc_mode;
+    uint32_t um_rx_sn_field_length;
+    int32_t  um_rx_t_reassembly;
+    uint32_t um_tx_sn_field_length;
+    uint32_t um_tx_queue_size;
+    uint32_t um_tx_queue_size_bytes;
+    uint32_t metrics_period_ms;
+    uint32_t f1u_rlc_queue_bytes_limit;
+} srsran_apps_zig_du_high_qos_translate_result;
+
+void srsran_apps_zig_translate_du_high_qos_config(
+    const srsran_apps_zig_du_high_qos_translate_params* params,
+    srsran_apps_zig_du_high_qos_translate_result*       result);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 
