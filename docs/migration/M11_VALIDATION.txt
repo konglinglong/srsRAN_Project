@@ -1776,3 +1776,11 @@ Zig test declarations: 213 tests
    scripts/m11_p16_ofh_timing_audit.py --verify: OK checks=4 passed=4
    Direct gnb: 1060 objects/192 archives; sha256 ec0e00bece774503fb21059546936e550e76aa2899b18880559ae2358362b259
    Config matrix 32/32; aarch64 cross/native restore exit 0; ZeroMQ TCP 53.6 Mbps/crc=OK 12406 KO 0
+
+105. Slice 262a30d (M12 P17 OFH SIMD compression boundary decision and Zig generic routing)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 317/317; zig build test: 196/196
+   OFH compression helpers + integration CTest Zig ON/fallback: 5/5 tests, 0 failures each
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m11_p17_ofh_simd_boundary_audit.py --verify: OK checks=5 passed=5
+   Direct gnb: 1060 objects/192 archives; sha256 bc6ded98e4c50a00bb2a45b405f76d17f63f3fa6fe6ae4c8412771794565135c
+   Config matrix 32/32; aarch64 cross/native restore exit 0; ZeroMQ TCP 56.2 Mbps/crc=OK 12684 KO 0

@@ -4038,9 +4038,9 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/compression/iq_compression_bfp_avx2.cpp",
-      "lines": 180,
+      "lines": 190,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "cf4f1d8a9d3f6bb2722bcc8f91cc4df278a40bcacbb009e303d6515aeec59324",
+      "sha256": "dd73ed4897baa9ed8cc2bad3b0b32d79351fafcc4ff660e8959d4c63997965d7",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ]
@@ -4048,9 +4048,9 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/compression/iq_compression_bfp_avx512.cpp",
-      "lines": 228,
+      "lines": 241,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "299e22315c0b76e951cff5040f353d13798294df662b6a7d1a2bdff5ada337b7",
+      "sha256": "1133fe1afc7886df27201b6d1157293b38231303b5a5379b6e494b3fb6e3cfd7",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ]
@@ -4070,9 +4070,9 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/compression/iq_compression_bfp_neon.cpp",
-      "lines": 276,
+      "lines": 289,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "515d43e13d4c6eab2ca8b90b789b486910cf0df9104cb8292c8c00bca5b94e3c",
+      "sha256": "379f3e0840baba3b51b35c3210e2b1a0a658edcc89335a81bdcabfd3395cede5",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ]
@@ -4090,9 +4090,9 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/compression/iq_compression_none_avx2.cpp",
-      "lines": 151,
+      "lines": 161,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "2043addd3f7c579887d90d4116891232f57e55e243de6ab0df276ac33020781a",
+      "sha256": "e2201ab2e678c04c7220c1778e30549b8aa2e6a986c3f07fdf5d811140720c17",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ]
@@ -4100,9 +4100,9 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/compression/iq_compression_none_avx512.cpp",
-      "lines": 129,
+      "lines": 139,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "aec246f2d824f4c8a2d77d089cab621293240934fd4ec336edfca2dfa2975234",
+      "sha256": "7ba4052393513790bc12127e1c2f3a0f9858d96fc8d1a2973db0fd1380f369b4",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ]
@@ -4122,9 +4122,9 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/compression/iq_compression_none_neon.cpp",
-      "lines": 156,
+      "lines": 166,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "98bc08243580da8f21bf2fcfdb0fd5143b8a45a157e85810aeef5b3ef6590f7f",
+      "sha256": "833d77c0f5f012a1720895abc03751e3ad58dc11b5863cc89f1e3680700c3567",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ]

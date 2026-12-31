@@ -134,3 +134,5 @@
 - P15（`7687e5b`）：OFH receiver Ethernet/eCPRI 过滤决策与 PRACH/uplink 分发迁入 `zig/ofh/root.zig`，C++ 保留日志与 fallback；`M11_P15_OFH_MESSAGE_RECEIVER_AUDIT.json` 5/5 checks，接收端 oracle Zig ON/fallback 各 64/64。
 
 - P16（`25883c7`）：OFH realtime timing worker 的 symbol index、circular distance、GPS slot 分量与 poll 状态分类迁入 `zig/ofh/root.zig`，C++ 保留适配与 fallback；`M11_P16_OFH_TIMING_AUDIT.json` 4/4 checks，timing 相邻 oracle Zig ON/fallback 各 29/29。
+
+- P17（`262a30d`）：OFH AVX2/AVX512/NEON BFP/none 压缩入口在 Zig OFH 下统一路由到 Zig-backed generic 实现，原 SIMD 实现保留为 `ENABLE_ZIG_OFH=OFF` fallback；`M11_P17_OFH_SIMD_BOUNDARY_AUDIT.json` 5/5 checks，compression/integration CTest Zig ON/fallback 各 5/5。

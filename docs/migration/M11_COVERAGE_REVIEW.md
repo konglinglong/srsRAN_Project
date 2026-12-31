@@ -290,3 +290,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.31 M12 P16 OFH realtime timing worker 计算 helper 迁移（`25883c7`）
 
 - `srsran_ofh_zig_timing_symbol_index` / `timing_circular_distance` / `timing_slot_components` / `timing_poll_flags` 实现 timing worker 核心计算与 poll 分类；`M11_P16_OFH_TIMING_AUDIT.json` 4/4 checks；Zig 316/316、timing 相邻 oracle Zig ON/fallback 各 29/29、M11 307/307、fallback 153/153、直接 gNB `ec0e00be...`、ZeroMQ 53.6 Mbps/crc=OK 12406；证据 `results_zmq/m11_p16/`。
+
+### 4.32 M12 P17 OFH SIMD 压缩路径边界收口（`262a30d`）
+
+- AVX2/AVX512/NEON BFP/none 入口在 `SRSRAN_USE_ZIG_OFH` 下委托 Zig-backed generic 实现，原 SIMD 代码保留在 `#else` fallback；`M12_OFH_SIMD_BOUNDARY.md` 记录决策与回退边界；`M11_P17_OFH_SIMD_BOUNDARY_AUDIT.json` 5/5 checks；Zig 317/317、compression/integration CTest Zig ON/fallback 各 5/5、M11 307/307、fallback 153/153、直接 gNB `bc6ded98...`、ZeroMQ 56.2 Mbps/crc=OK 12684；证据 `results_zmq/m11_p17/`。
