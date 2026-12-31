@@ -1048,7 +1048,6 @@ SRC lib/ran/libsrsran_ran.a lib/ran/csi_report/csi_report_on_pusch_helpers.cpp 6
 SRC lib/ran/libsrsran_ran.a lib/ran/csi_report/csi_report_on_puxch_helpers.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/csi_rs/csi_rs_pattern.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/pdcch/dci_packing.cpp 62
-SRC lib/ran/libsrsran_ran.a lib/ran/pdcch/pdcch_candidates.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/pdcch/pdcch_type0_css_coreset_config.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/pdcch/search_space.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/pdsch/dlsch_info.cpp 62

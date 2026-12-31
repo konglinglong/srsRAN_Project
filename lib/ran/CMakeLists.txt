@@ -28,7 +28,6 @@ add_library(srsran_ran
         csi_report/csi_report_on_puxch_helpers.cpp
         csi_rs/csi_rs_pattern.cpp
         pdcch/dci_packing.cpp
-        pdcch/pdcch_candidates.cpp
         pdcch/pdcch_type0_css_coreset_config.cpp
         pdcch/search_space.cpp
         pdsch/dlsch_info.cpp
