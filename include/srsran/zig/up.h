@@ -116,6 +116,14 @@ uint32_t srsran_up_zig_cu_up_response_success_update(int accumulated, int sessio
 uint32_t srsran_up_zig_cu_up_conn_loss_break_action(int reconnected, int stop_command);
 uint32_t srsran_up_zig_cu_up_setup_result_action(int success);
 
+/* M7 NR-U / ROHC helpers. */
+uint32_t srsran_up_zig_nru_nof_discard_blocks_valid(uint32_t nof_blocks, uint32_t max_blocks);
+uint32_t srsran_up_zig_nru_nof_lost_sn_ranges_valid(uint32_t nof_ranges, uint32_t max_ranges);
+uint32_t srsran_up_zig_nru_padding_bytes(uint32_t payload_len);
+uint32_t srsran_up_zig_rohc_profile_bitmap_valid(uint32_t bitmap);
+uint32_t srsran_up_zig_rohc_profile_is_enabled(uint32_t bitmap, uint32_t profile_index);
+uint32_t srsran_up_zig_rohc_profile_set(uint32_t bitmap, uint32_t profile_index, int enable);
+
 #ifdef __cplusplus
 }
 #endif

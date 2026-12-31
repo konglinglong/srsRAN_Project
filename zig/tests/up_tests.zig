@@ -60,6 +60,10 @@ test "M7 UP SDAP/GTPU/NRU helpers" {
     try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_gtpu_ext_comprehension_check(0x84));
     try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_ext_comprehension_check(0x81));
     try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_ext_comprehension_check(0xc1));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_ext_comprehension_check(0x40));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_gtpu_ext_comprehension_check(0x20));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_gtpu_ext_comprehension_check(0x3f));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_gtpu_ext_comprehension_check(0xff));
 
     try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_nru_get_pdu_type(0x00));
     try std.testing.expectEqual(@as(u32, 2), up.srsran_up_zig_nru_get_pdu_type(0x20));
@@ -106,4 +110,22 @@ test "M7 UP gateway and CU-UP integration helpers" {
     try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_cu_up_conn_loss_break_action(0, 0));
     try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_cu_up_setup_result_action(1));
     try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_cu_up_setup_result_action(0));
+}
+
+test "M7 UP NR-U limits/padding and ROHC profile bitmap" {
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_nru_nof_discard_blocks_valid(8, 8));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_nru_nof_discard_blocks_valid(9, 8));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_nru_nof_lost_sn_ranges_valid(32, 32));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_nru_nof_lost_sn_ranges_valid(33, 32));
+    try std.testing.expectEqual(@as(u32, 2), up.srsran_up_zig_nru_padding_bytes(0));
+    try std.testing.expectEqual(@as(u32, 3), up.srsran_up_zig_nru_padding_bytes(3));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_nru_padding_bytes(2));
+
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_rohc_profile_bitmap_valid(0x1ff));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_rohc_profile_bitmap_valid(0x200));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_rohc_profile_is_enabled(0x10, 4));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_rohc_profile_is_enabled(0x10, 3));
+    try std.testing.expectEqual(@as(u32, 0x11), up.srsran_up_zig_rohc_profile_set(0x10, 0, 1));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_rohc_profile_set(0x10, 4, 0));
+    try std.testing.expectEqual(@as(u32, 0x10), up.srsran_up_zig_rohc_profile_set(0x10, 16, 0));
 }

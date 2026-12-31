@@ -23,6 +23,9 @@
 #pragma once
 
 #include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "fmt/std.h"
 #include <cstdint>
 
@@ -115,7 +118,13 @@ public:
   /// \param bitmap The bitmap of configured ROHC profiles.
   void set_profile_bitmap(uint16_t bitmap)
   {
+#ifdef SRSRAN_USE_ZIG_UP
+    srsran_assert(srsran_up_zig_rohc_profile_bitmap_valid(bitmap) != 0,
+                  "Invalid ROHC profile bitmap={:#x} exceeds 0x1ff",
+                  bitmap);
+#else
     srsran_assert(bitmap <= 0x1ff, "Invalid ROHC profile bitmap={:#x} exceeds 0x1ff", bitmap);
+#endif
     profile_bitmap = bitmap;
   }
 
@@ -123,7 +132,14 @@ public:
   ///
   /// \param profile The profile to query.
   /// \return True if the profile is enabled, false if the profile is disabled.
-  bool is_profile_enabled(rohc_profile profile) const { return profile_bitmap & (1 << to_number(profile)); }
+  bool is_profile_enabled(rohc_profile profile) const
+  {
+#ifdef SRSRAN_USE_ZIG_UP
+    return srsran_up_zig_rohc_profile_is_enabled(profile_bitmap, to_number(profile)) != 0;
+#else
+    return profile_bitmap & (1 << to_number(profile));
+#endif
+  }
 
   /// \brief set_profile Enable or disable a ROHC profile.
   ///
@@ -131,11 +147,16 @@ public:
   /// \param enable Enable (true) or disable (false) the profile.
   void set_profile(rohc_profile profile, bool enable)
   {
+#ifdef SRSRAN_USE_ZIG_UP
+    profile_bitmap =
+        static_cast<uint16_t>(srsran_up_zig_rohc_profile_set(profile_bitmap, to_number(profile), enable ? 1 : 0));
+#else
     if (enable) {
       profile_bitmap |= (1 << to_number(profile));
     } else {
       profile_bitmap &= ~(1 << to_number(profile));
     }
+#endif
   }
 
 private:

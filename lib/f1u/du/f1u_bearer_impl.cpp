@@ -181,7 +181,14 @@ bool f1u_bearer_impl::fill_desired_buffer_size_of_data_radio_bearer(nru_dl_data_
       desired_buffer_size_for_data_radio_bearer.load(std::memory_order_relaxed);
   logger.log_debug("Adding desired buffer size for DRB. bs={}", cur_desired_buffer_size_for_data_radio_bearer);
   status.desired_buffer_size_for_drb = cur_desired_buffer_size_for_data_radio_bearer;
-  if (cur_desired_buffer_size_for_data_radio_bearer != notif_desired_buffer_size_for_data_radio_bearer) {
+  if (
+#ifdef SRSRAN_USE_ZIG_UP
+      srsran_up_zig_f1u_status_changed(cur_desired_buffer_size_for_data_radio_bearer,
+                                       notif_desired_buffer_size_for_data_radio_bearer) != 0
+#else
+      cur_desired_buffer_size_for_data_radio_bearer != notif_desired_buffer_size_for_data_radio_bearer
+#endif
+  ) {
     notif_desired_buffer_size_for_data_radio_bearer = cur_desired_buffer_size_for_data_radio_bearer;
     return true;
   }
@@ -201,7 +208,13 @@ bool f1u_bearer_impl::fill_highest_transmitted_pdcp_sn(nru_dl_data_delivery_stat
   }
   logger.log_debug("Adding highest transmitted pdcp_sn={}", cur_highest_transmitted_pdcp_sn);
   status.highest_transmitted_pdcp_sn = cur_highest_transmitted_pdcp_sn;
-  if (cur_highest_transmitted_pdcp_sn != notif_highest_transmitted_pdcp_sn) {
+  if (
+#ifdef SRSRAN_USE_ZIG_UP
+      srsran_up_zig_f1u_status_changed(cur_highest_transmitted_pdcp_sn, notif_highest_transmitted_pdcp_sn) != 0
+#else
+      cur_highest_transmitted_pdcp_sn != notif_highest_transmitted_pdcp_sn
+#endif
+  ) {
     notif_highest_transmitted_pdcp_sn = cur_highest_transmitted_pdcp_sn;
     return true;
   }
@@ -227,7 +240,13 @@ bool f1u_bearer_impl::fill_highest_delivered_pdcp_sn(nru_dl_data_delivery_status
   }
   logger.log_debug("Adding highest delivered pdcp_sn={}", cur_highest_delivered_pdcp_sn);
   status.highest_delivered_pdcp_sn = cur_highest_delivered_pdcp_sn;
-  if (cur_highest_delivered_pdcp_sn != notif_highest_delivered_pdcp_sn) {
+  if (
+#ifdef SRSRAN_USE_ZIG_UP
+      srsran_up_zig_f1u_status_changed(cur_highest_delivered_pdcp_sn, notif_highest_delivered_pdcp_sn) != 0
+#else
+      cur_highest_delivered_pdcp_sn != notif_highest_delivered_pdcp_sn
+#endif
+  ) {
     notif_highest_delivered_pdcp_sn = cur_highest_delivered_pdcp_sn;
     return true;
   }
@@ -238,7 +257,13 @@ bool f1u_bearer_impl::fill_highest_retransmitted_pdcp_sn(nru_dl_data_delivery_st
 {
   uint32_t cur_highest_retransmitted_pdcp_sn = highest_retransmitted_pdcp_sn.load(std::memory_order_relaxed);
   // Only fill when value has changed since last time
-  if (cur_highest_retransmitted_pdcp_sn != notif_highest_retransmitted_pdcp_sn) {
+  if (
+#ifdef SRSRAN_USE_ZIG_UP
+      srsran_up_zig_f1u_status_changed(cur_highest_retransmitted_pdcp_sn, notif_highest_retransmitted_pdcp_sn) != 0
+#else
+      cur_highest_retransmitted_pdcp_sn != notif_highest_retransmitted_pdcp_sn
+#endif
+  ) {
     logger.log_debug("Adding highest retransmitted pdcp_sn={}", cur_highest_retransmitted_pdcp_sn);
     notif_highest_retransmitted_pdcp_sn  = cur_highest_retransmitted_pdcp_sn;
     status.highest_retransmitted_pdcp_sn = cur_highest_retransmitted_pdcp_sn;
@@ -252,7 +277,14 @@ bool f1u_bearer_impl::fill_highest_delivered_retransmitted_pdcp_sn(nru_dl_data_d
   uint32_t cur_highest_delivered_retransmitted_pdcp_sn =
       highest_delivered_retransmitted_pdcp_sn.load(std::memory_order_relaxed);
   // Only fill when value has changed since last time
-  if (cur_highest_delivered_retransmitted_pdcp_sn != notif_highest_delivered_retransmitted_pdcp_sn) {
+  if (
+#ifdef SRSRAN_USE_ZIG_UP
+      srsran_up_zig_f1u_status_changed(cur_highest_delivered_retransmitted_pdcp_sn,
+                                       notif_highest_delivered_retransmitted_pdcp_sn) != 0
+#else
+      cur_highest_delivered_retransmitted_pdcp_sn != notif_highest_delivered_retransmitted_pdcp_sn
+#endif
+  ) {
     logger.log_debug("Adding highest delivered retransmitted pdcp_sn={}", cur_highest_delivered_retransmitted_pdcp_sn);
     notif_highest_delivered_retransmitted_pdcp_sn  = cur_highest_delivered_retransmitted_pdcp_sn;
     status.highest_delivered_retransmitted_pdcp_sn = cur_highest_delivered_retransmitted_pdcp_sn;

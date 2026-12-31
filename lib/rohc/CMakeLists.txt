@@ -37,3 +37,8 @@ endif()
 add_definitions(${SRSGNB_ROHC_DEFINITIONS})
 
 target_link_libraries(srsran_rohc ${SRSGNB_ROHC_LIBRARIES})
+
+if (ENABLE_ZIG_UP)
+    target_compile_definitions(srsran_rohc PUBLIC SRSRAN_USE_ZIG_UP)
+    target_link_libraries(srsran_rohc PUBLIC srsran_up_zig)
+endif()

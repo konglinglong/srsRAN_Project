@@ -319,7 +319,7 @@ pub export fn srsran_up_zig_gtpu_ext_comprehension_check(ext_type: u32) callconv
         0x01, 0x02, 0xc1, 0xc2, 0xc3 => 0,
         else => blk: {
             const comp: u32 = ext_type >> 6;
-            break :blk if (comp < 2) 1 else 0;
+            break :blk if (comp != 1 and comp != 2) 1 else 0;
         },
     };
 }
@@ -400,4 +400,33 @@ pub export fn srsran_up_zig_cu_up_conn_loss_break_action(reconnected: c_int, sto
 
 pub export fn srsran_up_zig_cu_up_setup_result_action(success: c_int) callconv(.c) u32 {
     return if (success != 0) 1 else 0;
+}
+
+// M7 NR-U discard/lost-range limits and padding.
+pub export fn srsran_up_zig_nru_nof_discard_blocks_valid(nof_blocks: u32, max_blocks: u32) callconv(.c) u32 {
+    return if (nof_blocks <= max_blocks) 1 else 0;
+}
+
+pub export fn srsran_up_zig_nru_nof_lost_sn_ranges_valid(nof_ranges: u32, max_ranges: u32) callconv(.c) u32 {
+    return if (nof_ranges <= max_ranges) 1 else 0;
+}
+
+pub export fn srsran_up_zig_nru_padding_bytes(payload_len: u32) callconv(.c) u32 {
+    return (4 - ((payload_len + 2) % 4)) % 4;
+}
+
+// M7 ROHC profile bitmap helpers.
+pub export fn srsran_up_zig_rohc_profile_bitmap_valid(bitmap: u32) callconv(.c) u32 {
+    return if (bitmap <= 0x1ff) 1 else 0;
+}
+
+pub export fn srsran_up_zig_rohc_profile_is_enabled(bitmap: u32, profile_index: u32) callconv(.c) u32 {
+    if (profile_index >= 16) return 0;
+    return if ((bitmap & (@as(u32, 1) << @intCast(profile_index))) != 0) 1 else 0;
+}
+
+pub export fn srsran_up_zig_rohc_profile_set(bitmap: u32, profile_index: u32, enable: c_int) callconv(.c) u32 {
+    if (profile_index >= 16) return bitmap;
+    const bit = @as(u32, 1) << @intCast(profile_index);
+    return if (enable != 0) bitmap | bit else bitmap & ~bit;
 }

@@ -145,7 +145,13 @@ bool nru_packing::unpack(nru_dl_user_data& dl_user_data, byte_buffer_view contai
     uint8_t nof_discard_blocks = {};
     VERIFY_READ(decoder.unpack(nof_discard_blocks, 8));
 
-    if (nof_discard_blocks > nru_max_nof_pdcp_sn_discard_blocks) {
+    if (
+#ifdef SRSRAN_USE_ZIG_UP
+        srsran_up_zig_nru_nof_discard_blocks_valid(nof_discard_blocks, nru_max_nof_pdcp_sn_discard_blocks) == 0
+#else
+        nof_discard_blocks > nru_max_nof_pdcp_sn_discard_blocks
+#endif
+    ) {
       logger.error("Failed to unpack DL user data: nof_discard_blocks={} exceeds max_nof_pdcp_sn_discard_blocks={}",
                    nof_discard_blocks,
                    nru_max_nof_pdcp_sn_discard_blocks);
@@ -234,7 +240,13 @@ bool nru_packing::pack(byte_buffer& out_buf, const nru_dl_user_data& dl_user_dat
   }
 
   // Add padding such that length is (n*4-2) octets, where n is a positive integer.
+#ifdef SRSRAN_USE_ZIG_UP
+  const uint32_t padding =
+      srsran_up_zig_nru_padding_bytes(static_cast<uint32_t>(out_buf.length() - start_len));
+  for (uint32_t i = 0; i < padding; ++i) {
+#else
   while (((out_buf.length() - start_len) + 2) % 4) {
+#endif
     VERIFY_WRITE(out_buf.append(0x0));
   }
 
@@ -330,7 +342,13 @@ bool nru_packing::unpack(nru_dl_data_delivery_status& dl_data_delivery_status, b
     uint8_t nof_lost_sn_ranges = {};
     VERIFY_READ(decoder.unpack(nof_lost_sn_ranges, 8));
 
-    if (nof_lost_sn_ranges > nru_max_nof_lost_nru_sn_ranges) {
+    if (
+#ifdef SRSRAN_USE_ZIG_UP
+        srsran_up_zig_nru_nof_lost_sn_ranges_valid(nof_lost_sn_ranges, nru_max_nof_lost_nru_sn_ranges) == 0
+#else
+        nof_lost_sn_ranges > nru_max_nof_lost_nru_sn_ranges
+#endif
+    ) {
       logger.error(
           "Failed to unpack DL data delivery status: nof_lost_sn_ranges={} exceeds max_nof_lost_nru_sn_ranges={}",
           nof_lost_sn_ranges,
@@ -466,7 +484,13 @@ bool nru_packing::pack(byte_buffer& out_buf, const nru_dl_data_delivery_status& 
   }
 
   // Add padding such that length is (n*4-2) octets, where n is a positive integer.
+#ifdef SRSRAN_USE_ZIG_UP
+  const uint32_t padding =
+      srsran_up_zig_nru_padding_bytes(static_cast<uint32_t>(out_buf.length() - start_len));
+  for (uint32_t i = 0; i < padding; ++i) {
+#else
   while (((out_buf.length() - start_len) + 2) % 4) {
+#endif
     VERIFY_WRITE(out_buf.append(0x0));
   }
 

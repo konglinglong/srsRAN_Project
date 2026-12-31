@@ -103,7 +103,13 @@ void f1u_bearer_impl::handle_pdu_impl(nru_ul_message msg)
     // Highest transmitted PDCP SN
     if (status.highest_transmitted_pdcp_sn.has_value()) {
       uint32_t pdcp_sn = status.highest_transmitted_pdcp_sn.value();
-      if (pdcp_sn != notif_highest_transmitted_pdcp_sn) {
+      if (
+#ifdef SRSRAN_USE_ZIG_UP
+          srsran_up_zig_f1u_status_changed(pdcp_sn, notif_highest_transmitted_pdcp_sn) != 0
+#else
+          pdcp_sn != notif_highest_transmitted_pdcp_sn
+#endif
+      ) {
         ue_inactivity_timer.run(); // restart inactivity timer due to confirmed transmission of DL PDU
         logger.log_debug("Notifying highest transmitted pdcp_sn={}", pdcp_sn);
         notif_highest_transmitted_pdcp_sn = pdcp_sn;
@@ -117,7 +123,13 @@ void f1u_bearer_impl::handle_pdu_impl(nru_ul_message msg)
     // Highest successfully delivered PDCP SN
     if (status.highest_delivered_pdcp_sn.has_value()) {
       uint32_t pdcp_sn = status.highest_delivered_pdcp_sn.value();
-      if (pdcp_sn != notif_highest_delivered_pdcp_sn) {
+      if (
+#ifdef SRSRAN_USE_ZIG_UP
+          srsran_up_zig_f1u_status_changed(pdcp_sn, notif_highest_delivered_pdcp_sn) != 0
+#else
+          pdcp_sn != notif_highest_delivered_pdcp_sn
+#endif
+      ) {
         logger.log_debug("Notifying highest successfully delivered pdcp_sn={}", pdcp_sn);
         notif_highest_delivered_pdcp_sn = pdcp_sn;
         if (not dl_exec.defer([this, pdcp_sn]() { rx_delivery_notifier.on_delivery_notification(pdcp_sn); })) {
