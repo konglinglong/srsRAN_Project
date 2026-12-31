@@ -1,0 +1,55 @@
+{
+  "audit_date": "2026-12-31",
+  "checks": {
+    "cpp_branches": true,
+    "cpp_calls": true,
+    "fallback_retained": true,
+    "header_declarations": true,
+    "zig_exports": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "32/32 identical",
+    "direct_gnb_sha256": "002538504137e24211bb6eed1ad49507ab24192e88e3235422f663b9e1a26112",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "serdes_ctest_fallback": "56 tests, 0 failures",
+    "serdes_ctest_zig_on": "56 tests (3+4+2+1+1+20+25), 0 failures",
+    "zig_test_declarations": "308/308",
+    "zmq": "three-way ping 0% loss; TCP 53.5 Mbps; crc=OK 12302 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ofh.h": {
+      "lines": 307,
+      "sha256": "81e1f2c9d6991150963ae124e087618cbb6259d6c08ad92381d802c9587df0bd"
+    },
+    "lib/ofh/serdes/ofh_cplane_message_builder_dynamic_compression_impl.cpp": {
+      "lines": 61,
+      "sha256": "5d6562ab7db3ddcff966aa148f611545acb32e7c0ea481424ca882acaba8409d"
+    },
+    "lib/ofh/serdes/ofh_uplane_message_builder_dynamic_compression_impl.cpp": {
+      "lines": 67,
+      "sha256": "29b78fdb299b315d8e1828fff7ccfafd9b618f0bafe7623cfa3ee02d6c882b9f"
+    },
+    "lib/ofh/serdes/ofh_uplane_message_builder_static_compression_impl.cpp": {
+      "lines": 53,
+      "sha256": "adf0b88361f46a50f8197ccba7b31b010b73e795b944014513e060a253668ffe"
+    },
+    "lib/ofh/serdes/ofh_uplane_message_decoder_dynamic_compression_impl.cpp": {
+      "lines": 89,
+      "sha256": "f41eb65a86e49779009b7252f516e9f9624542a3cc10dc0134037560b6054a8b"
+    },
+    "zig/ofh/root.zig": {
+      "lines": 960,
+      "sha256": "7d2a74e66ace7febbb01044134d7d739f3e911e33d6f6108b45be4beeff52636"
+    },
+    "zig/tests/ofh_tests.zig": {
+      "lines": 481,
+      "sha256": "9e080c544be4cfc5a42dc892d60889c4ec95638b126f2709ba4965d314a6ba24"
+    }
+  },
+  "phase": "P10a",
+  "schema_version": 1,
+  "scope": "M12 P10a OFH serdes dynamic compression header encode/decode and header-size helpers",
+  "status": "completed"
+}

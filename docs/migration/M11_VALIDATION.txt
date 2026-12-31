@@ -1663,7 +1663,7 @@ Zig test declarations: 213 tests
    docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json status=completed; external_components=8; generated_asn1_cpp=48; manifest_asn1=43
 
 92. Slice 500170c (M11 P8d C ABI export/header consistency audit)
-   scripts/m11_p8d_abi_audit.py --verify: P8d ABI audit verify OK checks=5 passed=5 exports=958 headers=957
+   scripts/m11_p8d_abi_audit.py --verify: P8d ABI audit verify OK checks=5 passed=5 exports=962 headers=961
    docs/migration/M11_P8D_ABI_AUDIT.json status=completed; missing_in_zig=0; missing_in_header=0; only main no header
 
 87. P6 final gate (final code 0e5a437)
@@ -1704,3 +1704,10 @@ Zig test declarations: 213 tests
    scripts/m11_p9c_ofh_selector_audit.py --verify: OK checks=7 passed=7
    Direct gnb: 1060 objects/192 archives; sha256 20bb62c6b1173f2dd8617dace994445920d830105a04d123cbd904cd05e084db
    Config matrix 32/32; aarch64 cross/native restore exit 0; ZeroMQ TCP 54.6 Mbps/crc=OK 12476 KO 0
+96. Slice cc0b6fe (M12 P10a OFH serdes dynamic compression header encode/decode to Zig)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 308/308; zig build test: 196/196
+   OFH serdes 7 C++ oracle targets Zig ON/fallback: 3+4+2+1+1+20+25 = 56 tests, 0 failures each
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m11_p10a_ofh_serdes_audit.py --verify: OK checks=6 passed=6
+   Direct gnb: 1060 objects/192 archives; sha256 002538504137e24211bb6eed1ad49507ab24192e88e3235422f663b9e1a26112
+   Config matrix 32/32; aarch64 cross/native restore exit 0; ZeroMQ TCP 53.5 Mbps/crc=OK 12302 KO 0
