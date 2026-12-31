@@ -22,3 +22,8 @@ set(SOURCES psup_packing.cpp)
 
 add_library(srsran_psup STATIC ${SOURCES})
 target_link_libraries(srsran_psup srsran_support)
+
+if (ENABLE_ZIG_UP)
+    target_compile_definitions(srsran_psup PRIVATE SRSRAN_USE_ZIG_UP)
+    target_link_libraries(srsran_psup srsran_up_zig)
+endif()

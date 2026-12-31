@@ -94,6 +94,16 @@ uint32_t srsran_up_zig_nru_get_pdu_type(uint8_t first_byte);
 uint32_t srsran_up_zig_nru_pdu_length_valid(size_t pdu_len);
 uint32_t srsran_up_zig_nru_pdu_type_matches(uint32_t actual_type, uint32_t expected_type);
 
+
+/* M7 PSUP / F1-U helpers. */
+uint32_t srsran_up_zig_psup_pdu_type_matches(uint32_t actual_type, uint32_t expected_type);
+uint32_t srsran_up_zig_psup_padding_bytes(uint32_t payload_len);
+uint32_t srsran_up_zig_f1u_discard_block_action(uint32_t last_pdcp_sn_start,
+                                                uint32_t last_block_size,
+                                                uint32_t pdcp_sn);
+uint32_t srsran_up_zig_f1u_status_changed(uint32_t current, uint32_t last_notified);
+uint32_t srsran_up_zig_f1u_send_dd_status_action(int fresh_values, int force);
+
 #ifdef __cplusplus
 }
 #endif

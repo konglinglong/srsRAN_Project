@@ -21,6 +21,9 @@
  */
 
 #include "f1u_bearer_impl.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 
 using namespace srsran;
 using namespace srs_cu_up;
@@ -182,7 +185,14 @@ void f1u_bearer_impl::discard_sdu(uint32_t pdcp_sn)
     logger.log_debug("Queued first SDU discard block with pdcp_sn={}", pdcp_sn);
   } else {
     nru_pdcp_sn_discard_block& last_block = discard_blocks.back();
-    if (last_block.pdcp_sn_start + last_block.block_size == pdcp_sn) {
+    if (
+#ifdef SRSRAN_USE_ZIG_UP
+        srsran_up_zig_f1u_discard_block_action(
+            last_block.pdcp_sn_start, last_block.block_size, pdcp_sn) != 0
+#else
+        last_block.pdcp_sn_start + last_block.block_size == pdcp_sn
+#endif
+    ) {
       last_block.block_size++;
       logger.log_debug("Expanded previous SDU discard block with pdcp_sn={}. pdcp_sn_start={} block_size={}",
                        pdcp_sn,

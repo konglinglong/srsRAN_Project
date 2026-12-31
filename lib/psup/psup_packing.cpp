@@ -21,6 +21,9 @@
  */
 
 #include "srsran/psup/psup_packing.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "srsran/support/bit_encoding.h"
 
 using namespace srsran;
@@ -32,7 +35,14 @@ bool psup_packing::unpack(psup_dl_pdu_session_information& dl_pdu_session_inform
   // PDU Type
   uint8_t pdu_type = 0;
   decoder.unpack(pdu_type, 4);
-  if (uint_to_psup_pdu_type(pdu_type) != dl_pdu_session_information.pdu_type) {
+  if (
+#ifdef SRSRAN_USE_ZIG_UP
+      srsran_up_zig_psup_pdu_type_matches(
+          pdu_type, static_cast<uint8_t>(dl_pdu_session_information.pdu_type)) == 0
+#else
+      uint_to_psup_pdu_type(pdu_type) != dl_pdu_session_information.pdu_type
+#endif
+  ) {
     logger.error(
         "Invalid PDU type. unpacked={} expected={}", pdu_type, fmt::underlying(dl_pdu_session_information.pdu_type));
     return false;
@@ -142,7 +152,13 @@ bool psup_packing::pack(byte_buffer& out_buf, const psup_dl_pdu_session_informat
   }
 
   // Add padding such that length is (n*4-2) octets, where n is a positive integer.
+#ifdef SRSRAN_USE_ZIG_UP
+  const uint32_t padding =
+      srsran_up_zig_psup_padding_bytes(static_cast<uint32_t>(out_buf.length() - start_len));
+  for (uint32_t i = 0; i < padding; ++i) {
+#else
   while (((out_buf.length() - start_len) + 2) % 4) {
+#endif
     if (not out_buf.append(0x0)) {
       return false;
     }

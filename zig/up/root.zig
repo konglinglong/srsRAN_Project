@@ -337,3 +337,29 @@ pub export fn srsran_up_zig_nru_pdu_length_valid(pdu_len: usize) callconv(.c) u3
 pub export fn srsran_up_zig_nru_pdu_type_matches(actual_type: u32, expected_type: u32) callconv(.c) u32 {
     return if (actual_type == expected_type) 1 else 0;
 }
+
+// M7 PSUP helpers.
+pub export fn srsran_up_zig_psup_pdu_type_matches(actual_type: u32, expected_type: u32) callconv(.c) u32 {
+    return if (actual_type == expected_type) 1 else 0;
+}
+
+pub export fn srsran_up_zig_psup_padding_bytes(payload_len: u32) callconv(.c) u32 {
+    return (4 - ((payload_len + 2) % 4)) % 4;
+}
+
+// M7 F1-U helpers.
+pub export fn srsran_up_zig_f1u_discard_block_action(
+    last_pdcp_sn_start: u32,
+    last_block_size: u32,
+    pdcp_sn: u32,
+) callconv(.c) u32 {
+    return if (last_pdcp_sn_start +% last_block_size == pdcp_sn) 1 else 0;
+}
+
+pub export fn srsran_up_zig_f1u_status_changed(current: u32, last_notified: u32) callconv(.c) u32 {
+    return if (current != last_notified) 1 else 0;
+}
+
+pub export fn srsran_up_zig_f1u_send_dd_status_action(fresh_values: c_int, force: c_int) callconv(.c) u32 {
+    return if (fresh_values != 0 or force != 0) 1 else 0;
+}

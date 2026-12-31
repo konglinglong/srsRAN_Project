@@ -69,3 +69,19 @@ test "M7 UP SDAP/GTPU/NRU helpers" {
     try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_nru_pdu_type_matches(0, 0));
     try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_nru_pdu_type_matches(1, 0));
 }
+
+test "M7 UP PSUP/F1-U helpers" {
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_psup_pdu_type_matches(0, 0));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_psup_pdu_type_matches(1, 0));
+    try std.testing.expectEqual(@as(u32, 2), up.srsran_up_zig_psup_padding_bytes(0));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_psup_padding_bytes(1));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_psup_padding_bytes(2));
+
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_f1u_discard_block_action(10, 2, 12));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_f1u_discard_block_action(10, 2, 13));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_f1u_status_changed(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_f1u_status_changed(1, 1));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_f1u_send_dd_status_action(1, 0));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_f1u_send_dd_status_action(0, 1));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_f1u_send_dd_status_action(0, 0));
+}

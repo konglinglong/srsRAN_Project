@@ -21,6 +21,9 @@
  */
 
 #include "f1u_bearer_impl.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 
 using namespace srsran;
 using namespace srs_du;
@@ -282,7 +285,13 @@ bool f1u_bearer_impl::send_data_delivery_status(bool force)
 {
   nru_ul_message msg          = {};
   bool           fresh_values = fill_data_delivery_status(msg);
-  if (!fresh_values && !force) {
+  if (
+#ifdef SRSRAN_USE_ZIG_UP
+      srsran_up_zig_f1u_send_dd_status_action(fresh_values ? 1 : 0, force ? 1 : 0) == 0
+#else
+      !fresh_values && !force
+#endif
+  ) {
     return false;
   }
   tx_pdu_notifier.on_new_pdu(std::move(msg));

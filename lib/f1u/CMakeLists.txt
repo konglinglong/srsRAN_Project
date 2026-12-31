@@ -21,6 +21,13 @@
 add_library(srsran_f1u_cu_up cu_up/f1u_bearer_impl.cpp cu_up/f1u_bearer_factory.cpp)
 add_library(srsran_f1u_du du/f1u_bearer_impl.cpp du/f1u_bearer_factory.cpp)
 
+if (ENABLE_ZIG_UP)
+    target_compile_definitions(srsran_f1u_cu_up PRIVATE SRSRAN_USE_ZIG_UP)
+    target_link_libraries(srsran_f1u_cu_up srsran_up_zig)
+    target_compile_definitions(srsran_f1u_du PRIVATE SRSRAN_USE_ZIG_UP)
+    target_link_libraries(srsran_f1u_du srsran_up_zig)
+endif()
+
 # Local connector
 add_library(srsran_f1u_connector local_connector/f1u_local_connector.cpp)
 target_link_libraries(srsran_f1u_connector srsran_f1u_cu_up)
