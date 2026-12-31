@@ -1619,3 +1619,21 @@ Zig test declarations: 213 tests
      three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 52.7 Mbps;
      PUSCH crc=OK 12282 crc=KO 0; binary sha256 07bdaff5...
    .cpp count stays 1143; dual B210 stability intentionally not run (policy).
+85. Slice 229e8e4 + 3b71138 (M11 P5a app units/helpers/services branches to Zig)
+   zig fmt --check build.zig zig: exit 0
+   ./scripts/zig-fast.sh build test-fast (Debug, --summary all): exit 0
+   ./scripts/zig-fast.sh build test-fast -Dtest-optimize=ReleaseSafe (--summary all): exit 0
+   Zig test declarations: 302/302 (adds P5a app helper test group)
+   ./scripts/zig-fast.sh build test: 196/196 CTest passed (exit 0)
+   M11 CTest (Zig ON): 307/307 passed (results_zmq/m11_p5a/m11_ctest.log)
+   C++ fallback (all ENABLE_ZIG_*=OFF): affected targets + gnb exit 0; fallback CTest 153/153 passed (results_zmq/m11_p5a/fallback_ctest.log)
+   scripts/m11_p5a_audit.py --verify: P5a audit verify OK migrated=153 thin=0 (results_zmq/m11_p5a/p5a_audit_verify.log)
+   Direct gnb build exit 0 (1060 C++ objects, 192 archives; manifest regenerated 61 combos/1067 target-sources); gNB sha256
+     a139e2cc86bac28261d80425ec0734732749104e8b1e61356a6c84a350cff0a6
+   ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu: exit 0
+   ./scripts/zig-fast.sh build -Dcmake=false (native restore): exit 0
+   Config matrix (direct gnb vs fallback gnb): 32/32 identical (results_zmq/m11_p5a/config_matrix.txt)
+   ZeroMQ smoke (results_zmq/m11_p5a/zmq/): RACH/RRC/PDU Session 10.45.1.2/RRC reconfiguration;
+     three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 51.3 Mbps;
+     PUSCH crc=OK 12052 crc=KO 0; binary sha256 a139e2cc...
+   .cpp count stays 1143; dual B210 stability intentionally not run (policy).
