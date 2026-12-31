@@ -21,6 +21,9 @@
  */
 
 #include "rlc_am_pdu.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 
 using namespace srsran;
 
@@ -46,6 +49,19 @@ void rlc_am_status_pdu::reset()
 
 bool rlc_am_status_pdu::can_be_merged(const rlc_am_status_nack& left, const rlc_am_status_nack& right) const
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  return srsran_up_zig_rlc_am_status_can_merge(left.nack_sn,
+                                               left.has_so ? 1 : 0,
+                                               left.so_end,
+                                               left.has_nack_range ? 1 : 0,
+                                               left.nack_range,
+                                               right.nack_sn,
+                                               right.has_so ? 1 : 0,
+                                               right.so_start,
+                                               right.has_nack_range ? 1 : 0,
+                                               right.nack_range,
+                                               mod_nr) != 0;
+#else
   // SN must be continuous
   if (right.nack_sn != ((left.has_nack_range ? left.nack_sn + left.nack_range : (left.nack_sn + 1)) % mod_nr)) {
     return false;
@@ -65,6 +81,7 @@ bool rlc_am_status_pdu::can_be_merged(const rlc_am_status_nack& left, const rlc_
   uint16_t left_range  = (left.has_nack_range ? left.nack_range : 1);
   uint16_t right_range = (right.has_nack_range ? right.nack_range : 1);
   return left_range + right_range <= 255;
+#endif
 }
 
 void rlc_am_status_pdu::push_nack(const rlc_am_status_nack& nack)
@@ -162,6 +179,10 @@ void rlc_am_status_pdu::refresh_packed_size()
 
 uint32_t rlc_am_status_pdu::nack_size(const rlc_am_status_nack& nack) const
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  return srsran_up_zig_rlc_am_status_nack_size(
+      to_number(sn_size), nack.has_so ? 1 : 0, nack.has_nack_range ? 1 : 0);
+#else
   uint32_t result = sn_size == rlc_am_sn_size::size12bits ? rlc_am_nr_status_pdu_sizeof_nack_sn_ext_12bit_sn
                                                           : rlc_am_nr_status_pdu_sizeof_nack_sn_ext_18bit_sn;
   if (nack.has_so) {
@@ -171,6 +192,7 @@ uint32_t rlc_am_status_pdu::nack_size(const rlc_am_status_nack& nack) const
     result += rlc_am_nr_status_pdu_sizeof_nack_range;
   }
   return result;
+#endif
 }
 
 /****************************************************************************

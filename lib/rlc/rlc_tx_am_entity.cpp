@@ -21,6 +21,9 @@
  */
 
 #include "rlc_tx_am_entity.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "srsran/adt/scope_exit.h"
 #include "srsran/instrumentation/traces/du_traces.h"
 #include "srsran/pdcp/pdcp_sn_util.h"
@@ -1209,20 +1212,33 @@ void rlc_tx_am_entity::on_expired_poll_retransmit_timer() noexcept SRSRAN_RTSAN_
 
 bool rlc_tx_am_entity::inside_tx_window(uint32_t sn) const
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  return srsran_up_zig_rlc_am_inside_tx_window(sn, st.tx_next_ack, mod, am_window_size) != 0;
+#else
   // TX_Next_Ack <= SN < TX_Next_Ack + AM_Window_Size
   return tx_mod_base(sn) < am_window_size;
+#endif
 }
 
 bool rlc_tx_am_entity::is_tx_window_full() const
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  return srsran_up_zig_rlc_am_is_tx_window_full(
+             tx_window.full() ? 1 : 0, st.tx_next, cfg.max_window, st.tx_next_ack, mod) != 0;
+#else
   // TX window is full, or we reached our virtual max window size
   return tx_window.full() || (cfg.max_window != 0 && tx_mod_base(st.tx_next) > cfg.max_window);
+#endif
 }
 
 bool rlc_tx_am_entity::valid_ack_sn(uint32_t sn) const
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  return srsran_up_zig_rlc_am_valid_ack_sn(sn, st.tx_next_ack, mod, am_window_size) != 0;
+#else
   // Tx_Next_Ack < SN <= TX_Next + AM_Window_Size
   return (0 < tx_mod_base(sn)) && (tx_mod_base(sn) <= am_window_size);
+#endif
 }
 
 bool rlc_tx_am_entity::valid_nack(uint32_t ack_sn, const rlc_am_status_nack& nack) const

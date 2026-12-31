@@ -32,6 +32,55 @@ uint32_t srsran_up_zig_pdcp_dc_field(uint8_t first_byte);
 uint32_t srsran_up_zig_pdcp_control_cpt(uint8_t first_byte);
 uint32_t srsran_up_zig_pdcp_discard_timer_valid(int32_t value);
 
+/* M7 RLC helpers. */
+uint32_t srsran_up_zig_rlc_am_status_nack_size(uint32_t sn_bits, int has_so, int has_nack_range);
+uint32_t srsran_up_zig_rlc_am_status_can_merge(uint32_t left_nack_sn,
+                                               int      left_has_so,
+                                               uint32_t left_so_end,
+                                               int      left_has_range,
+                                               uint32_t left_range,
+                                               uint32_t right_nack_sn,
+                                               int      right_has_so,
+                                               uint32_t right_so_start,
+                                               int      right_has_range,
+                                               uint32_t right_range,
+                                               uint32_t mod_nr);
+uint32_t srsran_up_zig_rlc_um_tx_si_action(uint32_t so,
+                                           uint32_t sdu_len,
+                                           uint32_t grant_len,
+                                           uint32_t head_len_full,
+                                           uint32_t head_len_first,
+                                           uint32_t head_len_not_first,
+                                           uint32_t* out_si,
+                                           uint32_t* out_head_len);
+uint32_t srsran_up_zig_rlc_um_rx_mod_base(uint32_t x,
+                                          uint32_t rx_next_highest,
+                                          uint32_t window_size,
+                                          uint32_t mod);
+uint32_t srsran_up_zig_rlc_um_sn_in_reassembly_window(uint32_t sn,
+                                                      uint32_t rx_next_highest,
+                                                      uint32_t window_size,
+                                                      uint32_t mod);
+uint32_t srsran_up_zig_rlc_um_sn_invalid_for_rx_buffer(uint32_t sn,
+                                                       uint32_t rx_next_highest,
+                                                       uint32_t rx_next_reassembly,
+                                                       uint32_t window_size,
+                                                       uint32_t mod);
+uint32_t srsran_up_zig_rlc_am_tx_mod_base(uint32_t x, uint32_t tx_next_ack, uint32_t mod);
+uint32_t srsran_up_zig_rlc_am_inside_tx_window(uint32_t sn,
+                                               uint32_t tx_next_ack,
+                                               uint32_t mod,
+                                               uint32_t am_window_size);
+uint32_t srsran_up_zig_rlc_am_valid_ack_sn(uint32_t sn,
+                                           uint32_t tx_next_ack,
+                                           uint32_t mod,
+                                           uint32_t am_window_size);
+uint32_t srsran_up_zig_rlc_am_is_tx_window_full(int      tx_window_full,
+                                                uint32_t tx_next,
+                                                uint32_t max_window,
+                                                uint32_t tx_next_ack,
+                                                uint32_t mod);
+
 #ifdef __cplusplus
 }
 #endif

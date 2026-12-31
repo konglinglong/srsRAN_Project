@@ -32,3 +32,8 @@ set(SOURCES
 
 add_library(srsran_rlc STATIC ${SOURCES})
 target_link_libraries(srsran_rlc srsran_instrumentation srsran_support srsran_pcap)
+
+if (ENABLE_ZIG_UP)
+    target_compile_definitions(srsran_rlc PRIVATE SRSRAN_USE_ZIG_UP)
+    target_link_libraries(srsran_rlc srsran_up_zig)
+endif()

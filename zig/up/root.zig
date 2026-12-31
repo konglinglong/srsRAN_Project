@@ -139,3 +139,141 @@ pub export fn srsran_up_zig_pdcp_discard_timer_valid(value: i32) callconv(.c) u3
         else => 0,
     };
 }
+
+// RLC AM status PDU helpers.
+pub export fn srsran_up_zig_rlc_am_status_nack_size(
+    sn_bits: u32,
+    has_so: c_int,
+    has_nack_range: c_int,
+) callconv(.c) u32 {
+    var size: u32 = if (sn_bits == 12) 2 else if (sn_bits == 18) 3 else return 0;
+    if (has_so != 0) size += 4;
+    if (has_nack_range != 0) size += 1;
+    return size;
+}
+
+pub export fn srsran_up_zig_rlc_am_status_can_merge(
+    left_nack_sn: u32,
+    left_has_so: c_int,
+    left_so_end: u32,
+    left_has_range: c_int,
+    left_range: u32,
+    right_nack_sn: u32,
+    right_has_so: c_int,
+    right_so_start: u32,
+    right_has_range: c_int,
+    right_range: u32,
+    mod_nr: u32,
+) callconv(.c) u32 {
+    if (mod_nr == 0) return 0;
+    const next_sn = if (left_has_range != 0)
+        (left_nack_sn +% left_range) % mod_nr
+    else
+        (left_nack_sn +% 1) % mod_nr;
+    if (right_nack_sn != next_sn) return 0;
+    if (left_has_so != 0 and left_so_end != 0xffff) return 0;
+    if (right_has_so != 0 and right_so_start != 0) return 0;
+    const left_eff: u32 = if (left_has_range != 0) left_range else 1;
+    const right_eff: u32 = if (right_has_range != 0) right_range else 1;
+    return if (left_eff + right_eff <= 255) 1 else 0;
+}
+
+// RLC UM TX segmentation decision: returns 1 ok, 0 cannot fit header.
+pub export fn srsran_up_zig_rlc_um_tx_si_action(
+    so: u32,
+    sdu_len: u32,
+    grant_len: u32,
+    head_len_full: u32,
+    head_len_first: u32,
+    head_len_not_first: u32,
+    out_si: *u32,
+    out_head_len: *u32,
+) callconv(.c) u32 {
+    if (so == 0) {
+        if (sdu_len <= grant_len -% head_len_full) {
+            out_si.* = 0; // full_sdu
+            out_head_len.* = head_len_full;
+        } else {
+            out_si.* = 1; // first_segment
+            out_head_len.* = head_len_first;
+            if (grant_len <= head_len_first) return 0;
+        }
+    } else {
+        if (grant_len <= head_len_not_first) return 0;
+        out_head_len.* = head_len_not_first;
+        if (sdu_len -% so <= grant_len -% head_len_not_first) {
+            out_si.* = 2; // last_segment
+        } else {
+            out_si.* = 3; // middle_segment
+        }
+    }
+    return 1;
+}
+
+// RLC UM RX modulo base and window predicates.
+pub export fn srsran_up_zig_rlc_um_rx_mod_base(x: u32, rx_next_highest: u32, window_size: u32, mod: u32) callconv(.c) u32 {
+    if (mod == 0) return 0;
+    return (x -% rx_next_highest -% window_size) % mod;
+}
+
+pub export fn srsran_up_zig_rlc_um_sn_in_reassembly_window(
+    sn: u32,
+    rx_next_highest: u32,
+    window_size: u32,
+    mod: u32,
+) callconv(.c) u32 {
+    const low = srsran_up_zig_rlc_um_rx_mod_base(rx_next_highest -% window_size, rx_next_highest, window_size, mod);
+    const val = srsran_up_zig_rlc_um_rx_mod_base(sn, rx_next_highest, window_size, mod);
+    const high = srsran_up_zig_rlc_um_rx_mod_base(rx_next_highest, rx_next_highest, window_size, mod);
+    return if (low <= val and val < high) 1 else 0;
+}
+
+pub export fn srsran_up_zig_rlc_um_sn_invalid_for_rx_buffer(
+    sn: u32,
+    rx_next_highest: u32,
+    rx_next_reassembly: u32,
+    window_size: u32,
+    mod: u32,
+) callconv(.c) u32 {
+    const low = srsran_up_zig_rlc_um_rx_mod_base(rx_next_highest -% window_size, rx_next_highest, window_size, mod);
+    const val = srsran_up_zig_rlc_um_rx_mod_base(sn, rx_next_highest, window_size, mod);
+    const high = srsran_up_zig_rlc_um_rx_mod_base(rx_next_reassembly, rx_next_highest, window_size, mod);
+    return if (low <= val and val < high) 1 else 0;
+}
+
+// RLC AM TX modulo/window comparisons.
+pub export fn srsran_up_zig_rlc_am_tx_mod_base(x: u32, tx_next_ack: u32, mod: u32) callconv(.c) u32 {
+    if (mod == 0) return 0;
+    return (x -% tx_next_ack) % mod;
+}
+
+pub export fn srsran_up_zig_rlc_am_inside_tx_window(
+    sn: u32,
+    tx_next_ack: u32,
+    mod: u32,
+    am_window_size: u32,
+) callconv(.c) u32 {
+    return if (srsran_up_zig_rlc_am_tx_mod_base(sn, tx_next_ack, mod) < am_window_size) 1 else 0;
+}
+
+pub export fn srsran_up_zig_rlc_am_valid_ack_sn(
+    sn: u32,
+    tx_next_ack: u32,
+    mod: u32,
+    am_window_size: u32,
+) callconv(.c) u32 {
+    const m = srsran_up_zig_rlc_am_tx_mod_base(sn, tx_next_ack, mod);
+    return if (m > 0 and m <= am_window_size) 1 else 0;
+}
+
+pub export fn srsran_up_zig_rlc_am_is_tx_window_full(
+    tx_window_full: c_int,
+    tx_next: u32,
+    max_window: u32,
+    tx_next_ack: u32,
+    mod: u32,
+) callconv(.c) u32 {
+    if (tx_window_full != 0) return 1;
+    if (max_window != 0 and srsran_up_zig_rlc_am_tx_mod_base(tx_next, tx_next_ack, mod) > max_window) return 1;
+    return 0;
+}

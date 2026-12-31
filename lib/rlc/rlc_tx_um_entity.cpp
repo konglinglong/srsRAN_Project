@@ -21,6 +21,9 @@
  */
 
 #include "rlc_tx_um_entity.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "rlc_um_pdu.h"
 #include "srsran/pdcp/pdcp_sn_util.h"
 #include "srsran/ran/pdsch/pdsch_constants.h"
@@ -258,6 +261,17 @@ bool rlc_tx_um_entity::get_si_and_expected_header_size(uint32_t      so,
                                                        rlc_si_field& si,
                                                        uint32_t&     head_len) const
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  uint32_t si_val = 0;
+  uint32_t hlen   = 0;
+  if (srsran_up_zig_rlc_um_tx_si_action(
+          so, sdu_len, grant_len, head_len_full, head_len_first, head_len_not_first, &si_val, &hlen) == 0) {
+    return false;
+  }
+  si       = static_cast<rlc_si_field>(si_val);
+  head_len = hlen;
+  return true;
+#else
   if (so == 0) {
     // Can we transmit the SDU fully?
     if (sdu_len <= grant_len - head_len_full) {
@@ -289,6 +303,7 @@ bool rlc_tx_um_entity::get_si_and_expected_header_size(uint32_t      so,
     }
   }
   return true;
+#endif
 }
 
 void rlc_tx_um_entity::handle_changed_buffer_state()

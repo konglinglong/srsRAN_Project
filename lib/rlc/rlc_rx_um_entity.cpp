@@ -21,6 +21,9 @@
  */
 
 #include "rlc_rx_um_entity.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 
 using namespace srsran;
 
@@ -513,13 +516,23 @@ void rlc_rx_um_entity::on_expired_reassembly_timer()
 // TS 38.322 v16.2.0 Sec 5.2.2.2.1
 bool rlc_rx_um_entity::sn_in_reassembly_window(const uint32_t sn)
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  return srsran_up_zig_rlc_um_sn_in_reassembly_window(
+             sn, st.rx_next_highest, um_window_size, mod) != 0;
+#else
   return (rx_mod_base(st.rx_next_highest - um_window_size) <= rx_mod_base(sn) &&
           rx_mod_base(sn) < rx_mod_base(st.rx_next_highest));
+#endif
 }
 
 // TS 38.322 v16.2.0 Sec 5.2.2.2.2
 bool rlc_rx_um_entity::sn_invalid_for_rx_buffer(const uint32_t sn)
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  return srsran_up_zig_rlc_um_sn_invalid_for_rx_buffer(
+             sn, st.rx_next_highest, st.rx_next_reassembly, um_window_size, mod) != 0;
+#else
   return (rx_mod_base(st.rx_next_highest - um_window_size) <= rx_mod_base(sn) &&
           rx_mod_base(sn) < rx_mod_base(st.rx_next_reassembly));
+#endif
 }
