@@ -25,9 +25,13 @@
 #include "srsran/ran/csi_rs/csi_report_config.h"
 #include "srsran/ran/pdcch/pdcch_constants.h"
 #include "srsran/ran/pdsch/pdsch_mcs.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_MAC
 // Returns Modulation and Coding scheme corresponding to effective CQI.
 // \remark Effective CQI = CQI reported by UE + OLLA offset.
 static sch_mcs_description get_mcs_config(float cqi, pdsch_mcs_table mcs_table)
@@ -73,11 +77,24 @@ static pdsch_mcs_table fetch_mcs_table(cqi_table_t cqi_table)
   }
 }
 
+#endif
+
 aggregation_level srsran::map_cqi_to_aggregation_level(float               cqi,
                                                        cqi_table_t         cqi_table,
                                                        span<const uint8_t> pdcch_candidates,
                                                        unsigned            nof_dci_bits)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  const uint32_t aggr = srsran_mac_zig_map_cqi_to_aggregation_level(cqi,
+                                                                     static_cast<uint32_t>(cqi_table),
+                                                                     pdcch_candidates.data(),
+                                                                     static_cast<uint32_t>(pdcch_candidates.size()),
+                                                                     nof_dci_bits);
+  if (aggr == 0xffffffffU) {
+    report_fatal_error("Invalid PDCCH candidates configuration");
+  }
+  return static_cast<aggregation_level>(aggr);
+#else
   if (cqi > 0.0F) {
     const pdsch_mcs_table     mcs_table = fetch_mcs_table(cqi_table);
     const sch_mcs_description mcs_cfg   = get_mcs_config(cqi, mcs_table);
@@ -113,4 +130,5 @@ aggregation_level srsran::map_cqi_to_aggregation_level(float               cqi,
     }
   }
   report_fatal_error("Invalid PDCCH candidates configuration");
+#endif
 }

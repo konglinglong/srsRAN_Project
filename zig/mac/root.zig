@@ -793,3 +793,57 @@ pub export fn srsran_mac_zig_is_csi_rs_slot(
     }
     return 0;
 }
+
+fn pdcchAggregationMcs(config_cqi: f32, mcs_table: u32) tbs_impl.McsEntry {
+    const cqi_lb = @floor(config_cqi);
+    const cqi_ub = @ceil(config_cqi);
+    const coeff = config_cqi - cqi_lb;
+    const mcs_lb_u = srsran_mac_zig_cqi_to_mcs(@intFromFloat(cqi_lb), mcs_table);
+    const mcs_ub_u = srsran_mac_zig_cqi_to_mcs(@intFromFloat(cqi_ub), mcs_table);
+    const mcs_lb: f32 = @floatFromInt(mcs_lb_u);
+    const mcs_ub: f32 = @floatFromInt(mcs_ub_u);
+    const mcs: u32 = @intFromFloat(@floor(mcs_lb * (1.0 - coeff) + mcs_ub * coeff));
+    return tbs_impl.pdschMcs(mcs_table, mcs) orelse tbs_impl.McsEntry{ .mod = 0, .rate = 0.0 };
+}
+
+fn pdcchCodeRate(nof_dci_bits: u32, aggr_lvl_index: u32) f32 {
+    const nof_cces = @as(u32, 1) << @intCast(aggr_lvl_index);
+    return @as(f32, @floatFromInt(nof_dci_bits + 24)) /
+        @as(f32, @floatFromInt(108 * nof_cces));
+}
+
+pub export fn srsran_mac_zig_map_cqi_to_aggregation_level(
+    cqi: f32,
+    cqi_table: u32,
+    pdcch_candidates_opt: ?[*]const u8,
+    pdcch_candidates_len: u32,
+    nof_dci_bits: u32,
+) callconv(.c) u32 {
+    const mcs_table = switch (cqi_table) {
+        0 => @as(u32, 0),
+        1 => @as(u32, 1),
+        2 => @as(u32, 2),
+        else => return 0xffffffff,
+    };
+    const pdcch_candidates = pdcch_candidates_opt orelse return 0xffffffff;
+    if (cqi > 0.0) {
+        const mcs_cfg = pdcchAggregationMcs(cqi, mcs_table);
+        var idx: u32 = 0;
+        while (idx < pdcch_candidates_len) : (idx += 1) {
+            if (pdcch_candidates[idx] == 0) continue;
+            const nof_cces = @as(u32, 1) << @intCast(idx);
+            if ((nof_dci_bits + 24) >= (108 * nof_cces)) continue;
+            if (mcs_cfg.mod > 2) return idx;
+            if (pdcchCodeRate(nof_dci_bits, idx) > mcs_cfg.rate * (1.0 / 1024.0)) continue;
+            return idx;
+        }
+    }
+    if (pdcch_candidates_len > 0) {
+        var rev_idx: i32 = @intCast(pdcch_candidates_len - 1);
+        while (rev_idx >= 0) : (rev_idx -= 1) {
+            const u_idx: u32 = @intCast(rev_idx);
+            if (pdcch_candidates[u_idx] > 0) return u_idx;
+        }
+    }
+    return 0xffffffff;
+}

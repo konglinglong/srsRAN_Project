@@ -254,3 +254,15 @@ test "M11 scheduler CSI slot helpers" {
     try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_is_csi_rs_slot(1, 0, 1, 13, 10240, null, null, 0, &nzp_offsets, &nzp_periods, 1));
     try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_is_csi_rs_slot(1, 0, 1, 20, 10240, null, null, 0, &nzp_offsets, &nzp_periods, 1));
 }
+
+test "M11 scheduler PDCCH aggregation level mapping" {
+    const candidates = [_]u8{ 4, 0, 0, 0, 0 };
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_map_cqi_to_aggregation_level(6.0, 0, &candidates, candidates.len, 115));
+    const candidates2 = [_]u8{ 0, 4, 2, 0, 0 };
+    try std.testing.expectEqual(@as(u32, 2), mac.srsran_mac_zig_map_cqi_to_aggregation_level(4.0, 0, &candidates2, candidates2.len, 115));
+    const candidates_all = [_]u8{ 1, 1, 1, 1, 1 };
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_map_cqi_to_aggregation_level(15.0, 0, &candidates_all, candidates_all.len, 41));
+    const candidates_hi = [_]u8{ 0, 0, 1, 1, 1 };
+    try std.testing.expectEqual(@as(u32, 3), mac.srsran_mac_zig_map_cqi_to_aggregation_level(2.0, 0, &candidates_hi, candidates_hi.len, 41));
+    try std.testing.expectEqual(@as(u32, 0xffffffff), mac.srsran_mac_zig_map_cqi_to_aggregation_level(4.0, 3, &candidates, candidates.len, 41));
+}

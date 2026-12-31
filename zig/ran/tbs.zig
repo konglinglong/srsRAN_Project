@@ -100,3 +100,62 @@ pub fn calculate(
     const tcr = target_code_rate * (1.0 / 1024.0);
     return step2(scaling, nof_re, tcr, modulation_order, nof_layers);
 }
+
+pub const McsEntry = struct { mod: u8, rate: f32 };
+pub const McsConfig = extern struct { modulation: u8, _pad: [3]u8 = .{ 0, 0, 0 }, target_code_rate: f32 };
+pub const pdsch_mcs_table1 = [_]McsEntry{
+    .{ .mod = 2, .rate = 120.000000 }, .{ .mod = 2, .rate = 157.000000 }, .{ .mod = 2, .rate = 193.000000 }, .{ .mod = 2, .rate = 251.000000 },
+    .{ .mod = 2, .rate = 308.000000 }, .{ .mod = 2, .rate = 379.000000 }, .{ .mod = 2, .rate = 449.000000 }, .{ .mod = 2, .rate = 526.000000 },
+    .{ .mod = 2, .rate = 602.000000 }, .{ .mod = 2, .rate = 679.000000 }, .{ .mod = 4, .rate = 340.000000 }, .{ .mod = 4, .rate = 378.000000 },
+    .{ .mod = 4, .rate = 434.000000 }, .{ .mod = 4, .rate = 490.000000 }, .{ .mod = 4, .rate = 553.000000 }, .{ .mod = 4, .rate = 616.000000 },
+    .{ .mod = 4, .rate = 658.000000 }, .{ .mod = 6, .rate = 438.000000 }, .{ .mod = 6, .rate = 466.000000 }, .{ .mod = 6, .rate = 517.000000 },
+    .{ .mod = 6, .rate = 567.000000 }, .{ .mod = 6, .rate = 616.000000 }, .{ .mod = 6, .rate = 666.000000 }, .{ .mod = 6, .rate = 719.000000 },
+    .{ .mod = 6, .rate = 772.000000 }, .{ .mod = 6, .rate = 822.000000 }, .{ .mod = 6, .rate = 873.000000 }, .{ .mod = 6, .rate = 910.000000 },
+    .{ .mod = 6, .rate = 948.000000 }, .{ .mod = 2, .rate = 0.000000 },   .{ .mod = 4, .rate = 0.000000 },   .{ .mod = 6, .rate = 0.000000 },
+    .{ .mod = 2, .rate = 120.000000 }, .{ .mod = 2, .rate = 193.000000 }, .{ .mod = 2, .rate = 308.000000 }, .{ .mod = 2, .rate = 449.000000 },
+    .{ .mod = 2, .rate = 602.000000 }, .{ .mod = 4, .rate = 378.000000 }, .{ .mod = 4, .rate = 434.000000 }, .{ .mod = 4, .rate = 490.000000 },
+    .{ .mod = 4, .rate = 553.000000 }, .{ .mod = 4, .rate = 616.000000 }, .{ .mod = 4, .rate = 658.000000 }, .{ .mod = 6, .rate = 466.000000 },
+    .{ .mod = 6, .rate = 517.000000 }, .{ .mod = 6, .rate = 567.000000 }, .{ .mod = 6, .rate = 616.000000 }, .{ .mod = 6, .rate = 666.000000 },
+    .{ .mod = 6, .rate = 719.000000 }, .{ .mod = 6, .rate = 772.000000 }, .{ .mod = 6, .rate = 822.000000 }, .{ .mod = 6, .rate = 873.000000 },
+    .{ .mod = 8, .rate = 682.500000 }, .{ .mod = 8, .rate = 711.000000 }, .{ .mod = 8, .rate = 754.000000 }, .{ .mod = 8, .rate = 797.000000 },
+    .{ .mod = 8, .rate = 841.000000 }, .{ .mod = 8, .rate = 885.000000 }, .{ .mod = 8, .rate = 916.500000 }, .{ .mod = 8, .rate = 948.000000 },
+    .{ .mod = 2, .rate = 0.000000 },   .{ .mod = 4, .rate = 0.000000 },   .{ .mod = 6, .rate = 0.000000 },   .{ .mod = 8, .rate = 0.000000 },
+    .{ .mod = 2, .rate = 30.000000 },  .{ .mod = 2, .rate = 40.000000 },  .{ .mod = 2, .rate = 50.000000 },  .{ .mod = 2, .rate = 64.000000 },
+    .{ .mod = 2, .rate = 78.000000 },  .{ .mod = 2, .rate = 99.000000 },  .{ .mod = 2, .rate = 120.000000 }, .{ .mod = 2, .rate = 157.000000 },
+    .{ .mod = 2, .rate = 193.000000 }, .{ .mod = 2, .rate = 251.000000 }, .{ .mod = 2, .rate = 308.000000 }, .{ .mod = 2, .rate = 379.000000 },
+    .{ .mod = 2, .rate = 449.000000 }, .{ .mod = 2, .rate = 526.000000 }, .{ .mod = 2, .rate = 602.000000 }, .{ .mod = 4, .rate = 340.000000 },
+    .{ .mod = 4, .rate = 378.000000 }, .{ .mod = 4, .rate = 434.000000 }, .{ .mod = 4, .rate = 490.000000 }, .{ .mod = 4, .rate = 553.000000 },
+    .{ .mod = 4, .rate = 616.000000 }, .{ .mod = 6, .rate = 438.000000 }, .{ .mod = 6, .rate = 466.000000 }, .{ .mod = 6, .rate = 517.000000 },
+    .{ .mod = 6, .rate = 567.000000 }, .{ .mod = 6, .rate = 616.000000 }, .{ .mod = 6, .rate = 666.000000 }, .{ .mod = 6, .rate = 719.000000 },
+    .{ .mod = 6, .rate = 772.000000 }, .{ .mod = 2, .rate = 0.000000 },   .{ .mod = 4, .rate = 0.000000 },   .{ .mod = 6, .rate = 0.000000 },
+};
+pub const pdsch_mcs_table2 = [_]McsEntry{
+    .{ .mod = 2, .rate = 120.000000 }, .{ .mod = 2, .rate = 193.000000 }, .{ .mod = 2, .rate = 308.000000 }, .{ .mod = 2, .rate = 449.000000 },
+    .{ .mod = 2, .rate = 602.000000 }, .{ .mod = 4, .rate = 378.000000 }, .{ .mod = 4, .rate = 434.000000 }, .{ .mod = 4, .rate = 490.000000 },
+    .{ .mod = 4, .rate = 553.000000 }, .{ .mod = 4, .rate = 616.000000 }, .{ .mod = 4, .rate = 658.000000 }, .{ .mod = 6, .rate = 466.000000 },
+    .{ .mod = 6, .rate = 517.000000 }, .{ .mod = 6, .rate = 567.000000 }, .{ .mod = 6, .rate = 616.000000 }, .{ .mod = 6, .rate = 666.000000 },
+    .{ .mod = 6, .rate = 719.000000 }, .{ .mod = 6, .rate = 772.000000 }, .{ .mod = 6, .rate = 822.000000 }, .{ .mod = 6, .rate = 873.000000 },
+    .{ .mod = 8, .rate = 682.500000 }, .{ .mod = 8, .rate = 711.000000 }, .{ .mod = 8, .rate = 754.000000 }, .{ .mod = 8, .rate = 797.000000 },
+    .{ .mod = 8, .rate = 841.000000 }, .{ .mod = 8, .rate = 885.000000 }, .{ .mod = 8, .rate = 916.500000 }, .{ .mod = 8, .rate = 948.000000 },
+    .{ .mod = 2, .rate = 0.000000 },   .{ .mod = 4, .rate = 0.000000 },   .{ .mod = 6, .rate = 0.000000 },   .{ .mod = 8, .rate = 0.000000 },
+};
+pub const pdsch_mcs_table3 = [_]McsEntry{
+    .{ .mod = 2, .rate = 30.000000 },  .{ .mod = 2, .rate = 40.000000 },  .{ .mod = 2, .rate = 50.000000 },  .{ .mod = 2, .rate = 64.000000 },
+    .{ .mod = 2, .rate = 78.000000 },  .{ .mod = 2, .rate = 99.000000 },  .{ .mod = 2, .rate = 120.000000 }, .{ .mod = 2, .rate = 157.000000 },
+    .{ .mod = 2, .rate = 193.000000 }, .{ .mod = 2, .rate = 251.000000 }, .{ .mod = 2, .rate = 308.000000 }, .{ .mod = 2, .rate = 379.000000 },
+    .{ .mod = 2, .rate = 449.000000 }, .{ .mod = 2, .rate = 526.000000 }, .{ .mod = 2, .rate = 602.000000 }, .{ .mod = 4, .rate = 340.000000 },
+    .{ .mod = 4, .rate = 378.000000 }, .{ .mod = 4, .rate = 434.000000 }, .{ .mod = 4, .rate = 490.000000 }, .{ .mod = 4, .rate = 553.000000 },
+    .{ .mod = 4, .rate = 616.000000 }, .{ .mod = 6, .rate = 438.000000 }, .{ .mod = 6, .rate = 466.000000 }, .{ .mod = 6, .rate = 517.000000 },
+    .{ .mod = 6, .rate = 567.000000 }, .{ .mod = 6, .rate = 616.000000 }, .{ .mod = 6, .rate = 666.000000 }, .{ .mod = 6, .rate = 719.000000 },
+    .{ .mod = 6, .rate = 772.000000 }, .{ .mod = 2, .rate = 0.000000 },   .{ .mod = 4, .rate = 0.000000 },   .{ .mod = 6, .rate = 0.000000 },
+};
+pub fn pdschMcs(table: u32, index: u32) ?McsEntry {
+    const table_arr: []const McsEntry = switch (table) {
+        0 => &pdsch_mcs_table1,
+        1 => &pdsch_mcs_table2,
+        2 => &pdsch_mcs_table3,
+        else => return null,
+    };
+    if (index >= table_arr.len) return null;
+    return table_arr[index];
+}

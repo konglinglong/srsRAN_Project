@@ -138,6 +138,13 @@ uint32_t srsran_mac_zig_is_csi_rs_slot(uint32_t dl_enabled,
                                         const uint32_t* nzp_periods,
                                         uint32_t nof_nzp);
 
+/* Scheduler PDCCH aggregation level mapping. */
+uint32_t srsran_mac_zig_map_cqi_to_aggregation_level(float    cqi,
+                                                       uint32_t cqi_table,
+                                                       const uint8_t* pdcch_candidates,
+                                                       uint32_t pdcch_candidates_len,
+                                                       uint32_t nof_dci_bits);
+
 #ifdef __cplusplus
 }
 #endif
