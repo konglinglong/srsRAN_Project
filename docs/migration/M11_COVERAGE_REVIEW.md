@@ -104,7 +104,9 @@
 M11 应用层迁移切片（affinity 解析、RU OFH/DU low/SDR RU/CU-UP/Split 6/CU-CP AMF 与 mobility/QoS 与 QoS 配置翻译、DU-high RLC AM/NTN t-poll 配置翻译、安全算法偏好列/event-trigger report 转换、PSUP DL header 编解码与 GTP-U 基础/可选头编解码与 IE/error indication 解析、RAN TDD symbol 计算、PDCCH CCE→PRB 映射、SCH segmentation、SRS bandwidth 表、VRB→PRB 交织映射、PT-RS pattern、Type0-PDCCH CSS occasion/n0、Type0-PDCCH CSS CORESET 配置、SRS information、SearchSpace#0 配置派生、CSI report 配置 helper、PUSCH antenna port/precoding row index、PRACH preamble information 表、PDSCH antenna port mapping 表/行选择、UCI Part 2 size calculator、DRX valid timer/cycle 表、E1AP→NGAP cause 转换表、F1AP→NGAP/NRPPa cause 转换表、NGAP→F1AP/E1AP cause 转换表、PRACH helper 校验规则/TDD fit、CSI report on PUXCH 位宽 helper、CSI PUCCH Part 1 size、CSI PUSCH size/Part2 correspondence、CSI PUXCH unpack、CSI PUCCH rank size/validate/unpack、DU-low 配置翻译流水线与并发覆盖、DU-high cell/SRB/QoS/TDD/SIB/slicing/test-mode/PRACH/cell aggregation/base-cell/ARFCN-band/PDCCH/PUCCH early/resource computation/CORESET#0 应用校验、RU OFH 转换、MAC 解析、gNB slice 推导、资源/能耗指标、信号处理、生命周期 stop 循环、cmdline 列表切分）与无 CMake 直接构建入口的切片级验证通过；最新 ZeroMQ 回归 `results_zmq/m11_final95/` 通过。自研 C++ 薄/装配层与第三方/CLI11/YAML 依赖以及核心 C++ 模块仍保留，全部自研 C++ 逻辑的 Zig 迁移与最终验收未完成，M11 退出条件未满足。
 
 
-## 4. 迁移策略评估与模块批次路线建议
+## 4. 迁移策略评估与模块批次执行路线（已采纳，适用于全部后续迭代与批次）
+
+> **执行口径更新**：以下模块批次、自动化差分验证、分层门禁与 cutover 规则**强制适用于所有后续迁移迭代与每一个批次**，历史切片证据保持原样。
 
 ### 4.1 度量口径修正
 建议将进度拆成以下指标，避免以“有 `#ifdef` 的 `.cpp` 数”或“Zig 导出数”误判完成度：
@@ -137,3 +139,15 @@ M11 应用层迁移切片（affinity 解析、RU OFH/DU low/SDR RU/CU-UP/Split 6
 1. 将该模块 `#else` 中的完整算法 fallback 删除或从构建排除，只保留最小 ABI 适配（如 `#ifdef` 中仅做 POD/容器转换）；
 2. 在不过度删除文件的前提下，按退出条件要求逐步移除旧 C++ 实现/构建对象，验证 `direct_cpp_objects` 实质下降；
 3. 若 M11 允许薄 C++ 适配白名单，则在 `M11_APP_COMPATIBILITY.md` 中冻结白名单与验收口径；否则必须完成彻底移除。
+
+
+### 4.5 所有迭代/批次的统一执行清单（强制）
+
+- [ ] 以目录/公开接口组定义批次（5–20 个相关逻辑单元），而不是无边界单 helper 切片；
+- [ ] 盘点该批次既有 C++ oracle、ABI/POD 边界、错误语义与位序/截断/维度特例；
+- [ ] 统一 C ABI facade，遵循共享纯 Zig 模块与 `sizeof/offsetof` 布局检查；
+- [ ] 每批次固化表抽取 fingerprint 与 Zig/fallback 差分测试；
+- [ ] 按分层门禁执行：批次快速门禁（`zig fmt --check`、Debug/ReleaseSafe `test-fast`、受影响 Zig/C++/fallback 测试）→ 模块/里程碑完整门禁（M11 CTest、全 OFF fallback、直接 gNB、32 配置矩阵、aarch64 + native 恢复、ZeroMQ smoke）；
+- [ ] 评估并执行该批次可用的 fallback cutover，记录 `direct_cpp_objects` / `fallback_logic_cpp` / `unbranched_cpp` 变化；
+- [ ] 代码与文档/证据分开提交，证据归档 `results_zmq/m11_finalN/` 并同步 6 份文档；
+- [ ] 中间迭代不跑双 B210 长稳；全部迁移与 cutover 完成后执行最终双 B210 32 分钟长稳。

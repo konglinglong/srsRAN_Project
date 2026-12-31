@@ -471,7 +471,9 @@
 | 最终双 B210 端到端与长稳 | **待最终执行**：历史 `results_b210_m11_stability_13669a3/` 通过；按策略中间迭代不重跑，待全部自研代码迁移到 Zig 后执行最终门禁 |
 
 
-## 5. 迁移方案评估与后续加速建议
+## 5. 迁移方案评估与后续加速方案（已采纳，适用于全部后续迭代与批次）
+
+> **执行口径更新**：以下加速方案不再仅作为“建议”，自本次文档更新起**强制应用于所有剩余迁移迭代与每一个迁移批次**；每个新批次必须按此设计、实现、验证、归档和更新文档，历史切片的既有证据与记录保持原样。
 
 > 评估基线：代码提交 `6771134`、文档提交 `4850cf7`（MAC RAR PDU encoder 之后）。
 
@@ -535,3 +537,13 @@
 
 ### 5.5 结论
 现有方案的正确性已经通过大量切片与门禁验证，但**完成速度不足以收敛到 M11 退出条件**。主要问题不是 Zig 实现质量，而是切片粒度太细、C++ 对象数不下降、核心状态型模块/app 编排推进太晚、门禁成本过高。建议保持“真实迁移 + 可回退 + oracle/系统门禁”的原则不变，切换为**模块批次迁移 + 自动化差分验证 + 分层门禁 + 明确 fallback cutover**，并按 P0–P5 优先级推进。
+
+
+### 5.6 加速方案在全部迭代/批次中的强制执行规则
+
+1. **批次化而非单 helper 切片**：所有后续迭代按目录/公开接口组组织批次（建议 5–20 个相关逻辑单元），每批次统一设计 C ABI facade、综合 Zig 测试与 C++ oracle；确需拆小批次时必须在提交说明中记录原因与剩余依赖，禁止无边界地继续单函数切片。
+2. **每批次均复用加速工具链**：表/常量自动抽取与 fingerprint、Zig vs fallback/C++ oracle 随机差分测试、C ABI `sizeof/offsetof` 静态检查、共享纯 Zig 子模块（如 `zig/ran/tbs.zig` 模式）为每个批次的必备实践，而不是可选项。
+3. **每批次均执行分层门禁**：批次提交执行 `zig fmt --check`、Debug/ReleaseSafe `test-fast`、本批次与受影响 Zig/C++ oracle/fallback 测试；达到模块/里程碑边界时执行 M11 CTest、全 `ENABLE_ZIG_*=OFF` fallback、直接 `zig build gnb`、32 配置矩阵、aarch64 交叉 + native 恢复、ZeroMQ smoke。任一层失败不得提交或推进下一批次。
+4. **每批次均推进 cutover 目标**：批次完成后必须评估该模块 `#else` fallback 退场与构建对象收敛方案，并按 M11 最终口径安排 cutover；持续记录 `unbranched_cpp`、`fallback_logic_cpp`、`direct_cpp_objects` 与各域已迁移覆盖，避免只增加 `#ifdef` 分支而不降低 C++ 依赖。
+5. **每批次均更新证据包**：代码提交与文档/证据提交分开；文档统一更新 `M11_REPORT.md`、`M11_COVERAGE_REVIEW.md`、`M11_VALIDATION.txt`、`TEST_MATRIX.md`、`M11_APP_COMPATIBILITY.md`、`AGENTS.md`，证据归档到 `results_zmq/m11_finalN/`。
+6. **最终门禁不变**：全部自研逻辑迁移并完成 cutover 后，执行最终全量门禁与双 B210 32 分钟长稳；中间迭代继续不跑双 B210 长稳，仅保留 ZeroMQ/RF smoke。

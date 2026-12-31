@@ -43,7 +43,9 @@
 - M4：完成 `config_yaml` 双向 Zig 遍历、appconfig 校验/自动推导（security、F1U、PLMN/TAC、logger、expert execution、du 地址、supported TA autoderive）、`pcap` 格式与 header 写入迁移；Zig 单测 77/77；`zig build test` 64/64（含 pcap 11/11）；34/34 配置解析退出码与基线一致；非法配置诊断/退出码一致；ZeroMQ 冒烟通过（crc=OK 46、双向 ping 0% 丢包）；B210 配置解析一致。证据：`docs/migration/M4_REPORT.md`、`docs/migration/M4_CONFIG_MATRIX.txt`、`docs/migration/M4_INVALID_CONFIG_DIAGNOSTICS.txt`。
 
 
-## M11 门禁分层与迁移测试加速建议
+## M11 门禁分层与迁移测试加速方案（已采纳，适用于全部后续迭代与批次）
+
+> **执行口径更新**：以下分层门禁、oracle 复用、差分验证、表自动抽取、C ABI 布局自检和文档自动化规则**适用于所有后续迭代与每一个批次**，不得仅作为参考建议或选择性执行。
 
 - **不做弱化门禁，只做分层**：
   - 每个逻辑批次提交前：`zig fmt --check`、`test-fast`（Debug/ReleaseSafe）、该批次 Zig 测试与受影响 C++ oracle/fallback 目标；
