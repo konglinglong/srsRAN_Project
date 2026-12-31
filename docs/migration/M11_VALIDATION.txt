@@ -814,3 +814,24 @@ Zig test declarations: 213 tests
      three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 53.8 Mbps;
      PUSCH crc=OK 12353 crc=KO 0; binary sha256 5bbf9c85...
    Dual B210 stability intentionally not run for this intermediate iteration (policy).
+
+48. Slice 379d867 (RAN PDSCH antenna port mapping tables and row selection logic to Zig; honest migration slice)
+   ./scripts/zig-fast.sh build test-fast (Debug): exit 0
+   ./scripts/zig-fast.sh build test-fast -Dtest-optimize=ReleaseSafe: exit 0
+   Zig test declarations: 255/255 (apps groups 29, apps exports 57; config +1; up +3; ran +14)
+   ./scripts/zig-fast.sh build test: 196/196 CTest passed (exit 0)
+   M11 CTest (Zig ON): 251/251 passed (results_zmq/m11_final67/m11_ctest.log)
+   pdsch_antenna_port_mapping_test: 2/2 passed (results_zmq/m11_final67/m11_new_tests.log)
+   psup_packing_test: 6/6 passed (results_zmq/m11_final67/m11_psup_tests.log)
+   C++ fallback (all ENABLE_ZIG_*=OFF): affected targets + tests + gnb exit 0;
+     app 56/56 + psup 6/6 + tdd 3/3 + cce 3/3 + gtpu 3/3 + gtpu_ie 4/4 + sch 1/1 + srs 1/1 + vrb 1/1 + ptrs 2/2 + css0 3/3 + coreset0 1/1 + srsinfo 2/2 + ss0 2/2 + csi 3/3 + pusch-ant 2/2 + prach-preamble 2/2 + pdsch-ant 2/2 => 97/97
+   No C++ source deleted or moved to header: .cpp count stays 1143; direct gnb C++ objects stay 1061.
+   Direct gnb build exit 0 (1061 C++ objects, 192 archives); gNB sha256
+     aa455e6340e9ae5d99b807fe3f41dff08b7639817192ab61d8ca2804dbbea470
+   ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu: exit 0
+   Config matrix (direct gnb vs fallback gnb): 32/32 identical
+     results_zmq/m11_final67/config_matrix.txt
+   ZeroMQ smoke (results_zmq/m11_final67/zmq/): RACH/RRC/PDU Session 10.45.1.2/RRC reconfiguration;
+     three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 52.8 Mbps;
+     PUSCH crc=OK 12234 crc=KO 0; binary sha256 aa455e63...
+   Dual B210 stability intentionally not run for this intermediate iteration (policy).
