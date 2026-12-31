@@ -808,6 +808,26 @@ static bool validate_pusch_cell_unit_config(const du_high_unit_pusch_config& con
 
 #endif
 
+#ifdef SRSRAN_USE_ZIG_APPS
+static bool validate_ntn_config(const ntn_config& ntn_cfg)
+{
+  const auto* ecef = std::get_if<ecef_coordinates_t>(&ntn_cfg.ephemeris_info);
+  if (ecef == nullptr) {
+    return true;
+  }
+  if (srsran_apps_zig_validate_du_high_ntn_config(1,
+                                                  ecef->position_x,
+                                                  ecef->position_y,
+                                                  ecef->position_z,
+                                                  ecef->velocity_vx,
+                                                  ecef->velocity_vy,
+                                                  ecef->velocity_vz) != 0) {
+    return true;
+  }
+  fmt::print("Ephemeris info has to be provided (in ECEF State Vector or ECI Orbital Elements format).\n");
+  return false;
+}
+#else
 static bool validate_ntn_config(const ntn_config& ntn_cfg)
 {
   bool valid = true;
@@ -822,6 +842,8 @@ static bool validate_ntn_config(const ntn_config& ntn_cfg)
 
   return valid;
 }
+
+#endif
 
 /// Validates the given PUCCH cell application configuration. Returns true on success, otherwise false.
 static bool validate_pucch_cell_unit_config(const du_high_unit_base_cell_config& config,
@@ -1231,6 +1253,85 @@ template <typename T>
   return std::unique(temp_ports.begin(), temp_ports.end()) == temp_ports.end();
 }
 
+#ifdef SRSRAN_USE_ZIG_APPS
+/// Validates the given PRACH cell application configuration. Returns true on success, otherwise false.
+static bool
+validate_prach_cell_unit_config(const du_high_unit_prach_config& config, nr_band band, unsigned nof_rx_atennas)
+{
+  srsran_assert(config.prach_config_index.has_value(), "The PRACH configuration index must be set.");
+
+  frequency_range freq_range = band_helper::get_freq_range(band);
+  duplex_mode     dplx_mode  = band_helper::get_duplex_mode(band);
+
+  auto code = prach_helper::prach_config_index_is_valid(config.prach_config_index.value(), freq_range, dplx_mode);
+  if (not code.has_value()) {
+    fmt::print("{}", code.error());
+    return false;
+  }
+
+  const prach_configuration prach_config =
+      prach_configuration_get(freq_range, dplx_mode, config.prach_config_index.value());
+  code = prach_helper::prach_root_sequence_index_is_valid(config.prach_root_sequence_index, prach_config.format);
+  if (not code.has_value()) {
+    fmt::print("{}", code.error());
+    return false;
+  }
+
+  code = prach_helper::zero_correlation_zone_is_valid(
+      config.zero_correlation_zone, config.prach_config_index.value(), freq_range, dplx_mode);
+  if (not code.has_value()) {
+    fmt::print("{}", code.error());
+    return false;
+  }
+
+  code = prach_helper::nof_ssb_per_ro_and_nof_cb_preambles_per_ssb_is_valid(config.nof_ssb_per_ro,
+                                                                            config.nof_cb_preambles_per_ssb);
+  if (not code.has_value()) {
+    fmt::print("{}", code.error());
+    return false;
+  }
+
+  srsran_apps_zig_du_high_prach_validate_params params{};
+  params.nof_ssb_per_ro            = static_cast<uint32_t>(config.nof_ssb_per_ro);
+  params.nof_cb_preambles_per_ssb  = config.nof_cb_preambles_per_ssb;
+  params.cfra_enabled              = config.cfra_enabled ? 1U : 0U;
+  params.total_nof_ra_preambles    = config.total_nof_ra_preambles;
+  params.ports                     = config.ports.empty() ? nullptr : config.ports.data();
+  params.nof_ports                 = static_cast<uint32_t>(config.ports.size());
+  params.nof_rx_antennas           = nof_rx_atennas;
+
+  srsran_apps_zig_du_high_prach_validate_result result{};
+  if (srsran_apps_zig_validate_du_high_prach_config(&params, &result) != 0) {
+    return true;
+  }
+  switch (result.code) {
+    case 1:
+      fmt::print("Total nof. RA preambles per occasion ({}) used for Contention-based Random Access should be lower than "
+                 "{}, if Contention-free Random Access is enabled.\n",
+                 config.nof_cb_preambles_per_ssb,
+                 config.total_nof_ra_preambles);
+      return false;
+    case 2:
+      fmt::print("Total nof. RA preambles ({}) should be a multiple of the number of SSBs per RACH occasion ({}).\n",
+                 config.total_nof_ra_preambles,
+                 ssb_per_rach_occ_to_float(config.nof_ssb_per_ro));
+      return false;
+    case 3:
+      fmt::print("PRACH number of ports ({}) is bigger than the number of reception antennas ({}).\n",
+                 config.ports.size(),
+                 nof_rx_atennas);
+      return false;
+    case 4:
+      fmt::print("Detected duplicated PRACH port cell identifiers\n");
+      return false;
+    case 5:
+      fmt::print("PRACH port id '{}' out of range. Valid range {}-{}.\n", result.port_id, 0, nof_rx_atennas - 1);
+      return false;
+    default:
+      return false;
+  }
+}
+#else
 /// Validates the given PRACH cell application configuration. Returns true on success, otherwise false.
 static bool
 validate_prach_cell_unit_config(const du_high_unit_prach_config& config, nr_band band, unsigned nof_rx_atennas)
@@ -1335,6 +1436,7 @@ validate_prach_cell_unit_config(const du_high_unit_prach_config& config, nr_band
 
   return true;
 }
+#endif
 
 #ifdef SRSRAN_USE_ZIG_APPS
 /// Validates the given TDD UL DL pattern application configuration. Returns true on success, otherwise false.

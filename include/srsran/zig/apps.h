@@ -634,6 +634,33 @@ int32_t srsran_apps_zig_validate_du_high_test_mode_config(
     const srsran_apps_zig_du_high_test_mode_validate_params* params,
     srsran_apps_zig_du_high_test_mode_validate_result*       result);
 
+/* DU-high PRACH and NTN configuration validation. */
+typedef struct {
+    uint32_t       nof_ssb_per_ro;
+    uint32_t       nof_cb_preambles_per_ssb;
+    uint32_t       cfra_enabled;
+    uint32_t       total_nof_ra_preambles;
+    const uint8_t* ports;
+    uint32_t       nof_ports;
+    uint32_t       nof_rx_antennas;
+} srsran_apps_zig_du_high_prach_validate_params;
+
+typedef struct {
+    uint32_t code;
+    uint32_t port_id;
+} srsran_apps_zig_du_high_prach_validate_result;
+
+int32_t srsran_apps_zig_validate_du_high_prach_config(const srsran_apps_zig_du_high_prach_validate_params* params,
+                                                      srsran_apps_zig_du_high_prach_validate_result*      result);
+
+int32_t srsran_apps_zig_validate_du_high_ntn_config(uint32_t is_ecef,
+                                                    double   position_x,
+                                                    double   position_y,
+                                                    double   position_z,
+                                                    double   velocity_vx,
+                                                    double   velocity_vy,
+                                                    double   velocity_vz);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 

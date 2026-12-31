@@ -2395,6 +2395,114 @@ pub export fn srsran_apps_zig_validate_du_high_test_mode_config(
 }
 
 // ---------------------------------------------------------------------------
+// DU-high PRACH and NTN configuration validation
+// ---------------------------------------------------------------------------
+
+pub const DuHighPrachValidateParams = extern struct {
+    nof_ssb_per_ro: u32,
+    nof_cb_preambles_per_ssb: u32,
+    cfra_enabled: u32,
+    total_nof_ra_preambles: u32,
+    ports: ?[*]const u8,
+    nof_ports: u32,
+    nof_rx_antennas: u32,
+};
+
+pub const DuHighPrachValidateResult = extern struct {
+    code: u32,
+    port_id: u32,
+};
+
+fn ssbPerRachOccToFloat(nof_ssb_per_ro: u32) f32 {
+    return switch (nof_ssb_per_ro) {
+        0 => 0.125,
+        1 => 0.25,
+        2 => 0.5,
+        3 => 1.0,
+        4 => 2.0,
+        5 => 4.0,
+        6 => 8.0,
+        7 => 16.0,
+        else => 0.0,
+    };
+}
+
+pub export fn srsran_apps_zig_validate_du_high_prach_config(
+    params: ?*const DuHighPrachValidateParams,
+    result: ?*DuHighPrachValidateResult,
+) callconv(.c) i32 {
+    const p = params orelse return 0;
+    const out = result orelse return 0;
+    out.* = .{ .code = 0, .port_id = 0 };
+    if (p.nof_ports != 0 and p.ports == null) {
+        out.code = 255;
+        return 0;
+    }
+    if (p.cfra_enabled != 0 and p.total_nof_ra_preambles == p.nof_cb_preambles_per_ssb) {
+        out.code = 1;
+        return 0;
+    }
+    var total_valid = true;
+    const ssb_factor = ssbPerRachOccToFloat(p.nof_ssb_per_ro);
+    if (p.nof_ssb_per_ro >= 3) {
+        const factor_int: u32 = @intFromFloat(ssb_factor);
+        if (@mod(p.total_nof_ra_preambles, factor_int) != 0) total_valid = false;
+        if (p.nof_cb_preambles_per_ssb * factor_int > p.total_nof_ra_preambles) total_valid = false;
+    } else {
+        const product: f32 = @as(f32, @floatFromInt(p.total_nof_ra_preambles)) * ssb_factor;
+        if (product < 0.0 or product > 255.0) {
+            total_valid = false;
+        } else {
+            const truncated: u32 = @intFromFloat(product);
+            if (product - @as(f32, @floatFromInt(truncated)) > 0.0) total_valid = false;
+        }
+        if (p.nof_cb_preambles_per_ssb > p.total_nof_ra_preambles) total_valid = false;
+    }
+    if (!total_valid) {
+        out.code = 2;
+        return 0;
+    }
+    if (p.nof_ports > p.nof_rx_antennas) {
+        out.code = 3;
+        return 0;
+    }
+    const ports: []const u8 = if (p.nof_ports == 0) &.{} else p.ports.?[0..p.nof_ports];
+    var i: usize = 0;
+    while (i < ports.len) : (i += 1) {
+        var j: usize = i + 1;
+        while (j < ports.len) : (j += 1) {
+            if (ports[i] == ports[j]) {
+                out.code = 4;
+                return 0;
+            }
+        }
+    }
+    for (ports) |port_id| {
+        if (port_id >= p.nof_rx_antennas) {
+            out.code = 5;
+            out.port_id = port_id;
+            return 0;
+        }
+    }
+    return 1;
+}
+
+pub export fn srsran_apps_zig_validate_du_high_ntn_config(
+    is_ecef: u32,
+    position_x: f64,
+    position_y: f64,
+    position_z: f64,
+    velocity_vx: f64,
+    velocity_vy: f64,
+    velocity_vz: f64,
+) callconv(.c) i32 {
+    if (is_ecef == 0) return 1;
+    if (position_x == 0.0 and position_y == 0.0 and position_z == 0.0 and
+        velocity_vx == 0.0 and velocity_vy == 0.0 and velocity_vz == 0.0) return 0;
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

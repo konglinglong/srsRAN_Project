@@ -1355,3 +1355,46 @@ test "M11 DU high slicing and test-mode validation" {
     try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_test_mode_config(&tm, &tm_res));
     try std.testing.expectEqual(@as(u32, 2), tm_res.warning_flags);
 }
+
+test "M11 DU high PRACH and NTN configuration validation" {
+    var ports = [1]u8{0};
+    var prach = apps.DuHighPrachValidateParams{
+        .nof_ssb_per_ro = 3,
+        .nof_cb_preambles_per_ssb = 64,
+        .cfra_enabled = 0,
+        .total_nof_ra_preambles = 64,
+        .ports = &ports,
+        .nof_ports = ports.len,
+        .nof_rx_antennas = 1,
+    };
+    var prach_res: apps.DuHighPrachValidateResult = undefined;
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_prach_config(&prach, &prach_res));
+    prach.cfra_enabled = 1;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_prach_config(&prach, &prach_res));
+    try std.testing.expectEqual(@as(u32, 1), prach_res.code);
+    prach.cfra_enabled = 0;
+    prach.nof_ssb_per_ro = 4;
+    prach.total_nof_ra_preambles = 63;
+    prach.nof_cb_preambles_per_ssb = 32;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_prach_config(&prach, &prach_res));
+    try std.testing.expectEqual(@as(u32, 2), prach_res.code);
+    prach.nof_ssb_per_ro = 3;
+    prach.total_nof_ra_preambles = 64;
+    prach.nof_cb_preambles_per_ssb = 64;
+    prach.nof_ports = 2;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_prach_config(&prach, &prach_res));
+    try std.testing.expectEqual(@as(u32, 3), prach_res.code);
+    var ports2 = [2]u8{ 0, 0 };
+    prach.ports = &ports2;
+    prach.nof_rx_antennas = 2;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_prach_config(&prach, &prach_res));
+    try std.testing.expectEqual(@as(u32, 4), prach_res.code);
+    ports2[1] = 2;
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_prach_config(&prach, &prach_res));
+    try std.testing.expectEqual(@as(u32, 5), prach_res.code);
+    try std.testing.expectEqual(@as(u32, 2), prach_res.port_id);
+
+    try std.testing.expectEqual(@as(i32, 0), apps.srsran_apps_zig_validate_du_high_ntn_config(1, 0, 0, 0, 0, 0, 0));
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_ntn_config(1, 1, 0, 0, 0, 0, 0));
+    try std.testing.expectEqual(@as(i32, 1), apps.srsran_apps_zig_validate_du_high_ntn_config(0, 0, 0, 0, 0, 0, 0));
+}

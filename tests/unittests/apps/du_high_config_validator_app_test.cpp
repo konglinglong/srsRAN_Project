@@ -21,6 +21,7 @@
  */
 
 #include "apps/units/flexible_o_du/o_du_high/du_high/du_high_config_validator.h"
+#include "srsran/ran/prach/prach_configuration.h"
 #include <gtest/gtest.h>
 
 using namespace srsran;
@@ -402,4 +403,31 @@ TEST(du_high_config_validator_app_test, test_mode_config_validation)
   EXPECT_TRUE(validate_du_high_config(config));
   config.test_mode_cfg.test_ue.ri = 1;
   EXPECT_TRUE(validate_du_high_config(config));
+}
+
+TEST(du_high_config_validator_app_test, prach_config_validation)
+{
+  du_high_unit_config config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.prach_cfg.cfra_enabled = true;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.prach_cfg.nof_ssb_per_ro = ssb_per_rach_occasions::two;
+  config.cells_cfg[0].cell.prach_cfg.total_nof_ra_preambles = 63;
+  config.cells_cfg[0].cell.prach_cfg.nof_cb_preambles_per_ssb = 32;
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.prach_cfg.ports = {0, 1};
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.nof_antennas_ul = 2;
+  config.cells_cfg[0].cell.prach_cfg.ports = {0, 0};
+  EXPECT_FALSE(validate_du_high_config(config));
+
+  config = make_valid_du_high_config();
+  config.cells_cfg[0].cell.nof_antennas_ul = 2;
+  config.cells_cfg[0].cell.prach_cfg.ports = {0, 2};
+  EXPECT_FALSE(validate_du_high_config(config));
 }
