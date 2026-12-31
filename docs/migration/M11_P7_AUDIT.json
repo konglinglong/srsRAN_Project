@@ -4534,12 +4534,15 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/serdes/ofh_uplane_message_builder_impl.cpp",
-      "lines": 227,
+      "lines": 230,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "484efb76cabd6966fc67ad303478f7763c45f82d4683878c6b600ebee775b3bd",
+      "sha256": "ec02f98c4dd1a3496d0c6091e4658b030abf9e19f04b658040984bbb61038cc9",
       "zig_calls": [
         "srsran_ofh_zig_uplane_build_header",
-        "srsran_ofh_zig_uplane_header_params"
+        "srsran_ofh_zig_uplane_header_params",
+        "srsran_ofh_zig_uplane_prb_iq_data_size",
+        "srsran_ofh_zig_uplane_ud_comp_len",
+        "srsran_ofh_zig_uplane_ud_comp_len_present"
       ]
     },
     {

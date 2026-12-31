@@ -1663,7 +1663,7 @@ Zig test declarations: 213 tests
    docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json status=completed; external_components=8; generated_asn1_cpp=48; manifest_asn1=43
 
 92. Slice 500170c (M11 P8d C ABI export/header consistency audit)
-   scripts/m11_p8d_abi_audit.py --verify: P8d ABI audit verify OK checks=5 passed=5 exports=964 headers=963
+   scripts/m11_p8d_abi_audit.py --verify: P8d ABI audit verify OK checks=5 passed=5 exports=966 headers=965
    docs/migration/M11_P8D_ABI_AUDIT.json status=completed; missing_in_zig=0; missing_in_header=0; only main no header
 
 87. P6 final gate (final code 0e5a437)
@@ -1719,3 +1719,11 @@ Zig test declarations: 213 tests
    scripts/m11_p10b_ofh_uplane_decode_audit.py --verify: OK checks=5 passed=5
    Direct gnb: 1060 objects/192 archives; sha256 14fd554e7edb792e28e75e2600e4645e788a7c4d855950e1098ffef9234b1a81
    Config matrix 32/32; aarch64 cross/native restore exit 0; ZeroMQ TCP 55.2 Mbps/crc=OK 12540 KO 0
+
+98. Slice d5e4509 (M12 P10c OFH U-plane builder udCompLen and PRB payload sizing to Zig)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 310/310; zig build test: 196/196
+   OFH serdes 7 C++ oracle targets Zig ON/fallback: 3+4+2+1+1+20+25 = 56 tests, 0 failures each
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m11_p10c_ofh_uplane_builder_audit.py --verify: OK checks=5 passed=5
+   Direct gnb: 1060 objects/192 archives; sha256 82f6e0f9837e67275fc4d9947b9202979ff0904c165ec9c4156b8aab7db649b9
+   Config matrix 32/32; aarch64 cross/native restore exit 0; ZeroMQ TCP 51.3 Mbps/crc=OK 12070 KO 0

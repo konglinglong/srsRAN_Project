@@ -99,7 +99,7 @@
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
 
-- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 964 个 Zig C ABI 导出与 963 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 966 个 Zig C ABI 导出与 965 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
 
 
 ## P7/P8a 最终边界与第三方白名单冻结
@@ -120,3 +120,5 @@
 - P10a（`cc0b6fe`）：OFH serdes dynamic compression header 编码/解码与 header size 迁入 `zig/ofh/root.zig`，C++ builder/decoder 保留适配与 fallback；`M11_P10A_OFH_SERDES_AUDIT.json` 6/6 checks，OFH serdes C++ oracle Zig ON/fallback 56/56。
 
 - P10b（`625b149`）：OFH U-plane decoder 的 compression length 存在性与 PRB IQ 字节数计算迁入 `zig/ofh/root.zig`，C++ decoder 保留适配与 fallback；`M11_P10B_OFH_UPLANE_DECODE_AUDIT.json` 5/5 checks，OFH serdes C++ oracle Zig ON/fallback 56/56。
+
+- P10c（`d5e4509`）：OFH U-plane builder 的 udCompLen 启用判定/长度计算及 PRB 载荷大小改由 `zig/ofh/root.zig` 决策，C++ builder 保留适配与 fallback；`M11_P10C_OFH_UPLANE_BUILDER_AUDIT.json` 5/5 checks，OFH serdes C++ oracle Zig ON/fallback 56/56。
