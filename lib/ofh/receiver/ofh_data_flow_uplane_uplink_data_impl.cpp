@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 #include "../support/uplane_bound_check_helpers.h"
 #include "srsran/instrumentation/traces/ofh_traces.h"
 #include "srsran/ofh/serdes/ofh_message_decoder_properties.h"
@@ -80,8 +83,12 @@ bool data_flow_uplane_uplink_data_impl::should_uplane_packet_be_filtered(
     unsigned                              eaxc,
     const uplane_message_decoder_results& results) const
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  if (SRSRAN_UNLIKELY(srsran_ofh_zig_uplane_filter_class(to_value(results.params.filter_index)) != 0)) {
+#else
   if (SRSRAN_UNLIKELY(results.params.filter_index == filter_index_type::reserved ||
                       is_a_prach_message(results.params.filter_index))) {
+#endif
     logger.info("Sector#{}: dropped received Open Fronthaul User-Plane packet for slot '{}' and symbol '{}' as decoded "
                 "filter index value '{}' is not valid",
                 sector_id,

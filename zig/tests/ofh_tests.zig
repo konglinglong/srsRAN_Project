@@ -541,3 +541,31 @@ test "M12 P11 OFH receiver U-plane and PRACH writer clipping helpers" {
     try std.testing.expectEqual(@as(u32, 1), iq_size_re);
     try std.testing.expectEqual(@as(i32, -1), ofh.srsran_ofh_zig_prach_section_window(24, 0, 0, 2, &start_re, null, &iq_size_re));
 }
+
+test "M12 P12 OFH receiver packet filtering and PRB/symbol validation helpers" {
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_uplane_filter_class(0));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_uplane_filter_class(1));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_uplane_filter_class(7));
+    try std.testing.expectEqual(@as(i32, 2), ofh.srsran_ofh_zig_uplane_filter_class(8));
+    try std.testing.expectEqual(@as(i32, 2), ofh.srsran_ofh_zig_uplane_filter_class(9));
+
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_cplane_symbol_valid(2, 1, 3));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_cplane_symbol_valid(3, 1, 3));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_cplane_symbol_valid(4, 1, 3));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_cplane_symbol_valid(0, 1, 3));
+
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_prach_start_symbol_valid(0, 2, 2, 1, 1));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_prach_start_symbol_valid(3, 2, 2, 1, 1));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_prach_start_symbol_valid(4, 2, 2, 1, 1));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_prach_start_symbol_valid(2, 2, 2, 0, 1));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_prach_start_symbol_valid(0, 2, 2, 0, 1));
+
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_uplane_section_prb_status(0, 275, 1, 1, 0, 275));
+    try std.testing.expectEqual(@as(i32, 0), ofh.srsran_ofh_zig_uplane_section_prb_status(5, 5, 1, 1, 5, 10));
+    try std.testing.expectEqual(@as(i32, 1), ofh.srsran_ofh_zig_uplane_section_prb_status(275, 0, 1, 1, 0, 275));
+    try std.testing.expectEqual(@as(i32, 2), ofh.srsran_ofh_zig_uplane_section_prb_status(0, 276, 1, 1, 0, 275));
+    try std.testing.expectEqual(@as(i32, 3), ofh.srsran_ofh_zig_uplane_section_prb_status(0, 1, 0, 1, 0, 275));
+    try std.testing.expectEqual(@as(i32, 4), ofh.srsran_ofh_zig_uplane_section_prb_status(0, 1, 1, 0, 0, 275));
+    try std.testing.expectEqual(@as(i32, 5), ofh.srsran_ofh_zig_uplane_section_prb_status(10, 5, 1, 1, 0, 10));
+    try std.testing.expectEqual(@as(i32, 5), ofh.srsran_ofh_zig_uplane_section_prb_status(0, 5, 1, 1, 5, 10));
+}

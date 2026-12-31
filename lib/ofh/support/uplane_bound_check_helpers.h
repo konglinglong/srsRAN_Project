@@ -25,17 +25,27 @@
 #include "../support/uplink_cplane_context_repository.h"
 #include "srsran/ofh/serdes/ofh_message_decoder_properties.h"
 #include "srsran/srslog/logger.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 #include <algorithm>
 
 namespace srsran {
 namespace ofh {
 
 /// Returns true if an OFDM symbol index is valid for the given uplink Control-Plane context.
+#ifdef SRSRAN_USE_ZIG_OFH
+inline bool is_symbol_index_in_cplane_valid(const ul_cplane_context& cp_context, unsigned start_symbol)
+{
+  return srsran_ofh_zig_cplane_symbol_valid(start_symbol, cp_context.start_symbol, cp_context.nof_symbols) != 0;
+}
+#else
 constexpr bool is_symbol_index_in_cplane_valid(const ul_cplane_context& cp_context, unsigned start_symbol)
 {
   return (start_symbol >= cp_context.start_symbol) &&
          (start_symbol < (cp_context.start_symbol + cp_context.nof_symbols));
 }
+#endif
 
 /// Returns true if all of the Open Fronthaul User-Plane per section PRB fields are valid, otherwise returns false.
 inline bool are_uplane_prb_fields_valid(const uplane_message_decoder_results& results,
@@ -43,6 +53,54 @@ inline bool are_uplane_prb_fields_valid(const uplane_message_decoder_results& re
                                         unsigned                              sector_id,
                                         srslog::basic_logger&                 logger)
 {
+#ifdef SRSRAN_USE_ZIG_OFH
+  for (const auto& up_section : results.sections) {
+    const int32_t status = srsran_ofh_zig_uplane_section_prb_status(up_section.start_prb,
+                                                                    up_section.nof_prbs,
+                                                                    up_section.is_every_rb_used ? 1 : 0,
+                                                                    up_section.use_current_symbol_number ? 1 : 0,
+                                                                    cp_context.prb_start,
+                                                                    cp_context.nof_prb);
+    switch (status) {
+      case 0:
+        break;
+      case 1:
+        logger.info(
+            "Sector#{}: dropped received Open Fronthaul User-Plane packet as the first PRB index '{}' is not valid",
+            sector_id,
+            up_section.start_prb);
+        return false;
+      case 2:
+        logger.info(
+            "Sector#{}: dropped received Open Fronthaul User-Plane packet as the last PRB index '{}' is not valid",
+            sector_id,
+            up_section.start_prb + up_section.nof_prbs);
+        return false;
+      case 3:
+        logger.info("Sector#{}: dropped received Open Fronthaul User-Plane packet as 'every other resource block is "
+                    "used' mode is not supported",
+                    sector_id);
+        return false;
+      case 4:
+        logger.info("Sector#{}: dropped received Open Fronthaul User-Plane packet as 'increment the current symbol "
+                    "number and use that' mode is not supported",
+                    sector_id);
+        return false;
+      case 5:
+        logger.info("Sector#{}: dropped received Open Fronthaul User-Plane packet as PRB index range '{}:{}' does "
+                    "not match the expected range '{}:{}'",
+                    sector_id,
+                    up_section.start_prb,
+                    up_section.nof_prbs,
+                    cp_context.prb_start,
+                    cp_context.nof_prb);
+        return false;
+      default:
+        return false;
+    }
+  }
+  return true;
+#else
   return std::none_of(
       results.sections.begin(),
       results.sections.end(),
@@ -96,6 +154,7 @@ inline bool are_uplane_prb_fields_valid(const uplane_message_decoder_results& re
         }
         return is_up_section_not_found_in_cp_section;
       });
+#endif
 }
 
 } // namespace ofh

@@ -403,6 +403,60 @@ pub export fn srsran_ofh_zig_prach_section_window(
     return 1;
 }
 
+pub export fn srsran_ofh_zig_uplane_filter_class(filter_index: u32) callconv(.c) i32 {
+    if (filter_index == 0) return 0;
+    if (filter_index >= 1 and filter_index <= 7) return 1;
+    return 2;
+}
+
+pub export fn srsran_ofh_zig_cplane_symbol_valid(
+    start_symbol: u32,
+    cp_start_symbol: u32,
+    cp_nof_symbols: u32,
+) callconv(.c) i32 {
+    const start: u64 = start_symbol;
+    const cp_start: u64 = cp_start_symbol;
+    const cp_end = cp_start + @as(u64, cp_nof_symbols);
+    return if (start >= cp_start and start < cp_end) 1 else 0;
+}
+
+pub export fn srsran_ofh_zig_prach_start_symbol_valid(
+    start_symbol: u32,
+    cp_start_symbol: u32,
+    cp_nof_symbols: u32,
+    filter_is_1p25khz: c_int,
+    ignore_prach_start_symbol: c_int,
+) callconv(.c) i32 {
+    if (ignore_prach_start_symbol != 0 and filter_is_1p25khz != 0) {
+        var adjusted: u32 = start_symbol;
+        if (adjusted >= cp_start_symbol) {
+            adjusted -= cp_start_symbol;
+        }
+        return if (adjusted < cp_nof_symbols) 1 else 0;
+    }
+    return srsran_ofh_zig_cplane_symbol_valid(start_symbol, cp_start_symbol, cp_nof_symbols);
+}
+
+pub export fn srsran_ofh_zig_uplane_section_prb_status(
+    start_prb: u32,
+    nof_prbs: u32,
+    is_every_rb_used: c_int,
+    use_current_symbol: c_int,
+    cp_prb_start: u32,
+    cp_nof_prb: u32,
+) callconv(.c) i32 {
+    if (start_prb > 274) return 1;
+    const start: u64 = start_prb;
+    const end = start + @as(u64, nof_prbs);
+    if (end > 275) return 2;
+    if (is_every_rb_used == 0) return 3;
+    if (use_current_symbol == 0) return 4;
+    const cp_start: u64 = cp_prb_start;
+    const cp_end = cp_start + @as(u64, cp_nof_prb);
+    if (start < cp_start or end > cp_end) return 5;
+    return 0;
+}
+
 pub export fn srsran_ofh_zig_prb_data_size(compr_type: u32, data_width: u32) callconv(.c) i32 {
     if (data_width > 16) return -1;
     const base: u32 = data_width * 3;

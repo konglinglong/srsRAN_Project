@@ -21,8 +21,8 @@
  */
 
 #include "ofh_data_flow_uplane_uplink_prach_impl.h"
-#ifdef SRSRAN_USE_ZIG_RAN
-#include "srsran/zig/ran.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
 #endif
 #include "../support/uplane_bound_check_helpers.h"
 #include "srsran/ofh/serdes/ofh_message_decoder_properties.h"
@@ -51,8 +51,8 @@ bool data_flow_uplane_uplink_prach_impl::should_uplane_packet_be_filtered(
     unsigned                              eaxc,
     const uplane_message_decoder_results& results) const
 {
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(!is_a_prach_message(results.params.filter_index))) ? 1 : 0)) != 0) {
+#ifdef SRSRAN_USE_ZIG_OFH
+  if (SRSRAN_UNLIKELY(srsran_ofh_zig_uplane_filter_class(to_value(results.params.filter_index)) != 1)) {
 #else
   if (SRSRAN_UNLIKELY(!is_a_prach_message(results.params.filter_index))) {
 #endif
@@ -87,6 +87,16 @@ bool data_flow_uplane_uplink_prach_impl::should_uplane_packet_be_filtered(
     return true;
   }
 
+#ifdef SRSRAN_USE_ZIG_OFH
+  // Check if the symbol index is valid.
+  const int32_t start_symbol_valid = srsran_ofh_zig_prach_start_symbol_valid(
+      params.symbol_id,
+      context.start_symbol,
+      context.nof_symbols,
+      context.filter_index == filter_index_type::ul_prach_preamble_1p25khz ? 1 : 0,
+      ignore_prach_start_symbol ? 1 : 0);
+  if (SRSRAN_UNLIKELY(start_symbol_valid == 0)) {
+#else
   auto is_start_symbol_valid = [this, &context](unsigned start_symbol) {
     if (ignore_prach_start_symbol && (context.filter_index == filter_index_type::ul_prach_preamble_1p25khz)) {
       // Some RUs always set PRACH symbolId to 0 when long format is used ignoring the value indicated in C-Plane.
@@ -101,6 +111,7 @@ bool data_flow_uplane_uplink_prach_impl::should_uplane_packet_be_filtered(
 
   // Check if the symbol index is valid.
   if (SRSRAN_UNLIKELY(!is_start_symbol_valid(params.symbol_id))) {
+#endif
     logger.info("Sector#{}: dropped received Open Fronthaul User-Plane PRACH packet as the symbol index '{}' is "
                 "invalid for slot '{}', and eAxC '{}'",
                 sector_id,

@@ -100,6 +100,26 @@ int32_t srsran_ofh_zig_prach_section_window(uint32_t prach_nof_res,
                                              uint32_t* out_iq_start_re,
                                              uint32_t* out_iq_size_re);
 
+/* OFH receiver packet filtering: filter class, symbol validation, and U-plane section PRB validation. */
+int32_t srsran_ofh_zig_uplane_filter_class(uint32_t filter_index);
+int32_t srsran_ofh_zig_cplane_symbol_valid(uint32_t start_symbol,
+                                            uint32_t cp_start_symbol,
+                                            uint32_t cp_nof_symbols);
+int32_t srsran_ofh_zig_prach_start_symbol_valid(uint32_t start_symbol,
+                                                 uint32_t cp_start_symbol,
+                                                 uint32_t cp_nof_symbols,
+                                                 int      filter_is_1p25khz,
+                                                 int      ignore_prach_start_symbol);
+
+/* Returns 0 valid, 1 invalid start PRB, 2 invalid end PRB, 3 unsupported RB mode,
+ * 4 unsupported symbol increment, 5 PRB range outside C-Plane context. */
+int32_t srsran_ofh_zig_uplane_section_prb_status(uint32_t start_prb,
+                                                  uint32_t nof_prbs,
+                                                  int      is_every_rb_used,
+                                                  int      use_current_symbol,
+                                                  uint32_t cp_prb_start,
+                                                  uint32_t cp_nof_prb);
+
 /* Returns number of bytes for one PRB (fragment calculator definition), or -1 on invalid arguments. */
 int32_t srsran_ofh_zig_prb_data_size(uint32_t compr_type, uint32_t data_width);
 
