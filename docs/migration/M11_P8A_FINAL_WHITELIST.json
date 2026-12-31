@@ -5722,15 +5722,18 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 3,
       "file": "lib/ofh/compression/iq_compression_none_impl.cpp",
-      "lines": 115,
+      "lines": 143,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "8cd827a9168cd6d44535142957264b00b2f9d89f09f57b05e6176ab2d8bc2171",
+      "sha256": "76205c874fd0c2b2bb234484cf9ae8cdf36044baafd99cc50c0c67b4fc3166b8",
       "zig_calls": [
+        "srsran_ofh_zig_none_compress",
+        "srsran_ofh_zig_none_decompress",
         "srsran_ran_zig_p7_bool_identity"
       ],
       "zig_macros": [
+        "SRSRAN_USE_ZIG_OFH",
         "SRSRAN_USE_ZIG_RAN"
       ]
     },

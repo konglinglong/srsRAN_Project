@@ -99,7 +99,7 @@
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
 
-- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 953 个 Zig C ABI 导出与 952 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 955 个 Zig C ABI 导出与 954 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
 
 
 ## P7/P8a 最终边界与第三方白名单冻结
@@ -112,3 +112,5 @@
 - P8b `scripts/m11_p8b_closeout.py` 已生成并校验 `docs/migration/M11_P8B_CLOSURE.json`（status=completed）；最终门禁证据 `results_zmq/m11_p7/`，双 B210 长稳 `results_b210_m11_stability_p6/`（stability_seconds=1920、rf_failures=0、双向稳定 ping 0% 丢包）。
 
 - P9a（`37fd911`）：OFH BFP 每 PRB 压缩/解压算法迁入 `zig/ofh/root.zig`，C++ 保留 span 适配与 `#else` fallback；`M11_P9A_OFH_BFP_AUDIT.json` 7/7 checks 通过，`ofh_compression_helpers_test` Zig ON/fallback 4/4 通过；网关与配置行为不变。
+
+- P9b（）：OFH none 每 PRB 量化/解压迁入 ， 6/6 checks 通过， Zig ON/fallback 4/4；行为与配置不变。
