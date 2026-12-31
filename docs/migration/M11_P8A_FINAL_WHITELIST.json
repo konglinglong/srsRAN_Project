@@ -6102,15 +6102,19 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 4,
       "file": "lib/ofh/receiver/ofh_message_receiver_impl.cpp",
-      "lines": 211,
+      "lines": 277,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "59620592c0d352b2a86ef4fda5fe2178e7e7cc2f8f9b60cce68c3d50b6848158",
+      "sha256": "7e09960b2d4b215ff40655c501be3220b7c1150900efeee39fe48e3ae78625e3",
       "zig_calls": [
+        "srsran_ofh_zig_ecpri_rx_filter_status",
+        "srsran_ofh_zig_eth_frame_filter_status",
+        "srsran_ofh_zig_uplane_filter_class",
         "srsran_ran_zig_p7_bool_identity"
       ],
       "zig_macros": [
+        "SRSRAN_USE_ZIG_OFH",
         "SRSRAN_USE_ZIG_RAN"
       ]
     },

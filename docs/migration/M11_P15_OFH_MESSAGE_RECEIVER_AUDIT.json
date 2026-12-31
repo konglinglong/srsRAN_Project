@@ -1,0 +1,42 @@
+{
+  "audit_date": "2026-12-31",
+  "checks": {
+    "header_declarations": true,
+    "message_receiver_zig_calls_and_fallback": true,
+    "zig_ecpri_filter_export": true,
+    "zig_eth_filter_export": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "32/32 identical",
+    "direct_gnb_sha256": "aa9c4e02688266f3e0f495d5c19045388aa18a9417946c1ed36311faffffacad",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "receiver_tests_fallback": "64 tests (10+13+9+8+24), 0 failures",
+    "receiver_tests_zig_on": "64 tests (10+13+9+8+24), 0 failures",
+    "zig_test_declarations": "315/315",
+    "zmq": "three-way ping 0% loss; TCP 52.8 Mbps; crc=OK 12216 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ofh.h": {
+      "lines": 377,
+      "sha256": "6f7ea697463b987805ad9c8a327c3bd127a9f858e8d03e00e639154ee760d77b"
+    },
+    "lib/ofh/receiver/ofh_message_receiver_impl.cpp": {
+      "lines": 277,
+      "sha256": "7e09960b2d4b215ff40655c501be3220b7c1150900efeee39fe48e3ae78625e3"
+    },
+    "zig/ofh/root.zig": {
+      "lines": 1212,
+      "sha256": "7b7cb50826c4ab30f0bf64575f8533dfcfed9d3097e0e5df2a7392b749d5d15f"
+    },
+    "zig/tests/ofh_tests.zig": {
+      "lines": 639,
+      "sha256": "6150c384865f4bdf306da3c2e058081e64bc3dc7cb97a3cb932954e02e678a7a"
+    }
+  },
+  "phase": "P15",
+  "schema_version": 1,
+  "scope": "M12 P15 OFH receiver message pipeline Ethernet/eCPRI filtering and PRACH/uplink dispatch",
+  "status": "completed"
+}
