@@ -33,3 +33,8 @@ add_library(srsran_phy_support STATIC
 target_link_libraries(srsran_phy_support srsvec srsran_instrumentation srsran_ran)
 
 add_to_exported_libs(srsran_phy_support)
+
+if (ENABLE_ZIG_PHY)
+    target_compile_definitions(srsran_phy_support PRIVATE SRSRAN_USE_ZIG_PHY)
+    target_link_libraries(srsran_phy_support srsran_phy_zig)
+endif()

@@ -24,12 +24,16 @@
 /// \brief Linear interpolator definition.
 
 #include "interpolator_linear_impl.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include "srsran/srsvec/copy.h"
 #include "srsran/srsvec/simd.h"
 #include "srsran/support/srsran_assert.h"
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_PHY
 static void simd_interpolate(span<cf_t> output, span<const cf_t> input, unsigned offset, unsigned stride)
 {
   unsigned i_output = offset;
@@ -112,6 +116,9 @@ static void simd_interpolate(span<cf_t> output, span<const cf_t> input, unsigned
   std::fill(output.begin() + i_output + 1, output.end(), input[i_input]);
 }
 
+
+#endif
+
 void interpolator_linear_impl::interpolate(span<cf_t> output, span<const cf_t> input, const configuration& cfg)
 {
   srsran_assert(output.size() >= (input.size() - 1) * cfg.stride + 1 + cfg.offset,
@@ -126,6 +133,16 @@ void interpolator_linear_impl::interpolate(span<cf_t> output, span<const cf_t> i
 
   srsran_assert(cfg.stride > 0, "The pattern stride {} cannot be less than 1.", cfg.stride);
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  const uint32_t ok = srsran_phy_zig_interpolate_linear(reinterpret_cast<float*>(output.data()),
+                                                        static_cast<uint32_t>(output.size()),
+                                                        reinterpret_cast<const float*>(input.data()),
+                                                        static_cast<uint32_t>(input.size()),
+                                                        cfg.offset,
+                                                        cfg.stride);
+  srsran_assert(ok != 0, "Invalid linear interpolator inputs");
+  return;
+#else
   // Trivial case - no missing values, nothing to do but copying.
   if (output.size() == input.size()) {
     srsvec::copy(output, input);
@@ -139,4 +156,5 @@ void interpolator_linear_impl::interpolate(span<cf_t> output, span<const cf_t> i
   }
 
   simd_interpolate(output, input, cfg.offset, cfg.stride);
+#endif
 }

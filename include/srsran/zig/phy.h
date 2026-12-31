@@ -26,6 +26,13 @@ uint32_t srsran_phy_zig_short_block_encode(uint8_t*       out,
                                           uint32_t       in_len,
                                           uint32_t       bits_per_symbol);
 
+uint32_t srsran_phy_zig_interpolate_linear(float*         out,
+                                           uint32_t       out_len,
+                                           const float*   input,
+                                           uint32_t       in_len,
+                                           uint32_t       offset,
+                                           uint32_t       stride);
+
 #ifdef __cplusplus
 }
 #endif

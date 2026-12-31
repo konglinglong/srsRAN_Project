@@ -65,3 +65,27 @@ test "M9 PHY short block encoder helpers" {
     try std.testing.expectEqual(@as(u32, 0), phy.srsran_phy_zig_short_block_encode(null, 32, &in3, 3, 1));
     try std.testing.expectEqual(@as(u32, 0), phy.srsran_phy_zig_short_block_encode(&out32, 32, &in3, 0, 1));
 }
+
+test "M9 PHY linear interpolator helpers" {
+    const in_alt = [_]f32{ 0, 0, 1, 0, 2, 0, 3, 0, 4, 0 };
+    var out_alt: [20]f32 = undefined;
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_interpolate_linear(&out_alt, 10, &in_alt, 5, 0, 2));
+    const exp_alt = [_]f32{ 0, 0, 0.5, 0, 1, 0, 1.5, 0, 2, 0, 2.5, 0, 3, 0, 3.5, 0, 4, 0, 4, 0 };
+    for (exp_alt, 0..) |v, i| try std.testing.expectApproxEqAbs(v, out_alt[i], 1e-5);
+
+    const in_late = [_]f32{ 1, 0, 1, 0, 2, 0, 4, 0 };
+    var out_late: [28]f32 = undefined;
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_interpolate_linear(&out_late, 14, &in_late, 4, 2, 3));
+    const exp_late = [_]f32{ 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 4.0 / 3.0, 0, 5.0 / 3.0, 0, 2, 0, 8.0 / 3.0, 0, 10.0 / 3.0, 0, 4, 0, 4, 0, 4, 0 };
+    for (exp_late, 0..) |v, i| try std.testing.expectApproxEqAbs(v, out_late[i], 1e-5);
+
+    var copy_out: [6]f32 = undefined;
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_interpolate_linear(&copy_out, 3, &in_late, 3, 0, 1));
+    try std.testing.expectEqualSlices(f32, in_late[0..6], &copy_out);
+    var fill_out: [4]f32 = undefined;
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_interpolate_linear(&fill_out, 2, &in_late, 1, 0, 1));
+    try std.testing.expectEqualSlices(f32, &[_]f32{ 1, 0, 1, 0 }, &fill_out);
+    try std.testing.expectEqual(@as(u32, 0), phy.srsran_phy_zig_interpolate_linear(null, 2, &in_late, 1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 0), phy.srsran_phy_zig_interpolate_linear(&fill_out, 2, &in_late, 1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 0), phy.srsran_phy_zig_interpolate_linear(&fill_out, 2, &in_late, 3, 0, 2));
+}

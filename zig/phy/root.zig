@@ -207,3 +207,71 @@ pub export fn srsran_phy_zig_short_block_encode(
     }
     return 1;
 }
+
+pub export fn srsran_phy_zig_interpolate_linear(
+    out: ?[*]f32,
+    out_len: u32,
+    input: ?[*]const f32,
+    in_len: u32,
+    offset: u32,
+    stride: u32,
+) callconv(.c) u32 {
+    if (out == null or input == null or in_len == 0 or stride == 0) return 0;
+    const needed: u64 = (@as(u64, in_len - 1) * @as(u64, stride)) + 1 + @as(u64, offset);
+    if (out_len < needed) return 0;
+    const o = out.?;
+    const inp = input.?;
+
+    if (out_len == in_len) {
+        var i: u32 = 0;
+        while (i < in_len) : (i += 1) {
+            o[2 * i] = inp[2 * i];
+            o[2 * i + 1] = inp[2 * i + 1];
+        }
+        return 1;
+    }
+    if (in_len == 1) {
+        var i: u32 = 0;
+        while (i < out_len) : (i += 1) {
+            o[2 * i] = inp[0];
+            o[2 * i + 1] = inp[1];
+        }
+        return 1;
+    }
+
+    var i: u32 = 0;
+    while (i <= offset) : (i += 1) {
+        o[2 * i] = inp[0];
+        o[2 * i + 1] = inp[1];
+    }
+
+    var out_idx: u32 = offset;
+    var in_idx: u32 = 0;
+    var next: u32 = out_idx + stride;
+    const fstride: f32 = @floatFromInt(stride);
+    while (next < out_len) : ({
+        out_idx = next;
+        in_idx += 1;
+        next += stride;
+    }) {
+        const jump_re = (inp[2 * (in_idx + 1)] - inp[2 * in_idx]) / fstride;
+        const jump_im = (inp[2 * (in_idx + 1) + 1] - inp[2 * in_idx + 1]) / fstride;
+        var val_re = o[2 * out_idx];
+        var val_im = o[2 * out_idx + 1];
+        var k: u32 = 0;
+        while (k < stride) : (k += 1) {
+            val_re += jump_re;
+            val_im += jump_im;
+            const dst = 2 * (out_idx + 1 + k);
+            o[dst] = val_re;
+            o[dst + 1] = val_im;
+        }
+    }
+
+    i = out_idx + 1;
+    while (i < out_len) : (i += 1) {
+        o[2 * i] = inp[2 * in_idx];
+        o[2 * i + 1] = inp[2 * in_idx + 1];
+    }
+    return 1;
+}
