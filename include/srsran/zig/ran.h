@@ -745,6 +745,16 @@ int srsran_ran_zig_e1ap_to_ngap_cause(uint8_t e1ap_kind,
                                        uint8_t* out_ngap_kind,
                                        uint8_t* out_ngap_value);
 
+/* F1AP cause to NGAP/NRPPa cause conversion tables (TS38.473/TS38.413/TS38.455). */
+int srsran_ran_zig_f1ap_to_ngap_cause(uint8_t f1ap_kind,
+                                       uint8_t value,
+                                       uint8_t* out_ngap_kind,
+                                       uint8_t* out_ngap_value);
+int srsran_ran_zig_f1ap_to_nrppa_cause(uint8_t f1ap_kind,
+                                        uint8_t value,
+                                        uint8_t* out_nrppa_kind,
+                                        uint8_t* out_nrppa_value);
+
 #ifdef __cplusplus
 }
 #endif

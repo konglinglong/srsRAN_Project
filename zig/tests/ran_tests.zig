@@ -980,3 +980,38 @@ test "M11 E1AP cause conversion" {
         ran.srsran_ran_zig_e1ap_to_ngap_cause(0, 34, &kind, &value),
     );
 }
+
+test "M11 F1AP cause conversion" {
+    var kind: u8 = 0;
+    var value: u8 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_f1ap_to_ngap_cause(0, 1, &kind, &value));
+    try std.testing.expectEqual(@as(u8, 0), kind);
+    try std.testing.expectEqual(@as(u8, 21), value);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_f1ap_to_ngap_cause(0, 14, &kind, &value));
+    try std.testing.expectEqual(@as(u8, 42), value);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_f1ap_to_ngap_cause(1, 0, &kind, &value));
+    try std.testing.expectEqual(@as(u8, 1), kind);
+    try std.testing.expectEqual(@as(u8, 0), value);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_f1ap_to_ngap_cause(2, 6, &kind, &value));
+    try std.testing.expectEqual(@as(u8, 3), kind);
+    try std.testing.expectEqual(@as(u8, 6), value);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_f1ap_to_ngap_cause(3, 2, &kind, &value));
+    try std.testing.expectEqual(@as(u8, 4), kind);
+    try std.testing.expectEqual(@as(u8, 2), value);
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_f1ap_to_ngap_cause(0, 41, &kind, &value));
+
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_f1ap_to_nrppa_cause(0, 12, &kind, &value));
+    try std.testing.expectEqual(@as(u8, 0), kind);
+    try std.testing.expectEqual(@as(u8, 0), value);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_f1ap_to_nrppa_cause(1, 1, &kind, &value));
+    try std.testing.expectEqual(@as(u8, 2), kind);
+    try std.testing.expectEqual(@as(u8, 0), value);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_f1ap_to_nrppa_cause(2, 5, &kind, &value));
+    try std.testing.expectEqual(@as(u8, 1), kind);
+    try std.testing.expectEqual(@as(u8, 6), value);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_f1ap_to_nrppa_cause(2, 6, &kind, &value));
+    try std.testing.expectEqual(@as(u8, 5), value);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_f1ap_to_nrppa_cause(3, 0, &kind, &value));
+    try std.testing.expectEqual(@as(u8, 2), kind);
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_f1ap_to_nrppa_cause(2, 7, &kind, &value));
+}

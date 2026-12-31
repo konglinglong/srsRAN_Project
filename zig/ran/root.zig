@@ -4348,3 +4348,80 @@ pub export fn srsran_ran_zig_e1ap_to_ngap_cause(
     }
     return 0;
 }
+
+const f1ap_to_ngap_cause_radio_network = [_]u8{ 0, 21, 0, 0, 0, 25, 0, 0, 13, 0, 0, 11, 21, 0, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+const f1ap_to_ngap_cause_transport = [_]u8{ 0, 1, 1, 1 };
+const f1ap_to_ngap_cause_misc = [_]u8{ 0, 1, 2, 3, 5 };
+const f1ap_to_nrppa_cause_protocol = [_]u8{ 0, 1, 2, 3, 4, 6, 5 };
+
+/// Converts F1AP cause kind/value to NGAP cause kind/value.
+/// Input kind: 0 radio network, 1 transport, 2 protocol, 3 misc.
+/// Output kind: 0 NGAP radio network, 1 NGAP transport, 3 NGAP protocol, 4 NGAP misc.
+/// Returns 0 on success, 1 invalid kind/value.
+pub export fn srsran_ran_zig_f1ap_to_ngap_cause(
+    f1ap_kind: u8,
+    value: u8,
+    out_kind_opt: ?*u8,
+    out_value_opt: ?*u8,
+) callconv(.c) c_int {
+    const out_kind = out_kind_opt orelse return 1;
+    const out_value = out_value_opt orelse return 1;
+    switch (f1ap_kind) {
+        0 => {
+            if (value >= f1ap_to_ngap_cause_radio_network.len) return 1;
+            out_kind.* = 0;
+            out_value.* = f1ap_to_ngap_cause_radio_network[value];
+        },
+        1 => {
+            if (value >= f1ap_to_ngap_cause_transport.len) return 1;
+            out_kind.* = 1;
+            out_value.* = f1ap_to_ngap_cause_transport[value];
+        },
+        2 => {
+            out_kind.* = 3;
+            out_value.* = value;
+        },
+        3 => {
+            if (value >= f1ap_to_ngap_cause_misc.len) return 1;
+            out_kind.* = 4;
+            out_value.* = f1ap_to_ngap_cause_misc[value];
+        },
+        else => return 1,
+    }
+    return 0;
+}
+
+/// Converts F1AP cause kind/value to NRPPa cause kind/value.
+/// Input kind: 0 radio network, 1 transport, 2 protocol, 3 misc.
+/// Output kind: 0 NRPPa radio network, 1 NRPPa protocol, 2 NRPPa misc.
+/// Returns 0 on success, 1 invalid kind/value.
+pub export fn srsran_ran_zig_f1ap_to_nrppa_cause(
+    f1ap_kind: u8,
+    value: u8,
+    out_kind_opt: ?*u8,
+    out_value_opt: ?*u8,
+) callconv(.c) c_int {
+    const out_kind = out_kind_opt orelse return 1;
+    const out_value = out_value_opt orelse return 1;
+    switch (f1ap_kind) {
+        0 => {
+            out_kind.* = 0;
+            out_value.* = 0;
+        },
+        1 => {
+            out_kind.* = 2;
+            out_value.* = 0;
+        },
+        2 => {
+            if (value >= f1ap_to_nrppa_cause_protocol.len) return 1;
+            out_kind.* = 1;
+            out_value.* = f1ap_to_nrppa_cause_protocol[value];
+        },
+        3 => {
+            out_kind.* = 2;
+            out_value.* = 0;
+        },
+        else => return 1,
+    }
+    return 0;
+}
