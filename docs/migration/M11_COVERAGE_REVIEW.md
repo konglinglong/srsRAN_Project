@@ -4,18 +4,18 @@
 - 范围：`zig/apps`（CPU affinity 解析、RU OFH 应用配置校验/时序转换/MAC 解析、DU low/SDR RU/CU-UP/Split 6 O-DU low/CU-CP AMF/mobility/QoS(PDCP/RLC)、DU-high cell/SRB/QoS RLC/TDD/SIB/slicing/test-mode/PRACH/NTN/cell aggregation/base-cell/ARFCN-band/PDCCH/PUCCH early/resource computation/CORESET#0 配置校验、gNB slice 自动推导、应用资源指标、信号处理状态机及注册、生命周期/cmdline）、`zig build gnb` 无 CMake 直接构建驱动
 - 结论：应用层可独立迁移的纯逻辑、校验决策、指标计算、信号处理、进程生命周期 stop 循环与 cmdline 列表切分已迁入 Zig；`zig build gnb` 已不调用 CMake。**但自研 C++ 应用装配、CLI11/YAML 配置框架、核心 C++ 模块、第三方库适配、实时执行器与事件循环边界仍保留（约 1143 个自研 `.cpp`），M11 退出条件尚未满足，不能视为完成**。按 2026-12-31 策略，中间迭代不跑双 B210 长稳，最终长稳待全部自研代码迁移到 Zig 后执行。
 
-## 1. 已有验证（提交 `13669a3`、`7f92e59`、`0b6d964`、`1d4a537`、`d2765a2`、`5463fef`、`9d539f4`、`5968a0b`、`53d0ec9`、`87f9690`、`686dd24`、`f54f536`、`9faf8a8`、`7d871bb`、`9d1a411`、`d553b1a`、`ebea6de`、`9db3f1b`、`5d2217d`、`dbc67cd`、`805f624`、`3438b16`、`725e124`、`3a1e3f3`、`b99c76d`、`152449e`、`6598314`、`9b03a6e`）
+## 1. 已有验证（提交 `13669a3`、`7f92e59`、`0b6d964`、`1d4a537`、`d2765a2`、`5463fef`、`9d539f4`、`5968a0b`、`53d0ec9`、`87f9690`、`686dd24`、`f54f536`、`9faf8a8`、`7d871bb`、`9d1a411`、`d553b1a`、`ebea6de`、`9db3f1b`、`5d2217d`、`dbc67cd`、`805f624`、`3438b16`、`725e124`、`3a1e3f3`、`b99c76d`、`152449e`、`6598314`、`9b03a6e`、`d0d1407`）
 
-- Zig 测试声明 **243/243**（原有 208 + `apps_tests.zig` 29 个测试组覆盖 57 个 apps 导出 + `config_tests.zig` 安全算法偏好列转换测试 + `up_tests.zig` PSUP/GTP-U header 编解码测试 + `ran_tests.zig` TDD/PDCCH/SCH segmentation 测试）；
+- Zig 测试声明 **244/244**（原有 208 + `apps_tests.zig` 29 个测试组覆盖 57 个 apps 导出 + `config_tests.zig` 安全算法偏好列转换测试 + `up_tests.zig` PSUP/GTP-U header 编解码测试 + `ran_tests.zig` TDD/PDCCH/SCH/SRS 表测试）；
 - `./scripts/zig-fast.sh build test-fast`：Debug 与 ReleaseSafe 均 exit 0；
 - `./scripts/zig-fast.sh build test`：196/196 通过；
-- M11 CTest（Zig ON）：**226/226** 通过（含既有 affinity/RU OFH app oracle 6 项、`du_low_and_ru_sdr_config_validator_test` 14 项（含 `du_low_config_translator_app_test` 2 项）、`cu_up_and_split6_config_validator_test` 5 项、`cu_cp_config_validator_app_test` 11 项、`du_high_config_validator_app_test` 15 项、`du_high_config_translator_app_test` 5 项、`tdd_ul_dl_config_test` 3 项、`cce_to_prb_mapping_test` 3 项、`gtpu_test` 3 项、`sch_segmentation_test` 1 项；另有 `psup_packing_test` 6/6 在 Zig ON/fallback 均通过、`du_high_scheduler_cell_metrics_consumer_stdout_test` 及 M10 159 项回归）；
-- fallback（全 `ENABLE_ZIG_*=OFF` 含 `ENABLE_ZIG_APPS=OFF`）：受影响目标（含新增 `srsran_o_du_low_unit_helpers`、`srsran_split_8_app_unit_helpers`、`srsran_cu_up_app_unit`、`srsran_flexible_o_du_low_split_6`、`srsran_cu_cp_app_unit`、`srsran_du_high_unit_helpers`、`gnb` 与新测试）构建通过，app 相关测试 **56/56** 通过（合计 PSUP/TDD/CCE/GTP-U/SCH fallback **72/72**）；
-- 配置兼容：直接构建 `zig-out/bin/gnb` 与 fallback 的 `gnb` 对 32 个配置文件 `--dryrun` 的退出码与输出完全一致（32/32，`results_zmq/m11_final28/config_matrix.txt`）；
+- M11 CTest（Zig ON）：**227/227** 通过（含既有 affinity/RU OFH app oracle 6 项、`du_low_and_ru_sdr_config_validator_test` 14 项（含 `du_low_config_translator_app_test` 2 项）、`cu_up_and_split6_config_validator_test` 5 项、`cu_cp_config_validator_app_test` 11 项、`du_high_config_validator_app_test` 15 项、`du_high_config_translator_app_test` 5 项、`tdd_ul_dl_config_test` 3 项、`cce_to_prb_mapping_test` 3 项、`gtpu_test` 3 项、`sch_segmentation_test` 1 项、`srs_bandwidth_configuration_test` 1 项；另有 `psup_packing_test` 6/6 在 Zig ON/fallback 均通过、`du_high_scheduler_cell_metrics_consumer_stdout_test` 及 M10 159 项回归）；
+- fallback（全 `ENABLE_ZIG_*=OFF` 含 `ENABLE_ZIG_APPS=OFF`）：受影响目标（含新增 `srsran_o_du_low_unit_helpers`、`srsran_split_8_app_unit_helpers`、`srsran_cu_up_app_unit`、`srsran_flexible_o_du_low_split_6`、`srsran_cu_cp_app_unit`、`srsran_du_high_unit_helpers`、`gnb` 与新测试）构建通过，app 相关测试 **56/56** 通过（合计 PSUP/TDD/CCE/GTP-U/SCH/SRS fallback **73/73**）；
+- 配置兼容：直接构建 `zig-out/bin/gnb` 与 fallback 的 `gnb` 对 32 个配置文件 `--dryrun` 的退出码与输出完全一致（32/32，`results_zmq/m11_final29/config_matrix.txt`）；
 - 信号分发驱动测试：SIGTERM 回调分发成功；GCC/ASAN 早期 app 测试 2/2 rc=0（未重跑本轮新增纯标量 oracle 的 sanitizer）；
-- `zig build gnb`：不调用 CMake，直接编译 1061 个 C++ 对象（192 个归档）并链接 Zig 库，exit 0；二进制 sha256 `56350ba2...`；
+- `zig build gnb`：不调用 CMake，直接编译 1061 个 C++ 对象（192 个归档）并链接 Zig 库，exit 0；二进制 sha256 `a51b1750...`；
 - `./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu`：exit 0；
-- ZeroMQ `results_zmq/m11_final28/zmq/` 通过（crc=OK 12153、KO 0、TCP 52.2 Mbps、三向 ping 0% 丢包）；
+- ZeroMQ `results_zmq/m11_final29/zmq/` 通过（crc=OK 12050、KO 0、TCP 51.1 Mbps、三向 ping 0% 丢包）；
 - 历史双 B210 32 分钟长稳 `results_b210_m11_stability_13669a3/`（`13669a3` 切片）通过；后续中间迭代按策略不重跑。
 
 ## 2. 分支评审表
@@ -50,6 +50,7 @@
 | RAN PDCCH CCE→PRB 映射（`152449e`） | 中 | non-interleaved/interleaved REG bundle 置换排序、CORESET#0/通用 CORESET PRB 映射迁入 `zig/ran`；C++ 保留 freq bitmap 扁平化与 fallback；新增 `cce_to_prb_mapping_test` 3 项 oracle、`pdcch_resource_allocator_test` 集成 oracle，Zig ON/fallback 均通过。 |
 | GTP-U 基础/可选头编解码（`6598314`） | 低 | TS 29.281 header flags/message type/length/TEID 与可选 seq/N-PDU/next extension type 8/12 字节编解码迁入 `zig/up`；extension container 读写与日志/校验保留 C++ fallback；`gtpu_test` 3/3、`gtpu_echo_test` 3/3 通过。 |
 | RAN SCH segmentation（`9b03a6e`） | 中 | TB CRC、LDPC base graph、codeblock 数量、lifting size 表搜索、codeblock/filler bits 计算迁入 `zig/ran`；C++ 保留 rate assert、字段映射与 fallback；新增 `sch_segmentation_test` 4 组向量 oracle，Zig ON/fallback 均通过。 |
+| RAN SRS bandwidth 表（`d0d1407`） | 低 | TS 38.211 Table 6.4.1.4.3-1 四张 64 项 `m_srs/N` 表与参数校验迁入 `zig/ran`；C++ 保留 optional/config 映射与 fallback；`srs_bandwidth_configuration_test` 全量 4×64 表 oracle 通过。 |
 | gNB slice 自动推导 | 低 | DU slice 去重与 CU-CP slice 缺失补齐迁入 Zig；`slicing.yml` dryrun 输出与 fallback 完全一致；Zig 单测覆盖重复/已有 slice。 |
 | 应用资源指标 | 低 | CPU 利用率、内存 MB 与能耗环形差值/功率计算迁入 Zig，保留原浮点公式；能耗与功率由 Zig 单测覆盖；`du_high_scheduler_cell_metrics_consumer_stdout_test` 通过；能耗算法保留 CPU 端真实读取 `getrusage`/powercap 边界。 |
 | 信号处理与生命周期/cmdline | 低 | 注册、SIGINT/SIGTERM/SIGHUP/SIGALRM 状态机与 5 秒 alarm 清理逻辑、stop 循环、命令列表切分迁入 Zig；独立驱动测试验证 SIGTERM 分发；C++ 接口 ABI 未变；信号处理使用原子 handler 指针与 `write(2)`。 |
@@ -61,4 +62,4 @@
 
 ## 3. 结论
 
-M11 应用层迁移切片（affinity 解析、RU OFH/DU low/SDR RU/CU-UP/Split 6/CU-CP AMF 与 mobility/QoS 与 QoS 配置翻译、DU-high RLC AM/NTN t-poll 配置翻译、安全算法偏好列/event-trigger report 转换、PSUP DL header 编解码与 GTP-U 基础/可选头编解码、RAN TDD symbol 计算、PDCCH CCE→PRB 映射、SCH segmentation、DU-low 配置翻译流水线与并发覆盖、DU-high cell/SRB/QoS/TDD/SIB/slicing/test-mode/PRACH/cell aggregation/base-cell/ARFCN-band/PDCCH/PUCCH early/resource computation/CORESET#0 应用校验、RU OFH 转换、MAC 解析、gNB slice 推导、资源/能耗指标、信号处理、生命周期 stop 循环、cmdline 列表切分）与无 CMake 直接构建入口的切片级验证通过；最新 ZeroMQ 回归 `results_zmq/m11_final28/` 通过。自研 C++ 薄/装配层与第三方/CLI11/YAML 依赖以及核心 C++ 模块仍保留，物理下线 C++ 与最终全量 Zig 迁移未完成，M11 退出条件未满足。
+M11 应用层迁移切片（affinity 解析、RU OFH/DU low/SDR RU/CU-UP/Split 6/CU-CP AMF 与 mobility/QoS 与 QoS 配置翻译、DU-high RLC AM/NTN t-poll 配置翻译、安全算法偏好列/event-trigger report 转换、PSUP DL header 编解码与 GTP-U 基础/可选头编解码、RAN TDD symbol 计算、PDCCH CCE→PRB 映射、SCH segmentation、SRS bandwidth 表、DU-low 配置翻译流水线与并发覆盖、DU-high cell/SRB/QoS/TDD/SIB/slicing/test-mode/PRACH/cell aggregation/base-cell/ARFCN-band/PDCCH/PUCCH early/resource computation/CORESET#0 应用校验、RU OFH 转换、MAC 解析、gNB slice 推导、资源/能耗指标、信号处理、生命周期 stop 循环、cmdline 列表切分）与无 CMake 直接构建入口的切片级验证通过；最新 ZeroMQ 回归 `results_zmq/m11_final29/` 通过。自研 C++ 薄/装配层与第三方/CLI11/YAML 依赖以及核心 C++ 模块仍保留，物理下线 C++ 与最终全量 Zig 迁移未完成，M11 退出条件未满足。
