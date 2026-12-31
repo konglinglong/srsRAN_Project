@@ -49,7 +49,6 @@ add_library(srsran_ran
         band_helper.cpp
         sch/tbs_calculator.cpp
         resource_allocation/vrb_to_prb.cpp
-        sch/sch_segmentation.cpp
         srs/srs_information.cpp
         ssb/ssb_freq_position_generator.cpp
         tdd_ul_dl_config.cpp
