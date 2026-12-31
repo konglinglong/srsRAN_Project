@@ -1,0 +1,64 @@
+M8 validation summary (code commits 8becc8b, 92dda93, 70b0bfc, d0541d0)
+
+Zig test declarations: 183 tests
+  srsvec 44 + support 17 + srslog 8 + pcap 4 + config 4 + ran 17 + fapi 13 + proto 63 + up 7 + mac 6
+  ./scripts/zig-fast.sh build test-fast: exit 0
+
+1. ./scripts/zig-fast.sh build test
+   196/196 CTest passed (exit 0)
+
+2. M8 related CTest
+   ctest --test-dir build-zig/cmake-test \
+     -L '^(sched|mac|du_high|du_manager)$' \
+     --output-on-failure -j 8
+   2249/2249 passed
+   Label summary: sched=722 tests, mac=135, du_high=1392, du_manager=1354 (labels overlap),
+   integrationtest=37, tsan=1.
+   ctest --test-dir build-zig/cmake-test \
+     -R '^(du_high_test|mac_test_mode_adapter_test|cu_du_test)' \
+     --output-on-failure -j 4
+   16/16 passed (du_high_test 35 test cases, mac_test_mode_adapter 3, cu_du 1).
+
+3. Direct execution of 44 built M8 test executables (final binaries)
+   all 44 exited 0 (scheduler 27, MAC 1, DU manager 12, DU integration 3,
+   du_high unit 1); output archived at results_zmq/m8_final1/m8_direct_exec.txt.
+
+4. DU-High benchmark (results_zmq/m8_final1/m8_du_high_benchmark.txt)
+   du_high_benchmark -R 200 -U 1,5,10 -D TDD -d 9000 -u 100 -r 100 -p 1500 -P time_qos
+   - 200 slots per scenario, 1/5/10 UEs; 0 late indication / real-time failure occurrences.
+   - slot latency median 17926 / 23971 / 26236 ns; worst 28953 / 55502 / 55216 ns.
+   - 10 UE: #PDSCHs=759 (5.42/slot), #PUSCHs=138 (3.45/slot), dl=122 Mbps, ul=6.74 Mbps.
+
+5. ./scripts/zig-fast.sh build gnb
+   exit 0
+
+6. ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu
+   exit 0
+
+7. C++ fallback build (all ENABLE_ZIG_*=OFF: SUPPORT/SRSLOG/PCAP/CONFIG/RAN/FAPI/PROTO/UP/MAC)
+   targets sched_support sched_cell sched_ue_context srsran_sched srsran_mac du_resource_manager
+   du_ue srsran_du_config_validators srsran_du_manager srsran_du_high srsran_o_du_high: exit 0
+
+8. ZeroMQ smoke (results_zmq/m8_final1/zmq/)
+   配置：GNB_CONFIG_NAME=gnb_zmq_info.yaml, UE_CONFIG_NAME=ue_zmq.conf, SKIP_CORE=1
+   RACH Complete, RRC Connected, PDU Session 10.45.1.2, RRC NR reconfiguration successful
+   UE->gateway 5/5 0% loss; host->UE 5/5 0% loss; UE->host 5/5 0% loss
+   iPerf3 uplink UDP 10 Mbps: receiver 9.95 Mbps, 0/8632 lost (0%)
+   iPerf3 uplink TCP: receiver 65.8 Mbps
+   iPerf3 downlink UDP 10 Mbps: receiver 9.94 Mbps, 0/8632 lost (0%)
+   iPerf3 uplink UDP 3 Mbps capacity: receiver 2.98 Mbps, 0/2590 lost (0%)
+   PUSCH full info log: crc=OK 14017, crc=KO 0 (gnb_pusch_crc_summary.txt)
+   Evidence: results_zmq/m8_final1/zmq/ (gnb_info.log.gz, gnb_info.log tail, ue.log,
+   ping_*.txt, iperf3_*.log, run_stdout.log, gnb_zmq_info.yaml)
+
+9. Dual B210 RF gate (results_b210_m8_attempt7/)
+   B210 jiagui_11 (gNB) and jiagui_22 (srsUE) completed UHD initialization.
+   attempts 1-6 were blocked by RF timing/underflow (attempt2/6 recorded underflow/late;
+   logs retained); attempt 7 (gNB startup wait 20 s, attach wait 35 s):
+   - Random Access Complete, RRC Connected, PDU Session Establishment successful (IP 10.45.1.2),
+     RRC NR reconfiguration successful.
+   - UE->GW ping: 5/5 0% loss (extended 10/10 0% loss).
+   - host->UE ping: 5/5 0% loss (extended 10/10 0% loss).
+   - gNB "Real-time failure" count: 0.
+   Evidence: results_b210_m8_attempt7/ (gnb_stdout.log, gnb_b210.log, ue_stdout.log,
+   ping_*.log, run_stdout.log, run_b210_local_m8.sh, config copies).
