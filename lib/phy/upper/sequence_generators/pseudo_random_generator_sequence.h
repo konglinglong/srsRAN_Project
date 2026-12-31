@@ -23,6 +23,9 @@
 #pragma once
 
 #include "srsran/adt/interval.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 namespace srsran {
 
@@ -65,6 +68,10 @@ public:
   {
     static_assert((StepSize > 0) && (StepSize <= max_step_size), "Invalid step size.");
 
+#ifdef SRSRAN_USE_ZIG_PHY
+    sequence_type c = srsran_phy_zig_prg_step(&x1, &x2, StepSize);
+    return c;
+#else
     // Calculate result from the current states.
     sequence_type c = x1 ^ x2;
 
@@ -83,6 +90,7 @@ public:
     x2 = (x2 << StepSize) ^ f2;
 
     return c;
+#endif
   }
 
   /// \brief Steps the sequence a number of bits simultaneously.
@@ -100,6 +108,9 @@ public:
       return 0;
     }
 
+#ifdef SRSRAN_USE_ZIG_PHY
+    return srsran_phy_zig_prg_step(&x1, &x2, step_size);
+#else
     // Calculate result from the current states.
     sequence_type c = x1 ^ x2;
 
@@ -118,15 +129,20 @@ public:
     x2 = (x2 << step_size) ^ f2;
 
     return c;
+#endif
   }
 
   /// Returns and steps the sequence 64 bits.
   uint64_t step64()
   {
+#ifdef SRSRAN_USE_ZIG_PHY
+    return srsran_phy_zig_prg_step64(&x1, &x2);
+#else
     uint64_t result = static_cast<uint64_t>(step<max_step_size>()) << 32;
     result |= static_cast<uint64_t>(step<max_step_size>()) << 4;
     result |= static_cast<uint64_t>(step<8>()) >> 24;
     return result;
+#endif
   }
 
   /// Gets the current \f$x_1(n)\f$ state.

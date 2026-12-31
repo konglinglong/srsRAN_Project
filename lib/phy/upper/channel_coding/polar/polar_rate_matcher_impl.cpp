@@ -22,9 +22,14 @@
 
 #include "polar_rate_matcher_impl.h"
 #include "srsran/srsvec/copy.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#include "srsran/support/srsran_assert.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_PHY
 /*!
  * generic interleaver
  */
@@ -82,9 +87,22 @@ static void ch_interleaver_rm_tx(const uint8_t* e, uint8_t* f, const uint32_t E)
     }
   }
 }
+#endif
 
 void polar_rate_matcher_impl::rate_match(span<uint8_t> output, span<const uint8_t> input, const polar_code& code)
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  int status = srsran_phy_zig_polar_rate_match(output.data(),
+                                               output.size(),
+                                               input.data(),
+                                               input.size(),
+                                               code.get_N(),
+                                               code.get_blk_interleaver().data(),
+                                               code.get_E(),
+                                               code.get_K(),
+                                               (code.get_ibil() == polar_code_ibil::present) ? 1 : 0);
+  srsran_assert(status == 1, "Zig polar rate matcher failed.");
+#else
   const span<const uint16_t> blk_interleaver = code.get_blk_interleaver();
   unsigned                   N               = code.get_N();
   unsigned                   E               = code.get_E();
@@ -103,4 +121,5 @@ void polar_rate_matcher_impl::rate_match(span<uint8_t> output, span<const uint8_
   } else {
     ch_interleaver_rm_tx(e.data(), output.data(), E);
   }
+#endif
 }

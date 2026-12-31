@@ -10,7 +10,7 @@ fn llrIsInf(v: i32) bool {
     return v < -llr_max or v > llr_max;
 }
 
-pub export fn srsran_phy_zig_llr_saturated_sum(a: i8, b: i8) callconv(.c) i8 {
+fn llrSaturatedSum(a: i8, b: i8) i8 {
     const av: i32 = a;
     const bv: i32 = b;
     if (av == -bv) return 0;
@@ -22,7 +22,7 @@ pub export fn srsran_phy_zig_llr_saturated_sum(a: i8, b: i8) callconv(.c) i8 {
     return @intCast(sum);
 }
 
-pub export fn srsran_phy_zig_llr_promotion_sum(a: i8, b: i8) callconv(.c) i8 {
+fn llrPromotionSum(a: i8, b: i8) i8 {
     const av: i32 = a;
     const bv: i32 = b;
     if (av == -bv) return 0;
@@ -32,6 +32,14 @@ pub export fn srsran_phy_zig_llr_promotion_sum(a: i8, b: i8) callconv(.c) i8 {
     if (sum > llr_max) return @intCast(llr_inf);
     if (sum < -llr_max) return @intCast(-llr_inf);
     return @intCast(sum);
+}
+
+pub export fn srsran_phy_zig_llr_saturated_sum(a: i8, b: i8) callconv(.c) i8 {
+    return llrSaturatedSum(a, b);
+}
+
+pub export fn srsran_phy_zig_llr_promotion_sum(a: i8, b: i8) callconv(.c) i8 {
+    return llrPromotionSum(a, b);
 }
 
 pub export fn srsran_phy_zig_llr_quantize(value: f32, range_limit: f32) callconv(.c) i8 {
@@ -206,6 +214,420 @@ pub export fn srsran_phy_zig_short_block_encode(
         out.?[idx] = tmp[idx % tmp_len];
     }
     return 1;
+}
+
+const prg_x1_taps = [_]u8{3};
+const prg_x2_taps = [_]u8{ 1, 2, 3 };
+
+fn prgStepOne(v: u32, comptime taps: []const u8) u32 {
+    var f: u32 = v;
+    inline for (taps) |t| f ^= (v << @intCast(t));
+    return (v << 1) ^ ((f & 0x80000000) >> 30);
+}
+
+fn prgApplyMap(map: [32]u32, v: u32) u32 {
+    var res: u32 = 0;
+    for (0..32) |i| {
+        if (((v >> @intCast(i)) & 1) != 0) res ^= map[i];
+    }
+    return res;
+}
+
+fn prgBuildPowers(comptime taps: []const u8) [32][32]u32 {
+    @setEvalBranchQuota(1_000_000);
+    var powers: [32][32]u32 = undefined;
+    for (0..32) |i| powers[0][i] = prgStepOne(@as(u32, 1) << @intCast(i), taps);
+    for (1..32) |k| {
+        for (0..32) |i| powers[k][i] = prgApplyMap(powers[k - 1], powers[k - 1][i]);
+    }
+    return powers;
+}
+
+const prg_pow_x1 = prgBuildPowers(&prg_x1_taps);
+const prg_pow_x2 = prgBuildPowers(&prg_x2_taps);
+
+fn prgAdvanceState(comptime powers: [32][32]u32, state: u32, count: u32) u32 {
+    var res = state;
+    var c = count;
+    var k: usize = 0;
+    while (c != 0) : ({
+        c >>= 1;
+        k += 1;
+    }) {
+        if ((c & 1) != 0) res = prgApplyMap(powers[k], res);
+    }
+    return res;
+}
+
+fn prgStepX1(v: u32, step_size: u32) u32 {
+    const f = v ^ (v << 3);
+    const mask = ((@as(u32, 1) << @intCast(step_size)) - 1) << @intCast(32 - step_size);
+    const feedback = (f & mask) >> @intCast(31 - step_size);
+    return (v << @intCast(step_size)) ^ feedback;
+}
+
+fn prgStepX2(v: u32, step_size: u32) u32 {
+    const f = v ^ (v << 1) ^ (v << 2) ^ (v << 3);
+    const mask = ((@as(u32, 1) << @intCast(step_size)) - 1) << @intCast(32 - step_size);
+    const feedback = (f & mask) >> @intCast(31 - step_size);
+    return (v << @intCast(step_size)) ^ feedback;
+}
+
+fn prgStepPair(x1: *u32, x2: *u32, step_size: u32) u32 {
+    const a = x1.*;
+    const b = x2.*;
+    const c = a ^ b;
+    x1.* = prgStepX1(a, step_size);
+    x2.* = prgStepX2(b, step_size);
+    return c;
+}
+
+pub export fn srsran_phy_zig_prg_init(c_init: u32, x1: ?*u32, x2: ?*u32) callconv(.c) u32 {
+    if (x1 == null or x2 == null) return 0;
+    var x2_seed: u32 = 0;
+    for (0..31) |i| {
+        if (((c_init >> @intCast(i)) & 1) != 0) {
+            x2_seed |= @as(u32, 1) << @intCast(31 - i);
+        }
+    }
+    x1.?.* = prgAdvanceState(prg_pow_x1, 0x80000000, 1600);
+    x2.?.* = prgAdvanceState(prg_pow_x2, x2_seed, 1600);
+    return 1;
+}
+
+pub export fn srsran_phy_zig_prg_advance(x1: ?*u32, x2: ?*u32, count: u32) callconv(.c) u32 {
+    if (x1 == null or x2 == null) return 0;
+    x1.?.* = prgAdvanceState(prg_pow_x1, x1.?.*, count);
+    x2.?.* = prgAdvanceState(prg_pow_x2, x2.?.*, count);
+    return 1;
+}
+
+pub export fn srsran_phy_zig_prg_step(x1: ?*u32, x2: ?*u32, step_size: u32) callconv(.c) u32 {
+    if (x1 == null or x2 == null or step_size == 0 or step_size > 28) return 0;
+    return prgStepPair(x1.?, x2.?, step_size);
+}
+
+pub export fn srsran_phy_zig_prg_step64(x1: ?*u32, x2: ?*u32) callconv(.c) u64 {
+    if (x1 == null or x2 == null) return 0;
+    var result: u64 = @as(u64, prgStepPair(x1.?, x2.?, 28)) << 32;
+    result |= @as(u64, prgStepPair(x1.?, x2.?, 28)) << 4;
+    result |= @as(u64, prgStepPair(x1.?, x2.?, 8)) >> 24;
+    return result;
+}
+
+const polar_nmax: u32 = 1024;
+const polar_emax: u32 = 8192;
+
+pub export fn srsran_phy_zig_polar_encode(
+    out: ?[*]u8,
+    out_len: u32,
+    input: ?[*]const u8,
+    code_size_log: u32,
+) callconv(.c) u32 {
+    if (out == null or input == null or code_size_log == 0 or code_size_log > 10) return 0;
+    const n: u32 = @as(u32, 1) << @intCast(code_size_log);
+    if (out_len < n) return 0;
+    const o = out.?;
+    const inp = input.?;
+    var i: u32 = 0;
+    while (i < n) : (i += 1) o[i] = inp[i];
+    var half: u32 = 1;
+    while (half < n) : (half <<= 1) {
+        var base: u32 = 0;
+        while (base < n) : (base += 2 * half) {
+            var j: u32 = 0;
+            while (j < half) : (j += 1) {
+                const dst = base + j;
+                o[dst] = o[dst] ^ o[dst + half];
+            }
+        }
+    }
+    return 1;
+}
+
+fn polarChInterleaveTx(src: []const u8, dst: []u8, e: u32) void {
+    var s: u32 = 1;
+    var t: u32 = 1;
+    while (s < e) {
+        t += 1;
+        s += t;
+    }
+    var i_out: u32 = 0;
+    var r: u32 = 0;
+    while (r < t) : (r += 1) {
+        var i_in: u32 = r;
+        var c: u32 = 0;
+        while (c < t - r) : (c += 1) {
+            if (i_in < e) {
+                dst[i_out] = src[i_in];
+                i_out += 1;
+                i_in += t - c;
+            } else {
+                break;
+            }
+        }
+    }
+}
+
+pub export fn srsran_phy_zig_polar_rate_match(
+    out: ?[*]u8,
+    out_len: u32,
+    input: ?[*]const u8,
+    input_len: u32,
+    n: u32,
+    interleaver: ?[*]const u16,
+    e: u32,
+    k: u32,
+    ibil_present: c_int,
+) callconv(.c) u32 {
+    if (out == null or input == null or interleaver == null) return 0;
+    if (n == 0 or n > polar_nmax or e > polar_emax or out_len < e or input_len < n) return 0;
+    var buf: [8192]u8 = undefined;
+    const inp = input.?;
+    const inter = interleaver.?;
+    var j: u32 = 0;
+    while (j < n) : (j += 1) {
+        const idx = inter[j];
+        if (idx >= n) return 0;
+        buf[j] = inp[idx];
+    }
+
+    const src_start: u32 = if (e >= n) blk: {
+        var idx: u32 = n;
+        while (idx < e) : (idx += 1) {
+            const target = idx % n;
+            if (target >= n) return 0;
+            buf[idx] = buf[target];
+        }
+        break :blk 0;
+    } else if (16 * @as(u64, k) <= 7 * @as(u64, e)) n - e else 0;
+
+    const o = out.?;
+    if (ibil_present != 0) {
+        polarChInterleaveTx(buf[src_start .. src_start + e], o[0..e], e);
+    } else {
+        var idx2: u32 = 0;
+        while (idx2 < e) : (idx2 += 1) o[idx2] = buf[src_start + idx2];
+    }
+    return 1;
+}
+
+fn polarChInterleaveRx(src: []const i8, dst: []i8, e: u32) void {
+    var s: u32 = 1;
+    var t: u32 = 1;
+    while (s < e) {
+        t += 1;
+        s += t;
+    }
+    var i_out: u32 = 0;
+    var r: u32 = 0;
+    while (r < t) : (r += 1) {
+        var i_in: u32 = r;
+        var c: u32 = 0;
+        while (c < t - r) : (c += 1) {
+            if (i_in < e) {
+                dst[i_in] = src[i_out];
+                i_out += 1;
+                i_in += t - c;
+            } else {
+                break;
+            }
+        }
+    }
+}
+
+pub export fn srsran_phy_zig_polar_rate_dematch(
+    out: ?[*]i8,
+    out_len: u32,
+    input: ?[*]const i8,
+    input_len: u32,
+    n: u32,
+    e: u32,
+    k: u32,
+    interleaver: ?[*]const u16,
+    ibil_present: c_int,
+) callconv(.c) u32 {
+    if (out == null or input == null or interleaver == null) return 0;
+    if (n == 0 or n > polar_nmax or e > polar_emax or out_len < n or input_len < e) return 0;
+    var work: [9216]i8 = undefined;
+    const e_off: u32 = polar_nmax;
+    const inp = input.?;
+    const inter = interleaver.?;
+
+    if (ibil_present != 0) {
+        polarChInterleaveRx(inp[0..e], work[e_off .. e_off + e], e);
+    } else {
+        var i: u32 = 0;
+        while (i < e) : (i += 1) work[e_off + i] = inp[i];
+    }
+
+    var y_off: u32 = e_off;
+    if (e >= n) {
+        var idx: u32 = n;
+        while (idx < e) : (idx += 1) {
+            const target = idx % n;
+            work[e_off + target] = llrPromotionSum(work[e_off + target], work[e_off + idx]);
+        }
+    } else if (16 * @as(u64, k) <= 7 * @as(u64, e)) {
+        y_off = e_off - (n - e);
+        var idx2: u32 = 0;
+        while (idx2 < n - e) : (idx2 += 1) work[y_off + idx2] = 0;
+    } else {
+        var idx3: u32 = e;
+        while (idx3 < n) : (idx3 += 1) work[e_off + idx3] = llr_inf;
+    }
+
+    const o = out.?;
+    var j: u32 = 0;
+    while (j < n) : (j += 1) {
+        const idx = inter[j];
+        if (idx >= n) return 0;
+        o[idx] = work[y_off + j];
+    }
+    return 1;
+}
+
+fn shortBlockRateDematch(dst: []i8, input: []const i8) void {
+    const nof_copy = @min(input.len, dst.len);
+    var i: usize = 0;
+    while (i < nof_copy) : (i += 1) dst[i] = input[i];
+    if (input.len <= dst.len) {
+        while (i < dst.len) : (i += 1) dst[i] = 0;
+        return;
+    }
+    var rest = input[dst.len..];
+    while (rest.len > 0) {
+        const block_size = @min(dst.len, rest.len);
+        var j: usize = 0;
+        while (j < block_size) : (j += 1) dst[j] = llrSaturatedSum(dst[j], rest[j]);
+        rest = rest[block_size..];
+    }
+}
+
+fn shortBlockDotI32(a: []const i32, b: []const i32) i32 {
+    var sum: i32 = 0;
+    for (a, b) |av, bv| sum += av * bv;
+    return sum;
+}
+
+fn shortBlockDetect2(output: []u8, input: []const i8) f64 {
+    const nof_bits = 3;
+    var llr_as_int: [nof_bits]i32 = undefined;
+    if (input.len == nof_bits) {
+        for (0..nof_bits) |i| llr_as_int[i] = input[i];
+    } else {
+        const step = input.len / 3 - 2;
+        llr_as_int[0] = @as(i32, input[0]) + @as(i32, input[step + 3]);
+        llr_as_int[1] = @as(i32, input[1]) + @as(i32, input[2 * step + 4]);
+        llr_as_int[2] = @as(i32, input[step + 2]) + @as(i32, input[2 * step + 5]);
+    }
+    const table2 = [4][3]i32{
+        .{ 1, 1, 1 },
+        .{ -1, 1, -1 },
+        .{ 1, -1, -1 },
+        .{ -1, -1, 1 },
+    };
+    var max_idx: u32 = 0;
+    var max_metric: f64 = 2.2250738585072014e-308;
+    for (table2, 0..) |row, cdwd_idx| {
+        const metric = shortBlockDotI32(&llr_as_int, &row);
+        if (@as(f64, @floatFromInt(metric)) > max_metric) {
+            max_metric = @floatFromInt(metric);
+            max_idx = @intCast(cdwd_idx);
+        }
+    }
+    output[0] = @intCast(max_idx & 1);
+    output[1] = @intCast((max_idx >> 1) & 1);
+    max_metric *= max_metric;
+    var in_norm_sqr: i32 = 0;
+    for (llr_as_int) |v| in_norm_sqr += v * v;
+    return 2.0 * max_metric / (3.0 * @as(f64, @floatFromInt(in_norm_sqr)) - max_metric);
+}
+
+fn shortBlockDetect3To11(output: []u8, input: []const i8, detect_table: []const i8) f64 {
+    const out_size = output.len;
+    const nof_codewords: u32 = @as(u32, 1) << @intCast(out_size - 1);
+    var max_idx: u32 = 0;
+    var max_metric: f64 = 2.2250738585072014e-308;
+    var bit0: u8 = 0;
+    var cdwd_idx: u32 = 0;
+    while (cdwd_idx < nof_codewords) : (cdwd_idx += 1) {
+        var metric: i32 = 0;
+        const row = detect_table[cdwd_idx * 32 .. cdwd_idx * 32 + 32];
+        for (input, 0..32) |x, i| {
+            metric += @as(i32, x) * @as(i32, row[i]);
+        }
+        const metric_abs = if (metric < 0) -metric else metric;
+        if (@as(f64, @floatFromInt(metric_abs)) > max_metric) {
+            max_metric = @floatFromInt(metric_abs);
+            max_idx = cdwd_idx;
+            bit0 = if (metric < 0) 1 else 0;
+        }
+    }
+    const value: u32 = 2 * max_idx + bit0;
+    for (0..out_size) |i| {
+        output[i] = @intCast((value >> @intCast(i)) & 1);
+    }
+    max_metric *= max_metric;
+    var in_norm_sqr: i32 = 0;
+    for (input) |x| {
+        const xi: i32 = x;
+        in_norm_sqr += xi * xi;
+    }
+    return 31.0 * max_metric / (32.0 * @as(f64, @floatFromInt(in_norm_sqr)) - max_metric);
+}
+
+pub export fn srsran_phy_zig_short_block_detect(
+    output: ?[*]u8,
+    output_len: u32,
+    input: ?[*]const i8,
+    input_len: u32,
+    bits_per_symbol: u32,
+    detect_table: ?[*]const i8,
+) callconv(.c) u32 {
+    if (output_len > 0 and output == null) return 0;
+    if (input_len > 0 and input == null) {
+        if (output) |o| {
+            var j: u32 = 0;
+            while (j < output_len) : (j += 1) o[j] = 1;
+        }
+        return 0;
+    }
+    if (output_len == 0 or output_len > 11 or bits_per_symbol == 0) return 0;
+    const o = output orelse return 0;
+    const out_slice = o[0..output_len];
+
+    const inp: []const i8 = if (input_len == 0) &[_]i8{} else (input.?)[0..input_len];
+    const min_bits = [11]u32{ 2, 3, 9, 10, 11, 12, 13, 14, 14, 15, 17 };
+    var nonzero: u32 = 0;
+    for (inp) |v| {
+        if (v != 0) nonzero += 1;
+    }
+    var valid = nonzero >= min_bits[output_len - 1];
+    if (output_len <= 2 and input_len < bits_per_symbol) valid = false;
+    if (!valid) {
+        for (out_slice) |*v| v.* = 1;
+        return 0;
+    }
+
+    var tmp: [32]i8 = undefined;
+    var max_metric: f64 = 0;
+    if (output_len == 1) {
+        const tmp_len = bits_per_symbol;
+        shortBlockRateDematch(tmp[0..tmp_len], inp);
+        out_slice[0] = if (tmp[0] > 0) 0 else 1;
+        max_metric = 1;
+    } else if (output_len == 2) {
+        const tmp_len = 3 * bits_per_symbol;
+        shortBlockRateDematch(tmp[0..tmp_len], inp);
+        max_metric = shortBlockDetect2(out_slice[0..2], tmp[0..tmp_len]);
+    } else {
+        const table = detect_table orelse return 0;
+        shortBlockRateDematch(tmp[0..32], inp);
+        max_metric = shortBlockDetect3To11(out_slice, tmp[0..32], table[0 .. 64 * 32]);
+    }
+    const thresholds = [11]f64{ 0, 0, 12, 14, 16, 18, 20, 22, 24, 26, 29 };
+    return if (max_metric > thresholds[output_len - 1]) 1 else 0;
 }
 
 pub export fn srsran_phy_zig_interpolate_linear(

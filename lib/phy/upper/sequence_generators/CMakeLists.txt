@@ -35,4 +35,9 @@ set(SOURCES
 add_library(srsran_sequence_generators STATIC ${SOURCES})
 target_link_libraries(srsran_sequence_generators srsran_support srsvec)
 
+if (ENABLE_ZIG_PHY)
+    target_compile_definitions(srsran_sequence_generators PRIVATE SRSRAN_USE_ZIG_PHY)
+    target_link_libraries(srsran_sequence_generators srsran_phy_zig)
+endif()
+
 add_to_exported_libs(srsran_sequence_generators)

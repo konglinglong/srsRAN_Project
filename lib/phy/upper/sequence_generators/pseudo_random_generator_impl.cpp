@@ -26,6 +26,9 @@
 #include "pseudo_random_generator_sequence.h"
 #include "srsran/support/math/math_utils.h"
 #include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 #if __SSE3__
 #include <immintrin.h>
@@ -46,6 +49,7 @@ static constexpr unsigned pseudo_random_generator_Nc = 1600;
 /// Maximum number of steps that the state can be advanced using the pseudo-random generator fast advance.
 static constexpr unsigned pseudo_random_state_fast_advance_max_steps = 1U << 21U;
 
+#ifndef SRSRAN_USE_ZIG_PHY
 /// Sequence \f$x_1(n)\f$ initializer object.
 static const pseudo_random_initializer_x1 x1_init(pseudo_random_generator_Nc);
 
@@ -54,11 +58,16 @@ static const pseudo_random_initializer_x2 x2_init(pseudo_random_generator_Nc);
 
 /// Sequence state fast advance instance.
 static const pseudo_random_generator_fast_advance<pseudo_random_state_fast_advance_max_steps> fast_advance;
+#endif
 
 void pseudo_random_generator_impl::init(unsigned c_init)
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  srsran_phy_zig_prg_init(c_init, &x1, &x2);
+#else
   x1 = x1_init.get_reverse();
   x2 = x2_init.get_reverse(c_init);
+#endif
 }
 
 void pseudo_random_generator_impl::init(const state_s& state)
@@ -69,6 +78,9 @@ void pseudo_random_generator_impl::init(const state_s& state)
 
 void pseudo_random_generator_impl::advance(unsigned count)
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  srsran_phy_zig_prg_advance(&x1, &x2, count);
+#else
   while (count != 0) {
     // Ceil the number of steps to advance to the maximum number of steps.
     unsigned n = std::min(pseudo_random_state_fast_advance_max_steps, count);
@@ -79,6 +91,7 @@ void pseudo_random_generator_impl::advance(unsigned count)
     // Decrement count.
     count -= n;
   }
+#endif
 }
 
 void pseudo_random_generator_impl::generate(bit_buffer& data)

@@ -28,6 +28,9 @@
 #include "srsran/srsvec/copy.h"
 #include "srsran/srsvec/dot_prod.h"
 #include "srsran/srsvec/fill.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 using namespace srsran;
 
@@ -57,6 +60,7 @@ static std::array<std::array<int8_t, MAX_BLOCK_LENGTH>, MAX_NOF_CODEWORDS_2> cre
 const std::array<std::array<int8_t, MAX_BLOCK_LENGTH>, MAX_NOF_CODEWORDS_2> short_block_detector_impl::DETECT_TABLE =
     create_lut();
 
+#ifndef SRSRAN_USE_ZIG_PHY
 static bool validate_spans(span<uint8_t> output, span<const log_likelihood_ratio> input, unsigned bits_per_symbol)
 {
   unsigned in_size  = input.size();
@@ -124,6 +128,7 @@ static double detect_2(span<uint8_t> output, span<const log_likelihood_ratio> in
   int in_norm_sqr = srsvec::dot_prod(llr_as_int, llr_as_int, 0);
   return 2.0 * max_metric / (3.0 * in_norm_sqr - max_metric);
 }
+#endif
 
 // ML detection for (3-to-11)-bit messages.
 double short_block_detector_impl::detect_3_11(span<uint8_t> output, span<const log_likelihood_ratio> input)
@@ -156,6 +161,7 @@ double short_block_detector_impl::detect_3_11(span<uint8_t> output, span<const l
   return (MAX_BLOCK_LENGTH - 1) * max_metric / (MAX_BLOCK_LENGTH * in_norm_sqr - max_metric);
 }
 
+#ifndef SRSRAN_USE_ZIG_PHY
 // Recovers the original short codeblock from its rate-matched version.
 static void rate_dematch(span<log_likelihood_ratio> output, span<const log_likelihood_ratio> input)
 {
@@ -182,13 +188,24 @@ static void rate_dematch(span<log_likelihood_ratio> output, span<const log_likel
     input = input.last(input.size() - block_size);
   }
 }
+#endif
 
 bool short_block_detector_impl::detect(span<uint8_t>                    output,
                                        span<const log_likelihood_ratio> input,
                                        modulation_scheme                mod)
 {
-  // If the spans sizes are invalid, the result is invalid.
   unsigned bits_per_symbol = get_bits_per_symbol(mod);
+#ifdef SRSRAN_USE_ZIG_PHY
+  static_assert(sizeof(log_likelihood_ratio) == sizeof(int8_t), "Unexpected LLR representation.");
+  int status = srsran_phy_zig_short_block_detect(output.data(),
+                                                 output.size(),
+                                                 reinterpret_cast<const int8_t*>(input.data()),
+                                                 input.size(),
+                                                 bits_per_symbol,
+                                                 reinterpret_cast<const int8_t*>(DETECT_TABLE.data()));
+  return status != 0;
+#else
+  // If the spans sizes are invalid, the result is invalid.
   if (!validate_spans(output, input, bits_per_symbol)) {
     std::fill(output.begin(), output.end(), 1);
     return false;
@@ -220,4 +237,5 @@ bool short_block_detector_impl::detect(span<uint8_t>                    output,
   // TODO(david): Thresholds for the 1- and 2-bit cases are not meaningful.
   constexpr std::array<double, MAX_MSG_LENGTH> THRESHOLDS = {0, 0, 12, 14, 16, 18, 20, 22, 24, 26, 29};
   return (max_metric > THRESHOLDS[out_size - 1]);
+#endif
 }

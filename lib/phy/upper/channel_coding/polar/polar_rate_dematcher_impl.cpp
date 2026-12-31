@@ -22,9 +22,14 @@
 
 #include "polar_rate_dematcher_impl.h"
 #include "srsran/srsvec/copy.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#include "srsran/support/srsran_assert.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_PHY
 /// Generic deinterleaver.
 static void interleaver_rm_rx_c(span<log_likelihood_ratio>       output,
                                 span<const log_likelihood_ratio> input,
@@ -96,11 +101,25 @@ static void ch_interleaver_rm_rx_c(span<log_likelihood_ratio> e, span<const log_
     }
   }
 }
+#endif
 
 void polar_rate_dematcher_impl::rate_dematch(span<log_likelihood_ratio>       output,
                                              span<const log_likelihood_ratio> input,
                                              const polar_code&                code)
 {
+#ifdef SRSRAN_USE_ZIG_PHY
+  static_assert(sizeof(log_likelihood_ratio) == sizeof(int8_t), "Unexpected LLR representation.");
+  int status = srsran_phy_zig_polar_rate_dematch(reinterpret_cast<int8_t*>(output.data()),
+                                                 output.size(),
+                                                 reinterpret_cast<const int8_t*>(input.data()),
+                                                 input.size(),
+                                                 code.get_N(),
+                                                 code.get_E(),
+                                                 code.get_K(),
+                                                 code.get_blk_interleaver().data(),
+                                                 (code.get_ibil() == polar_code_ibil::present) ? 1 : 0);
+  srsran_assert(status == 1, "Zig polar rate dematcher failed.");
+#else
   unsigned N = code.get_N();
   unsigned E = code.get_E();
   unsigned K = code.get_K();
@@ -115,4 +134,5 @@ void polar_rate_dematcher_impl::rate_dematch(span<log_likelihood_ratio>       ou
 
   log_likelihood_ratio* y = bit_selection_rm_rx_c(e, E, N, K);
   interleaver_rm_rx_c(output, {y, N}, {blk_interleaver, N});
+#endif
 }

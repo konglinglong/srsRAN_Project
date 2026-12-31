@@ -23,9 +23,13 @@
 #include "polar_encoder_impl.h"
 #include "srsran/phy/upper/channel_coding/polar/polar_code.h"
 #include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_PHY
 /// Templated recursive stage function.
 template <unsigned CODE_SIZE_LOG>
 static void stage_function(uint8_t* output, const uint8_t* input)
@@ -69,6 +73,7 @@ void polar_encode<1>(uint8_t* output, const uint8_t* input, unsigned /**/)
 {
   stage_function<1>(output, input);
 }
+#endif
 
 void polar_encoder_impl::encode(span<uint8_t> output, span<const uint8_t> input, unsigned code_size_log)
 {
@@ -77,6 +82,13 @@ void polar_encoder_impl::encode(span<uint8_t> output, span<const uint8_t> input,
                 code_size_log,
                 static_cast<unsigned>(polar_code::eMAX));
 
+#ifdef SRSRAN_USE_ZIG_PHY
+  unsigned nof_bits = 1U << code_size_log;
+  srsran_assert(output.size() >= nof_bits && input.size() >= nof_bits, "Invalid polar encoder buffer sizes.");
+  int status = srsran_phy_zig_polar_encode(output.data(), output.size(), input.data(), code_size_log);
+  srsran_assert(status == 1, "Zig polar encoder failed.");
+#else
   // Start with the largest encoder.
   polar_encode<polar_code::eMAX>(output.data(), input.data(), code_size_log);
+#endif
 }
