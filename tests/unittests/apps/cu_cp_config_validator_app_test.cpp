@@ -26,6 +26,7 @@
 #include "srsran/ran/nr_cell_identity.h"
 #include "srsran/ran/nr_band.h"
 #include <gtest/gtest.h>
+#include <variant>
 
 using namespace srsran;
 
@@ -100,6 +101,59 @@ TEST(cu_cp_config_validator_app_test, security_preference_translation)
   EXPECT_EQ(out_cfg.security.int_algo_pref_list[1], security::integrity_algorithm::nia1);
   EXPECT_EQ(out_cfg.security.int_algo_pref_list[2], security::integrity_algorithm::nia2);
   EXPECT_EQ(out_cfg.security.int_algo_pref_list[3], security::integrity_algorithm::nia0);
+}
+
+TEST(cu_cp_config_validator_app_test, event_trigger_report_translation)
+{
+  cu_cp_unit_config config;
+  cu_cp_unit_report_config a5{};
+  a5.report_cfg_id = 1;
+  a5.report_type = "event_triggered";
+  a5.event_triggered_report_type = "a5";
+  a5.meas_trigger_quantity = "sinr";
+  a5.meas_trigger_quantity_threshold_db = -80;
+  a5.meas_trigger_quantity_threshold_2_db = -70;
+  a5.hysteresis_db = 3;
+  a5.time_to_trigger_ms = 200;
+  a5.report_interval_ms = 1024;
+
+  cu_cp_unit_report_config a3{};
+  a3.report_cfg_id = 2;
+  a3.report_type = "event_triggered";
+  a3.event_triggered_report_type = "a3";
+  a3.meas_trigger_quantity = "rsrp";
+  a3.meas_trigger_quantity_offset_db = -6;
+  a3.hysteresis_db = 2;
+  a3.time_to_trigger_ms = 100;
+  a3.report_interval_ms = 1024;
+
+  config.mobility_config.report_configs = {a5, a3};
+  const srs_cu_cp::cu_cp_configuration out_cfg = generate_cu_cp_config(config);
+  const auto& report_map = out_cfg.mobility.meas_manager_config.report_config_ids;
+  auto it5 = report_map.find(srs_cu_cp::uint_to_report_cfg_id(1));
+  ASSERT_NE(it5, report_map.end());
+  const auto* event5 = std::get_if<srs_cu_cp::rrc_event_trigger_cfg>(&it5->second);
+  ASSERT_NE(event5, nullptr);
+  EXPECT_EQ(event5->event_id.id, srs_cu_cp::rrc_event_id::event_id_t::a5);
+  EXPECT_EQ(event5->event_id.hysteresis, 3U);
+  EXPECT_EQ(event5->event_id.time_to_trigger, 200U);
+  ASSERT_TRUE(event5->event_id.meas_trigger_quant_thres_or_offset.has_value());
+  EXPECT_EQ(event5->event_id.meas_trigger_quant_thres_or_offset->sinr, static_cast<uint8_t>(-80));
+  ASSERT_TRUE(event5->event_id.meas_trigger_quant_thres_2.has_value());
+  EXPECT_EQ(event5->event_id.meas_trigger_quant_thres_2->sinr, static_cast<uint8_t>(-70));
+  ASSERT_TRUE(event5->event_id.use_allowed_cell_list.has_value());
+  EXPECT_FALSE(event5->event_id.use_allowed_cell_list.value());
+
+  auto it3 = report_map.find(srs_cu_cp::uint_to_report_cfg_id(2));
+  ASSERT_NE(it3, report_map.end());
+  const auto* event3 = std::get_if<srs_cu_cp::rrc_event_trigger_cfg>(&it3->second);
+  ASSERT_NE(event3, nullptr);
+  EXPECT_EQ(event3->event_id.id, srs_cu_cp::rrc_event_id::event_id_t::a3);
+  ASSERT_TRUE(event3->event_id.meas_trigger_quant_thres_or_offset.has_value());
+  EXPECT_EQ(event3->event_id.meas_trigger_quant_thres_or_offset->rsrp, static_cast<uint8_t>(-6));
+  EXPECT_FALSE(event3->event_id.meas_trigger_quant_thres_2.has_value());
+  ASSERT_TRUE(event3->event_id.use_allowed_cell_list.has_value());
+  EXPECT_FALSE(event3->event_id.use_allowed_cell_list.value());
 }
 
 TEST(cu_cp_config_validator_app_test, amf_address_and_tai_validation)

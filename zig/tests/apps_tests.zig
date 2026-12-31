@@ -1814,3 +1814,59 @@ test "M11 DU low concurrency override selection" {
     try std.testing.expectEqual(@as(u32, 5), r.max_pusch_and_srs_concurrency);
     try std.testing.expectEqual(@as(u32, 1), r.pusch_overridden);
 }
+
+test "M11 CU-CP event trigger report classification" {
+    const run = struct {
+        fn check(
+            event_type: []const u8,
+            quantity: []const u8,
+            thr: i32,
+            thr2: i32,
+            offset: i32,
+            expected_event: u32,
+            expected_kind: u32,
+            expected_value: i32,
+            expected_has_thr2: u32,
+            expected_use_allowed: u32,
+        ) !void {
+            const p = apps.CuCpEventTriggerParams{
+                .event_type = event_type.ptr,
+                .event_type_len = @intCast(event_type.len),
+                .meas_trigger_quantity = quantity.ptr,
+                .meas_trigger_quantity_len = @intCast(quantity.len),
+                .threshold_db = thr,
+                .threshold_2_db = thr2,
+                .offset_db = offset,
+            };
+            var r: apps.CuCpEventTriggerResult = undefined;
+            apps.srsran_apps_zig_build_cu_cp_event_trigger_report(&p, &r);
+            try std.testing.expectEqual(expected_event, r.event_id);
+            try std.testing.expectEqual(expected_kind, r.threshold_quant);
+            try std.testing.expectEqual(expected_value, r.threshold_value);
+            try std.testing.expectEqual(expected_has_thr2, r.threshold_2_present);
+            try std.testing.expectEqual(expected_use_allowed, r.use_allowed_cell_list_present);
+        }
+    };
+
+    try run.check("a1", "rsrp", -100, 0, 0, 0, 1, -100, 0, 0);
+    try run.check("a2", "rsrq", -90, 0, 0, 1, 2, -90, 0, 0);
+    try run.check("a3", "rsrq", 0, 0, -6, 2, 2, -6, 0, 1);
+    try run.check("a4", "sinr", 15, 0, 0, 3, 3, 15, 0, 1);
+    try run.check("a5", "sinr", -80, -70, 0, 4, 3, -80, 1, 1);
+    try run.check("a6", "rsrp", 0, 0, 5, 5, 1, 5, 0, 1);
+
+    const p = apps.CuCpEventTriggerParams{
+        .event_type = "a5",
+        .event_type_len = 2,
+        .meas_trigger_quantity = "rsrp",
+        .meas_trigger_quantity_len = 4,
+        .threshold_db = -100,
+        .threshold_2_db = -88,
+        .offset_db = 0,
+    };
+    var r: apps.CuCpEventTriggerResult = undefined;
+    apps.srsran_apps_zig_build_cu_cp_event_trigger_report(&p, &r);
+    try std.testing.expectEqual(@as(u32, 1), r.threshold_2_present);
+    try std.testing.expectEqual(@as(u32, 1), r.threshold_2_quant);
+    try std.testing.expectEqual(@as(i32, -88), r.threshold_2_value);
+}

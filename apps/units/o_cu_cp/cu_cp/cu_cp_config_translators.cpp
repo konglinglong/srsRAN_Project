@@ -29,6 +29,9 @@
 #ifdef SRSRAN_USE_ZIG_CONFIG
 #include "srsran/zig/config.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include <sstream>
 
 using namespace srsran;
@@ -252,7 +255,66 @@ generate_cu_cp_event_trigger_report_config(const cu_cp_unit_report_config& repor
 
   {
     srs_cu_cp::rrc_event_id event_id;
+#ifdef SRSRAN_USE_ZIG_APPS
+    const std::string& event_type = report_cfg_item.event_triggered_report_type.value();
+    const std::string& quantity   = report_cfg_item.meas_trigger_quantity.value();
+    const bool         uses_threshold =
+        event_type == "a1" or event_type == "a2" or event_type == "a4" or event_type == "a5";
+    const bool uses_offset      = event_type == "a3" or event_type == "a6";
+    const bool uses_threshold_2 = event_type == "a5";
 
+    srsran_apps_zig_cu_cp_event_trigger_params params{};
+    params.event_type                  = event_type.data();
+    params.event_type_len              = static_cast<uint32_t>(event_type.size());
+    params.meas_trigger_quantity       = quantity.data();
+    params.meas_trigger_quantity_len   = static_cast<uint32_t>(quantity.size());
+    params.threshold_db = uses_threshold ? report_cfg_item.meas_trigger_quantity_threshold_db.value() : 0;
+    params.threshold_2_db = uses_threshold_2 ? report_cfg_item.meas_trigger_quantity_threshold_2_db.value() : 0;
+    params.offset_db      = uses_offset ? report_cfg_item.meas_trigger_quantity_offset_db.value() : 0;
+
+    srsran_apps_zig_cu_cp_event_trigger_result result{};
+    srsran_apps_zig_build_cu_cp_event_trigger_report(&params, &result);
+    event_id.id = static_cast<srs_cu_cp::rrc_event_id::event_id_t>(result.event_id);
+    event_id.meas_trigger_quant_thres_or_offset.emplace();
+    switch (result.threshold_quant) {
+      case 1:
+        event_id.meas_trigger_quant_thres_or_offset.value().rsrp =
+            static_cast<uint8_t>(result.threshold_value);
+        break;
+      case 2:
+        event_id.meas_trigger_quant_thres_or_offset.value().rsrq =
+            static_cast<uint8_t>(result.threshold_value);
+        break;
+      case 3:
+        event_id.meas_trigger_quant_thres_or_offset.value().sinr =
+            static_cast<uint8_t>(result.threshold_value);
+        break;
+      default:
+        break;
+    }
+    if (result.threshold_2_present != 0) {
+      event_id.meas_trigger_quant_thres_2.emplace();
+      switch (result.threshold_2_quant) {
+        case 1:
+          event_id.meas_trigger_quant_thres_2.value().rsrp =
+              static_cast<uint8_t>(result.threshold_2_value);
+          break;
+        case 2:
+          event_id.meas_trigger_quant_thres_2.value().rsrq =
+              static_cast<uint8_t>(result.threshold_2_value);
+          break;
+        case 3:
+          event_id.meas_trigger_quant_thres_2.value().sinr =
+              static_cast<uint8_t>(result.threshold_2_value);
+          break;
+        default:
+          break;
+      }
+    }
+    if (result.use_allowed_cell_list_present != 0) {
+      event_id.use_allowed_cell_list = false;
+    }
+#else
     if (report_cfg_item.event_triggered_report_type.value() == "a1") {
       event_id.id = srs_cu_cp::rrc_event_id::event_id_t::a1;
     }
@@ -329,18 +391,11 @@ generate_cu_cp_event_trigger_report_config(const cu_cp_unit_report_config& repor
       // Report on leave
       event_id.use_allowed_cell_list = false;
     }
-
+#endif
     // Common parameters
-
-    // Report on leave
     event_id.report_on_leave = false;
-
-    // Hysteresis
-    event_id.hysteresis = report_cfg_item.hysteresis_db.value();
-
-    // Time to trigger
+    event_id.hysteresis      = report_cfg_item.hysteresis_db.value();
     event_id.time_to_trigger = report_cfg_item.time_to_trigger_ms.value();
-
     event_trigger_cfg.event_id = event_id;
   }
 

@@ -3211,6 +3211,101 @@ pub export fn srsran_apps_zig_select_du_low_concurrency(
 }
 
 // ---------------------------------------------------------------------------
+// CU-CP event-triggered report classification
+// ---------------------------------------------------------------------------
+
+pub const CuCpEventTriggerParams = extern struct {
+    event_type: ?[*]const u8,
+    event_type_len: u32,
+    meas_trigger_quantity: ?[*]const u8,
+    meas_trigger_quantity_len: u32,
+    threshold_db: i32,
+    threshold_2_db: i32,
+    offset_db: i32,
+};
+
+pub const CuCpEventTriggerResult = extern struct {
+    event_id: u32,
+    threshold_quant: u32,
+    threshold_value: i32,
+    threshold_2_present: u32,
+    threshold_2_quant: u32,
+    threshold_2_value: i32,
+    use_allowed_cell_list_present: u32,
+};
+
+fn ptrSlice(ptr: ?[*]const u8, len: u32) []const u8 {
+    const p = ptr orelse return &.{};
+    return p[0..len];
+}
+
+pub export fn srsran_apps_zig_build_cu_cp_event_trigger_report(
+    params: ?*const CuCpEventTriggerParams,
+    result: ?*CuCpEventTriggerResult,
+) callconv(.c) void {
+    const p = params orelse return;
+    const out = result orelse return;
+    out.* = .{
+        .event_id = 0,
+        .threshold_quant = 0,
+        .threshold_value = 0,
+        .threshold_2_present = 0,
+        .threshold_2_quant = 0,
+        .threshold_2_value = 0,
+        .use_allowed_cell_list_present = 0,
+    };
+
+    const event_type = ptrSlice(p.event_type, p.event_type_len);
+    var event_id: u32 = 0;
+    if (std.mem.eql(u8, event_type, "a1")) {
+        event_id = 0;
+    } else if (std.mem.eql(u8, event_type, "a2")) {
+        event_id = 1;
+    } else if (std.mem.eql(u8, event_type, "a3")) {
+        event_id = 2;
+    } else if (std.mem.eql(u8, event_type, "a4")) {
+        event_id = 3;
+    } else if (std.mem.eql(u8, event_type, "a5")) {
+        event_id = 4;
+    } else if (std.mem.eql(u8, event_type, "a6")) {
+        event_id = 5;
+    }
+    out.event_id = event_id;
+
+    const quantity = ptrSlice(p.meas_trigger_quantity, p.meas_trigger_quantity_len);
+    var quant_kind: u32 = 0;
+    if (std.mem.eql(u8, quantity, "rsrp")) {
+        quant_kind = 1;
+    } else if (std.mem.eql(u8, quantity, "rsrq")) {
+        quant_kind = 2;
+    } else if (std.mem.eql(u8, quantity, "sinr")) {
+        quant_kind = 3;
+    }
+
+    const is_threshold_event = event_id == 0 or event_id == 1 or event_id == 3 or event_id == 4;
+    const is_offset_event = event_id == 2 or event_id == 5;
+    if (quant_kind != 0) {
+        out.threshold_quant = quant_kind;
+        if (is_threshold_event) {
+            out.threshold_value = p.threshold_db;
+        } else if (is_offset_event) {
+            out.threshold_value = p.offset_db;
+        }
+    }
+
+    if (event_id == 4) {
+        out.threshold_2_present = 1;
+        if (quant_kind != 0) {
+            out.threshold_2_quant = quant_kind;
+            out.threshold_2_value = p.threshold_2_db;
+        }
+    }
+    if (event_id >= 2 and event_id <= 5) {
+        out.use_allowed_cell_list_present = 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Signal handling
 // ---------------------------------------------------------------------------
 

@@ -906,6 +906,31 @@ void srsran_apps_zig_select_du_low_concurrency(
     const srsran_apps_zig_du_low_concurrency_params* params,
     srsran_apps_zig_du_low_concurrency_result*       result);
 
+/* CU-CP event-triggered report classification and threshold mapping. */
+typedef struct {
+    const char* event_type;
+    uint32_t event_type_len;
+    const char* meas_trigger_quantity;
+    uint32_t meas_trigger_quantity_len;
+    int32_t threshold_db;
+    int32_t threshold_2_db;
+    int32_t offset_db;
+} srsran_apps_zig_cu_cp_event_trigger_params;
+
+typedef struct {
+    uint32_t event_id;
+    uint32_t threshold_quant;
+    int32_t threshold_value;
+    uint32_t threshold_2_present;
+    uint32_t threshold_2_quant;
+    int32_t threshold_2_value;
+    uint32_t use_allowed_cell_list_present;
+} srsran_apps_zig_cu_cp_event_trigger_result;
+
+void srsran_apps_zig_build_cu_cp_event_trigger_report(
+    const srsran_apps_zig_cu_cp_event_trigger_params* params,
+    srsran_apps_zig_cu_cp_event_trigger_result*       result);
+
 /* Signal handler registration. */
 typedef void (*srsran_apps_zig_signal_handler)(int signal);
 
