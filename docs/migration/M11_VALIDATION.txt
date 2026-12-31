@@ -1692,7 +1692,7 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 ff3bf2f4d93e90b1695bb9267322aea565ee597436b35cd802b31a3453180150
    Config matrix: 32/32 identical; aarch64 cross/native restore: exit 0
    ZeroMQ: three-way ping 0% loss; TCP 52.9 Mbps; PUSCH crc=OK 12197 crc=KO 0
-94. Slice  (M12 P9b OFH no-compression per-PRB compress/decompress to Zig)
+94. Slice 268a26b (M12 P9b OFH no-compression per-PRB compress/decompress to Zig)
    test-fast Debug/ReleaseSafe exit 0; Zig tests: 306/306; zig build test: 196/196
    M11 CTest: 307/307; fallback CTest: 153/153; ofh_compression_helpers_test Zig ON/fallback: 4/4 each
    scripts/m11_p9b_ofh_none_audit.py --verify: OK checks=6 passed=6

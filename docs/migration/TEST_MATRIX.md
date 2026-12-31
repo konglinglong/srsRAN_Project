@@ -63,4 +63,4 @@
 
 - M12 P9a：OFH BFP 每 PRB 压缩/解压真实算法迁移（`37fd911`）；Zig 305/305、`ofh_compression_helpers_test` Zig ON/fallback 4/4、`M11_P9A_OFH_BFP_AUDIT.json` 7/7 checks、直接 gNB sha256 `ff3bf2f4...`、ZeroMQ 52.9 Mbps/crc=OK 12197。
 
-- M12 P9b：OFH none 每 PRB 真实算法迁移（）， 6/6 checks、Zig 306/306、ofh helpers Zig ON/fallback 4/4、直接 gNB 、ZeroMQ 52.7 Mbps/crc=OK 12212。
+- M12 P9b：OFH none 每 PRB 真实算法迁移（`268a26b`），`M11_P9B_OFH_NONE_AUDIT.json` 6/6 checks、Zig 306/306、ofh helpers Zig ON/fallback 4/4、直接 gNB `37e5a728...`、ZeroMQ 52.7 Mbps/crc=OK 12212。

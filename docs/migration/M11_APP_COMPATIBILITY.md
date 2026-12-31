@@ -113,4 +113,4 @@
 
 - P9a（`37fd911`）：OFH BFP 每 PRB 压缩/解压算法迁入 `zig/ofh/root.zig`，C++ 保留 span 适配与 `#else` fallback；`M11_P9A_OFH_BFP_AUDIT.json` 7/7 checks 通过，`ofh_compression_helpers_test` Zig ON/fallback 4/4 通过；网关与配置行为不变。
 
-- P9b（）：OFH none 每 PRB 量化/解压迁入 ， 6/6 checks 通过， Zig ON/fallback 4/4；行为与配置不变。
+- P9b（`268a26b`）：OFH none 每 PRB 量化/解压迁入 `zig/ofh/root.zig`，`M11_P9B_OFH_NONE_AUDIT.json` 6/6 checks 通过，`ofh_compression_helpers_test` Zig ON/fallback 4/4；行为与配置不变。

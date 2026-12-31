@@ -247,6 +247,6 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 
 - `zig/ofh/root.zig` 实现 `srsran_ofh_zig_bfp_compress_prb` / `srsran_ofh_zig_bfp_decompress_prb` 完整 BFP 每 PRB 压缩/解压；`iq_compression_bfp_impl.cpp` `SRSRAN_USE_ZIG_OFH` 分支薄适配 + OFF fallback；`M11_P9A_OFH_BFP_AUDIT.json` 7/7 checks 通过；Zig 305/305、ofh_compression_helpers_test Zig ON/fallback 4/4、M11 307/307、fallback 153/153、直接 gNB sha256 `ff3bf2f4...`、ZeroMQ 52.9 Mbps/crc=OK 12197；证据 `results_zmq/m11_p9a/`。
 
-### 4.21 M12 P9b OFH none 每 PRB 真实算法迁移（）
+### 4.21 M12 P9b OFH none 每 PRB 真实算法迁移（`268a26b`）
 
--  /  实现每 PRB bf16 量化/打包/解包/反量化； 6/6 checks；Zig 306/306、 Zig ON/fallback 4/4、M11 307/307、fallback 153/153、直接 gNB sha256 、ZeroMQ 52.7 Mbps/crc=OK 12212；证据 。
+- `srsran_ofh_zig_none_compress` / `srsran_ofh_zig_none_decompress` 实现每 PRB bf16 量化/打包/解包/反量化；`M11_P9B_OFH_NONE_AUDIT.json` 6/6 checks；Zig 306/306、`ofh_compression_helpers_test` Zig ON/fallback 4/4、M11 307/307、fallback 153/153、直接 gNB sha256 `37e5a728...`、ZeroMQ 52.7 Mbps/crc=OK 12212；证据 `results_zmq/m11_p9b/`。
