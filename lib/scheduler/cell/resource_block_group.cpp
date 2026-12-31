@@ -21,12 +21,18 @@
  */
 
 #include "srsran/scheduler/result/resource_block_group.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 
 nominal_rbg_size srsran::get_nominal_rbg_size(unsigned bwp_nof_prb, bool is_config_1)
 {
   srsran_assert(bwp_nof_prb > 0 and bwp_nof_prb <= 275, "Invalid BWP size");
+#ifdef SRSRAN_USE_ZIG_MAC
+  return static_cast<nominal_rbg_size>(srsran_mac_zig_nominal_rbg_size(bwp_nof_prb, is_config_1 ? 1 : 0));
+#else
   if (bwp_nof_prb <= 36) {
     return is_config_1 ? nominal_rbg_size::P2 : nominal_rbg_size::P4;
   }
@@ -37,12 +43,18 @@ nominal_rbg_size srsran::get_nominal_rbg_size(unsigned bwp_nof_prb, bool is_conf
     return is_config_1 ? nominal_rbg_size::P8 : nominal_rbg_size::P16;
   }
   return nominal_rbg_size::P16;
+#endif
 }
 
 unsigned srsran::get_nof_rbgs(crb_interval bwp_rb_dims, nominal_rbg_size P)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_nof_rbgs(
+      bwp_rb_dims.start(), bwp_rb_dims.stop(), to_nominal_rbg_size_value(P));
+#else
   return divide_ceil(bwp_rb_dims.length() + (bwp_rb_dims.start() % to_nominal_rbg_size_value(P)),
                      to_nominal_rbg_size_value(P));
+#endif
 }
 
 unsigned srsran::get_nof_rbgs(crb_interval bwp_rbs, bool config1_or_2)
@@ -53,6 +65,10 @@ unsigned srsran::get_nof_rbgs(crb_interval bwp_rbs, bool config1_or_2)
 
 unsigned srsran::get_rbg_size(crb_interval bwp_rbs, nominal_rbg_size P, uint32_t rbg_idx)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_rbg_size(
+      bwp_rbs.start(), bwp_rbs.stop(), to_nominal_rbg_size_value(P), rbg_idx);
+#else
   uint32_t nof_rbgs = get_nof_rbgs(bwp_rbs, P);
   srsran_sanity_check(rbg_idx < nof_rbgs, "RBG index out-of-bounds ({} >= {})", rbg_idx, nof_rbgs);
   if (rbg_idx == 0) {
@@ -63,4 +79,5 @@ unsigned srsran::get_rbg_size(crb_interval bwp_rbs, nominal_rbg_size P, uint32_t
     return ret > 0 ? ret : to_nominal_rbg_size_value(P);
   }
   return to_nominal_rbg_size_value(P);
+#endif
 }

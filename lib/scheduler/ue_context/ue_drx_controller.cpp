@@ -21,6 +21,9 @@
  */
 
 #include "ue_drx_controller.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "../ue_context/logical_channel_system.h"
 
 using namespace srsran;
@@ -74,12 +77,18 @@ void ue_drx_controller::slot_indication(slot_point dl_slot)
   }
 
   if (not active_time_end.valid()) {
-    const unsigned slot_mod                  = dl_slot.to_uint() % active_window_period;
+    const unsigned slot_mod = dl_slot.to_uint() % active_window_period;
+#ifdef SRSRAN_USE_ZIG_MAC
+    const bool is_slot_in_on_duration_timer_window =
+        srsran_mac_zig_drx_in_on_duration(slot_mod, active_window.start(), active_window.stop(), active_window_period) !=
+        0;
+#else
     bool is_slot_in_on_duration_timer_window = slot_mod >= active_window.start() and slot_mod < active_window.stop();
     if (not is_slot_in_on_duration_timer_window and active_window.stop() >= active_window_period) {
       // We must also check the interval [0, window_end % window_period).
       is_slot_in_on_duration_timer_window = slot_mod < active_window.stop() % active_window_period;
     }
+#endif
 
     if (is_slot_in_on_duration_timer_window) {
       // "the Active Time includes the time while [...] drx-onDuration [...] is running."

@@ -54,3 +54,7 @@ add_library(srsran_sched STATIC ${SOURCES}
         $<TARGET_OBJECTS:common_sched>
         $<TARGET_OBJECTS:ue_sched>)
 target_link_libraries(srsran_sched srsran_ran sched_config sched_ue_context sched_support scheduler_logger)
+
+if (ENABLE_ZIG_MAC)
+    target_link_libraries(srsran_sched srsran_mac_zig)
+endif()

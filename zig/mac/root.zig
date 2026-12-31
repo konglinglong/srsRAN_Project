@@ -147,3 +147,153 @@ pub export fn srsran_mac_zig_harq_max_pdu_len(cell_nof_prbs: u32, nof_ports: u32
     const bits: u32 = 156 * cell_nof_prbs * nof_ports * 8;
     return (bits + 7) / 8;
 }
+
+pub export fn srsran_mac_zig_ta_avg_n_ta_diff(samples: ?[*]const i64, count: u32) callconv(.c) i64 {
+    if (samples == null or count == 0) return 0;
+    const s = samples.?[0..count];
+    if (count == 1) return s[0];
+    if (count == 2) return @divTrunc(s[0] + s[1], 2);
+
+    var sum: f64 = 0;
+    for (s) |v| sum += @as(f64, @floatFromInt(v));
+    const mean = sum / @as(f64, @floatFromInt(count));
+
+    var variance_sum: f64 = 0;
+    for (s) |v| {
+        const d = @as(f64, @floatFromInt(v)) - mean;
+        variance_sum += d * d;
+    }
+    const std_dev = @sqrt(variance_sum / @as(f64, @floatFromInt(count - 1)));
+    const limit = 1.75 * std_dev;
+
+    var kept_sum: i64 = 0;
+    var kept_count: u32 = 0;
+    for (s) |v| {
+        if (@abs(@as(f64, @floatFromInt(v)) - mean) <= limit) {
+            kept_sum +%= v;
+            kept_count += 1;
+        }
+    }
+    if (kept_count == 0) return 0;
+    return @divTrunc(kept_sum, @as(i64, @intCast(kept_count)));
+}
+
+pub export fn srsran_mac_zig_ta_new_command(n_ta_diff: i64, scs_pow2: u32, target: f32) callconv(.c) u32 {
+    const scaled: i64 = n_ta_diff *% @as(i64, @intCast(scs_pow2));
+    const val: f32 = @as(f32, @floatFromInt(scaled)) / 1024.0 + 31.0 - target;
+    const rounded: f32 = @round(val);
+    if (rounded <= 0.0) return 0;
+    if (rounded >= 64.0) return 63;
+    return @intFromFloat(rounded);
+}
+
+pub export fn srsran_mac_zig_ta_threshold_reached(new_t_a: u32, threshold: i32) callconv(.c) u32 {
+    const diff: i32 = if (new_t_a >= 31) @as(i32, @intCast(new_t_a - 31)) else 31 - @as(i32, @intCast(new_t_a));
+    return if (diff >= threshold) 1 else 0;
+}
+
+pub export fn srsran_mac_zig_drx_in_on_duration(
+    slot_mod: u32,
+    win_start: u32,
+    win_stop: u32,
+    period: u32,
+) callconv(.c) u32 {
+    if (period == 0) return 0;
+    var in_window = slot_mod >= win_start and slot_mod < win_stop;
+    if (!in_window and win_stop >= period) {
+        in_window = slot_mod < (win_stop % period);
+    }
+    return if (in_window) 1 else 0;
+}
+
+pub export fn srsran_mac_zig_rnti_candidate(counter: u32, range: u32, min_rnti: u32) callconv(.c) u32 {
+    if (range == 0) return min_rnti;
+    return (counter % range) +% min_rnti;
+}
+
+pub export fn srsran_mac_zig_nominal_rbg_size(bwp_nof_prb: u32, is_config_1: c_int) callconv(.c) u32 {
+    if (bwp_nof_prb == 0 or bwp_nof_prb > 275) return 0;
+    if (bwp_nof_prb <= 36) return if (is_config_1 != 0) 2 else 4;
+    if (bwp_nof_prb <= 72) return if (is_config_1 != 0) 4 else 8;
+    if (bwp_nof_prb <= 144) return if (is_config_1 != 0) 8 else 16;
+    return 16;
+}
+
+pub export fn srsran_mac_zig_nof_rbgs(crb_start: u32, crb_stop: u32, nominal_p: u32) callconv(.c) u32 {
+    if (nominal_p == 0 or crb_stop < crb_start) return 0;
+    const len = crb_stop - crb_start;
+    const rem = crb_start % nominal_p;
+    return (len + rem + nominal_p - 1) / nominal_p;
+}
+
+pub export fn srsran_mac_zig_rbg_size(
+    crb_start: u32,
+    crb_stop: u32,
+    nominal_p: u32,
+    rbg_idx: u32,
+) callconv(.c) u32 {
+    const nof = srsran_mac_zig_nof_rbgs(crb_start, crb_stop, nominal_p);
+    if (nominal_p == 0 or rbg_idx >= nof) return 0;
+    if (rbg_idx == 0) return nominal_p - (crb_start % nominal_p);
+    if (rbg_idx == nof - 1) {
+        const ret = crb_stop % nominal_p;
+        return if (ret > 0) ret else nominal_p;
+    }
+    return nominal_p;
+}
+
+pub export fn srsran_mac_zig_prb_to_rbg_idx(prb_idx: u32, nominal_p: u32, first_rbg_size: u32) callconv(.c) u32 {
+    const shift: u32 = switch (nominal_p) {
+        2 => 1,
+        4 => 2,
+        8 => 3,
+        16 => 4,
+        else => return 0,
+    };
+    if (prb_idx + nominal_p < first_rbg_size) return 0;
+    return (prb_idx + nominal_p - first_rbg_size) >> @intCast(shift);
+}
+
+pub export fn srsran_mac_zig_find_free_drb_lcid(used: ?[*]const u16, count: u32) callconv(.c) u32 {
+    if (used == null and count != 0) return 0xffffffff;
+    var lcid: u32 = 4;
+    while (lcid <= 32) : (lcid += 1) {
+        var found = false;
+        if (used) |ptr| {
+            var i: u32 = 0;
+            while (i < count) : (i += 1) {
+                if (ptr[i] == lcid) {
+                    found = true;
+                    break;
+                }
+            }
+        }
+        if (!found) return lcid;
+    }
+    return 0xffffffff;
+}
+
+pub export fn srsran_mac_zig_drx_long_cycle_enable(
+    ue_supported: c_int,
+    cell_has_drx: c_int,
+    cell_long_cycle_ms: u32,
+) callconv(.c) u32 {
+    return if (ue_supported != 0 and cell_has_drx != 0 and cell_long_cycle_ms != 0) 1 else 0;
+}
+
+pub export fn srsran_mac_zig_srs_start_symbol(
+    max_nof_symbols: u32,
+    has_tdd: c_int,
+    pattern1_ul_symbols: u32,
+    has_pattern2: c_int,
+    pattern2_ul_symbols: u32,
+) callconv(.c) u32 {
+    var starting_sym: u32 = if (max_nof_symbols >= 14) 0 else 14 - max_nof_symbols;
+    if (has_tdd != 0) {
+        starting_sym = @min(starting_sym, 14 - @min(pattern1_ul_symbols, 14));
+        if (has_pattern2 != 0) {
+            starting_sym = @min(starting_sym, 14 - @min(pattern2_ul_symbols, 14));
+        }
+    }
+    return @max(starting_sym, 14 - 6);
+}

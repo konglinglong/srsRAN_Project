@@ -21,6 +21,9 @@
  */
 
 #include "du_drx_resource_manager.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 using namespace srs_du;
@@ -89,8 +92,17 @@ void du_drx_resource_manager::handle_ue_cap_update(cell_group_config& cell_grp_c
   const du_cell_config&      pcell_cfg_common = cell_cfg_list[pcell_index];
 
   // If both UE and gNB cell are configured to support long DRX cycle.
+#ifdef SRSRAN_USE_ZIG_MAC
+  const bool long_drx_cycle_enable_cmd =
+      srsran_mac_zig_drx_long_cycle_enable(long_drx_cycle_supported ? 1 : 0,
+                                           pcell_cfg_common.mcg_params.drx.has_value() ? 1 : 0,
+                                           pcell_cfg_common.mcg_params.drx.has_value()
+                                               ? static_cast<uint32_t>(pcell_cfg_common.mcg_params.drx.value().long_cycle.count())
+                                               : 0) != 0;
+#else
   const bool long_drx_cycle_enable_cmd = long_drx_cycle_supported and pcell_cfg_common.mcg_params.drx.has_value() and
                                          pcell_cfg_common.mcg_params.drx.value().long_cycle.count() != 0;
+#endif
   // Previous UE DRX state.
   const bool prev_ue_long_drx_support = current_ue_drx.has_value() and current_ue_drx->long_cycle.count() != 0;
   if (long_drx_cycle_enable_cmd == prev_ue_long_drx_support) {

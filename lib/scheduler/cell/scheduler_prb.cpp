@@ -21,6 +21,9 @@
  */
 
 #include "scheduler_prb.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/scheduler/result/resource_block_group.h"
 
 using namespace srsran;
@@ -36,7 +39,11 @@ bwp_rb_bitmap::bwp_rb_bitmap(uint32_t bwp_nof_prbs, uint32_t bwp_prb_start_, boo
 
 uint32_t bwp_rb_bitmap::prb_to_rbg_idx(uint32_t prb_idx) const
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_prb_to_rbg_idx(prb_idx, to_nominal_rbg_size_value(P_), first_rbg_size);
+#else
   return ((prb_idx + to_nominal_rbg_size_value(P_) - first_rbg_size) >> Pnofbits);
+#endif
 }
 
 void bwp_rb_bitmap::add_prbs_to_rbgs(const prb_bitmap& grant)

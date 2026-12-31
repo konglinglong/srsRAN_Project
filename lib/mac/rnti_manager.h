@@ -23,6 +23,9 @@
 #pragma once
 
 #include "rnti_value_table.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/ran/du_types.h"
 #include "srsran/ran/rnti.h"
 
@@ -50,8 +53,14 @@ public:
     // Increments rnti counter until it finds an available temp C-RNTI.
     rnti_t temp_crnti;
     do {
+#ifdef SRSRAN_USE_ZIG_MAC
+      const uint32_t counter = rnti_counter.fetch_add(1, std::memory_order_relaxed);
+      temp_crnti             = to_rnti(static_cast<uint16_t>(
+          srsran_mac_zig_rnti_candidate(counter, CRNTI_RANGE, to_value(rnti_t::MIN_CRNTI))));
+#else
       uint16_t prev_counter = rnti_counter.fetch_add(1, std::memory_order_relaxed) % CRNTI_RANGE;
       temp_crnti            = to_rnti(prev_counter + to_value(rnti_t::MIN_CRNTI));
+#endif
     } while (this->has_rnti(temp_crnti));
     return temp_crnti;
   }

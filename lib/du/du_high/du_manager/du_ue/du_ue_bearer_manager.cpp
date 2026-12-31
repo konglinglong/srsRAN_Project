@@ -21,6 +21,9 @@
  */
 
 #include "du_ue_bearer_manager.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 using namespace srs_du;
@@ -49,6 +52,18 @@ std::unique_ptr<du_ue_drb> du_ue_bearer_manager::remove_drb(drb_id_t drb_id)
 
 std::optional<lcid_t> du_ue_bearer_manager::allocate_lcid() const
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  uint16_t used_lcids[MAX_NOF_DRBS];
+  unsigned count = 0;
+  for (const auto& drb : drbs()) {
+    used_lcids[count++] = static_cast<uint16_t>(drb.second->lcid);
+  }
+  const uint32_t lcid = srsran_mac_zig_find_free_drb_lcid(used_lcids, count);
+  if (lcid == 0xffffffffU) {
+    return {};
+  }
+  return uint_to_lcid(static_cast<unsigned>(lcid));
+#else
   static_vector<lcid_t, MAX_NOF_DRBS> used_lcids;
   for (const auto& drb : drbs()) {
     used_lcids.push_back(drb.second->lcid);
@@ -68,4 +83,5 @@ std::optional<lcid_t> du_ue_bearer_manager::allocate_lcid() const
     return {};
   }
   return lcid;
+#endif
 }

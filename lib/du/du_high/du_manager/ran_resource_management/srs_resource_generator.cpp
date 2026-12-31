@@ -21,6 +21,9 @@
  */
 
 #include "srs_resource_generator.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 using namespace srsran;
 using namespace srs_du;
@@ -61,6 +64,21 @@ std::vector<du_srs_resource> srsran::srs_du::generate_cell_srs_list(const du_cel
   // max_nof_symbols for fully-UL slots, or by the number of UL symbols for partially-UL slots. We take the min of
   // these 2 values as starting symbol, and we cap it to the 6th last symbol, which is sey by the standard, as per
   // TS 38.211, Section 6.4.1.4.1.
+#ifdef SRSRAN_USE_ZIG_MAC
+  unsigned starting_sym = 0;
+  if (du_cell_cfg.tdd_ul_dl_cfg_common.has_value()) {
+    const auto& tdd_cfg = du_cell_cfg.tdd_ul_dl_cfg_common.value();
+    starting_sym        = srsran_mac_zig_srs_start_symbol(du_cell_cfg.srs_cfg.max_nof_symbols.to_uint(),
+                                                 1,
+                                                 tdd_cfg.pattern1.nof_ul_symbols,
+                                                 tdd_cfg.pattern2.has_value() ? 1 : 0,
+                                                 tdd_cfg.pattern2.has_value() ? tdd_cfg.pattern2.value().nof_ul_symbols
+                                                                              : 0);
+  } else {
+    starting_sym = srsran_mac_zig_srs_start_symbol(
+        du_cell_cfg.srs_cfg.max_nof_symbols.to_uint(), 0, 0, 0, 0);
+  }
+#else
   unsigned starting_sym = NOF_OFDM_SYM_PER_SLOT_NORMAL_CP - du_cell_cfg.srs_cfg.max_nof_symbols.to_uint();
   if (du_cell_cfg.tdd_ul_dl_cfg_common.has_value()) {
     const auto& tdd_cfg = du_cell_cfg.tdd_ul_dl_cfg_common.value();
@@ -72,6 +90,7 @@ std::vector<du_srs_resource> srsran::srs_du::generate_cell_srs_list(const du_cel
   // Cap the starting symbol to the 6th last symbol of the slot (\c du_cell_cfg.srs_cfg.max_nof_symbols.max()), as per
   // TS 38.211, Section 6.4.1.4.1.
   starting_sym = std::max(starting_sym, NOF_OFDM_SYM_PER_SLOT_NORMAL_CP - du_cell_cfg.srs_cfg.max_nof_symbols.max());
+#endif
 
   // We use the counter to define the cell resource ID.
   unsigned srs_res_cnt = 0;

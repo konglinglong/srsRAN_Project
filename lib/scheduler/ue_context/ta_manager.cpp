@@ -21,6 +21,9 @@
  */
 
 #include "ta_manager.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include <numeric>
 
 using namespace srsran;
@@ -110,7 +113,13 @@ void ta_manager::slot_indication(slot_point current_sl)
     // The new Timing Advance Command is a value ranging from [0,...,63] as per TS 38.213, clause 4.2. Hence, we
     // need to subtract a value of 31 (as per equation in the same clause) to get the change in Timing Advance Command.
     const unsigned new_t_a = compute_new_t_a(compute_avg_n_ta_difference(tag_idx));
-    if (abs(static_cast<int>(new_t_a) - ta_cmd_offset_zero) >= ta_cfg.ta_cmd_offset_threshold) {
+    if (
+#ifdef SRSRAN_USE_ZIG_MAC
+        srsran_mac_zig_ta_threshold_reached(new_t_a, ta_cfg.ta_cmd_offset_threshold) != 0
+#else
+        abs(static_cast<int>(new_t_a) - ta_cmd_offset_zero) >= ta_cfg.ta_cmd_offset_threshold
+#endif
+    ) {
       // Send Timing Advance Command to UE.
       if (dl_lc_ch_mgr->handle_mac_ce_indication(
               {.ce_lcid    = lcid_dl_sch_t::TA_CMD,
@@ -139,6 +148,10 @@ void ta_manager::slot_indication(slot_point current_sl)
 
 int64_t ta_manager::compute_avg_n_ta_difference(unsigned tag_idx)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  span<const int64_t> samples = n_ta_reports[tag_idx].samples;
+  return srsran_mac_zig_ta_avg_n_ta_diff(samples.data(), static_cast<uint32_t>(samples.size()));
+#else
   // Adjust this threshold as needed.
   static const double num_std_deviations = 1.75;
 
@@ -174,13 +187,18 @@ int64_t ta_manager::compute_avg_n_ta_difference(unsigned tag_idx)
   }
 
   return sum_n_ta_difference / static_cast<int64_t>(count);
+#endif
 }
 
 unsigned ta_manager::compute_new_t_a(int64_t n_ta_diff)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  return srsran_mac_zig_ta_new_command(n_ta_diff, pow2(to_numerology_value(ul_scs)), ta_cfg.target);
+#else
   return static_cast<unsigned>(
       std::round(static_cast<float>(n_ta_diff * pow2(to_numerology_value(ul_scs))) / static_cast<float>(16U * 64) +
                  static_cast<float>(ta_cmd_offset_zero) - ta_cfg.target));
+#endif
 }
 
 void ta_manager::reset_measurements(unsigned tag_idx)

@@ -24,6 +24,24 @@ uint32_t srsran_mac_zig_ph_to_db_range(uint32_t ph, int32_t* out_min, int32_t* o
 uint32_t srsran_mac_zig_p_cmax_to_dbm_range(uint32_t p_cmax, int32_t* out_min, int32_t* out_max);
 uint32_t srsran_mac_zig_harq_max_pdu_len(uint32_t cell_nof_prbs, uint32_t nof_ports);
 
+
+int64_t  srsran_mac_zig_ta_avg_n_ta_diff(const int64_t* samples, uint32_t count);
+uint32_t srsran_mac_zig_ta_new_command(int64_t n_ta_diff, uint32_t scs_pow2, float target);
+uint32_t srsran_mac_zig_ta_threshold_reached(uint32_t new_t_a, int32_t threshold);
+uint32_t srsran_mac_zig_drx_in_on_duration(uint32_t slot_mod, uint32_t win_start, uint32_t win_stop, uint32_t period);
+uint32_t srsran_mac_zig_rnti_candidate(uint32_t counter, uint32_t range, uint32_t min_rnti);
+uint32_t srsran_mac_zig_nominal_rbg_size(uint32_t bwp_nof_prb, int is_config_1);
+uint32_t srsran_mac_zig_nof_rbgs(uint32_t crb_start, uint32_t crb_stop, uint32_t nominal_p);
+uint32_t srsran_mac_zig_rbg_size(uint32_t crb_start, uint32_t crb_stop, uint32_t nominal_p, uint32_t rbg_idx);
+uint32_t srsran_mac_zig_prb_to_rbg_idx(uint32_t prb_idx, uint32_t nominal_p, uint32_t first_rbg_size);
+uint32_t srsran_mac_zig_find_free_drb_lcid(const uint16_t* used, uint32_t count);
+uint32_t srsran_mac_zig_drx_long_cycle_enable(int ue_supported, int cell_has_drx, uint32_t cell_long_cycle_ms);
+uint32_t srsran_mac_zig_srs_start_symbol(uint32_t max_nof_symbols,
+                                         int      has_tdd,
+                                         uint32_t pattern1_ul_symbols,
+                                         int      has_pattern2,
+                                         uint32_t pattern2_ul_symbols);
+
 #ifdef __cplusplus
 }
 #endif

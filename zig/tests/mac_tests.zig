@@ -79,3 +79,43 @@ test "M8 MAC DL HARQ buffer length helper" {
     try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_harq_max_pdu_len(52, 0));
     try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_harq_max_pdu_len(52, 5));
 }
+
+test "M8 scheduler TA/DRX/RNTI/RBG helpers" {
+    try std.testing.expectEqual(@as(i64, 42), mac.srsran_mac_zig_ta_avg_n_ta_diff(&[_]i64{42}, 1));
+    try std.testing.expectEqual(@as(i64, 15), mac.srsran_mac_zig_ta_avg_n_ta_diff(&[_]i64{ 10, 20 }, 2));
+    try std.testing.expectEqual(@as(i64, 0), mac.srsran_mac_zig_ta_avg_n_ta_diff(null, 1));
+    const samples = [_]i64{ 3072, 4096, 12288, 3072, 2048 };
+    try std.testing.expectEqual(@as(i64, 3072), mac.srsran_mac_zig_ta_avg_n_ta_diff(&samples, samples.len));
+    try std.testing.expectEqual(@as(u32, 33), mac.srsran_mac_zig_ta_new_command(2048, 1, 0.0));
+    try std.testing.expectEqual(@as(u32, 31), mac.srsran_mac_zig_ta_new_command(0, 1, 0.0));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_ta_threshold_reached(33, 1));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_ta_threshold_reached(31, 1));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_ta_threshold_reached(0, 31));
+
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_drx_in_on_duration(5, 0, 10, 20));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_drx_in_on_duration(19, 0, 10, 20));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_drx_in_on_duration(1, 15, 22, 20));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_rnti_candidate(0, 10, 1));
+    try std.testing.expectEqual(@as(u32, 2), mac.srsran_mac_zig_rnti_candidate(11, 10, 1));
+
+    try std.testing.expectEqual(@as(u32, 2), mac.srsran_mac_zig_nominal_rbg_size(36, 1));
+    try std.testing.expectEqual(@as(u32, 4), mac.srsran_mac_zig_nominal_rbg_size(36, 0));
+    try std.testing.expectEqual(@as(u32, 8), mac.srsran_mac_zig_nominal_rbg_size(72, 0));
+    try std.testing.expectEqual(@as(u32, 16), mac.srsran_mac_zig_nominal_rbg_size(144, 0));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_nominal_rbg_size(0, 1));
+    try std.testing.expectEqual(@as(u32, 7), mac.srsran_mac_zig_nof_rbgs(3, 27, 4));
+    try std.testing.expectEqual(@as(u32, 4), mac.srsran_mac_zig_rbg_size(0, 10, 4, 0));
+    try std.testing.expectEqual(@as(u32, 2), mac.srsran_mac_zig_rbg_size(0, 10, 4, 2));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_rbg_size(0, 10, 4, 3));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_prb_to_rbg_idx(0, 4, 4));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_prb_to_rbg_idx(4, 4, 4));
+
+    try std.testing.expectEqual(@as(u32, 4), mac.srsran_mac_zig_find_free_drb_lcid(null, 0));
+    try std.testing.expectEqual(@as(u32, 6), mac.srsran_mac_zig_find_free_drb_lcid(&[_]u16{ 4, 5, 7 }, 3));
+    try std.testing.expectEqual(@as(u32, 0xffffffff), mac.srsran_mac_zig_find_free_drb_lcid(&[_]u16{ 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32 }, 29));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_drx_long_cycle_enable(1, 1, 60));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_drx_long_cycle_enable(1, 1, 0));
+    try std.testing.expectEqual(@as(u32, 10), mac.srsran_mac_zig_srs_start_symbol(2, 1, 4, 0, 0));
+    try std.testing.expectEqual(@as(u32, 12), mac.srsran_mac_zig_srs_start_symbol(2, 0, 0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 8), mac.srsran_mac_zig_srs_start_symbol(2, 1, 8, 1, 7));
+}

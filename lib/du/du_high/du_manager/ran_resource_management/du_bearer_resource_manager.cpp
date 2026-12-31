@@ -21,6 +21,9 @@
  */
 
 #include "du_bearer_resource_manager.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/mac/config/mac_config_helpers.h"
 #include "srsran/rlc/rlc_srb_config_factory.h"
 
@@ -30,6 +33,18 @@ using namespace srs_du;
 /// \brief Finds an unused LCID for DRBs given a list of UE configured RLC bearers.
 static lcid_t find_empty_lcid(const slotted_id_vector<drb_id_t, du_ue_drb_config>& drbs)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  uint16_t used_lcids[MAX_NOF_DRBS];
+  unsigned count = 0;
+  for (const auto& drb : drbs) {
+    used_lcids[count++] = static_cast<uint16_t>(drb.lcid);
+  }
+  const uint32_t lcid = srsran_mac_zig_find_free_drb_lcid(used_lcids, count);
+  if (lcid == 0xffffffffU) {
+    return INVALID_LCID;
+  }
+  return uint_to_lcid(static_cast<unsigned>(lcid));
+#else
   static_vector<lcid_t, MAX_NOF_DRBS> used_lcids;
   for (const auto& drb : drbs) {
     used_lcids.push_back(drb.lcid);
@@ -49,6 +64,7 @@ static lcid_t find_empty_lcid(const slotted_id_vector<drb_id_t, du_ue_drb_config
     return INVALID_LCID;
   }
   return lcid;
+#endif
 }
 
 static error_type<std::string> validate_drb_setup_request(const f1ap_drb_to_setup&                             drb,

@@ -35,3 +35,8 @@ target_link_libraries(
         srsran_du_config_validators
         mac_configuration_helpers
         sched_config)
+
+if (ENABLE_ZIG_MAC)
+    target_compile_definitions(du_resource_manager PRIVATE SRSRAN_USE_ZIG_MAC)
+    target_link_libraries(du_resource_manager srsran_mac_zig)
+endif()
