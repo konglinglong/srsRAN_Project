@@ -66,7 +66,7 @@
 - 用脚本自动抽取 C++ lookup 表/常量到 Zig，并保存输入 hash；
 - 优先复用既有 C++ 测试套件，不必要为每个 helper 新建 C++ 测试可执行文件；
 - 对数值/表/位图/解析器采用随机差分测试（Zig vs fallback）；
-- 将 `zig/ran/root.zig`、`zig/mac/root.zig` 按域拆分，公共逻辑放入共享 Zig 模块（参考 `zig/ran/tbs.zig`），避免重复表与链接顺序问题；
+- 将 `zig/ran/root.zig`、`zig/mac/root.zig` 按域拆分，公共逻辑放入共享 Zig 模块（参考 `zig/shared/tbs.zig`），避免重复表与链接顺序问题；
 - C ABI 结构体加入 `sizeof/offsetof` 静态检查，防止字段顺序/对齐/shadow 回归；
 - 文档证据按批次汇总，避免每微切片更新 6 份文档。
 

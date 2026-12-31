@@ -1485,3 +1485,30 @@ Zig test declarations: 213 tests
      three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 53.3 Mbps;
      PUSCH crc=OK 12283 crc=KO 0; binary sha256 1c21d5d8...
    Dual B210 stability intentionally not run for this intermediate iteration (policy).
+79. Slice e4a4c7a (M11 P0 engineering foundation: domain split + shared module + ABI/table/batch tooling)
+   zig fmt --check build.zig zig: exit 0
+   ./scripts/zig-fast.sh build test-fast (Debug, --summary all): exit 0
+   ./scripts/zig-fast.sh build test-fast -Dtest-optimize=ReleaseSafe (--summary all): exit 0
+   Zig test declarations: 289/289 (apps groups 29, apps exports 57; config +1; up +3; ran +34 incl ABI layout; mac +20 incl ABI layout)
+   ./scripts/zig-fast.sh build test: 196/196 CTest passed (exit 0; includes zig_abi_layout_smoke compile+run)
+   zig/ran/root.zig 6453 -> 413 lines facade + 19 domain modules; zig/mac/root.zig 1572 -> 120 lines facade + 3 domain modules; 387/110 re-exports
+   zig/ran/tbs.zig -> zig/shared/tbs.zig (shared pure module, no exports); zig/shared/README.md added
+   python3 scripts/zig_table_tool.py verify --manifest docs/migration/M11_TABLE_FINGERPRINTS.json:
+     OK buffer_size_levels_5bit count=32 sha256=b668945c006fd3253853606072576109888155497574265ba6ef023ba550e9b8
+     OK buffer_size_levels_8bit count=255 sha256=37c5200daaa1a397a131ec2de53501370774a2cfb07def99e009d790b50196c2
+   python3 scripts/zig_table_tool.py extract --cpp lib/mac/mac_ul/ul_bsr.cpp --symbol buffer_size_levels_5bit --emit-zig: exit 0 (Zig array snippet emitted)
+   docs/migration/M11_BATCH_TEMPLATE.md + scripts/m11_archive_evidence.py added and P0 evidence archived to results_zmq/m11_p0/ with archive_manifest.json
+   M11 CTest (Zig ON): 305/305 passed (results_zmq/m11_p0/m11_ctest.log)
+   psup_packing_test: 6/6 passed (results_zmq/m11_p0/m11_psup_tests.log)
+   C++ fallback (all ENABLE_ZIG_*=OFF): affected targets + gnb exit 0; fallback CTest 151/151 passed (results_zmq/m11_p0/fallback_ctest.log)
+   No C++ source deleted or moved to header: .cpp count stays 1143; direct gnb C++ objects stay 1061.
+   Direct gnb build exit 0 (1061 C++ objects, 192 archives); gNB sha256
+     5239a1e93f8f35352c37438f298cf22169c7f024506940bc7f3d5a0243188916
+   ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu: exit 0
+   ./scripts/zig-fast.sh build -Dcmake=false (native restore): exit 0
+   Config matrix (direct gnb vs fallback gnb): 32/32 identical
+     results_zmq/m11_p0/config_matrix.txt
+   ZeroMQ smoke (results_zmq/m11_p0/zmq/): RACH/RRC/PDU Session 10.45.1.2/RRC reconfiguration;
+     three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 52.2 Mbps;
+     PUSCH crc=OK 12159 crc=KO 0; binary sha256 5239a1e9...
+   Dual B210 stability intentionally not run for this intermediate iteration (policy).

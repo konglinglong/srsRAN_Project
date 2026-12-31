@@ -1,0 +1,22 @@
+{
+  "tables": [
+    {
+      "count": 32,
+      "cpp_source": "lib/mac/mac_ul/ul_bsr.cpp",
+      "cpp_symbol": "buffer_size_levels_5bit",
+      "name": "buffer_size_levels_5bit",
+      "sha256": "b668945c006fd3253853606072576109888155497574265ba6ef023ba550e9b8",
+      "zig_source": "zig/mac/mac_common.zig",
+      "zig_symbol": "buffer_size_levels_5bit"
+    },
+    {
+      "count": 255,
+      "cpp_source": "lib/mac/mac_ul/ul_bsr.cpp",
+      "cpp_symbol": "buffer_size_levels_8bit",
+      "name": "buffer_size_levels_8bit",
+      "sha256": "37c5200daaa1a397a131ec2de53501370774a2cfb07def99e009d790b50196c2",
+      "zig_source": "zig/mac/mac_common.zig",
+      "zig_symbol": "buffer_size_levels_8bit"
+    }
+  ]
+}
