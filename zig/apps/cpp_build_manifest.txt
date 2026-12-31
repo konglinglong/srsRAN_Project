@@ -1074,7 +1074,6 @@ SRC lib/ran/libsrsran_ran.a lib/ran/resource_allocation/vrb_to_prb.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/sch/sch_segmentation.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/srs/srs_information.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/ssb/ssb_freq_position_generator.cpp 62
-SRC lib/ran/libsrsran_ran.a lib/ran/ssb/ssb_gscn.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/tdd_ul_dl_config.cpp 62
 SRC lib/ran/libsrsran_ran.a lib/ran/drx_config.cpp 62
 SRC lib/srsvec/libsrsvec.a lib/srsvec/accumulate.cpp 67
