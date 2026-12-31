@@ -293,3 +293,25 @@ test "M11 scheduler PDSCH default time allocation A" {
     try std.testing.expectEqual(@as(c_int, 16), mac.srsran_mac_zig_pdsch_default_time_allocation_A_table_get(0, 2, &table, table.len));
     try std.testing.expectEqual(@as(u32, 12), table[0].length);
 }
+
+test "M11 scheduler PUSCH default time allocation A" {
+    var out: mac.PuschTdAllocZig = undefined;
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pusch_default_time_allocation_A_get(0, 0, 0, &out));
+    try std.testing.expectEqual(@as(u32, 1), out.k2);
+    try std.testing.expectEqual(@as(u32, 0), out.start);
+    try std.testing.expectEqual(@as(u32, 14), out.length);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pusch_default_time_allocation_A_get(0, 10, 2, &out));
+    try std.testing.expectEqual(@as(u32, 4), out.k2);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pusch_default_time_allocation_A_get(1, 10, 3, &out));
+    try std.testing.expectEqual(@as(u32, 5), out.k2);
+    try std.testing.expectEqual(@as(u32, 0), out.start);
+    try std.testing.expectEqual(@as(u32, 6), out.length);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pusch_default_time_allocation_A_get(0, 13, 1, &out));
+    try std.testing.expectEqual(@as(u32, 8), out.start);
+    try std.testing.expectEqual(@as(u32, 6), out.length);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pusch_default_time_allocation_A_get(0, 16, 0, &out));
+    try std.testing.expectEqual(@as(u32, 0), out.length);
+    var table: [16]mac.PuschTdAllocZig = undefined;
+    try std.testing.expectEqual(@as(c_int, 16), mac.srsran_mac_zig_pusch_default_time_allocation_A_table_get(0, 0, &table, table.len));
+    try std.testing.expectEqual(@as(u32, 1), table[0].k2);
+}

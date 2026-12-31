@@ -949,3 +949,92 @@ pub export fn srsran_mac_zig_pdsch_default_time_allocation_A_table_get(
     }
     return 16;
 }
+
+pub const PuschTdAllocZig = extern struct {
+    k2: u32,
+    map_type: u32,
+    start: u32,
+    length: u32,
+};
+
+const PuschTdAllocEntry = struct {
+    k2: u32,
+    map_type: u32,
+    start: u32,
+    length: u32,
+};
+
+const pusch_default_A_normal_cp = [_]PuschTdAllocEntry{
+    .{ .k2 = 0, .map_type = 0, .start = 0, .length = 14 },
+    .{ .k2 = 0, .map_type = 0, .start = 0, .length = 12 },
+    .{ .k2 = 0, .map_type = 0, .start = 0, .length = 10 },
+    .{ .k2 = 0, .map_type = 1, .start = 2, .length = 10 },
+    .{ .k2 = 0, .map_type = 1, .start = 4, .length = 10 },
+    .{ .k2 = 0, .map_type = 1, .start = 4, .length = 8 },
+    .{ .k2 = 0, .map_type = 1, .start = 4, .length = 6 },
+    .{ .k2 = 1, .map_type = 0, .start = 0, .length = 14 },
+    .{ .k2 = 1, .map_type = 0, .start = 0, .length = 12 },
+    .{ .k2 = 1, .map_type = 0, .start = 0, .length = 10 },
+    .{ .k2 = 2, .map_type = 0, .start = 0, .length = 14 },
+    .{ .k2 = 2, .map_type = 0, .start = 0, .length = 12 },
+    .{ .k2 = 2, .map_type = 0, .start = 0, .length = 10 },
+    .{ .k2 = 0, .map_type = 1, .start = 8, .length = 6 },
+    .{ .k2 = 3, .map_type = 0, .start = 0, .length = 14 },
+    .{ .k2 = 3, .map_type = 0, .start = 0, .length = 10 },
+};
+
+const pusch_default_A_extended_cp = [_]PuschTdAllocEntry{
+    .{ .k2 = 0, .map_type = 0, .start = 0, .length = 8 },
+    .{ .k2 = 0, .map_type = 0, .start = 0, .length = 12 },
+    .{ .k2 = 0, .map_type = 0, .start = 0, .length = 10 },
+    .{ .k2 = 0, .map_type = 1, .start = 2, .length = 10 },
+    .{ .k2 = 0, .map_type = 1, .start = 4, .length = 4 },
+    .{ .k2 = 0, .map_type = 1, .start = 4, .length = 8 },
+    .{ .k2 = 0, .map_type = 1, .start = 4, .length = 6 },
+    .{ .k2 = 1, .map_type = 0, .start = 0, .length = 8 },
+    .{ .k2 = 1, .map_type = 0, .start = 0, .length = 12 },
+    .{ .k2 = 1, .map_type = 0, .start = 0, .length = 10 },
+    .{ .k2 = 2, .map_type = 0, .start = 0, .length = 6 },
+    .{ .k2 = 2, .map_type = 0, .start = 0, .length = 12 },
+    .{ .k2 = 2, .map_type = 0, .start = 0, .length = 10 },
+    .{ .k2 = 0, .map_type = 1, .start = 8, .length = 4 },
+    .{ .k2 = 3, .map_type = 0, .start = 0, .length = 8 },
+    .{ .k2 = 3, .map_type = 0, .start = 0, .length = 10 },
+};
+
+fn puschDefaultAEntry(cp: u32, scs: u32, row_index: u32) PuschTdAllocEntry {
+    if (row_index >= 16 or scs >= 4) return .{ .k2 = 0, .map_type = 0, .start = 0, .length = 0 };
+    const base = if (cp == 0) &pusch_default_A_normal_cp else &pusch_default_A_extended_cp;
+    var e = base[row_index];
+    const j = [_]u32{ 1, 1, 2, 3 };
+    e.k2 += j[scs];
+    return e;
+}
+
+pub export fn srsran_mac_zig_pusch_default_time_allocation_A_get(
+    cp: u32,
+    row_index: u32,
+    scs: u32,
+    out_opt: ?*PuschTdAllocZig,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 1;
+    const e = puschDefaultAEntry(cp, scs, row_index);
+    out.* = .{ .k2 = e.k2, .map_type = e.map_type, .start = e.start, .length = e.length };
+    return 0;
+}
+
+pub export fn srsran_mac_zig_pusch_default_time_allocation_A_table_get(
+    cp: u32,
+    scs: u32,
+    out_opt: ?[*]PuschTdAllocZig,
+    out_cap: u32,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 0;
+    if (out_cap < 16) return 0;
+    var i: u32 = 0;
+    while (i < 16) : (i += 1) {
+        const e = puschDefaultAEntry(cp, scs, i);
+        out[i] = .{ .k2 = e.k2, .map_type = e.map_type, .start = e.start, .length = e.length };
+    }
+    return 16;
+}

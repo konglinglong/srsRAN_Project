@@ -161,6 +161,22 @@ int srsran_mac_zig_pdsch_default_time_allocation_A_table_get(uint32_t cp,
                                                                struct srsran_mac_zig_pdsch_td_alloc* out,
                                                                uint32_t out_cap);
 
+/* TS38.214 PUSCH default time-domain allocation A tables. */
+struct srsran_mac_zig_pusch_td_alloc {
+    uint32_t k2;
+    uint32_t map_type;
+    uint32_t start;
+    uint32_t length;
+};
+int srsran_mac_zig_pusch_default_time_allocation_A_get(uint32_t cp,
+                                                         uint32_t row_index,
+                                                         uint32_t scs,
+                                                         struct srsran_mac_zig_pusch_td_alloc* out);
+int srsran_mac_zig_pusch_default_time_allocation_A_table_get(uint32_t cp,
+                                                               uint32_t scs,
+                                                               struct srsran_mac_zig_pusch_td_alloc* out,
+                                                               uint32_t out_cap);
+
 #ifdef __cplusplus
 }
 #endif

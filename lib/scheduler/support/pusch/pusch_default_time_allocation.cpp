@@ -22,9 +22,15 @@
 
 #include "pusch_default_time_allocation.h"
 #include "srsran/scheduler/config/serving_cell_config.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#include "srsran/support/srsran_assert.h"
+#include <array>
+#endif
 
 using namespace srsran;
 
+#ifndef SRSRAN_USE_ZIG_MAC
 /// Reserved default PUSCH time-domain allocation. It indicates the configuration is invalid.
 static constexpr pusch_time_domain_resource_allocation PUSCH_DEFAULT_TIME_ALLOCATION_RESERVED = {};
 
@@ -44,6 +50,49 @@ static constexpr unsigned pusch_default_time_allocation_default_A_get_j(subcarri
   return values[numerology];
 }
 
+#endif
+
+#ifdef SRSRAN_USE_ZIG_MAC
+namespace {
+pusch_time_domain_resource_allocation puschTdFromZig(const srsran_mac_zig_pusch_td_alloc& z)
+{
+  return {z.k2,
+          static_cast<sch_mapping_type>(z.map_type),
+          ofdm_symbol_range::start_and_len(z.start, z.length)};
+}
+
+std::array<std::array<pusch_time_domain_resource_allocation, 16>, 4>
+makePuschDefaultATable(cyclic_prefix cp)
+{
+  std::array<std::array<pusch_time_domain_resource_allocation, 16>, 4> result{};
+  for (unsigned scs_idx = 0; scs_idx != 4; ++scs_idx) {
+    std::array<srsran_mac_zig_pusch_td_alloc, 16> zig_table{};
+    const int count = srsran_mac_zig_pusch_default_time_allocation_A_table_get(
+        static_cast<uint32_t>(cp.value), scs_idx, zig_table.data(), zig_table.size());
+    srsran_assert(count == 16, "Invalid PUSCH default A table (count {}).", count);
+    for (unsigned i = 0; i != 16; ++i) {
+      result[scs_idx][i] = puschTdFromZig(zig_table[i]);
+    }
+  }
+  return result;
+}
+
+const std::array<std::array<pusch_time_domain_resource_allocation, 16>, 4> pusch_default_A_normal_cp =
+    makePuschDefaultATable(cyclic_prefix::NORMAL);
+const std::array<std::array<pusch_time_domain_resource_allocation, 16>, 4> pusch_default_A_extended_cp =
+    makePuschDefaultATable(cyclic_prefix::EXTENDED);
+} // namespace
+
+span<const pusch_time_domain_resource_allocation>
+srsran::pusch_default_time_allocations_default_A_table(cyclic_prefix cp, subcarrier_spacing scs)
+{
+  const unsigned scs_idx = to_numerology_value(scs);
+  if (scs_idx >= 4) {
+    return {};
+  }
+  return (cp == cyclic_prefix::NORMAL ? pusch_default_A_normal_cp : pusch_default_A_extended_cp)[scs_idx];
+}
+#else
 span<const pusch_time_domain_resource_allocation>
 srsran::pusch_default_time_allocations_default_A_table(cyclic_prefix cp, subcarrier_spacing scs)
 {
@@ -112,14 +161,26 @@ srsran::pusch_default_time_allocations_default_A_table(cyclic_prefix cp, subcarr
   return (cp == cyclic_prefix::NORMAL ? table_normal_cp : table_extended_cp)[to_numerology_value(scs)];
 }
 
+#endif
+
 pusch_time_domain_resource_allocation
 srsran::pusch_default_time_allocation_default_A_get(cyclic_prefix cp, unsigned row_index, subcarrier_spacing scs)
 {
+#ifdef SRSRAN_USE_ZIG_MAC
+  srsran_mac_zig_pusch_td_alloc zig_result{};
+  const int rc = srsran_mac_zig_pusch_default_time_allocation_A_get(
+      static_cast<uint32_t>(cp.value), row_index, to_numerology_value(scs), &zig_result);
+  srsran_assert(rc == 0, "Invalid PUSCH default time allocation lookup (error code {}).", rc);
+  return {zig_result.k2,
+          static_cast<sch_mapping_type>(zig_result.map_type),
+          ofdm_symbol_range::start_and_len(zig_result.start, zig_result.length)};
+#else
   span<const pusch_time_domain_resource_allocation> table = pusch_default_time_allocations_default_A_table(cp, scs);
   if (row_index >= table.size()) {
     return PUSCH_DEFAULT_TIME_ALLOCATION_RESERVED;
   }
   return table[row_index];
+#endif
 }
 
 span<const pusch_time_domain_resource_allocation>
