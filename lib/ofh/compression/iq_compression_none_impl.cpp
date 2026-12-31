@@ -98,9 +98,9 @@ void iq_compression_none_impl::decompress(span<cbf16_t>                output,
 void iq_compression_none_impl::log_post_quantization_rms(span<const int16_t> samples)
 {
   if (SRSRAN_UNLIKELY(logger.debug.enabled() && !samples.empty())) {
-    // Calculate and print RMS of quantized samples.
-    float sum_squares = srsvec::dot_prod(samples, samples, 0);
-    float rms         = std::sqrt(sum_squares / samples.size());
+    // Calculate and print RMS of quantized samples. Accumulate in 64-bit to avoid signed overflow.
+    int64_t sum_squares = srsvec::dot_prod(samples, samples, int64_t{0});
+    float   rms         = std::sqrt(static_cast<float>(sum_squares) / samples.size());
     if (std::isnormal(rms)) {
       logger.debug("Quantized IQ samples RMS value of '{}'", rms);
     }

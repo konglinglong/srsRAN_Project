@@ -40,9 +40,9 @@ void iq_compression_bfp_impl::quantize_input(span<int16_t> out, span<const bf16_
   q.to_fixed_point(out, in, iq_scaling);
 
   if (SRSRAN_UNLIKELY(logger.debug.enabled() && !out.empty())) {
-    // Calculate and print RMS of quantized samples.
-    float sum_squares = srsvec::dot_prod(out, out, 0);
-    float rms         = std::sqrt(sum_squares / out.size());
+    // Calculate and print RMS of quantized samples. Accumulate in 64-bit to avoid signed overflow.
+    int64_t sum_squares = srsvec::dot_prod(out, out, int64_t{0});
+    float   rms         = std::sqrt(static_cast<float>(sum_squares) / out.size());
     if (std::isnormal(rms)) {
       logger.debug("Quantized IQ samples RMS value of '{}'", rms);
     }

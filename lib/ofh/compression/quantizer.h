@@ -122,11 +122,16 @@ public:
     srsvec::convert(z, x, scale);
   }
 
-  /// Sign extends the input value.
+  /// Sign extends the input value without relying on shifting negative values.
   int16_t sign_extend(int16_t value) const
   {
-    int16_t shifted = value << nbits_shift_sign;
-    return shifted >> nbits_shift_sign;
+    const uint32_t mask      = (1U << bit_width) - 1U;
+    const uint32_t sign_mask = 1U << (bit_width - 1U);
+    uint32_t       masked    = static_cast<uint16_t>(value) & mask;
+    if ((masked & sign_mask) != 0U) {
+      masked |= ~mask;
+    }
+    return static_cast<int16_t>(static_cast<int32_t>(masked));
   }
 
 private:
