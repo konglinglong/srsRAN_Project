@@ -277,3 +277,63 @@ pub export fn srsran_up_zig_rlc_am_is_tx_window_full(
     if (max_window != 0 and srsran_up_zig_rlc_am_tx_mod_base(tx_next, tx_next_ack, mod) > max_window) return 1;
     return 0;
 }
+
+// M7 SDAP mapping decisions.
+pub export fn srsran_up_zig_sdap_add_mapping_action(qfi_mapped: c_int, drb_mapped: c_int) callconv(.c) u32 {
+    if (qfi_mapped != 0) return 1;
+    if (drb_mapped != 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_up_zig_sdap_handle_sdu_action(tx_mapping_exists: c_int) callconv(.c) u32 {
+    return if (tx_mapping_exists != 0) 1 else 0;
+}
+
+// M7 GTP-U header/validation helpers.
+pub export fn srsran_up_zig_gtpu_flags_valid(version: u32, protocol_type: u32, n_pdu: c_int) callconv(.c) u32 {
+    return if (version == 1 and protocol_type == 1 and n_pdu == 0) 1 else 0;
+}
+
+pub export fn srsran_up_zig_gtpu_msg_type_valid(msg_type: u32) callconv(.c) u32 {
+    return switch (msg_type) {
+        255, 1, 2, 26, 254 => 1, // data, echo req/resp, error ind, end marker
+        else => 0,
+    };
+}
+
+pub export fn srsran_up_zig_gtpu_get_length(
+    sdu_len: u32,
+    has_optional_hdr: c_int,
+    ext_count: u32,
+    ext_container_bytes: u32,
+) callconv(.c) u32 {
+    var len = sdu_len;
+    if (has_optional_hdr != 0) len += 4;
+    len += ext_count * 2 + ext_container_bytes;
+    return len;
+}
+
+pub export fn srsran_up_zig_gtpu_ext_comprehension_check(ext_type: u32) callconv(.c) u32 {
+    return switch (ext_type) {
+        0, 0x84, 0x85, 0xc0 => 1,
+        0x01, 0x02, 0xc1, 0xc2, 0xc3 => 0,
+        else => blk: {
+            const comp: u32 = ext_type >> 6;
+            break :blk if (comp < 2) 1 else 0;
+        },
+    };
+}
+
+// M7 NR-U helpers.
+pub export fn srsran_up_zig_nru_get_pdu_type(first_byte: u8) callconv(.c) u32 {
+    return @as(u32, first_byte >> 4);
+}
+
+pub export fn srsran_up_zig_nru_pdu_length_valid(pdu_len: usize) callconv(.c) u32 {
+    if (pdu_len == 0) return 0;
+    return if ((pdu_len + 2) % 4 == 0) 1 else 0;
+}
+
+pub export fn srsran_up_zig_nru_pdu_type_matches(actual_type: u32, expected_type: u32) callconv(.c) u32 {
+    return if (actual_type == expected_type) 1 else 0;
+}

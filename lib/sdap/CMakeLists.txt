@@ -22,3 +22,8 @@ set(SOURCES sdap_factory.cpp)
 
 add_library(srsran_sdap STATIC ${SOURCES})
 target_link_libraries(srsran_sdap)
+
+if (ENABLE_ZIG_UP)
+    target_compile_definitions(srsran_sdap PRIVATE SRSRAN_USE_ZIG_UP)
+    target_link_libraries(srsran_sdap srsran_up_zig)
+endif()

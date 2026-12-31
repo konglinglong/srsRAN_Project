@@ -21,6 +21,9 @@
  */
 
 #include "srsran/nru/nru_packing.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "srsran/support/bit_encoding.h"
 
 using namespace srsran;
@@ -42,8 +45,12 @@ using namespace srsran;
 nru_pdu_type nru_packing::get_pdu_type(byte_buffer_view container)
 {
   srsran_assert(!container.empty(), "Cannot get PDU type of empty PDU");
-  uint8_t field_value = container[0] >> 4;
-  return uint_to_nru_pdu_type(field_value);
+  uint8_t field_value = container[0];
+#ifdef SRSRAN_USE_ZIG_UP
+  return uint_to_nru_pdu_type(static_cast<uint8_t>(srsran_up_zig_nru_get_pdu_type(field_value)));
+#else
+  return uint_to_nru_pdu_type(field_value >> 4);
+#endif
 }
 
 bool nru_packing::unpack(nru_dl_user_data& dl_user_data, byte_buffer_view container) const
@@ -53,7 +60,13 @@ bool nru_packing::unpack(nru_dl_user_data& dl_user_data, byte_buffer_view contai
     return false;
   }
 
-  if ((container.length() + 2) % 4 != 0) {
+  if (
+#ifdef SRSRAN_USE_ZIG_UP
+      srsran_up_zig_nru_pdu_length_valid(container.length()) == 0
+#else
+      (container.length() + 2) % 4 != 0
+#endif
+  ) {
     logger.error("Failed to unpack DL user data: pdu_len={} != n*4-2", container.length());
     return false;
   }
@@ -63,7 +76,13 @@ bool nru_packing::unpack(nru_dl_user_data& dl_user_data, byte_buffer_view contai
   // PDU Type
   uint8_t pdu_type = {};
   VERIFY_READ(decoder.unpack(pdu_type, 4));
-  if (uint_to_nru_pdu_type(pdu_type) != nru_pdu_type::dl_user_data) {
+  if (
+#ifdef SRSRAN_USE_ZIG_UP
+      srsran_up_zig_nru_pdu_type_matches(pdu_type, static_cast<uint8_t>(nru_pdu_type::dl_user_data)) == 0
+#else
+      uint_to_nru_pdu_type(pdu_type) != nru_pdu_type::dl_user_data
+#endif
+  ) {
     logger.error("Failed to unpack DL user data: Invalid pdu_type={}", uint_to_nru_pdu_type(pdu_type));
     return false;
   }
@@ -229,7 +248,13 @@ bool nru_packing::unpack(nru_dl_data_delivery_status& dl_data_delivery_status, b
     return false;
   }
 
-  if ((container.length() + 2) % 4 != 0) {
+  if (
+#ifdef SRSRAN_USE_ZIG_UP
+      srsran_up_zig_nru_pdu_length_valid(container.length()) == 0
+#else
+      (container.length() + 2) % 4 != 0
+#endif
+  ) {
     logger.error("Failed to unpack DL data delivery status: pdu_len={} != n*4-2", container.length());
     return false;
   }
@@ -239,7 +264,13 @@ bool nru_packing::unpack(nru_dl_data_delivery_status& dl_data_delivery_status, b
   // PDU Type
   uint8_t pdu_type = {};
   VERIFY_READ(decoder.unpack(pdu_type, 4));
-  if (uint_to_nru_pdu_type(pdu_type) != nru_pdu_type::dl_data_delivery_status) {
+  if (
+#ifdef SRSRAN_USE_ZIG_UP
+      srsran_up_zig_nru_pdu_type_matches(pdu_type, static_cast<uint8_t>(nru_pdu_type::dl_data_delivery_status)) == 0
+#else
+      uint_to_nru_pdu_type(pdu_type) != nru_pdu_type::dl_data_delivery_status
+#endif
+  ) {
     logger.error("Failed to unpack DL data delivery status: Invalid pdu_type={}", uint_to_nru_pdu_type(pdu_type));
     return false;
   }

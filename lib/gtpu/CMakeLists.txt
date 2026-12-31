@@ -29,3 +29,8 @@ set(SOURCES gtpu_tunnel_ngu_factory.cpp
 
 add_library(srsran_gtpu STATIC ${SOURCES})
 target_link_libraries(srsran_gtpu srsran_nru srsran_psup srsran_support srsran_gateway)
+
+if (ENABLE_ZIG_UP)
+    target_compile_definitions(srsran_gtpu PRIVATE SRSRAN_USE_ZIG_UP)
+    target_link_libraries(srsran_gtpu srsran_up_zig)
+endif()

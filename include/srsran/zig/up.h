@@ -81,6 +81,19 @@ uint32_t srsran_up_zig_rlc_am_is_tx_window_full(int      tx_window_full,
                                                 uint32_t tx_next_ack,
                                                 uint32_t mod);
 
+
+/* M7 SDAP / GTP-U / NR-U helpers. */
+uint32_t srsran_up_zig_sdap_add_mapping_action(int qfi_mapped, int drb_mapped);
+uint32_t srsran_up_zig_sdap_handle_sdu_action(int tx_mapping_exists);
+uint32_t srsran_up_zig_gtpu_flags_valid(uint32_t version, uint32_t protocol_type, int n_pdu);
+uint32_t srsran_up_zig_gtpu_msg_type_valid(uint32_t msg_type);
+uint32_t srsran_up_zig_gtpu_get_length(
+    uint32_t sdu_len, int has_optional_hdr, uint32_t ext_count, uint32_t ext_container_bytes);
+uint32_t srsran_up_zig_gtpu_ext_comprehension_check(uint32_t ext_type);
+uint32_t srsran_up_zig_nru_get_pdu_type(uint8_t first_byte);
+uint32_t srsran_up_zig_nru_pdu_length_valid(size_t pdu_len);
+uint32_t srsran_up_zig_nru_pdu_type_matches(uint32_t actual_type, uint32_t expected_type);
+
 #ifdef __cplusplus
 }
 #endif

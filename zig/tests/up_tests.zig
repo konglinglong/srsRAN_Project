@@ -39,3 +39,33 @@ test "M7 UP RLC helpers" {
     try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_rlc_am_is_tx_window_full(1, 0, 0, 0, 64));
     try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_rlc_am_is_tx_window_full(0, 5, 0, 2, 64));
 }
+
+test "M7 UP SDAP/GTPU/NRU helpers" {
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_sdap_add_mapping_action(0, 0));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_sdap_add_mapping_action(1, 0));
+    try std.testing.expectEqual(@as(u32, 2), up.srsran_up_zig_sdap_add_mapping_action(0, 1));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_sdap_handle_sdu_action(1));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_sdap_handle_sdu_action(0));
+
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_gtpu_flags_valid(1, 1, 0));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_flags_valid(2, 1, 0));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_flags_valid(1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_flags_valid(1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_gtpu_msg_type_valid(255));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_gtpu_msg_type_valid(26));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_msg_type_valid(31));
+    try std.testing.expectEqual(@as(u32, 108), up.srsran_up_zig_gtpu_get_length(100, 0, 2, 4));
+    try std.testing.expectEqual(@as(u32, 104), up.srsran_up_zig_gtpu_get_length(100, 1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_gtpu_ext_comprehension_check(0));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_gtpu_ext_comprehension_check(0x84));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_ext_comprehension_check(0x81));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_ext_comprehension_check(0xc1));
+
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_nru_get_pdu_type(0x00));
+    try std.testing.expectEqual(@as(u32, 2), up.srsran_up_zig_nru_get_pdu_type(0x20));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_nru_pdu_length_valid(2));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_nru_pdu_length_valid(3));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_nru_pdu_length_valid(0));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_nru_pdu_type_matches(0, 0));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_nru_pdu_type_matches(1, 0));
+}

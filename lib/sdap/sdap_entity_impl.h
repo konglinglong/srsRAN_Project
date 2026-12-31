@@ -27,6 +27,9 @@
 #include "sdap_session_logger.h"
 #include "srsran/sdap/sdap.h"
 #include "srsran/support/timers.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include <unordered_map>
 
 namespace srsran {
@@ -54,7 +57,11 @@ public:
   void handle_sdu(byte_buffer sdu, qos_flow_id_t qos_flow_id) final
   {
     auto tx_it = tx_map.find(qos_flow_id);
+#ifdef SRSRAN_USE_ZIG_UP
+    if (srsran_up_zig_sdap_handle_sdu_action(tx_it != tx_map.end() ? 1 : 0) == 0) {
+#else
     if (tx_it == tx_map.end()) {
+#endif
       logger.log_warning("No mapping for SDU with {}", qos_flow_id);
       return;
     }
@@ -68,11 +75,23 @@ public:
   {
     logger.log_info("Mapping {} {} {}", qfi, drb_id, sdap_cfg);
     // check preconditions
+#ifdef SRSRAN_USE_ZIG_UP
+    const uint32_t precheck = srsran_up_zig_sdap_add_mapping_action(
+        is_mapped(qfi) ? 1 : 0, rx_map.find(drb_id) != rx_map.end() ? 1 : 0);
+    if (precheck == 1) {
+#else
     if (is_mapped(qfi)) {
+#endif
       logger.log_error("Cannot overwrite existing DL mapping for {}", qfi);
       return;
     }
-    if (rx_map.find(drb_id) != rx_map.end()) {
+    if (
+#ifdef SRSRAN_USE_ZIG_UP
+        precheck == 2
+#else
+        rx_map.find(drb_id) != rx_map.end()
+#endif
+    ) {
       logger.log_error("Cannot overwrite existing UL mapping for {}", drb_id);
       return;
     }

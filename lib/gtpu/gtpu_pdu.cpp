@@ -21,6 +21,9 @@
  */
 
 #include "gtpu_pdu.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "gtpu_tunnel_logger.h"
 #include "srsran/support/bit_encoding.h"
 
@@ -375,6 +378,16 @@ static void gtpu_unpack_ext_header_type(bit_decoder& decoder, gtpu_extension_hea
 /// Supported feature helpers
 bool srsran::gtpu_supported_flags_check(const gtpu_header& header, gtpu_tunnel_logger& logger)
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  if (srsran_up_zig_gtpu_flags_valid(
+          header.flags.version,
+          header.flags.protocol_type,
+          header.flags.n_pdu ? 1 : 0) == 0) {
+    logger.log_error("Unhandled GTP-U flags. {}", header.flags);
+    return false;
+  }
+  return true;
+#else
   // flags
   if (header.flags.version != GTPU_FLAGS_VERSION_V1) {
     logger.log_error("Unhandled GTP-U version. {}", header.flags);
@@ -389,10 +402,18 @@ bool srsran::gtpu_supported_flags_check(const gtpu_header& header, gtpu_tunnel_l
     return false;
   }
   return true;
+#endif
 }
 
 bool srsran::gtpu_supported_msg_type_check(const gtpu_header& header, gtpu_tunnel_logger& logger)
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  if (srsran_up_zig_gtpu_msg_type_valid(header.message_type) == 0) {
+    logger.log_error("Unhandled message type. msg_type={:#x}", header.message_type);
+    return false;
+  }
+  return true;
+#else
   // msg_tpye
   if (header.message_type != GTPU_MSG_DATA_PDU && header.message_type != GTPU_MSG_ECHO_REQUEST &&
       header.message_type != GTPU_MSG_ECHO_RESPONSE && header.message_type != GTPU_MSG_ERROR_INDICATION &&
@@ -401,11 +422,24 @@ bool srsran::gtpu_supported_msg_type_check(const gtpu_header& header, gtpu_tunne
     return false;
   }
   return true;
+#endif
 }
 
 bool srsran::gtpu_extension_header_comprehension_check(const gtpu_extension_header_type& type,
                                                        gtpu_tunnel_logger&               logger)
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  if (type == gtpu_extension_header_type::reserved_0 || type == gtpu_extension_header_type::reserved_1 ||
+      type == gtpu_extension_header_type::reserved_2 || type == gtpu_extension_header_type::reserved_3) {
+    return false;
+  }
+  if (srsran_up_zig_gtpu_ext_comprehension_check(static_cast<uint8_t>(type)) != 0) {
+    return true;
+  }
+  logger.log_debug("Extension header not comprehended. type={}", type);
+  logger.log_error("Extension header not comprehended. type={}", type);
+  return false;
+#else
   switch (type) {
     case gtpu_extension_header_type::no_more_extension_headers:
       return true;
@@ -441,6 +475,7 @@ bool srsran::gtpu_extension_header_comprehension_check(const gtpu_extension_head
     logger.log_error("Extension header not comprehended. type={}", type);
   }
   return comp_not_needed;
+#endif
 }
 
 byte_buffer srsran::gtpu_extract_msg(gtpu_dissected_pdu&& dissected_pdu)
@@ -480,6 +515,15 @@ bool srsran::gtpu_read_msg_error_indication(gtpu_msg_error_indication& error_ind
 
 static uint16_t gtpu_get_length(const gtpu_header& header, const byte_buffer& sdu)
 {
+#ifdef SRSRAN_USE_ZIG_UP
+  const bool has_optional = (not header.ext_list.empty()) || header.flags.seq_number || header.flags.n_pdu;
+  uint32_t ext_bytes = 0;
+  for (const gtpu_extension_header& ext : header.ext_list) {
+    ext_bytes += ext.container.length();
+  }
+  return static_cast<uint16_t>(srsran_up_zig_gtpu_get_length(
+      sdu.length(), has_optional ? 1 : 0, header.ext_list.size(), ext_bytes));
+#else
   uint16_t len = sdu.length();
 
   if ((not header.ext_list.empty()) || header.flags.seq_number || header.flags.n_pdu) {
@@ -493,4 +537,5 @@ static uint16_t gtpu_get_length(const gtpu_header& header, const byte_buffer& sd
   }
 
   return len;
+#endif
 }
