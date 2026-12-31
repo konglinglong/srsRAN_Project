@@ -23,8 +23,25 @@
 #include "srsran/ran/precoding/precoding_codebooks.h"
 #include "srsran/adt/interval.h"
 #include "srsran/support/math/math_utils.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
+
+#ifdef SRSRAN_USE_ZIG_RAN
+static precoding_weight_matrix precoding_matrix_from_zig(const srsran_ran_zig_precoding_matrix& zig)
+{
+  precoding_weight_matrix result(zig.nof_layers, zig.nof_ports);
+  for (unsigned i_layer = 0; i_layer != zig.nof_layers; ++i_layer) {
+    for (unsigned i_port = 0; i_port != zig.nof_ports; ++i_port) {
+      const srsran_ran_zig_precoding_complex& c = zig.coef[i_layer * zig.nof_ports + i_port];
+      result.set_coefficient(cf_t{c.real, c.imag}, i_layer, i_port);
+    }
+  }
+  return result;
+}
+#endif
 
 precoding_weight_matrix srsran::make_single_port()
 {
@@ -33,6 +50,25 @@ precoding_weight_matrix srsran::make_single_port()
 
 precoding_weight_matrix srsran::make_one_layer_one_port(unsigned nof_ports, unsigned selected_i_port)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_precoding_matrix zig{};
+  const int rc = srsran_ran_zig_make_one_layer_one_port(nof_ports, selected_i_port, &zig);
+  if (rc == 1) {
+    interval<unsigned, false> selected_i_port_range(0, nof_ports);
+    srsran_assert(false,
+                  "The given port identifier (i.e., {}) is out of the valid range {}",
+                  selected_i_port,
+                  selected_i_port_range);
+  }
+  if (rc == 2) {
+    srsran_assert(false,
+                  "The number of ports (i.e., {}) exceeds the maximum (i.e., {}).",
+                  nof_ports,
+                  precoding_constants::MAX_NOF_PORTS);
+  }
+  srsran_assert(rc == 0, "Invalid one-layer one-port precoding parameters.");
+  return precoding_matrix_from_zig(zig);
+#else
   interval<unsigned, false> selected_i_port_range(0, nof_ports);
   srsran_assert(selected_i_port_range.contains(selected_i_port),
                 "The given port identifier (i.e., {}) is out of the valid range {}",
@@ -48,10 +84,24 @@ precoding_weight_matrix srsran::make_one_layer_one_port(unsigned nof_ports, unsi
   }
 
   return result;
+#endif
 }
 
 precoding_weight_matrix srsran::make_one_layer_all_ports(unsigned nof_ports)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_precoding_matrix zig{};
+  const int rc = srsran_ran_zig_make_one_layer_all_ports(nof_ports, &zig);
+  if (rc == 1) {
+    interval<unsigned, true> nof_ports_range(1, precoding_constants::MAX_NOF_PORTS);
+    srsran_assert(false,
+                  "The number of ports (i.e., {}) is out of the valid range {}.",
+                  nof_ports,
+                  nof_ports_range);
+  }
+  srsran_assert(rc == 0, "Invalid one-layer all-ports precoding parameters.");
+  return precoding_matrix_from_zig(zig);
+#else
   interval<unsigned, true> nof_ports_range(1, precoding_constants::MAX_NOF_PORTS);
   srsran_assert(nof_ports_range.contains(nof_ports),
                 "The number of ports (i.e., {}) is out of the valid range {}.",
@@ -67,10 +117,24 @@ precoding_weight_matrix srsran::make_one_layer_all_ports(unsigned nof_ports)
   }
 
   return result;
+#endif
 }
 
 precoding_weight_matrix srsran::make_identity(unsigned nof_streams)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_precoding_matrix zig{};
+  const int rc = srsran_ran_zig_make_identity(nof_streams, &zig);
+  if (rc == 1) {
+    static constexpr interval<unsigned, true> nof_streams_range(1, precoding_constants::MAX_NOF_LAYERS);
+    srsran_assert(false,
+                  "The number of streams (i.e., {}) is out of the valid range {}.",
+                  nof_streams,
+                  nof_streams_range);
+  }
+  srsran_assert(rc == 0, "Invalid identity precoding parameters.");
+  return precoding_matrix_from_zig(zig);
+#else
   static constexpr interval<unsigned, true> nof_streams_range(1, precoding_constants::MAX_NOF_LAYERS);
 
   srsran_assert(nof_streams_range.contains(nof_streams),
@@ -90,10 +154,24 @@ precoding_weight_matrix srsran::make_identity(unsigned nof_streams)
     }
   }
   return result;
+#endif
 }
 
 precoding_weight_matrix srsran::make_one_layer_two_ports(unsigned i_codebook)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_precoding_matrix zig{};
+  const int rc = srsran_ran_zig_make_one_layer_two_ports(i_codebook, &zig);
+  if (rc == 1) {
+    static constexpr interval<unsigned, true> i_codebook_range(0, 3);
+    srsran_assert(false,
+                  "The given codebook identifier (i.e., {}) is out of the range {}",
+                  i_codebook,
+                  i_codebook_range);
+  }
+  srsran_assert(rc == 0, "Invalid one-layer two-port precoding codebook.");
+  return precoding_matrix_from_zig(zig);
+#else
   static constexpr interval<unsigned, true>           i_codebook_range(0, 3);
   static constexpr cf_t                               sqrt_1_2         = {M_SQRT1_2, 0};
   static constexpr cf_t                               j_sqrt_1_2       = {0, M_SQRT1_2};
@@ -118,10 +196,24 @@ precoding_weight_matrix srsran::make_one_layer_two_ports(unsigned i_codebook)
   }
 
   return result;
+#endif
 }
 
 precoding_weight_matrix srsran::make_two_layer_two_ports(unsigned i_codebook)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  srsran_ran_zig_precoding_matrix zig{};
+  const int rc = srsran_ran_zig_make_two_layer_two_ports(i_codebook, &zig);
+  if (rc == 1) {
+    static constexpr interval<unsigned, true> i_codebook_range(0, 1);
+    srsran_assert(false,
+                  "The given codebook identifier (i.e., {}) is out of the range {}",
+                  i_codebook,
+                  i_codebook_range);
+  }
+  srsran_assert(rc == 0, "Invalid two-layer two-port precoding codebook.");
+  return precoding_matrix_from_zig(zig);
+#else
   static constexpr interval<unsigned, true>           i_codebook_range(0, 1);
   static constexpr cf_t                               dot_five         = {0.5F, 0.0F};
   static constexpr cf_t                               minus_dot_five   = {-0.5F, 0.0F};
@@ -150,6 +242,7 @@ precoding_weight_matrix srsran::make_two_layer_two_ports(unsigned i_codebook)
   }
 
   return result;
+#endif
 }
 
 // Creates horizontal beam coefficients, given a phase increment between adjacent elements, an initial phase, and a

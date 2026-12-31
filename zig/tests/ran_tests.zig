@@ -1371,3 +1371,36 @@ test "M11 NGAP cause conversion" {
     try std.testing.expectEqual(@as(u8, 3), kind);
     try std.testing.expectEqual(@as(u8, 4), value);
 }
+
+test "M11 precoding codebook matrices" {
+    var m: ran.PrecodingMatrix = undefined;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_make_one_layer_one_port(4, 2, &m));
+    try std.testing.expectEqual(@as(u32, 1), m.nof_layers);
+    try std.testing.expectEqual(@as(u32, 4), m.nof_ports);
+    try std.testing.expectEqual(@as(f32, 0.0), m.coef[0].real);
+    try std.testing.expectEqual(@as(f32, 1.0), m.coef[2].real);
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_make_one_layer_one_port(4, 4, &m));
+
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_make_identity(3, &m));
+    try std.testing.expectEqual(@as(u32, 3), m.nof_layers);
+    const diag: f32 = 1.0 / @sqrt(@as(f32, 3.0));
+    try std.testing.expectApproxEqAbs(diag, m.coef[0].real, 1e-6);
+    try std.testing.expectEqual(@as(f32, 0.0), m.coef[1].real);
+    try std.testing.expectApproxEqAbs(diag, m.coef[4].real, 1e-6);
+    try std.testing.expectApproxEqAbs(diag, m.coef[8].real, 1e-6);
+
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_make_one_layer_all_ports(2, &m));
+    try std.testing.expectApproxEqAbs(@as(f32, 0.70710678), m.coef[0].real, 1e-5);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.70710678), m.coef[1].real, 1e-5);
+
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_make_one_layer_two_ports(3, &m));
+    try std.testing.expectApproxEqAbs(@as(f32, 0.70710678), m.coef[0].real, 1e-5);
+    try std.testing.expectApproxEqAbs(@as(f32, -0.70710678), m.coef[1].imag, 1e-5);
+
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_make_two_layer_two_ports(1, &m));
+    try std.testing.expectEqual(@as(f32, 0.5), m.coef[0].real);
+    try std.testing.expectEqual(@as(f32, 0.5), m.coef[1].real);
+    try std.testing.expectEqual(@as(f32, 0.5), m.coef[2].imag);
+    try std.testing.expectEqual(@as(f32, -0.5), m.coef[3].imag);
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_make_two_layer_two_ports(2, &m));
+}

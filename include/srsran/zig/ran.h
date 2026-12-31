@@ -907,6 +907,27 @@ int srsran_ran_zig_ngap_to_e1ap_cause(uint8_t ngap_kind,
                                        uint8_t* out_e1ap_kind,
                                        uint8_t* out_e1ap_value);
 
+/* Precoding codebook weight matrix constructors (TS38.214 5.2.2.2.1). */
+struct srsran_ran_zig_precoding_complex {
+    float real;
+    float imag;
+};
+struct srsran_ran_zig_precoding_matrix {
+    uint32_t nof_layers;
+    uint32_t nof_ports;
+    struct srsran_ran_zig_precoding_complex coef[16];
+};
+int srsran_ran_zig_make_one_layer_one_port(uint32_t nof_ports,
+                                            uint32_t selected_i_port,
+                                            struct srsran_ran_zig_precoding_matrix* out);
+int srsran_ran_zig_make_one_layer_all_ports(uint32_t nof_ports,
+                                             struct srsran_ran_zig_precoding_matrix* out);
+int srsran_ran_zig_make_identity(uint32_t nof_streams, struct srsran_ran_zig_precoding_matrix* out);
+int srsran_ran_zig_make_one_layer_two_ports(uint32_t i_codebook,
+                                             struct srsran_ran_zig_precoding_matrix* out);
+int srsran_ran_zig_make_two_layer_two_ports(uint32_t i_codebook,
+                                             struct srsran_ran_zig_precoding_matrix* out);
+
 #ifdef __cplusplus
 }
 #endif

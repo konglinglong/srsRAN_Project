@@ -5248,3 +5248,109 @@ pub export fn srsran_ran_zig_ngap_to_e1ap_cause(
         out_value,
     );
 }
+
+pub const PrecodingComplex = extern struct {
+    real: f32,
+    imag: f32,
+};
+
+pub const PrecodingMatrix = extern struct {
+    nof_layers: u32,
+    nof_ports: u32,
+    coef: [16]PrecodingComplex,
+};
+
+fn precodingSetCoef(m: *PrecodingMatrix, layer: u32, port: u32, re: f32, im: f32) void {
+    m.coef[layer * m.nof_ports + port] = .{ .real = re, .imag = im };
+}
+
+pub export fn srsran_ran_zig_make_one_layer_one_port(
+    nof_ports: u32,
+    selected_i_port: u32,
+    out_opt: ?*PrecodingMatrix,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 3;
+    if (selected_i_port >= nof_ports) return 1;
+    if (nof_ports > 4) return 2;
+    out.* = std.mem.zeroes(PrecodingMatrix);
+    out.nof_layers = 1;
+    out.nof_ports = nof_ports;
+    precodingSetCoef(out, 0, selected_i_port, 1.0, 0.0);
+    return 0;
+}
+
+pub export fn srsran_ran_zig_make_one_layer_all_ports(
+    nof_ports: u32,
+    out_opt: ?*PrecodingMatrix,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 3;
+    if (nof_ports < 1 or nof_ports > 4) return 1;
+    out.* = std.mem.zeroes(PrecodingMatrix);
+    out.nof_layers = 1;
+    out.nof_ports = nof_ports;
+    const weight: f32 = 1.0 / @sqrt(@as(f32, @floatFromInt(nof_ports)));
+    var port: u32 = 0;
+    while (port < nof_ports) : (port += 1) {
+        precodingSetCoef(out, 0, port, weight, 0.0);
+    }
+    return 0;
+}
+
+pub export fn srsran_ran_zig_make_identity(
+    nof_streams: u32,
+    out_opt: ?*PrecodingMatrix,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 3;
+    if (nof_streams < 1 or nof_streams > 4) return 1;
+    out.* = std.mem.zeroes(PrecodingMatrix);
+    out.nof_layers = nof_streams;
+    out.nof_ports = nof_streams;
+    const weight: f32 = 1.0 / @sqrt(@as(f32, @floatFromInt(nof_streams)));
+    var layer: u32 = 0;
+    while (layer < nof_streams) : (layer += 1) {
+        precodingSetCoef(out, layer, layer, weight, 0.0);
+    }
+    return 0;
+}
+
+pub export fn srsran_ran_zig_make_one_layer_two_ports(
+    i_codebook: u32,
+    out_opt: ?*PrecodingMatrix,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 3;
+    const sqrt_1_2: f32 = 0.7071067811865475244;
+    const table = [_][2]PrecodingComplex{
+        .{ .{ .real = sqrt_1_2, .imag = 0.0 }, .{ .real = sqrt_1_2, .imag = 0.0 } },
+        .{ .{ .real = sqrt_1_2, .imag = 0.0 }, .{ .real = 0.0, .imag = sqrt_1_2 } },
+        .{ .{ .real = sqrt_1_2, .imag = 0.0 }, .{ .real = -sqrt_1_2, .imag = 0.0 } },
+        .{ .{ .real = sqrt_1_2, .imag = 0.0 }, .{ .real = 0.0, .imag = -sqrt_1_2 } },
+    };
+    if (i_codebook >= table.len) return 1;
+    out.* = std.mem.zeroes(PrecodingMatrix);
+    out.nof_layers = 1;
+    out.nof_ports = 2;
+    precodingSetCoef(out, 0, 0, table[i_codebook][0].real, table[i_codebook][0].imag);
+    precodingSetCoef(out, 0, 1, table[i_codebook][1].real, table[i_codebook][1].imag);
+    return 0;
+}
+
+pub export fn srsran_ran_zig_make_two_layer_two_ports(
+    i_codebook: u32,
+    out_opt: ?*PrecodingMatrix,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 3;
+    if (i_codebook >= 2) return 1;
+    out.* = std.mem.zeroes(PrecodingMatrix);
+    out.nof_layers = 2;
+    out.nof_ports = 2;
+    precodingSetCoef(out, 0, 0, 0.5, 0.0);
+    precodingSetCoef(out, 0, 1, 0.5, 0.0);
+    if (i_codebook == 0) {
+        precodingSetCoef(out, 1, 0, 0.5, 0.0);
+        precodingSetCoef(out, 1, 1, -0.5, 0.0);
+    } else {
+        precodingSetCoef(out, 1, 0, 0.0, 0.5);
+        precodingSetCoef(out, 1, 1, 0.0, -0.5);
+    }
+    return 0;
+}
