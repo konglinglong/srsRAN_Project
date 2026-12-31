@@ -1,4 +1,4 @@
-M11 validation summary (commits 13669a3, 7f92e59, 0b6d964, 1d4a537; M11 exit conditions NOT met)
+M11 validation summary (commits 13669a3, 7f92e59, 0b6d964, 1d4a537, d2765a2; M11 exit conditions NOT met)
 Policy update (2026-12-31): intermediate migration iterations do NOT run dual B210 long stability;
 ZeroMQ remains the per-slice RF smoke; final dual B210 long stability runs only after all
 self-developed code is migrated to Zig.
@@ -130,3 +130,22 @@ Zig test declarations: 213 tests
    Policy: intermediate iterations do not run dual B210 long stability; final long stability only
    after all self-developed code is migrated to Zig. The attempted rerun during this iteration was
    terminated on policy change and not retained as evidence.
+
+13. Slice d2765a2 (CU-UP + Split 6 O-DU low config validators to Zig)
+   ./scripts/zig-fast.sh build test-fast (Debug): exit 0
+   ./scripts/zig-fast.sh build test-fast -Dtest-optimize=ReleaseSafe: exit 0
+   Zig test declarations: 217/217 (apps groups 9, apps exports 22)
+   ./scripts/zig-fast.sh build test: 196/196 CTest passed (exit 0)
+   M11 CTest (Zig ON): 183/183 passed (results_zmq/m11_final5/m11_ctest.log)
+   New target cu_up_and_split6_config_validator_test: 5/5 passed (4 cu_up + 1 split6)
+   C++ fallback (all ENABLE_ZIG_*=OFF): affected targets + new test + gnb built exit 0; app tests 23/23
+   Manifest regenerated (70 combos, 1067 target-sources, 192 archives); direct gnb build exit 0,
+     1061 C++ objects, 192 archives; gNB sha256
+     11796d9bcded2724a0691bec80747c5d06ef77c05eaf8564578fd84ad78f115e
+   ./scripts/zig-fast.sh build -Dcmake=false -Dtarget=aarch64-linux-gnu: exit 0
+   Config matrix (direct gnb vs fallback gnb): 32/32 exit codes and normalized output identical
+     results_zmq/m11_final5/config_matrix.txt
+   ZeroMQ smoke (results_zmq/m11_final5/zmq/): RACH/RRC/PDU Session 10.45.1.2/RRC reconfiguration;
+     three-way ping 5/5 0% loss; iPerf3 UDP/TCP 0% loss; TCP receiver 51.7 Mbps;
+     PUSCH crc=OK 12171 crc=KO 0; binary sha256 11796d9b...
+   Dual B210 stability intentionally not run for this intermediate iteration (policy).
