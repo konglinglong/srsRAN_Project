@@ -206,3 +206,34 @@ test "M11 scheduler PRBS/TBS calculation" {
     try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_estimate_required_nof_prbs(39, 12, 36, 0, 2, 379.0, 1, 0, 276));
     try std.testing.expectEqual(@as(c_int, 1), mac.srsran_mac_zig_get_nof_prbs(39, 12, 36, 0, 2, 379.0, 1, 0, 273, null));
 }
+
+test "M11 scheduler PUCCH default resource helpers" {
+    try std.testing.expectEqual(@as(u32, 3), mac.srsran_mac_zig_pucch_default_resource_index(36, 48, 1));
+    var first: u32 = 0;
+    var second: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pucch_default_prb_index(0, 0, 2, 52, &first, &second));
+    try std.testing.expectEqual(@as(u32, 0), first);
+    try std.testing.expectEqual(@as(u32, 51), second);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pucch_default_prb_index(9, 2, 4, 52, &first, &second));
+    try std.testing.expectEqual(@as(u32, 49), first);
+    try std.testing.expectEqual(@as(u32, 2), second);
+    var cs: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pucch_default_cyclic_shift(5, 4, &cs));
+    try std.testing.expectEqual(@as(u32, 1), cs);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pucch_default_cyclic_shift(10, 4, &cs));
+    try std.testing.expectEqual(@as(u32, 2), cs);
+    var res: mac.PucchDefaultResourceZig = undefined;
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pucch_default_resource_get(0, 52, &res));
+    try std.testing.expectEqual(@as(u32, 0), res.format);
+    try std.testing.expectEqual(@as(u32, 12), res.first_symbol_index);
+    try std.testing.expectEqual(@as(u32, 2), res.nof_symbols);
+    try std.testing.expectEqual(@as(u32, 0), res.rb_bwp_offset);
+    try std.testing.expectEqual(@as(u32, 2), res.nof_cs);
+    try std.testing.expectEqual(@as(u8, 0), res.cs_indexes[0]);
+    try std.testing.expectEqual(@as(u8, 3), res.cs_indexes[1]);
+    try std.testing.expectEqual(@as(c_int, 0), mac.srsran_mac_zig_pucch_default_resource_get(15, 52, &res));
+    try std.testing.expectEqual(@as(u32, 1), res.format);
+    try std.testing.expectEqual(@as(u32, 13), res.rb_bwp_offset);
+    try std.testing.expectEqual(@as(u32, 4), res.nof_cs);
+    try std.testing.expectEqual(@as(c_int, 2), mac.srsran_mac_zig_pucch_default_resource_get(16, 52, &res));
+}

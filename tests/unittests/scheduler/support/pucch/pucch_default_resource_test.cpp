@@ -128,3 +128,18 @@ TEST_P(PucchDefaultResourceFixture, Table_9_2_1_1)
 INSTANTIATE_TEST_SUITE_P(PucchDefaultResourceFixture,
                          PucchDefaultResourceFixture,
                          ::testing::Combine(::testing::Range(0U, 16U), ::testing::Values(52, 106)));
+
+TEST(PucchDefaultResourceHelpers, lookup_helpers)
+{
+  EXPECT_EQ(get_pucch_default_resource_index(36, 48, 1), 3U);
+
+  auto [first0, second0] = get_pucch_default_prb_index(0, 0, 2, 52);
+  EXPECT_EQ(first0, 0U);
+  EXPECT_EQ(second0, 51U);
+  auto [first1, second1] = get_pucch_default_prb_index(9, 2, 4, 52);
+  EXPECT_EQ(first1, 49U);
+  EXPECT_EQ(second1, 2U);
+
+  EXPECT_EQ(get_pucch_default_cyclic_shift(5, 4), 1U);
+  EXPECT_EQ(get_pucch_default_cyclic_shift(10, 4), 2U);
+}

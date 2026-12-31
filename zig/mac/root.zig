@@ -631,3 +631,105 @@ pub export fn srsran_mac_zig_get_nof_prbs(
     }, max_nof_available_rbs);
     return 0;
 }
+
+pub const PucchDefaultResourceZig = extern struct {
+    format: u32,
+    first_symbol_index: u32,
+    nof_symbols: u32,
+    rb_bwp_offset: u32,
+    cs_indexes: [4]u8,
+    nof_cs: u32,
+};
+
+const PucchDefaultResourceEntry = struct {
+    format: u32,
+    first_symbol_index: u32,
+    nof_symbols: u32,
+    rb_bwp_offset: u32,
+    cs_indexes: [4]u8,
+    nof_cs: u8,
+};
+
+const pucch_default_resource_table = [_]PucchDefaultResourceEntry{
+    .{ .format = 0, .first_symbol_index = 12, .nof_symbols = 2, .rb_bwp_offset = 0, .cs_indexes = .{ 0, 3, 0, 0 }, .nof_cs = 2 },
+    .{ .format = 0, .first_symbol_index = 12, .nof_symbols = 2, .rb_bwp_offset = 0, .cs_indexes = .{ 0, 4, 8, 0 }, .nof_cs = 3 },
+    .{ .format = 0, .first_symbol_index = 12, .nof_symbols = 2, .rb_bwp_offset = 3, .cs_indexes = .{ 0, 4, 8, 0 }, .nof_cs = 3 },
+    .{ .format = 1, .first_symbol_index = 10, .nof_symbols = 4, .rb_bwp_offset = 0, .cs_indexes = .{ 0, 6, 0, 0 }, .nof_cs = 2 },
+    .{ .format = 1, .first_symbol_index = 10, .nof_symbols = 4, .rb_bwp_offset = 0, .cs_indexes = .{ 0, 3, 6, 9 }, .nof_cs = 4 },
+    .{ .format = 1, .first_symbol_index = 10, .nof_symbols = 4, .rb_bwp_offset = 2, .cs_indexes = .{ 0, 3, 6, 9 }, .nof_cs = 4 },
+    .{ .format = 1, .first_symbol_index = 10, .nof_symbols = 4, .rb_bwp_offset = 4, .cs_indexes = .{ 0, 3, 6, 9 }, .nof_cs = 4 },
+    .{ .format = 1, .first_symbol_index = 4, .nof_symbols = 10, .rb_bwp_offset = 0, .cs_indexes = .{ 0, 6, 0, 0 }, .nof_cs = 2 },
+    .{ .format = 1, .first_symbol_index = 4, .nof_symbols = 10, .rb_bwp_offset = 0, .cs_indexes = .{ 0, 3, 6, 9 }, .nof_cs = 4 },
+    .{ .format = 1, .first_symbol_index = 4, .nof_symbols = 10, .rb_bwp_offset = 2, .cs_indexes = .{ 0, 3, 6, 9 }, .nof_cs = 4 },
+    .{ .format = 1, .first_symbol_index = 4, .nof_symbols = 10, .rb_bwp_offset = 4, .cs_indexes = .{ 0, 3, 6, 9 }, .nof_cs = 4 },
+    .{ .format = 1, .first_symbol_index = 0, .nof_symbols = 14, .rb_bwp_offset = 0, .cs_indexes = .{ 0, 6, 0, 0 }, .nof_cs = 2 },
+    .{ .format = 1, .first_symbol_index = 0, .nof_symbols = 14, .rb_bwp_offset = 0, .cs_indexes = .{ 0, 3, 6, 9 }, .nof_cs = 4 },
+    .{ .format = 1, .first_symbol_index = 0, .nof_symbols = 14, .rb_bwp_offset = 2, .cs_indexes = .{ 0, 3, 6, 9 }, .nof_cs = 4 },
+    .{ .format = 1, .first_symbol_index = 0, .nof_symbols = 14, .rb_bwp_offset = 4, .cs_indexes = .{ 0, 3, 6, 9 }, .nof_cs = 4 },
+    .{ .format = 1, .first_symbol_index = 0, .nof_symbols = 14, .rb_bwp_offset = 0, .cs_indexes = .{ 0, 3, 6, 9 }, .nof_cs = 4 },
+};
+
+pub export fn srsran_mac_zig_pucch_default_resource_index(
+    n_cce: u32,
+    nof_cce: u32,
+    delta_pri: u32,
+) callconv(.c) u32 {
+    if (nof_cce == 0) return 0;
+    return (2 * n_cce) / nof_cce + 2 * delta_pri;
+}
+
+pub export fn srsran_mac_zig_pucch_default_prb_index(
+    r_pucch: u32,
+    rb_bwp_offset: u32,
+    nof_cs: u32,
+    n_bwp_size: u32,
+    out_first_opt: ?*u32,
+    out_second_opt: ?*u32,
+) callconv(.c) c_int {
+    const out_first = out_first_opt orelse return 1;
+    const out_second = out_second_opt orelse return 1;
+    if (r_pucch >= 16 or nof_cs == 0) return 2;
+    var prb_index_first = rb_bwp_offset + (r_pucch / nof_cs);
+    var prb_index_second = n_bwp_size -% 1 -% prb_index_first;
+    if (r_pucch / 8 == 1) {
+        prb_index_second = rb_bwp_offset + ((r_pucch - 8) / nof_cs);
+        prb_index_first = n_bwp_size -% 1 -% prb_index_second;
+    }
+    out_first.* = prb_index_first;
+    out_second.* = prb_index_second;
+    return 0;
+}
+
+pub export fn srsran_mac_zig_pucch_default_cyclic_shift(
+    r_pucch: u32,
+    nof_cs: u32,
+    out_opt: ?*u32,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 1;
+    if (r_pucch >= 16 or nof_cs == 0) return 2;
+    var result = r_pucch % nof_cs;
+    if (r_pucch > 8) {
+        result = (r_pucch - 8) % nof_cs;
+    }
+    out.* = result;
+    return 0;
+}
+
+pub export fn srsran_mac_zig_pucch_default_resource_get(
+    row_index: u32,
+    n_bwp_size: u32,
+    out_opt: ?*PucchDefaultResourceZig,
+) callconv(.c) c_int {
+    const out = out_opt orelse return 1;
+    if (row_index >= pucch_default_resource_table.len) return 2;
+    const entry = pucch_default_resource_table[row_index];
+    out.* = .{
+        .format = entry.format,
+        .first_symbol_index = entry.first_symbol_index,
+        .nof_symbols = entry.nof_symbols,
+        .rb_bwp_offset = if (row_index == 15) n_bwp_size / 4 else entry.rb_bwp_offset,
+        .cs_indexes = entry.cs_indexes,
+        .nof_cs = entry.nof_cs,
+    };
+    return 0;
+}

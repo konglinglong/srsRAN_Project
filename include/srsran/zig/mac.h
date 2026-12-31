@@ -100,6 +100,27 @@ int srsran_mac_zig_get_nof_prbs(uint32_t payload_size_bytes,
                                  uint32_t max_nof_available_rbs,
                                  struct srsran_mac_zig_prbs_tbs* out);
 
+/* TS38.213 Table 9.2.1-1 default PUCCH resource helpers. */
+struct srsran_mac_zig_pucch_default_resource_info {
+    uint32_t format;
+    uint32_t first_symbol_index;
+    uint32_t nof_symbols;
+    uint32_t rb_bwp_offset;
+    uint8_t  cs_indexes[4];
+    uint32_t nof_cs;
+};
+uint32_t srsran_mac_zig_pucch_default_resource_index(uint32_t n_cce, uint32_t nof_cce, uint32_t delta_pri);
+int srsran_mac_zig_pucch_default_prb_index(uint32_t r_pucch,
+                                            uint32_t rb_bwp_offset,
+                                            uint32_t nof_cs,
+                                            uint32_t n_bwp_size,
+                                            uint32_t* out_first,
+                                            uint32_t* out_second);
+int srsran_mac_zig_pucch_default_cyclic_shift(uint32_t r_pucch, uint32_t nof_cs, uint32_t* out);
+int srsran_mac_zig_pucch_default_resource_get(uint32_t row_index,
+                                           uint32_t n_bwp_size,
+                                           struct srsran_mac_zig_pucch_default_resource_info* out);
+
 #ifdef __cplusplus
 }
 #endif
