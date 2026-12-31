@@ -286,9 +286,9 @@ test "M9 PHY short block detector helpers" {
     try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_short_block_detect(&out2, 2, &in2, 3, 1, null));
     try std.testing.expectEqualSlices(u8, &[_]u8{ 0, 0 }, &out2);
 
-    // Build the even-valued codeword lookup table for three output bits.
-    var detect_table: [4 * 32]i8 = undefined;
-    for (0..4) |idx| {
+    // Build the even-valued codeword lookup table (up to 11 output bits).
+    var detect_table: [1024 * 32]i8 = undefined;
+    for (0..1024) |idx| {
         var msg: [11]u8 = undefined;
         for (0..11) |j| msg[j] = @intCast(((2 * idx) >> @intCast(j)) & 1);
         var cdwd: [32]u8 = undefined;
@@ -303,6 +303,12 @@ test "M9 PHY short block detector helpers" {
     for (0..32) |j| lLR[j] = -detect_table[32 + j] * 120;
     try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_short_block_detect(&out3, 3, &lLR, 32, 1, &detect_table));
     try std.testing.expectEqualSlices(u8, &[_]u8{ 1, 1, 0 }, &out3);
+
+    // Eleven-bit detection uses the full 1024-codeword table.
+    var out11: [11]u8 = undefined;
+    for (0..32) |j| lLR[j] = detect_table[1 * 32 + j] * 120;
+    try std.testing.expectEqual(@as(u32, 1), phy.srsran_phy_zig_short_block_detect(&out11, 11, &lLR, 32, 1, &detect_table));
+    try std.testing.expectEqualSlices(u8, &[_]u8{ 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, &out11);
 
     // Invalid spans are rejected and the output is marked with ones.
     var bad: [3]u8 = undefined;

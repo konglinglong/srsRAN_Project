@@ -751,7 +751,7 @@ pub export fn srsran_phy_zig_short_block_detect(
     } else {
         const table = detect_table orelse return 0;
         shortBlockRateDematch(tmp[0..32], inp);
-        max_metric = shortBlockDetect3To11(out_slice, tmp[0..32], table[0 .. 64 * 32]);
+        max_metric = shortBlockDetect3To11(out_slice, tmp[0..32], table[0 .. 1024 * 32]);
     }
     const thresholds = [11]f64{ 0, 0, 12, 14, 16, 18, 20, 22, 24, 26, 29 };
     return if (max_metric > thresholds[output_len - 1]) 1 else 0;
