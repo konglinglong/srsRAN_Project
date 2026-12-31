@@ -2893,6 +2893,246 @@ pub export fn srsran_ran_zig_get_ptrs_pattern(
     return 1;
 }
 
+pub const PdcchCoresetParams = extern struct {
+    ssb_scs: u8,
+    pdcch_scs: u8,
+    min_bw: u8,
+    is_for_shared_spectrum: u8,
+    is_40mhz_min_ch_bw_equivalent: u8,
+    coreset_zero_index: u8,
+    subcarrier_offset: u8,
+};
+
+pub const PdcchCoresetDescription = extern struct {
+    pattern: u8,
+    nof_rb_coreset: u8,
+    nof_symb_coreset: u8,
+    offset: i8,
+};
+
+const PdcchCoresetRow = struct {
+    pattern: u8,
+    nof_rb: u8,
+    nof_symb: u8,
+    offset: i32,
+};
+
+const pdcch_coreset_table_13_1 = [_]PdcchCoresetRow{
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 2, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 2, .offset = 2 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 2, .offset = 4 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 3, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 3, .offset = 2 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 3, .offset = 4 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 12 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 16 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 12 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 16 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 3, .offset = 12 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 3, .offset = 16 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 1, .offset = 38 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 2, .offset = 38 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 3, .offset = 38 },
+};
+
+const pdcch_coreset_table_13_1_a = [_]PdcchCoresetRow{
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 1, .offset = 10 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 1, .offset = 12 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 1, .offset = 14 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 1, .offset = 16 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 2, .offset = 10 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 2, .offset = 12 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 2, .offset = 14 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 2, .offset = 16 },
+};
+
+const pdcch_coreset_table_13_2 = [_]PdcchCoresetRow{
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 2, .offset = 5 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 2, .offset = 6 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 2, .offset = 7 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 2, .offset = 8 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 3, .offset = 5 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 3, .offset = 6 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 3, .offset = 7 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 3, .offset = 8 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 18 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 20 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 18 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 20 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 3, .offset = 18 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 3, .offset = 20 },
+};
+
+const pdcch_coreset_table_13_3 = [_]PdcchCoresetRow{
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 2 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 6 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 2 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 6 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 3, .offset = 2 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 3, .offset = 6 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 1, .offset = 28 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 2, .offset = 28 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 3, .offset = 28 },
+};
+
+const pdcch_coreset_table_13_4 = [_]PdcchCoresetRow{
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 2, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 2, .offset = 1 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 2, .offset = 2 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 2, .offset = 3 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 2, .offset = 4 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 3, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 3, .offset = 1 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 3, .offset = 2 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 3, .offset = 3 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 3, .offset = 4 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 12 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 14 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 16 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 12 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 14 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 16 },
+};
+
+const pdcch_coreset_table_13_4_a = [_]PdcchCoresetRow{
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 1 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 2 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 3 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 1 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 2 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 3 },
+};
+
+const pdcch_coreset_table_13_5 = [_]PdcchCoresetRow{
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 4 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 4 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 3, .offset = 4 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 1, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 1, .offset = 56 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 2, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 2, .offset = 56 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 3, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 3, .offset = 56 },
+};
+
+const pdcch_coreset_table_13_6 = [_]PdcchCoresetRow{
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 2, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 2, .offset = 4 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 3, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 3, .offset = 4 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 28 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 28 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 3, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 3, .offset = 28 },
+};
+
+const pdcch_coreset_table_13_7 = [_]PdcchCoresetRow{
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 8 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 8 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 3, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 3, .offset = 8 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 1, .offset = 28 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 2, .offset = 28 },
+    .{ .pattern = 1, .nof_rb = 48, .nof_symb = 1, .offset = -41 },
+    .{ .pattern = 1, .nof_rb = 48, .nof_symb = 1, .offset = 49 },
+    .{ .pattern = 1, .nof_rb = 96, .nof_symb = 1, .offset = -41 },
+    .{ .pattern = 1, .nof_rb = 96, .nof_symb = 1, .offset = 97 },
+};
+
+const pdcch_coreset_table_13_8 = [_]PdcchCoresetRow{
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 2, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 24, .nof_symb = 2, .offset = 4 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 14 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 14 },
+    .{ .pattern = 2, .nof_rb = 24, .nof_symb = 2, .offset = -20 },
+    .{ .pattern = 2, .nof_rb = 24, .nof_symb = 2, .offset = 24 },
+    .{ .pattern = 2, .nof_rb = 48, .nof_symb = 2, .offset = -20 },
+    .{ .pattern = 2, .nof_rb = 48, .nof_symb = 2, .offset = 48 },
+};
+
+const pdcch_coreset_table_13_9 = [_]PdcchCoresetRow{
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 1, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 1, .offset = 16 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 2, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 96, .nof_symb = 2, .offset = 16 },
+};
+
+const pdcch_coreset_table_13_10 = [_]PdcchCoresetRow{
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 1, .offset = 8 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 0 },
+    .{ .pattern = 0, .nof_rb = 48, .nof_symb = 2, .offset = 8 },
+    .{ .pattern = 1, .nof_rb = 24, .nof_symb = 1, .offset = -41 },
+    .{ .pattern = 1, .nof_rb = 24, .nof_symb = 1, .offset = 25 },
+    .{ .pattern = 1, .nof_rb = 48, .nof_symb = 1, .offset = -41 },
+    .{ .pattern = 1, .nof_rb = 48, .nof_symb = 1, .offset = 49 },
+};
+
+pub export fn srsran_ran_zig_pdcch_type0_css_coreset_get(
+    params: ?*const PdcchCoresetParams,
+    out_opt: ?*PdcchCoresetDescription,
+) callconv(.c) c_int {
+    const p = params orelse return 0;
+    const out = out_opt orelse return 0;
+    out.* = .{ .pattern = 3, .nof_rb_coreset = 0, .nof_symb_coreset = 0, .offset = 0 };
+
+    var table: []const PdcchCoresetRow = &[_]PdcchCoresetRow{};
+    const ssb = p.ssb_scs;
+    const pdcch = p.pdcch_scs;
+    const min_bw = p.min_bw;
+    const shared = p.is_for_shared_spectrum != 0;
+    const is_40 = min_bw == 3 or p.is_40mhz_min_ch_bw_equivalent != 0;
+    const is_5_or_10 = min_bw == 0 or min_bw == 1;
+
+    if (ssb == 1 and pdcch == 0 and is_40) {
+        table = pdcch_coreset_table_13_5[0..];
+    } else if (ssb == 1 and pdcch == 1 and is_40) {
+        table = pdcch_coreset_table_13_6[0..];
+    } else if (ssb == 0 and pdcch == 0 and shared) {
+        table = pdcch_coreset_table_13_1_a[0..];
+    } else if (ssb == 0 and pdcch == 0 and is_5_or_10) {
+        table = pdcch_coreset_table_13_1[0..];
+    } else if (ssb == 0 and pdcch == 1 and is_5_or_10) {
+        table = pdcch_coreset_table_13_2[0..];
+    } else if (ssb == 1 and pdcch == 0 and is_5_or_10) {
+        table = pdcch_coreset_table_13_3[0..];
+    } else if (ssb == 1 and pdcch == 1 and shared) {
+        table = pdcch_coreset_table_13_4_a[0..];
+    } else if (ssb == 1 and pdcch == 1 and is_5_or_10) {
+        table = pdcch_coreset_table_13_4[0..];
+    } else if (ssb == 3 and pdcch == 2) {
+        table = pdcch_coreset_table_13_7[0..];
+    } else if (ssb == 3 and pdcch == 3) {
+        table = pdcch_coreset_table_13_8[0..];
+    } else if (ssb == 4 and pdcch == 2) {
+        table = pdcch_coreset_table_13_9[0..];
+    } else if (ssb == 4 and pdcch == 3) {
+        table = pdcch_coreset_table_13_10[0..];
+    }
+
+    if (p.coreset_zero_index < table.len) {
+        const row = table[p.coreset_zero_index];
+        var offset: i32 = row.offset;
+        if (offset < 0 and p.subcarrier_offset != 0) {
+            offset -= 1;
+        }
+        out.* = .{
+            .pattern = row.pattern,
+            .nof_rb_coreset = row.nof_rb,
+            .nof_symb_coreset = row.nof_symb,
+            .offset = @intCast(offset),
+        };
+        return 1;
+    }
+    return 0;
+}
+
 pub const Type0CssOccasion = extern struct {
     offset: f64,
     m: f64,

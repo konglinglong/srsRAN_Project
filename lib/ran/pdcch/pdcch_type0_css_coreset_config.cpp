@@ -24,6 +24,9 @@
 #include "srsran/adt/span.h"
 #include "srsran/ran/band_helper.h"
 #include "srsran/ran/bs_channel_bandwidth.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 using namespace srsran;
 
@@ -33,6 +36,32 @@ pdcch_type0_css_coreset_description srsran::pdcch_type0_css_coreset_get(nr_band 
                                                                         uint8_t            coreset_zero_index,
                                                                         uint8_t            subcarrier_offset)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  const min_channel_bandwidth minimum_bandwidth_MHz = band_helper::get_min_channel_bw(band, pdcch_scs);
+  const bool                  is_for_shared_spectrum = band_helper::is_band_for_shared_spectrum(band);
+  const bool is_40mhz_min_ch_bw_equivalent = band_helper::is_band_40mhz_min_ch_bw_equivalent(band);
+
+  srsran_ran_zig_pdcch_coreset_params params{};
+  params.ssb_scs                       = static_cast<uint8_t>(ssb_scs);
+  params.pdcch_scs                     = static_cast<uint8_t>(pdcch_scs);
+  params.min_bw                        = static_cast<uint8_t>(minimum_bandwidth_MHz);
+  params.is_for_shared_spectrum        = is_for_shared_spectrum ? 1 : 0;
+  params.is_40mhz_min_ch_bw_equivalent = is_40mhz_min_ch_bw_equivalent ? 1 : 0;
+  params.coreset_zero_index            = coreset_zero_index;
+  params.subcarrier_offset             = subcarrier_offset;
+
+  srsran_ran_zig_pdcch_coreset_description result{};
+  const int rc = srsran_ran_zig_pdcch_type0_css_coreset_get(&params, &result);
+  (void)rc;
+
+  pdcch_type0_css_coreset_description desc{};
+  desc.pattern           = static_cast<ssb_coreset0_mplex_pattern>(result.pattern);
+  desc.nof_rb_coreset    = result.nof_rb_coreset;
+  desc.nof_symb_coreset  = result.nof_symb_coreset;
+  desc.offset            = result.offset;
+  return desc;
+#else
+
   // TS38.213 Table 13-1. {SS/PBCH block, PDCCH} SCS is {15, 15} kHz and minimum channel bandwidth 5 MHz or 10 MHz.
   static const std::array<pdcch_type0_css_coreset_description, 15> TABLE_13_1 = {{
       {ssb_coreset0_mplex_pattern::mplx_pattern1, 24, 2, 0},
@@ -253,4 +282,5 @@ pdcch_type0_css_coreset_description srsran::pdcch_type0_css_coreset_get(nr_band 
   }
 
   return PDCCH_TYPE0_CSS_CORESET_RESERVED;
+#endif
 }

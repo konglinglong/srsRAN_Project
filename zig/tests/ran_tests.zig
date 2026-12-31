@@ -554,3 +554,68 @@ test "M11 Type0-PDCCH CSS occasions and n0" {
     try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_type0_pdcch_css_n0_is_even_frame(5, 1.0, 1, 15));
     try std.testing.expectEqual(@as(u32, 25), ran.srsran_ran_zig_get_type0_pdcch_css_n0(5, 1.0, 1, 15));
 }
+
+test "M11 Type0-PDCCH CSS CORESET config" {
+    var prm = ran.PdcchCoresetParams{
+        .ssb_scs = 0,
+        .pdcch_scs = 0,
+        .min_bw = 0,
+        .is_for_shared_spectrum = 0,
+        .is_40mhz_min_ch_bw_equivalent = 0,
+        .coreset_zero_index = 0,
+        .subcarrier_offset = 0,
+    };
+    var d: ran.PdcchCoresetDescription = undefined;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_pdcch_type0_css_coreset_get(&prm, &d));
+    try std.testing.expectEqual(@as(u8, 0), d.pattern);
+    try std.testing.expectEqual(@as(u8, 24), d.nof_rb_coreset);
+    try std.testing.expectEqual(@as(u8, 2), d.nof_symb_coreset);
+    try std.testing.expectEqual(@as(i8, 0), d.offset);
+
+    prm.coreset_zero_index = 6;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_pdcch_type0_css_coreset_get(&prm, &d));
+    try std.testing.expectEqual(@as(u8, 48), d.nof_rb_coreset);
+    try std.testing.expectEqual(@as(u8, 1), d.nof_symb_coreset);
+    try std.testing.expectEqual(@as(i8, 12), d.offset);
+
+    prm.coreset_zero_index = 15;
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_pdcch_type0_css_coreset_get(&prm, &d));
+    try std.testing.expectEqual(@as(u8, 3), d.pattern);
+
+    prm.coreset_zero_index = 0;
+    prm.is_for_shared_spectrum = 1;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_pdcch_type0_css_coreset_get(&prm, &d));
+    try std.testing.expectEqual(@as(u8, 96), d.nof_rb_coreset);
+    try std.testing.expectEqual(@as(u8, 1), d.nof_symb_coreset);
+    try std.testing.expectEqual(@as(i8, 10), d.offset);
+
+    prm.ssb_scs = 3;
+    prm.pdcch_scs = 2;
+    prm.min_bw = 0;
+    prm.is_for_shared_spectrum = 0;
+    prm.coreset_zero_index = 8;
+    prm.subcarrier_offset = 1;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_pdcch_type0_css_coreset_get(&prm, &d));
+    try std.testing.expectEqual(@as(u8, 1), d.pattern);
+    try std.testing.expectEqual(@as(u8, 48), d.nof_rb_coreset);
+    try std.testing.expectEqual(@as(u8, 1), d.nof_symb_coreset);
+    try std.testing.expectEqual(@as(i8, -42), d.offset);
+
+    prm.ssb_scs = 3;
+    prm.pdcch_scs = 3;
+    prm.coreset_zero_index = 4;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_pdcch_type0_css_coreset_get(&prm, &d));
+    try std.testing.expectEqual(@as(u8, 2), d.pattern);
+    try std.testing.expectEqual(@as(u8, 24), d.nof_rb_coreset);
+    try std.testing.expectEqual(@as(u8, 2), d.nof_symb_coreset);
+    try std.testing.expectEqual(@as(i8, -21), d.offset);
+
+    prm.ssb_scs = 4;
+    prm.pdcch_scs = 3;
+    prm.coreset_zero_index = 6;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_pdcch_type0_css_coreset_get(&prm, &d));
+    try std.testing.expectEqual(@as(u8, 1), d.pattern);
+    try std.testing.expectEqual(@as(u8, 48), d.nof_rb_coreset);
+    try std.testing.expectEqual(@as(u8, 1), d.nof_symb_coreset);
+    try std.testing.expectEqual(@as(i8, -42), d.offset);
+}

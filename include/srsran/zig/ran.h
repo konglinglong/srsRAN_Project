@@ -477,6 +477,25 @@ int32_t srsran_ran_zig_tdd_find_next(const struct srsran_ran_zig_tdd_config* cfg
                                      uint32_t start_slot,
                                      uint32_t* out_slot);
 
+/* Type0-PDCCH CSS CORESET configuration lookup. */
+struct srsran_ran_zig_pdcch_coreset_params {
+    uint8_t ssb_scs;
+    uint8_t pdcch_scs;
+    uint8_t min_bw;
+    uint8_t is_for_shared_spectrum;
+    uint8_t is_40mhz_min_ch_bw_equivalent;
+    uint8_t coreset_zero_index;
+    uint8_t subcarrier_offset;
+};
+struct srsran_ran_zig_pdcch_coreset_description {
+    uint8_t pattern;
+    uint8_t nof_rb_coreset;
+    uint8_t nof_symb_coreset;
+    int8_t  offset;
+};
+int srsran_ran_zig_pdcch_type0_css_coreset_get(const struct srsran_ran_zig_pdcch_coreset_params* params,
+                                                struct srsran_ran_zig_pdcch_coreset_description* out);
+
 /* Type0-PDCCH CSS occasion pattern 1 and n0 calculation. */
 struct srsran_ran_zig_type0_css_occasion {
     double   offset;
