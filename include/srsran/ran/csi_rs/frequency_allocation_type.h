@@ -25,6 +25,9 @@
 #include "srsran/adt/bounded_bitset.h"
 #include "srsran/adt/static_vector.h"
 #include "srsran/ran/csi_rs/csi_rs_constants.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 namespace srsran {
 
@@ -42,7 +45,22 @@ using freq_allocation_index_type = static_vector<unsigned, CSI_RS_MAX_NOF_K_INDE
 
 /// Converts a frequency domain bitmap to the corresponding indices \f${k_0, k_1, ..., k_n}\f$, as per Section 7.4.1.5.3
 /// TS 38.211.
-void convert_freq_domain(freq_allocation_index_type& dst, const freq_allocation_mask_type& src, unsigned row);
+inline void convert_freq_domain(freq_allocation_index_type& dst, const freq_allocation_mask_type& src, unsigned row)
+{
+#ifdef SRSRAN_USE_ZIG_RAN
+  const unsigned scale = srsran_ran_zig_csi_rs_bitpos_scale(row);
+#else
+  unsigned scale = 2;
+  if (row == 1 || row == 2) {
+    scale = 1;
+  } else if (row == 4) {
+    scale = 4;
+  }
+#endif
+  for (const auto pos : src.get_bit_positions()) {
+    dst.push_back(scale * pos);
+  }
+}
 } // namespace csi_rs
 
 } // namespace srsran
