@@ -477,6 +477,15 @@ int32_t srsran_ran_zig_tdd_find_next(const struct srsran_ran_zig_tdd_config* cfg
                                      uint32_t start_slot,
                                      uint32_t* out_slot);
 
+/* SRS bandwidth configuration table lookup. */
+struct srsran_ran_zig_srs_bandwidth_config {
+    uint32_t m_srs;
+    uint32_t n;
+};
+int srsran_ran_zig_srs_configuration_get(uint8_t c_srs,
+                                         uint8_t b_srs,
+                                         struct srsran_ran_zig_srs_bandwidth_config* out);
+
 /* SCH segmentation info. */
 struct srsran_ran_zig_sch_segmentation_info {
     uint32_t tb_crc_size;

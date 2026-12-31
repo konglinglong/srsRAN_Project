@@ -423,3 +423,21 @@ test "M11 SCH segmentation info" {
     try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_sch_segmentation_info(100, 0.0, &out));
     try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_get_sch_segmentation_info(100, 1.0, &out));
 }
+
+test "M11 SRS bandwidth configuration table lookup" {
+    var out: ran.SrsBandwidthConfig = undefined;
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_srs_configuration_get(0, 0, &out));
+    try std.testing.expectEqual(@as(u32, 4), out.m_srs);
+    try std.testing.expectEqual(@as(u32, 1), out.n);
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_srs_configuration_get(8, 1, &out));
+    try std.testing.expectEqual(@as(u32, 4), out.m_srs);
+    try std.testing.expectEqual(@as(u32, 7), out.n);
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_srs_configuration_get(32, 2, &out));
+    try std.testing.expectEqual(@as(u32, 8), out.m_srs);
+    try std.testing.expectEqual(@as(u32, 2), out.n);
+    try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_srs_configuration_get(63, 3, &out));
+    try std.testing.expectEqual(@as(u32, 4), out.m_srs);
+    try std.testing.expectEqual(@as(u32, 2), out.n);
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_srs_configuration_get(0, 4, &out));
+    try std.testing.expectEqual(@as(c_int, 0), ran.srsran_ran_zig_srs_configuration_get(64, 0, &out));
+}
