@@ -36,6 +36,17 @@ using namespace srsran;
 static units::bits get_csi_report_pucch_size_cri_ri_li_pmi_cqi(const csi_report_configuration& config,
                                                                csi_report_data::ri_type        ri)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint32_t  count = 0;
+  const int rc    = srsran_ran_zig_csi_report_pucch_size_for_ri(static_cast<uint8_t>(config.pmi_codebook),
+                                                                static_cast<uint8_t>(config.quantities),
+                                                                static_cast<uint32_t>(config.ri_restriction.count()),
+                                                                config.nof_csi_rs_resources,
+                                                                static_cast<uint8_t>(ri.value()),
+                                                                &count);
+  srsran_assert(rc == 0, "Invalid CSI PUCCH rank report size calculation (error code {}).", rc);
+  return units::bits(count);
+#else
   // Counts number of bits following the order in TS38.212 Table 6.3.1.1.2-7.
   unsigned count = 0;
 
@@ -74,6 +85,7 @@ static units::bits get_csi_report_pucch_size_cri_ri_li_pmi_cqi(const csi_report_
   }
 
   return units::bits{count};
+#endif
 }
 
 static csi_report_data csi_report_unpack_pucch_cri_ri_li_pmi_cqi(const csi_report_packed&        packed,
@@ -201,6 +213,18 @@ csi_report_size srsran::get_csi_report_pucch_size(const csi_report_configuration
                                                                     static_cast<uint32_t>(config.ri_restriction.count()),
                                                                     config.nof_csi_rs_resources,
                                                                     &part1_size);
+  if (rc == 1) {
+    srsran_assert(false,
+                  "The RI restriction field (i.e., {}) must have at least one true value.",
+                  config.ri_restriction);
+  }
+  if (rc == 2) {
+    constexpr interval<unsigned, true> nof_csi_res_range(1, 64);
+    srsran_assert(false,
+                  "The number of CSI-RS resources in the resource set, i.e., {} exceeds the valid range {}.",
+                  config.nof_csi_rs_resources,
+                  nof_csi_res_range);
+  }
   srsran_assert(rc == 0, "Invalid CSI PUCCH report size calculation (error code {}).", rc);
   return {.part1_size         = units::bits(part1_size),
           .part2_correspondence = {},
@@ -234,7 +258,18 @@ bool srsran::validate_pucch_csi_payload(const csi_report_packed& packed, const c
   if (!is_valid(config)) {
     return false;
   }
-
+#ifdef SRSRAN_USE_ZIG_RAN
+  const uint64_t raw_bits = packed.empty() ? 0ULL : packed.to_uint64();
+  uint32_t       valid    = 0;
+  const int      rc       = srsran_ran_zig_csi_report_validate_pucch_payload(raw_bits,
+                                                                              static_cast<uint32_t>(packed.size()),
+                                                                              static_cast<uint8_t>(config.pmi_codebook),
+                                                                              static_cast<uint8_t>(config.quantities),
+                                                                              static_cast<uint32_t>(config.ri_restriction.count()),
+                                                                              config.nof_csi_rs_resources,
+                                                                              &valid);
+  return rc == 0 and valid != 0;
+#else
   // The number of packed bits does not match the expected CSI report size.
   if (packed.size() != get_csi_report_pucch_size(config).part1_size.value()) {
     return false;
@@ -250,6 +285,7 @@ bool srsran::validate_pucch_csi_payload(const csi_report_packed& packed, const c
   }
 
   return true;
+#endif
 }
 
 csi_report_data srsran::csi_report_unpack_pucch(const csi_report_packed& packed, const csi_report_configuration& config)

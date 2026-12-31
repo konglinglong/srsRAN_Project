@@ -851,6 +851,21 @@ int srsran_ran_zig_csi_report_unpack_ri(uint64_t raw_bits,
                                          uint8_t* out_ri,
                                          uint32_t* out_packed_ri);
 
+/* CSI report PUCCH rank-specific size and payload validation. */
+int srsran_ran_zig_csi_report_pucch_size_for_ri(uint8_t pmi_codebook,
+                                                 uint8_t quantities,
+                                                 uint32_t ri_restriction_count,
+                                                 uint32_t nof_csi_rs_resources,
+                                                 uint8_t ri,
+                                                 uint32_t* out_size);
+int srsran_ran_zig_csi_report_validate_pucch_payload(uint64_t raw_bits,
+                                                      uint32_t packed_size,
+                                                      uint8_t pmi_codebook,
+                                                      uint8_t quantities,
+                                                      uint32_t ri_restriction_count,
+                                                      uint32_t nof_csi_rs_resources,
+                                                      uint32_t* out_valid);
+
 #ifdef __cplusplus
 }
 #endif

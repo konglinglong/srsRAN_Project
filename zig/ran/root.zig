@@ -4903,3 +4903,88 @@ pub export fn srsran_ran_zig_csi_report_unpack_ri(
     }
     return 1;
 }
+
+fn csiReportPucchSizeForRi(
+    pmi_codebook: u8,
+    quantities: u8,
+    ri_restriction_count: u32,
+    nof_csi_rs_resources: u32,
+    ri: u8,
+) struct { rc: c_int, size: u32 } {
+    var sizes: CsiReportRiLiCqiCriSizes = undefined;
+    const rc = srsran_ran_zig_get_ri_li_cqi_cri_sizes(
+        pmi_codebook,
+        ri_restriction_count,
+        ri,
+        nof_csi_rs_resources,
+        &sizes,
+    );
+    if (rc != 0) return .{ .rc = rc, .size = 0 };
+    var count: u32 = sizes.cri + sizes.ri;
+    if (quantities == 2) count += sizes.li;
+    if (quantities == 0 or quantities == 2) {
+        var pmi_size: u32 = 0;
+        const pmi_rc = srsran_ran_zig_csi_report_get_size_pmi(pmi_codebook, ri, &pmi_size);
+        if (pmi_rc == 2) return .{ .rc = 4, .size = 0 };
+        if (pmi_rc == 3) return .{ .rc = 5, .size = 0 };
+        count += pmi_size;
+    }
+    if (quantities == 0 or quantities == 1 or quantities == 2) {
+        count += sizes.wideband_cqi_first_tb + sizes.wideband_cqi_second_tb;
+    }
+    return .{ .rc = 0, .size = count };
+}
+
+/// Size of CSI PUCCH report for a specific rank (excluding padding).
+pub export fn srsran_ran_zig_csi_report_pucch_size_for_ri(
+    pmi_codebook: u8,
+    quantities: u8,
+    ri_restriction_count: u32,
+    nof_csi_rs_resources: u32,
+    ri: u8,
+    out_size_opt: ?*u32,
+) callconv(.c) c_int {
+    const out_size = out_size_opt orelse return 3;
+    const res = csiReportPucchSizeForRi(pmi_codebook, quantities, ri_restriction_count, nof_csi_rs_resources, ri);
+    if (res.rc != 0) return res.rc;
+    out_size.* = res.size;
+    return 0;
+}
+
+/// Validates PUCCH CSI payload size and packed RI range.
+/// Returns 0 with out_valid set to 0/1; nonzero on invalid config/calculation error.
+pub export fn srsran_ran_zig_csi_report_validate_pucch_payload(
+    raw_bits: u64,
+    packed_size: u32,
+    pmi_codebook: u8,
+    quantities: u8,
+    ri_restriction_count: u32,
+    nof_csi_rs_resources: u32,
+    out_valid_opt: ?*u32,
+) callconv(.c) c_int {
+    const out_valid = out_valid_opt orelse return 3;
+    out_valid.* = 0;
+    var expected_size: u32 = 0;
+    const rc = srsran_ran_zig_csi_report_pucch_part1_size(
+        pmi_codebook,
+        quantities,
+        ri_restriction_count,
+        nof_csi_rs_resources,
+        &expected_size,
+    );
+    if (rc != 0) return rc;
+    if (packed_size != expected_size) return 0;
+    var sizes: CsiReportRiLiCqiCriSizes = undefined;
+    const rc2 = srsran_ran_zig_get_ri_li_cqi_cri_sizes(
+        pmi_codebook,
+        ri_restriction_count,
+        1,
+        nof_csi_rs_resources,
+        &sizes,
+    );
+    if (rc2 != 0) return rc2;
+    const ri_packed = csiExtractBits(raw_bits, sizes.cri, sizes.ri);
+    if (ri_packed >= ri_restriction_count) return 0;
+    out_valid.* = 1;
+    return 0;
+}

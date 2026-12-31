@@ -1272,3 +1272,40 @@ test "M11 CSI report PUXCH unpack helpers" {
     try std.testing.expectEqual(@as(c_int, 1), ran.srsran_ran_zig_csi_report_unpack_ri(0b0011, 2, 0b1101, 3, &ri, &packed_ri));
     try std.testing.expectEqual(@as(u32, 3), packed_ri);
 }
+
+test "M11 CSI report PUCCH rank size and validation" {
+    var size: u32 = 0;
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_pucch_size_for_ri(1, 2, 2, 8, 1, &size),
+    );
+    try std.testing.expectEqual(@as(u32, 10), size);
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_pucch_size_for_ri(2, 0, 4, 64, 3, &size),
+    );
+    try std.testing.expectEqual(@as(u32, 16), size);
+
+    var valid: u32 = 0;
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_validate_pucch_payload(0, 7, 0, 0, 1, 8, &valid),
+    );
+    try std.testing.expectEqual(@as(u32, 1), valid);
+    // TypeI 4 ports q1 resources8 -> size 9, ri offset cri=3 width=2; packed bits 3..4 = 3 >= restriction count 3.
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_validate_pucch_payload(0b11000, 9, 2, 1, 3, 8, &valid),
+    );
+    try std.testing.expectEqual(@as(u32, 0), valid);
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_validate_pucch_payload(0, 9, 2, 1, 3, 8, &valid),
+    );
+    try std.testing.expectEqual(@as(u32, 1), valid);
+    try std.testing.expectEqual(
+        @as(c_int, 0),
+        ran.srsran_ran_zig_csi_report_validate_pucch_payload(0, 8, 0, 0, 1, 8, &valid),
+    );
+    try std.testing.expectEqual(@as(u32, 0), valid);
+}
