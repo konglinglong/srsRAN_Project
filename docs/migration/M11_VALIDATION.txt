@@ -2001,3 +2001,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 1f7d85745618a1390a5257e3c55fff8c79c37cd2f800627ada39882c926fbafa
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 53.6 Mbps; crc=OK 12377 crc=KO 0
+
+133. Slice 0eb2063 (M16 P46 残余 p7 代理清理与 boundary 硬化审计)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 339/339; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m16_p46_p7_cleanup_boundary_audit.py --verify: OK checks=8/8
+   Direct gnb: 1060 objects/192 archives; sha256 0679f41d9b0935c6b949ecd97033ebf00c9d3cb07608e3733f45bb20b25d3d4b
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 52.8 Mbps; crc=OK 12268 crc=KO 0

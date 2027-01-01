@@ -271,13 +271,12 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/cu_cp/paging/paging_message_handler.cpp",
-      "lines": 155,
+      "lines": 151,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "0ecdd3afec2a608831bc8c2e89bcfb2b6c5f51f120cb856b719d43da2976bfe2",
+      "sha256": "762145ed28dea845e88ccc8073b6e6d1ca53f077262ab1f0e5d3b0166bc7209f",
       "zig_calls": [
         "srsran_proto_zig_cu_cp_paging_cell_add",
-        "srsran_proto_zig_cu_cp_paging_tac_matches",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_cu_cp_paging_tac_matches"
       ]
     },
     {
@@ -810,15 +809,14 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/du/du_high/du_manager/cbs/cbs_encoder_impl.cpp",
-      "lines": 476,
+      "lines": 472,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "20703a23d875950900b52a023a35f068aa222b88514b7ac9773d28c4c07b86d7",
+      "sha256": "671458471ae5b80546a0adaa8b377e09b4a82e4828c6c77934d720c8e5e73bf6",
       "zig_calls": [
         "srsran_ran_zig_cbs_gsm7_encode",
         "srsran_ran_zig_cbs_nof_gsm7_chars",
         "srsran_ran_zig_cbs_select_encoding",
-        "srsran_ran_zig_cbs_ucs2_encode",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_cbs_ucs2_encode"
       ]
     },
     {
@@ -975,11 +973,10 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/du/du_high/du_manager/du_ue/du_ue_controller_impl.cpp",
-      "lines": 408,
+      "lines": 404,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "9936fd09794108d90cedd5aa5b25387037daf92080e4a8435f5ff5b86ceb3c8c",
+      "sha256": "cf8a25e8c4d4b3a5da0bdc9030a6cb96ef127f2c199b81fb60a00d858bdb7e8f",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity",
         "srsran_ran_zig_rlf_cancel_by_crnti",
         "srsran_ran_zig_rlf_promote_cause",
         "srsran_ran_zig_rlf_release_cause_is_mac",
@@ -1031,12 +1028,11 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/du/du_high/du_manager/procedures/du_param_config_procedure.cpp",
-      "lines": 230,
+      "lines": 226,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "f74af93ca10e81aef2967e6ab07dd08fca2fa48554f8016f879864711de46171",
+      "sha256": "ac21fa342bb00799453a4dd97e91364e3e45227a4984e574346271749cdf9ba2",
       "zig_calls": [
-        "srsran_ran_zig_du_param_config_precheck",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_du_param_config_precheck"
       ]
     },
     {
@@ -1096,12 +1092,11 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/du/du_high/du_manager/procedures/ue_configuration_procedure.cpp",
-      "lines": 519,
+      "lines": 515,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "2388d11bf1a4ca530bdc616e24fe91683b59554de34bf3af10cab3de41155be8",
+      "sha256": "17feed2bc8d886c1945b2649def33e6a56ab88b15c2aa87137ea8dfe7c0b4301",
       "zig_calls": [
-        "srsran_ran_zig_du_ue_config_change_detected",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_du_ue_config_change_detected"
       ]
     },
     {
@@ -1152,12 +1147,11 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/du/du_high/du_manager/ran_resource_management/du_meas_config_manager.cpp",
-      "lines": 150,
+      "lines": 146,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "a03ecbe0dbf7c71fa7a58a227a80da6c20df9ace59d6b289f297ec4d29e8f161",
+      "sha256": "22fa6eded892ec8111ceeadce3a9ed9714f763da203a5ff096820dee7d06ddf2",
       "zig_calls": [
-        "srsran_ran_zig_meas_gap_length",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_meas_gap_length"
       ]
     },
     {
@@ -1173,22 +1167,20 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/du/du_high/du_manager/ran_resource_management/du_ran_resource_manager_impl.cpp",
-      "lines": 340,
+      "lines": 336,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "60d59bb870c2b010948851d92704d05c227abcedf8fb7c46c5b422b56a1e0edf",
+      "sha256": "db82791809d98117053b487534f541ffb9d0878a3238d41a0a98179845939f2c",
       "zig_calls": [
-        "srsran_ran_zig_du_cell_max_ues",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_du_cell_max_ues"
       ]
     },
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/du/du_high/du_manager/ran_resource_management/du_srs_resource_manager.cpp",
-      "lines": 414,
+      "lines": 410,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "7cca1cf903d22ae6006d1126f98118c8022c113e72fd5801a2a349d3ecad4e83",
+      "sha256": "edfc1e737ec45a9648661a6894160fdfa1b3edc30307ef2d8d4206da4900854a",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity",
         "srsran_ran_zig_srs_bw_param",
         "srsran_ran_zig_srs_freq_shift"
       ]
@@ -1196,11 +1188,10 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/du/du_high/du_manager/ran_resource_management/ra_resource_manager.cpp",
-      "lines": 93,
+      "lines": 89,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "a07ee82020313e7839c15a152c388313052e5f9d02d731ce6865d5855f207f58",
+      "sha256": "92f8d30342854fd762da8e272adabf6d7cd6040462d9348af32607641399b8e4",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity",
         "srsran_ran_zig_ra_cfra_nof_preambles"
       ]
     },
@@ -1217,11 +1208,10 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/du/du_high/du_manager/ran_resource_management/ue_capability_manager.cpp",
-      "lines": 741,
+      "lines": 737,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "c255aa3601b51e3fff0bfa54766f97935db52e99c5e367b862cfdff146614c3a",
+      "sha256": "6c00285683a25d0f25385754073d28e83fa8121567e80b73902975e13e27f65f",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity",
         "srsran_ran_zig_ue_caps_bounded",
         "srsran_ran_zig_ue_caps_dci_field_size",
         "srsran_ran_zig_ue_caps_dl_mcs_table",
@@ -1286,23 +1276,21 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/du/du_high/test_mode/mac_test_mode_helpers.cpp",
-      "lines": 330,
+      "lines": 326,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "1dcc6c2e084da97cb09261faed4fc4757f4de663e43f25a014c2cc1e3f353946",
+      "sha256": "7f1a1f10a159b5e790bf75d7103dcee0b079b037b1872ab4b29b6c142028345e",
       "zig_calls": [
-        "srsran_ran_zig_du_test_mode_csi_layout",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_du_test_mode_csi_layout"
       ]
     },
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/du/du_high/test_mode/mac_test_mode_ue_repository.cpp",
-      "lines": 136,
+      "lines": 132,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "d9fe090bd0383e46fc0d762f66324a5ccd6013a8749940991758aa47030ae33a",
+      "sha256": "de3f6963c190938a956df5b9f16afee0767c572d0162d97a4c3c85879c01b574",
       "zig_calls": [
-        "srsran_ran_zig_mac_test_mode_cell_index",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_mac_test_mode_cell_index"
       ]
     },
     {
@@ -1764,35 +1752,32 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/e2/e2sm/e2sm_ccc/e2sm_ccc_control_action_du_executor.cpp",
-      "lines": 356,
+      "lines": 352,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "bb243e826e0e6d53f9be353d45f2eba457400790726ab45228cd7fffc7b28bb4",
+      "sha256": "106af20a5653ed399456f77293665b551093f99263f4c921f348a5a7612febaf",
       "zig_calls": [
         "srsran_proto_zig_e2sm_ccc_rrm_res_type_supported",
-        "srsran_proto_zig_e2sm_rc_prb_quota_validate",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_e2sm_rc_prb_quota_validate"
       ]
     },
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/e2/e2sm/e2sm_ccc/e2sm_ccc_control_service_impl.cpp",
-      "lines": 142,
+      "lines": 138,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "366b53d7246f29b5d657e669d81b673dc4017c7f46f526b2e3be88d51c41a2e0",
+      "sha256": "839c38385bcaea573168dbba47180c762f01268b178b83976b06ca6524192f7e",
       "zig_calls": [
-        "srsran_proto_zig_e2sm_ccc_cell_supported",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_e2sm_ccc_cell_supported"
       ]
     },
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/e2/e2sm/e2sm_ccc/e2sm_ccc_impl.cpp",
-      "lines": 91,
+      "lines": 87,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "16f13d9a346a87fe3872342caa195b823a0845e33851c5faeffabd2f15aa3757",
+      "sha256": "61d4094d673068860310d2c2a4055ac08391d7fa4a71740bf5bf7cad321c6078",
       "zig_calls": [
-        "srsran_proto_zig_e2sm_ccc_control_style_valid",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_e2sm_ccc_control_style_valid"
       ]
     },
     {
@@ -1840,24 +1825,22 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_impl.cpp",
-      "lines": 309,
+      "lines": 305,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "63301517bb877886879f8e70122d22e2a72e7fc890b4ca02eb96c7fcac56e392",
+      "sha256": "d1b2bdbb2872d81bafa9a9c9fcc4c6159f482f2c7dd898b15011f20374809601",
       "zig_calls": [
         "srsran_proto_zig_e2sm_kpm_action_style_supported",
-        "srsran_proto_zig_e2sm_kpm_granul_period_valid",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_e2sm_kpm_granul_period_valid"
       ]
     },
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_report_service_impl.cpp",
-      "lines": 618,
+      "lines": 614,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "f8d31df66678a54ecf4a1907bd58055e5cb6e984a7d7153ff3400bd7bec77ada",
+      "sha256": "22363cdfc693fc7ec228d96e7dbe5fbf2aa06e339a7b0fc267295cb3d7e52b26",
       "zig_calls": [
-        "srsran_proto_zig_e2sm_kpm_ntp_timestamp",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_e2sm_kpm_ntp_timestamp"
       ]
     },
     {
@@ -1919,13 +1902,12 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/e2/e2sm/e2sm_rc/e2sm_rc_control_service_impl.cpp",
-      "lines": 304,
+      "lines": 300,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "84c7635a85994bbcaba1c915eca9c8af04b42d6d3e8d89899a25102ef27bb371",
+      "sha256": "39b26a2dbddacf815358144b4f00676bbf847e577bf5f72ebf4171ad9561b2e9",
       "zig_calls": [
         "srsran_proto_zig_e2sm_rc_aggregate_success",
-        "srsran_proto_zig_e2sm_rc_style_255_style_supported",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_e2sm_rc_style_255_style_supported"
       ]
     },
     {
@@ -2339,14 +2321,13 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/f1ap/du/ue_context/f1c_du_bearer_impl.cpp",
-      "lines": 434,
+      "lines": 430,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "588a707e65a0bbfd412c4dcfe8247056497f99f16150f33fcc91bea376a4044e",
+      "sha256": "00f5ab10029650e8fba692a82ba145b40d9bfa78b586290786193ea3cca92587",
       "zig_calls": [
         "srsran_proto_zig_f1ap_notification_event_ready",
         "srsran_proto_zig_f1ap_pdcp_sn_already_notified",
-        "srsran_proto_zig_f1ap_rrc_delivery_report_due",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_f1ap_rrc_delivery_report_due"
       ]
     },
     {
@@ -3355,11 +3336,10 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/gtpu/gtpu_demux_impl.cpp",
-      "lines": 178,
+      "lines": 174,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "cb79285545df305bc56edd7178018f26b372551af716c4bf665229d16606809c",
+      "sha256": "3c9b4edfa28d7c312dfbe380ee48fedcd726309af2e7724e1b7fe83f95e42d3a",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity",
         "srsran_up_zig_gtpu_demux_drop_warning",
         "srsran_up_zig_gtpu_demux_effective_teid",
         "srsran_up_zig_gtpu_demux_read_teid_required"
@@ -3597,12 +3577,11 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/mac/mac_ctrl/mac_metrics_aggregator.cpp",
-      "lines": 428,
+      "lines": 424,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "a61802551da35d9900fd52fce5ee22108520af0efe6c0f6089c3e8d31ff9347a",
+      "sha256": "8ce2132c1ac14508052c3a182ea9f1f8c6b8ab17640f28ee7084d2cbe6a24627",
       "zig_calls": [
-        "srsran_ran_zig_mac_metrics_report_offset",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_mac_metrics_report_offset"
       ]
     },
     {
@@ -3806,13 +3785,12 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/mac/mac_sched/srsran_scheduler_adapter.cpp",
-      "lines": 450,
+      "lines": 446,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "e6bb4ff6072ec509421bff14532b94186a3191dbf539fc917ef035de8f5b8853",
+      "sha256": "b14df89fbd9dc074c1a8a6e9f9b204c4aad128c3cde0c0b46eeb4b8fbb8edcd5",
       "zig_calls": [
         "srsran_mac_zig_bsr_short_zero",
-        "srsran_mac_zig_hol_delay_slots",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_mac_zig_hol_delay_slots"
       ]
     },
     {
@@ -4165,13 +4143,12 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/compression/iq_compression_bfp_impl.cpp",
-      "lines": 188,
+      "lines": 184,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "7ddd5c0e67468079c8138180b7de4bc010e29c6c76ca14324d5a20276eaa9416",
+      "sha256": "86f673a9af3e96e96817c749447e04772f973c354790f90545dfa5fec3565913",
       "zig_calls": [
         "srsran_ofh_zig_bfp_compress_prb",
-        "srsran_ofh_zig_bfp_decompress_prb",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ofh_zig_bfp_decompress_prb"
       ]
     },
     {
@@ -4217,13 +4194,12 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/compression/iq_compression_none_impl.cpp",
-      "lines": 143,
+      "lines": 139,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "76205c874fd0c2b2bb234484cf9ae8cdf36044baafd99cc50c0c67b4fc3166b8",
+      "sha256": "9d1c5d032eaa2e42560ce97b39cecf2654b713748cf39398fa9f3b3038054248",
       "zig_calls": [
         "srsran_ofh_zig_none_compress",
-        "srsran_ofh_zig_none_decompress",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ofh_zig_none_decompress"
       ]
     },
     {
@@ -4464,12 +4440,11 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/receiver/ofh_data_flow_uplane_uplink_data_impl.cpp",
-      "lines": 131,
+      "lines": 127,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "a9309023967b1640d667ee940af292ef4c2bb5351c548cfbaeed94a914c0f1b9",
+      "sha256": "d90ea493a1f34c027cdbd6555bb8de159734787bc6fcdf8d3c2a5f418e75d303",
       "zig_calls": [
-        "srsran_ofh_zig_uplane_filter_class",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ofh_zig_uplane_filter_class"
       ]
     },
     {
@@ -4486,14 +4461,13 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/receiver/ofh_message_receiver_impl.cpp",
-      "lines": 277,
+      "lines": 273,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "7e09960b2d4b215ff40655c501be3220b7c1150900efeee39fe48e3ae78625e3",
+      "sha256": "936f0dde0e5044cad754101272f3a2f6567a5afa22efaf01e7c273c601883bee",
       "zig_calls": [
         "srsran_ofh_zig_ecpri_rx_filter_status",
         "srsran_ofh_zig_eth_frame_filter_status",
-        "srsran_ofh_zig_uplane_filter_class",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ofh_zig_uplane_filter_class"
       ]
     },
     {
@@ -4560,12 +4534,11 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/receiver/ofh_uplane_prach_symbol_data_flow_writer.cpp",
-      "lines": 154,
+      "lines": 150,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "0fc67ea4dc6242910ecd544c1bd5dba60150a3f213c91566969cf2c4507f7833",
+      "sha256": "2cb106ce5c74e35b9f11dc8ec614059e2dae505d57801b37980db58da7d3fd36",
       "zig_calls": [
-        "srsran_ofh_zig_prach_section_window",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ofh_zig_prach_section_window"
       ]
     },
     {
@@ -4581,12 +4554,11 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/receiver/ofh_uplane_rx_symbol_data_flow_writer.cpp",
-      "lines": 120,
+      "lines": 116,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "40bcd35b9d6590fbf2544c8d8e0c205e9be29862e9d65283db0a59b0d0e556c7",
+      "sha256": "22efdb4c7625298b4bbf3b9649efa69b9f5da6635d377c1509a4052f597b91b7",
       "zig_calls": [
-        "srsran_ofh_zig_uplane_rg_section_clip",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ofh_zig_uplane_rg_section_clip"
       ]
     },
     {
@@ -4743,14 +4715,13 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ofh/transmitter/ofh_data_flow_cplane_scheduling_commands_impl.cpp",
-      "lines": 336,
+      "lines": 332,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "81ab568cb88ebbdece59af09275da9571c47a030e0b97a7f8e6cb91387263398",
+      "sha256": "71ced4ea739d6f16cd48072fc37be85a8914c993242e0050244267a2fee49ca0",
       "zig_calls": [
         "srsran_ofh_zig_cplane_prach_frequency_offset",
         "srsran_ofh_zig_cplane_prach_scs_convert",
-        "srsran_ofh_zig_ecpri_control_seq_id",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ofh_zig_ecpri_control_seq_id"
       ]
     },
     {
@@ -6897,12 +6868,11 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/radio/zmq/radio_zmq_rx_stream.cpp",
-      "lines": 123,
+      "lines": 119,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "b0236af2e9e1c81cff480910e696740c3ea15c4c75537354b02bc23c94c61643",
+      "sha256": "c40b81e32c951b2c33a74d16fae2f43e07d2b5d8fbc9c8c643cb32301e239f8a",
       "zig_calls": [
-        "srsran_radio_zig_zmq_timestamp_add",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_radio_zig_zmq_timestamp_add"
       ]
     },
     {
@@ -9000,13 +8970,12 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/security/integrity_engine_generic.cpp",
-      "lines": 163,
+      "lines": 159,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "d4697372939e6f11871ce823075301d6a42bf246ebe88739e779fdbc8ef5b0cb",
+      "sha256": "d54c88acc10eeccf20660c6acde88ef6daf4be25addf16dffe6c4db4caccd664",
       "zig_calls": [
         "srsran_proto_zig_security_integrity_action",
-        "srsran_proto_zig_security_mac_equal",
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_security_mac_equal"
       ]
     },
     {

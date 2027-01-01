@@ -23,8 +23,8 @@
       "sha256": "9bb8eac5893b1563f3f8a5767fa8a9d843e3c6511ab88f13ffc530aaf32cd2fe"
     },
     "lib/du/du_high/du_manager/cbs/cbs_encoder_impl.cpp": {
-      "lines": 476,
-      "sha256": "20703a23d875950900b52a023a35f068aa222b88514b7ac9773d28c4c07b86d7"
+      "lines": 472,
+      "sha256": "671458471ae5b80546a0adaa8b377e09b4a82e4828c6c77934d720c8e5e73bf6"
     },
     "zig/ran/ran_du.zig": {
       "lines": 855,

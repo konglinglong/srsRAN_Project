@@ -25,8 +25,8 @@
       "sha256": "f9dc375d9eaf67ad44611622b1f81fe49a53c17e73a2bbd19b5136ccd9225842"
     },
     "lib/ofh/receiver/ofh_data_flow_uplane_uplink_data_impl.cpp": {
-      "lines": 131,
-      "sha256": "a9309023967b1640d667ee940af292ef4c2bb5351c548cfbaeed94a914c0f1b9"
+      "lines": 127,
+      "sha256": "d90ea493a1f34c027cdbd6555bb8de159734787bc6fcdf8d3c2a5f418e75d303"
     },
     "lib/ofh/receiver/ofh_data_flow_uplane_uplink_prach_impl.cpp": {
       "lines": 150,

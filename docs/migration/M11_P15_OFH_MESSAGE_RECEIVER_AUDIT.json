@@ -23,8 +23,8 @@
       "sha256": "f9dc375d9eaf67ad44611622b1f81fe49a53c17e73a2bbd19b5136ccd9225842"
     },
     "lib/ofh/receiver/ofh_message_receiver_impl.cpp": {
-      "lines": 277,
-      "sha256": "7e09960b2d4b215ff40655c501be3220b7c1150900efeee39fe48e3ae78625e3"
+      "lines": 273,
+      "sha256": "936f0dde0e5044cad754101272f3a2f6567a5afa22efaf01e7c273c601883bee"
     },
     "zig/ofh/root.zig": {
       "lines": 1272,

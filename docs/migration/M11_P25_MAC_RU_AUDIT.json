@@ -25,8 +25,8 @@
       "sha256": "9bb8eac5893b1563f3f8a5767fa8a9d843e3c6511ab88f13ffc530aaf32cd2fe"
     },
     "lib/mac/mac_ctrl/mac_metrics_aggregator.cpp": {
-      "lines": 428,
-      "sha256": "a61802551da35d9900fd52fce5ee22108520af0efe6c0f6089c3e8d31ff9347a"
+      "lines": 424,
+      "sha256": "8ce2132c1ac14508052c3a182ea9f1f8c6b8ab17640f28ee7084d2cbe6a24627"
     },
     "lib/ru/ofh/ru_ofh_timing_notifier_impl.cpp": {
       "lines": 82,

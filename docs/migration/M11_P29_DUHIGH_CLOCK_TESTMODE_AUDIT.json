@@ -28,8 +28,8 @@
       "sha256": "ea69c47904f3ea9545610267d395f6abf15d099cbca85d47e7358281117171f7"
     },
     "lib/du/du_high/test_mode/mac_test_mode_ue_repository.cpp": {
-      "lines": 136,
-      "sha256": "d9fe090bd0383e46fc0d762f66324a5ccd6013a8749940991758aa47030ae33a"
+      "lines": 132,
+      "sha256": "de3f6963c190938a956df5b9f16afee0767c572d0162d97a4c3c85879c01b574"
     },
     "zig/ran/ran_du.zig": {
       "lines": 855,

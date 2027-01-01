@@ -23,8 +23,8 @@
       "sha256": "2ff410ff886a067f51bca48f27ca23d647a4c3ec7569186b30f6757a5969ed9d"
     },
     "lib/cu_cp/paging/paging_message_handler.cpp": {
-      "lines": 155,
-      "sha256": "0ecdd3afec2a608831bc8c2e89bcfb2b6c5f51f120cb856b719d43da2976bfe2"
+      "lines": 151,
+      "sha256": "762145ed28dea845e88ccc8073b6e6d1ca53f077262ab1f0e5d3b0166bc7209f"
     },
     "lib/f1ap/du/procedures/f1ap_du_reset_procedure.cpp": {
       "lines": 176,

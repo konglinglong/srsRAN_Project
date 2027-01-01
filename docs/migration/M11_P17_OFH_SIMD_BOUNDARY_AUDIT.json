@@ -32,8 +32,8 @@
       "sha256": "1133fe1afc7886df27201b6d1157293b38231303b5a5379b6e494b3fb6e3cfd7"
     },
     "lib/ofh/compression/iq_compression_bfp_impl.cpp": {
-      "lines": 188,
-      "sha256": "7ddd5c0e67468079c8138180b7de4bc010e29c6c76ca14324d5a20276eaa9416"
+      "lines": 184,
+      "sha256": "86f673a9af3e96e96817c749447e04772f973c354790f90545dfa5fec3565913"
     },
     "lib/ofh/compression/iq_compression_bfp_neon.cpp": {
       "lines": 289,
@@ -48,8 +48,8 @@
       "sha256": "7ba4052393513790bc12127e1c2f3a0f9858d96fc8d1a2973db0fd1380f369b4"
     },
     "lib/ofh/compression/iq_compression_none_impl.cpp": {
-      "lines": 143,
-      "sha256": "76205c874fd0c2b2bb234484cf9ae8cdf36044baafd99cc50c0c67b4fc3166b8"
+      "lines": 139,
+      "sha256": "9d1c5d032eaa2e42560ce97b39cecf2654b713748cf39398fa9f3b3038054248"
     },
     "lib/ofh/compression/iq_compression_none_neon.cpp": {
       "lines": 166,

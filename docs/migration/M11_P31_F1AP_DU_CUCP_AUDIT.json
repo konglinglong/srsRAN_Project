@@ -36,8 +36,8 @@
       "sha256": "720a09f5883ceb369437ae98ec9a2fd024746db43d4a8b5f1c2a9c4ba2730cfc"
     },
     "lib/f1ap/du/ue_context/f1c_du_bearer_impl.cpp": {
-      "lines": 434,
-      "sha256": "588a707e65a0bbfd412c4dcfe8247056497f99f16150f33fcc91bea376a4044e"
+      "lines": 430,
+      "sha256": "00f5ab10029650e8fba692a82ba145b40d9bfa78b586290786193ea3cca92587"
     },
     "zig/proto/root.zig": {
       "lines": 2758,

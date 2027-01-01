@@ -190,3 +190,5 @@
 - P43（`6015fce`）：M15 P43 boundary closure audit：131 候选全部对账，剩余手工真实逻辑候选 0，ASN.1 12 项未来替换保持；`M15_P43_BOUNDARY_CLOSURE_AUDIT.json` 9/9 checks。
 
 - P44（`0eb36ce`）：P44 M15 最终闭包审计 8/8 checks：full_repo_manual_migration_closed=true，manual_real_logic_remaining=0，ASN.1 12 项 future replacement 保持；`M15_CLOSURE_AUDIT.json` 8/8 checks。
+
+- P46（`0eb2063`）：31 文件 p7 代理清理（126→95 files），剩余 95 个 p7-only boundary 分类并确认与 M15 真实逻辑迁移无交集；`M16_P46_P7_CLEANUP_BOUNDARY_AUDIT.json` 8/8 checks。

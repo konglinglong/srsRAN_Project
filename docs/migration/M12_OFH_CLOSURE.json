@@ -59,9 +59,9 @@
     "lib/ofh/compression/iq_compression_bfp_impl.cpp": {
       "category": "zig_real_logic",
       "has_zig_marker": true,
-      "lines": 188,
+      "lines": 184,
       "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
-      "sha256": "7ddd5c0e67468079c8138180b7de4bc010e29c6c76ca14324d5a20276eaa9416",
+      "sha256": "86f673a9af3e96e96817c749447e04772f973c354790f90545dfa5fec3565913",
       "zig_calls": [
         "srsran_ofh_zig_bfp_compress_prb",
         "srsran_ofh_zig_bfp_decompress_prb"
@@ -102,9 +102,9 @@
     "lib/ofh/compression/iq_compression_none_impl.cpp": {
       "category": "zig_real_logic",
       "has_zig_marker": true,
-      "lines": 143,
+      "lines": 139,
       "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
-      "sha256": "76205c874fd0c2b2bb234484cf9ae8cdf36044baafd99cc50c0c67b4fc3166b8",
+      "sha256": "9d1c5d032eaa2e42560ce97b39cecf2654b713748cf39398fa9f3b3038054248",
       "zig_calls": [
         "srsran_ofh_zig_none_compress",
         "srsran_ofh_zig_none_decompress"
@@ -316,9 +316,9 @@
     "lib/ofh/receiver/ofh_data_flow_uplane_uplink_data_impl.cpp": {
       "category": "zig_real_logic",
       "has_zig_marker": true,
-      "lines": 131,
+      "lines": 127,
       "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
-      "sha256": "a9309023967b1640d667ee940af292ef4c2bb5351c548cfbaeed94a914c0f1b9",
+      "sha256": "d90ea493a1f34c027cdbd6555bb8de159734787bc6fcdf8d3c2a5f418e75d303",
       "zig_calls": [
         "srsran_ofh_zig_uplane_filter_class"
       ]
@@ -337,9 +337,9 @@
     "lib/ofh/receiver/ofh_message_receiver_impl.cpp": {
       "category": "zig_real_logic",
       "has_zig_marker": true,
-      "lines": 277,
+      "lines": 273,
       "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
-      "sha256": "7e09960b2d4b215ff40655c501be3220b7c1150900efeee39fe48e3ae78625e3",
+      "sha256": "936f0dde0e5044cad754101272f3a2f6567a5afa22efaf01e7c273c601883bee",
       "zig_calls": [
         "srsran_ofh_zig_ecpri_rx_filter_status",
         "srsran_ofh_zig_eth_frame_filter_status",
@@ -400,9 +400,9 @@
     "lib/ofh/receiver/ofh_uplane_prach_symbol_data_flow_writer.cpp": {
       "category": "zig_real_logic",
       "has_zig_marker": true,
-      "lines": 154,
+      "lines": 150,
       "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
-      "sha256": "0fc67ea4dc6242910ecd544c1bd5dba60150a3f213c91566969cf2c4507f7833",
+      "sha256": "2cb106ce5c74e35b9f11dc8ec614059e2dae505d57801b37980db58da7d3fd36",
       "zig_calls": [
         "srsran_ofh_zig_prach_section_window"
       ]
@@ -418,9 +418,9 @@
     "lib/ofh/receiver/ofh_uplane_rx_symbol_data_flow_writer.cpp": {
       "category": "zig_real_logic",
       "has_zig_marker": true,
-      "lines": 120,
+      "lines": 116,
       "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
-      "sha256": "40bcd35b9d6590fbf2544c8d8e0c205e9be29862e9d65283db0a59b0d0e556c7",
+      "sha256": "22efdb4c7625298b4bbf3b9649efa69b9f5da6635d377c1509a4052f597b91b7",
       "zig_calls": [
         "srsran_ofh_zig_uplane_rg_section_clip"
       ]
@@ -569,9 +569,9 @@
     "lib/ofh/transmitter/ofh_data_flow_cplane_scheduling_commands_impl.cpp": {
       "category": "zig_real_logic",
       "has_zig_marker": true,
-      "lines": 336,
+      "lines": 332,
       "reason": "direct srsran_ofh_zig_* C ABI calls with #else fallback",
-      "sha256": "81ab568cb88ebbdece59af09275da9571c47a030e0b97a7f8e6cb91387263398",
+      "sha256": "71ced4ea739d6f16cd48072fc37be85a8914c993242e0050244267a2fee49ca0",
       "zig_calls": [
         "srsran_ofh_zig_cplane_prach_frequency_offset",
         "srsran_ofh_zig_cplane_prach_scs_convert",

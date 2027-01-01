@@ -25,8 +25,8 @@
       "sha256": "f9dc375d9eaf67ad44611622b1f81fe49a53c17e73a2bbd19b5136ccd9225842"
     },
     "lib/ofh/compression/iq_compression_bfp_impl.cpp": {
-      "lines": 188,
-      "sha256": "7ddd5c0e67468079c8138180b7de4bc010e29c6c76ca14324d5a20276eaa9416"
+      "lines": 184,
+      "sha256": "86f673a9af3e96e96817c749447e04772f973c354790f90545dfa5fec3565913"
     },
     "tests/unittests/ofh/compression/ofh_compression_helpers_test.cpp": {
       "lines": 147,

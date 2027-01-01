@@ -41,12 +41,12 @@
       "sha256": "f5c7e34a9f45bbed9822bdca28ffb5b0d9cde246cb6de09f0dedb9078d3a605a"
     },
     "lib/mac/mac_sched/srsran_scheduler_adapter.cpp": {
-      "lines": 450,
-      "sha256": "e6bb4ff6072ec509421bff14532b94186a3191dbf539fc917ef035de8f5b8853"
+      "lines": 446,
+      "sha256": "b14df89fbd9dc074c1a8a6e9f9b204c4aad128c3cde0c0b46eeb4b8fbb8edcd5"
     },
     "lib/security/integrity_engine_generic.cpp": {
-      "lines": 163,
-      "sha256": "d4697372939e6f11871ce823075301d6a42bf246ebe88739e779fdbc8ef5b0cb"
+      "lines": 159,
+      "sha256": "d54c88acc10eeccf20660c6acde88ef6daf4be25addf16dffe6c4db4caccd664"
     },
     "lib/security/zuc.cpp": {
       "lines": 277,

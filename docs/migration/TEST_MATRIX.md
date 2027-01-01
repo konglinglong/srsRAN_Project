@@ -115,3 +115,4 @@
 - M15 P42 E1AP/F1AP/F1U/CU-UP 剩余 helper 迁移（`2e7b443`），`M15_P42_E1AP_F1AP_F1U_CUUP_AUDIT.json` 10/10 checks、Zig 339/339、直接 gNB `12c70408...`、ZeroMQ 56.2 Mbps/crc=OK 12722；证据 `results_zmq/m11_p42/`。
 - M15 P43 Boundary 收口与残余 backlog 对账（`6015fce`），`M15_P43_BOUNDARY_CLOSURE_AUDIT.json` 9/9 checks、Zig 339/339、直接 gNB `f6de5d87...`、ZeroMQ 53.6 Mbps/crc=OK 12337；证据 `results_zmq/m11_p43/`。
 - M15 P44 全仓最终闭包审计（`0eb36ce`），`M15_CLOSURE_AUDIT.json` 5/5 checks、Zig 339/339、直接 gNB `1f7d8574...`、ZeroMQ 53.6 Mbps/crc=OK 12377；证据 `results_zmq/m11_p44/`。
+- M16 P46 残余 p7 代理清理与 boundary 硬化审计（`0eb2063`），`M16_P46_P7_CLEANUP_BOUNDARY_AUDIT.json` 8/8 checks、Zig 339/339、直接 gNB `0679f41d...`、ZeroMQ 52.8 Mbps/crc=OK 12268；证据 `results_zmq/m11_p46/`。

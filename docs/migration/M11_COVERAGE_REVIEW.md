@@ -406,3 +406,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.59 M15 P44 全仓最终闭包审计（`0eb36ce`）
 
 - P44 M15 最终闭包审计 5/5 checks：full_repo_manual_migration_closed=true，manual_real_logic_remaining=0，ASN.1 12 项 future replacement 保持；`M15_CLOSURE_AUDIT.json` 5/5 checks。
+
+### 4.60 M16 P46 残余 p7 代理清理与 boundary 硬化审计（`0eb2063`）
+
+- 31 文件 p7 代理清理（126→95 files），剩余 95 个 p7-only boundary 分类并确认与 M15 真实逻辑迁移无交集；`M16_P46_P7_CLEANUP_BOUNDARY_AUDIT.json` 8/8 checks。
