@@ -87,7 +87,7 @@ def main() -> int:
             and ev.get("fallback_ctest") == "153/153"
             and "out of 50" in ev.get("asn1_oracle_zig_on", "")
             and "PARSE_EXIT_MATCH 32/32" in ev.get("config_matrix", "")
-            and "0% packet loss" in ev.get("zmq", "")
+            and "three-way ping 0% loss" in ev.get("zmq", "")
             and "KO 0" in ev.get("zmq", "")
             and ev.get("direct_gnb_sha256") == p54.get("p54_gate_direct_gnb_sha256"),
             "generate_whitelist_48_unchanged": whitelist_unchanged(p8a),
@@ -136,7 +136,7 @@ def main() -> int:
         and evidence["fallback_ctest"] == "153/153"
         and "out of 50" in evidence["asn1_oracle_zig_on"]
         and "PARSE_EXIT_MATCH 32/32" in evidence["config_matrix"]
-        and "0% packet loss" in evidence["zmq"]
+        and "three-way ping 0% loss" in evidence["zmq"]
         and "KO 0" in evidence["zmq"]
         and evidence["aarch64_cross_rc"] == 0
         and evidence["native_restore_rc"] == 0
