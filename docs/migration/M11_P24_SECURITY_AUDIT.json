@@ -19,8 +19,8 @@
   },
   "files": {
     "include/srsran/zig/proto.h": {
-      "lines": 917,
-      "sha256": "1c1327423b3a7ebf96fd1139c68026c0a3216b901cba5522400337028ec9a57c"
+      "lines": 933,
+      "sha256": "66d57362e98953ba619b0cd04bfe1c34b49bdb24b40994a5b423c5eff5c10646"
     },
     "lib/security/integrity_engine_nia2_non_cmac.cpp": {
       "lines": 217,
@@ -31,12 +31,12 @@
       "sha256": "009141f0d2c92d4df77382a67b0955c81eacd960950ef27fdb7e41d269148e90"
     },
     "zig/proto/root.zig": {
-      "lines": 2623,
-      "sha256": "7388c339831da868966e633c70e2e44ca6df9498a9d5eaeafbc5cc2900935194"
+      "lines": 2690,
+      "sha256": "d7f472fba810b7ec0e401fc788a7490bdd2431aba9746d67cce255e788111b15"
     },
     "zig/tests/proto_tests.zig": {
-      "lines": 1132,
-      "sha256": "6c605afb022a79a1e7a21ec8911f39243f463bbc1d4dc00853706adf3e133c57"
+      "lines": 1177,
+      "sha256": "bb8c6d59ef41049804afe69f72007bf545ccd5189707ef3d6f183fb4a11d4d45"
     }
   },
   "phase": "P24",
