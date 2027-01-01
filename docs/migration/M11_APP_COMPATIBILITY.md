@@ -99,7 +99,7 @@
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
 
-- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 998 个 Zig C ABI 导出与 997 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1005 个 Zig C ABI 导出与 1004 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
 
 
 ## P7/P8a 最终边界与第三方白名单冻结
@@ -146,3 +146,5 @@
 - P21（`2fa3d74`）：E2SM-KPM NTP timestamp、PRB 均值/百分比、RLC 丢包率与 kbit 换算迁入 `zig/proto/root.zig`，Zig 319/319、E2SM-KPM oracle 13/13 双边；`M11_P21_E2SM_KPM_AUDIT.json` 5/5 checks。
 
 - P22（`d7a7adc`）：CU-CP paging TAC/推荐小区与 F1AP-DU RESET scope/UE 选择决策迁入 `zig/proto/root.zig`，Zig 320/320、paging/f1 reset oracle 8/8 双边；`M11_P22_F1AP_CUCP_AUDIT.json` 5/5 checks。
+
+- P23（`08ccbff`）：GTP-U demux TEID/告警决策与 ZMQ socket/时间戳对齐 helper 迁入 `zig/up` 与 `zig/radio`，Zig 322/322、oracle 7/7 双边；`M11_P23_GTPU_ZMQ_AUDIT.json` 5/5 checks。

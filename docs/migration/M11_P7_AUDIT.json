@@ -3269,11 +3269,14 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/gtpu/gtpu_demux_impl.cpp",
-      "lines": 161,
+      "lines": 178,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "ecf118cf9cfa11e96bfd4c95d1a23617234a2b769123378972b3c4b8fc59bc40",
+      "sha256": "cb79285545df305bc56edd7178018f26b372551af716c4bf665229d16606809c",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_p7_bool_identity",
+        "srsran_up_zig_gtpu_demux_drop_warning",
+        "srsran_up_zig_gtpu_demux_effective_teid",
+        "srsran_up_zig_gtpu_demux_read_teid_required"
       ]
     },
     {
@@ -6792,31 +6795,34 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/radio/zmq/radio_zmq_rx_channel.cpp",
-      "lines": 312,
+      "lines": 315,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "d3ed3352c67588a17026d26e5f809d0fa6016e35a29c9dac48818d9874a19e7f",
+      "sha256": "c5fb50e18c5360b533b72925a91a40442399b882a261329e227ef910876d57c4",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_radio_zig_zmq_socket_type_valid"
       ]
     },
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/radio/zmq/radio_zmq_rx_stream.cpp",
-      "lines": 112,
+      "lines": 123,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "0c4b613008ec5ad250f539693da98156ed8067d34763a3dc13f5293a36e93224",
+      "sha256": "b0236af2e9e1c81cff480910e696740c3ea15c4c75537354b02bc23c94c61643",
       "zig_calls": [
+        "srsran_radio_zig_zmq_timestamp_add",
         "srsran_ran_zig_p7_bool_identity"
       ]
     },
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/radio/zmq/radio_zmq_tx_channel.cpp",
-      "lines": 360,
+      "lines": 373,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "6d5763fd2be2560d53bd429b94d067ce1517a3b1345cd8659a9d3e2cdf60ff39",
+      "sha256": "71f61c04b9d7188bb94635726f092eb2ad9ee3f687279790e4b614861ed22c2c",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_radio_zig_zmq_socket_type_valid",
+        "srsran_radio_zig_zmq_tx_late",
+        "srsran_radio_zig_zmq_tx_needs_align"
       ]
     },
     {

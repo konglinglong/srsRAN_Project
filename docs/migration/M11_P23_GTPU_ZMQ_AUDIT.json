@@ -1,0 +1,66 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "gtpu_demux_zig_and_fallback": true,
+    "header_declarations": true,
+    "zig_helpers_exported": true,
+    "zig_unique_tests": true,
+    "zmq_channels_zig_and_fallback": true
+  },
+  "evidence": {
+    "config_matrix": "32/32 identical",
+    "direct_gnb_sha256": "de7092191cebb5a3d24c58aa3f269a96433a684ea1e3ae689489a0bc44ceceb0",
+    "fallback_ctest": "153/153",
+    "gtpu_demux_and_zmq_oracle_fallback": "7 tests, 0 failures",
+    "gtpu_demux_and_zmq_oracle_zig_on": "7 tests, 0 failures",
+    "m11_ctest": "307/307",
+    "zig_test_declarations": "322/322",
+    "zmq": "three-way ping 0% loss; TCP 53.5 Mbps; crc=OK 12421 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/radio.h": {
+      "lines": 74,
+      "sha256": "613f75ceb52fa4efb3cca956b5655a2a932d1e7eed9e0cd36022936943f87a74"
+    },
+    "include/srsran/zig/up.h": {
+      "lines": 220,
+      "sha256": "a64c0ed13002a75ac7409eb7d7766b22614bf100fd815b636c694cc0fd063f7a"
+    },
+    "lib/gtpu/gtpu_demux_impl.cpp": {
+      "lines": 178,
+      "sha256": "cb79285545df305bc56edd7178018f26b372551af716c4bf665229d16606809c"
+    },
+    "lib/radio/zmq/radio_zmq_rx_channel.cpp": {
+      "lines": 315,
+      "sha256": "c5fb50e18c5360b533b72925a91a40442399b882a261329e227ef910876d57c4"
+    },
+    "lib/radio/zmq/radio_zmq_rx_stream.cpp": {
+      "lines": 123,
+      "sha256": "b0236af2e9e1c81cff480910e696740c3ea15c4c75537354b02bc23c94c61643"
+    },
+    "lib/radio/zmq/radio_zmq_tx_channel.cpp": {
+      "lines": 373,
+      "sha256": "71f61c04b9d7188bb94635726f092eb2ad9ee3f687279790e4b614861ed22c2c"
+    },
+    "zig/radio/root.zig": {
+      "lines": 231,
+      "sha256": "848bd50f9457059ef73f11a55d7760f717d0f01e840d9891597115ab319a8a6b"
+    },
+    "zig/tests/radio_tests.zig": {
+      "lines": 243,
+      "sha256": "cea8996b618e0add635ef63e8d6008dcdcba25a8d4696673aef96e954e199f8c"
+    },
+    "zig/tests/up_tests.zig": {
+      "lines": 392,
+      "sha256": "a90d714126695f53901c5bd662f303c1f91a3da9c61941d7c885cb6eb601de3c"
+    },
+    "zig/up/root.zig": {
+      "lines": 796,
+      "sha256": "b4b6c9ebbd04d59ec78e7ce2d9e2b7cebe3af22639e4258004eb2b9e24af9ee2"
+    }
+  },
+  "phase": "P23",
+  "schema_version": 1,
+  "scope": "M13 P23 GTP-U demux TEID/drop-warning and ZMQ socket/timestamp alignment helpers",
+  "status": "completed"
+}

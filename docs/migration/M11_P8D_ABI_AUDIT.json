@@ -21,14 +21,14 @@
     "include/srsran/zig/pcap.h": 7,
     "include/srsran/zig/phy.h": 37,
     "include/srsran/zig/proto.h": 223,
-    "include/srsran/zig/radio.h": 2,
+    "include/srsran/zig/radio.h": 6,
     "include/srsran/zig/ran.h": 145,
     "include/srsran/zig/srslog.h": 28,
     "include/srsran/zig/srsvec.h": 67,
     "include/srsran/zig/support.h": 40,
-    "include/srsran/zig/up.h": 75
+    "include/srsran/zig/up.h": 78
   },
-  "header_decls_sha256": "75f99ceda96451120debd729179c1811be222ef51ff05c50259fdafaa859b19f",
+  "header_decls_sha256": "a31a7cb7cdeb00ac1654e75fc10144a2eb61233817338106063f7232802cf55e",
   "missing_in_header": [],
   "missing_in_zig": [],
   "phase": "P8d",
@@ -38,14 +38,14 @@
     "expected_runtime_export_without_header": [
       "main"
     ],
-    "header_declared_functions": 997,
+    "header_declared_functions": 1004,
     "headers": 14,
     "missing_in_header": 0,
     "missing_in_zig": 0,
-    "zig_pub_export_functions": 998
+    "zig_pub_export_functions": 1005
   },
   "unexpected_no_header": [
     "main"
   ],
-  "zig_exports_sha256": "d491c0966f2bf0e01b7ff59c830e512e20a5788723f84b0baa812d964e2382cd"
+  "zig_exports_sha256": "6d30e99532c9931950b3a8c2e766ec7b58f381a2cc8911db32e190d627b41b26"
 }
