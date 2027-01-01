@@ -94,7 +94,7 @@ du_served_cell_info srsran::srs_du::make_f1ap_du_cell_info(const du_cell_config&
   serv_cell.scs_common = du_cfg.scs_common;
   serv_cell.dl_carrier = du_cfg.dl_carrier;
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((serv_cell.duplx_mode == duplex_mode::FDD) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_du_duplex_is_fdd(serv_cell.duplx_mode == duplex_mode::FDD ? 1 : 0) != 0) {
 #else
   if (serv_cell.duplx_mode == duplex_mode::FDD) {
 #endif

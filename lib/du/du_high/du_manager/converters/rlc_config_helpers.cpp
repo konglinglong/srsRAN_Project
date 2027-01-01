@@ -88,7 +88,7 @@ srsran::srs_du::make_rlc_entity_creation_message(gnb_du_id_t                    
   msg.rb_id             = bearer.drb_id;
   msg.rlc_metrics_notif = rlc_metrics_notifier_;
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((msg.rlc_metrics_notif == nullptr) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_du_rlc_metrics_missing(msg.rlc_metrics_notif != nullptr ? 1 : 0) != 0) {
 #else
   if (msg.rlc_metrics_notif == nullptr) {
 #endif

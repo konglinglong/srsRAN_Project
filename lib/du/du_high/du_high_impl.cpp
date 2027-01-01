@@ -132,7 +132,8 @@ void du_high_impl::start()
 void du_high_impl::stop()
 {
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not is_running.exchange(false, std::memory_order::memory_order_relaxed)) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_du_high_stop_skip(
+          is_running.exchange(false, std::memory_order::memory_order_relaxed) ? 1 : 0) != 0) {
 #else
   if (not is_running.exchange(false, std::memory_order::memory_order_relaxed)) {
 #endif

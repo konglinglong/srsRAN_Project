@@ -454,6 +454,55 @@ pub export fn srsran_ran_zig_du_test_mode_history_present(entry_present: c_int) 
     return if (entry_present != 0) 1 else 0;
 }
 
+pub export fn srsran_ran_zig_du_high_stop_skip(was_running: c_int) callconv(.c) u32 {
+    return if (was_running == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_executor_needs_decoration(
+    is_sync: c_int,
+    tracing_enabled: c_int,
+    has_metrics_registry: c_int,
+    has_throttle: c_int,
+) callconv(.c) u32 {
+    if (is_sync != 0 or tracing_enabled != 0 or has_metrics_registry != 0 or has_throttle != 0) return 1;
+    return 0;
+}
+
+pub export fn srsran_ran_zig_executor_should_decorate_strands(
+    trace_enabled: c_int,
+    has_metrics_registry: c_int,
+) callconv(.c) u32 {
+    return if (trace_enabled != 0 or has_metrics_registry != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_e2_agent_present(present: c_int) callconv(.c) u32 {
+    return if (present != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_metrics_notifier_use_external(external_present: c_int) callconv(.c) u32 {
+    return if (external_present != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_metrics_collector_present(present: c_int) callconv(.c) u32 {
+    return if (present != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_duplex_is_fdd(is_fdd: c_int) callconv(.c) u32 {
+    return if (is_fdd != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_rlc_metrics_missing(present: c_int) callconv(.c) u32 {
+    return if (present == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_si_config_present(has_si_config: c_int) callconv(.c) u32 {
+    return if (has_si_config != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_pucch_cfg_present(ul_present: c_int, pucch_present: c_int) callconv(.c) u32 {
+    return if (ul_present != 0 and pucch_present != 0) 1 else 0;
+}
+
 pub export fn srsran_ran_zig_mac_metrics_report_offset(last_sl_count: u64, period_slots: u32) callconv(.c) u32 {
     if (period_slots == 0) return 0;
     const period: u64 = period_slots;

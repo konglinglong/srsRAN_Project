@@ -73,7 +73,7 @@ void o_du_high_impl::start()
   du_hi->start();
 
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((e2agent) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_e2_agent_present(e2agent != nullptr ? 1 : 0) != 0) {
 #else
   if (e2agent) {
 #endif
@@ -98,7 +98,11 @@ void o_du_high_impl::stop()
   srsran_assert(du_hi, "Invalid DU high");
 
   logger.info("Stopping DU...");
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_e2_agent_present(e2agent != nullptr ? 1 : 0) != 0) {
+#else
   if (e2agent) {
+#endif
     e2agent->stop();
   }
 

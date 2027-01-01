@@ -71,7 +71,12 @@ void o_du_impl::on_new_metrics(const o_du_high_metrics& metrics)
   o_du_metrics du_metrics;
 
   // Get O-DU low metrics.
-  if (auto* odu_low_collector = odu_lo->get_metrics_collector()) {
+  auto* odu_low_collector = odu_lo->get_metrics_collector();
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_metrics_collector_present(odu_low_collector != nullptr ? 1 : 0) != 0) {
+#else
+  if (odu_low_collector != nullptr) {
+#endif
     auto& odu_low_metrics = du_metrics.low.emplace();
     odu_low_collector->collect_metrics(odu_low_metrics);
   }

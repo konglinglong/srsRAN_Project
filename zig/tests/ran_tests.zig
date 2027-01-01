@@ -1854,3 +1854,29 @@ test "M15 P37 DU-high procedure and test-mode helpers" {
     try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_du_test_mode_history_present(1));
     try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_du_test_mode_history_present(0));
 }
+
+test "M15 P38 DU-high wiring/executor/converter helpers" {
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_du_high_stop_skip(0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_du_high_stop_skip(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_executor_needs_decoration(0, 0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_executor_needs_decoration(0, 1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_executor_needs_decoration(0, 0, 1, 0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_executor_needs_decoration(1, 0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_executor_should_decorate_strands(0, 0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_executor_should_decorate_strands(0, 1));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_executor_should_decorate_strands(1, 0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_e2_agent_present(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_e2_agent_present(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_metrics_notifier_use_external(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_metrics_notifier_use_external(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_metrics_collector_present(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_metrics_collector_present(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_du_duplex_is_fdd(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_du_duplex_is_fdd(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_du_rlc_metrics_missing(0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_du_rlc_metrics_missing(1));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_du_si_config_present(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_du_si_config_present(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_du_pucch_cfg_present(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_du_pucch_cfg_present(1, 0));
+}

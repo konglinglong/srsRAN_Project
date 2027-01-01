@@ -41,7 +41,7 @@ srsran::srs_du::make_si_scheduling_info_config(const du_cell_config& du_cfg, spa
   std::optional<si_scheduling_config> sched_req;
 
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((du_cfg.si_config.has_value()) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_du_si_config_present(du_cfg.si_config.has_value() ? 1 : 0) != 0) {
 #else
   if (du_cfg.si_config.has_value()) {
 #endif
@@ -105,8 +105,15 @@ srsran::srs_du::make_sched_cell_config_req(du_cell_index_t                      
     sched_req.nzp_csi_rs_res_list = du_cfg.ue_ded_serv_cell_cfg.csi_meas_cfg->nzp_csi_rs_res_list;
   }
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  const bool has_ul_config = du_cfg.ue_ded_serv_cell_cfg.ul_config.has_value();
+  const bool has_pucch_cfg =
+      has_ul_config and du_cfg.ue_ded_serv_cell_cfg.ul_config->init_ul_bwp.pucch_cfg.has_value();
+  if (srsran_ran_zig_du_pucch_cfg_present(has_ul_config ? 1 : 0, has_pucch_cfg ? 1 : 0) != 0) {
+#else
   if (du_cfg.ue_ded_serv_cell_cfg.ul_config.has_value() and
       du_cfg.ue_ded_serv_cell_cfg.ul_config->init_ul_bwp.pucch_cfg.has_value()) {
+#endif
     sched_req.dl_data_to_ul_ack = du_cfg.ue_ded_serv_cell_cfg.ul_config->init_ul_bwp.pucch_cfg->dl_data_to_ul_ack;
   }
 

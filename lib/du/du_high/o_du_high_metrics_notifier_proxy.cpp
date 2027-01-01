@@ -59,7 +59,13 @@ static o_du_high_metrics_notifier_dummy dummy_odu_high_notifier;
 static du_metrics_notifier_dummy        dummy_du_notifier;
 
 o_du_high_metrics_notifier_proxy::o_du_high_metrics_notifier_proxy(du_metrics_notifier* notifier_) :
-  du_notifier(notifier_ ? notifier_ : &dummy_du_notifier), odu_hi_notifier(&dummy_odu_high_notifier)
+#ifdef SRSRAN_USE_ZIG_RAN
+  du_notifier(srsran_ran_zig_metrics_notifier_use_external(notifier_ != nullptr ? 1 : 0) != 0 ? notifier_
+                                                                                                  : &dummy_du_notifier),
+#else
+  du_notifier(notifier_ ? notifier_ : &dummy_du_notifier),
+#endif
+  odu_hi_notifier(&dummy_odu_high_notifier)
 {
 }
 

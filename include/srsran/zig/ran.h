@@ -1128,6 +1128,18 @@ uint32_t srsran_ran_zig_du_test_mode_csi_layout(uint32_t nof_ports,
 uint32_t srsran_ran_zig_du_test_mode_auto_ack_enabled(int has_delay);
 uint32_t srsran_ran_zig_du_test_mode_history_present(int entry_present);
 
+/* M15 P38 DU-high wiring/executor/converter helpers. */
+uint32_t srsran_ran_zig_du_high_stop_skip(int was_running);
+uint32_t srsran_ran_zig_executor_needs_decoration(int is_sync, int tracing_enabled, int has_metrics_registry, int has_throttle);
+uint32_t srsran_ran_zig_executor_should_decorate_strands(int trace_enabled, int has_metrics_registry);
+uint32_t srsran_ran_zig_e2_agent_present(int present);
+uint32_t srsran_ran_zig_metrics_notifier_use_external(int external_present);
+uint32_t srsran_ran_zig_metrics_collector_present(int present);
+uint32_t srsran_ran_zig_du_duplex_is_fdd(int is_fdd);
+uint32_t srsran_ran_zig_du_rlc_metrics_missing(int present);
+uint32_t srsran_ran_zig_du_si_config_present(int has_si_config);
+uint32_t srsran_ran_zig_du_pucch_cfg_present(int ul_present, int pucch_present);
+
 /* M11 P7 remaining self-developed module helpers. */
 uint32_t srsran_ran_zig_p7_factory_enabled(void);
 uint32_t srsran_ran_zig_p7_anchor(void);

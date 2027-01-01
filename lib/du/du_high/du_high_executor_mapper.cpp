@@ -44,7 +44,10 @@ struct executor_decorator {
                           const std::string&                 exec_name = "")
   {
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not is_sync and not tracing_enabled and not metric_channel_registry and not throttle_thres) ? 1 : 0)) != 0) {
+    if (srsran_ran_zig_executor_needs_decoration(is_sync ? 1 : 0,
+                                                 tracing_enabled ? 1 : 0,
+                                                 metric_channel_registry != nullptr ? 1 : 0,
+                                                 throttle_thres.has_value() ? 1 : 0) == 0) {
 #else
     if (not is_sync and not tracing_enabled and not metric_channel_registry and not throttle_thres) {
 #endif
@@ -243,7 +246,11 @@ protected:
     strand_ctxt.ul_exec   = &execs[1];
     strand_ctxt.dl_exec   = &execs[2];
 
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_executor_should_decorate_strands(trace_enabled ? 1 : 0, metrics_channel_registry != nullptr ? 1 : 0) != 0) {
+#else
     if (trace_enabled or metrics_channel_registry) {
+#endif
       // If tracing is enabled, decorate the executors.
       unsigned idx          = strands.size() - 1;
       strand_ctxt.ctrl_exec = &decorator.decorate(*strand_ctxt.ctrl_exec,
