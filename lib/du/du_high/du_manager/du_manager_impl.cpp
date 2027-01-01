@@ -67,7 +67,7 @@ void du_manager_impl::start()
   {
     std::unique_lock<std::mutex> lock(mutex);
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ctxt.running) ? 1 : 0)) != 0) {
+    if (srsran_ran_zig_du_manager_running(ctxt.running ? 1 : 0) != 0) {
 #else
     if (ctxt.running) {
 #endif
@@ -108,7 +108,11 @@ void du_manager_impl::stop()
   {
     // Avoid stopping the DU Manager multiple times.
     std::lock_guard<std::mutex> lock(mutex);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_du_manager_running(ctxt.running ? 1 : 0) == 0) {
+#else
     if (not ctxt.running) {
+#endif
       return;
     }
   }

@@ -158,7 +158,12 @@ public:
     if (release_timer.is_running()) {
       // In case the RLF has already been triggered, check if RLF cause can be promoted in severity.
 
+#ifdef SRSRAN_USE_ZIG_RAN
+      if (srsran_ran_zig_rlf_promote_cause(current_cause == rlf_cause::max_mac_kos_reached ? 1 : 0,
+                                           cause == rlf_cause::max_mac_kos_reached ? 1 : 0) != 0) {
+#else
       if (cause != rlf_cause::max_mac_kos_reached and current_cause == rlf_cause::max_mac_kos_reached) {
+#endif
         // RLFs due to RLC failures take priority over RLF due to MAC KOs, as they cannot be recovered from.
         current_cause = cause;
         stop_ue_drb_activity();
@@ -187,7 +192,12 @@ public:
 
   void handle_crnti_ce_detection()
   {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_rlf_cancel_by_crnti(release_timer.is_running() ? 1 : 0,
+                                           current_cause == rlf_cause::max_mac_kos_reached ? 1 : 0) != 0) {
+#else
     if (release_timer.is_running() and current_cause == rlf_cause::max_mac_kos_reached) {
+#endif
       // If the RLF was not due to MAC KOs, a C-RNTI CE is not enough to cancel the RLF.
       release_timer.stop();
       logger.info("ue={}: RLF timer reset. Cause: C-RNTI CE was received for the UE", fmt::underlying(ue_ctx.ue_index));
@@ -219,7 +229,13 @@ private:
     const auto& ue_timers = cfg.ran.cells[ue_ctx.pcell_index].ue_timers_and_constants;
 
     bool has_srb2_and_drb = ue_ctx.bearers.srbs().contains(srb_id_t::srb2) and not ue_ctx.bearers.drbs().empty();
+#ifdef SRSRAN_USE_ZIG_RAN
+    return std::chrono::milliseconds{srsran_ran_zig_rlf_timer_ms(has_srb2_and_drb ? 1 : 0,
+                                                                 static_cast<uint32_t>(ue_timers.t310.count()),
+                                                                 static_cast<uint32_t>(ue_timers.t311.count()))};
+#else
     return has_srb2_and_drb ? ue_timers.t310 + ue_timers.t311 : ue_timers.t310;
+#endif
   }
 
   void trigger_ue_release()
@@ -230,7 +246,13 @@ private:
 
     // Request UE release to the CU.
     using cause_type = f1ap_ue_context_release_request::cause_type;
+#ifdef SRSRAN_USE_ZIG_RAN
+    cause_type cause = srsran_ran_zig_rlf_release_cause_is_mac(*current_cause == rlf_cause::max_mac_kos_reached ? 1 : 0) != 0
+                           ? cause_type::rlf_mac
+                           : cause_type::rlf_rlc;
+#else
     cause_type cause = *current_cause == rlf_cause::max_mac_kos_reached ? cause_type::rlf_mac : cause_type::rlf_rlc;
+#endif
     cfg.f1ap.ue_mng.handle_ue_context_release_request(f1ap_ue_context_release_request{ue_ctx.ue_index, cause});
 
     // Stop handling of RLFs, so that no new RLFs are triggered after the UE is scheduled for release.

@@ -344,6 +344,15 @@ pdsch_mcs_table ue_capability_manager::select_pdsch_mcs_table(du_cell_index_t ce
 
   if (init_dl_bwp.pdsch_cfg.has_value()) {
     pdsch_mcs_table app_mcs_table = init_dl_bwp.pdsch_cfg.value().mcs_table;
+    const bool test_mode_ue = test_cfg.test_ue.has_value() and test_cfg.test_ue->rnti != rnti_t::INVALID_RNTI;
+#ifdef SRSRAN_USE_ZIG_RAN
+    return static_cast<pdsch_mcs_table>(srsran_ran_zig_ue_caps_dl_mcs_table(
+        static_cast<uint32_t>(app_mcs_table),
+        ue_caps.has_value() ? 1 : 0,
+        (ue_caps.has_value() and ue_caps->pdsch_qam256_supported) ? 1 : 0,
+        (ue_caps.has_value() and ue_caps->pdsch_qam64lowse_supported) ? 1 : 0,
+        test_mode_ue ? 1 : 0));
+#else
     if (ue_caps.has_value()) {
       if (app_mcs_table == pdsch_mcs_table::qam256 and ue_caps->pdsch_qam256_supported) {
         return pdsch_mcs_table::qam256;
@@ -351,10 +360,11 @@ pdsch_mcs_table ue_capability_manager::select_pdsch_mcs_table(du_cell_index_t ce
       if (app_mcs_table == pdsch_mcs_table::qam64LowSe and ue_caps->pdsch_qam64lowse_supported) {
         return pdsch_mcs_table::qam64LowSe;
       }
-    } else if (test_cfg.test_ue.has_value() and test_cfg.test_ue->rnti != rnti_t::INVALID_RNTI) {
+    } else if (test_mode_ue) {
       // Has no capabilities but the UE is in test mode.
       return app_mcs_table;
     }
+#endif
   }
 
   // Default to QAM64 if no base cell PDSCH config of if the UE capabilities are not available.
@@ -372,8 +382,24 @@ pusch_mcs_table ue_capability_manager::select_pusch_mcs_table(du_cell_index_t ce
   }
 
   const pusch_mcs_table app_mcs_table = base_ul_cfg->init_ul_bwp.pusch_cfg->mcs_table;
-
-  if (test_cfg.test_ue.has_value() and test_cfg.test_ue->rnti != rnti_t::INVALID_RNTI) {
+  const bool            test_mode_ue = test_cfg.test_ue.has_value() and test_cfg.test_ue->rnti != rnti_t::INVALID_RNTI;
+#ifdef SRSRAN_USE_ZIG_RAN
+  const bool band_present   = ue_caps.has_value() and ue_caps->bands.count(band) != 0;
+  const bool band_qam256_ok = band_present and ue_caps->bands.at(band).pusch_qam256_supported;
+  const bool any_qam256_ok  = ue_caps.has_value() and
+                             std::any_of(ue_caps->bands.begin(), ue_caps->bands.end(), [](const auto& b) {
+                               return b.second.pusch_qam256_supported;
+                             });
+  return static_cast<pusch_mcs_table>(srsran_ran_zig_ue_caps_ul_mcs_table(
+      static_cast<uint32_t>(app_mcs_table),
+      test_mode_ue ? 1 : 0,
+      ue_caps.has_value() ? 1 : 0,
+      band_present ? 1 : 0,
+      band_qam256_ok ? 1 : 0,
+      any_qam256_ok ? 1 : 0,
+      (ue_caps.has_value() and ue_caps->pusch_qam64lowse_supported) ? 1 : 0));
+#else
+  if (test_mode_ue) {
     // In case of test mode, we do not need to rely on capabilities.
     return app_mcs_table;
   }
@@ -399,6 +425,7 @@ pusch_mcs_table ue_capability_manager::select_pusch_mcs_table(du_cell_index_t ce
   }
 
   return base_ul_cfg->init_ul_bwp.pusch_cfg->mcs_table;
+#endif
 }
 
 vrb_to_prb::mapping_type ue_capability_manager::select_pdsch_interleaving(du_cell_index_t cell_idx) const
@@ -407,15 +434,25 @@ vrb_to_prb::mapping_type ue_capability_manager::select_pdsch_interleaving(du_cel
 
   if (init_dl_bwp.pdsch_cfg.has_value()) {
     vrb_to_prb::mapping_type app_pdsch_interleaving = init_dl_bwp.pdsch_cfg.value().vrb_to_prb_interleaving;
+    const bool test_mode_ue = test_cfg.test_ue.has_value() and test_cfg.test_ue->rnti != rnti_t::INVALID_RNTI;
+#ifdef SRSRAN_USE_ZIG_RAN
+    return static_cast<vrb_to_prb::mapping_type>(srsran_ran_zig_ue_caps_interleaving(
+        static_cast<uint32_t>(app_pdsch_interleaving),
+        ue_caps.has_value() ? 1 : 0,
+        (ue_caps.has_value() and ue_caps->pdsch_interleaving_vrb_to_prb_supported) ? 1 : 0,
+        test_mode_ue ? 1 : 0,
+        static_cast<uint32_t>(vrb_to_prb::mapping_type::non_interleaved)));
+#else
     if (ue_caps.has_value()) {
       if (ue_caps->pdsch_interleaving_vrb_to_prb_supported) {
         // If the PDSCH interleaving is enabled in the application configuration and supported by the UE, return it.
         return app_pdsch_interleaving;
       }
-    } else if (test_cfg.test_ue.has_value() and test_cfg.test_ue->rnti != rnti_t::INVALID_RNTI) {
+    } else if (test_mode_ue) {
       // Has no capabilities but the UE is in test mode.
       return app_pdsch_interleaving;
     }
+#endif
   }
 
   // Default to \c non-interleaved if no base cell PDSCH config or if the UE capabilities are not available.
@@ -454,11 +491,19 @@ unsigned ue_capability_manager::select_pusch_max_rank(du_cell_index_t cell_idx) 
   unsigned pusch_max_rank = base_cell_cfg_list[cell_idx].pusch_max_nof_layers;
 
   // If UE capabilities or the band are not available, return default value.
+#ifdef SRSRAN_USE_ZIG_RAN
+  const bool caps_available = ue_caps.has_value() and ue_caps->bands.count(band) != 0;
+  return srsran_ran_zig_ue_caps_bounded(pusch_max_rank,
+                                        caps_available ? 1 : 0,
+                                        caps_available ? ue_caps->bands.at(band).pusch_max_rank : 0,
+                                        ue_capability_summary::default_pusch_max_rank);
+#else
   if (not ue_caps.has_value() || ue_caps->bands.count(band) == 0) {
     return std::min(pusch_max_rank, ue_capability_summary::default_pusch_max_rank);
   }
 
   return std::min(pusch_max_rank, ue_caps->bands.at(band).pusch_max_rank);
+#endif
 }
 
 unsigned ue_capability_manager::select_max_dl_nof_harqs(du_cell_index_t cell_idx) const
@@ -471,13 +516,25 @@ unsigned ue_capability_manager::select_max_dl_nof_harqs(du_cell_index_t cell_idx
   }
 
   auto cell_max_nof_dl_harq_proc = (unsigned)pdsch_serv_cell_cfg->nof_harq_proc;
-
-  if (test_cfg.test_ue.has_value() and test_cfg.test_ue->rnti != rnti_t::INVALID_RNTI) {
+  nr_band band = base_cell_cfg_list[cell_idx].dl_carrier.band;
+  const bool test_mode_ue = test_cfg.test_ue.has_value() and test_cfg.test_ue->rnti != rnti_t::INVALID_RNTI;
+#ifdef SRSRAN_USE_ZIG_RAN
+  const bool caps_present = ue_caps.has_value();
+  const bool band_present = caps_present and ue_caps->bands.count(band) != 0;
+  return srsran_ran_zig_ue_caps_harq_limit(
+      cell_max_nof_dl_harq_proc,
+      caps_present ? 1 : 0,
+      band_present ? 1 : 0,
+      (caps_present and ue_caps->ntn_supported) ? 1 : 0,
+      band_present ? static_cast<uint32_t>(ue_caps->bands.at(band).max_ul_harq_process_num) : 0,
+      ue_capability_summary::default_max_harq_process_num,
+      test_mode_ue ? 1 : 0,
+      band_helper::is_ntn_band(band) ? 1 : 0);
+#else
+  if (test_mode_ue) {
     // In case of test mode, we do not need to rely on capabilities.
     return cell_max_nof_dl_harq_proc;
   }
-
-  nr_band band = base_cell_cfg_list[cell_idx].dl_carrier.band;
 
   // TODO: need a better solution. Currently, HARQs created before UE caps are received.
   // To bypass this: if no UE capabilities available yet, but NTN band, we reserve configured nof HARQs (up to 32).
@@ -493,6 +550,7 @@ unsigned ue_capability_manager::select_max_dl_nof_harqs(du_cell_index_t cell_idx
   }
 
   return std::min(cell_max_nof_dl_harq_proc, (unsigned)ue_caps->bands.at(band).max_ul_harq_process_num);
+#endif
 }
 
 unsigned ue_capability_manager::select_max_ul_nof_harqs(du_cell_index_t cell_idx) const
@@ -510,13 +568,25 @@ unsigned ue_capability_manager::select_max_ul_nof_harqs(du_cell_index_t cell_idx
 
   // Configured maximum number of UL HARQs.
   auto cell_max_nof_ul_harq_proc = (unsigned)pusch_serv_cell_cfg->nof_harq_proc;
-
-  if (test_cfg.test_ue.has_value() and test_cfg.test_ue->rnti != rnti_t::INVALID_RNTI) {
+  nr_band band = base_cell_cfg_list[cell_idx].ul_carrier.band;
+  const bool test_mode_ue = test_cfg.test_ue.has_value() and test_cfg.test_ue->rnti != rnti_t::INVALID_RNTI;
+#ifdef SRSRAN_USE_ZIG_RAN
+  const bool caps_present = ue_caps.has_value();
+  const bool band_present = caps_present and ue_caps->bands.count(band) != 0;
+  return srsran_ran_zig_ue_caps_harq_limit(
+      cell_max_nof_ul_harq_proc,
+      caps_present ? 1 : 0,
+      band_present ? 1 : 0,
+      (caps_present and ue_caps->ntn_supported) ? 1 : 0,
+      band_present ? static_cast<uint32_t>(ue_caps->bands.at(band).max_ul_harq_process_num) : 0,
+      ue_capability_summary::default_max_harq_process_num,
+      test_mode_ue ? 1 : 0,
+      band_helper::is_ntn_band(band) ? 1 : 0);
+#else
+  if (test_mode_ue) {
     // In case of test mode, we do not need to rely on capabilities.
     return cell_max_nof_ul_harq_proc;
   }
-
-  nr_band band = base_cell_cfg_list[cell_idx].ul_carrier.band;
 
   // TODO: need a better solution. Currently, HARQs created before UE caps are received.
   // To bypass this: if no UE capabilities available yet, but NTN band, we reserve configured nof HARQs (up to 32).
@@ -532,6 +602,7 @@ unsigned ue_capability_manager::select_max_ul_nof_harqs(du_cell_index_t cell_idx
   }
 
   return std::min(cell_max_nof_ul_harq_proc, (unsigned)ue_caps->bands.at(band).max_ul_harq_process_num);
+#endif
 }
 
 unsigned ue_capability_manager::select_dl_dci_harq_num_field_size(du_cell_index_t cell_idx) const
@@ -554,7 +625,14 @@ unsigned ue_capability_manager::select_dl_dci_harq_num_field_size(du_cell_index_
   auto cell_dci_size             = log2_ceil(cell_max_nof_dl_harq_proc);
 
   nr_band band = base_cell_cfg_list[cell_idx].dl_carrier.band;
-
+#ifdef SRSRAN_USE_ZIG_RAN
+  const bool caps_available = band_helper::is_ntn_band(band) and ue_caps.has_value() and
+                              ue_caps->bands.count(band) != 0 and ue_caps->ntn_supported;
+  const uint32_t band_dci_size = caps_available
+                                     ? log2_ceil((unsigned)ue_caps->bands.at(band).max_dl_harq_process_num)
+                                     : 0U;
+  return srsran_ran_zig_ue_caps_dci_field_size(cell_dci_size, caps_available ? 1 : 0, band_dci_size, default_dci_size);
+#else
   // UE capabilities have not been decoded yet, band info no available, or UE does not support NTN.
   if (not band_helper::is_ntn_band(band) || not ue_caps.has_value() || ue_caps->bands.count(band) == 0 ||
       not ue_caps->ntn_supported) {
@@ -565,6 +643,7 @@ unsigned ue_capability_manager::select_dl_dci_harq_num_field_size(du_cell_index_
   auto band_dci_size = log2_ceil((unsigned)ue_caps->bands.at(band).max_dl_harq_process_num);
   // return 4 or 5
   return std::max(std::min(cell_dci_size, band_dci_size), default_dci_size);
+#endif
 }
 
 unsigned ue_capability_manager::select_ul_dci_harq_num_field_size(du_cell_index_t cell_idx) const
@@ -592,7 +671,14 @@ unsigned ue_capability_manager::select_ul_dci_harq_num_field_size(du_cell_index_
   auto cell_dci_size             = log2_ceil(cell_max_nof_ul_harq_proc);
 
   nr_band band = base_cell_cfg_list[cell_idx].ul_carrier.band;
-
+#ifdef SRSRAN_USE_ZIG_RAN
+  const bool caps_available = band_helper::is_ntn_band(band) and ue_caps.has_value() and
+                              ue_caps->bands.count(band) != 0 and ue_caps->ntn_supported;
+  const uint32_t band_dci_size = caps_available
+                                     ? log2_ceil((unsigned)ue_caps->bands.at(band).max_ul_harq_process_num)
+                                     : 0U;
+  return srsran_ran_zig_ue_caps_dci_field_size(cell_dci_size, caps_available ? 1 : 0, band_dci_size, default_dci_size);
+#else
   // UE capabilities have not been decoded yet, band info no available, or UE does not support NTN.
   if (not band_helper::is_ntn_band(band) || not ue_caps.has_value() || ue_caps->bands.count(band) == 0 ||
       not ue_caps->ntn_supported) {
@@ -603,6 +689,7 @@ unsigned ue_capability_manager::select_ul_dci_harq_num_field_size(du_cell_index_
   auto band_dci_size = log2_ceil((unsigned)ue_caps->bands.at(band).max_ul_harq_process_num);
   // return 4 or 5
   return std::max(std::min(cell_dci_size, band_dci_size), default_dci_size);
+#endif
 }
 
 bool ue_capability_manager::select_ul_harq_mode_b(du_cell_index_t cell_idx) const
@@ -619,8 +706,15 @@ bool ue_capability_manager::select_ul_harq_mode_b(du_cell_index_t cell_idx) cons
   }
 
   bool cell_harq_mode_b = pusch_serv_cell_cfg->harq_mode_b;
-
-  if (test_cfg.test_ue.has_value() and test_cfg.test_ue->rnti != rnti_t::INVALID_RNTI) {
+  const bool test_mode_ue = test_cfg.test_ue.has_value() and test_cfg.test_ue->rnti != rnti_t::INVALID_RNTI;
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_ue_caps_ul_harq_mode_b(
+             cell_harq_mode_b ? 1 : 0,
+             test_mode_ue ? 1 : 0,
+             (ue_caps.has_value() and ue_caps->ntn_supported) ? 1 : 0,
+             (ue_caps.has_value() and ue_caps->ul_harq_mode_b_supported) ? 1 : 0) != 0;
+#else
+  if (test_mode_ue) {
     // In case of test mode, we do not need to rely on capabilities.
     return cell_harq_mode_b;
   }
@@ -632,6 +726,7 @@ bool ue_capability_manager::select_ul_harq_mode_b(du_cell_index_t cell_idx) cons
   }
 
   return cell_harq_mode_b and ue_caps->ul_harq_mode_b_supported;
+#endif
 }
 
 void ue_capability_manager::update_drx(du_ue_resource_config& ue_res_cfg)

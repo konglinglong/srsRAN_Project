@@ -54,7 +54,12 @@ du_ue_index_t du_ue_manager::find_unused_du_ue_index()
   // Search unallocated UE index with no pending events.
   for (size_t i = 0; i < ue_ctrl_loop.size(); ++i) {
     du_ue_index_t ue_index = to_du_ue_index(i);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_du_ue_index_available(ue_db.contains(ue_index) ? 1 : 0, ue_ctrl_loop[ue_index].empty() ? 1 : 0) !=
+        0) {
+#else
     if (not ue_db.contains(ue_index) and ue_ctrl_loop[ue_index].empty()) {
+#endif
       return ue_index;
     }
   }
@@ -65,7 +70,8 @@ void du_ue_manager::handle_ue_create_request(const ul_ccch_indication_message& m
 {
   du_ue_index_t ue_idx_candidate = find_unused_du_ue_index();
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue_idx_candidate == INVALID_DU_UE_INDEX) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_du_ue_index_invalid(
+          static_cast<uint32_t>(ue_idx_candidate), static_cast<uint32_t>(INVALID_DU_UE_INDEX)) != 0) {
 #else
   if (ue_idx_candidate == INVALID_DU_UE_INDEX) {
 #endif

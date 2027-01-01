@@ -45,10 +45,18 @@ du_manager_metrics_aggregator_impl::du_manager_metrics_aggregator_impl(
   (void)timers;
 
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((params.du_metrics != nullptr) ? 1 : 0)) != 0) {
+  const uint32_t metrics_flags = srsran_ran_zig_du_metrics_init_flags(
+      params.du_metrics != nullptr ? 1 : 0,
+      params.f1ap_enabled ? 1 : 0,
+      (params.mac_enabled or params.sched_enabled) ? 1 : 0);
+  if ((metrics_flags & 1) != 0) {
+    next_report.f1ap.emplace();
+  }
+  if ((metrics_flags & 2) != 0) {
+    next_report.mac.emplace();
+  }
 #else
   if (params.du_metrics != nullptr) {
-#endif
     if (params.f1ap_enabled) {
       next_report.f1ap.emplace();
     }
@@ -56,6 +64,7 @@ du_manager_metrics_aggregator_impl::du_manager_metrics_aggregator_impl(
       next_report.mac.emplace();
     }
   }
+#endif
 }
 
 du_manager_metrics_aggregator_impl::~du_manager_metrics_aggregator_impl() = default;

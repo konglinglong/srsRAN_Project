@@ -1048,6 +1048,48 @@ uint32_t srsran_ran_zig_du_pusch_td_dup_counts(uint32_t td_alloc_size,
 uint32_t srsran_ran_zig_metric_entry_missing(int entry_exists);
 uint32_t srsran_ran_zig_test_mode_rnti_in_range(uint32_t rnti, uint32_t rnti_start, uint32_t nof_ues);
 
+/* M15 P36 DU manager resource/UE cores and RLF/security capability helpers. */
+uint32_t srsran_ran_zig_du_si_segments_uniform(uint32_t count, const uint32_t* lengths);
+uint32_t srsran_ran_zig_du_metrics_init_flags(int metrics_present, int f1ap_enabled, int mac_or_sched_enabled);
+uint32_t srsran_ran_zig_rlf_promote_cause(int existing_is_mac, int new_is_mac);
+uint32_t srsran_ran_zig_rlf_timer_ms(int has_srb2_and_drb, uint32_t t310_ms, uint32_t t311_ms);
+uint32_t srsran_ran_zig_rlf_cancel_by_crnti(int timer_running, int cause_is_mac);
+uint32_t srsran_ran_zig_rlf_release_cause_is_mac(int cause_is_mac);
+uint32_t srsran_ran_zig_du_ue_index_available(int ue_exists, int pending_empty);
+uint32_t srsran_ran_zig_du_cell_max_ues(uint32_t sr_limit, int has_csi, uint32_t csi_limit, int has_srs, uint32_t srs_limit);
+uint32_t srsran_ran_zig_du_drb_stop_once(int stopped);
+uint32_t srsran_ran_zig_meas_gap_length(uint32_t scs_value, uint32_t dur_value);
+uint32_t srsran_ran_zig_ue_caps_dl_mcs_table(uint32_t app_table, int caps_present, int qam256_ok, int qam64lowse_ok, int test_mode_ue);
+uint32_t srsran_ran_zig_ue_caps_ul_mcs_table(uint32_t app_table,
+                                             int test_mode_ue,
+                                             int caps_present,
+                                             int band_present,
+                                             int band_qam256_ok,
+                                             int any_band_qam256_ok,
+                                             int qam64lowse_ok);
+uint32_t srsran_ran_zig_ue_caps_interleaving(uint32_t app_value,
+                                             int caps_present,
+                                             int interleaving_supported,
+                                             int test_mode_ue,
+                                             uint32_t non_interleaved_value);
+uint32_t srsran_ran_zig_ue_caps_bounded(uint32_t cfg_value, int caps_available, uint32_t caps_value, uint32_t default_value);
+uint32_t srsran_ran_zig_ue_caps_harq_limit(uint32_t cell_max,
+                                           int caps_present,
+                                           int band_present,
+                                           int ntn_supported,
+                                           uint32_t caps_max,
+                                           uint32_t default_max,
+                                           int test_mode_ue,
+                                           int ntn_band_no_caps);
+uint32_t srsran_ran_zig_ue_caps_dci_field_size(uint32_t cell_dci, int caps_available, uint32_t band_dci, uint32_t default_dci);
+uint32_t srsran_ran_zig_ue_caps_ul_harq_mode_b(int cell_mode_b,
+                                               int test_mode_ue,
+                                               int caps_ntn_supported,
+                                               int caps_mode_b_supported);
+
+uint32_t srsran_ran_zig_du_manager_running(int running);
+uint32_t srsran_ran_zig_du_ue_index_invalid(uint32_t index, uint32_t invalid_index);
+
 /* M11 P7 remaining self-developed module helpers. */
 uint32_t srsran_ran_zig_p7_factory_enabled(void);
 uint32_t srsran_ran_zig_p7_anchor(void);

@@ -101,15 +101,28 @@ du_ran_resource_manager_impl::du_ran_resource_manager_impl(span<const du_cell_co
     unsigned              csi_limit = 0;
     unsigned              srs_limit = 0;
 
+    if (cell.ue_ded_serv_cell_cfg.csi_meas_cfg.has_value()) {
+      csi_limit = pucch_res_mng.get_nof_csi_free_res_offsets(cell_idx);
+    }
+    if (cell.srs_cfg.srs_period.has_value()) {
+      srs_limit = srs_res_mng->get_nof_srs_free_res_offsets(cell_idx);
+    }
+#ifdef SRSRAN_USE_ZIG_RAN
+    const unsigned max_nof_ues = srsran_ran_zig_du_cell_max_ues(
+        sr_limit,
+        cell.ue_ded_serv_cell_cfg.csi_meas_cfg.has_value() ? 1 : 0,
+        csi_limit,
+        cell.srs_cfg.srs_period.has_value() ? 1 : 0,
+        srs_limit);
+#else
     unsigned max_nof_ues = sr_limit;
     if (cell.ue_ded_serv_cell_cfg.csi_meas_cfg.has_value()) {
-      csi_limit   = pucch_res_mng.get_nof_csi_free_res_offsets(cell_idx);
       max_nof_ues = std::min(max_nof_ues, csi_limit);
     }
     if (cell.srs_cfg.srs_period.has_value()) {
-      srs_limit   = srs_res_mng->get_nof_srs_free_res_offsets(cell_idx);
       max_nof_ues = std::min(max_nof_ues, srs_limit);
     }
+#endif
 
     logger.info("The upper-bound on the number of UEs supported by cell {{pci={}, du_cell_index={}}} is {} (the actual "
                 "number might be lower than that). This is determined by the lowest of the following limits: SR ({}), "

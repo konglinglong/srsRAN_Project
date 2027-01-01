@@ -51,16 +51,25 @@ static void fill_si_scheduler_config(si_scheduling_update_request&        req,
     size_t si_msg_len = si_msg.front().length();
     // If the SI message has multiple segments, check that all segments have the same length.
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((si_msg.size() > 1) ? 1 : 0)) != 0) {
+    if (si_msg.size() > 1) {
+      std::vector<uint32_t> si_lens;
+      si_lens.reserve(si_msg.size());
+      for (const auto& segment : si_msg) {
+        si_lens.push_back(static_cast<uint32_t>(segment.length()));
+      }
+      if (srsran_ran_zig_du_si_segments_uniform(static_cast<uint32_t>(si_lens.size()), si_lens.data()) == 0) {
+        report_error("All segments of an SI message must have the same length.");
+      }
+    }
 #else
     if (si_msg.size() > 1) {
-#endif
       if (!std::all_of(si_msg.begin(), si_msg.end(), [si_msg_len](const byte_buffer& si_msg_) {
             return si_msg_.length() == si_msg_len;
           })) {
         report_error("All segments of an SI message must have the same length.");
       }
     }
+#endif
     si_payload_sizes.emplace_back(units::bytes{static_cast<unsigned>(si_msg_len)});
   }
   req.si_sched_cfg = make_si_scheduling_info_config(cell_cfg, si_payload_sizes);

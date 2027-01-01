@@ -44,6 +44,14 @@ static meas_gap_config create_meas_gap(subcarrier_spacing scs, const ssb_mtc_s& 
   meas_gap_config meas_gap;
 
   // Determine measGap Length.
+#ifdef SRSRAN_USE_ZIG_RAN
+  const uint32_t mgl = srsran_ran_zig_meas_gap_length(
+      static_cast<uint32_t>(scs), static_cast<uint32_t>(smtc1.dur.value));
+  if (mgl == 0xffffffffU) {
+    report_fatal_error("Invalid SSB MTC duration");
+  }
+  meas_gap.mgl = static_cast<meas_gap_length>(mgl);
+#else
   switch (smtc1.dur.value) {
     case ssb_mtc_s::dur_opts::sf1:
       meas_gap.mgl = scs != subcarrier_spacing::kHz15 ? meas_gap_length::ms1dot5 : meas_gap_length::ms3;
@@ -60,6 +68,7 @@ static meas_gap_config create_meas_gap(subcarrier_spacing scs, const ssb_mtc_s& 
     default:
       report_fatal_error("Invalid SSB MTC duration");
   }
+#endif
 
   // Determine measGap Periodicity and Offset.
   switch (smtc1.periodicity_and_offset.type().value) {

@@ -124,7 +124,7 @@ void du_drb_connector::disconnect()
 void du_ue_drb::stop()
 {
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((stopped) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_du_drb_stop_once(stopped ? 1 : 0) != 0) {
 #else
   if (stopped) {
 #endif

@@ -138,6 +138,180 @@ pub export fn srsran_ran_zig_test_mode_rnti_in_range(
     return if (rnti >= rnti_start and rnti < end) 1 else 0;
 }
 
+pub export fn srsran_ran_zig_du_si_segments_uniform(count: u32, lengths_opt: ?[*]const u32) callconv(.c) u32 {
+    if (count <= 1) return 1;
+    const lengths = lengths_opt orelse return 0;
+    const first = lengths[0];
+    var i: usize = 1;
+    while (i < count) : (i += 1) {
+        if (lengths[i] != first) return 0;
+    }
+    return 1;
+}
+
+pub export fn srsran_ran_zig_du_metrics_init_flags(
+    metrics_present: c_int,
+    f1ap_enabled: c_int,
+    mac_or_sched_enabled: c_int,
+) callconv(.c) u32 {
+    if (metrics_present == 0) return 0;
+    var flags: u32 = 0;
+    if (f1ap_enabled != 0) flags |= 1;
+    if (mac_or_sched_enabled != 0) flags |= 2;
+    return flags;
+}
+
+pub export fn srsran_ran_zig_rlf_promote_cause(existing_is_mac: c_int, new_is_mac: c_int) callconv(.c) u32 {
+    return if (new_is_mac == 0 and existing_is_mac != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_rlf_timer_ms(has_srb2_and_drb: c_int, t310_ms: u32, t311_ms: u32) callconv(.c) u32 {
+    return if (has_srb2_and_drb != 0) t310_ms +% t311_ms else t310_ms;
+}
+
+pub export fn srsran_ran_zig_rlf_cancel_by_crnti(timer_running: c_int, cause_is_mac: c_int) callconv(.c) u32 {
+    return if (timer_running != 0 and cause_is_mac != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_rlf_release_cause_is_mac(cause_is_mac: c_int) callconv(.c) u32 {
+    return if (cause_is_mac != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_ue_index_available(ue_exists: c_int, pending_empty: c_int) callconv(.c) u32 {
+    return if (ue_exists == 0 and pending_empty != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_cell_max_ues(
+    sr_limit: u32,
+    has_csi: c_int,
+    csi_limit: u32,
+    has_srs: c_int,
+    srs_limit: u32,
+) callconv(.c) u32 {
+    var max_ues = sr_limit;
+    if (has_csi != 0) max_ues = @min(max_ues, csi_limit);
+    if (has_srs != 0) max_ues = @min(max_ues, srs_limit);
+    return max_ues;
+}
+
+pub export fn srsran_ran_zig_du_drb_stop_once(stopped: c_int) callconv(.c) u32 {
+    return if (stopped != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_meas_gap_length(scs_value: u32, dur_value: u32) callconv(.c) u32 {
+    return switch (dur_value) {
+        0 => if (scs_value != 0) 0 else 1,
+        1, 2 => 3,
+        3, 4 => if (scs_value != 0) 4 else 5,
+        else => 0xffffffff,
+    };
+}
+
+pub export fn srsran_ran_zig_ue_caps_dl_mcs_table(
+    app_table: u32,
+    caps_present: c_int,
+    qam256_ok: c_int,
+    qam64lowse_ok: c_int,
+    test_mode_ue: c_int,
+) callconv(.c) u32 {
+    if (caps_present != 0) {
+        if (app_table == 1 and qam256_ok != 0) return 1;
+        if (app_table == 2 and qam64lowse_ok != 0) return 2;
+    } else if (test_mode_ue != 0) {
+        return app_table;
+    }
+    return 0;
+}
+
+pub export fn srsran_ran_zig_ue_caps_ul_mcs_table(
+    app_table: u32,
+    test_mode_ue: c_int,
+    caps_present: c_int,
+    band_present: c_int,
+    band_qam256_ok: c_int,
+    any_band_qam256_ok: c_int,
+    qam64lowse_ok: c_int,
+) callconv(.c) u32 {
+    if (test_mode_ue != 0) return app_table;
+    if (caps_present == 0) return 0;
+    if (app_table == 1) {
+        if (band_present != 0) return if (band_qam256_ok != 0) 1 else 0;
+        if (any_band_qam256_ok == 0) return 0;
+    } else if (app_table == 2) {
+        return if (qam64lowse_ok != 0) 2 else 0;
+    }
+    return app_table;
+}
+
+pub export fn srsran_ran_zig_ue_caps_interleaving(
+    app_value: u32,
+    caps_present: c_int,
+    interleaving_supported: c_int,
+    test_mode_ue: c_int,
+    non_interleaved_value: u32,
+) callconv(.c) u32 {
+    if (caps_present != 0) {
+        if (interleaving_supported != 0) return app_value;
+    } else if (test_mode_ue != 0) {
+        return app_value;
+    }
+    return non_interleaved_value;
+}
+
+pub export fn srsran_ran_zig_ue_caps_bounded(
+    cfg_value: u32,
+    caps_available: c_int,
+    caps_value: u32,
+    default_value: u32,
+) callconv(.c) u32 {
+    return @min(cfg_value, if (caps_available != 0) caps_value else default_value);
+}
+
+pub export fn srsran_ran_zig_ue_caps_harq_limit(
+    cell_max: u32,
+    caps_present: c_int,
+    band_present: c_int,
+    ntn_supported: c_int,
+    caps_max: u32,
+    default_max: u32,
+    test_mode_ue: c_int,
+    ntn_band_no_caps: c_int,
+) callconv(.c) u32 {
+    if (test_mode_ue != 0) return cell_max;
+    if (caps_present == 0 and ntn_band_no_caps != 0) return cell_max;
+    if (caps_present == 0 or band_present == 0 or ntn_supported == 0) return @min(cell_max, default_max);
+    return @min(cell_max, caps_max);
+}
+
+pub export fn srsran_ran_zig_ue_caps_dci_field_size(
+    cell_dci: u32,
+    caps_available: c_int,
+    band_dci: u32,
+    default_dci: u32,
+) callconv(.c) u32 {
+    if (caps_available == 0) return default_dci;
+    return @max(@min(cell_dci, band_dci), default_dci);
+}
+
+pub export fn srsran_ran_zig_ue_caps_ul_harq_mode_b(
+    cell_mode_b: c_int,
+    test_mode_ue: c_int,
+    caps_ntn_supported: c_int,
+    caps_mode_b_supported: c_int,
+) callconv(.c) u32 {
+    if (test_mode_ue != 0) return if (cell_mode_b != 0) 1 else 0;
+    if (caps_ntn_supported == 0) return 0;
+    return if (cell_mode_b != 0 and caps_mode_b_supported != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_manager_running(running: c_int) callconv(.c) u32 {
+    return if (running != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_ue_index_invalid(index: u32, invalid_index: u32) callconv(.c) u32 {
+    return if (index == invalid_index) 1 else 0;
+}
+
 pub export fn srsran_ran_zig_mac_metrics_report_offset(last_sl_count: u64, period_slots: u32) callconv(.c) u32 {
     if (period_slots == 0) return 0;
     const period: u64 = period_slots;
