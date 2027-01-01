@@ -2466,16 +2466,20 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 5,
+      "fallback_branches": 17,
       "file": "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_du_meas_provider_impl.cpp",
-      "lines": 1268,
+      "lines": 1334,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "e574ead548b014381608182594a68d46ac4914e80fbb531a61964996e0d554c9",
+      "sha256": "9f78126d6b827ab30f1695258a5d41698d1969cec2d4e8a2b481bae48c74e04c",
       "zig_calls": [
+        "srsran_proto_zig_e2sm_kpm_bytes_to_kbits",
         "srsran_proto_zig_e2sm_kpm_clear_rlc_metrics_action",
         "srsran_proto_zig_e2sm_kpm_metric_in_level",
         "srsran_proto_zig_e2sm_kpm_metric_lookup_action",
         "srsran_proto_zig_e2sm_kpm_metric_supported_action",
+        "srsran_proto_zig_e2sm_kpm_prb_mean",
+        "srsran_proto_zig_e2sm_kpm_prb_percent",
+        "srsran_proto_zig_e2sm_kpm_rlc_drop_rate_percent",
         "srsran_proto_zig_e2sm_kpm_validate_metric_definition"
       ],
       "zig_macros": [
@@ -2498,15 +2502,17 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 2,
       "file": "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_report_service_impl.cpp",
-      "lines": 609,
+      "lines": 618,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "6af3ecae46e341f15cdeb8cab31b94d1568a4f1902a9695eadf57f6a0618a4c3",
+      "sha256": "f8d31df66678a54ecf4a1907bd58055e5cb6e984a7d7153ff3400bd7bec77ada",
       "zig_calls": [
+        "srsran_proto_zig_e2sm_kpm_ntp_timestamp",
         "srsran_ran_zig_p7_bool_identity"
       ],
       "zig_macros": [
+        "SRSRAN_USE_ZIG_PROTO",
         "SRSRAN_USE_ZIG_RAN"
       ]
     },
