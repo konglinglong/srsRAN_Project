@@ -72,21 +72,43 @@ def main() -> int:
         "zig_helpers_exported": all(f"pub export fn {n}(" in z for n in HELPERS),
         "root_reexports": all(f"pub const {n} = @import(\"ran_du.zig\").{n};" in root for n in HELPERS),
         "header_declarations": all(f"{n}(" in h for n in HELPERS),
-        "du_cell_and_manager_helpers": HELPERS[0] in cell and HELPERS[18] in mgr
+        "du_cell_and_manager_helpers": "srsran_ran_zig_du_si_segments_uniform" in cell
+        and "srsran_ran_zig_du_manager_running" in mgr
         and "#ifdef SRSRAN_USE_ZIG_RAN" in cell and "#else" in cell
         and "#ifdef SRSRAN_USE_ZIG_RAN" in mgr and "#else" in mgr,
-        "metrics_and_bearer_helpers": HELPERS[1] in metrics and HELPERS[9] in bearer
+        "metrics_and_bearer_helpers": "srsran_ran_zig_du_metrics_init_flags" in metrics
+        and "srsran_ran_zig_du_drb_stop_once" in bearer
         and "#ifdef SRSRAN_USE_ZIG_RAN" in metrics and "#else" in metrics
         and "#ifdef SRSRAN_USE_ZIG_RAN" in bearer and "#else" in bearer,
-        "rlf_helpers": all(n in ctrl for n in HELPERS[2:6])
+        "rlf_helpers": all(
+            n in ctrl
+            for n in [
+                "srsran_ran_zig_rlf_promote_cause",
+                "srsran_ran_zig_rlf_timer_ms",
+                "srsran_ran_zig_rlf_cancel_by_crnti",
+                "srsran_ran_zig_rlf_release_cause_is_mac",
+            ]
+        )
         and ctrl.count("#ifdef SRSRAN_USE_ZIG_RAN") >= 4
         and ctrl.count("#else") >= 4,
-        "ue_manager_and_ran_resource_helpers": all(n in uem for n in [HELPERS[6], HELPERS[19]])
-        and all(n in uem or "#else" in uem for _ in [0])
-        and HELPERS[8] in ranres
+        "ue_manager_and_ran_resource_helpers": "srsran_ran_zig_du_ue_index_available" in uem
+        and "srsran_ran_zig_du_ue_index_invalid" in uem
+        and "srsran_ran_zig_du_cell_max_ues" in ranres
         and "#else" in uem and "#else" in ranres,
-        "meas_gap_helper": HELPERS[10] in meas and "#ifdef SRSRAN_USE_ZIG_RAN" in meas and "#else" in meas,
-        "ue_capability_helpers": all(n in caps for n in HELPERS[11:18])
+        "meas_gap_helper": "srsran_ran_zig_meas_gap_length" in meas
+        and "#ifdef SRSRAN_USE_ZIG_RAN" in meas and "#else" in meas,
+        "ue_capability_helpers": all(
+            n in caps
+            for n in [
+                "srsran_ran_zig_ue_caps_dl_mcs_table",
+                "srsran_ran_zig_ue_caps_ul_mcs_table",
+                "srsran_ran_zig_ue_caps_interleaving",
+                "srsran_ran_zig_ue_caps_bounded",
+                "srsran_ran_zig_ue_caps_harq_limit",
+                "srsran_ran_zig_ue_caps_dci_field_size",
+                "srsran_ran_zig_ue_caps_ul_harq_mode_b",
+            ]
+        )
         and caps.count("#ifdef SRSRAN_USE_ZIG_RAN") >= 7
         and caps.count("#else") >= 7,
         "zig_unique_test": "M15 P36 DU manager resource/UE core and RLF/capability helpers" in t,
