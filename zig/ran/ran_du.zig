@@ -30,6 +30,114 @@ pub export fn srsran_ran_zig_mac_test_mode_cell_index(
     return @intCast((rnti - rnti_start) / nof_ues);
 }
 
+pub export fn srsran_ran_zig_du_pucch_inner_bounds(
+    bwp_size: u32,
+    start_prb: u32,
+    nof_prbs: u32,
+    second_hop_present: c_int,
+    second_hop_prb: u32,
+    out_max_left: ?*u32,
+    out_min_right: ?*u32,
+) callconv(.c) void {
+    const max_left = out_max_left orelse return;
+    const min_right = out_min_right orelse return;
+    const half = bwp_size / 2;
+    const right_start = bwp_size - half;
+    var left: u32 = 0;
+    var right: u32 = bwp_size;
+    if (start_prb +% nof_prbs < half) {
+        left = @max(start_prb +% nof_prbs, left);
+    }
+    if (second_hop_present != 0 and second_hop_prb +% nof_prbs < half) {
+        left = @max(second_hop_prb +% nof_prbs, left);
+    }
+    if (start_prb >= right_start) {
+        right = @min(start_prb, right);
+    }
+    if (second_hop_present != 0 and second_hop_prb >= right_start) {
+        right = @min(second_hop_prb, right);
+    }
+    max_left.* = left;
+    min_right.* = right;
+}
+
+pub export fn srsran_ran_zig_du_pucch_sr_csi_resources(
+    max_pucch_grants_per_slot: u32,
+    current_sr_resources: u32,
+    current_csi_resources: u32,
+    sr_period_msec: f64,
+    csi_period_present: c_int,
+    csi_period_msec: f64,
+    out_sr_resources: ?*u32,
+    out_csi_resources: ?*u32,
+) callconv(.c) u32 {
+    const out_sr = out_sr_resources orelse return 1;
+    const out_csi = out_csi_resources orelse return 1;
+    if (max_pucch_grants_per_slot == 0) return 1;
+    const max_grants: u32 = max_pucch_grants_per_slot - 1;
+    if (csi_period_present != 0) {
+        const denom = sr_period_msec + csi_period_msec;
+        if (denom <= 0) return 1;
+        const req_sr_f = @ceil(@as(f64, @floatFromInt(max_grants)) * csi_period_msec / denom);
+        const req_csi_f = @ceil(@as(f64, @floatFromInt(max_grants)) * sr_period_msec / denom);
+        if (req_sr_f < 0 or req_csi_f < 0 or req_sr_f > 4294967295 or req_csi_f > 4294967295) return 1;
+        const req_sr: u32 = @intFromFloat(req_sr_f);
+        const req_csi: u32 = @intFromFloat(req_csi_f);
+        out_sr.* = @min(req_sr, current_sr_resources);
+        out_csi.* = @min(req_csi, current_csi_resources);
+    } else {
+        out_sr.* = @min(max_grants, current_sr_resources);
+        out_csi.* = 0;
+    }
+    return 0;
+}
+
+pub export fn srsran_ran_zig_du_max_pucch_symbols(
+    srs_period_present: c_int,
+    max_srs_symbols: u32,
+) callconv(.c) u32 {
+    if (srs_period_present != 0 and max_srs_symbols <= 14) {
+        return 14 - max_srs_symbols;
+    }
+    return 14;
+}
+
+pub export fn srsran_ran_zig_du_pusch_td_dup_counts(
+    td_alloc_size: u32,
+    max_srs_symb: u32,
+    symb_per_srs: u32,
+    max_allocs: u32,
+    out_res_sym_srs_max: ?*u32,
+    out_res_sym_per_srs: ?*u32,
+) callconv(.c) u32 {
+    const first_out = out_res_sym_srs_max orelse return 1;
+    const second_out = out_res_sym_per_srs orelse return 1;
+    const first: u32 = if (max_allocs > td_alloc_size)
+        @min(td_alloc_size, max_allocs - td_alloc_size)
+    else
+        0;
+    const second: u32 = if (first != 0 and max_srs_symb != symb_per_srs)
+        @min(td_alloc_size, max_allocs - td_alloc_size - first)
+    else
+        0;
+    first_out.* = first;
+    second_out.* = second;
+    return 0;
+}
+
+pub export fn srsran_ran_zig_metric_entry_missing(entry_exists: c_int) callconv(.c) u32 {
+    return if (entry_exists != 0) 0 else 1;
+}
+
+pub export fn srsran_ran_zig_test_mode_rnti_in_range(
+    rnti: u32,
+    rnti_start: u32,
+    nof_ues: u32,
+) callconv(.c) u32 {
+    const end = rnti_start +% nof_ues;
+    return if (rnti >= rnti_start and rnti < end) 1 else 0;
+}
+
 pub export fn srsran_ran_zig_mac_metrics_report_offset(last_sl_count: u64, period_slots: u32) callconv(.c) u32 {
     if (period_slots == 0) return 0;
     const period: u64 = period_slots;

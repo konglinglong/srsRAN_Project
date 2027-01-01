@@ -1022,6 +1022,32 @@ int32_t srsran_ran_zig_du_clock_rollover_delta(int32_t diff, int32_t max_slot_di
 int32_t srsran_ran_zig_du_clock_skipped_subframes(int32_t diff_slots, uint32_t slots_per_subframe);
 int32_t srsran_ran_zig_mac_test_mode_cell_index(uint32_t rnti, uint32_t rnti_start, uint32_t nof_ues);
 
+/* M14 P33 DU config helper and remaining protocol boundary helpers. */
+void srsran_ran_zig_du_pucch_inner_bounds(uint32_t bwp_size,
+                                          uint32_t start_prb,
+                                          uint32_t nof_prbs,
+                                          int second_hop_present,
+                                          uint32_t second_hop_prb,
+                                          uint32_t* out_max_left,
+                                          uint32_t* out_min_right);
+uint32_t srsran_ran_zig_du_pucch_sr_csi_resources(uint32_t max_pucch_grants_per_slot,
+                                                  uint32_t current_sr_resources,
+                                                  uint32_t current_csi_resources,
+                                                  double sr_period_msec,
+                                                  int csi_period_present,
+                                                  double csi_period_msec,
+                                                  uint32_t* out_sr_resources,
+                                                  uint32_t* out_csi_resources);
+uint32_t srsran_ran_zig_du_max_pucch_symbols(int srs_period_present, uint32_t max_srs_symbols);
+uint32_t srsran_ran_zig_du_pusch_td_dup_counts(uint32_t td_alloc_size,
+                                               uint32_t max_srs_symb,
+                                               uint32_t symb_per_srs,
+                                               uint32_t max_allocs,
+                                               uint32_t* out_res_sym_srs_max,
+                                               uint32_t* out_res_sym_per_srs);
+uint32_t srsran_ran_zig_metric_entry_missing(int entry_exists);
+uint32_t srsran_ran_zig_test_mode_rnti_in_range(uint32_t rnti, uint32_t rnti_start, uint32_t nof_ues);
+
 /* M11 P7 remaining self-developed module helpers. */
 uint32_t srsran_ran_zig_p7_factory_enabled(void);
 uint32_t srsran_ran_zig_p7_anchor(void);

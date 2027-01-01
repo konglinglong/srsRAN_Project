@@ -136,13 +136,14 @@ private:
   bool is_test_mode_ue(rnti_t rnti) const
   {
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((rnti >= test_ue_cfg.rnti and rnti < to_rnti((unsigned)test_ue_cfg.rnti + test_ue_cfg.nof_ues)) ? 1 : 0)) != 0) {
+    return srsran_ran_zig_test_mode_rnti_in_range(
+               to_value(rnti), to_value(test_ue_cfg.rnti), static_cast<uint32_t>(test_ue_cfg.nof_ues)) != 0;
 #else
     if (rnti >= test_ue_cfg.rnti and rnti < to_rnti((unsigned)test_ue_cfg.rnti + test_ue_cfg.nof_ues)) {
-#endif
       return true;
     }
     return false;
+#endif
   }
 
   const du_test_mode_config::test_mode_ue_config& test_ue_cfg;

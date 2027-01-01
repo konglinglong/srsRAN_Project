@@ -1677,3 +1677,53 @@ test "M14 P29 DU clock rollover and MAC test-mode index helpers" {
     try std.testing.expectEqual(@as(i32, -1), ran.srsran_ran_zig_mac_test_mode_cell_index(0x45ff, 0x4600, 10));
     try std.testing.expectEqual(@as(i32, -1), ran.srsran_ran_zig_mac_test_mode_cell_index(0x4600, 0x4600, 0));
 }
+
+test "M14 P33 DU config and remaining protocol boundary helpers" {
+    var max_left: u32 = 999;
+    var min_right: u32 = 999;
+    ran.srsran_ran_zig_du_pucch_inner_bounds(100, 10, 4, 0, 0, &max_left, &min_right);
+    try std.testing.expectEqual(@as(u32, 14), max_left);
+    try std.testing.expectEqual(@as(u32, 100), min_right);
+    ran.srsran_ran_zig_du_pucch_inner_bounds(100, 80, 1, 1, 95, &max_left, &min_right);
+    try std.testing.expectEqual(@as(u32, 0), max_left);
+    try std.testing.expectEqual(@as(u32, 80), min_right);
+    ran.srsran_ran_zig_du_pucch_inner_bounds(101, 9, 1, 1, 55, &max_left, &min_right);
+    try std.testing.expectEqual(@as(u32, 10), max_left);
+    try std.testing.expectEqual(@as(u32, 55), min_right);
+
+    var sr: u32 = 0;
+    var csi: u32 = 0;
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_du_pucch_sr_csi_resources(10, 4, 4, 20.0, 1, 20.0, &sr, &csi));
+    try std.testing.expectEqual(@as(u32, 4), sr);
+    try std.testing.expectEqual(@as(u32, 4), csi);
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_du_pucch_sr_csi_resources(10, 4, 4, 10.0, 1, 30.0, &sr, &csi));
+    try std.testing.expectEqual(@as(u32, 4), sr);
+    try std.testing.expectEqual(@as(u32, 3), csi);
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_du_pucch_sr_csi_resources(10, 8, 4, 10.0, 0, 0.0, &sr, &csi));
+    try std.testing.expectEqual(@as(u32, 8), sr);
+    try std.testing.expectEqual(@as(u32, 0), csi);
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_du_pucch_sr_csi_resources(0, 4, 4, 10.0, 0, 0.0, &sr, &csi));
+
+    try std.testing.expectEqual(@as(u32, 14), ran.srsran_ran_zig_du_max_pucch_symbols(0, 0));
+    try std.testing.expectEqual(@as(u32, 12), ran.srsran_ran_zig_du_max_pucch_symbols(1, 2));
+    try std.testing.expectEqual(@as(u32, 14), ran.srsran_ran_zig_du_max_pucch_symbols(1, 20));
+
+    var first: u32 = 0;
+    var second: u32 = 0;
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_du_pusch_td_dup_counts(4, 4, 2, 16, &first, &second));
+    try std.testing.expectEqual(@as(u32, 4), first);
+    try std.testing.expectEqual(@as(u32, 4), second);
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_du_pusch_td_dup_counts(10, 4, 4, 16, &first, &second));
+    try std.testing.expectEqual(@as(u32, 6), first);
+    try std.testing.expectEqual(@as(u32, 0), second);
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_du_pusch_td_dup_counts(16, 4, 2, 16, &first, &second));
+    try std.testing.expectEqual(@as(u32, 0), first);
+    try std.testing.expectEqual(@as(u32, 0), second);
+
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_metric_entry_missing(0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_metric_entry_missing(1));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_test_mode_rnti_in_range(0x4600, 0x4600, 10));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_test_mode_rnti_in_range(0x4609, 0x4600, 10));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_test_mode_rnti_in_range(0x460a, 0x4600, 10));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_test_mode_rnti_in_range(0x45ff, 0x4600, 10));
+}

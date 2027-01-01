@@ -38,6 +38,23 @@ using namespace config_helpers;
 /// and that (ii) a PUCCH resource can be at the same time on both of these sides (i.e., inter-slot frequency hopping).
 static prb_interval find_pucch_inner_prbs(const pucch_resource& res, unsigned bwp_size)
 {
+  constexpr unsigned nof_prbs_f0_f1_f4 = 1U;
+
+  const unsigned nof_prbs = res.format == pucch_format::FORMAT_2 or res.format == pucch_format::FORMAT_3
+                                ? std::get<pucch_format_2_3_cfg>(res.format_params).nof_prbs
+                                : nof_prbs_f0_f1_f4;
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint32_t max_left  = 0;
+  uint32_t min_right = bwp_size;
+  srsran_ran_zig_du_pucch_inner_bounds(bwp_size,
+                                       res.starting_prb,
+                                       nof_prbs,
+                                       res.second_hop_prb.has_value() ? 1 : 0,
+                                       res.second_hop_prb.has_value() ? res.second_hop_prb.value() : 0,
+                                       &max_left,
+                                       &min_right);
+  return prb_interval{max_left, min_right};
+#else
   // Return true if the given PRB is on the BWP's left side (i.e., if the PRB index is less than the BWP's size measured
   // in PRBs).
   auto is_on_bwp_left_side = [bwp_size](unsigned prb) { return prb < bwp_size / 2; };
@@ -46,20 +63,10 @@ static prb_interval find_pucch_inner_prbs(const pucch_resource& res, unsigned bw
   // NOTE: for odd bwp_size and the for central PRB, both is_on_bwp_right_side() and is_on_bwp_left_side() are false.
   auto is_on_bwp_right_side = [bwp_size](unsigned prb) { return prb >= bwp_size - bwp_size / 2; };
 
-  constexpr unsigned nof_prbs_f0_f1_f4 = 1U;
-
-  const unsigned nof_prbs = res.format == pucch_format::FORMAT_2 or res.format == pucch_format::FORMAT_3
-                                ? std::get<pucch_format_2_3_cfg>(res.format_params).nof_prbs
-                                : nof_prbs_f0_f1_f4;
-
   unsigned max_rb_idx_on_left_side  = 0;
   unsigned min_rb_idx_on_right_side = bwp_size;
 
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((is_on_bwp_left_side(res.starting_prb + nof_prbs)) ? 1 : 0)) != 0) {
-#else
   if (is_on_bwp_left_side(res.starting_prb + nof_prbs)) {
-#endif
     max_rb_idx_on_left_side = std::max(res.starting_prb + nof_prbs, max_rb_idx_on_left_side);
   }
   if (res.second_hop_prb.has_value() and is_on_bwp_left_side(res.second_hop_prb.value() + nof_prbs)) {
@@ -73,6 +80,7 @@ static prb_interval find_pucch_inner_prbs(const pucch_resource& res, unsigned bw
   }
 
   return prb_interval{max_rb_idx_on_left_side, min_rb_idx_on_right_side};
+#endif
 }
 
 prb_interval config_helpers::find_largest_prb_interval_without_pucch(const pucch_builder_params& user_params,
@@ -105,6 +113,24 @@ void config_helpers::compute_nof_sr_csi_pucch_res(pucch_builder_params&   user_p
                                                   float                   sr_period_msec,
                                                   std::optional<unsigned> csi_period_msec)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint32_t new_sr_resources  = user_params.nof_cell_sr_resources;
+  uint32_t new_csi_resources = user_params.nof_cell_csi_resources;
+  const int rc = srsran_ran_zig_du_pucch_sr_csi_resources(
+      max_pucch_grants_per_slot,
+      user_params.nof_cell_sr_resources,
+      user_params.nof_cell_csi_resources,
+      static_cast<double>(sr_period_msec),
+      csi_period_msec.has_value() ? 1 : 0,
+      csi_period_msec.has_value() ? static_cast<double>(csi_period_msec.value()) : 0.0,
+      &new_sr_resources,
+      &new_csi_resources);
+  if (rc == 0) {
+    user_params.nof_cell_sr_resources  = new_sr_resources;
+    user_params.nof_cell_csi_resources = new_csi_resources;
+  }
+#else
+
   // [Implementation-defined] In the following, we compute the estimated number of PUCCH resources that are needed for
   // SR and CSI; we assume we cannot allocate more than max_pucch_grants_per_slot - 1U (1 is reserved for HARQ-ACK)
   // overall SR and CSI per slot, and the required resources are weighted based on CSI and SR period, respectively
@@ -129,6 +155,7 @@ void config_helpers::compute_nof_sr_csi_pucch_res(pucch_builder_params&   user_p
     user_params.nof_cell_sr_resources  = std::min(max_pucch_grants_per_sr_csi, user_params.nof_cell_sr_resources);
     user_params.nof_cell_csi_resources = 0;
   }
+#endif
 }
 
 bounded_integer<unsigned, 1, 14>
@@ -137,9 +164,15 @@ config_helpers::compute_max_nof_pucch_symbols(const srs_builder_params& user_srs
   // [Implementation-defined] In the following, we compute the maximum number of PUCCH symbols that can be used in a
   // slot based on the PUCCH and SRS configurations. The maximum number of PUCCH symbols is computed so that PUCCH and
   // SRS resources occupy all symbols in a slot and in such a way that they do not overlap each other.
+#ifdef SRSRAN_USE_ZIG_RAN
+  return user_srs_params.srs_period.has_value()
+             ? srsran_ran_zig_du_max_pucch_symbols(1, user_srs_params.max_nof_symbols.to_uint())
+             : srsran_ran_zig_du_max_pucch_symbols(0, 0);
+#else
   return user_srs_params.srs_period.has_value()
              ? NOF_OFDM_SYM_PER_SLOT_NORMAL_CP - user_srs_params.max_nof_symbols.to_uint()
              : NOF_OFDM_SYM_PER_SLOT_NORMAL_CP;
+#endif
 }
 
 void config_helpers::recompute_pusch_time_domain_resources(
@@ -168,6 +201,18 @@ void config_helpers::recompute_pusch_time_domain_resources(
 
       // Number of resources over symbols {0, NOF_OFDM_SYM_PER_SLOT_NORMAL_CP - max_srs_symb}. Given that we copy the
       // existing resources of the vector, cap this to the current vector size.
+#ifdef SRSRAN_USE_ZIG_RAN
+      uint32_t zig_res_sym_0_to_srs_max    = 0;
+      uint32_t zig_res_sym_0_to_symb_per_srs = 0;
+      (void)srsran_ran_zig_du_pusch_td_dup_counts(td_alloc_size,
+                                                  max_srs_symb,
+                                                  symb_per_srs,
+                                                  pusch_constants::MAX_NOF_PUSCH_TD_RES_ALLOCS,
+                                                  &zig_res_sym_0_to_srs_max,
+                                                  &zig_res_sym_0_to_symb_per_srs);
+      const unsigned nof_res_sym_0_to_srs_max      = zig_res_sym_0_to_srs_max;
+      const unsigned nof_res_sym_0_to_symb_per_srs = zig_res_sym_0_to_symb_per_srs;
+#else
       const unsigned nof_res_sym_0_to_srs_max =
           pusch_constants::MAX_NOF_PUSCH_TD_RES_ALLOCS > td_alloc_size
               ? std::min(td_alloc_size, pusch_constants::MAX_NOF_PUSCH_TD_RES_ALLOCS - td_alloc_size)
@@ -179,6 +224,7 @@ void config_helpers::recompute_pusch_time_domain_resources(
               ? std::min(td_alloc_size,
                          pusch_constants::MAX_NOF_PUSCH_TD_RES_ALLOCS - td_alloc_size - nof_res_sym_0_to_srs_max)
               : 0U;
+#endif
 
       // If any, add resources with ofdm_symbol_range{0, NOF_OFDM_SYM_PER_SLOT_NORMAL_CP - symb_per_srs} first.
       for (unsigned res_cnt = 0U; res_cnt != nof_res_sym_0_to_symb_per_srs and
