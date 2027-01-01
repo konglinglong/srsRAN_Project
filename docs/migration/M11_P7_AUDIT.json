@@ -251,10 +251,12 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/cu_cp/paging/paging_message_handler.cpp",
-      "lines": 133,
+      "lines": 155,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "4c899d088d5d1866749acc50d91e0040500306cf084d6336e94151ad14cef41b",
+      "sha256": "0ecdd3afec2a608831bc8c2e89bcfb2b6c5f51f120cb856b719d43da2976bfe2",
       "zig_calls": [
+        "srsran_proto_zig_cu_cp_paging_cell_add",
+        "srsran_proto_zig_cu_cp_paging_tac_matches",
         "srsran_ran_zig_p7_bool_identity"
       ]
     },
@@ -2159,11 +2161,12 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/f1ap/du/procedures/f1ap_du_reset_procedure.cpp",
-      "lines": 153,
+      "lines": 176,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "88c3c401d6c55067efceff499594d6ea7003d08f729cf819bd513744065dff27",
+      "sha256": "151861ca409fe4c5e76c24a1a8a2f3c35fe69446cd52236354bafba7dadcbf9c",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_f1ap_du_reset_scope",
+        "srsran_proto_zig_f1ap_du_reset_select_ue"
       ]
     },
     {

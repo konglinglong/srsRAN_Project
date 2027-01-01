@@ -19,8 +19,8 @@
   },
   "files": {
     "include/srsran/zig/proto.h": {
-      "lines": 898,
-      "sha256": "7e5c162d74205f770b3f0919e943edd52c3d6288e85893443e9c08be7afc03d7"
+      "lines": 909,
+      "sha256": "d4fadf85140c84305a84882b114807cb4579b79b33bb8772841a659923a261fe"
     },
     "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_du_meas_provider_impl.cpp": {
       "lines": 1334,
@@ -31,12 +31,12 @@
       "sha256": "f8d31df66678a54ecf4a1907bd58055e5cb6e984a7d7153ff3400bd7bec77ada"
     },
     "zig/proto/root.zig": {
-      "lines": 2516,
-      "sha256": "e5889b6783beb946aa79286d720e853a0bf499929f22f4de71e58e120533dd9b"
+      "lines": 2559,
+      "sha256": "55f978322310d42bb1bd8a44ccbbdffdfa2bddb0a604fc80bad6939face48477"
     },
     "zig/tests/proto_tests.zig": {
-      "lines": 1078,
-      "sha256": "ef7549fe4dcdb345bd434c3557198feb731d043054733c51046acbd8a286c69a"
+      "lines": 1095,
+      "sha256": "a196dc4a0ab1c926b9bf582b81ee9b39062737b35e9b7da90fe3cac8affc1d3b"
     }
   },
   "phase": "P21",

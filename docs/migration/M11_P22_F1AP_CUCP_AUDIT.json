@@ -1,0 +1,46 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "f1ap_reset_zig_and_fallback": true,
+    "header_declarations": true,
+    "paging_handler_zig_and_fallback": true,
+    "zig_helpers_exported": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "32/32 identical",
+    "direct_gnb_sha256": "2d6a67d7ea56c98be75eb04fdc2b3bb8e8e4f0db2c648cecd0762c9edfed7b4e",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "paging_and_f1_reset_oracle_fallback": "8 tests, 0 failures",
+    "paging_and_f1_reset_oracle_zig_on": "8 tests, 0 failures",
+    "zig_test_declarations": "320/320",
+    "zmq": "three-way ping 0% loss; TCP 53.9 Mbps; crc=OK 12370 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/proto.h": {
+      "lines": 909,
+      "sha256": "d4fadf85140c84305a84882b114807cb4579b79b33bb8772841a659923a261fe"
+    },
+    "lib/cu_cp/paging/paging_message_handler.cpp": {
+      "lines": 155,
+      "sha256": "0ecdd3afec2a608831bc8c2e89bcfb2b6c5f51f120cb856b719d43da2976bfe2"
+    },
+    "lib/f1ap/du/procedures/f1ap_du_reset_procedure.cpp": {
+      "lines": 176,
+      "sha256": "151861ca409fe4c5e76c24a1a8a2f3c35fe69446cd52236354bafba7dadcbf9c"
+    },
+    "zig/proto/root.zig": {
+      "lines": 2559,
+      "sha256": "55f978322310d42bb1bd8a44ccbbdffdfa2bddb0a604fc80bad6939face48477"
+    },
+    "zig/tests/proto_tests.zig": {
+      "lines": 1095,
+      "sha256": "a196dc4a0ab1c926b9bf582b81ee9b39062737b35e9b7da90fe3cac8affc1d3b"
+    }
+  },
+  "phase": "P22",
+  "schema_version": 1,
+  "scope": "M13 P22 CU-CP paging TAC/recommended-cell decisions and F1AP-DU reset scope/UE selection decisions",
+  "status": "completed"
+}
