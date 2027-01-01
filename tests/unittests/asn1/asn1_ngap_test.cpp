@@ -20,6 +20,7 @@
  *
  */
 
+#include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/asn1/ngap/common.h"
 #include "srsran/asn1/ngap/ngap.h"
 #include "srsran/asn1/ngap/ngap_pdu_contents.h"
@@ -53,7 +54,8 @@ protected:
     srslog::init();
   }
 
-  srslog::basic_logger& test_logger = srslog::fetch_basic_logger("TEST");
+  asn1::zig_codec_scope  zig_codec_guard;
+  srslog::basic_logger&  test_logger = srslog::fetch_basic_logger("TEST");
 };
 
 // initiating message NGSetupRequest

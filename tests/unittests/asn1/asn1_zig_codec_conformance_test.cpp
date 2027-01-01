@@ -8,6 +8,7 @@
 #include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/asn1/e2sm/e2sm_rc_ies.h"
 #include "srsran/asn1/f1ap/f1ap.h"
+#include "srsran/asn1/ngap/ngap.h"
 #include <array>
 #include <optional>
 #include <vector>
@@ -311,6 +312,36 @@ TEST(asn1_zig_codec_conformance_test, f1ap_initial_ul_rrc_vectors_match_with_zig
     auto                  buf = srsran::byte_buffer::create(input).value();
     cbit_ref              bref{buf};
     asn1::f1ap::f1ap_pdu_c pdu;
+    EXPECT_EQ(pdu.unpack(bref), SRSASN_SUCCESS);
+    srsran::byte_buffer out;
+    bit_ref             wref(out);
+    EXPECT_EQ(pdu.pack(wref), SRSASN_SUCCESS);
+    return std::vector<uint8_t>(out.begin(), out.end());
+  };
+  const auto fallback_msg = roundtrip(original, false);
+  const auto calls_before = zig_codec_backend_calls();
+  const auto zig_msg      = roundtrip(original, true);
+  EXPECT_GT(zig_codec_backend_calls(), calls_before);
+  EXPECT_EQ(fallback_msg, original);
+  EXPECT_EQ(zig_msg, original);
+}
+
+TEST(asn1_zig_codec_conformance_test, ngap_dl_nas_transport_vectors_match_with_zig_backend)
+{
+  const std::vector<uint8_t> original = {
+      0x00, 0x04, 0x40, 0x3e, 0x00, 0x00, 0x03, 0x00, 0x0a, 0x00, 0x02, 0x00, 0x01, 0x00,
+      0x55, 0x00, 0x02, 0x00, 0x01, 0x00, 0x26, 0x00, 0x2b, 0x2a, 0x7e, 0x00, 0x56, 0x00,
+      0x02, 0x00, 0x00, 0x21, 0x68, 0x1c, 0xd4, 0x89, 0x65, 0x0f, 0xdc, 0xc7, 0xc7, 0x0e,
+      0xca, 0x8f, 0xa9, 0xbe, 0x44, 0x70, 0x20, 0x10, 0xc7, 0xf0, 0x79, 0x1f, 0xa8, 0x52,
+      0xe2, 0x82, 0x84, 0x7c, 0x9f, 0x4c, 0xe5, 0xc1, 0x94, 0x51};
+  auto roundtrip = [](const std::vector<uint8_t>& input, bool use_zig) {
+    std::optional<zig_codec_scope> scope;
+    if (use_zig) {
+      scope.emplace();
+    }
+    auto                   buf = srsran::byte_buffer::create(input).value();
+    cbit_ref               bref{buf};
+    asn1::ngap::ngap_pdu_c pdu;
     EXPECT_EQ(pdu.unpack(bref), SRSASN_SUCCESS);
     srsran::byte_buffer out;
     bit_ref             wref(out);

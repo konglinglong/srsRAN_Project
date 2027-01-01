@@ -21,6 +21,7 @@
  */
 
 #include "ngap_asn1_packer.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -48,6 +49,7 @@ void ngap_asn1_packer::handle_packed_pdu(const byte_buffer& bytes)
 #endif
     pcap.push_pdu(bytes.copy());
   }
+  asn1::zig_codec_scope   zig_codec_guard;
   asn1::cbit_ref          bref(bytes);
   srs_cu_cp::ngap_message msg = {};
   if (msg.pdu.unpack(bref) != asn1::SRSASN_SUCCESS) {
@@ -64,8 +66,9 @@ void ngap_asn1_packer::handle_packed_pdu(const byte_buffer& bytes)
 void ngap_asn1_packer::handle_message(const srs_cu_cp::ngap_message& msg)
 {
   // pack PDU into temporary buffer
-  byte_buffer   tx_pdu{byte_buffer::fallback_allocation_tag{}};
-  asn1::bit_ref bref(tx_pdu);
+  byte_buffer           tx_pdu{byte_buffer::fallback_allocation_tag{}};
+  asn1::zig_codec_scope zig_codec_guard;
+  asn1::bit_ref         bref(tx_pdu);
   if (msg.pdu.pack(bref) != asn1::SRSASN_SUCCESS) {
     logger.error("Failed to pack PDU");
     return;

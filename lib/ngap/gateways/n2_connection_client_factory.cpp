@@ -21,6 +21,7 @@
  */
 
 #include "srsran/ngap/gateways/n2_connection_client_factory.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -51,7 +52,8 @@ public:
   bool on_new_sdu(byte_buffer sdu) override
   {
     // Unpack NGAP PDU.
-    asn1::cbit_ref bref(sdu);
+    asn1::zig_codec_scope zig_codec_guard;
+    asn1::cbit_ref         bref(sdu);
     ngap_message   msg;
 #ifdef SRSRAN_USE_ZIG_RAN
     if (srsran_ran_zig_p7_bool_identity(static_cast<double>((msg.pdu.unpack(bref) != asn1::SRSASN_SUCCESS) ? 1 : 0)) != 0) {
@@ -93,8 +95,9 @@ public:
   [[nodiscard]] bool on_new_message(const ngap_message& msg) override
   {
     // pack NGAP PDU into SCTP SDU.
-    byte_buffer   tx_sdu{byte_buffer::fallback_allocation_tag{}};
-    asn1::bit_ref bref(tx_sdu);
+    asn1::zig_codec_scope zig_codec_guard;
+    byte_buffer           tx_sdu{byte_buffer::fallback_allocation_tag{}};
+    asn1::bit_ref         bref(tx_sdu);
     if (msg.pdu.pack(bref) != asn1::SRSASN_SUCCESS) {
       logger.error("Failed to pack NGAP PDU");
       return false;
@@ -158,8 +161,9 @@ private:
 
     // Save message to pcap.
     if (pcap_writer.is_write_enabled()) {
-      byte_buffer   packed_pdu;
-      asn1::bit_ref bref{packed_pdu};
+      byte_buffer           packed_pdu;
+      asn1::zig_codec_scope zig_codec_guard;
+      asn1::bit_ref         bref{packed_pdu};
       if (msg.pdu.pack(bref) == asn1::SRSASN_SUCCESS) {
         pcap_writer.push_pdu(std::move(packed_pdu));
       } else {
@@ -209,8 +213,9 @@ private:
 
     if (pcap_writer.is_write_enabled()) {
       // PCAP writer is enabled. Encode ASN.1 message and send to PCAP.
-      byte_buffer       bytes;
-      asn1::bit_ref     bref{bytes};
+      byte_buffer           bytes;
+      asn1::zig_codec_scope zig_codec_guard;
+      asn1::bit_ref         bref{bytes};
       asn1::SRSASN_CODE code = msg.pdu.pack(bref);
       if (code != asn1::SRSASN_SUCCESS) {
         logger.warning("Failed to encode NGAP Rx PDU. NGAP PCAP will miss some messages.");
