@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "du/procedures/f1ap_du_event_manager.h"
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/asn1/f1ap/f1ap_pdu_contents.h"
@@ -339,8 +342,14 @@ void f1c_other_srb_du_bearer::handle_notification(uint32_t highest_pdcp_sn, bool
   // delivery report, the gNB-DU shall send the RRC DELIVERY REPORT message to the gNB-CU containing the RRC
   // Delivery Status IE and the SRB ID IE.
   if (not tx_or_delivery) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+    while (not pending_rrc_delivery_status_reports.empty() and
+           srsran_proto_zig_f1ap_rrc_delivery_report_due(
+               pending_rrc_delivery_status_reports.front(), highest_pdcp_sn) != 0) {
+#else
     while (not pending_rrc_delivery_status_reports.empty() and
            highest_pdcp_sn >= pending_rrc_delivery_status_reports.front()) {
+#endif
       uint32_t trigger_sn = pending_rrc_delivery_status_reports.front();
       pending_rrc_delivery_status_reports.pop_front();
       // TODO: Save in-order PDCP SN delivery.
@@ -352,7 +361,12 @@ void f1c_other_srb_du_bearer::handle_notification(uint32_t highest_pdcp_sn, bool
   pending_events.erase(std::remove_if(pending_events.begin(),
                                       pending_events.end(),
                                       [highest_pdcp_sn](const auto& event) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+                                        if (srsran_proto_zig_f1ap_notification_event_ready(
+                                                event->pdcp_sn, highest_pdcp_sn) != 0) {
+#else
                                         if (event->pdcp_sn <= highest_pdcp_sn) {
+#endif
                                           // Trigger awaiter and remove it from the list of pending events.
                                           event->source.set(true);
                                           return true;
@@ -371,7 +385,13 @@ f1c_other_srb_du_bearer::wait_for_notification(uint32_t                  pdcp_sn
   auto&                    pending_events = tx_or_delivery ? pending_transmissions : pending_deliveries;
 
   // Check if the PDU has been already delivered.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_f1ap_pdcp_sn_already_notified(last_sn.has_value() ? 1 : 0,
+                                                     last_sn.has_value() ? last_sn.value() : 0,
+                                                     pdcp_sn) != 0) {
+#else
   if (last_sn.has_value() and last_sn.value() >= pdcp_sn) {
+#endif
     // SN already notified.
     return always_set_event;
   }

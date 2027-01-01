@@ -2550,6 +2550,37 @@ pub export fn srsran_proto_zig_ngap_ran_status_transfer_precheck(
     return 0;
 }
 
+pub export fn srsran_proto_zig_f1ap_pdcp_sn_already_notified(
+    has_last_sn: c_int,
+    last_sn: u32,
+    pdcp_sn: u32,
+) callconv(.c) u32 {
+    if (has_last_sn == 0) return 0;
+    return if (last_sn >= pdcp_sn) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_notification_event_ready(
+    event_pdcp_sn: u32,
+    highest_pdcp_sn: u32,
+) callconv(.c) u32 {
+    return if (event_pdcp_sn <= highest_pdcp_sn) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_rrc_delivery_report_due(
+    trigger_pdcp_sn: u32,
+    highest_pdcp_sn: u32,
+) callconv(.c) u32 {
+    return if (highest_pdcp_sn >= trigger_pdcp_sn) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_tx_epoch_match(epoch_ref: u32, epoch: u32) callconv(.c) u32 {
+    return if (epoch_ref == epoch) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_f1ap_transaction_loss_needed(nof_ues: u32) callconv(.c) u32 {
+    return if (nof_ues != 0) 1 else 0;
+}
+
 pub export fn srsran_proto_zig_f1ap_cu_ue_lookup_precheck(ue_exists: c_int) callconv(.c) u32 {
     return if (ue_exists != 0) 0 else 1;
 }

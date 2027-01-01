@@ -1175,3 +1175,20 @@ test "M14 P30 E2SM KPM/RC/CCC validation helpers" {
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_ccc_rrm_res_type_supported(2));
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_ccc_rrm_res_type_supported(3));
 }
+
+test "M14 P31 F1AP F1-C notification and transaction-loss helpers" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_pdcp_sn_already_notified(1, 10, 10));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_pdcp_sn_already_notified(1, 12, 10));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_pdcp_sn_already_notified(1, 9, 10));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_pdcp_sn_already_notified(0, 12, 10));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_notification_event_ready(5, 5));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_notification_event_ready(4, 5));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_notification_event_ready(6, 5));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_rrc_delivery_report_due(7, 7));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_rrc_delivery_report_due(7, 9));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_rrc_delivery_report_due(8, 7));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_tx_epoch_match(3, 3));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_tx_epoch_match(3, 4));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_transaction_loss_needed(1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_transaction_loss_needed(0));
+}

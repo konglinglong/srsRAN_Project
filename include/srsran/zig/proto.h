@@ -928,6 +928,13 @@ uint32_t srsran_proto_zig_e2sm_ccc_control_style_valid(uint32_t style_id);
 uint32_t srsran_proto_zig_e2sm_ccc_cell_supported(int is_nr_cgi, uint64_t nr_cell_id);
 uint32_t srsran_proto_zig_e2sm_ccc_rrm_res_type_supported(uint32_t res_type);
 
+/* M14 P31 F1AP-DU/CU-CP F1-C notification and transaction-loss helpers. */
+uint32_t srsran_proto_zig_f1ap_pdcp_sn_already_notified(int has_last_sn, uint32_t last_sn, uint32_t pdcp_sn);
+uint32_t srsran_proto_zig_f1ap_notification_event_ready(uint32_t event_pdcp_sn, uint32_t highest_pdcp_sn);
+uint32_t srsran_proto_zig_f1ap_rrc_delivery_report_due(uint32_t trigger_pdcp_sn, uint32_t highest_pdcp_sn);
+uint32_t srsran_proto_zig_f1ap_tx_epoch_match(uint32_t epoch_ref, uint32_t epoch);
+uint32_t srsran_proto_zig_f1ap_transaction_loss_needed(uint32_t nof_ues);
+
 #ifdef __cplusplus
 }
 #endif

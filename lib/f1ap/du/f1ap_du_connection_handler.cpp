@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "f1ap_du_context.h"
 #include "srsran/f1ap/du/f1ap_du.h"
 #include "srsran/srslog/srslog.h"
@@ -71,8 +74,8 @@ public:
   }
   ~f1c_tx_channel() override
   {
-#ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((epoch_ref == epoch) ? 1 : 0)) != 0) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+    if (srsran_proto_zig_f1ap_tx_epoch_match(epoch_ref, epoch) != 0) {
 #else
     if (epoch_ref == epoch) {
 #endif
