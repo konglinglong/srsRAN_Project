@@ -402,3 +402,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.58 M15 P43 Boundary 收口与残余 backlog 对账（`6015fce`）
 
 - M15 P43 boundary closure audit：131 候选全部对账，剩余手工真实逻辑候选 0，ASN.1 12 项未来替换保持；`M15_P43_BOUNDARY_CLOSURE_AUDIT.json` 9/9 checks。
+
+### 4.59 M15 P44 全仓最终闭包审计（`0eb36ce`）
+
+- P44 M15 最终闭包审计 8/8 checks：full_repo_manual_migration_closed=true，manual_real_logic_remaining=0，ASN.1 12 项 future replacement 保持；`M15_CLOSURE_AUDIT.json` 8/8 checks。

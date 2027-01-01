@@ -1993,3 +1993,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 f6de5d878958ebbafc21075f5ae86aa1923c595df1305ac77d62bc402b80cae0
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 53.6 Mbps; crc=OK 12337 crc=KO 0
+
+132. Slice 0eb36ce (M15 P44 全仓最终闭包审计)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 339/339; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m15_closure_audit.py --verify: OK checks=8/8
+   Direct gnb: 1060 objects/192 archives; sha256 1f7d85745618a1390a5257e3c55fff8c79c37cd2f800627ada39882c926fbafa
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 53.6 Mbps; crc=OK 12377 crc=KO 0
