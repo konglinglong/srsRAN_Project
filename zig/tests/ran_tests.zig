@@ -1647,3 +1647,19 @@ test "M13 P25 MAC metrics and RU OFH timing notifier helpers" {
     try std.testing.expectEqual(@as(u32, 4), ran.srsran_ran_zig_ru_ofh_symbol_boundary_kind(0, 6, 13));
     try std.testing.expectEqual(@as(u32, 7), ran.srsran_ran_zig_ru_ofh_symbol_boundary_kind(0, 0, 0));
 }
+
+test "M14 P28 SRS bandwidth/frequency-shift and RA CFRA helpers" {
+    try std.testing.expectEqual(@as(i32, 0), ran.srsran_ran_zig_srs_bw_param(4));
+    try std.testing.expectEqual(@as(i32, 1), ran.srsran_ran_zig_srs_bw_param(8));
+    try std.testing.expectEqual(@as(i32, 12), ran.srsran_ran_zig_srs_bw_param(51));
+    try std.testing.expectEqual(@as(i32, 23), ran.srsran_ran_zig_srs_bw_param(100));
+    try std.testing.expectEqual(@as(i32, 61), ran.srsran_ran_zig_srs_bw_param(273));
+    try std.testing.expectEqual(@as(i32, 0), ran.srsran_ran_zig_srs_freq_shift(0, 4));
+    try std.testing.expectEqual(@as(i32, 1), ran.srsran_ran_zig_srs_freq_shift(12, 51));
+    try std.testing.expectEqual(@as(i32, 2), ran.srsran_ran_zig_srs_freq_shift(23, 100));
+    try std.testing.expectEqual(@as(i32, -1), ran.srsran_ran_zig_srs_freq_shift(64, 100));
+    try std.testing.expectEqual(@as(i32, -1), ran.srsran_ran_zig_srs_freq_shift(12, 40));
+    try std.testing.expectEqual(@as(u32, 60), ran.srsran_ran_zig_ra_cfra_nof_preambles(64, 4));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_ra_cfra_nof_preambles(4, 4));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_ra_cfra_nof_preambles(2, 4));
+}

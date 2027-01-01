@@ -155,6 +155,36 @@ pub export fn srsran_ran_zig_get_srs_information(
     return 1;
 }
 
+pub export fn srsran_ran_zig_srs_bw_param(nof_ul_rbs: u32) callconv(.c) i32 {
+    var candidate_c: u32 = 0;
+    var candidate_m: u32 = 0;
+    var has_candidate = false;
+    var c_srs: u32 = 0;
+    while (c_srs < 64) : (c_srs += 1) {
+        var cfg: SrsBandwidthConfig = .{ .m_srs = 0, .n = 0 };
+        if (srsran_ran_zig_srs_configuration_get(@intCast(c_srs), 0, &cfg) == 0) return -1;
+        if (!has_candidate) {
+            candidate_c = c_srs;
+            candidate_m = cfg.m_srs;
+            has_candidate = true;
+        } else if (cfg.m_srs <= nof_ul_rbs and cfg.m_srs > candidate_m) {
+            candidate_c = c_srs;
+            candidate_m = cfg.m_srs;
+        }
+        if (cfg.m_srs > nof_ul_rbs) break;
+    }
+    if (!has_candidate) return -1;
+    return @intCast(candidate_c);
+}
+
+pub export fn srsran_ran_zig_srs_freq_shift(c_srs: u32, nof_ul_rbs: u32) callconv(.c) i32 {
+    if (c_srs >= 64) return -1;
+    var cfg: SrsBandwidthConfig = .{ .m_srs = 0, .n = 0 };
+    if (srsran_ran_zig_srs_configuration_get(@intCast(c_srs), 0, &cfg) == 0) return -1;
+    if (nof_ul_rbs < cfg.m_srs) return -1;
+    return @intCast((nof_ul_rbs - cfg.m_srs) / 2);
+}
+
 pub export fn srsran_ran_zig_srs_configuration_get(
     c_srs: u8,
     b_srs: u8,

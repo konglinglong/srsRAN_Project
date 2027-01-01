@@ -38,7 +38,12 @@ ra_resource_manager::ra_resource_manager(span<const du_cell_config> cell_cfg_lis
       const auto& rach_common = cells[i].cell_cfg->ul_cfg_common.init_ul_bwp.rach_cfg_common.value();
 
       // Store the preambles used for CFRA.
+#ifdef SRSRAN_USE_ZIG_RAN
+      const unsigned nof_cf_preambles = srsran_ran_zig_ra_cfra_nof_preambles(
+          rach_common.total_nof_ra_preambles, rach_common.nof_cb_preambles_per_ssb);
+#else
       const unsigned nof_cf_preambles = rach_common.total_nof_ra_preambles - rach_common.nof_cb_preambles_per_ssb;
+#endif
       cells[i].free_preamble_idx_list.reserve(nof_cf_preambles);
       for (unsigned j = 0; j != nof_cf_preambles; ++j) {
         cells[i].free_preamble_idx_list.push_back(rach_common.nof_cb_preambles_per_ssb + j);

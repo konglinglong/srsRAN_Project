@@ -33,6 +33,14 @@ using namespace srs_du;
 // Helper that computes the SRS bandwidth parameter \f$C_{SRS}\f$ based on the number of UL RBs.
 static std::optional<unsigned> compute_srs_bw_param(unsigned nof_ul_rbs)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  const int32_t c_srs = srsran_ran_zig_srs_bw_param(nof_ul_rbs);
+  if (c_srs < 0) {
+    srsran_assertion_failure("C_SRS is not compatible with the current BW configuration");
+    return std::nullopt;
+  }
+  return static_cast<unsigned>(c_srs);
+#else
   // Iterate over Table 6.4.1.4.3-1, TS 38.211, and find the minimum \f$C_{SRS}\f$ value that maximizes \f$m_{SRS,0}\f$
   // under the constraint \f$m_{SRS,0}\f$ <= UL RBs.
 
@@ -70,12 +78,18 @@ static std::optional<unsigned> compute_srs_bw_param(unsigned nof_ul_rbs)
     }
   }
   return candidate_c_srs.value().first;
+#endif
 }
 
 // Helper that returns the frequency shift value for the SRS; the value is computed in such a way that the SRS resources
 // are placed at the center of the band.
 static unsigned compute_freq_shift(unsigned c_srs, unsigned nof_ul_rbs)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  const int32_t shift = srsran_ran_zig_srs_freq_shift(c_srs, nof_ul_rbs);
+  srsran_assert(shift >= 0, "The SRS configuration is not valid");
+  return static_cast<unsigned>(shift);
+#else
   // As per Section 6.4.1.4.3, the parameter \f$m_{SRS}\f$ = 0 is an index that, along with \f$C_{SRS}\f$, maps to the
   // bandwidth of the SRS resources.
   constexpr uint8_t                b_srs_0    = 0;
@@ -84,6 +98,7 @@ static unsigned compute_freq_shift(unsigned c_srs, unsigned nof_ul_rbs)
                       "The SRS configuration is not valid");
 
   return (nof_ul_rbs - srs_params.value().m_srs) / 2;
+#endif
 }
 
 static bool is_ul_slot(unsigned offset, const std::optional<tdd_ul_dl_config_common>& tdd_cfg)

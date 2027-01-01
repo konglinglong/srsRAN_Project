@@ -1011,6 +1011,12 @@ uint32_t srsran_ran_zig_ru_ofh_symbol_boundary_kind(uint32_t symbol_index,
                                                      uint32_t half_slot_symbol,
                                                      uint32_t full_slot_symbol);
 
+/* M13 P28 SRS/RA resource helpers. */
+int32_t srsran_ran_zig_srs_bw_param(uint32_t nof_ul_rbs);
+int32_t srsran_ran_zig_srs_freq_shift(uint32_t c_srs, uint32_t nof_ul_rbs);
+uint32_t srsran_ran_zig_ra_cfra_nof_preambles(uint32_t total_nof_ra_preambles,
+                                               uint32_t nof_cb_preambles_per_ssb);
+
 /* M11 P7 remaining self-developed module helpers. */
 uint32_t srsran_ran_zig_p7_factory_enabled(void);
 uint32_t srsran_ran_zig_p7_anchor(void);

@@ -2,6 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // M13 P20 DU-high CBS encoder helpers.
 
+pub export fn srsran_ran_zig_ra_cfra_nof_preambles(
+    total_nof_ra_preambles: u32,
+    nof_cb_preambles_per_ssb: u32,
+) callconv(.c) u32 {
+    if (total_nof_ra_preambles <= nof_cb_preambles_per_ssb) return 0;
+    return total_nof_ra_preambles - nof_cb_preambles_per_ssb;
+}
+
 pub export fn srsran_ran_zig_mac_metrics_report_offset(last_sl_count: u64, period_slots: u32) callconv(.c) u32 {
     if (period_slots == 0) return 0;
     const period: u64 = period_slots;
