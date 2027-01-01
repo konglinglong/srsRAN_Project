@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "srsran/security/security.h"
 #include "srsran/security/ssl.h"
 
@@ -41,6 +44,10 @@ integrity_engine_nia2_non_cmac::integrity_engine_nia2_non_cmac(sec_128_key      
   aes_setkey_enc(&ctx, k_128_int.data(), 128);
   aes_crypt_ecb(&ctx, aes_encrypt, zeros.data(), l.data());
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const int32_t subkey_status = srsran_proto_zig_security_nia2_derive_subkeys(l.data(), k1, k2);
+  srsran_assert(subkey_status == 0, "Zig NIA2 subkey derivation failed");
+#else
   // subkey K1 generation
   for (uint32_t i = 0; i < 15; i++) {
     k1[i] = (l[i] << 1) | ((l[i + 1] >> 7) & 0x01);
@@ -58,6 +65,7 @@ integrity_engine_nia2_non_cmac::integrity_engine_nia2_non_cmac(sec_128_key      
   if (k1[0] & 0x80) {
     k2[15] ^= 0x87;
   }
+#endif
 }
 
 expected<security::sec_mac, security_error> integrity_engine_nia2_non_cmac::compute_mac(const byte_buffer_view v,
@@ -65,8 +73,10 @@ expected<security::sec_mac, security_error> integrity_engine_nia2_non_cmac::comp
 {
   security::sec_mac mac = {};
 
-  uint32_t len      = v.length();
+  uint32_t len = v.length();
+#ifndef SRSRAN_USE_ZIG_PROTO
   uint32_t len_bits = len * 8;
+#endif
 
   std::array<uint8_t, 16> tmp_mac;
   std::array<uint8_t, 16> tmp;
@@ -81,12 +91,16 @@ expected<security::sec_mac, security_error> integrity_engine_nia2_non_cmac::comp
   span<uint8_t> msg(msg_buf.data(), msg_len_block_8_with_padding);
 
   // construct msg from preample, PDU and padding
+#ifdef SRSRAN_USE_ZIG_PROTO
+  srsran_proto_zig_security_nia2_preamble(msg.data(), count, bearer_id, to_number(direction));
+#else
   msg[0] = (count >> 24) & 0xff;
   msg[1] = (count >> 16) & 0xff;
   msg[2] = (count >> 8) & 0xff;
   msg[3] = count & 0xff;
   msg[4] = (bearer_id << 3) | (to_number(direction) << 2);
   std::fill(msg.begin() + 5, msg.begin() + 8, 0);
+#endif
   std::copy(v.begin(), v.end(), msg.begin() + 8);
   std::fill(msg.begin() + len + 8, msg.end(), 0);
 
@@ -99,10 +113,16 @@ expected<security::sec_mac, security_error> integrity_engine_nia2_non_cmac::comp
     }
     aes_crypt_ecb(&ctx, aes_encrypt, tmp.data(), tmp_mac.data());
   }
-  uint32_t pad_bits = ((len_bits) + 64) % 128;
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((pad_bits == 0) ? 1 : 0)) != 0) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  uint32_t aligned = 0;
+  uint32_t pad_byte_offset = 0;
+  uint32_t pad_bit_mask = 0;
+  const int32_t pad_status =
+      srsran_proto_zig_security_nia2_pad_info(len, &aligned, &pad_byte_offset, &pad_bit_mask);
+  srsran_assert(pad_status == 0, "Zig NIA2 padding calculation failed");
+  if (aligned != 0) {
 #else
+  uint32_t pad_bits = ((len_bits) + 64) % 128;
   if (pad_bits == 0) {
 #endif
     for (uint32_t j = 0; j < 16; j++) {
@@ -110,8 +130,12 @@ expected<security::sec_mac, security_error> integrity_engine_nia2_non_cmac::comp
     }
     aes_crypt_ecb(&ctx, aes_encrypt, tmp.data(), tmp_mac.data());
   } else {
+#ifndef SRSRAN_USE_ZIG_PROTO
     pad_bits = (128 - pad_bits) - 1;
     msg[(n - 1) * 16 + (15 - (pad_bits / 8))] |= 0x1 << (pad_bits % 8);
+#else
+    msg[(n - 1) * 16 + pad_byte_offset] |= static_cast<uint8_t>(pad_bit_mask);
+#endif
     for (uint32_t j = 0; j < 16; j++) {
       tmp[j] = tmp_mac[j] ^ k2[j] ^ msg[(n - 1) * 16 + j];
     }

@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "ciphering_engine_nea1.h"
 #include "ciphering_engine_nea2.h"
 #include "ciphering_engine_nea3.h"
@@ -41,11 +44,45 @@ security_engine_impl::security_engine_impl(security::sec_128_as_config sec_cfg,
                                            security::ciphering_enabled ciphering_enabled) :
   logger(srslog::fetch_basic_logger("SEC"))
 {
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((integrity_enabled == security::integrity_enabled::on) ? 1 : 0)) != 0) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t integ_kind = srsran_proto_zig_security_integrity_engine_kind(
+      integrity_enabled == security::integrity_enabled::on ? 1 : 0,
+      sec_cfg.integ_algo.has_value() ? to_number(sec_cfg.integ_algo.value()) : 0U,
+#ifdef MBEDTLS_CMAC_C
+      1
+#else
+      0
+#endif
+  );
+  if (integ_kind != 0) {
+    srsran_assert(sec_cfg.integ_algo.has_value(), "Cannot enable integrity protection: No algorithm selected");
+    srsran_assert(sec_cfg.k_128_int.has_value(), "Cannot enable integrity protection: No key");
+    if (integ_kind == 2) {
+      integ_eng = std::make_unique<integrity_engine_nia2_cmac>(sec_cfg.k_128_int.value(), bearer_id, direction);
+    } else if (integ_kind == 3) {
+      integ_eng = std::make_unique<integrity_engine_nia2_non_cmac>(sec_cfg.k_128_int.value(), bearer_id, direction);
+    } else {
+      integ_eng = std::make_unique<integrity_engine_generic>(
+          sec_cfg.k_128_int.value(), bearer_id, direction, sec_cfg.integ_algo.value());
+    }
+  }
+  const uint32_t cipher_kind = srsran_proto_zig_security_ciphering_engine_kind(
+      ciphering_enabled == security::ciphering_enabled::on ? 1 : 0, static_cast<uint32_t>(sec_cfg.cipher_algo));
+  switch (cipher_kind) {
+    case 1:
+      cipher_eng = std::make_unique<ciphering_engine_nea1>(sec_cfg.k_128_enc, bearer_id, direction);
+      break;
+    case 2:
+      cipher_eng = std::make_unique<ciphering_engine_nea2>(sec_cfg.k_128_enc, bearer_id, direction);
+      break;
+    case 3:
+      cipher_eng = std::make_unique<ciphering_engine_nea3>(sec_cfg.k_128_enc, bearer_id, direction);
+      break;
+    default:
+      break;
+  }
 #else
   if (integrity_enabled == security::integrity_enabled::on) {
-#endif
     srsran_assert(sec_cfg.integ_algo.has_value(), "Cannot enable integrity protection: No algorithm selected");
     srsran_assert(sec_cfg.k_128_int.has_value(), "Cannot enable integrity protection: No key");
     switch (sec_cfg.integ_algo.value()) {
@@ -78,6 +115,7 @@ security_engine_impl::security_engine_impl(security::sec_128_as_config sec_cfg,
         break;
     }
   }
+#endif
 }
 
 security_result security_engine_impl::encrypt_and_protect_integrity(byte_buffer buf, size_t offset, uint32_t count)

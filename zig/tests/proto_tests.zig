@@ -1093,3 +1093,40 @@ test "M13 P22 CU-CP paging and F1AP-DU reset decision helpers" {
     try std.testing.expectEqual(@as(i32, 7), proto.srsran_proto_zig_f1ap_du_reset_select_ue(1, 0, 4, 1, 1, 7));
     try std.testing.expectEqual(@as(i32, -1), proto.srsran_proto_zig_f1ap_du_reset_select_ue(1, 0, 4, 1, 0, 7));
 }
+
+test "M13 P24 security NIA2 subkey/padding and engine kind helpers" {
+    var l: [16]u8 = @splat(0);
+    var k1: [16]u8 = @splat(0);
+    var k2: [16]u8 = @splat(0);
+    l[0] = 0x80;
+    try std.testing.expectEqual(@as(i32, 0), proto.srsran_proto_zig_security_nia2_derive_subkeys(&l, &k1, &k2));
+    try std.testing.expectEqual(@as(u8, 0x87), k1[15]);
+    for (k1[0..15]) |v| try std.testing.expectEqual(@as(u8, 0), v);
+    try std.testing.expectEqual(@as(u8, 0x01), k2[14]);
+    try std.testing.expectEqual(@as(u8, 0x0e), k2[15]);
+    try std.testing.expectEqual(@as(i32, -1), proto.srsran_proto_zig_security_nia2_derive_subkeys(null, &k1, &k2));
+
+    var aligned: u32 = 0;
+    var byte_off: u32 = 0;
+    var mask: u32 = 0;
+    try std.testing.expectEqual(@as(i32, 0), proto.srsran_proto_zig_security_nia2_pad_info(8, &aligned, &byte_off, &mask));
+    try std.testing.expectEqual(@as(u32, 1), aligned);
+    try std.testing.expectEqual(@as(i32, 0), proto.srsran_proto_zig_security_nia2_pad_info(1, &aligned, &byte_off, &mask));
+    try std.testing.expectEqual(@as(u32, 0), aligned);
+    try std.testing.expectEqual(@as(u32, 9), byte_off);
+    try std.testing.expectEqual(@as(u32, 0x80), mask);
+    try std.testing.expectEqual(@as(i32, 0), proto.srsran_proto_zig_security_nia2_pad_info(0, &aligned, &byte_off, &mask));
+    try std.testing.expectEqual(@as(u32, 0), aligned);
+    try std.testing.expectEqual(@as(u32, 8), byte_off);
+    try std.testing.expectEqual(@as(u32, 0x80), mask);
+
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_security_integrity_engine_kind(1, 2, 1));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_security_integrity_engine_kind(1, 2, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_security_integrity_engine_kind(1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_security_integrity_engine_kind(0, 2, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_security_ciphering_engine_kind(1, 1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_security_ciphering_engine_kind(1, 2));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_security_ciphering_engine_kind(1, 3));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_security_ciphering_engine_kind(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_security_ciphering_engine_kind(0, 1));
+}

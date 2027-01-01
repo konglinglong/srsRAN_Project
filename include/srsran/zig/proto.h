@@ -52,6 +52,14 @@ void srsran_proto_zig_security_truncate_key(uint8_t* out_128, const uint8_t* key
 
 /* NEA2/NIA2 preamble and nonce construction helpers. */
 void srsran_proto_zig_security_nea2_nonce(uint8_t* out_16, uint32_t count, uint32_t bearer, uint32_t direction);
+int32_t  srsran_proto_zig_security_nia2_derive_subkeys(const uint8_t* l_16, uint8_t* k1_16, uint8_t* k2_16);
+int32_t  srsran_proto_zig_security_nia2_pad_info(uint32_t len_bytes,
+                                                   uint32_t* out_aligned,
+                                                   uint32_t* out_byte_offset,
+                                                   uint32_t* out_bit_mask);
+uint32_t srsran_proto_zig_security_integrity_engine_kind(int enabled, uint32_t algorithm, int cmac_available);
+uint32_t srsran_proto_zig_security_ciphering_engine_kind(int enabled, uint32_t algorithm);
+
 void srsran_proto_zig_security_nia2_preamble(uint8_t* out_8, uint32_t count, uint32_t bearer, uint32_t direction);
 void srsran_proto_zig_security_zero_tail_byte(uint8_t* tail_byte, uint32_t length_bits);
 

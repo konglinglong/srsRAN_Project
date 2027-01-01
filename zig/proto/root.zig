@@ -209,6 +209,70 @@ pub export fn srsran_proto_zig_security_nea2_nonce(
     out[4] = @intCast(((bearer & 0x1f) << 3) | ((direction & 0x01) << 2));
 }
 
+pub export fn srsran_proto_zig_security_nia2_derive_subkeys(
+    l_opt: ?[*]const u8,
+    k1_opt: ?[*]u8,
+    k2_opt: ?[*]u8,
+) callconv(.c) i32 {
+    const l = l_opt orelse return -1;
+    const k1 = k1_opt orelse return -1;
+    const k2 = k2_opt orelse return -1;
+    var i: usize = 0;
+    while (i < 15) : (i += 1) {
+        k1[i] = @intCast(((@as(u16, l[i]) << 1) | ((@as(u16, l[i + 1]) >> 7) & 1)) & 0xff);
+    }
+    k1[15] = @intCast((@as(u16, l[15]) << 1) & 0xff);
+    if ((l[0] & 0x80) != 0) k1[15] ^= 0x87;
+    i = 0;
+    while (i < 15) : (i += 1) {
+        k2[i] = @intCast(((@as(u16, k1[i]) << 1) | ((@as(u16, k1[i + 1]) >> 7) & 1)) & 0xff);
+    }
+    k2[15] = @intCast((@as(u16, k1[15]) << 1) & 0xff);
+    if ((k1[0] & 0x80) != 0) k2[15] ^= 0x87;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_security_nia2_pad_info(
+    len_bytes: u32,
+    out_aligned: ?*u32,
+    out_byte_offset: ?*u32,
+    out_bit_mask: ?*u32,
+) callconv(.c) i32 {
+    const o_aligned = out_aligned orelse return -1;
+    const o_byte = out_byte_offset orelse return -1;
+    const o_mask = out_bit_mask orelse return -1;
+    const pad_bits: u32 = @intCast((@as(u64, len_bytes) * 8 + 64) % 128);
+    if (pad_bits == 0) {
+        o_aligned.* = 1;
+        o_byte.* = 0;
+        o_mask.* = 0;
+        return 0;
+    }
+    const p: u32 = (128 - pad_bits) - 1;
+    o_aligned.* = 0;
+    o_byte.* = 15 - (p / 8);
+    o_mask.* = @as(u32, 1) << @intCast(p % 8);
+    return 0;
+}
+
+pub export fn srsran_proto_zig_security_integrity_engine_kind(
+    enabled: c_int,
+    algorithm: u32,
+    cmac_available: c_int,
+) callconv(.c) u32 {
+    if (enabled == 0) return 0;
+    if (algorithm == 2) return if (cmac_available != 0) 2 else 3;
+    return 1;
+}
+
+pub export fn srsran_proto_zig_security_ciphering_engine_kind(enabled: c_int, algorithm: u32) callconv(.c) u32 {
+    if (enabled == 0) return 0;
+    if (algorithm == 1) return 1;
+    if (algorithm == 2) return 2;
+    if (algorithm == 3) return 3;
+    return 0;
+}
+
 pub export fn srsran_proto_zig_security_nia2_preamble(
     out_opt: ?[*]u8,
     count: u32,
