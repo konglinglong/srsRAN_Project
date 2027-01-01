@@ -21,6 +21,7 @@
  */
 
 #include "srsran/asn1/e2sm/e2sm_rc_ies.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #include <gtest/gtest.h>
 
 using namespace asn1;
@@ -42,6 +43,7 @@ public:
   }
   ~asn1_e2sm_test() { srslog::flush(); }
 
+  asn1::zig_codec_scope zig_codec_guard;
   srslog::basic_logger& test_logger = srslog::fetch_basic_logger("TEST");
 };
 

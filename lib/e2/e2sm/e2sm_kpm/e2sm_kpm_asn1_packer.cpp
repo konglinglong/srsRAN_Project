@@ -21,6 +21,7 @@
  */
 
 #include "e2sm_kpm_asn1_packer.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -41,6 +42,7 @@ e2sm_action_definition
 e2sm_kpm_asn1_packer::handle_packed_e2sm_action_definition(const srsran::byte_buffer& action_definition)
 {
   e2sm_action_definition action_def;
+  asn1::zig_codec_scope  zig_codec_guard;
   asn1::cbit_ref         bref(action_definition);
   action_def.service_model = e2sm_service_model_t::KPM;
 #ifdef SRSRAN_USE_ZIG_RAN
@@ -74,6 +76,7 @@ e2sm_kpm_asn1_packer::handle_packed_event_trigger_definition(const srsran::byte_
 {
   e2sm_event_trigger_definition       e2sm_event_trigger_def;
   e2sm_kpm_event_trigger_definition_s e2sm_kpm_event_trigger_def;
+  asn1::zig_codec_scope               zig_codec_guard;
   asn1::cbit_ref                      bref(event_trigger_definition);
   if (e2sm_kpm_event_trigger_def.unpack(bref) != asn1::SRSASN_SUCCESS) {
     fmt::println("Failed to unpack E2SM KPM Event Trigger Definition");
@@ -190,8 +193,9 @@ asn1::unbounded_octstring<true> e2sm_kpm_asn1_packer::pack_ran_function_descript
     ran_function_desc.ric_report_style_list.push_back(ric_report_style_item);
   }
 
-  srsran::byte_buffer buf;
-  asn1::bit_ref       bref(buf);
+  srsran::byte_buffer   buf;
+  asn1::zig_codec_scope zig_codec_guard;
+  asn1::bit_ref         bref(buf);
   if (ran_function_desc.pack(bref) != asn1::SRSASN_SUCCESS) {
     fmt::println("Failed to pack E2SM KPM RAN Function Description");
     asn1::unbounded_octstring<true> err_buf;

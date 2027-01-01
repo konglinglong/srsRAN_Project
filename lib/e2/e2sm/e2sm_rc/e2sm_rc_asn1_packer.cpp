@@ -21,6 +21,7 @@
  */
 
 #include "e2sm_rc_asn1_packer.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -49,7 +50,8 @@ e2sm_rc_asn1_packer::handle_packed_e2sm_action_definition(const srsran::byte_buf
 {
   e2sm_action_definition action_def;
   action_def.service_model = e2sm_service_model_t::RC;
-  asn1::cbit_ref bref(action_definition);
+  asn1::zig_codec_scope  zig_codec_guard;
+  asn1::cbit_ref          bref(action_definition);
   if (std::get<asn1::e2sm::e2sm_rc_action_definition_s>(action_def.action_definition).unpack(bref) !=
       asn1::SRSASN_SUCCESS) {
     fmt::println("Failed to unpack E2SM RC Action Definition");
@@ -73,8 +75,9 @@ e2sm_rc_asn1_packer::handle_packed_ric_control_request(const asn1::e2ap::ric_ctr
     ric_control_request.ric_call_process_id = req->ric_call_process_id.to_number();
   }
 
-  asn1::cbit_ref bref_hdr(req->ric_ctrl_hdr);
-  asn1::cbit_ref bref_msg(req->ric_ctrl_msg);
+  asn1::zig_codec_scope zig_codec_guard;
+  asn1::cbit_ref         bref_hdr(req->ric_ctrl_hdr);
+  asn1::cbit_ref         bref_msg(req->ric_ctrl_msg);
   if (std::get<asn1::e2sm::e2sm_rc_ctrl_hdr_s>(ric_control_request.request_ctrl_hdr).unpack(bref_hdr) !=
       asn1::SRSASN_SUCCESS) {
     fmt::println("Failed to unpack E2SM RC Control Request Header");
@@ -95,6 +98,7 @@ e2sm_rc_asn1_packer::handle_packed_ric_control_request(const asn1::e2ap::ric_ctr
 e2_ric_control_response e2sm_rc_asn1_packer::pack_ric_control_response(const e2sm_ric_control_response& e2sm_response)
 {
   e2_ric_control_response e2_control_response = {};
+  asn1::zig_codec_scope    zig_codec_guard;
 
   e2_control_response.success = e2sm_response.success;
 
@@ -166,8 +170,9 @@ asn1::unbounded_octstring<true> e2sm_rc_asn1_packer::pack_ran_function_descripti
   }
   asn1::unbounded_octstring<true> ran_function_description;
 
-  srsran::byte_buffer buf;
-  asn1::bit_ref       bref(buf);
+  srsran::byte_buffer   buf;
+  asn1::zig_codec_scope zig_codec_guard;
+  asn1::bit_ref         bref(buf);
   if (ran_function_desc.pack(bref) != asn1::SRSASN_SUCCESS) {
     fmt::println("Failed to pack E2SM RC RAN Function Description");
     return ran_function_description;

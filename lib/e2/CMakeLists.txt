@@ -59,6 +59,6 @@ target_link_libraries(srsran_e2 e2ap_asn1 srsran_support)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 
 if (ENABLE_ZIG_PROTO)
-    target_compile_definitions(srsran_e2 PRIVATE SRSRAN_USE_ZIG_PROTO)
+    target_compile_definitions(srsran_e2 PRIVATE SRSRAN_USE_ZIG_PROTO SRSRAN_ASN1_ZIG_BRIDGE)
     target_link_libraries(srsran_e2 srsran_proto_zig)
 endif()

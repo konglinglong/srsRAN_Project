@@ -22,6 +22,25 @@
 add_library(asn1_utils STATIC asn1_utils.cpp)
 target_compile_options(asn1_utils PRIVATE -fno-exceptions)
 target_link_libraries(asn1_utils srslog srsran_support)
+if (ENABLE_ZIG_PROTO)
+  target_sources(asn1_utils PRIVATE ${CMAKE_SOURCE_DIR}/zig/asn1/asn1_codec_bridge.cpp)
+  target_compile_definitions(asn1_utils PRIVATE SRSRAN_USE_ZIG_PROTO SRSRAN_ASN1_ZIG_BRIDGE)
+  target_include_directories(asn1_utils PRIVATE ${CMAKE_SOURCE_DIR})
+  target_link_libraries(asn1_utils srsran_proto_zig)
+  target_link_options(asn1_utils INTERFACE
+    "-Wl,--wrap=_ZN4asn17bit_ref4packEmj"
+    "-Wl,--wrap=_ZN4asn111pack_lengthERNS_7bit_refEjb"
+    "-Wl,--wrap=_ZN4asn113unpack_lengthERjRNS_8cbit_refEb"
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIbEENS_11SRSASN_CODEERT_j"
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIhEENS_11SRSASN_CODEERT_j"
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackItEENS_11SRSASN_CODEERT_j"
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIjEENS_11SRSASN_CODEERT_j"
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackImEENS_11SRSASN_CODEERT_j"
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIaEENS_11SRSASN_CODEERT_j"
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIsEENS_11SRSASN_CODEERT_j"
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIiEENS_11SRSASN_CODEERT_j"
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIlEENS_11SRSASN_CODEERT_j")
+endif()
 
 # RRC NR ASN1
 add_subdirectory(rrc_nr)

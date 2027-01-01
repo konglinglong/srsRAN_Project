@@ -21,6 +21,7 @@
  */
 
 #include "srsran/asn1/e2ap/e2ap.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/pcap/dlt_pcap.h"
 #include <gtest/gtest.h>
 
@@ -57,6 +58,7 @@ protected:
 #else
   std::unique_ptr<dlt_pcap> pcap_writer = create_null_dlt_pcap();
 #endif
+  asn1::zig_codec_scope zig_codec_guard;
   srslog::basic_logger& test_logger = srslog::fetch_basic_logger("TEST");
 };
 

@@ -36,6 +36,8 @@
 
 namespace asn1 {
 
+struct zig_codec_bridge;
+
 #define ASN_16K 16384
 #define ASN_64K 65536
 
@@ -168,6 +170,8 @@ struct bit_ref {
   SRSASN_CODE align_bytes_zero();
 
 private:
+  friend struct zig_codec_bridge;
+
   srsran::byte_buffer_writer writer;
   uint8_t                    offset = 0;
 };
@@ -194,6 +198,8 @@ struct cbit_ref {
   SRSASN_CODE align_bytes();
 
 private:
+  friend struct zig_codec_bridge;
+
   srsran::byte_buffer_view            buffer;
   srsran::byte_buffer::const_iterator it;
   uint8_t                             offset = 0;

@@ -5,7 +5,10 @@
 
 #include "srsran/asn1/asn1_utils.h"
 #include "srsran/zig/proto.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
+#include "srsran/asn1/e2sm/e2sm_rc_ies.h"
 #include <array>
+#include <optional>
 #include <vector>
 #include <gtest/gtest.h>
 
@@ -171,6 +174,120 @@ TEST(asn1_zig_codec_conformance_test, constrained_whole_number_matches_existing_
               0);
     EXPECT_EQ(v, c.val);
   }
+}
+
+TEST(asn1_zig_codec_conformance_test, zig_codec_scope_switches_existing_bit_ref_backend)
+{
+  auto encode = [](bool use_zig) {
+    std::optional<zig_codec_scope> scope;
+    if (use_zig) {
+      scope.emplace();
+    }
+    srsran::byte_buffer buf;
+    bit_ref             bref(buf);
+    EXPECT_EQ(pack_length(bref, 7, false), SRSASN_SUCCESS);
+    EXPECT_EQ(pack_integer(bref, uint32_t{333}, uint32_t{0}, uint32_t{1000}, false, true), SRSASN_SUCCESS);
+    EXPECT_EQ(bref.pack(0x5, 3), SRSASN_SUCCESS);
+    EXPECT_EQ(pack_length(bref, 200, true), SRSASN_SUCCESS);
+    const uint8_t tail[] = {0x12, 0x34, 0x56};
+    EXPECT_EQ(bref.pack_bytes(srsran::span<const uint8_t>{tail}), SRSASN_SUCCESS);
+    EXPECT_EQ(bref.pack(0xA, 4), SRSASN_SUCCESS);
+    return std::vector<uint8_t>(buf.begin(), buf.end());
+  };
+  const auto cpp_bytes = encode(false);
+  const auto calls_before = zig_codec_backend_calls();
+  const auto zig_bytes = encode(true);
+  EXPECT_EQ(cpp_bytes, zig_bytes);
+  EXPECT_GT(zig_codec_backend_calls(), calls_before);
+
+  auto decode = [](const std::vector<uint8_t>& bytes, bool use_zig) {
+    std::optional<zig_codec_scope> scope;
+    if (use_zig) {
+      scope.emplace();
+    }
+    auto     buf  = srsran::byte_buffer::create(bytes).value();
+    cbit_ref bref{buf};
+    uint32_t len  = 0;
+    uint32_t val  = 0;
+    uint64_t bits = 0;
+    uint8_t  tail[3] = {};
+    EXPECT_EQ(unpack_length(len, bref, false), SRSASN_SUCCESS);
+    EXPECT_EQ(len, 7u);
+    EXPECT_EQ(unpack_integer(val, bref, uint32_t{0}, uint32_t{1000}, false, true), SRSASN_SUCCESS);
+    EXPECT_EQ(val, 333u);
+    EXPECT_EQ(bref.unpack(bits, 3), SRSASN_SUCCESS);
+    EXPECT_EQ(bits, 0x5u);
+    EXPECT_EQ(unpack_length(len, bref, true), SRSASN_SUCCESS);
+    EXPECT_EQ(len, 200u);
+    for (uint8_t& byte : tail) {
+      EXPECT_EQ(bref.unpack(bits, 8), SRSASN_SUCCESS);
+      byte = static_cast<uint8_t>(bits);
+    }
+    EXPECT_EQ(tail[0], 0x12u);
+    EXPECT_EQ(tail[1], 0x34u);
+    EXPECT_EQ(tail[2], 0x56u);
+    EXPECT_EQ(bref.unpack(bits, 4), SRSASN_SUCCESS);
+    EXPECT_EQ(bits, 0xAu);
+  };
+  decode(cpp_bytes, false);
+  const auto decode_calls_before = zig_codec_backend_calls();
+  decode(cpp_bytes, true);
+  EXPECT_GT(zig_codec_backend_calls(), decode_calls_before);
+  decode(zig_bytes, false);
+  decode(zig_bytes, true);
+}
+
+TEST(asn1_zig_codec_conformance_test, e2sm_rc_control_vectors_match_with_zig_backend)
+{
+  auto roundtrip = [](const std::vector<uint8_t>& input, bool use_zig) {
+    std::optional<zig_codec_scope> scope;
+    if (use_zig) {
+      scope.emplace();
+    }
+    auto                    buf = srsran::byte_buffer::create(input).value();
+    cbit_ref                bref{buf};
+    asn1::e2sm::e2sm_rc_ctrl_hdr_s pdu;
+    EXPECT_EQ(pdu.unpack(bref), SRSASN_SUCCESS);
+    srsran::byte_buffer out;
+    bit_ref             wref(out);
+    EXPECT_EQ(pdu.pack(wref), SRSASN_SUCCESS);
+    return std::vector<uint8_t>(out.begin(), out.end());
+  };
+  const std::vector<uint8_t> ctrl_hdr = {
+      0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf1, 0x10, 0x00, 0x00, 0x00, 0x01, 0x02, 0x00, 0x00, 0x05};
+  const auto fallback_hdr = roundtrip(ctrl_hdr, false);
+  const auto calls_before = zig_codec_backend_calls();
+  const auto zig_hdr      = roundtrip(ctrl_hdr, true);
+  EXPECT_GT(zig_codec_backend_calls(), calls_before);
+  EXPECT_EQ(fallback_hdr, ctrl_hdr);
+  EXPECT_EQ(zig_hdr, ctrl_hdr);
+
+  const std::vector<uint8_t> ctrl_msg = {
+      0x00, 0x00, 0x01, 0x00, 0x00, 0x60, 0x00, 0x00, 0x40, 0x00, 0x03, 0x00, 0x02, 0x44, 0x00, 0x00, 0x00,
+      0x04, 0x60, 0x00, 0x00, 0x40, 0x00, 0x01, 0x00, 0x06, 0x2a, 0x00, 0x05, 0x30, 0x30, 0x31, 0x30, 0x31,
+      0x00, 0x07, 0x44, 0x00, 0x01, 0x00, 0x08, 0x2a, 0x00, 0x01, 0x31, 0x00, 0x09, 0x2a, 0x00, 0x01, 0x30,
+      0x00, 0x0a, 0x28, 0x80, 0x01, 0x05, 0x00, 0x0b, 0x28, 0x80, 0x01, 0x19, 0x00, 0x0c, 0x28, 0x80, 0x01,
+      0x64};
+  auto msg_roundtrip = [](const std::vector<uint8_t>& input, bool use_zig) {
+    std::optional<zig_codec_scope> scope;
+    if (use_zig) {
+      scope.emplace();
+    }
+    auto                    buf = srsran::byte_buffer::create(input).value();
+    cbit_ref                bref{buf};
+    asn1::e2sm::e2sm_rc_ctrl_msg_s pdu;
+    EXPECT_EQ(pdu.unpack(bref), SRSASN_SUCCESS);
+    srsran::byte_buffer out;
+    bit_ref             wref(out);
+    EXPECT_EQ(pdu.pack(wref), SRSASN_SUCCESS);
+    return std::vector<uint8_t>(out.begin(), out.end());
+  };
+  const auto fallback_msg = msg_roundtrip(ctrl_msg, false);
+  const auto calls2       = zig_codec_backend_calls();
+  const auto zig_msg      = msg_roundtrip(ctrl_msg, true);
+  EXPECT_GT(zig_codec_backend_calls(), calls2);
+  EXPECT_EQ(fallback_msg, ctrl_msg);
+  EXPECT_EQ(zig_msg, ctrl_msg);
 }
 
 TEST(asn1_zig_codec_conformance_test, length_determinant_matches_existing)

@@ -21,6 +21,7 @@
  */
 
 #include "e2sm_kpm_report_service_impl.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -107,8 +108,9 @@ bool e2sm_kpm_report_service_base::is_ind_msg_ready()
 
 srsran::byte_buffer e2sm_kpm_report_service_base::get_indication_message()
 {
-  byte_buffer   ind_msg_bytes;
-  asn1::bit_ref bref_ind_msg(ind_msg_bytes);
+  byte_buffer           ind_msg_bytes;
+  asn1::zig_codec_scope zig_codec_guard;
+  asn1::bit_ref         bref_ind_msg(ind_msg_bytes);
   if (ric_ind_message_generic.pack(bref_ind_msg) != asn1::SRSASN_SUCCESS) {
     logger.error("Failed to pack RIC Indication Message");
   };
@@ -120,8 +122,9 @@ srsran::byte_buffer e2sm_kpm_report_service_base::get_indication_message()
 
 srsran::byte_buffer e2sm_kpm_report_service_base::get_indication_header()
 {
-  byte_buffer   ind_hdr_bytes;
-  asn1::bit_ref bref_ind_hdr(ind_hdr_bytes);
+  byte_buffer           ind_hdr_bytes;
+  asn1::zig_codec_scope zig_codec_guard;
+  asn1::bit_ref         bref_ind_hdr(ind_hdr_bytes);
   if (ric_ind_header_generic.pack(bref_ind_hdr) != asn1::SRSASN_SUCCESS) {
     logger.error("Failed to pack RIC Indication header");
   };
@@ -602,8 +605,9 @@ srsran::byte_buffer e2sm_kpm_report_service_style5::get_indication_message()
     ric_ind_message_f3_copy.ue_meas_report_list[i] = ric_ind_message.ue_meas_report_list[ue_idxs[i]];
   }
 
-  byte_buffer   ind_msg_bytes;
-  asn1::bit_ref bref_ind_msg(ind_msg_bytes);
+  byte_buffer           ind_msg_bytes;
+  asn1::zig_codec_scope zig_codec_guard;
+  asn1::bit_ref         bref_ind_msg(ind_msg_bytes);
   if (ric_ind_message_copy.pack(bref_ind_msg) != asn1::SRSASN_SUCCESS) {
     logger.error("Failed to pack RIC Indication Message");
   };
