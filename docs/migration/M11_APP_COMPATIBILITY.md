@@ -152,3 +152,5 @@
 - P24（`a2d6a3e`）：NIA2 K1/K2 推导、padding 信息与 integrity/ciphering engine 选择迁入 `zig/proto/root.zig`，Zig 323/323、security oracle 59/59 双边；`M11_P24_SECURITY_AUDIT.json` 5/5 checks。
 
 - P25（`d18a24f`）：MAC 指标周期偏移与 RU OFH timing notifier helper 迁入 `zig/ran/ran_du.zig`，并完成 30 个 RU/DU-low wrapper 分类；Zig 324/324、mac oracle 8/8 双边；`M11_P25_MAC_RU_AUDIT.json` 7/7 checks。
+
+- P26（`b0adf3c`）：全仓 1095 文件阶段基线更新，OFH 0 未迁移真实逻辑、P20–P25 审计完成，明确剩余 276 个 proxy/fallback-only backlog；Zig 324/324、ZeroMQ 51.8 Mbps/crc=OK 12123；`M13_REPO_CLOSURE_AUDIT.json` 8/8 checks。

@@ -1849,3 +1849,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 18b4ff0ffe266e8b00a35f2bae26e4331d80e39e6b95c93024f8c239a4a8a165
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 54.3 Mbps; crc=OK 12363 crc=KO 0
+
+114. Slice b0adf3c (M13 P26 全仓阶段收口审计与剩余 backlog 盘点)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 324/324; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m13_repo_closure_audit.py --verify: OK checks=8/8
+   Direct gnb: 1060 objects/192 archives; sha256 76fb4e27e17106933ce66e14f6d9e9c5e5924fce6372464eddf7adb79891136f
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 51.8 Mbps; crc=OK 12123 crc=KO 0

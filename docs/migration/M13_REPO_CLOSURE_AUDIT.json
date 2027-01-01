@@ -1,0 +1,296 @@
+{
+  "audit_date": "2027-01-01",
+  "backlog_modules": [
+    {
+      "module": "lib/du/du_high",
+      "proxy_or_fallback_only": 44,
+      "total": 50,
+      "zig_real_logic": 6
+    },
+    {
+      "module": "lib/e2/e2sm",
+      "proxy_or_fallback_only": 12,
+      "total": 16,
+      "zig_real_logic": 4
+    },
+    {
+      "module": "lib/ru/sdr",
+      "proxy_or_fallback_only": 12,
+      "total": 12,
+      "zig_real_logic": 0
+    },
+    {
+      "module": "lib/cu_cp/routines",
+      "proxy_or_fallback_only": 9,
+      "total": 23,
+      "zig_real_logic": 14
+    },
+    {
+      "module": "lib/f1ap/du",
+      "proxy_or_fallback_only": 9,
+      "total": 19,
+      "zig_real_logic": 10
+    },
+    {
+      "module": "lib/ru/ofh",
+      "proxy_or_fallback_only": 9,
+      "total": 11,
+      "zig_real_logic": 2
+    },
+    {
+      "module": "lib/e2/common",
+      "proxy_or_fallback_only": 8,
+      "total": 9,
+      "zig_real_logic": 1
+    },
+    {
+      "module": "lib/cu_cp",
+      "proxy_or_fallback_only": 7,
+      "total": 7,
+      "zig_real_logic": 0
+    },
+    {
+      "module": "lib/du/du_low",
+      "proxy_or_fallback_only": 7,
+      "total": 7,
+      "zig_real_logic": 0
+    },
+    {
+      "module": "lib/gateways",
+      "proxy_or_fallback_only": 7,
+      "total": 9,
+      "zig_real_logic": 2
+    },
+    {
+      "module": "lib/gtpu",
+      "proxy_or_fallback_only": 6,
+      "total": 8,
+      "zig_real_logic": 2
+    },
+    {
+      "module": "lib/cu_up",
+      "proxy_or_fallback_only": 5,
+      "total": 9,
+      "zig_real_logic": 4
+    },
+    {
+      "module": "lib/f1ap/cu_cp",
+      "proxy_or_fallback_only": 5,
+      "total": 11,
+      "zig_real_logic": 6
+    },
+    {
+      "module": "lib/instrumentation/traces",
+      "proxy_or_fallback_only": 5,
+      "total": 5,
+      "zig_real_logic": 0
+    },
+    {
+      "module": "lib/ngap",
+      "proxy_or_fallback_only": 5,
+      "total": 6,
+      "zig_real_logic": 1
+    },
+    {
+      "module": "lib/ngap/procedures",
+      "proxy_or_fallback_only": 5,
+      "total": 11,
+      "zig_real_logic": 6
+    },
+    {
+      "module": "lib/security",
+      "proxy_or_fallback_only": 5,
+      "total": 10,
+      "zig_real_logic": 5
+    },
+    {
+      "module": "lib/support/executors",
+      "proxy_or_fallback_only": 5,
+      "total": 10,
+      "zig_real_logic": 5
+    },
+    {
+      "module": "lib/cu_cp/cu_cp_controller",
+      "proxy_or_fallback_only": 4,
+      "total": 4,
+      "zig_real_logic": 0
+    },
+    {
+      "module": "lib/e1ap/cu_cp",
+      "proxy_or_fallback_only": 4,
+      "total": 9,
+      "zig_real_logic": 5
+    },
+    {
+      "module": "lib/hal/dpdk",
+      "proxy_or_fallback_only": 4,
+      "total": 4,
+      "zig_real_logic": 0
+    },
+    {
+      "module": "lib/mac/mac_ctrl",
+      "proxy_or_fallback_only": 4,
+      "total": 5,
+      "zig_real_logic": 1
+    },
+    {
+      "module": "lib/pcap",
+      "proxy_or_fallback_only": 4,
+      "total": 6,
+      "zig_real_logic": 2
+    },
+    {
+      "module": "lib/rrc/ue",
+      "proxy_or_fallback_only": 4,
+      "total": 13,
+      "zig_real_logic": 9
+    },
+    {
+      "module": "lib/ru/dummy",
+      "proxy_or_fallback_only": 4,
+      "total": 4,
+      "zig_real_logic": 0
+    },
+    {
+      "module": "lib/support/resource_usage",
+      "proxy_or_fallback_only": 4,
+      "total": 4,
+      "zig_real_logic": 0
+    },
+    {
+      "module": "lib/cu_cp/cu_up_processor",
+      "proxy_or_fallback_only": 3,
+      "total": 3,
+      "zig_real_logic": 0
+    },
+    {
+      "module": "lib/du",
+      "proxy_or_fallback_only": 3,
+      "total": 4,
+      "zig_real_logic": 1
+    },
+    {
+      "module": "lib/e1ap/cu_up",
+      "proxy_or_fallback_only": 3,
+      "total": 8,
+      "zig_real_logic": 5
+    },
+    {
+      "module": "lib/e1ap/gateways",
+      "proxy_or_fallback_only": 3,
+      "total": 3,
+      "zig_real_logic": 0
+    },
+    {
+      "module": "lib/e2/procedures",
+      "proxy_or_fallback_only": 3,
+      "total": 6,
+      "zig_real_logic": 3
+    },
+    {
+      "module": "lib/f1ap/gateways",
+      "proxy_or_fallback_only": 3,
+      "total": 3,
+      "zig_real_logic": 0
+    },
+    {
+      "module": "lib/f1u/cu_up",
+      "proxy_or_fallback_only": 3,
+      "total": 4,
+      "zig_real_logic": 1
+    },
+    {
+      "module": "lib/f1u/du",
+      "proxy_or_fallback_only": 3,
+      "total": 4,
+      "zig_real_logic": 1
+    },
+    {
+      "module": "lib/hal/phy",
+      "proxy_or_fallback_only": 3,
+      "total": 3,
+      "zig_real_logic": 0
+    },
+    {
+      "module": "lib/radio/uhd",
+      "proxy_or_fallback_only": 3,
+      "total": 4,
+      "zig_real_logic": 1
+    },
+    {
+      "module": "lib/radio/zmq",
+      "proxy_or_fallback_only": 3,
+      "total": 7,
+      "zig_real_logic": 4
+    },
+    {
+      "module": "lib/support",
+      "proxy_or_fallback_only": 3,
+      "total": 10,
+      "zig_real_logic": 7
+    },
+    {
+      "module": "lib/cu_cp/du_processor",
+      "proxy_or_fallback_only": 2,
+      "total": 4,
+      "zig_real_logic": 2
+    },
+    {
+      "module": "lib/cu_cp/mobility_manager",
+      "proxy_or_fallback_only": 2,
+      "total": 2,
+      "zig_real_logic": 0
+    }
+  ],
+  "baseline_sha256": "124d9061d2d42e92d95818cf5e74252c9e97013b29b0586fb3156ad34af56178",
+  "checks": {
+    "b210_policy_recorded": true,
+    "baseline_total_1095_classified": true,
+    "closure_document_present": true,
+    "ofh_closure_completed_zero_unmigrated": true,
+    "p20_p25_m13_audits_completed": true,
+    "p7_p8a_boundary_preserved": true,
+    "p8d_abi_consistent": true,
+    "remaining_backlog_reported": true
+  },
+  "counts": {
+    "error_stub_boundary": 1,
+    "posix_or_dpdk_transport_boundary": 7,
+    "proxy_or_fallback_only": 276,
+    "thin_orchestration_or_factory": 23,
+    "zig_generic_routed_simd_boundary": 6,
+    "zig_real_logic": 782
+  },
+  "evidence": {
+    "b210_policy": "not rerun at M13 phase-1 closure; final dual B210 long stability only after residual backlog reaches zero",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "76fb4e27e17106933ce66e14f6d9e9c5e5924fce6372464eddf7adb79891136f",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "324/324",
+    "zmq": "TCP 51.8 Mbps; crc=OK 12123 / KO 0"
+  },
+  "full_repo_migration_closed": false,
+  "ofh_closure_counts": {
+    "error_stub_boundary": 1,
+    "posix_or_dpdk_transport_boundary": 7,
+    "thin_orchestration_or_factory": 23,
+    "zig_generic_routed_simd_boundary": 6,
+    "zig_real_logic": 29
+  },
+  "phase": "P26",
+  "remaining_proxy_or_fallback_only": 276,
+  "schema_version": 1,
+  "scope": "M13 P26 repository-wide stage closure audit with explicit residual backlog",
+  "stage": "M13 phase-1 closure; residual backlog remains for M14",
+  "status": "completed",
+  "upstream_audits": [
+    "docs/migration/M11_P20_DUHIGH_CBS_AUDIT.json",
+    "docs/migration/M11_P21_E2SM_KPM_AUDIT.json",
+    "docs/migration/M11_P22_F1AP_CUCP_AUDIT.json",
+    "docs/migration/M11_P23_GTPU_ZMQ_AUDIT.json",
+    "docs/migration/M11_P24_SECURITY_AUDIT.json",
+    "docs/migration/M11_P25_MAC_RU_AUDIT.json"
+  ]
+}

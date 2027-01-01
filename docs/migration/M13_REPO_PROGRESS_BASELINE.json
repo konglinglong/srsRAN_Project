@@ -9,10 +9,10 @@
   "counts": {
     "error_stub_boundary": 1,
     "posix_or_dpdk_transport_boundary": 7,
-    "proxy_or_fallback_only": 288,
+    "proxy_or_fallback_only": 276,
     "thin_orchestration_or_factory": 23,
     "zig_generic_routed_simd_boundary": 6,
-    "zig_real_logic": 770
+    "zig_real_logic": 782
   },
   "files": {
     "apps/cu/cu.cpp": {
@@ -2650,12 +2650,17 @@
     },
     "lib/cu_cp/paging/paging_message_handler.cpp": {
       "all_zig_like_symbols": [
+        "srsran_proto_zig_cu_cp_paging_cell_add",
+        "srsran_proto_zig_cu_cp_paging_tac_matches",
         "srsran_ran_zig_p7_bool_identity"
       ],
-      "category": "proxy_or_fallback_only",
-      "lines": 133,
-      "sha256": "4c899d088d5d1866749acc50d91e0040500306cf084d6336e94151ad14cef41b",
-      "zig_calls": []
+      "category": "zig_real_logic",
+      "lines": 155,
+      "sha256": "0ecdd3afec2a608831bc8c2e89bcfb2b6c5f51f120cb856b719d43da2976bfe2",
+      "zig_calls": [
+        "srsran_proto_zig_cu_cp_paging_cell_add",
+        "srsran_proto_zig_cu_cp_paging_tac_matches"
+      ]
     },
     "lib/cu_cp/routines/amf_connection_loss_routine.cpp": {
       "all_zig_like_symbols": [
@@ -3209,12 +3214,21 @@
     },
     "lib/du/du_high/du_manager/cbs/cbs_encoder_impl.cpp": {
       "all_zig_like_symbols": [
+        "srsran_ran_zig_cbs_gsm7_encode",
+        "srsran_ran_zig_cbs_nof_gsm7_chars",
+        "srsran_ran_zig_cbs_select_encoding",
+        "srsran_ran_zig_cbs_ucs2_encode",
         "srsran_ran_zig_p7_bool_identity"
       ],
-      "category": "proxy_or_fallback_only",
-      "lines": 435,
-      "sha256": "0bacbbe1adcd7bee032a7f6cfc7fcf02b6b5db44327b6362abb8fbe4cded3426",
-      "zig_calls": []
+      "category": "zig_real_logic",
+      "lines": 476,
+      "sha256": "20703a23d875950900b52a023a35f068aa222b88514b7ac9773d28c4c07b86d7",
+      "zig_calls": [
+        "srsran_ran_zig_cbs_gsm7_encode",
+        "srsran_ran_zig_cbs_nof_gsm7_chars",
+        "srsran_ran_zig_cbs_select_encoding",
+        "srsran_ran_zig_cbs_ucs2_encode"
+      ]
     },
     "lib/du/du_high/du_manager/converters/asn1_csi_meas_config_helpers.cpp": {
       "all_zig_like_symbols": [
@@ -4141,20 +4155,28 @@
     },
     "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_du_meas_provider_impl.cpp": {
       "all_zig_like_symbols": [
+        "srsran_proto_zig_e2sm_kpm_bytes_to_kbits",
         "srsran_proto_zig_e2sm_kpm_clear_rlc_metrics_action",
         "srsran_proto_zig_e2sm_kpm_metric_in_level",
         "srsran_proto_zig_e2sm_kpm_metric_lookup_action",
         "srsran_proto_zig_e2sm_kpm_metric_supported_action",
+        "srsran_proto_zig_e2sm_kpm_prb_mean",
+        "srsran_proto_zig_e2sm_kpm_prb_percent",
+        "srsran_proto_zig_e2sm_kpm_rlc_drop_rate_percent",
         "srsran_proto_zig_e2sm_kpm_validate_metric_definition"
       ],
       "category": "zig_real_logic",
-      "lines": 1268,
-      "sha256": "e574ead548b014381608182594a68d46ac4914e80fbb531a61964996e0d554c9",
+      "lines": 1334,
+      "sha256": "9f78126d6b827ab30f1695258a5d41698d1969cec2d4e8a2b481bae48c74e04c",
       "zig_calls": [
+        "srsran_proto_zig_e2sm_kpm_bytes_to_kbits",
         "srsran_proto_zig_e2sm_kpm_clear_rlc_metrics_action",
         "srsran_proto_zig_e2sm_kpm_metric_in_level",
         "srsran_proto_zig_e2sm_kpm_metric_lookup_action",
         "srsran_proto_zig_e2sm_kpm_metric_supported_action",
+        "srsran_proto_zig_e2sm_kpm_prb_mean",
+        "srsran_proto_zig_e2sm_kpm_prb_percent",
+        "srsran_proto_zig_e2sm_kpm_rlc_drop_rate_percent",
         "srsran_proto_zig_e2sm_kpm_validate_metric_definition"
       ]
     },
@@ -4169,12 +4191,15 @@
     },
     "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_report_service_impl.cpp": {
       "all_zig_like_symbols": [
+        "srsran_proto_zig_e2sm_kpm_ntp_timestamp",
         "srsran_ran_zig_p7_bool_identity"
       ],
-      "category": "proxy_or_fallback_only",
-      "lines": 609,
-      "sha256": "6af3ecae46e341f15cdeb8cab31b94d1568a4f1902a9695eadf57f6a0618a4c3",
-      "zig_calls": []
+      "category": "zig_real_logic",
+      "lines": 618,
+      "sha256": "f8d31df66678a54ecf4a1907bd58055e5cb6e984a7d7153ff3400bd7bec77ada",
+      "zig_calls": [
+        "srsran_proto_zig_e2sm_kpm_ntp_timestamp"
+      ]
     },
     "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_utils.cpp": {
       "all_zig_like_symbols": [
@@ -4573,12 +4598,16 @@
     },
     "lib/f1ap/du/procedures/f1ap_du_reset_procedure.cpp": {
       "all_zig_like_symbols": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_f1ap_du_reset_scope",
+        "srsran_proto_zig_f1ap_du_reset_select_ue"
       ],
-      "category": "proxy_or_fallback_only",
-      "lines": 153,
-      "sha256": "88c3c401d6c55067efceff499594d6ea7003d08f729cf819bd513744065dff27",
-      "zig_calls": []
+      "category": "zig_real_logic",
+      "lines": 176,
+      "sha256": "151861ca409fe4c5e76c24a1a8a2f3c35fe69446cd52236354bafba7dadcbf9c",
+      "zig_calls": [
+        "srsran_proto_zig_f1ap_du_reset_scope",
+        "srsran_proto_zig_f1ap_du_reset_select_ue"
+      ]
     },
     "lib/f1ap/du/procedures/f1ap_du_setup_procedure.cpp": {
       "all_zig_like_symbols": [
@@ -5779,12 +5808,19 @@
     },
     "lib/gtpu/gtpu_demux_impl.cpp": {
       "all_zig_like_symbols": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_p7_bool_identity",
+        "srsran_up_zig_gtpu_demux_drop_warning",
+        "srsran_up_zig_gtpu_demux_effective_teid",
+        "srsran_up_zig_gtpu_demux_read_teid_required"
       ],
-      "category": "proxy_or_fallback_only",
-      "lines": 161,
-      "sha256": "ecf118cf9cfa11e96bfd4c95d1a23617234a2b769123378972b3c4b8fc59bc40",
-      "zig_calls": []
+      "category": "zig_real_logic",
+      "lines": 178,
+      "sha256": "cb79285545df305bc56edd7178018f26b372551af716c4bf665229d16606809c",
+      "zig_calls": [
+        "srsran_up_zig_gtpu_demux_drop_warning",
+        "srsran_up_zig_gtpu_demux_effective_teid",
+        "srsran_up_zig_gtpu_demux_read_teid_required"
+      ]
     },
     "lib/gtpu/gtpu_echo_factory.cpp": {
       "all_zig_like_symbols": [
@@ -6021,12 +6057,15 @@
     },
     "lib/mac/mac_ctrl/mac_metrics_aggregator.cpp": {
       "all_zig_like_symbols": [
+        "srsran_ran_zig_mac_metrics_report_offset",
         "srsran_ran_zig_p7_bool_identity"
       ],
-      "category": "proxy_or_fallback_only",
-      "lines": 423,
-      "sha256": "2ae6ba23cea486de995d7759a2828e2698272fb35884a5cbb9ac1738634f98d9",
-      "zig_calls": []
+      "category": "zig_real_logic",
+      "lines": 428,
+      "sha256": "a61802551da35d9900fd52fce5ee22108520af0efe6c0f6089c3e8d31ff9347a",
+      "zig_calls": [
+        "srsran_ran_zig_mac_metrics_report_offset"
+      ]
     },
     "lib/mac/mac_ctrl/mac_ue_removal_procedure.cpp": {
       "all_zig_like_symbols": [
@@ -9596,30 +9635,41 @@
     },
     "lib/radio/zmq/radio_zmq_rx_channel.cpp": {
       "all_zig_like_symbols": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_radio_zig_zmq_socket_type_valid"
       ],
-      "category": "proxy_or_fallback_only",
-      "lines": 312,
-      "sha256": "d3ed3352c67588a17026d26e5f809d0fa6016e35a29c9dac48818d9874a19e7f",
-      "zig_calls": []
+      "category": "zig_real_logic",
+      "lines": 315,
+      "sha256": "c5fb50e18c5360b533b72925a91a40442399b882a261329e227ef910876d57c4",
+      "zig_calls": [
+        "srsran_radio_zig_zmq_socket_type_valid"
+      ]
     },
     "lib/radio/zmq/radio_zmq_rx_stream.cpp": {
       "all_zig_like_symbols": [
+        "srsran_radio_zig_zmq_timestamp_add",
         "srsran_ran_zig_p7_bool_identity"
       ],
-      "category": "proxy_or_fallback_only",
-      "lines": 112,
-      "sha256": "0c4b613008ec5ad250f539693da98156ed8067d34763a3dc13f5293a36e93224",
-      "zig_calls": []
+      "category": "zig_real_logic",
+      "lines": 123,
+      "sha256": "b0236af2e9e1c81cff480910e696740c3ea15c4c75537354b02bc23c94c61643",
+      "zig_calls": [
+        "srsran_radio_zig_zmq_timestamp_add"
+      ]
     },
     "lib/radio/zmq/radio_zmq_tx_channel.cpp": {
       "all_zig_like_symbols": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_radio_zig_zmq_socket_type_valid",
+        "srsran_radio_zig_zmq_tx_late",
+        "srsran_radio_zig_zmq_tx_needs_align"
       ],
-      "category": "proxy_or_fallback_only",
-      "lines": 360,
-      "sha256": "6d5763fd2be2560d53bd429b94d067ce1517a3b1345cd8659a9d3e2cdf60ff39",
-      "zig_calls": []
+      "category": "zig_real_logic",
+      "lines": 373,
+      "sha256": "71f61c04b9d7188bb94635726f092eb2ad9ee3f687279790e4b614861ed22c2c",
+      "zig_calls": [
+        "srsran_radio_zig_zmq_socket_type_valid",
+        "srsran_radio_zig_zmq_tx_late",
+        "srsran_radio_zig_zmq_tx_needs_align"
+      ]
     },
     "lib/radio/zmq/radio_zmq_tx_stream.cpp": {
       "all_zig_like_symbols": [
@@ -10876,12 +10926,20 @@
     },
     "lib/ru/ofh/ru_ofh_timing_notifier_impl.cpp": {
       "all_zig_like_symbols": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_ru_ofh_full_slot_symbol",
+        "srsran_ran_zig_ru_ofh_half_slot_symbol",
+        "srsran_ran_zig_ru_ofh_slot_offset_ns",
+        "srsran_ran_zig_ru_ofh_symbol_boundary_kind"
       ],
-      "category": "proxy_or_fallback_only",
-      "lines": 67,
-      "sha256": "06c1b7dea861ac0741b7e0fb2c1a929674d17d36d393553cf30d9064a2e3015a",
-      "zig_calls": []
+      "category": "zig_real_logic",
+      "lines": 82,
+      "sha256": "dfebc95a14bc304264a578df04ccb2f3709a934362a7cc4540f9be4bd5e9cd21",
+      "zig_calls": [
+        "srsran_ran_zig_ru_ofh_full_slot_symbol",
+        "srsran_ran_zig_ru_ofh_half_slot_symbol",
+        "srsran_ran_zig_ru_ofh_slot_offset_ns",
+        "srsran_ran_zig_ru_ofh_symbol_boundary_kind"
+      ]
     },
     "lib/ru/ofh/ru_ofh_uplink_plane_handler_proxy.cpp": {
       "all_zig_like_symbols": [
@@ -12027,12 +12085,18 @@
     },
     "lib/security/integrity_engine_nia2_non_cmac.cpp": {
       "all_zig_like_symbols": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_security_nia2_derive_subkeys",
+        "srsran_proto_zig_security_nia2_pad_info",
+        "srsran_proto_zig_security_nia2_preamble"
       ],
-      "category": "proxy_or_fallback_only",
-      "lines": 193,
-      "sha256": "3e287d164cb562755278bf21b9bc285beba2d1f520d7f48305e4f602797989b4",
-      "zig_calls": []
+      "category": "zig_real_logic",
+      "lines": 217,
+      "sha256": "cfb3a8c3cd38fda439d4b10de3159046dca17da5a555776fc213efe9d3c78f71",
+      "zig_calls": [
+        "srsran_proto_zig_security_nia2_derive_subkeys",
+        "srsran_proto_zig_security_nia2_pad_info",
+        "srsran_proto_zig_security_nia2_preamble"
+      ]
     },
     "lib/security/s3g.cpp": {
       "all_zig_like_symbols": [
@@ -12066,12 +12130,16 @@
     },
     "lib/security/security_engine_impl.cpp": {
       "all_zig_like_symbols": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_security_ciphering_engine_kind",
+        "srsran_proto_zig_security_integrity_engine_kind"
       ],
-      "category": "proxy_or_fallback_only",
-      "lines": 121,
-      "sha256": "453890148f2e41c840df8b9218d98b2a22deff3f09e0f82ce943c53817f2b05c",
-      "zig_calls": []
+      "category": "zig_real_logic",
+      "lines": 159,
+      "sha256": "009141f0d2c92d4df77382a67b0955c81eacd960950ef27fdb7e41d269148e90",
+      "zig_calls": [
+        "srsran_proto_zig_security_ciphering_engine_kind",
+        "srsran_proto_zig_security_integrity_engine_kind"
+      ]
     },
     "lib/security/zuc.cpp": {
       "all_zig_like_symbols": [
@@ -13034,8 +13102,8 @@
       "total": 2
     },
     "lib/cu_cp/paging": {
-      "proxy_or_fallback_only": 1,
-      "total": 1
+      "total": 1,
+      "zig_real_logic": 1
     },
     "lib/cu_cp/routines": {
       "proxy_or_fallback_only": 9,
@@ -13076,9 +13144,9 @@
       "zig_real_logic": 1
     },
     "lib/du/du_high": {
-      "proxy_or_fallback_only": 45,
+      "proxy_or_fallback_only": 44,
       "total": 50,
-      "zig_real_logic": 5
+      "zig_real_logic": 6
     },
     "lib/du/du_low": {
       "proxy_or_fallback_only": 7,
@@ -13109,9 +13177,9 @@
       "zig_real_logic": 1
     },
     "lib/e2/e2sm": {
-      "proxy_or_fallback_only": 13,
+      "proxy_or_fallback_only": 12,
       "total": 16,
-      "zig_real_logic": 3
+      "zig_real_logic": 4
     },
     "lib/e2/gateways": {
       "proxy_or_fallback_only": 1,
@@ -13133,9 +13201,9 @@
       "zig_real_logic": 6
     },
     "lib/f1ap/du": {
-      "proxy_or_fallback_only": 10,
+      "proxy_or_fallback_only": 9,
       "total": 19,
-      "zig_real_logic": 9
+      "zig_real_logic": 10
     },
     "lib/f1ap/gateways": {
       "proxy_or_fallback_only": 3,
@@ -13197,9 +13265,9 @@
       "zig_real_logic": 2
     },
     "lib/gtpu": {
-      "proxy_or_fallback_only": 7,
+      "proxy_or_fallback_only": 6,
       "total": 8,
-      "zig_real_logic": 1
+      "zig_real_logic": 2
     },
     "lib/hal/dpdk": {
       "proxy_or_fallback_only": 4,
@@ -13222,8 +13290,9 @@
       "zig_real_logic": 2
     },
     "lib/mac/mac_ctrl": {
-      "proxy_or_fallback_only": 5,
-      "total": 5
+      "proxy_or_fallback_only": 4,
+      "total": 5,
+      "zig_real_logic": 1
     },
     "lib/mac/mac_dl": {
       "total": 11,
@@ -13352,9 +13421,9 @@
       "zig_real_logic": 1
     },
     "lib/radio/zmq": {
-      "proxy_or_fallback_only": 6,
+      "proxy_or_fallback_only": 3,
       "total": 7,
-      "zig_real_logic": 1
+      "zig_real_logic": 4
     },
     "lib/ran": {
       "total": 3,
@@ -13454,9 +13523,9 @@
       "total": 4
     },
     "lib/ru/ofh": {
-      "proxy_or_fallback_only": 10,
+      "proxy_or_fallback_only": 9,
       "total": 11,
-      "zig_real_logic": 1
+      "zig_real_logic": 2
     },
     "lib/ru/sdr": {
       "proxy_or_fallback_only": 12,
@@ -13523,9 +13592,9 @@
       "total": 1
     },
     "lib/security": {
-      "proxy_or_fallback_only": 7,
+      "proxy_or_fallback_only": 5,
       "total": 10,
-      "zig_real_logic": 3
+      "zig_real_logic": 5
     },
     "lib/srslog": {
       "total": 4,
