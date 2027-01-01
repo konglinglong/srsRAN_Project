@@ -1857,3 +1857,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 76fb4e27e17106933ce66e14f6d9e9c5e5924fce6372464eddf7adb79891136f
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 51.8 Mbps; crc=OK 12123 crc=KO 0
+
+115. Slice 98cea71 (M14 P27 backlog 精分与 ASN.1 未来替换策略基线)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 324/324; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m14_backlog_audit.py --verify: OK checks=5/5
+   Direct gnb: 1060 objects/192 archives; sha256 35c012e3e6d43e6bf3213f884cfeeb3b7e36b7d26dc83f685101891ebd0bf7cb
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 52.5 Mbps; crc=OK 12226 crc=KO 0

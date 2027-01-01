@@ -1,0 +1,2472 @@
+{
+  "asn1_future_replacement": [
+    "lib/du/du_high/du_manager/converters/asn1_csi_meas_config_helpers.cpp",
+    "lib/du/du_high/du_manager/converters/asn1_ntn_config_helpers.cpp",
+    "lib/du/du_high/du_manager/converters/asn1_rrc_config_helpers.cpp",
+    "lib/du/du_high/du_manager/converters/asn1_sys_info_packer.cpp",
+    "lib/e1ap/common/e1ap_asn1_packer.cpp",
+    "lib/e2/e2sm/e2sm_ccc/e2sm_ccc_asn1_packer.cpp",
+    "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_asn1_packer.cpp",
+    "lib/e2/e2sm/e2sm_rc/e2sm_rc_asn1_packer.cpp",
+    "lib/f1ap/du/f1ap_asn1_converters.cpp",
+    "lib/f1ap/f1ap_asn1_packer.cpp",
+    "lib/ngap/ngap_asn1_packer.cpp",
+    "lib/ngap/ngap_asn1_utils.cpp"
+  ],
+  "audit_date": "2027-01-01",
+  "baseline_sha256": "124d9061d2d42e92d95818cf5e74252c9e97013b29b0586fb3156ad34af56178",
+  "checks": {
+    "all_backlog_classified": true,
+    "asn1_policy_separated": true,
+    "baseline_hash_recorded": true,
+    "real_candidates_listed": true,
+    "total_proxy_276": true
+  },
+  "counts": {
+    "asn1_codec_or_packer_future_replacement": 12,
+    "dpdk_pcap_transport_boundary": 8,
+    "network_gateway_transport_boundary": 7,
+    "real_logic_candidate": 153,
+    "ru_du_low_wrapper_boundary": 32,
+    "support_runtime_boundary": 14,
+    "thin_factory_or_lifecycle_boundary": 50
+  },
+  "files": [
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/cu_configurator_impl.cpp",
+      "lines": 110,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "e30da1be20ad2ffbc316ee8026498669eefb64c502fd9b1945830a2fabe18c6b"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/cu_cp_controller/amf_connection_manager.cpp",
+      "lines": 204,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "1cff76c2bc3f582ed7e8e05c0bcad7555543d8d7bc5235ea9625bac13ca3b272"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/cu_cp_controller/cu_cp_controller.cpp",
+      "lines": 106,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "bbd3a36fea0fb24a9840c2cab225651b6ef2811590e6535332a17883f397b8f1"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/cu_cp_controller/cu_up_connection_manager.cpp",
+      "lines": 255,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "da250890cdfa42d47e58e589d2c4f6b6360646c0263e1f876c470f99236679b4"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/cu_cp_controller/du_connection_manager.cpp",
+      "lines": 256,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "61a7863fb1cc6df22f359abad15b02b72486fc8f69532e2206a4acce94236049"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/cu_cp_executor_mapper.cpp",
+      "lines": 85,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "97c3d675c01a4c852cc50d6bdac45332cd46e4611c88cf9db75576f899c35bd1"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/cu_cp/cu_cp_factory.cpp",
+      "lines": 40,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "0af1381bb9cbf4dbe0866c5f7a6a37249cad3a4fdddc2849fb393bffb4598e81"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/cu_cp_impl.cpp",
+      "lines": 1087,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "17bb25f6e3c2377658afb50c44e099f5b55a3cb5a90308dba94599e50ec21e8b"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/cu_cp/cu_up_processor/cu_up_processor_factory.cpp",
+      "lines": 48,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "7f5391db8787461595c35bc9bb018a383592c61f632ecec6180a902b01e20938"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/cu_up_processor/cu_up_processor_impl.cpp",
+      "lines": 128,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "526964556337a33f96fb992ad5378d69bef7c168d66f8da42b604c23a60455c8"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/cu_up_processor/cu_up_processor_repository.cpp",
+      "lines": 152,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "d2f21411e84b353230a4e81dfdc84b270d7fc909f6ed5530d11f3c11aa86f0b9"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/cu_cp/du_processor/du_processor_factory.cpp",
+      "lines": 49,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "e19a444a1ab3bfe62a6dc15c00c87921d4311dd375c3998bc9acd5c63c66940e"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/du_processor/du_processor_repository.cpp",
+      "lines": 200,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "ea8b352e85673b49396d38216a1e99f05d27910555744e0146dc45008911564c"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/metrics_handler/metrics_handler_impl.cpp",
+      "lines": 170,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "15c6c29992f2be08ba3d1ea9062b66c467dc1ad69908a5b4984026f6e137b4bb"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/mobility_manager/metrics/mobility_manager_metrics_aggregator.cpp",
+      "lines": 61,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "ca452a787c787177cfb47157ca7f5ca2655eb3dd646af300997dc0bdffebc2fe"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/mobility_manager/mobility_manager_impl.cpp",
+      "lines": 201,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "7f98fbe45e8f25e4d4329919586a307d827986661d29e60c931755a4adfef270"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/ngap_repository.cpp",
+      "lines": 140,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "f6043f3831f4c365f6d3fb70ec788aa9da04b71d33d5a716a986206acb239514"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/cu_cp/o_cu_cp_factory.cpp",
+      "lines": 57,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "884382110e5840de74008c66582cd07d7c380649fb4098cdc3e9432d822dac04"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/o_cu_cp_impl.cpp",
+      "lines": 67,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "c9eaeefc1b12365bf2acf9ffba6fcb62bc0271ee6489d2912b2a24225cf2c7d3"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/routines/amf_connection_loss_routine.cpp",
+      "lines": 78,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "f3f34ab8de437ccb74dd1011bc22d5096b7e16f3729e0836df2d61413efd2ddf"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/routines/amf_connection_removal_routine.cpp",
+      "lines": 71,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "376b4964e1323c9758c9574b3a45996ecc555a83625f04a458e6ddaf47709398"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/routines/mobility/handover_reconfiguration_routine.cpp",
+      "lines": 143,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "ff798fc0c289d43a832bea8d8ec8e7c533541c9ff3148610d58cd9fc572b8fe3"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/routines/mobility/inter_cu_handover_execution_target_routine.cpp",
+      "lines": 52,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "ba712bb94c72cf4d3376eaeef970b04b48857d625365ab0f780627e904c0d583"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/routines/mobility/inter_cu_handover_source_routine.cpp",
+      "lines": 54,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "28f06d5ae21d52b1b3539b31ab5cc708ac678231780a08b3a21d262ade56bb8b"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/routines/mobility/inter_cu_handover_target_routine.cpp",
+      "lines": 62,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "c341aa94d66c399bc13b43d6705550fa675292e7cfce210cd4a87407b539b6aa"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/routines/mobility/intra_cu_handover_target_routine.cpp",
+      "lines": 183,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "c0ffeb8fee7bee3cf18dcea4de19ba24830cb06fa2d612a977faa24e8f581658"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/routines/ue_removal_routine.cpp",
+      "lines": 87,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "95edb69105b5e818ec9e659d953074c73548479e37271a7f4addfd13ee1d0415"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/routines/ue_transaction_info_release_routine.cpp",
+      "lines": 179,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "0097db549f6524ffc6254e69e09cb78fb9436a1e22f11b829a9a4002c2b2a856"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/task_schedulers/ngap_task_scheduler.cpp",
+      "lines": 63,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "28815e3c5948512a7dac0b7d84a09585eeb08cdd497a9d21916890ac722f1d0e"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/ue_manager/cu_cp_ue_impl.cpp",
+      "lines": 114,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "5c30ccc61cba5de63a80463faa7bb9c75191535008abd3ac5208e3bab3f887d0"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/ue_manager/ue_task_scheduler_impl.cpp",
+      "lines": 145,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "596c53f83fc870963f4535a9fb3a0c798209da146c864b373aa12dc0e4ce4a81"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/ue_security_manager/ue_security_manager_impl.cpp",
+      "lines": 127,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "fcf6e2750742fae5ba9c5daee5b3ce2ab0a7eff5c84929bf0f1c17d7806180a2"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_cp/up_resource_manager/up_resource_manager_impl.cpp",
+      "lines": 264,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "f445c51b820eb004b746297844660f97e05764567ced6e25ea58935f8a3df7d1"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_up/cu_up_executor_mapper.cpp",
+      "lines": 331,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "a52c4d91ea6de8d1c56a7815728adb4e71ce4d35a52e5c906f20d7cdba35c19b"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/cu_up/cu_up_factory.cpp",
+      "lines": 41,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "28c31363daeca401c7e8edcc43ed89318ab040cf74807397dc36a3cf7c9006cc"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_up/cu_up_impl.cpp",
+      "lines": 306,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "2c70ff696e34f2514a05db3d42986de9ea645a94537f160ed2ed00f43a894936"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/cu_up/o_cu_up_factory.cpp",
+      "lines": 57,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "d9e9a0b01c873808ded0cac3c059d93743117b87242e03c1aa794eaab2ee7382"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_up/o_cu_up_impl.cpp",
+      "lines": 56,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "08bae81adf814fd99b3c73689f150efb0bdb49037ceaed83be7eaa81def88208"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/cu_up/routines/cu_up_test_mode_routines.cpp",
+      "lines": 111,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "8e536cc69b18bf8903233ddb5047c60b38aefa82b9d91e3ea809f561f109a3ee"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/du/du_high/du_high_clock_controller_factory.cpp",
+      "lines": 334,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "5f2d13d88ca76193358c1344d4b3ec8a8e10795d9ef59edd6cfe642a03c0fe90"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_high_executor_mapper.cpp",
+      "lines": 482,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "50c4b24fdcba63cffe3388a7a2b386c213a36e22188fe6ab72c32a79cf8f10f6"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/du/du_high/du_high_factory.cpp",
+      "lines": 41,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "13f8d7a7c043c02b4cd1149040211c51012e9aeeb6a3ddb83b2c8524ff389270"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_high_impl.cpp",
+      "lines": 180,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "187e94cf077ebb5845b4c71195aeb84be92f40d4054182b37e35447d12156197"
+    },
+    {
+      "category": "asn1_codec_or_packer_future_replacement",
+      "file": "lib/du/du_high/du_manager/converters/asn1_csi_meas_config_helpers.cpp",
+      "lines": 1324,
+      "reason": "ASN.1 codec/packer/generated boundary; do not hand-rewrite; future Zig ASN.1 codec replacement",
+      "sha256": "0ab081f187bef5bd48ea7a03e37460a97251a7ee5d4348cb681a900bfe865038"
+    },
+    {
+      "category": "asn1_codec_or_packer_future_replacement",
+      "file": "lib/du/du_high/du_manager/converters/asn1_ntn_config_helpers.cpp",
+      "lines": 175,
+      "reason": "ASN.1 codec/packer/generated boundary; do not hand-rewrite; future Zig ASN.1 codec replacement",
+      "sha256": "846269e84f52a1d95029831efc693c2345445e971786f8d0a2e4bdaa7581a881"
+    },
+    {
+      "category": "asn1_codec_or_packer_future_replacement",
+      "file": "lib/du/du_high/du_manager/converters/asn1_rrc_config_helpers.cpp",
+      "lines": 3471,
+      "reason": "ASN.1 codec/packer/generated boundary; do not hand-rewrite; future Zig ASN.1 codec replacement",
+      "sha256": "6f5bd038f48cee574d8b0eb13f673c546f5c7c32288f04300e029da5e6052ae8"
+    },
+    {
+      "category": "asn1_codec_or_packer_future_replacement",
+      "file": "lib/du/du_high/du_manager/converters/asn1_sys_info_packer.cpp",
+      "lines": 907,
+      "reason": "ASN.1 codec/packer/generated boundary; do not hand-rewrite; future Zig ASN.1 codec replacement",
+      "sha256": "0282ef9752f6969203232a50a4d7505a3374dab1a53133536b9bd9ef18cd175f"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/converters/f1ap_configuration_helpers.cpp",
+      "lines": 142,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "cb6797ba480efcf906c3a749f1c1cee0e8364b3d7d05d23aa7d68b7338f2d0ac"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/converters/rlc_config_helpers.cpp",
+      "lines": 98,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "cc01d4ee21dd079b5833fc1b951e69b2a3c5af287cfeeeb5b791c68822ba6eda"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/converters/scheduler_configuration_helpers.cpp",
+      "lines": 157,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "5c02e46d1761e0b40c5f8bdff9a36f897324921dbc8b1dbd484e44a02da90c6b"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/du_cell_manager.cpp",
+      "lines": 299,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "1e06b57484dc27f2574f318d56a0360d65f1c60a9b629da831b457c740dd1edf"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/du/du_high/du_manager/du_manager_factory.cpp",
+      "lines": 41,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "7052d5f009eb9a8b68aaeef3d00b96ee523e095500cec002be10cb2b4064a7fe"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/du_manager_impl.cpp",
+      "lines": 295,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "a4899d635c5aa3f6d6ac63486958590385283920c12a66c505c99fda2116dedc"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/du_metrics_aggregator_impl.cpp",
+      "lines": 103,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "2b2c53978e186fd7285397a2330214b9c72cebe9960a9b774007cde85f0456be"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/du/du_high/du_manager/du_positioning_handler_factory.cpp",
+      "lines": 79,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "c3b26e2d9e9993aca5ac064ab84d43f8376ebde5277f47e7e6ac930431ef489d"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/du_ue/du_bearer.cpp",
+      "lines": 237,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "f10399cb278d01fa6e8baacced6bd3aeed136e9b86a48937bff3ea4e740418cf"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/du_ue/du_ue_adapters.cpp",
+      "lines": 136,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "986ad7011d75bd3b7209a93da5852aa2c313fff23c3dc100a84a2d242341708c"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/du_ue/du_ue_controller_impl.cpp",
+      "lines": 386,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "9e1dc428c2eaff3d4103a6bbdcc377191e33aa328f816973897340acd554c938"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/du_ue/du_ue_manager.cpp",
+      "lines": 301,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "04ede0d6492de49b164b3b1174cb4b458f32623750640b26adacc426c6dc7d5f"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/procedures/cu_configuration_procedure.cpp",
+      "lines": 90,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "f4133c00ac962232f85d4bca156d4fab2a81c1c4a1a36f0a4d3b0e74a9e64ace"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/procedures/du_cell_stop_procedure.cpp",
+      "lines": 169,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "4d77ed3a6336fda84973c92decf8471132586a71645498517a7b332e8109c85c"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/procedures/du_mac_si_pdu_update_procedure.cpp",
+      "lines": 52,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "fce454d1c47967f7ab33ef1471da0b26a4a8a2c08b406b8ba10c2af45d65231b"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/procedures/du_param_config_procedure.cpp",
+      "lines": 191,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "91e7707c456b2494e4978e0db1a4dd407c2ed9c1135c55c54e9dcd13a5c82328"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/procedures/du_setup_procedure.cpp",
+      "lines": 229,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "349e7d53a5f7c128770a09fe644c490df7ce95378445c49a7a2e6c75a3c3cc2f"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/procedures/du_stop_procedure.cpp",
+      "lines": 78,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "7a00f2001d4f3a1db90d9bc0bbb79ba741fc28c859fa5af953719e99deea70f3"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/procedures/du_ue_reset_procedure.cpp",
+      "lines": 77,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "241dfe664619a460b3f27600652c9c9b9d3f396f36de31fd5ce59a7300bd5332"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/procedures/du_ue_ric_configuration_procedure.cpp",
+      "lines": 134,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "260c5b9abf5b49002a5f88b743400445954d4b1b4433cf28e7bca803820aaaef"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/procedures/f1c_disconnection_handling_procedure.cpp",
+      "lines": 70,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "dfb384a4d4eba712d054ab1a1be8f37dbbc2390606180aba45bc508b6b1aa3ed"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/procedures/ue_configuration_procedure.cpp",
+      "lines": 507,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "99d3683985e3d904936b056f88e410feb4ee77c6f04a50339db8ac6a99efc6fc"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/procedures/ue_creation_procedure.cpp",
+      "lines": 307,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "8fd5eba44b34c3ab50656dd0beaa903b0565f8044ac3c9ffb0ffa92b6b16dba2"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/procedures/ue_deletion_procedure.cpp",
+      "lines": 105,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "93c2c9db026cf623bfb60aa54e6eff2d36a248db2237c37a8a725359f7ada38f"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/ran_resource_management/du_meas_config_manager.cpp",
+      "lines": 141,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "4ac9e5949038967b07fc7e5143c2111ab865db05d495f299d3507263bec0b07d"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/ran_resource_management/du_ran_resource_manager_impl.cpp",
+      "lines": 327,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "5110b7cd11447223ab361409eab93020d3f86af242fddc00d224cc00898a3460"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/ran_resource_management/du_srs_resource_manager.cpp",
+      "lines": 399,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "8b23b4aa4de2b619744dfa49f8e49defb0357c9e902c27875d3c233610ebafab"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/ran_resource_management/ra_resource_manager.cpp",
+      "lines": 88,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "d1e1fa62a69e3eeafb1415988f3b95492eaa225408ef3f1b544418ff387e5492"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/du_manager/ran_resource_management/ue_capability_manager.cpp",
+      "lines": 646,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "f7ba7afc21a18a5f7fd6c71e32be81fd2ffe44c7eeb476517934a03b0f86d60d"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/du/du_high/o_du_high_factory.cpp",
+      "lines": 125,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "844b48b80b9c0e6275fe3a8183a55ed9e9fb513d4461fcd36e0c7f81c8b0ec2a"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/o_du_high_impl.cpp",
+      "lines": 134,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "2ed890ae1b67d6e0d4d3ec7a065ebb772e6fbcc2abb85094cfd9b050b98cc30f"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/o_du_high_metrics_notifier_proxy.cpp",
+      "lines": 81,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "7a20f48b6a908f7b374eb92b103590fad20221a26c705c73ef6f56364d9c3b11"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/test_mode/f1ap_test_mode_adapter.cpp",
+      "lines": 328,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "9bf8f4c2ca368a969e1e09af15e35e0c6c61c58e7ec207e8950218a11db7cd7f"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/test_mode/mac_test_mode_adapter.cpp",
+      "lines": 655,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "1cafa6cae9a10554467f088b6e148e468b78ed60dcb33197bc591144f164626e"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/test_mode/mac_test_mode_helpers.cpp",
+      "lines": 295,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "c6b241a4e355cf7b422997f16dfff89d13cf441d44081f7bc437f376f4b226a6"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_high/test_mode/mac_test_mode_ue_repository.cpp",
+      "lines": 129,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "c0b27a919c988984a439535de25163097400d0308df611b9a9bbda2a64e98664"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/du/du_low/du_low_executor_mapper.cpp",
+      "lines": 321,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "a8802c9c9df8702ecac2aab42d1d4fd75caaedb33f69d33e5c0e4f0dbb9d50a7"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/du/du_low/du_low_factory.cpp",
+      "lines": 54,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "73040c5ce97d2b65199bc330789bab7e1474955388e7e5dc935fe32b7de72064"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/du/du_low/du_low_impl.cpp",
+      "lines": 67,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "ad32eef2e8779d12aca964a778cce92fc26a2a9785658e284720bf3d6b4bb4f9"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/du/du_low/du_low_metrics_collector_impl.cpp",
+      "lines": 43,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "14ea170eb7844237f787d6cea7d76f1beb56c4dd8f2c52a77c29c6af7b88d19d"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/du/du_low/o_du_low_factory.cpp",
+      "lines": 85,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "c8237f08a9e4bb83b8e27ebea9e8886811860e52f28ed24243688a4115e2b4d7"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/du/du_low/o_du_low_impl.cpp",
+      "lines": 84,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "0d4a830382dc8e3f52b619bb91f3c9295dd910076b62b7ec5dae661d865c758b"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/du/du_low/o_du_low_metrics_collector_impl.cpp",
+      "lines": 45,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "626f1bc1dff8b15b62b09b1ff15b06dc0b76d53ad14a8842ba22de848a468993"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/du_update_config_helpers.cpp",
+      "lines": 231,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "241876c5f148dd967f465955849c03a0bc8f7c9bb9de7fbca6cf8129353e3a1f"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/du/o_du_factory.cpp",
+      "lines": 43,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "739aca48ff169c28a6e2467fc20462a22db1c10b23b71232bd9bf84124ce9465"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/du/o_du_impl.cpp",
+      "lines": 106,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "0b166f170931b6de1de3efc215ce32ed9fb8839f736b6243414cc4ebc1b4affe"
+    },
+    {
+      "category": "asn1_codec_or_packer_future_replacement",
+      "file": "lib/e1ap/common/e1ap_asn1_packer.cpp",
+      "lines": 68,
+      "reason": "ASN.1 codec/packer/generated boundary; do not hand-rewrite; future Zig ASN.1 codec replacement",
+      "sha256": "0799394529f16dcbdde20de092ef23868b17c1c4d2515d3b41cf6cd52a76d214"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e1ap/common/log_helpers.cpp",
+      "lines": 118,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "155c3a4ef2bc759ce06144932cf7ad106094fe3bfeede4f80489f8a5ac170ad2"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/e1ap/cu_cp/e1ap_cu_cp_factory.cpp",
+      "lines": 59,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "0f9f3c014810eae601cbcab45e07f1051989b2e0b8b9ea1068c42558d4b3662f"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e1ap/cu_cp/procedures/bearer_context_release_procedure.cpp",
+      "lines": 91,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "d1a34dea217c8547a3ea05b747663eaac21e8e3e2dcc290ec1367061edd11479"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e1ap/cu_cp/procedures/e1_release_procedure.cpp",
+      "lines": 97,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "47bbc383513e30313845ff5a6605c5e058dce4746ae436cb1a63830b6bb95d16"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e1ap/cu_cp/procedures/e1ap_stop_procedure.cpp",
+      "lines": 83,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "eea4586cfca4262455754e14d2e261abb54ac0c0a2abc46d67d6b6916399ed20"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e1ap/cu_up/e1ap_cu_up_connection_handler.cpp",
+      "lines": 146,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "63afba4bcf823e7f27a0a1e9e31864143a733856a403734053192622dcf39eb9"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/e1ap/cu_up/e1ap_cu_up_factory.cpp",
+      "lines": 48,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "3beedddd88dafa4cc81bb2af845c32d996b12907a4b9ae7fc2c86fbfd6281f7e"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e1ap/cu_up/procedures/bearer_context_release_procedure.cpp",
+      "lines": 85,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "6f8e9bb20ff38cf9ebbe4fc75c3157630507f5c729b906f49b389a4244446cda"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/e1ap/gateways/e1_local_connector_factory.cpp",
+      "lines": 174,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "e34630eb71b0f18ab01a0890ef432f6762a15318199792ba2de925bbeb5cc73f"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/e1ap/gateways/e1_network_client_factory.cpp",
+      "lines": 177,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "dae76fdd4403dfa5b1bb45a00f3691b9ea6ffcc8276834fd99a22f028afcef55"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/e1ap/gateways/e1_network_server_factory.cpp",
+      "lines": 174,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "4db955e4093ff01756501e174d766fe3918fa05999cbe7e2b278ef0f0ba68d5b"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/common/e2_connection_handler.cpp",
+      "lines": 191,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "0321cccafbfc4a12bc8d07026f57326d00dfb73389a41ad864fac0d4ee8d1a83"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/e2/common/e2_cu_cp_factory.cpp",
+      "lines": 91,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "e9faa75e4dfc7bfdebd368129089a781792c9ace867576183f42fb7033cffad0"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/common/e2_cu_metrics_connector.cpp",
+      "lines": 47,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "c9cf01d44e52824dc40729d2c9759bb5daab6033cf9ae762bd8d469f99a9f53c"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/e2/common/e2_cu_up_factory.cpp",
+      "lines": 82,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "5b35f410b68ff0fa46e8862908573e7a5f6e7756a2dd0b11c681042838932fed"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/e2/common/e2_du_factory.cpp",
+      "lines": 112,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "d192d316f81a3b720a717de625bf3ffe0837e4f6bdb87b8ec746f45a29644f71"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/common/e2_du_metrics_connector.cpp",
+      "lines": 55,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "bab82f5db534c63bf67954c4b1e6567c678ddd8955c3f98a6a798a6b0fcae491"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/common/e2_entity.cpp",
+      "lines": 102,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "db8612a2524ba47f599e6dd6e50cfdbb9c3bbfc693a72ee216b15857359b1652"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/common/e2_impl.cpp",
+      "lines": 287,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "4041353f4d892bd7b357814a89dbd901e86cf5e9d1d7c29aa05e46804bacfccc"
+    },
+    {
+      "category": "asn1_codec_or_packer_future_replacement",
+      "file": "lib/e2/e2sm/e2sm_ccc/e2sm_ccc_asn1_packer.cpp",
+      "lines": 252,
+      "reason": "ASN.1 codec/packer/generated boundary; do not hand-rewrite; future Zig ASN.1 codec replacement",
+      "sha256": "b93f3f16047469336d9234aa65e11fade00a41ff542c630fba80b00c5cb969bb"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/e2sm/e2sm_ccc/e2sm_ccc_control_action_du_executor.cpp",
+      "lines": 321,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "842e03acac5258c6760d36d59cc5ee52c26cb0bfbd903215d9c7082bc16fe9bf"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/e2sm/e2sm_ccc/e2sm_ccc_control_service_impl.cpp",
+      "lines": 130,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "4126ddde2b188f19b257c1eb6569d18cc56f92714533ad1dca8729307c99259d"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/e2sm/e2sm_ccc/e2sm_ccc_impl.cpp",
+      "lines": 84,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "14cb21bfbcc25755afbfc5c2aee3b9d019789438db18d53b267a89c0e89e008b"
+    },
+    {
+      "category": "asn1_codec_or_packer_future_replacement",
+      "file": "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_asn1_packer.cpp",
+      "lines": 203,
+      "reason": "ASN.1 codec/packer/generated boundary; do not hand-rewrite; future Zig ASN.1 codec replacement",
+      "sha256": "f0a137eb15a47d9ce134bb950b0ac41a030234fdf69ac77e3a5d0f61065bb7fe"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_impl.cpp",
+      "lines": 282,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "bbe63a4d3d193f96e861ec1f7b8cb4775e55d0c46fc0fd03a90de7e371babede"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/e2sm/e2sm_manager.cpp",
+      "lines": 70,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "4e755f379c19aaf2432353920847872111fb907f204ab1eab4a540400aec0d0c"
+    },
+    {
+      "category": "asn1_codec_or_packer_future_replacement",
+      "file": "lib/e2/e2sm/e2sm_rc/e2sm_rc_asn1_packer.cpp",
+      "lines": 182,
+      "reason": "ASN.1 codec/packer/generated boundary; do not hand-rewrite; future Zig ASN.1 codec replacement",
+      "sha256": "fbe11299c3b80d9ceb858c0edd507fa087f9dc7be387fab8c5c1a62fa64fbac5"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/e2sm/e2sm_rc/e2sm_rc_control_action_cu_executor.cpp",
+      "lines": 231,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "5fce5337cbf3497414edce9f516167ddd1dee2baa064cc50a861aa87ac9e1e22"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/e2sm/e2sm_rc/e2sm_rc_control_action_du_executor.cpp",
+      "lines": 299,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "7e0ffb014e638e37282b006ab8901281bac9bc723a910468a6dc67e0e5fd3115"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/e2sm/e2sm_rc/e2sm_rc_control_service_impl.cpp",
+      "lines": 291,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "bbff2ed36bbbd43487213dd0654e831e29f1577e460cf8bc82300129573cd7e0"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/e2sm/e2sm_rc/e2sm_rc_impl.cpp",
+      "lines": 94,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "5293ace4f9662217180191389db7155b73b4390d52607b7a0096eaf3661fe4ea"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/e2/gateways/e2_network_client_factory.cpp",
+      "lines": 176,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "173e1911a6520af508beb6e59823ddf850be82015ddb0f23bce8679d4d50e346"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/procedures/e2_connection_update_procedure.cpp",
+      "lines": 75,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "7d5d9241c182ef0491b6a6a04c24086a231f6bdc4ca3407b75c5568b0b093cbf"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/procedures/e2_subscription_delete_procedure.cpp",
+      "lines": 86,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "c3bd85ef4fd41169599c1470a0a20d551d0573f6025daced8be96c2c4bf244cc"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/e2/procedures/e2_subscription_setup_procedure.cpp",
+      "lines": 99,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "d0a242b773fe6ef236e2521ee3d5f2bfe5beecf71a973dd6ec36a2104bfa9841"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/f1ap/cu_cp/f1ap_cu_factory.cpp",
+      "lines": 48,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "44a9f9445cd68da36f56541fb821a50fa60eede6db1e33f30e574d45034909a3"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/f1ap/cu_cp/procedures/f1_removal_procedure.cpp",
+      "lines": 102,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "4e87a351fda80aeba1c3e8e3f1a34cb1fe97471185927d09c17cba52a6efeae5"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/f1ap/cu_cp/procedures/f1ap_stop_procedure.cpp",
+      "lines": 83,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "d8ec087baacaf50cefd2ed230529c54ed8c5df181427e09a7828a9badcd9c967"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/f1ap/cu_cp/ue_context/f1ap_cu_ue_context.cpp",
+      "lines": 65,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "f1a057572b29a498b7f07e312427b454d51f7eecd34fa44e764278c71ec86c14"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/f1ap/cu_cp/ue_context/ue_ul_bearer_manager.cpp",
+      "lines": 80,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "90e102fcae2c609a9972aad9fa4fa15b9190f9f3d8c250d52f50e32b87b38401"
+    },
+    {
+      "category": "asn1_codec_or_packer_future_replacement",
+      "file": "lib/f1ap/du/f1ap_asn1_converters.cpp",
+      "lines": 106,
+      "reason": "ASN.1 codec/packer/generated boundary; do not hand-rewrite; future Zig ASN.1 codec replacement",
+      "sha256": "d90064cf71541e36b41f89943c9a313bc3b5e3f8f5b6f855dc6cc73f3e4f739b"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/f1ap/du/f1ap_du_connection_handler.cpp",
+      "lines": 206,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "53724369f6e2ed6645ebd0945f2a4f2caa8f9a4d52a0eca662e84240bcb69dfa"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/f1ap/du/f1ap_du_factory.cpp",
+      "lines": 47,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "7c888d8932b9e8ba6865423996564cfa847325cef38c9d4349096c3655910bf7"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/f1ap/du/f1ap_du_metrics_collector_impl.cpp",
+      "lines": 79,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "5688e0b9ea291474e27689568e182831616bb5248fad6da43787cf56b480c0ca"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/f1ap/du/procedures/f1ap_du_positioning_procedures.cpp",
+      "lines": 75,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "fe86c6108521da2a8822d0c67c8bb48f9375b29b9c392d534a94dad0e45cc606"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/f1ap/du/ue_context/f1ap_du_ue.cpp",
+      "lines": 44,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "955028357b053b90f3b1505faab6fb4b2ea7f65605b660dad8166a1897129d84"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/f1ap/du/ue_context/f1ap_du_ue_config_update.cpp",
+      "lines": 87,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "00a64fb5cd97cf1e62701426fb94812410dcc40ce45676ec6c906c5622917e88"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/f1ap/du/ue_context/f1c_du_bearer_impl.cpp",
+      "lines": 414,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "0971a671d380d0bd9361f155305f23ca87fd54063fc3891d28487e5df06a3dda"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/f1ap/du/ue_context/ue_bearer_manager.cpp",
+      "lines": 62,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "ff762e4af02a22cbaf141670a00ca95ae2db5042501ac04d3b63988e2a9c102c"
+    },
+    {
+      "category": "asn1_codec_or_packer_future_replacement",
+      "file": "lib/f1ap/f1ap_asn1_packer.cpp",
+      "lines": 68,
+      "reason": "ASN.1 codec/packer/generated boundary; do not hand-rewrite; future Zig ASN.1 codec replacement",
+      "sha256": "2b723cf1ec5b9a8e76eff906ce7e620c59e6a3df3cbe43a8aa75cadad596115c"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/f1ap/gateways/f1c_local_connector_factory.cpp",
+      "lines": 178,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "cc88dcae969e88f6b9d29e1bfb2465dd77d82aaab53a85cad452a2a1b0ea42eb"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/f1ap/gateways/f1c_network_client_factory.cpp",
+      "lines": 175,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "3d5c5532f46378a437171c82a52f2982f0c9623ec79c509c3d258d0f755e66ae"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/f1ap/gateways/f1c_network_server_factory.cpp",
+      "lines": 175,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "1bd50bf51d9e703b13223097146fa1d188fa2dc46f672a99f833e30c1a7f413d"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/f1ap/log_helpers.cpp",
+      "lines": 103,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "18df439849c789085385e97c0a16cfaa827dfd6c1b1d868a42ecf287ecbf6f73"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/f1u/cu_up/f1u_bearer_factory.cpp",
+      "lines": 61,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "e84c7615450ad9ab2eff0c0722f51e6a2c24caa46dc39a57e606def884a95bef"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/f1u/cu_up/split_connector/f1u_split_connector.cpp",
+      "lines": 290,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "07770146a9d20cb457adb51cc5c7a0cf3968b4278ce39159dfd92ff544a219a3"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/f1u/cu_up/split_connector/f1u_split_connector_factory.cpp",
+      "lines": 40,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "acc27b5208c85fb53fac70a48552efcfd9eb6bc2c8f285c6cb6e8390b65bd004"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/f1u/du/f1u_bearer_factory.cpp",
+      "lines": 52,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "fae2af595f9f2a2e58b1f8e67f487583762be44776001a768b875afb6943489d"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/f1u/du/split_connector/f1u_split_connector.cpp",
+      "lines": 168,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "3f8c5806c747204b58f15264f532148e68e569ee850e9e8c089919e914cab36d"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/f1u/du/split_connector/f1u_split_connector_factory.cpp",
+      "lines": 40,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "ef6c4d286bcb9067d69816e20e312f408ac5b11abdcd825fcb1ecb903c96e1af"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/f1u/local_connector/f1u_local_connector.cpp",
+      "lines": 169,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "e5aea21395fbdb55f33a3dc3b90753e0fbaf1d679a451e90e320df0379f609bf"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/f1u/split_connector/f1u_session_manager_factory.cpp",
+      "lines": 39,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "93b33339d7ed17dd9dce10d7d42b4b6744079ab3d997934e0ac907f68f2955e9"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/f1u/split_connector/f1u_session_manager_impl.cpp",
+      "lines": 68,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "987e77b8d0673e602e2e98f59ed4d90840f25a18e620fa97fb827ae753e86635"
+    },
+    {
+      "category": "network_gateway_transport_boundary",
+      "file": "lib/gateways/sctp_network_client_factory.cpp",
+      "lines": 39,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "aa32097412ef0616881888b2c6a898c3ef3f7924ad2401b3b27f5594e3fd9206"
+    },
+    {
+      "category": "network_gateway_transport_boundary",
+      "file": "lib/gateways/sctp_network_client_impl.cpp",
+      "lines": 433,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "b8d3f5c7ec4077673092f899c52f887f9073e5facda3a75bc8bd347e6f9b90de"
+    },
+    {
+      "category": "network_gateway_transport_boundary",
+      "file": "lib/gateways/sctp_network_gateway_factory.cpp",
+      "lines": 42,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "334a34150d83f93110018a2b05dde51aa17bf7f5616d320bc0385699997d6967"
+    },
+    {
+      "category": "network_gateway_transport_boundary",
+      "file": "lib/gateways/sctp_network_gateway_impl.cpp",
+      "lines": 307,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "c8a9bd398f11c17f9849472eadc11a76473b7ce2681a361700e83870fcae4eae"
+    },
+    {
+      "category": "network_gateway_transport_boundary",
+      "file": "lib/gateways/sctp_network_server_factory.cpp",
+      "lines": 40,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "1bfe257592576e7e2a4596c91b317baf3b96ba7ee3b2cb8ef0de5461f96517e6"
+    },
+    {
+      "category": "network_gateway_transport_boundary",
+      "file": "lib/gateways/sctp_network_server_impl.cpp",
+      "lines": 422,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "a0f8b786d0f9c342eb6f24cdd920a22058517d8f4724efc0654ffc5a45a33817"
+    },
+    {
+      "category": "network_gateway_transport_boundary",
+      "file": "lib/gateways/udp_network_gateway_factory.cpp",
+      "lines": 40,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "d19d8f99ed34d5246dda6b21a1197599255f2cc81d6ccb358db236f5bb0aeb8e"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/gtpu/gtpu_demux_factory.cpp",
+      "lines": 40,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "963a5ba2f61a533055ad03b8dd8887c76b8af684014ca500c0db91226dce1b91"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/gtpu/gtpu_echo_factory.cpp",
+      "lines": 41,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "7bb3e7fc2812ab0882641d981369c261c580cfa1fa1f4d85f38cd7b66c536580"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/gtpu/gtpu_gateway.cpp",
+      "lines": 175,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "fadd62fd2587059b31770191cd3797d26d6c285afebae74b43a5d6acb4f6d53a"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/gtpu/gtpu_teid_pool_factory.cpp",
+      "lines": 39,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "8be5e397d98865e4c951a132277d9c78688b637254963d194af0e1ff7749651c"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/gtpu/gtpu_tunnel_ngu_factory.cpp",
+      "lines": 42,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "74427ed307a1f2db7f45d533efe20663176add3930769808da9decc3f911d6f9"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/gtpu/gtpu_tunnel_nru_factory.cpp",
+      "lines": 53,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "85aff23d23885525395c6987ebd4bb70359e80e98edb437abba04bcf959d2e1c"
+    },
+    {
+      "category": "dpdk_pcap_transport_boundary",
+      "file": "lib/hal/dpdk/bbdev/bbdev_acc_factory.cpp",
+      "lines": 46,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "3e30213c5e196eea56793b1528acf1c756a1c1cd62dd8c3aa5504b26ed6e5ec3"
+    },
+    {
+      "category": "dpdk_pcap_transport_boundary",
+      "file": "lib/hal/dpdk/dpdk.cpp",
+      "lines": 67,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "1f9af6beacecc0a34875d05da515c87c4e710f73613da69d65270fb598526aa7"
+    },
+    {
+      "category": "dpdk_pcap_transport_boundary",
+      "file": "lib/hal/dpdk/dpdk_eal_factory.cpp",
+      "lines": 69,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "1c03494cfae05326e4e833c3dc99f205d5a4b2074bda470531805f53bd1805b9"
+    },
+    {
+      "category": "dpdk_pcap_transport_boundary",
+      "file": "lib/hal/dpdk/mbuf_pool_factory.cpp",
+      "lines": 49,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "e03929190ac547c3df86f47937c6750741ce57052f4cbdcbca215e8da3223ae7"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/hal/phy/upper/channel_processors/hw_accelerator_factories.cpp",
+      "lines": 44,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "946e5c6e488480b12dc6491afab2bf702c1bccfea594fe83a7b4e30f442570de"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/hal/phy/upper/channel_processors/pusch/ext_harq_buffer_context_repository_factory.cpp",
+      "lines": 42,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "f83a9fb7071b602162f6e533d9f8ff5ef204d867c3cf5c3e7ebc1abc86cfbf82"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/hal/phy/upper/channel_processors/pusch/hw_accelerator_factories.cpp",
+      "lines": 44,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "ec0698284eba1421959b959470227792d483b7c79ad122ca43c48716b6616b46"
+    },
+    {
+      "category": "support_runtime_boundary",
+      "file": "lib/instrumentation/traces/critical_traces.cpp",
+      "lines": 33,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "10ec365c4aef141b6df2f661297545973e6c97a6907b53da572708b53606b578"
+    },
+    {
+      "category": "support_runtime_boundary",
+      "file": "lib/instrumentation/traces/du_traces.cpp",
+      "lines": 39,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "afef629ac5149b889c7344fd26e1ad5a3a7513fd46388255d7f5ba34efd349e8"
+    },
+    {
+      "category": "support_runtime_boundary",
+      "file": "lib/instrumentation/traces/ofh_traces.cpp",
+      "lines": 33,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "32650423db732a3bf5304abe9c7876e0ba195e5b1751a8c5782f03f49decd3f8"
+    },
+    {
+      "category": "support_runtime_boundary",
+      "file": "lib/instrumentation/traces/ru_traces.cpp",
+      "lines": 33,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "ba58883dc7511ea030fccaf091a7dc20dbaa8d1cdebb8e4efd2c15d7c5e75e2b"
+    },
+    {
+      "category": "support_runtime_boundary",
+      "file": "lib/instrumentation/traces/up_traces.cpp",
+      "lines": 33,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "c178be9f9a737722191d3c19554d217ba992ada03dfc765a32bbd9596d288500"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/mac/mac_ctrl/mac_controller.cpp",
+      "lines": 176,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "9023c0809b2d349e61f2c3c25c1eda12fae113e5011476b59223656362da3b42"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/mac/mac_ctrl/mac_ue_removal_procedure.cpp",
+      "lines": 60,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "04b06043a06c370d92e626eb1e8f7b02407daab1311dc2555bcafc16ad14720c"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/mac/mac_ctrl/ue_creation_procedure.cpp",
+      "lines": 117,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "164462b8f44b84786df4137062814f153b57baaab3d7e50a7a616a721cafceba"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/mac/mac_ctrl/ue_reconfiguration_procedure.cpp",
+      "lines": 106,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "a50171e0918706e8eb4f0b802fdb46599d6e4dcbfa953277ada42195f06bf8ef"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/mac/mac_factory.cpp",
+      "lines": 41,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "f0a7c67dfbad702e234003622457151c33005ab55c1a6ef19665b0309fc7eb50"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/mac/mac_impl.cpp",
+      "lines": 67,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "eb224423797d5be7780d50dc331512c4c9769d34421a2ff25f820cc4561526c0"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/mac/mac_sched/positioning_handler.cpp",
+      "lines": 74,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "00d80d526a8484e2e6a3aa468a01b84b56a26e1d7bf2e348195ec83b6d0a8e5e"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/mac/mac_sched/srsran_scheduler_adapter.cpp",
+      "lines": 435,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "e9c1cb968ca60fd4fd08e9ce31d9231474699e95a7b74895729a51c45f30a8a4"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/ngap/gateways/n2_connection_client_factory.cpp",
+      "lines": 321,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "1ae59dba3140b6256688c91480f5534e4726f55b5331034f7237b872a9d68df8"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/ngap/log_helpers.cpp",
+      "lines": 81,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "1bdeb68e927e7cd3ed4d3bdc78715ba8e6c2394be818f40464d9c81283fa135e"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/ngap/metrics/ngap_metrics_aggregator.cpp",
+      "lines": 70,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "3724320ce78c78cb4e17b125443cb8975116f3e9961949ede32230dea4a276ca"
+    },
+    {
+      "category": "asn1_codec_or_packer_future_replacement",
+      "file": "lib/ngap/ngap_asn1_packer.cpp",
+      "lines": 78,
+      "reason": "ASN.1 codec/packer/generated boundary; do not hand-rewrite; future Zig ASN.1 codec replacement",
+      "sha256": "19c3f97c6535aca6ab62b55eb4975a415ca3ecabe3a8d9d783d412375ad005ea"
+    },
+    {
+      "category": "asn1_codec_or_packer_future_replacement",
+      "file": "lib/ngap/ngap_asn1_utils.cpp",
+      "lines": 338,
+      "reason": "ASN.1 codec/packer/generated boundary; do not hand-rewrite; future Zig ASN.1 codec replacement",
+      "sha256": "ec3e654d553516e4b9b753b3949d83a634d2ff3f82d0ffd914f2369fc5de3373"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/ngap/ngap_connection_handler.cpp",
+      "lines": 195,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "2ead32bddf86bc0bceba92d0f44f53809f77d3413ecb7b6236bbb13d389c26d6"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/ngap/ngap_factory.cpp",
+      "lines": 47,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "93bca814be18edc1aab5744068f82aacfc1cad1f76d408e661774dadf63ec02f"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/ngap/procedures/ngap_dl_nas_message_transfer_procedure.cpp",
+      "lines": 79,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "ca3ebd7b829a1a837b2c6962b9e5e24476e049cc38befe3d2e08c1d78ee51a46"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/ngap/procedures/ngap_dl_ran_status_transfer_procedure.cpp",
+      "lines": 53,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "ac663a0f6093f592d841273551ce66a4da314125c26520ccecd7df3003c8ea09"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/ngap/procedures/ngap_handover_preparation_procedure.cpp",
+      "lines": 58,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "24fa65626fb05e63f77e077ea5f02177000111b93320e7c488959793137fbdcb"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/ngap/procedures/ngap_handover_resource_allocation_procedure.cpp",
+      "lines": 53,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "ae5f57c7e263870b6ef19046844fa6f6b72fdc223508e8da404e7fbc08f43c0f"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/ngap/procedures/ngap_pdu_session_resource_release_procedure.cpp",
+      "lines": 184,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "89f43e44e7e355f61c06a9967463e30f42ccdf659042c221044cc7ce47b7f876"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/nrppa/nrppa_dummy_factory.cpp",
+      "lines": 50,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "40d5e7d019280765b0023271b1b89bd2dc226b3fea7dd51ef94fe4fffeea51e7"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/nrppa/nrppa_dummy_impl.cpp",
+      "lines": 49,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "8c86dbd041abe45aacf66f4cdba27cc287af17f284109636c126c4c163292656"
+    },
+    {
+      "category": "dpdk_pcap_transport_boundary",
+      "file": "lib/pcap/dlt_pcap_impl.cpp",
+      "lines": 120,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "ce005013057502c25826565aa6e5ea2bc69039bb5ae7faaa8e88cff26b4660c0"
+    },
+    {
+      "category": "dpdk_pcap_transport_boundary",
+      "file": "lib/pcap/mac_pcap_impl.cpp",
+      "lines": 153,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "cd6134c757b5a92ebff0dde3100120085e5efc9056acee5a6de93da9eef994be"
+    },
+    {
+      "category": "dpdk_pcap_transport_boundary",
+      "file": "lib/pcap/pcap_rlc_pdu_context.cpp",
+      "lines": 118,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "9593b90854e1f1cc0e46d5ee046b6e8f2a1d1c3978953526d04aa23ef259f033"
+    },
+    {
+      "category": "dpdk_pcap_transport_boundary",
+      "file": "lib/pcap/rlc_pcap_impl.cpp",
+      "lines": 195,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "49bdd072aa145e0f621531d7ba3bbf591b57f1017fa21bf4854ab0f46a09f897"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/radio/plugin_radio_factory.cpp",
+      "lines": 170,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "4509514adceb5a3b23ee84b43c50b51d7c5bba3ccaa526145d99c49fb50afc35"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/radio/radio_factory.cpp",
+      "lines": 107,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "bb44aafadb1c8e2f0b7ce6f606999d93917c430c20fba80c6624ee25f6f47d8d"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/radio/uhd/radio_uhd_impl.cpp",
+      "lines": 562,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "6ad0f653f994061db918901d76b4a9d5f75edbc34be83782431b0852db41cb52"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/radio/uhd/radio_uhd_rx_stream.cpp",
+      "lines": 209,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "9e9b914f7a60e9e2309d5c34a5380a3c5cbcb8e3a062ac46203e6828766fd55f"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/radio/uhd/radio_uhd_tx_stream.cpp",
+      "lines": 371,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "245747b9d4e0361827f0796b295300363907cddc6e71a73e900328b6fbb50b34"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/radio/zmq/radio_factory_zmq_impl.cpp",
+      "lines": 57,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "05a63b590e01330eacbadb07d0c8b19647e4e298b95cfa96a93f444e1c75801d"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/radio/zmq/radio_session_zmq_impl.cpp",
+      "lines": 177,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "9fe703cab233d46ae556b7f127c3fd3c540b2c0ef08f58ff4aefb04c32cef375"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/radio/zmq/radio_zmq_tx_stream.cpp",
+      "lines": 119,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "4a1ede390cbe728204ae965545f5dd4d794b4c413fe77dc5f309f3117fb5725d"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/rohc/rohc_factory.cpp",
+      "lines": 24,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "f18fee8f06792f2122b9fcbcfb61619c468b4dfc97455bf8eebd7562ebe1751a"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/rohc/rohc_lib/rohc_lib_engine.cpp",
+      "lines": 19,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "c2382b57f0cc3a4417e5f8769a126dd4955d4efc4c101512aeb9b20e75fab92c"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/rohc/rohc_support.cpp",
+      "lines": 21,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "c657c27b809424d5e2d71504fc80cf7703959ce89f02af4747813846ecf0674a"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/rrc/metrics/rrc_du_metrics_aggregator.cpp",
+      "lines": 89,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "1280ec4272530c44a5aeca84f210f74254a34f45532169dc6f1b5156e2209cce"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/rrc/rrc_du_factory.cpp",
+      "lines": 41,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "43034e89aaa573aa9ab55a163ea8c8c7d8b4925b8df5dd26fe9c488b584fdb8c"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/rrc/rrc_du_impl.cpp",
+      "lines": 282,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "99103b9543e837f6dde27cec35e744c56153e1827c5731f78220ab0794017f04"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/rrc/ue/rrc_ue_context.cpp",
+      "lines": 66,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "7614c5da65c92624821d8627e0cf93f6b40bab82039903b191c3b136fb92c6dd"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/rrc/ue/rrc_ue_helpers.cpp",
+      "lines": 93,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "1d82c9b58296ae1555f61669c6551d68ebbe7c4878876c7bae515abcbbc28a7a"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/rrc/ue/rrc_ue_message_handlers.cpp",
+      "lines": 792,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "861e897e921cc9e93712b009204bd222ea3626c6b4c4b6c59088d2d2d185acf6"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/rrc/ue/rrc_ue_message_senders.cpp",
+      "lines": 77,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "a81bf3ad21a8a5362009b5c790d5639f8a6e351bd5ec10e16c132f47339d77da"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/dummy/ru_dummy_executor_mapper.cpp",
+      "lines": 57,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "e9528bafb386b7bdfb28095b9c9586f4bb72d8620baa8f2b72ff0100b993586d"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/dummy/ru_dummy_factory.cpp",
+      "lines": 42,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "ee1f086a8e49c4c9aeb0ca12ea82a08e80dd1c0eb5b3e73795d865e54cd19905"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/dummy/ru_dummy_impl.cpp",
+      "lines": 157,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "fa12a2c57af04eb2f934a761c6fdb8dbb9a9f7f6616167fe7f9658976f536678"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/dummy/ru_dummy_metrics_collector.cpp",
+      "lines": 48,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "ecd704f7aa4cba819fabfe38514421799c490e38a75df8cd5fea10598fa0c233"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/ofh/ru_ofh_controller_impl.cpp",
+      "lines": 64,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "42d838a7f3f0a51b5a38050980c9697ae60bb6173f959c7be1b2bc135375416d"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/ofh/ru_ofh_downlink_plane_handler_proxy.cpp",
+      "lines": 46,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "de266292febf968f5c06049cf312e9db9847575c830a60802f103ae8fcd44539"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/ofh/ru_ofh_error_handler_impl.cpp",
+      "lines": 60,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "6cf1f17ff3868ee5270a3a6411929d9e3bc305700352818206ebd0daf67ba841"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/ofh/ru_ofh_executor_mapper.cpp",
+      "lines": 131,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "d6c20a77d00fe7db3432256bbf0f677be51e896e911840f36971abbcb76d8cad"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/ofh/ru_ofh_factory.cpp",
+      "lines": 111,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "67c3d0afa55c4f79c9cc9a2b77de1add9b3e85ca9cad36bda0c706a8021dde57"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/ofh/ru_ofh_impl.cpp",
+      "lines": 129,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "e3fd21397252316bad71cd357a77a7a4db96ea940f23f48636698efd7b4908a0"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/ofh/ru_ofh_metrics_collector_impl.cpp",
+      "lines": 53,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "2b374a70f6ebf5063a97925ac6e23e80ce1953e7b114da047e2fe9a9c6fde721"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/ofh/ru_ofh_rx_symbol_handler_impl.cpp",
+      "lines": 52,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "60ad01f039c9aa77ebf6125215abb602cfa6a77e94f2956d8dcb03d1caba5742"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/ofh/ru_ofh_uplink_plane_handler_proxy.cpp",
+      "lines": 56,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "adcb02ca50829c048906e2f9c86d31b3d0dd43b62d815d87da47b959ae64d27e"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/sdr/lower_phy/lower_phy_factory.cpp",
+      "lines": 140,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "f6c4e006c9a0fc78faf9007eee0ce06a769e67027594fac753a3874449b0fb80"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/sdr/lower_phy/lower_phy_sector.cpp",
+      "lines": 73,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "1ad778da1b4e528bcf9172dd8367e13a5c672add323b0db6e7a29a79a476b11e"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/sdr/lower_phy/lower_phy_sector_metrics_collector.cpp",
+      "lines": 96,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "57cecc70da2642767dc58d640343ef96b3828016697ba851c03a522ef24baf32"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/sdr/lower_phy/lower_phy_sector_timing_handler.cpp",
+      "lines": 73,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "c11c9ab66703c4eed3bc34520f2daa49359c04b5f2e76160f559efb0ae5cea3c"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/sdr/ru_controller_sdr_impl.cpp",
+      "lines": 185,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "13058d162ac7cfda7491f1cf8b952af79d458fe9a2b09c92ccbab467070abdc6"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/sdr/ru_factory_sdr_impl.cpp",
+      "lines": 106,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "b0070ac16c8213e72f770093ba0465b97d54817795627519a029106b9e49bcb3"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/sdr/ru_lower_phy_downlink_handler_impl.cpp",
+      "lines": 43,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "8b80527e60f736aa8cb993e0aec01eb33bf355efe17bb6b0d1084a85a30c4612"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/sdr/ru_lower_phy_uplink_request_handler_impl.cpp",
+      "lines": 53,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "94bdc84eb4a5353fe776a415c3838fd37612a12ea57dd237e932631e280ead85"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/sdr/ru_metrics_collector_sdr_impl.cpp",
+      "lines": 53,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "63faf01e97eb0c6d1aaa4e44781cdc5a8e8faadae4c7b836e142611e2adbeffd"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/sdr/ru_radio_metrics_collector.cpp",
+      "lines": 62,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "ea5002b3715664184466faf80a1cb3f5348af96a492ced5d8e3c51bd0d9432db"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/sdr/ru_sdr_executor_mapper.cpp",
+      "lines": 183,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "33391136db4b6d2f416a7e680ad6866618865865b383b6464a43da644006e25e"
+    },
+    {
+      "category": "ru_du_low_wrapper_boundary",
+      "file": "lib/ru/sdr/ru_sdr_impl.cpp",
+      "lines": 92,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "efa23eac79264da47bd5812adf470d2b64f18d8b2e650fe6663314b4fe997b1e"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/sdap/sdap_factory.cpp",
+      "lines": 46,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "bf5c80862770557f2715761cc992d9086473159314e98bb6354b1a9953be37f2"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/security/ciphering_engine_nea1.cpp",
+      "lines": 57,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "19ab59bc349b760119e132bdcc0f618643672c08176d4dda42f667dd26cce72f"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/security/ciphering_engine_nea3.cpp",
+      "lines": 56,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "8d35488032d14df3299910f46d59658b4e6ce0a05f5548b831b3c444c124893e"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/security/integrity_engine_generic.cpp",
+      "lines": 146,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "b0f01640323165c36d0a1a098c2001bdd97232bf2fd44fcdc188db96f4491c5f"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/security/s3g.cpp",
+      "lines": 574,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "d430ed39f100442191bae4f05ed103255775bc4ee74097aae7e2b7bb8b95374f"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/security/zuc.cpp",
+      "lines": 261,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "0d0221b9f89ea9edd15841fc31721bbfde4f1ec7c282fd4b3a67ac088c3cabaa"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/support/backtrace.cpp",
+      "lines": 48,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "04bf73fa7b7e87c4818e9fbf4989fa16543f2e6927cc4fc22a1363820f430457"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/support/cpu_architecture_info.cpp",
+      "lines": 289,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "6a9cdc2ddf35b09c37fa951303266fbab063ee502091fd4a97b703502bbed6a6"
+    },
+    {
+      "category": "support_runtime_boundary",
+      "file": "lib/support/executors/executor_decoration_factory.cpp",
+      "lines": 146,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "7e7feb76f4d0a2fc6eee955d8d3f9e7dd80f3204fb8bb00f3308aae9a9b4bf01"
+    },
+    {
+      "category": "support_runtime_boundary",
+      "file": "lib/support/executors/metrics/executor_metrics_backend.cpp",
+      "lines": 106,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "aaf09341f2af459497d170416d870d681a64f3672ce8cf86a5d59fa4c7ad74ef"
+    },
+    {
+      "category": "support_runtime_boundary",
+      "file": "lib/support/executors/metrics/executor_metrics_channel.cpp",
+      "lines": 124,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "23a608c71dcebb744bfe3e10b8b5f2a852c1eca234e1d1ca09b188f7686090ce"
+    },
+    {
+      "category": "support_runtime_boundary",
+      "file": "lib/support/executors/priority_task_worker.cpp",
+      "lines": 66,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "f65594223595f2421ebcf4d1656b5990841ae7c95391ea1468a85ea0f8e3060d"
+    },
+    {
+      "category": "support_runtime_boundary",
+      "file": "lib/support/executors/unique_thread.cpp",
+      "lines": 357,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "f56239a43d33d827439c8702e1a7334983bd33a1e07012bd8635d6bff99f166b"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/support/network/io_broker_factory.cpp",
+      "lines": 45,
+      "reason": "factory/lifecycle assembly boundary",
+      "sha256": "487d887c882d0e25263222d3c2f46558e796e892491585f4ef4ec335cf9633ac"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/support/network/io_timer_source.cpp",
+      "lines": 160,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "4256555757a4298926901f1e82a4728ff03638c0bda559d8295d64a0fb60c944"
+    },
+    {
+      "category": "support_runtime_boundary",
+      "file": "lib/support/resource_usage/power_consumption.cpp",
+      "lines": 71,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "aaff96b39a8aa24f6fb3d18717ec9555a11e0d48f47cebcf6296bb52ea7200c8"
+    },
+    {
+      "category": "support_runtime_boundary",
+      "file": "lib/support/resource_usage/powercap_energy_reader_impl.cpp",
+      "lines": 87,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "d1086fe01d86f293202d1e7b6057afeb2e1cd952dabe5deef13ddee608b636ad"
+    },
+    {
+      "category": "support_runtime_boundary",
+      "file": "lib/support/resource_usage/rapl_msr_energy_reader_impl.cpp",
+      "lines": 175,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "760cde969b2cf00f3a525d7c4166ecb00dd5d00ed8b83e86e14f46a7de4a0df9"
+    },
+    {
+      "category": "support_runtime_boundary",
+      "file": "lib/support/resource_usage/resource_usage_utils.cpp",
+      "lines": 81,
+      "reason": "thin transport/executor/lifecycle boundary; preserve C++ wrapper",
+      "sha256": "58323db3c5f6acb8055e6ca0cd8bc75e14de1d365497a34b3bf48ae824121abb"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/support/synchronization/futex_util.cpp",
+      "lines": 53,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "3dd4b04b333f80d5a48e86451d138bff4c5aa0c82fe3152565cbaba14fd01f45"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/support/sysinfo.cpp",
+      "lines": 96,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "bbcff6c11d1ccdd3ab9c7a375d11d7460c8400eedc125b01c5fbc3c859bd924f"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/support/tracing/event_tracing.cpp",
+      "lines": 597,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "17f96f120185a3a9b6d5564f35259ae1b4787c512aff264fbaa5d508c35cedcb"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/support/tracing/resource_usage.cpp",
+      "lines": 63,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "85dffc601d4d12f0c9117b36fd516d4e0bde9a5e0f31c16369acce0ff58f0987"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/support/versioning/build_info.cpp",
+      "lines": 49,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "0051a5bab69bdca38b59c2c947055e82141d20666db22b3eecb1dfc92be571ac"
+    },
+    {
+      "category": "real_logic_candidate",
+      "file": "lib/support/versioning/version.cpp",
+      "lines": 39,
+      "reason": "non-ASN.1 hand-written logic candidate for M14 migration",
+      "sha256": "a05279d38d314a3733b0094f56faf7647bfa862331694dea48cad82bb687b2a9"
+    }
+  ],
+  "modules": {
+    "lib/cu_cp/cu_configurator_impl.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/cu_cp/cu_cp_controller": {
+      "real_logic_candidate": 4
+    },
+    "lib/cu_cp/cu_cp_executor_mapper.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/cu_cp/cu_cp_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/cu_cp/cu_cp_impl.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/cu_cp/cu_up_processor": {
+      "real_logic_candidate": 2,
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/cu_cp/du_processor": {
+      "real_logic_candidate": 1,
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/cu_cp/metrics_handler": {
+      "real_logic_candidate": 1
+    },
+    "lib/cu_cp/mobility_manager": {
+      "real_logic_candidate": 2
+    },
+    "lib/cu_cp/ngap_repository.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/cu_cp/o_cu_cp_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/cu_cp/o_cu_cp_impl.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/cu_cp/routines": {
+      "real_logic_candidate": 9
+    },
+    "lib/cu_cp/task_schedulers": {
+      "real_logic_candidate": 1
+    },
+    "lib/cu_cp/ue_manager": {
+      "real_logic_candidate": 2
+    },
+    "lib/cu_cp/ue_security_manager": {
+      "real_logic_candidate": 1
+    },
+    "lib/cu_cp/up_resource_manager": {
+      "real_logic_candidate": 1
+    },
+    "lib/cu_up/cu_up_executor_mapper.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/cu_up/cu_up_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/cu_up/cu_up_impl.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/cu_up/o_cu_up_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/cu_up/o_cu_up_impl.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/cu_up/routines": {
+      "real_logic_candidate": 1
+    },
+    "lib/du/du_high": {
+      "asn1_codec_or_packer_future_replacement": 4,
+      "real_logic_candidate": 35,
+      "thin_factory_or_lifecycle_boundary": 5
+    },
+    "lib/du/du_low": {
+      "ru_du_low_wrapper_boundary": 7
+    },
+    "lib/du/du_update_config_helpers.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/du/o_du_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/du/o_du_impl.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/e1ap/common": {
+      "asn1_codec_or_packer_future_replacement": 1,
+      "real_logic_candidate": 1
+    },
+    "lib/e1ap/cu_cp": {
+      "real_logic_candidate": 3,
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/e1ap/cu_up": {
+      "real_logic_candidate": 2,
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/e1ap/gateways": {
+      "thin_factory_or_lifecycle_boundary": 3
+    },
+    "lib/e2/common": {
+      "real_logic_candidate": 5,
+      "thin_factory_or_lifecycle_boundary": 3
+    },
+    "lib/e2/e2sm": {
+      "asn1_codec_or_packer_future_replacement": 3,
+      "real_logic_candidate": 9
+    },
+    "lib/e2/gateways": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/e2/procedures": {
+      "real_logic_candidate": 3
+    },
+    "lib/f1ap/cu_cp": {
+      "real_logic_candidate": 4,
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/f1ap/du": {
+      "asn1_codec_or_packer_future_replacement": 1,
+      "real_logic_candidate": 7,
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/f1ap/f1ap_asn1_packer.cpp": {
+      "asn1_codec_or_packer_future_replacement": 1
+    },
+    "lib/f1ap/gateways": {
+      "thin_factory_or_lifecycle_boundary": 3
+    },
+    "lib/f1ap/log_helpers.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/f1u/cu_up": {
+      "real_logic_candidate": 1,
+      "thin_factory_or_lifecycle_boundary": 2
+    },
+    "lib/f1u/du": {
+      "real_logic_candidate": 1,
+      "thin_factory_or_lifecycle_boundary": 2
+    },
+    "lib/f1u/local_connector": {
+      "real_logic_candidate": 1
+    },
+    "lib/f1u/split_connector": {
+      "real_logic_candidate": 1,
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/gateways/sctp_network_client_factory.cpp": {
+      "network_gateway_transport_boundary": 1
+    },
+    "lib/gateways/sctp_network_client_impl.cpp": {
+      "network_gateway_transport_boundary": 1
+    },
+    "lib/gateways/sctp_network_gateway_factory.cpp": {
+      "network_gateway_transport_boundary": 1
+    },
+    "lib/gateways/sctp_network_gateway_impl.cpp": {
+      "network_gateway_transport_boundary": 1
+    },
+    "lib/gateways/sctp_network_server_factory.cpp": {
+      "network_gateway_transport_boundary": 1
+    },
+    "lib/gateways/sctp_network_server_impl.cpp": {
+      "network_gateway_transport_boundary": 1
+    },
+    "lib/gateways/udp_network_gateway_factory.cpp": {
+      "network_gateway_transport_boundary": 1
+    },
+    "lib/gtpu/gtpu_demux_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/gtpu/gtpu_echo_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/gtpu/gtpu_gateway.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/gtpu/gtpu_teid_pool_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/gtpu/gtpu_tunnel_ngu_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/gtpu/gtpu_tunnel_nru_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/hal/dpdk": {
+      "dpdk_pcap_transport_boundary": 4
+    },
+    "lib/hal/phy": {
+      "thin_factory_or_lifecycle_boundary": 3
+    },
+    "lib/instrumentation/traces": {
+      "support_runtime_boundary": 5
+    },
+    "lib/mac/mac_ctrl": {
+      "real_logic_candidate": 4
+    },
+    "lib/mac/mac_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/mac/mac_impl.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/mac/mac_sched": {
+      "real_logic_candidate": 2
+    },
+    "lib/ngap/gateways": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/ngap/log_helpers.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/ngap/metrics": {
+      "real_logic_candidate": 1
+    },
+    "lib/ngap/ngap_asn1_packer.cpp": {
+      "asn1_codec_or_packer_future_replacement": 1
+    },
+    "lib/ngap/ngap_asn1_utils.cpp": {
+      "asn1_codec_or_packer_future_replacement": 1
+    },
+    "lib/ngap/ngap_connection_handler.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/ngap/ngap_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/ngap/procedures": {
+      "real_logic_candidate": 5
+    },
+    "lib/nrppa/nrppa_dummy_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/nrppa/nrppa_dummy_impl.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/pcap/dlt_pcap_impl.cpp": {
+      "dpdk_pcap_transport_boundary": 1
+    },
+    "lib/pcap/mac_pcap_impl.cpp": {
+      "dpdk_pcap_transport_boundary": 1
+    },
+    "lib/pcap/pcap_rlc_pdu_context.cpp": {
+      "dpdk_pcap_transport_boundary": 1
+    },
+    "lib/pcap/rlc_pcap_impl.cpp": {
+      "dpdk_pcap_transport_boundary": 1
+    },
+    "lib/radio/plugin_radio_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/radio/radio_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/radio/uhd": {
+      "real_logic_candidate": 3
+    },
+    "lib/radio/zmq": {
+      "real_logic_candidate": 2,
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/rohc/rohc_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/rohc/rohc_lib": {
+      "real_logic_candidate": 1
+    },
+    "lib/rohc/rohc_support.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/rrc/metrics": {
+      "real_logic_candidate": 1
+    },
+    "lib/rrc/rrc_du_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/rrc/rrc_du_impl.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/rrc/ue": {
+      "real_logic_candidate": 4
+    },
+    "lib/ru/dummy": {
+      "ru_du_low_wrapper_boundary": 4
+    },
+    "lib/ru/ofh": {
+      "ru_du_low_wrapper_boundary": 9
+    },
+    "lib/ru/sdr": {
+      "ru_du_low_wrapper_boundary": 12
+    },
+    "lib/sdap/sdap_factory.cpp": {
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/security/ciphering_engine_nea1.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/security/ciphering_engine_nea3.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/security/integrity_engine_generic.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/security/s3g.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/security/zuc.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/support/backtrace.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/support/cpu_architecture_info.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/support/executors": {
+      "support_runtime_boundary": 5
+    },
+    "lib/support/network": {
+      "real_logic_candidate": 1,
+      "thin_factory_or_lifecycle_boundary": 1
+    },
+    "lib/support/resource_usage": {
+      "support_runtime_boundary": 4
+    },
+    "lib/support/synchronization": {
+      "real_logic_candidate": 1
+    },
+    "lib/support/sysinfo.cpp": {
+      "real_logic_candidate": 1
+    },
+    "lib/support/tracing": {
+      "real_logic_candidate": 2
+    },
+    "lib/support/versioning": {
+      "real_logic_candidate": 2
+    }
+  },
+  "phase": "P27",
+  "policy": "ASN.1 codec/packer/generated code is not hand-rewritten into Zig; future direct replacement by a Zig ASN.1 codec library.",
+  "proxy_total": 276,
+  "real_logic_candidates": [
+    "lib/cu_cp/cu_configurator_impl.cpp",
+    "lib/cu_cp/cu_cp_controller/amf_connection_manager.cpp",
+    "lib/cu_cp/cu_cp_controller/cu_cp_controller.cpp",
+    "lib/cu_cp/cu_cp_controller/cu_up_connection_manager.cpp",
+    "lib/cu_cp/cu_cp_controller/du_connection_manager.cpp",
+    "lib/cu_cp/cu_cp_executor_mapper.cpp",
+    "lib/cu_cp/cu_cp_impl.cpp",
+    "lib/cu_cp/cu_up_processor/cu_up_processor_impl.cpp",
+    "lib/cu_cp/cu_up_processor/cu_up_processor_repository.cpp",
+    "lib/cu_cp/du_processor/du_processor_repository.cpp",
+    "lib/cu_cp/metrics_handler/metrics_handler_impl.cpp",
+    "lib/cu_cp/mobility_manager/metrics/mobility_manager_metrics_aggregator.cpp",
+    "lib/cu_cp/mobility_manager/mobility_manager_impl.cpp",
+    "lib/cu_cp/ngap_repository.cpp",
+    "lib/cu_cp/o_cu_cp_impl.cpp",
+    "lib/cu_cp/routines/amf_connection_loss_routine.cpp",
+    "lib/cu_cp/routines/amf_connection_removal_routine.cpp",
+    "lib/cu_cp/routines/mobility/handover_reconfiguration_routine.cpp",
+    "lib/cu_cp/routines/mobility/inter_cu_handover_execution_target_routine.cpp",
+    "lib/cu_cp/routines/mobility/inter_cu_handover_source_routine.cpp",
+    "lib/cu_cp/routines/mobility/inter_cu_handover_target_routine.cpp",
+    "lib/cu_cp/routines/mobility/intra_cu_handover_target_routine.cpp",
+    "lib/cu_cp/routines/ue_removal_routine.cpp",
+    "lib/cu_cp/routines/ue_transaction_info_release_routine.cpp",
+    "lib/cu_cp/task_schedulers/ngap_task_scheduler.cpp",
+    "lib/cu_cp/ue_manager/cu_cp_ue_impl.cpp",
+    "lib/cu_cp/ue_manager/ue_task_scheduler_impl.cpp",
+    "lib/cu_cp/ue_security_manager/ue_security_manager_impl.cpp",
+    "lib/cu_cp/up_resource_manager/up_resource_manager_impl.cpp",
+    "lib/cu_up/cu_up_executor_mapper.cpp",
+    "lib/cu_up/cu_up_impl.cpp",
+    "lib/cu_up/o_cu_up_impl.cpp",
+    "lib/cu_up/routines/cu_up_test_mode_routines.cpp",
+    "lib/du/du_high/du_high_executor_mapper.cpp",
+    "lib/du/du_high/du_high_impl.cpp",
+    "lib/du/du_high/du_manager/converters/f1ap_configuration_helpers.cpp",
+    "lib/du/du_high/du_manager/converters/rlc_config_helpers.cpp",
+    "lib/du/du_high/du_manager/converters/scheduler_configuration_helpers.cpp",
+    "lib/du/du_high/du_manager/du_cell_manager.cpp",
+    "lib/du/du_high/du_manager/du_manager_impl.cpp",
+    "lib/du/du_high/du_manager/du_metrics_aggregator_impl.cpp",
+    "lib/du/du_high/du_manager/du_ue/du_bearer.cpp",
+    "lib/du/du_high/du_manager/du_ue/du_ue_adapters.cpp",
+    "lib/du/du_high/du_manager/du_ue/du_ue_controller_impl.cpp",
+    "lib/du/du_high/du_manager/du_ue/du_ue_manager.cpp",
+    "lib/du/du_high/du_manager/procedures/cu_configuration_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/du_cell_stop_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/du_mac_si_pdu_update_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/du_param_config_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/du_setup_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/du_stop_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/du_ue_reset_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/du_ue_ric_configuration_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/f1c_disconnection_handling_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/ue_configuration_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/ue_creation_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/ue_deletion_procedure.cpp",
+    "lib/du/du_high/du_manager/ran_resource_management/du_meas_config_manager.cpp",
+    "lib/du/du_high/du_manager/ran_resource_management/du_ran_resource_manager_impl.cpp",
+    "lib/du/du_high/du_manager/ran_resource_management/du_srs_resource_manager.cpp",
+    "lib/du/du_high/du_manager/ran_resource_management/ra_resource_manager.cpp",
+    "lib/du/du_high/du_manager/ran_resource_management/ue_capability_manager.cpp",
+    "lib/du/du_high/o_du_high_impl.cpp",
+    "lib/du/du_high/o_du_high_metrics_notifier_proxy.cpp",
+    "lib/du/du_high/test_mode/f1ap_test_mode_adapter.cpp",
+    "lib/du/du_high/test_mode/mac_test_mode_adapter.cpp",
+    "lib/du/du_high/test_mode/mac_test_mode_helpers.cpp",
+    "lib/du/du_high/test_mode/mac_test_mode_ue_repository.cpp",
+    "lib/du/du_update_config_helpers.cpp",
+    "lib/du/o_du_impl.cpp",
+    "lib/e1ap/common/log_helpers.cpp",
+    "lib/e1ap/cu_cp/procedures/bearer_context_release_procedure.cpp",
+    "lib/e1ap/cu_cp/procedures/e1_release_procedure.cpp",
+    "lib/e1ap/cu_cp/procedures/e1ap_stop_procedure.cpp",
+    "lib/e1ap/cu_up/e1ap_cu_up_connection_handler.cpp",
+    "lib/e1ap/cu_up/procedures/bearer_context_release_procedure.cpp",
+    "lib/e2/common/e2_connection_handler.cpp",
+    "lib/e2/common/e2_cu_metrics_connector.cpp",
+    "lib/e2/common/e2_du_metrics_connector.cpp",
+    "lib/e2/common/e2_entity.cpp",
+    "lib/e2/common/e2_impl.cpp",
+    "lib/e2/e2sm/e2sm_ccc/e2sm_ccc_control_action_du_executor.cpp",
+    "lib/e2/e2sm/e2sm_ccc/e2sm_ccc_control_service_impl.cpp",
+    "lib/e2/e2sm/e2sm_ccc/e2sm_ccc_impl.cpp",
+    "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_impl.cpp",
+    "lib/e2/e2sm/e2sm_manager.cpp",
+    "lib/e2/e2sm/e2sm_rc/e2sm_rc_control_action_cu_executor.cpp",
+    "lib/e2/e2sm/e2sm_rc/e2sm_rc_control_action_du_executor.cpp",
+    "lib/e2/e2sm/e2sm_rc/e2sm_rc_control_service_impl.cpp",
+    "lib/e2/e2sm/e2sm_rc/e2sm_rc_impl.cpp",
+    "lib/e2/procedures/e2_connection_update_procedure.cpp",
+    "lib/e2/procedures/e2_subscription_delete_procedure.cpp",
+    "lib/e2/procedures/e2_subscription_setup_procedure.cpp",
+    "lib/f1ap/cu_cp/procedures/f1_removal_procedure.cpp",
+    "lib/f1ap/cu_cp/procedures/f1ap_stop_procedure.cpp",
+    "lib/f1ap/cu_cp/ue_context/f1ap_cu_ue_context.cpp",
+    "lib/f1ap/cu_cp/ue_context/ue_ul_bearer_manager.cpp",
+    "lib/f1ap/du/f1ap_du_connection_handler.cpp",
+    "lib/f1ap/du/f1ap_du_metrics_collector_impl.cpp",
+    "lib/f1ap/du/procedures/f1ap_du_positioning_procedures.cpp",
+    "lib/f1ap/du/ue_context/f1ap_du_ue.cpp",
+    "lib/f1ap/du/ue_context/f1ap_du_ue_config_update.cpp",
+    "lib/f1ap/du/ue_context/f1c_du_bearer_impl.cpp",
+    "lib/f1ap/du/ue_context/ue_bearer_manager.cpp",
+    "lib/f1ap/log_helpers.cpp",
+    "lib/f1u/cu_up/split_connector/f1u_split_connector.cpp",
+    "lib/f1u/du/split_connector/f1u_split_connector.cpp",
+    "lib/f1u/local_connector/f1u_local_connector.cpp",
+    "lib/f1u/split_connector/f1u_session_manager_impl.cpp",
+    "lib/gtpu/gtpu_gateway.cpp",
+    "lib/mac/mac_ctrl/mac_controller.cpp",
+    "lib/mac/mac_ctrl/mac_ue_removal_procedure.cpp",
+    "lib/mac/mac_ctrl/ue_creation_procedure.cpp",
+    "lib/mac/mac_ctrl/ue_reconfiguration_procedure.cpp",
+    "lib/mac/mac_impl.cpp",
+    "lib/mac/mac_sched/positioning_handler.cpp",
+    "lib/mac/mac_sched/srsran_scheduler_adapter.cpp",
+    "lib/ngap/log_helpers.cpp",
+    "lib/ngap/metrics/ngap_metrics_aggregator.cpp",
+    "lib/ngap/ngap_connection_handler.cpp",
+    "lib/ngap/procedures/ngap_dl_nas_message_transfer_procedure.cpp",
+    "lib/ngap/procedures/ngap_dl_ran_status_transfer_procedure.cpp",
+    "lib/ngap/procedures/ngap_handover_preparation_procedure.cpp",
+    "lib/ngap/procedures/ngap_handover_resource_allocation_procedure.cpp",
+    "lib/ngap/procedures/ngap_pdu_session_resource_release_procedure.cpp",
+    "lib/nrppa/nrppa_dummy_impl.cpp",
+    "lib/radio/uhd/radio_uhd_impl.cpp",
+    "lib/radio/uhd/radio_uhd_rx_stream.cpp",
+    "lib/radio/uhd/radio_uhd_tx_stream.cpp",
+    "lib/radio/zmq/radio_session_zmq_impl.cpp",
+    "lib/radio/zmq/radio_zmq_tx_stream.cpp",
+    "lib/rohc/rohc_lib/rohc_lib_engine.cpp",
+    "lib/rohc/rohc_support.cpp",
+    "lib/rrc/metrics/rrc_du_metrics_aggregator.cpp",
+    "lib/rrc/rrc_du_impl.cpp",
+    "lib/rrc/ue/rrc_ue_context.cpp",
+    "lib/rrc/ue/rrc_ue_helpers.cpp",
+    "lib/rrc/ue/rrc_ue_message_handlers.cpp",
+    "lib/rrc/ue/rrc_ue_message_senders.cpp",
+    "lib/security/ciphering_engine_nea1.cpp",
+    "lib/security/ciphering_engine_nea3.cpp",
+    "lib/security/integrity_engine_generic.cpp",
+    "lib/security/s3g.cpp",
+    "lib/security/zuc.cpp",
+    "lib/support/backtrace.cpp",
+    "lib/support/cpu_architecture_info.cpp",
+    "lib/support/network/io_timer_source.cpp",
+    "lib/support/synchronization/futex_util.cpp",
+    "lib/support/sysinfo.cpp",
+    "lib/support/tracing/event_tracing.cpp",
+    "lib/support/tracing/resource_usage.cpp",
+    "lib/support/versioning/build_info.cpp",
+    "lib/support/versioning/version.cpp"
+  ],
+  "schema_version": 1,
+  "scope": "M14 P27 refinement of M13 proxy backlog under ASN.1 no-hand-rewrite policy",
+  "status": "completed"
+}

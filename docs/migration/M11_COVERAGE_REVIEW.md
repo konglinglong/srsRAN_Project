@@ -334,3 +334,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### ASN.1 策略更新（2027-01-01）
 
 - ASN.1 编解码库/生成代码（`lib/asn1`、`include/srsran/asn1`）**不要用 Zig 重写**；后续直接替换为 Zig 实现的 ASN.1 编解码库。当前保持 ASN.1 生成代码与 `zig/proto` 扁平 C ABI 边界，M14 及后续 backlog 审计将该项单列为未来替换项，不纳入 Zig 手工迁移候选。
+
+### 4.42 M14 P27 backlog 精分与 ASN.1 未来替换策略基线（`98cea71`）
+
+- 276 proxy backlog 精分：153 real candidates、12 ASN.1 future replacement、111 boundary；`M14_BACKLOG_BASELINE.json` 5/5 checks；`M14_BACKLOG_BASELINE.json` 5/5 checks。
