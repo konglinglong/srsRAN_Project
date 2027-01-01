@@ -9,6 +9,7 @@ comptime {
     _ = @import("sched_p2.zig");
     _ = @import("mac_p3.zig");
     _ = @import("sched_p4.zig");
+    _ = @import("mac_ctrl.zig");
 }
 
 pub const invalid_u32 = @import("mac_common.zig").invalid_u32;
@@ -225,3 +226,10 @@ pub const srsran_mac_zig_p4_scheduler_factory_enabled = @import("sched_p4.zig").
 pub const srsran_mac_zig_p4_index_invalid = @import("sched_p4.zig").srsran_mac_zig_p4_index_invalid;
 pub const srsran_mac_zig_p4_rr_priority = @import("sched_p4.zig").srsran_mac_zig_p4_rr_priority;
 pub const srsran_mac_zig_p4_policy_select = @import("sched_p4.zig").srsran_mac_zig_p4_policy_select;
+
+pub const srsran_mac_zig_hol_delay_slots = @import("mac_ctrl.zig").srsran_mac_zig_hol_delay_slots;
+pub const srsran_mac_zig_bsr_short_zero = @import("mac_ctrl.zig").srsran_mac_zig_bsr_short_zero;
+pub const srsran_mac_zig_ue_create_conflict = @import("mac_ctrl.zig").srsran_mac_zig_ue_create_conflict;
+pub const srsran_mac_zig_ue_create_crnti_valid = @import("mac_ctrl.zig").srsran_mac_zig_ue_create_crnti_valid;
+pub const srsran_mac_zig_ue_create_response_crnti = @import("mac_ctrl.zig").srsran_mac_zig_ue_create_response_crnti;
+pub const srsran_mac_zig_ue_reconfig_bearers_present = @import("mac_ctrl.zig").srsran_mac_zig_ue_reconfig_bearers_present;

@@ -935,6 +935,12 @@ uint32_t srsran_proto_zig_f1ap_rrc_delivery_report_due(uint32_t trigger_pdcp_sn,
 uint32_t srsran_proto_zig_f1ap_tx_epoch_match(uint32_t epoch_ref, uint32_t epoch);
 uint32_t srsran_proto_zig_f1ap_transaction_loss_needed(uint32_t nof_ues);
 
+/* M14 P32 ZUC keystream and integrity engine dispatch helpers. */
+void srsran_proto_zig_zuc_initialize(void* state, const uint8_t* k, const uint8_t* iv);
+void srsran_proto_zig_zuc_generate_keystream(void* state, int key_stream_len, uint32_t* p_keystream);
+uint32_t srsran_proto_zig_security_integrity_action(uint32_t algorithm);
+uint32_t srsran_proto_zig_security_mac_equal(const uint8_t* a, const uint8_t* b, uint32_t len);
+
 #ifdef __cplusplus
 }
 #endif

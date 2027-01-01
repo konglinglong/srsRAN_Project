@@ -514,6 +514,14 @@ uint32_t srsran_mac_zig_p4_index_invalid(uint32_t index, uint32_t invalid_index)
 double srsran_mac_zig_p4_rr_priority(uint32_t alloc_count, uint32_t last_alloc_count);
 uint32_t srsran_mac_zig_p4_policy_select(int is_rr, int is_qos);
 
+/* M14 P32 MAC ctrl and scheduler-adapter helpers. */
+uint32_t srsran_mac_zig_hol_delay_slots(int64_t hol_delay_us, uint32_t slots_per_subframe);
+uint32_t srsran_mac_zig_bsr_short_zero(uint32_t nof_bytes);
+uint32_t srsran_mac_zig_ue_create_conflict(int ue_exists);
+uint32_t srsran_mac_zig_ue_create_crnti_valid(uint32_t assigned, uint32_t invalid_rnti);
+uint32_t srsran_mac_zig_ue_create_response_crnti(int result, uint32_t assigned, uint32_t invalid_rnti);
+uint32_t srsran_mac_zig_ue_reconfig_bearers_present(uint32_t bearer_count);
+
 #ifdef __cplusplus
 }
 #endif

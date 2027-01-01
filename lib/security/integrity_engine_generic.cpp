@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "srsran/security/integrity.h"
 #include "srsran/security/security.h"
 
@@ -52,20 +55,25 @@ security_result integrity_engine_generic::protect_integrity(byte_buffer buf, uin
   logger.debug("Applying integrity protection. count={}", count);
   logger.debug(v.begin(), v.end(), "Message input:");
 
-  switch (integ_algo) {
-    case security::integrity_algorithm::nia0:
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t integ_action = srsran_proto_zig_security_integrity_action(static_cast<uint32_t>(integ_algo));
+#else
+  const uint32_t integ_action = static_cast<uint32_t>(integ_algo);
+#endif
+  switch (integ_action) {
+    case 0:
       // TS 33.501, Sec. D.1
       // The NIA0 algorithm shall be implemented in such way that it shall generate a 32 bit MAC-I/NAS-MAC and
       // XMAC-I/XNAS-MAC of all zeroes (see sub-clause D.3.1).
       std::fill(mac.begin(), mac.end(), 0);
       break;
-    case security::integrity_algorithm::nia1:
+    case 1:
       security_nia1(mac, k_128_int, count, bearer_id, direction, v);
       break;
-    case security::integrity_algorithm::nia2:
+    case 2:
       security_nia2(mac, k_128_int, count, bearer_id, direction, v);
       break;
-    case security::integrity_algorithm::nia3:
+    case 3:
       security_nia3(mac, k_128_int, count, bearer_id, direction, v);
       break;
     default:
@@ -101,20 +109,25 @@ security_result integrity_engine_generic::verify_integrity(byte_buffer buf, uint
   byte_buffer_view v{result.buf.value(), 0, result.buf.value().length() - mac.size()};
   byte_buffer_view m{result.buf.value(), result.buf.value().length() - mac.size(), mac.size()};
 
-  switch (integ_algo) {
-    case security::integrity_algorithm::nia0:
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t integ_action = srsran_proto_zig_security_integrity_action(static_cast<uint32_t>(integ_algo));
+#else
+  const uint32_t integ_action = static_cast<uint32_t>(integ_algo);
+#endif
+  switch (integ_action) {
+    case 0:
       // TS 33.501, Sec. D.1
       // The NIA0 algorithm shall be implemented in such way that it shall generate a 32 bit MAC-I/NAS-MAC and
       // XMAC-I/XNAS-MAC of all zeroes (see sub-clause D.3.1).
       std::fill(mac.begin(), mac.end(), 0);
       break;
-    case security::integrity_algorithm::nia1:
+    case 1:
       security_nia1(mac, k_128_int, count, bearer_id, direction, v);
       break;
-    case security::integrity_algorithm::nia2:
+    case 2:
       security_nia2(mac, k_128_int, count, bearer_id, direction, v);
       break;
-    case security::integrity_algorithm::nia3:
+    case 3:
       security_nia3(mac, k_128_int, count, bearer_id, direction, v);
       break;
     default:
@@ -122,10 +135,14 @@ security_result integrity_engine_generic::verify_integrity(byte_buffer buf, uint
   }
 
   // Verify MAC
+  security::sec_mac mac_rx;
+  std::copy(m.begin(), m.end(), mac_rx.begin());
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_security_mac_equal(mac.data(), mac_rx.data(), sec_mac_len) == 0) {
+#else
   if (!std::equal(mac.begin(), mac.end(), m.begin(), m.end())) {
+#endif
     result.buf = make_unexpected(security_error::integrity_failure);
-    security::sec_mac mac_rx;
-    std::copy(m.begin(), m.end(), mac_rx.begin());
     span m_rx{mac.data(), sec_mac_len};
     logger.warning("Integrity check failed. count={}", count);
     logger.warning("K_int: {}", k_128_int);

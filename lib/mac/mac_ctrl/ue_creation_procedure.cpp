@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "proc_logger.h"
 
 using namespace srsran;
@@ -35,8 +38,8 @@ void mac_ue_create_request_procedure::operator()(coro_context<async_task<mac_ue_
 
   // > Create UE in MAC CTRL.
   crnti_assigned = ctrl_unit.add_ue(req.ue_index, req.cell_index, req.crnti);
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((crnti_assigned == rnti_t::INVALID_RNTI) ? 1 : 0)) != 0) {
+#ifdef SRSRAN_USE_ZIG_MAC
+  if (srsran_mac_zig_ue_create_crnti_valid(to_value(crnti_assigned), to_value(rnti_t::INVALID_RNTI)) == 0) {
 #else
   if (crnti_assigned == rnti_t::INVALID_RNTI) {
 #endif
@@ -112,6 +115,11 @@ mac_ue_create_response mac_ue_create_request_procedure::handle_mac_ue_create_res
   mac_ue_create_response resp{};
   resp.ue_index        = req.ue_index;
   resp.cell_index      = req.cell_index;
+#ifdef SRSRAN_USE_ZIG_MAC
+  resp.allocated_crnti = to_rnti(static_cast<uint16_t>(srsran_mac_zig_ue_create_response_crnti(
+      result ? 1 : 0, to_value(crnti_assigned), to_value(rnti_t::INVALID_RNTI))));
+#else
   resp.allocated_crnti = result ? crnti_assigned : rnti_t::INVALID_RNTI;
+#endif
   return resp;
 }

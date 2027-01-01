@@ -1192,3 +1192,26 @@ test "M14 P31 F1AP F1-C notification and transaction-loss helpers" {
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_transaction_loss_needed(1));
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_transaction_loss_needed(0));
 }
+
+test "M14 P32 ZUC keystream and integrity helper" {
+    var key = [_]u8{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    var iv = [_]u8{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    var state = [_]u32{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    proto.srsran_proto_zig_zuc_initialize(@ptrCast(&state), &key, &iv);
+    var ks = [_]u32{ 0, 0 };
+    proto.srsran_proto_zig_zuc_generate_keystream(@ptrCast(&state), 2, &ks);
+    try std.testing.expectEqual(@as(u32, 0x27bede74), ks[0]);
+    try std.testing.expectEqual(@as(u32, 0x018082da), ks[1]);
+
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_security_integrity_action(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_security_integrity_action(1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_security_integrity_action(2));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_security_integrity_action(3));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_security_integrity_action(4));
+    const a = [_]u8{ 1, 2, 3, 4 };
+    const b = [_]u8{ 1, 2, 3, 4 };
+    const c = [_]u8{ 1, 2, 0, 4 };
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_security_mac_equal(&a, &b, 4));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_security_mac_equal(&a, &c, 4));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_security_mac_equal(null, null, 0));
+}

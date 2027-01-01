@@ -255,6 +255,39 @@ pub export fn srsran_proto_zig_security_nia2_pad_info(
     return 0;
 }
 
+comptime {
+    _ = @import("security_zuc.zig");
+}
+
+pub const srsran_proto_zig_zuc_initialize = @import("security_zuc.zig").srsran_proto_zig_zuc_initialize;
+pub const srsran_proto_zig_zuc_generate_keystream = @import("security_zuc.zig").srsran_proto_zig_zuc_generate_keystream;
+
+pub export fn srsran_proto_zig_security_integrity_action(algorithm: u32) callconv(.c) u32 {
+    return switch (algorithm) {
+        0 => 0,
+        1 => 1,
+        2 => 2,
+        3 => 3,
+        else => 4,
+    };
+}
+
+pub export fn srsran_proto_zig_security_mac_equal(
+    a_opt: ?[*]const u8,
+    b_opt: ?[*]const u8,
+    len: u32,
+) callconv(.c) u32 {
+    if (len == 0) return 1;
+    const a = a_opt orelse return 0;
+    const b = b_opt orelse return 0;
+    const n: usize = @intCast(len);
+    var i: usize = 0;
+    while (i < n) : (i += 1) {
+        if (a[i] != b[i]) return 0;
+    }
+    return 1;
+}
+
 pub export fn srsran_proto_zig_security_integrity_engine_kind(
     enabled: c_int,
     algorithm: u32,

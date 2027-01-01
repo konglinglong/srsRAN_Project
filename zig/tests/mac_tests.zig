@@ -713,3 +713,21 @@ test "M11 P4 scheduler helpers" {
     try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_p4_policy_select(0, 1));
     try std.testing.expectEqual(@as(u32, 2), mac.srsran_mac_zig_p4_policy_select(0, 0));
 }
+
+test "M14 P32 MAC ctrl and scheduler adapter helpers" {
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_hol_delay_slots(-100, 2));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_hol_delay_slots(500, 2));
+    try std.testing.expectEqual(@as(u32, 2), mac.srsran_mac_zig_hol_delay_slots(1000, 2));
+    try std.testing.expectEqual(@as(u32, 10240), mac.srsran_mac_zig_hol_delay_slots(5120000, 2));
+    try std.testing.expectEqual(@as(u32, 10240), mac.srsran_mac_zig_hol_delay_slots(9000000, 2));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_bsr_short_zero(0));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_bsr_short_zero(10));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_ue_create_conflict(1));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_ue_create_conflict(0));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_ue_create_crnti_valid(5, 0));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_ue_create_crnti_valid(0, 0));
+    try std.testing.expectEqual(@as(u32, 5), mac.srsran_mac_zig_ue_create_response_crnti(1, 5, 0));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_ue_create_response_crnti(0, 5, 0));
+    try std.testing.expectEqual(@as(u32, 1), mac.srsran_mac_zig_ue_reconfig_bearers_present(1));
+    try std.testing.expectEqual(@as(u32, 0), mac.srsran_mac_zig_ue_reconfig_bearers_present(0));
+}

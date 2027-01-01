@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #ifdef SRSRAN_USE_ZIG_RAN
 namespace {
 [[maybe_unused]] const uint32_t srsran_ran_p7_anchor_value = srsran_ran_zig_p7_anchor();
@@ -43,6 +46,7 @@ using namespace srsran::security;
 #define MAKEU31(a, b, c) (((u32)(a) << 23) | ((u32)(b) << 8) | (u32)(c))
 #define ROT(a, k) (((a) << k) | ((a) >> (32 - k)))
 
+#ifndef SRSRAN_USE_ZIG_PROTO
 /* the s-boxes */
 static const u8 S0[256] = {
     0x3e, 0x72, 0x5b, 0x47, 0xca, 0xe0, 0x00, 0x33, 0x04, 0xd1, 0x54, 0x98, 0x09, 0xb9, 0x6d, 0xcb, 0x7b, 0x1b, 0xf9,
@@ -209,10 +213,16 @@ static u32 F(zuc_state_t* state)
   return W;
 }
 
+#endif
+
 /* initialize */
 
 void srsran::security::zuc_initialize(zuc_state_t* state, const u8* k, u8* iv)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  srsran_proto_zig_zuc_initialize(state, k, iv);
+#else
+
   u32 w, nCount;
 
   /* expand key */
@@ -243,10 +253,15 @@ void srsran::security::zuc_initialize(zuc_state_t* state, const u8* k, u8* iv)
     LFSRWithInitialisationMode(state, w >> 1);
     nCount--;
   }
+#endif
 }
 
 void srsran::security::zuc_generate_keystream(zuc_state_t* state, int key_stream_len, u32* p_keystream)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  srsran_proto_zig_zuc_generate_keystream(state, key_stream_len, p_keystream);
+#else
+
   int i;
   {
     BitReorganization(state);
@@ -258,4 +273,5 @@ void srsran::security::zuc_generate_keystream(zuc_state_t* state, int key_stream
     p_keystream[i] = F(state) ^ state->BRC_X3;
     LFSRWithWorkMode(state);
   }
+#endif
 }

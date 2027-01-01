@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include "srsran/scheduler/result/sched_result.h"
 #include "srsran/scheduler/scheduler_factory.h"
 #include "srsran/support/executors/execute_until_success.h"
@@ -185,7 +188,11 @@ void srsran_scheduler_adapter::handle_ul_bsr_indication(const mac_bsr_ce_info& b
   if (bsr.bsr_fmt == bsr_format::SHORT_BSR or bsr.bsr_fmt == bsr_format::SHORT_TRUNC_BSR) {
     const ul_bsr_lcg_report sched_bsr = make_sched_lcg_report(bsr.lcg_reports[0], bsr.bsr_fmt);
 
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_bsr_short_zero(sched_bsr.nof_bytes) != 0) {
+#else
     if (sched_bsr.nof_bytes == 0) {
+#endif
       // In case SBSR=0, assume all LCGs are 0.
       for (unsigned j = 0; j <= MAX_LCG_ID; ++j) {
         ul_bsr_ind.reported_lcgs.push_back(ul_bsr_lcg_report{uint_to_lcg_id(j), 0U});
@@ -229,9 +236,16 @@ static slot_point chrono_to_slot_point(std::chrono::high_resolution_clock::time_
                                        slot_point                                     last_slot_p)
 {
   using namespace std::chrono;
+#ifndef SRSRAN_USE_ZIG_MAC
   static constexpr microseconds half_system_frame_dur = milliseconds{10240 / 2};
+#endif
 
   // Get delay between last slot indication time point and HOL ToA.
+#ifdef SRSRAN_USE_ZIG_MAC
+  const microseconds hol_delay = duration_cast<microseconds>(last_slot_tp - hol_toa);
+  const int          hol_delay_slots = static_cast<int>(
+      srsran_mac_zig_hol_delay_slots(hol_delay.count(), last_slot_p.nof_slots_per_subframe()));
+#else
   microseconds hol_delay = duration_cast<microseconds>(last_slot_tp - hol_toa);
 
   // Bound delay to avoid negative values and slot wrap around ambiguity.
@@ -239,6 +253,7 @@ static slot_point chrono_to_slot_point(std::chrono::high_resolution_clock::time_
 
   // Convert usec to slots
   const int hol_delay_slots = hol_delay.count() * last_slot_p.nof_slots_per_subframe() / 1000;
+#endif
 
   // Subtract the delay to the current slot.
   return last_slot_p - hol_delay_slots;
