@@ -58,7 +58,7 @@ void intra_cu_handover_target_routine::operator()(coro_context<async_task<void>>
   CORO_BEGIN(ctx);
 
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue_mng.find_du_ue(request.target_ue_index) == nullptr) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_cu_cp_ptr_missing(ue_mng.find_du_ue(request.target_ue_index) != nullptr ? 1 : 0) != 0) {
 #else
   if (ue_mng.find_du_ue(request.target_ue_index) == nullptr) {
 #endif
@@ -89,7 +89,12 @@ void intra_cu_handover_target_routine::operator()(coro_context<async_task<void>>
   // Inform CU-UP about new DL tunnels.
   {
     // Get security context of target UE.
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_security_context_ready(
+            target_ue->get_security_manager().is_security_context_initialized() ? 1 : 0) == 0) {
+#else
     if (!target_ue->get_security_manager().is_security_context_initialized()) {
+#endif
       logger.warning(
           "ue={}: \"{}\" failed. Cause: Security context not initialized", target_ue->get_ue_index(), name());
       CORO_EARLY_RETURN();
@@ -138,7 +143,11 @@ void intra_cu_handover_target_routine::operator()(coro_context<async_task<void>>
   }
 
   // Remove source UE context.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_ptr_missing(ue_mng.find_du_ue(request.source_ue_index) != nullptr ? 1 : 0) != 0) {
+#else
   if (ue_mng.find_du_ue(request.source_ue_index) == nullptr) {
+#endif
     logger.warning("Source UE={} already got removed", request.source_ue_index);
   } else {
     source_ue = ue_mng.find_du_ue(request.source_ue_index);

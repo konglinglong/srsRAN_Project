@@ -1880,3 +1880,25 @@ test "M15 P38 DU-high wiring/executor/converter helpers" {
     try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_du_pucch_cfg_present(1, 1));
     try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_du_pucch_cfg_present(1, 0));
 }
+
+test "M15 P39 CU-CP routine and mobility helpers" {
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_ptr_missing(0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_ptr_missing(1));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_ptr_present(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_ptr_present(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_remaining_nonzero(2));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_remaining_nonzero(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_decrement_zero(0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_decrement_zero(1));
+    try std.testing.expectEqual(@as(u32, 1700), ran.srsran_ran_zig_cu_cp_ho_timeout_ms(1000, 500, 200));
+    try std.testing.expectEqual(@as(u32, 1500), ran.srsran_ran_zig_cu_cp_ho_target_timeout_ms(500));
+    try std.testing.expectEqual(@as(u32, 2700), ran.srsran_ran_zig_cu_cp_ho_release_timer_ms(1700));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_unpack_failed(0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_unpack_failed(1));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_security_context_ready(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_security_context_ready(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_cu_up_index_valid(1, 0xffff));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_cu_up_index_valid(0xffff, 0xffff));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_map_entry_missing(0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_map_entry_missing(1));
+}

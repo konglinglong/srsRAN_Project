@@ -503,6 +503,50 @@ pub export fn srsran_ran_zig_du_pucch_cfg_present(ul_present: c_int, pucch_prese
     return if (ul_present != 0 and pucch_present != 0) 1 else 0;
 }
 
+pub export fn srsran_ran_zig_cu_cp_ptr_missing(present: c_int) callconv(.c) u32 {
+    return if (present == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_ptr_present(present: c_int) callconv(.c) u32 {
+    return if (present != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_remaining_nonzero(count: u32) callconv(.c) u32 {
+    return if (count != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_decrement_zero(count: u32) callconv(.c) u32 {
+    return if (count == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_ho_timeout_ms(t301_ms: u32, t304_ms: u32, t311_ms: u32) callconv(.c) u32 {
+    return t301_ms +% t304_ms +% t311_ms;
+}
+
+pub export fn srsran_ran_zig_cu_cp_ho_target_timeout_ms(t304_ms: u32) callconv(.c) u32 {
+    return t304_ms +% 1000;
+}
+
+pub export fn srsran_ran_zig_cu_cp_ho_release_timer_ms(ho_timeout_ms: u32) callconv(.c) u32 {
+    return ho_timeout_ms +% 1000;
+}
+
+pub export fn srsran_ran_zig_cu_cp_unpack_failed(unpack_succeeded: c_int) callconv(.c) u32 {
+    return if (unpack_succeeded == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_security_context_ready(initialized: c_int) callconv(.c) u32 {
+    return if (initialized != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_cu_up_index_valid(index: u32, invalid_index: u32) callconv(.c) u32 {
+    return if (index != invalid_index) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_map_entry_missing(entry_exists: c_int) callconv(.c) u32 {
+    return if (entry_exists == 0) 1 else 0;
+}
+
 pub export fn srsran_ran_zig_mac_metrics_report_offset(last_sl_count: u64, period_slots: u32) callconv(.c) u32 {
     if (period_slots == 0) return 0;
     const period: u64 = period_slots;

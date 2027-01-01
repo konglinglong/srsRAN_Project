@@ -1140,6 +1140,19 @@ uint32_t srsran_ran_zig_du_rlc_metrics_missing(int present);
 uint32_t srsran_ran_zig_du_si_config_present(int has_si_config);
 uint32_t srsran_ran_zig_du_pucch_cfg_present(int ul_present, int pucch_present);
 
+/* M15 P39 CU-CP routine and mobility helpers. */
+uint32_t srsran_ran_zig_cu_cp_ptr_missing(int present);
+uint32_t srsran_ran_zig_cu_cp_ptr_present(int present);
+uint32_t srsran_ran_zig_cu_cp_remaining_nonzero(uint32_t count);
+uint32_t srsran_ran_zig_cu_cp_decrement_zero(uint32_t count);
+uint32_t srsran_ran_zig_cu_cp_ho_timeout_ms(uint32_t t301_ms, uint32_t t304_ms, uint32_t t311_ms);
+uint32_t srsran_ran_zig_cu_cp_ho_target_timeout_ms(uint32_t t304_ms);
+uint32_t srsran_ran_zig_cu_cp_ho_release_timer_ms(uint32_t ho_timeout_ms);
+uint32_t srsran_ran_zig_cu_cp_unpack_failed(int unpack_succeeded);
+uint32_t srsran_ran_zig_cu_cp_security_context_ready(int initialized);
+uint32_t srsran_ran_zig_cu_cp_cu_up_index_valid(uint32_t index, uint32_t invalid_index);
+uint32_t srsran_ran_zig_cu_cp_map_entry_missing(int entry_exists);
+
 /* M11 P7 remaining self-developed module helpers. */
 uint32_t srsran_ran_zig_p7_factory_enabled(void);
 uint32_t srsran_ran_zig_p7_anchor(void);

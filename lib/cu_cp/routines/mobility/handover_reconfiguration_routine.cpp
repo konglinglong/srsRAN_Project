@@ -55,15 +55,19 @@ handover_reconfiguration_routine::handover_reconfiguration_routine(
   asn1::rrc_nr::cell_group_cfg_s cell_group_cfg;
   asn1::cbit_ref                 bref(request.non_crit_ext->master_cell_group);
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((cell_group_cfg.unpack(bref) != asn1::SRSASN_SUCCESS) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_cu_cp_unpack_failed(cell_group_cfg.unpack(bref) == asn1::SRSASN_SUCCESS ? 1 : 0) != 0) {
 #else
   if (cell_group_cfg.unpack(bref) != asn1::SRSASN_SUCCESS) {
 #endif
     report_fatal_error("Failed to unpack MasterCellGroupCfg");
   }
   unsigned t304_ms = cell_group_cfg.sp_cell_cfg.recfg_with_sync.t304.to_number();
+#ifdef SRSRAN_USE_ZIG_RAN
+  target_ue_release_timeout = std::chrono::milliseconds{srsran_ran_zig_cu_cp_ho_target_timeout_ms(t304_ms)};
+#else
   target_ue_release_timeout =
       std::chrono::milliseconds{t304_ms + /*We add 1s of extra time for the UE to reestablish*/ 1000};
+#endif
 
   // Unpack SIB1 to extract T311.
   asn1::rrc_nr::sib1_s sib1_msg;
@@ -74,7 +78,11 @@ handover_reconfiguration_routine::handover_reconfiguration_routine(
   unsigned t301_ms = sib1_msg.ue_timers_and_consts.t301.to_number();
   unsigned t311_ms = sib1_msg.ue_timers_and_consts.t311.to_number();
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  handover_ue_release_timeout = std::chrono::milliseconds{srsran_ran_zig_cu_cp_ho_timeout_ms(t301_ms, t304_ms, t311_ms)};
+#else
   handover_ue_release_timeout = std::chrono::milliseconds{t301_ms + t304_ms + t311_ms};
+#endif
 }
 
 void handover_reconfiguration_routine::operator()(coro_context<async_task<bool>>& ctx)
@@ -135,8 +143,13 @@ void handover_reconfiguration_routine::initialize_handover_ue_release_timer(ue_i
 {
   cu_cp_handler.initialize_handover_ue_release_timer(
       ue_index,
+#ifdef SRSRAN_USE_ZIG_RAN
+      std::chrono::milliseconds{
+          srsran_ran_zig_cu_cp_ho_release_timer_ms(static_cast<uint32_t>(handover_ue_release_timeout.count()))},
+#else
       handover_ue_release_timeout +
           std::chrono::milliseconds{1000} /*We add 1s of extra time for the UE to reestablish*/,
+#endif
       cu_cp_ue_context_release_request{ue_index,
                                        source_ue.get_up_resource_manager().get_pdu_sessions(),
                                        ngap_cause_radio_network_t::ho_fail_in_target_5_gc_ngran_node_or_target_sys});

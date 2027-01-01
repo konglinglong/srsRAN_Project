@@ -58,7 +58,7 @@ void ue_removal_routine::operator()(coro_context<async_task<void>>& ctx)
 
   // Remove Bearer Context from E1AP if it exists.
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((e1ap_removal_handler != nullptr) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_cu_cp_ptr_present(e1ap_removal_handler != nullptr ? 1 : 0) != 0) {
 #else
   if (e1ap_removal_handler != nullptr) {
 #endif
@@ -69,12 +69,20 @@ void ue_removal_routine::operator()(coro_context<async_task<void>>& ctx)
   f1ap_removal_handler.remove_ue_context(ue_index);
 
   // Remove UE Context from NGAP if it exists.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_ptr_present(ngap_removal_handler != nullptr ? 1 : 0) != 0) {
+#else
   if (ngap_removal_handler != nullptr) {
+#endif
     ngap_removal_handler->remove_ue_context(ue_index);
   }
 
   // Remove UE Context from NRPPa if it exists.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_ptr_present(nrppa_removal_handler != nullptr ? 1 : 0) != 0) {
+#else
   if (nrppa_removal_handler != nullptr) {
+#endif
     nrppa_removal_handler->remove_ue_context(ue_index);
   }
 

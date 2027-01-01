@@ -53,7 +53,7 @@ void amf_connection_removal_routine::operator()(coro_context<async_task<void>>& 
   CORO_BEGIN(ctx);
 
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ngap == nullptr) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_cu_cp_ptr_missing(ngap != nullptr ? 1 : 0) != 0) {
 #else
   if (ngap == nullptr) {
 #endif

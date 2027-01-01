@@ -61,7 +61,7 @@ void ue_transaction_info_release_routine::operator()(coro_context<async_task<voi
   for (plmn_id_it = ng_reset_per_plmn.begin(); plmn_id_it != ng_reset_per_plmn.end(); ++plmn_id_it) {
     ngap = ngap_db.find_ngap(plmn_id_it->first);
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ngap == nullptr) ? 1 : 0)) != 0) {
+    if (srsran_ran_zig_cu_cp_ptr_missing(ngap != nullptr ? 1 : 0) != 0) {
 #else
     if (ngap == nullptr) {
 #endif
@@ -93,7 +93,11 @@ void ue_transaction_info_release_routine::operator()(coro_context<async_task<voi
   }
 
   // Wait for all UEs to be removed.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_remaining_nonzero(ues_remaining_count) != 0) {
+#else
   if (ues_remaining_count != 0) {
+#endif
     CORO_AWAIT(all_ues_reset);
   }
 
@@ -106,12 +110,21 @@ void ue_transaction_info_release_routine::prepare_ng_reset_messages()
 {
   for (const auto& ue_idx : loss_event.ues_lost) {
     auto* ue = ue_mng.find_du_ue(ue_idx);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_ptr_missing(ue != nullptr ? 1 : 0) != 0) {
+#else
     if (ue == nullptr) {
+#endif
       logger.debug("ue={}: UE not found in UE manager. Skipping NGReset", ue_idx);
       continue;
     }
 
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_map_entry_missing(
+            ng_reset_per_plmn.find(ue->get_ue_context().plmn) != ng_reset_per_plmn.end() ? 1 : 0) != 0) {
+#else
     if (ng_reset_per_plmn.find(ue->get_ue_context().plmn) == ng_reset_per_plmn.end()) {
+#endif
       // Create a new entry for the PLMN.
       ngap_cause_t reset_cause                     = ngap_cause_radio_network_t::radio_conn_with_ue_lost;
       ng_reset_per_plmn[ue->get_ue_context().plmn] = cu_cp_reset{reset_cause, false, {}};
@@ -126,17 +139,31 @@ void ue_transaction_info_release_routine::prepare_e1_reset_messages()
 {
   for (const auto& ue_idx : loss_event.ues_lost) {
     auto* ue = ue_mng.find_du_ue(ue_idx);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_ptr_missing(ue != nullptr ? 1 : 0) != 0) {
+#else
     if (ue == nullptr) {
+#endif
       logger.debug("ue={}: UE not found in UE manager. Skipping E1Reset", ue_idx);
       continue;
     }
 
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_cu_up_index_valid(
+            static_cast<uint32_t>(ue->get_cu_up_index()), static_cast<uint32_t>(cu_up_index_t::invalid)) == 0) {
+#else
     if (ue->get_cu_up_index() == cu_up_index_t::invalid) {
+#endif
       logger.debug("ue={}: UE was not connected to CU-UP or has invalid CU-UP index. Skipping E1Reset", ue_idx);
       continue;
     }
 
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_map_entry_missing(
+            e1_reset_per_cu_up.find(ue->get_cu_up_index()) != e1_reset_per_cu_up.end() ? 1 : 0) != 0) {
+#else
     if (e1_reset_per_cu_up.find(ue->get_cu_up_index()) == e1_reset_per_cu_up.end()) {
+#endif
       // Create a new entry for the CU-UP.
       e1ap_cause_t reset_cause                  = e1ap_cause_transport_t::transport_res_unavailable;
       e1_reset_per_cu_up[ue->get_cu_up_index()] = cu_cp_reset{reset_cause, false, {}};
@@ -152,13 +179,21 @@ void ue_transaction_info_release_routine::launch_ue_removal(ue_index_t ue_idx)
   // Create task to be called after a UE removal.
   auto on_ue_removal = make_scope_exit([this]() {
     // If it is the last UE to be removed, notify the completion.
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_decrement_zero(--ues_remaining_count) != 0) {
+#else
     if (--ues_remaining_count == 0) {
+#endif
       all_ues_reset.set();
     }
   });
 
   auto* ue_it = ue_mng.find_ue(ue_idx);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_ptr_missing(ue_it != nullptr ? 1 : 0) != 0) {
+#else
   if (ue_it == nullptr) {
+#endif
     // UE not found. The "on_ue_removal" will still decrement the counter.
     return;
   }
