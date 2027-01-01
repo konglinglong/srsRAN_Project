@@ -2065,3 +2065,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 1c5f2894085069036eb977061942d16bed15755a28be9f2455b976269fb54a1d
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 47.7 Mbps; crc=OK 11495 crc=KO 0
+
+141. Slice abc5abd (M16 P54 最终闭包与最终双 B210 32 分钟长稳)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 340/340; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m16_p54_m16_closure_audit.py --verify: OK checks=8
+   Direct gnb: 1060 objects/192 archives; sha256 b94051d8e278314f9b321808d97c756bdf5b2d13da59b677d9d29e15c818f1fb
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 46.9 Mbps; crc=OK 11416 crc=KO 0

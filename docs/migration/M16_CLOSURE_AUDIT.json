@@ -1,0 +1,89 @@
+{
+  "asn1_future_replacement_remaining": 0,
+  "audit_date": "2027-01-01",
+  "checks": {
+    "audit_document_present": true,
+    "final_gate_evidence_complete": true,
+    "generate_whitelist_48_unchanged": true,
+    "m15_and_boundary_closure_completed": true,
+    "p47_codec_conformance_completed": true,
+    "p48_p53_protocol_codec_stages_completed": true,
+    "p53_asn1_future_replacement_zero": true,
+    "p54_final_b210_stability_completed": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 41",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 50",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "b94051d8e278314f9b321808d97c756bdf5b2d13da59b677d9d29e15c818f1fb",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "340/340",
+    "zmq": "three-way ping 0% loss; TCP 46.9 Mbps; crc=OK 11416 / KO 0"
+  },
+  "files": {
+    "docs/migration/M15_CLOSURE_AUDIT.json": {
+      "lines": 113,
+      "sha256": "23a7a3080f134b439e794cce274264bbc9d1011b65046e03515d1b69c2d8bb8a"
+    },
+    "docs/migration/M16_P46_P7_CLEANUP_BOUNDARY_AUDIT.json": {
+      "lines": 415,
+      "sha256": "30dd6bb99b071325c2f6e47532bc194c34b936ae2558b7ec9cac4d8aa48431d9"
+    },
+    "docs/migration/M16_P47_ASN1_CODEC_CONFORMANCE_AUDIT.json": {
+      "lines": 85,
+      "sha256": "7fac9573e8445f09e9a8f3537c2688899d07d1d16e304285d1d9ef38c82a8fa0"
+    },
+    "docs/migration/M16_P48_E2AP_E2SM_CODEC_AUDIT.json": {
+      "lines": 102,
+      "sha256": "b6a346aea5a7372f61676f28cbb73805e37cb1ed4af60608783f8c1bbb83a870"
+    },
+    "docs/migration/M16_P49_F1AP_CODEC_AUDIT.json": {
+      "lines": 86,
+      "sha256": "74161cec99d88883dcfb5031e761285977406935206f614f17fa2e4798fbb047"
+    },
+    "docs/migration/M16_P50_NGAP_CODEC_AUDIT.json": {
+      "lines": 72,
+      "sha256": "098af380eeccbdb292b0327455ba12605c4c37d75889a0e112af2b59be6b74d8"
+    },
+    "docs/migration/M16_P51_E1AP_CODEC_AUDIT.json": {
+      "lines": 80,
+      "sha256": "fcf1ecc6616246dc72270f2e82d3752b46ef7dc02f6e788674633465227101dc"
+    },
+    "docs/migration/M16_P52_RRC_OTHER_CODEC_AUDIT.json": {
+      "lines": 155,
+      "sha256": "e1e031ba85d168eb59fc6c53c305358267c024df8c43df022591b76870a8a8b1"
+    },
+    "docs/migration/M16_P53_ASN1_FUTURE_REPLACEMENT_CLOSURE_AUDIT.json": {
+      "lines": 193,
+      "sha256": "1f7dcf67e3d3dadb8e86efeaef4f2bae775d9b47443d5312f895f669b53633f3"
+    },
+    "docs/migration/M16_P54_B210_FINAL_AUDIT.json": {
+      "lines": 107,
+      "sha256": "8ba5d53ec463a32f754caba2c3be09619b7e3a2487b5c7c5849c7661012509fe"
+    }
+  },
+  "final_b210": {
+    "evidence_dir": "/data/workspace/srs/results_b210_m16_final",
+    "gnb_sha256": "b94051d8e278314f9b321808d97c756bdf5b2d13da59b677d9d29e15c818f1fb",
+    "rf_failures": 0,
+    "stability_seconds": 1921
+  },
+  "full_repo_manual_migration_closed": true,
+  "manual_real_logic_remaining": 0,
+  "phase": "P54",
+  "protocol_codec_stages": {
+    "M16_P48_E2AP_E2SM_CODEC_AUDIT": "completed",
+    "M16_P49_F1AP_CODEC_AUDIT": "completed",
+    "M16_P50_NGAP_CODEC_AUDIT": "completed",
+    "M16_P51_E1AP_CODEC_AUDIT": "completed",
+    "M16_P52_RRC_OTHER_CODEC_AUDIT": "completed",
+    "M16_P53_ASN1_FUTURE_REPLACEMENT_CLOSURE_AUDIT": "completed"
+  },
+  "schema_version": 1,
+  "scope": "M16 final closure audit: M15 manual closure + P46 boundary + P47 codec core + P48-P53 protocol codec layers + P54 final B210 stability and final gate",
+  "status": "completed"
+}

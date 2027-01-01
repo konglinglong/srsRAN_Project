@@ -1,0 +1,107 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "audit_document_present": true,
+    "bidirectional_ping_zero_loss_all_phases": true,
+    "binary_sha_matches_p54_gate": true,
+    "evidence_files_present": true,
+    "pdu_session_and_rrc_reconfiguration": true,
+    "rf_failures_zero": true,
+    "run_status_zero": true,
+    "stability_32min_completed": true
+  },
+  "evidence_dir": "/data/workspace/srs/results_b210_m16_final",
+  "files": {
+    "/data/workspace/srs/results_b210_m16_final/gnb_b210.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/data/workspace/srs/results_b210_m16_final/gnb_b210_n3.yaml": {
+      "bytes": 923,
+      "sha256": "31e48b7c4ae1f26ea66dd7d9422ddfb430d85c1716e8f430391c8c72a8f7d501"
+    },
+    "/data/workspace/srs/results_b210_m16_final/ping_host_to_ue.log": {
+      "bytes": 480,
+      "sha256": "1dc4cb6ba102e2ff2cad936c465970f8ece88f3cfa49a135f4422b38bb49fa83"
+    },
+    "/data/workspace/srs/results_b210_m16_final/ping_host_to_ue_extended.log": {
+      "bytes": 763,
+      "sha256": "20f7dead6d180989a349c429ebfb2802723d0ff516487816f9fe0e0e0d0b67d2"
+    },
+    "/data/workspace/srs/results_b210_m16_final/ping_host_to_ue_final.log": {
+      "bytes": 480,
+      "sha256": "2cccf8eaab4c4afcfd4d4de042b6e575481fb93dd9e09063e1311f035dfa6640"
+    },
+    "/data/workspace/srs/results_b210_m16_final/ping_host_to_ue_stability.log": {
+      "bytes": 112245,
+      "sha256": "7aa0bb1cb3454a21d73aabade6c19fb0178eb42def786df560f68f5bd262021f"
+    },
+    "/data/workspace/srs/results_b210_m16_final/ping_ue_to_gw.log": {
+      "bytes": 480,
+      "sha256": "7c5fbf75d62dcb48cc5192235ca06093298e6772b0bd597832e8e39fad5a0cbb"
+    },
+    "/data/workspace/srs/results_b210_m16_final/ping_ue_to_gw_extended.log": {
+      "bytes": 763,
+      "sha256": "c894362862c75e8a8dd51ab0c71178098a598fb048b03dd86df3ed71a23d4e1e"
+    },
+    "/data/workspace/srs/results_b210_m16_final/ping_ue_to_gw_final.log": {
+      "bytes": 481,
+      "sha256": "953600f3fe00b831e7d9dd9b9180b5334cea769876b1504924c594066ddfc0fb"
+    },
+    "/data/workspace/srs/results_b210_m16_final/ping_ue_to_gw_stability.log": {
+      "bytes": 112203,
+      "sha256": "dd1c33d78af2b4de220ac0ebb56cada83d67f2cfe8d979757a2946ee19a97a3b"
+    },
+    "/data/workspace/srs/results_b210_m16_final/run_b210_stability_m16.sh": {
+      "bytes": 6264,
+      "sha256": "a9fb7943485848b3bd6a68356a25f2b4c11d37991301301ac69ee089bd387391"
+    },
+    "/data/workspace/srs/results_b210_m16_final/stability_status.log": {
+      "bytes": 4966,
+      "sha256": "cf22ee4d4faaa4ef2ef4dc0f36f9f39d99139eb51401ca391e06ac6da1a03f60"
+    },
+    "/data/workspace/srs/results_b210_m16_final/stability_summary.txt": {
+      "bytes": 717,
+      "sha256": "4a7ff21a11ed3554b383fc0cd19d3cf57ec51a5d43127eca2062e8c20810a573"
+    },
+    "/data/workspace/srs/results_b210_m16_final/ue_b210.conf": {
+      "bytes": 888,
+      "sha256": "489ce1feb27b92735a4eb5c64e92f8fa92fd38182cc361bde859af0763fb68ee"
+    },
+    "/data/workspace/srs/results_b210_m16_final/ue_stdout.log": {
+      "bytes": 1590,
+      "sha256": "70f7d3fb80d73f4c54cce208dcf3816057ed273087358c62a9fa147ced6b429d"
+    },
+    "/data/workspace/srs/results_b210_m16_final/ue_summary.log": {
+      "bytes": 372,
+      "sha256": "a7fdbc9489f56e23bce2709a026d8a407c982dd2f27df98b888efb7d4faf1f81"
+    }
+  },
+  "gnb_sha256": "b94051d8e278314f9b321808d97c756bdf5b2d13da59b677d9d29e15c818f1fb",
+  "p54_gate_direct_gnb_sha256": "b94051d8e278314f9b321808d97c756bdf5b2d13da59b677d9d29e15c818f1fb",
+  "phase": "P54",
+  "ping_summary": {
+    "host_to_ue_extended": "10 packets transmitted, 10 received, 0% packet loss, time 9008ms",
+    "host_to_ue_final": "5 packets transmitted, 5 received, 0% packet loss, time 4004ms",
+    "host_to_ue_initial": "5 packets transmitted, 5 received, 0% packet loss, time 4004ms",
+    "host_to_ue_stability": "1919 packets transmitted, 1919 received, 0% packet loss, time 1919421ms",
+    "ue_to_gw_extended": "10 packets transmitted, 10 received, 0% packet loss, time 9008ms",
+    "ue_to_gw_final": "5 packets transmitted, 5 received, 0% packet loss, time 4004ms",
+    "ue_to_gw_initial": "5 packets transmitted, 5 received, 0% packet loss, time 3999ms",
+    "ue_to_gw_stability": "1919 packets transmitted, 1919 received, 0% packet loss, time 1919777ms"
+  },
+  "rf_failures": 0,
+  "schema_version": 1,
+  "scope": "M16 P54 final dual-B210 32-minute stability verification after protocol codec path changes",
+  "stability_seconds": 1921,
+  "status": "completed",
+  "ue_summary": [
+    "Random Access Transmission: prach_occasion=0, preamble_index=0, ra-rnti=0x39, tti=974",
+    "Random Access Complete.     c-rnti=0x4601, ta=30",
+    "RRC Connected",
+    "Random Access Transmission: prach_occasion=0, preamble_index=0, ra-rnti=0x39, tti=2414",
+    "Random Access Complete.     c-rnti=0x4601, ta=30",
+    "PDU Session Establishment successful. IP: 10.45.1.2",
+    "RRC NR reconfiguration successful."
+  ]
+}
