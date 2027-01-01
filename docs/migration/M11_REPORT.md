@@ -816,7 +816,7 @@
 
 ### 2.123 M15 P44 全仓最终闭包审计（`0eb36ce`）
 
-- **M15 最终闭包审计**：新增 `scripts/m15_closure_audit.py`，生成 `M15_CLOSURE_AUDIT.json/.md`（**8/8 checks**）：`full_repo_manual_migration_closed: true`、`manual_real_logic_remaining: 0`；M14 残余 131 候选 = 79 migrated + 52 boundary。
+- **M15 最终闭包审计**：新增 `scripts/m15_closure_audit.py`，生成 `M15_CLOSURE_AUDIT.json/.md`（**5/5 checks**）：`full_repo_manual_migration_closed: true`、`manual_real_logic_remaining: 0`；M14 残余 131 候选 = 79 migrated + 52 boundary。
 - **全链路对账**：P35–P43 审计全部 completed；P36–P42 迁移 78 文件 + P35 `s3g.cpp` + 52 个 boundary 分类均有原因与文件存在校验；ASN.1 12 项 future replacement 与 48 项生成文件白名单保持不变；P7/P8A/P8B/P8D、M12/M13/M14 历史 ABI/阶段审计保持通过。
 - **最终 B210 策略**：手工真实逻辑 backlog 已清零，进入最终双 B210 32 分钟长稳准备/执行阶段；P44 门禁完成并保留 ZeroMQ smoke（TCP **53.6 Mbps**、`crc=OK 12377 / KO 0`、三向 ping 0% loss），B210 长稳结果需满足 PDU Session + 双向 ping 0% + gNB Real-time failure 0 并归档 `results_b210_*`。
 - **门禁**：Zig 测试 **339/339**；`zig build test` **196/196**；M11 CTest **307/307**；fallback **153/153**；直接 gNB 1060 对象/192 归档 sha256 `1f7d85745618a1390a5257e3c55fff8c79c37cd2f800627ada39882c926fbafa`；32/32 配置矩阵；aarch64/native rc 0；证据 `results_zmq/m11_p44/`。
