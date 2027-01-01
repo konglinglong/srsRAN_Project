@@ -10,6 +10,26 @@ pub export fn srsran_ran_zig_ra_cfra_nof_preambles(
     return total_nof_ra_preambles - nof_cb_preambles_per_ssb;
 }
 
+pub export fn srsran_ran_zig_du_clock_rollover_delta(diff: i32, max_slot_diff: i32) callconv(.c) i32 {
+    if (diff < -max_slot_diff) return 1;
+    if (diff > max_slot_diff) return -1;
+    return 0;
+}
+
+pub export fn srsran_ran_zig_du_clock_skipped_subframes(diff_slots: i32, slots_per_subframe: u32) callconv(.c) i32 {
+    if (slots_per_subframe == 0) return 0;
+    return @divTrunc(diff_slots, @as(i32, @intCast(slots_per_subframe)));
+}
+
+pub export fn srsran_ran_zig_mac_test_mode_cell_index(
+    rnti: u32,
+    rnti_start: u32,
+    nof_ues: u32,
+) callconv(.c) i32 {
+    if (nof_ues == 0 or rnti < rnti_start) return -1;
+    return @intCast((rnti - rnti_start) / nof_ues);
+}
+
 pub export fn srsran_ran_zig_mac_metrics_report_offset(last_sl_count: u64, period_slots: u32) callconv(.c) u32 {
     if (period_slots == 0) return 0;
     const period: u64 = period_slots;

@@ -46,10 +46,17 @@ mac_test_mode_ue_repository::mac_test_mode_ue_repository(mac_test_mode_event_han
 
 unsigned mac_test_mode_ue_repository::get_cell_index(rnti_t rnti) const
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  const int32_t cell_idx = srsran_ran_zig_mac_test_mode_cell_index(
+      static_cast<unsigned>(rnti), static_cast<unsigned>(rnti_start), nof_ues);
+  srsran_assert(cell_idx >= 0 and static_cast<unsigned>(cell_idx) < cells.size(), "Invalid RNTI {}", rnti);
+  return static_cast<unsigned>(cell_idx);
+#else
   unsigned rnti_idx = static_cast<unsigned>(rnti) - static_cast<unsigned>(rnti_start);
   unsigned cell_idx = rnti_idx / nof_ues;
   srsran_assert(cell_idx < cells.size(), "Invalid RNTI {}", rnti);
   return cell_idx;
+#endif
 }
 
 du_ue_index_t mac_test_mode_ue_repository::rnti_to_du_ue_idx(rnti_t rnti) const

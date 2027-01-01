@@ -1017,6 +1017,11 @@ int32_t srsran_ran_zig_srs_freq_shift(uint32_t c_srs, uint32_t nof_ul_rbs);
 uint32_t srsran_ran_zig_ra_cfra_nof_preambles(uint32_t total_nof_ra_preambles,
                                                uint32_t nof_cb_preambles_per_ssb);
 
+/* M14 P29 DU-high clock rollover and test-mode RNTI/cell helpers. */
+int32_t srsran_ran_zig_du_clock_rollover_delta(int32_t diff, int32_t max_slot_diff);
+int32_t srsran_ran_zig_du_clock_skipped_subframes(int32_t diff_slots, uint32_t slots_per_subframe);
+int32_t srsran_ran_zig_mac_test_mode_cell_index(uint32_t rnti, uint32_t rnti_start, uint32_t nof_ues);
+
 /* M11 P7 remaining self-developed module helpers. */
 uint32_t srsran_ran_zig_p7_factory_enabled(void);
 uint32_t srsran_ran_zig_p7_anchor(void);

@@ -40,15 +40,20 @@ slot_point_extended get_init_slot_tx_ext(slot_point sl_tx, slot_point_extended m
 {
   static const int    max_slot_diff = sl_tx.nof_slots_per_hyper_system_frame() / 2;
   slot_point_extended curr_count{sl_tx, master_sl_tx.hyper_sfn()};
-  int                 diff = curr_count - master_sl_tx;
+  int diff = curr_count - master_sl_tx;
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((diff < -max_slot_diff) ? 1 : 0)) != 0) {
+  const int32_t rollover_delta = srsran_ran_zig_du_clock_rollover_delta(diff, max_slot_diff);
+  if (rollover_delta > 0) {
 #else
   if (diff < -max_slot_diff) {
 #endif
     // This new cell is a bit ahead of the master cell and there was SFN rollover.
     curr_count += sl_tx.nof_slots_per_hyper_system_frame();
+#ifdef SRSRAN_USE_ZIG_RAN
+  } else if (rollover_delta < 0) {
+#else
   } else if (diff > max_slot_diff) {
+#endif
     // This new cell is a bit behind the master cell and there was SFN rollover.
     curr_count -= sl_tx.nof_slots_per_hyper_system_frame();
   }
@@ -233,8 +238,13 @@ private:
     }
 
     // Compute the number of skipped subframes.
+#ifdef SRSRAN_USE_ZIG_RAN
+    const int nof_skipped = srsran_ran_zig_du_clock_skipped_subframes(
+        static_cast<int>(cell_sl_counter - unpack_slot_ext(cur_master_state)), sl_tx.nof_slots_per_subframe());
+#else
     int nof_skipped =
         (cell_sl_counter - unpack_slot_ext(cur_master_state)) / static_cast<int>(sl_tx.nof_slots_per_subframe());
+#endif
 
     // If nof_skipped > 0, this is the cell responsible for ticking.
     if (nof_skipped <= 0) {

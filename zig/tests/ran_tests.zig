@@ -1663,3 +1663,17 @@ test "M14 P28 SRS bandwidth/frequency-shift and RA CFRA helpers" {
     try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_ra_cfra_nof_preambles(4, 4));
     try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_ra_cfra_nof_preambles(2, 4));
 }
+
+test "M14 P29 DU clock rollover and MAC test-mode index helpers" {
+    try std.testing.expectEqual(@as(i32, 1), ran.srsran_ran_zig_du_clock_rollover_delta(-100, 50));
+    try std.testing.expectEqual(@as(i32, -1), ran.srsran_ran_zig_du_clock_rollover_delta(100, 50));
+    try std.testing.expectEqual(@as(i32, 0), ran.srsran_ran_zig_du_clock_rollover_delta(50, 50));
+    try std.testing.expectEqual(@as(i32, 0), ran.srsran_ran_zig_du_clock_rollover_delta(-50, 50));
+    try std.testing.expectEqual(@as(i32, 5), ran.srsran_ran_zig_du_clock_skipped_subframes(10, 2));
+    try std.testing.expectEqual(@as(i32, -5), ran.srsran_ran_zig_du_clock_skipped_subframes(-10, 2));
+    try std.testing.expectEqual(@as(i32, 0), ran.srsran_ran_zig_du_clock_skipped_subframes(10, 0));
+    try std.testing.expectEqual(@as(i32, 0), ran.srsran_ran_zig_mac_test_mode_cell_index(0x4600, 0x4600, 10));
+    try std.testing.expectEqual(@as(i32, 3), ran.srsran_ran_zig_mac_test_mode_cell_index(0x4625, 0x4600, 10));
+    try std.testing.expectEqual(@as(i32, -1), ran.srsran_ran_zig_mac_test_mode_cell_index(0x45ff, 0x4600, 10));
+    try std.testing.expectEqual(@as(i32, -1), ran.srsran_ran_zig_mac_test_mode_cell_index(0x4600, 0x4600, 0));
+}
