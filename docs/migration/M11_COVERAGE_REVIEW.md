@@ -298,3 +298,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.33 M12 P18 OFH 收口审计（`556fa8a`）
 
 - 66 个 `lib/ofh/**/*.cpp` 全部分类：29 `zig_real_logic` + 6 `zig_generic_routed_simd_boundary` + 7 `posix_or_dpdk_transport_boundary` + 1 `error_stub_boundary` + 23 `thin_orchestration_or_factory`；`unmigrated_real_logic=0`；`M12_OFH_CLOSURE.json` 8/8 checks；Zig 317/317、M11 307/307、fallback 153/153、直接 gNB `fbeda058...`、ZeroMQ 52.8 Mbps/crc=OK 12198；证据 `results_zmq/m11_p18/`。
+
+### 4.34 M13 P19 全仓真实逻辑进度基线与批次门禁自动化（`acd54f9`）
+
+- 全仓 1095 个 `.cpp` 分类基线 4/4 checks，新增统一 gate 与 finalize 工具；`M13_REPO_PROGRESS_BASELINE.json` 4/4 checks。

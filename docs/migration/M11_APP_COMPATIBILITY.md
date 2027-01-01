@@ -138,3 +138,5 @@
 - P17（`262a30d`）：OFH AVX2/AVX512/NEON BFP/none 压缩入口在 Zig OFH 下统一路由到 Zig-backed generic 实现，原 SIMD 实现保留为 `ENABLE_ZIG_OFH=OFF` fallback；`M11_P17_OFH_SIMD_BOUNDARY_AUDIT.json` 5/5 checks，compression/integration CTest Zig ON/fallback 各 5/5。
 
 - P18（`556fa8a`）：OFH 66 个 `.cpp` 收口分类完成，未迁移真实逻辑 0；分类清单 `docs/migration/M12_OFH_CLOSURE.json`，8/8 checks；证据 `results_zmq/m11_p18/`。
+
+- P19（`acd54f9`）：全仓 1095 个 `.cpp` 分类基线 4/4 checks，新增统一 gate 与 finalize 工具；`M13_REPO_PROGRESS_BASELINE.json` 4/4 checks。

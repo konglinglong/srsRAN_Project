@@ -1793,3 +1793,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 fbeda058eafe46373a462b6504bdd85be4a4a681111cecd49021b5a465ad9453
    Config matrix 32/32; aarch64 cross/native restore exit 0; ZeroMQ TCP 52.8 Mbps/crc=OK 12198 KO 0
    B210 policy: intermediate OFH closure, no dual B210 long stability rerun
+
+107. Slice acd54f9 (M13 P19 全仓真实逻辑进度基线与批次门禁自动化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 317/317; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m13_repo_progress.py --verify: OK checks=4/4
+   Direct gnb: 1060 objects/192 archives; sha256 0ada9fe41c15549ac0f5d01678bbe83671e78b85dccf251e1ca7931a002a2777
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 51.1 Mbps; crc=OK 12027 crc=KO 0

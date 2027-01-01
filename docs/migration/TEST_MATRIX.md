@@ -88,3 +88,4 @@
 - M12 P17：OFH SIMD 压缩路径收口决策与 Zig generic 路由（`262a30d`），`M11_P17_OFH_SIMD_BOUNDARY_AUDIT.json` 5/5 checks、Zig 317/317、compression/integration CTest Zig ON/fallback 各 5/5、直接 gNB `bc6ded98...`、ZeroMQ 56.2 Mbps/crc=OK 12684。
 
 - M12 P18：OFH 收口审计（`556fa8a`），`M12_OFH_CLOSURE.json` 8/8 checks（66 文件：29 real / 6 SIMD routed / 7 transport / 1 error stub / 23 thin orchestration；unmigrated_real_logic=0）、Zig 317/317、M11 307/307、fallback 153/153、直接 gNB `fbeda058...`、ZeroMQ 52.8 Mbps/crc=OK 12198；证据 `results_zmq/m11_p18/`。
+- M13 P19 全仓真实逻辑进度基线与批次门禁自动化（`acd54f9`），`M13_REPO_PROGRESS_BASELINE.json` 4/4 checks、Zig 317/317、直接 gNB `0ada9fe4...`、ZeroMQ 51.1 Mbps/crc=OK 12027；证据 `results_zmq/m11_p19/`。
