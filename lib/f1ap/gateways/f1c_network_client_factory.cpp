@@ -21,6 +21,7 @@
  */
 
 #include "srsran/f1ap/gateways/f1c_network_client_factory.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -48,7 +49,8 @@ public:
   bool on_new_sdu(byte_buffer sdu) override
   {
     // Unpack F1AP PDU.
-    asn1::cbit_ref bref(sdu);
+    asn1::zig_codec_scope zig_codec_guard;
+    asn1::cbit_ref         bref(sdu);
     f1ap_message   msg;
 #ifdef SRSRAN_USE_ZIG_RAN
     if (srsran_ran_zig_p7_bool_identity(static_cast<double>((msg.pdu.unpack(bref) != asn1::SRSASN_SUCCESS) ? 1 : 0)) != 0) {
@@ -90,8 +92,9 @@ public:
   void on_new_message(const f1ap_message& msg) override
   {
     // pack F1AP PDU into SCTP SDU.
-    byte_buffer   tx_sdu{byte_buffer::fallback_allocation_tag{}};
-    asn1::bit_ref bref(tx_sdu);
+    asn1::zig_codec_scope zig_codec_guard;
+    byte_buffer           tx_sdu{byte_buffer::fallback_allocation_tag{}};
+    asn1::bit_ref         bref(tx_sdu);
     if (msg.pdu.pack(bref) != asn1::SRSASN_SUCCESS) {
       logger.error("Failed to pack F1AP PDU");
       return;

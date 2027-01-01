@@ -20,6 +20,7 @@
  *
  */
 
+#include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/asn1/f1ap/f1ap.h"
 #include "srsran/asn1/f1ap/f1ap_pdu_contents.h"
@@ -60,7 +61,8 @@ protected:
 #else
   std::unique_ptr<dlt_pcap> pcap_writer = create_null_dlt_pcap();
 #endif
-  srslog::basic_logger& test_logger = srslog::fetch_basic_logger("TEST");
+  asn1::zig_codec_scope  zig_codec_guard;
+  srslog::basic_logger&  test_logger = srslog::fetch_basic_logger("TEST");
 };
 
 // initiating message F1SetupRequest
