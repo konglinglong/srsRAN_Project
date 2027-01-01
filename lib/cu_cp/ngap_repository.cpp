@@ -63,7 +63,7 @@ ngap_interface* ngap_repository::add_ngap(amf_index_t amf_index, const cu_cp_con
                                                             *cfg.cu_cp.services.cu_cp_executor);
 
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ngap_entity == nullptr) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_cu_cp_ptr_missing(ngap_entity != nullptr ? 1 : 0) != 0) {
 #else
   if (ngap_entity == nullptr) {
 #endif
@@ -79,7 +79,11 @@ ngap_interface* ngap_repository::add_ngap(amf_index_t amf_index, const cu_cp_con
 void ngap_repository::update_plmn_lookup(amf_index_t amf_index)
 {
   auto ngap = ngap_db.find(amf_index);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_map_entry_missing(ngap != ngap_db.end() ? 1 : 0) != 0) {
+#else
   if (ngap == ngap_db.end()) {
+#endif
     logger.error("NGAP not found for AMF index {}", fmt::underlying(amf_index));
     return;
   }
@@ -92,7 +96,12 @@ void ngap_repository::update_plmn_lookup(amf_index_t amf_index)
 
 ngap_interface* ngap_repository::find_ngap(const plmn_identity& plmn)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_map_entry_missing(
+          plmn_to_amf_index.find(plmn) != plmn_to_amf_index.end() ? 1 : 0) != 0) {
+#else
   if (plmn_to_amf_index.find(plmn) == plmn_to_amf_index.end()) {
+#endif
     return nullptr;
   }
 
@@ -101,7 +110,11 @@ ngap_interface* ngap_repository::find_ngap(const plmn_identity& plmn)
 
 ngap_interface* ngap_repository::find_ngap(const amf_index_t& amf_index)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_map_entry_missing(ngap_db.find(amf_index) != ngap_db.end() ? 1 : 0) != 0) {
+#else
   if (ngap_db.find(amf_index) == ngap_db.end()) {
+#endif
     return nullptr;
   }
 
@@ -119,7 +132,11 @@ std::map<amf_index_t, ngap_interface*> ngap_repository::get_ngaps()
 
 std::vector<ngap_info> ngap_repository::handle_ngap_metrics_report_request() const
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_flag_false(cfg.cu_cp.metrics.layers_cfg.enable_ngap ? 1 : 0) != 0) {
+#else
   if (!cfg.cu_cp.metrics.layers_cfg.enable_ngap) {
+#endif
     return {};
   }
   std::vector<ngap_info> ngap_reports;

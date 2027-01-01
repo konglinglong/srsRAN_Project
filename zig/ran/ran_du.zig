@@ -547,6 +547,73 @@ pub export fn srsran_ran_zig_cu_cp_map_entry_missing(entry_exists: c_int) callco
     return if (entry_exists == 0) 1 else 0;
 }
 
+pub export fn srsran_ran_zig_cu_cp_flag_false(flag: c_int) callconv(.c) u32 {
+    return if (flag == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_flag_true(flag: c_int) callconv(.c) u32 {
+    return if (flag != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_invalid_index(index: u32, invalid_index: u32) callconv(.c) u32 {
+    return if (index == invalid_index) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_optional_present(present: c_int) callconv(.c) u32 {
+    return if (present != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_optional_id_valid(present: c_int, id: u64, invalid_id: u64) callconv(.c) u32 {
+    return if (present != 0 and id != invalid_id) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_conn_accept(stopped: c_int, count: u32, max_count: u32) callconv(.c) u32 {
+    if (stopped != 0) return 1;
+    if (count >= max_count) return 2;
+    return 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_conn_close_needed(stopped: c_int, empty_count: u32) callconv(.c) u32 {
+    return if (stopped != 0 and empty_count == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_metrics_enabled(notifier_present: c_int, period_nonzero: c_int) callconv(.c) u32 {
+    return if (notifier_present != 0 and period_nonzero != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_metrics_registry_present(present: c_int) callconv(.c) u32 {
+    return if (present != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_list_empty(count: u32) callconv(.c) u32 {
+    return if (count == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_cu_up_selection_better(
+    nof_ues: u32,
+    current_min: u32,
+    has_selected: c_int,
+) callconv(.c) u32 {
+    return if (has_selected == 0 or nof_ues < current_min) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_mobility_ho_precheck(
+    ue_found: c_int,
+    reconfig_disabled: c_int,
+    neighbor_invalid: c_int,
+    target_du_invalid: c_int,
+) callconv(.c) u32 {
+    if (ue_found == 0) return 1;
+    if (reconfig_disabled != 0) return 2;
+    if (neighbor_invalid != 0) return 3;
+    if (target_du_invalid != 0) return 4;
+    return 0;
+}
+
+pub export fn srsran_ran_zig_cu_cp_security_select_ok(selected: c_int) callconv(.c) u32 {
+    return if (selected != 0) 1 else 0;
+}
+
 pub export fn srsran_ran_zig_mac_metrics_report_offset(last_sl_count: u64, period_slots: u32) callconv(.c) u32 {
     if (period_slots == 0) return 0;
     const period: u64 = period_slots;

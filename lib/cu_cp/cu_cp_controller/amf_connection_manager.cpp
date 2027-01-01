@@ -64,7 +64,7 @@ void amf_connection_manager::connect_to_amf(std::promise<bool>* completion_signa
 
         // Signal through the promise the result of the connection setup.
 #ifdef SRSRAN_USE_ZIG_RAN
-        if (srsran_ran_zig_p7_bool_identity(static_cast<double>((p != nullptr) ? 1 : 0)) != 0) {
+        if (srsran_ran_zig_cu_cp_ptr_present(p != nullptr ? 1 : 0) != 0) {
 #else
         if (p != nullptr) {
 #endif
@@ -77,7 +77,12 @@ void amf_connection_manager::connect_to_amf(std::promise<bool>* completion_signa
 
 async_task<void> amf_connection_manager::disconnect_amf()
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_list_empty(static_cast<uint32_t>(ngaps.get_ngaps().size())) != 0 or
+      srsran_ran_zig_cu_cp_list_empty(static_cast<uint32_t>(amfs_connected.size())) != 0) {
+#else
   if (ngaps.get_ngaps().empty() or amfs_connected.empty()) {
+#endif
     return launch_async([](coro_context<async_task<void>>& ctx) {
       CORO_BEGIN(ctx);
       CORO_RETURN();
@@ -129,7 +134,11 @@ void amf_connection_manager::reconnect_to_amf(amf_index_t               amf_inde
 
 void amf_connection_manager::stop()
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_flag_true(stopped ? 1 : 0) != 0) {
+#else
   if (stopped) {
+#endif
     return;
   }
 
@@ -167,7 +176,12 @@ void amf_connection_manager::stop()
 bool amf_connection_manager::is_amf_connected(plmn_identity plmn) const
 {
   amf_index_t amf_index = plmn_to_amf_index(plmn);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_invalid_index(
+          static_cast<uint32_t>(amf_index), static_cast<uint32_t>(amf_index_t::invalid)) != 0) {
+#else
   if (amf_index == amf_index_t::invalid) {
+#endif
     return false;
   }
 

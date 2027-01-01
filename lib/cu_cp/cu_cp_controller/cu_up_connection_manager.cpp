@@ -58,7 +58,7 @@ public:
   void disconnect()
   {
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not connected()) ? 1 : 0)) != 0) {
+    if (srsran_ran_zig_cu_cp_flag_false(connected() ? 1 : 0) != 0) {
 #else
     if (not connected()) {
 #endif
@@ -148,6 +148,16 @@ cu_up_connection_manager::handle_new_cu_up_connection(std::unique_ptr<e1ap_messa
 {
   // Note: This function may be called from a different execution context than the CU-CP.
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  const uint32_t accept_action = srsran_ran_zig_cu_cp_conn_accept(
+      stopped.load(std::memory_order_acquire) ? 1 : 0, cu_up_count.load(std::memory_order_acquire), max_nof_cu_ups);
+  if (accept_action != 0) {
+    if (accept_action == 2) {
+      logger.warning("Rejecting new CU-UP connection. Cause: Maximum number of CU-UPs {} reached.", max_nof_cu_ups);
+    }
+    return nullptr;
+  }
+#else
   if (stopped.load(std::memory_order_acquire)) {
     // CU-CP is in the process of being stopped.
     return nullptr;
@@ -158,6 +168,7 @@ cu_up_connection_manager::handle_new_cu_up_connection(std::unique_ptr<e1ap_messa
     logger.warning("Rejecting new CU-UP connection. Cause: Maximum number of CU-UPs {} reached.", max_nof_cu_ups);
     return nullptr;
   }
+#endif
 
   // We create a "detached" notifier, that has no associated CU-UP processor yet.
   auto shared_ctxt     = std::make_shared<shared_cu_up_connection_context>(*this);
@@ -167,7 +178,12 @@ cu_up_connection_manager::handle_new_cu_up_connection(std::unique_ptr<e1ap_messa
   while (not cu_cp_exec.execute([this, shared_ctxt, sender_notifier = std::move(e1ap_tx_pdu_notifier)]() mutable {
     // Create a new CU-UP processor.
     cu_up_index_t cu_up_index = cu_ups.add_cu_up(std::move(sender_notifier));
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_invalid_index(
+            static_cast<uint32_t>(cu_up_index), static_cast<uint32_t>(cu_up_index_t::invalid)) != 0) {
+#else
     if (cu_up_index == cu_up_index_t::invalid) {
+#endif
       logger.warning("Rejecting new CU-UP TNL connection. Cause: Failed to create a new CU-UP.");
       return;
     }
@@ -207,7 +223,12 @@ void cu_up_connection_manager::handle_e1_gw_connection_closed(cu_up_index_t cu_u
     cu_up_connections.erase(cu_up_idx);
 
     // Flag that all CU-UPs got removed.
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_conn_close_needed(
+            stopped ? 1 : 0, static_cast<uint32_t>(cu_up_connections.size())) != 0) {
+#else
     if (stopped and cu_up_connections.empty()) {
+#endif
       std::unique_lock<std::mutex> lock(stop_mutex);
       stop_completed = true;
       stop_cvar.notify_one();

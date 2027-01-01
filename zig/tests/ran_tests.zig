@@ -1902,3 +1902,36 @@ test "M15 P39 CU-CP routine and mobility helpers" {
     try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_map_entry_missing(0));
     try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_map_entry_missing(1));
 }
+
+test "M15 P40 CU-CP controller/processor/repository/security helpers" {
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_flag_false(0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_flag_false(1));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_flag_true(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_flag_true(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_invalid_index(0xffff, 0xffff));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_invalid_index(1, 0xffff));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_optional_present(1));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_optional_id_valid(1, 5, 0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_optional_id_valid(1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_optional_id_valid(0, 5, 0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_conn_accept(1, 0, 2));
+    try std.testing.expectEqual(@as(u32, 2), ran.srsran_ran_zig_cu_cp_conn_accept(0, 2, 2));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_conn_accept(0, 1, 2));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_conn_close_needed(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_conn_close_needed(1, 1));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_metrics_enabled(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_metrics_enabled(1, 0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_metrics_registry_present(1));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_list_empty(0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_list_empty(2));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_cu_up_selection_better(0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_cu_up_selection_better(1, 2, 1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_cu_up_selection_better(3, 2, 1));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_mobility_ho_precheck(0, 0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 2), ran.srsran_ran_zig_cu_cp_mobility_ho_precheck(1, 1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 3), ran.srsran_ran_zig_cu_cp_mobility_ho_precheck(1, 0, 1, 0));
+    try std.testing.expectEqual(@as(u32, 4), ran.srsran_ran_zig_cu_cp_mobility_ho_precheck(1, 0, 0, 1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_mobility_ho_precheck(1, 0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_security_select_ok(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_security_select_ok(0));
+}

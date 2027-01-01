@@ -48,7 +48,8 @@ void mobility_manager::trigger_handover(pci_t source_pci, rnti_t rnti, pci_t tar
 {
   ue_index_t ue_index = ue_mng.get_ue_index(source_pci, rnti);
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue_index == ue_index_t::invalid) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_cu_cp_invalid_index(
+          static_cast<uint32_t>(ue_index), static_cast<uint32_t>(ue_index_t::invalid)) != 0) {
 #else
   if (ue_index == ue_index_t::invalid) {
 #endif
@@ -77,16 +78,29 @@ void mobility_manager::handle_handover(ue_index_t       ue_index,
 {
   // Find the UE context.
   cu_cp_ue* u = ue_mng.find_du_ue(ue_index);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_ptr_missing(u != nullptr ? 1 : 0) != 0) {
+#else
   if (u == nullptr) {
+#endif
     logger.error("ue={}: Couldn't find UE", ue_index);
     return;
   }
   cu_cp_ue_context& ue_ctxt = u->get_ue_context();
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_flag_true(ue_ctxt.reconfiguration_disabled ? 1 : 0) != 0) {
+#else
   if (ue_ctxt.reconfiguration_disabled) {
+#endif
     logger.debug("ue={}: MeasurementReport ignored. Cause: UE cannot be reconfigured", ue_index);
     return;
   }
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_invalid_index(
+          static_cast<uint32_t>(neighbor_pci), static_cast<uint32_t>(INVALID_PCI)) != 0) {
+#else
   if (neighbor_pci == INVALID_PCI) {
+#endif
     logger.error("ue={}: Ignoring Handover Request. Cause: Invalid target PCI {} received", ue_index, neighbor_pci);
     return;
   }
@@ -139,7 +153,11 @@ void mobility_manager::handle_intra_cu_handover(ue_index_t source_ue_index,
   request.target_du_index                 = target_du_index;
 
   cu_cp_ue* u = ue_mng.find_du_ue(source_ue_index);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_ptr_missing(u != nullptr ? 1 : 0) != 0) {
+#else
   if (u == nullptr) {
+#endif
     logger.error("ue={}: Couldn't find UE", source_ue_index);
     return;
   }
@@ -159,7 +177,11 @@ void mobility_manager::handle_inter_cu_handover(ue_index_t       source_ue_index
                                                 nr_cell_identity target_nci)
 {
   cu_cp_ue* u = ue_mng.find_du_ue(source_ue_index);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_ptr_missing(u != nullptr ? 1 : 0) != 0) {
+#else
   if (u == nullptr) {
+#endif
     logger.error("ue={}: Couldn't find UE", source_ue_index);
     return;
   }
@@ -185,7 +207,11 @@ void mobility_manager::handle_inter_cu_handover(ue_index_t       source_ue_index
   cu_cp_ue_context& ue_ctxt = u->get_ue_context();
 
   auto* ngap = ngap_db.find_ngap(ue_ctxt.plmn);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_ptr_missing(ngap != nullptr ? 1 : 0) != 0) {
+#else
   if (ngap == nullptr) {
+#endif
     logger.error("ue={}: Couldn't find NGAP", source_ue_index);
     return;
   }

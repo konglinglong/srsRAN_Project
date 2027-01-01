@@ -1153,6 +1153,24 @@ uint32_t srsran_ran_zig_cu_cp_security_context_ready(int initialized);
 uint32_t srsran_ran_zig_cu_cp_cu_up_index_valid(uint32_t index, uint32_t invalid_index);
 uint32_t srsran_ran_zig_cu_cp_map_entry_missing(int entry_exists);
 
+/* M15 P40 CU-CP controller/processor/repository/security helpers. */
+uint32_t srsran_ran_zig_cu_cp_flag_false(int flag);
+uint32_t srsran_ran_zig_cu_cp_flag_true(int flag);
+uint32_t srsran_ran_zig_cu_cp_invalid_index(uint32_t index, uint32_t invalid_index);
+uint32_t srsran_ran_zig_cu_cp_optional_present(int present);
+uint32_t srsran_ran_zig_cu_cp_optional_id_valid(int present, uint64_t id, uint64_t invalid_id);
+uint32_t srsran_ran_zig_cu_cp_conn_accept(int stopped, uint32_t count, uint32_t max_count);
+uint32_t srsran_ran_zig_cu_cp_conn_close_needed(int stopped, uint32_t empty_count);
+uint32_t srsran_ran_zig_cu_cp_metrics_enabled(int notifier_present, int period_nonzero);
+uint32_t srsran_ran_zig_cu_cp_metrics_registry_present(int present);
+uint32_t srsran_ran_zig_cu_cp_list_empty(uint32_t count);
+uint32_t srsran_ran_zig_cu_cp_cu_up_selection_better(uint32_t nof_ues, uint32_t current_min, int has_selected);
+uint32_t srsran_ran_zig_cu_cp_mobility_ho_precheck(int ue_found,
+                                                   int reconfig_disabled,
+                                                   int neighbor_invalid,
+                                                   int target_du_invalid);
+uint32_t srsran_ran_zig_cu_cp_security_select_ok(int selected);
+
 /* M11 P7 remaining self-developed module helpers. */
 uint32_t srsran_ran_zig_p7_factory_enabled(void);
 uint32_t srsran_ran_zig_p7_anchor(void);

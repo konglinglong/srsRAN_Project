@@ -193,7 +193,7 @@ size_t up_resource_manager::get_nof_qos_flows(pdu_session_id_t psi) const
 
   // Look up specified session
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!has_pdu_session(psi)) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_cu_cp_flag_false(has_pdu_session(psi) ? 1 : 0) != 0) {
 #else
   if (!has_pdu_session(psi)) {
 #endif

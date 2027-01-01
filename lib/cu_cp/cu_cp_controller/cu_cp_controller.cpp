@@ -53,7 +53,7 @@ void cu_cp_controller::stop()
   {
     std::lock_guard<std::mutex> lock(mutex);
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not running) ? 1 : 0)) != 0) {
+    if (srsran_ran_zig_cu_cp_flag_false(running ? 1 : 0) != 0) {
 #else
     if (not running) {
 #endif
@@ -89,11 +89,19 @@ bool cu_cp_controller::handle_du_setup_request(du_index_t du_idx, const std::set
 
 bool cu_cp_controller::request_ue_setup() const
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_list_empty(static_cast<uint32_t>(amf_mng.nof_amfs())) != 0) {
+#else
   if (amf_mng.nof_amfs() == 0) {
+#endif
     return false;
   }
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_list_empty(static_cast<uint32_t>(cu_up_mng.nof_cu_ups())) != 0) {
+#else
   if (cu_up_mng.nof_cu_ups() == 0) {
+#endif
     return false;
   }
 

@@ -38,7 +38,8 @@ cu_up_index_t cu_up_processor_repository::add_cu_up(std::unique_ptr<e1ap_message
 {
   cu_up_index_t cu_up_index = allocate_cu_up_index();
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((cu_up_index == cu_up_index_t::invalid) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_cu_cp_invalid_index(
+          static_cast<uint32_t>(cu_up_index), static_cast<uint32_t>(cu_up_index_t::invalid)) != 0) {
 #else
   if (cu_up_index == cu_up_index_t::invalid) {
 #endif
@@ -74,7 +75,11 @@ cu_up_index_t cu_up_processor_repository::allocate_cu_up_index()
        cu_up_index_int < cfg.cu_cp.admission.max_nof_cu_ups;
        cu_up_index_int++) {
     cu_up_index_t cu_up_index = uint_to_cu_up_index(cu_up_index_int);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_map_entry_missing(cu_up_db.find(cu_up_index) != cu_up_db.end() ? 1 : 0) != 0) {
+#else
     if (cu_up_db.find(cu_up_index) == cu_up_db.end()) {
+#endif
       return cu_up_index;
     }
   }
@@ -90,7 +95,11 @@ async_task<void> cu_up_processor_repository::remove_cu_up(cu_up_index_t cu_up_in
     CORO_BEGIN(ctx);
 
     // Remove CU-UP
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_map_entry_missing(cu_up_db.find(cu_up_index) != cu_up_db.end() ? 1 : 0) != 0) {
+#else
     if (cu_up_db.find(cu_up_index) == cu_up_db.end()) {
+#endif
       logger.debug("Remove CU-UP called for non-existent cu_up_index={}", cu_up_index);
       CORO_EARLY_RETURN();
     }
@@ -116,7 +125,11 @@ cu_up_processor_e1ap_interface& cu_up_processor_repository::get_cu_up(cu_up_inde
 cu_up_processor* cu_up_processor_repository::find_cu_up_processor(cu_up_index_t cu_up_index)
 {
   srsran_assert(cu_up_index != cu_up_index_t::invalid, "Invalid cu_up_index={}", cu_up_index);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_map_entry_missing(cu_up_db.find(cu_up_index) != cu_up_db.end() ? 1 : 0) != 0) {
+#else
   if (cu_up_db.find(cu_up_index) == cu_up_db.end()) {
+#endif
     return nullptr;
   }
   return cu_up_db.at(cu_up_index).processor.get();
@@ -124,7 +137,11 @@ cu_up_processor* cu_up_processor_repository::find_cu_up_processor(cu_up_index_t 
 
 cu_up_index_t cu_up_processor_repository::select_cu_up()
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_list_empty(static_cast<uint32_t>(cu_up_db.size())) != 0) {
+#else
   if (cu_up_db.empty()) {
+#endif
     return cu_up_index_t::invalid;
   }
 
@@ -132,9 +149,14 @@ cu_up_index_t cu_up_processor_repository::select_cu_up()
   unsigned      min_nof_ues    = 0;
   cu_up_index_t selected_cu_up = cu_up_index_t::invalid;
   for (const auto& [cu_up_idx, cu_up] : cu_up_db) {
-    if (cu_up.processor->get_e1ap_statistics_handler().get_nof_ues() < min_nof_ues ||
-        selected_cu_up == cu_up_index_t::invalid) {
-      min_nof_ues    = cu_up.processor->get_e1ap_statistics_handler().get_nof_ues();
+    const unsigned nof_ues = cu_up.processor->get_e1ap_statistics_handler().get_nof_ues();
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_cu_up_selection_better(
+            nof_ues, min_nof_ues, selected_cu_up != cu_up_index_t::invalid ? 1 : 0) != 0) {
+#else
+    if (nof_ues < min_nof_ues || selected_cu_up == cu_up_index_t::invalid) {
+#endif
+      min_nof_ues    = nof_ues;
       selected_cu_up = cu_up_idx;
     }
   }

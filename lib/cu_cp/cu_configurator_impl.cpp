@@ -35,7 +35,7 @@ ue_index_t cu_configurator_impl::get_ue_index(const amf_ue_id_t&         amf_ue_
 {
   auto* ngap = ngap_db.find_ngap(guami.plmn);
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ngap == nullptr) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_cu_cp_ptr_missing(ngap != nullptr ? 1 : 0) != 0) {
 #else
   if (ngap == nullptr) {
 #endif
@@ -79,12 +79,20 @@ cu_configurator_impl::trigger_handover(const du_index_t&                      so
                                        const cu_cp_intra_cu_handover_request& handover_req)
 {
   cu_cp_ue* u = ue_mng.find_du_ue(handover_req.source_ue_index);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_ptr_missing(u != nullptr ? 1 : 0) != 0) {
+#else
   if (not u) {
+#endif
     return return_handover_response(false);
   }
 
   cu_cp_ue_context& ue_ctxt = u->get_ue_context();
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_flag_true(ue_ctxt.reconfiguration_disabled ? 1 : 0) != 0) {
+#else
   if (ue_ctxt.reconfiguration_disabled) {
+#endif
     return return_handover_response(false);
   }
 

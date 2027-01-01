@@ -70,7 +70,7 @@ metrics_handler_impl::create_periodic_report_session(const periodic_metric_repor
     void stop() override
     {
 #ifdef SRSRAN_USE_ZIG_RAN
-      if (srsran_ran_zig_p7_bool_identity(static_cast<double>((handler != nullptr) ? 1 : 0)) != 0) {
+      if (srsran_ran_zig_cu_cp_ptr_present(handler != nullptr ? 1 : 0) != 0) {
 #else
       if (handler != nullptr) {
 #endif
@@ -125,7 +125,11 @@ unsigned metrics_handler_impl::create_periodic_session(const periodic_metric_rep
   unsigned session_id;
   {
     std::lock_guard<std::mutex> lock(mutex);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_list_empty(static_cast<uint32_t>(free_list.size())) != 0) {
+#else
     if (free_list.empty()) {
+#endif
       sessions.emplace_back();
       sessions.back().timer = timers.create_unique_timer(cu_cp_exec);
       session_id            = sessions.size() - 1;

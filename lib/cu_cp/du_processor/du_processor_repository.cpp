@@ -47,7 +47,8 @@ du_index_t du_processor_repository::add_du(std::unique_ptr<f1ap_message_notifier
 {
   du_index_t du_index = get_next_du_index();
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((du_index == du_index_t::invalid) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_cu_cp_invalid_index(
+          static_cast<uint32_t>(du_index), static_cast<uint32_t>(du_index_t::invalid)) != 0) {
 #else
   if (du_index == du_index_t::invalid) {
 #endif
@@ -89,7 +90,11 @@ async_task<void> du_processor_repository::remove_du(du_index_t du_index)
     CORO_BEGIN(ctx);
 
     // Remove DU
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_map_entry_missing(du_db.find(du_index) != du_db.end() ? 1 : 0) != 0) {
+#else
     if (du_db.find(du_index) == du_db.end()) {
+#endif
       logger.warning("Remove DU called for inexistent du_index={}", du_index);
       return;
     }
@@ -110,7 +115,11 @@ du_index_t du_processor_repository::get_next_du_index()
   for (unsigned du_idx_int = du_index_to_uint(du_index_t::min); du_idx_int < cfg.cu_cp.admission.max_nof_dus;
        du_idx_int++) {
     du_index_t du_idx = uint_to_du_index(du_idx_int);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_map_entry_missing(du_db.find(du_idx) != du_db.end() ? 1 : 0) != 0) {
+#else
     if (du_db.find(du_idx) == du_db.end()) {
+#endif
       return du_idx;
     }
   }

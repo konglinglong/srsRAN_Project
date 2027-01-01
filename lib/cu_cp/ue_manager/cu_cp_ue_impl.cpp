@@ -46,7 +46,8 @@ cu_cp_ue::cu_cp_ue(ue_index_t                     ue_index_,
   rrc_ue_cu_cp_ev_notifier(ue_index)
 {
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((du_id_.has_value() && du_id_.value() != gnb_du_id_t::invalid) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_cu_cp_optional_id_valid(
+          du_id_.has_value() ? 1 : 0, gnb_du_id_to_int(*du_id_), gnb_du_id_to_int(gnb_du_id_t::invalid)) != 0) {
 #else
   if (du_id_.has_value() && du_id_.value() != gnb_du_id_t::invalid) {
 #endif

@@ -57,7 +57,7 @@ public:
   void disconnect()
   {
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not connected()) ? 1 : 0)) != 0) {
+    if (srsran_ran_zig_cu_cp_flag_false(connected() ? 1 : 0) != 0) {
 #else
     if (not connected()) {
 #endif
@@ -146,6 +146,19 @@ du_connection_manager::handle_new_du_connection(std::unique_ptr<f1ap_message_not
 {
   // Note: This function may be called from a different execution context than the CU-CP.
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  const uint32_t accept_action = srsran_ran_zig_cu_cp_conn_accept(
+      stopped.load(std::memory_order_acquire) ? 1 : 0, du_count.load(std::memory_order_acquire), max_nof_dus);
+  if (accept_action != 0) {
+    if (accept_action == 2) {
+      logger.warning("Rejecting new DU connection. Cause: Maximum number of DUs connected ({})", max_nof_dus);
+      fmt::print("DU connection failed. Cause: Maximum number of DUs connected ({}). To increase the number of allowed "
+                 "DUs change the \"--max_nof_dus\" in the CU-CP configuration\n",
+                 max_nof_dus);
+    }
+    return nullptr;
+  }
+#else
   if (stopped.load(std::memory_order_acquire)) {
     // CU-CP is in the process of being stopped.
     return nullptr;
@@ -159,6 +172,7 @@ du_connection_manager::handle_new_du_connection(std::unique_ptr<f1ap_message_not
                max_nof_dus);
     return nullptr;
   }
+#endif
 
   // We create a "detached" notifier, that has no associated DU processor yet.
   auto shared_ctxt     = std::make_shared<shared_du_connection_context>(*this);
@@ -168,7 +182,12 @@ du_connection_manager::handle_new_du_connection(std::unique_ptr<f1ap_message_not
   while (not cu_cp_exec.execute([this, shared_ctxt, sender_notifier = std::move(f1ap_tx_pdu_notifier)]() mutable {
     // Create a new DU processor.
     du_index_t du_index = dus.add_du(std::move(sender_notifier));
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_invalid_index(
+            static_cast<uint32_t>(du_index), static_cast<uint32_t>(du_index_t::invalid)) != 0) {
+#else
     if (du_index == du_index_t::invalid) {
+#endif
       logger.warning("Rejecting new DU connection. Cause: Failed to create a new DU");
       return;
     }
@@ -208,7 +227,12 @@ void du_connection_manager::handle_f1c_gw_connection_closed(du_index_t du_idx)
     du_connections.erase(du_idx);
 
     // Flag that all DUs got removed.
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_conn_close_needed(
+            stopped ? 1 : 0, static_cast<uint32_t>(du_connections.size())) != 0) {
+#else
     if (stopped and du_connections.empty()) {
+#endif
       std::unique_lock<std::mutex> lock(stop_mutex);
       stop_completed = true;
       stop_cvar.notify_one();

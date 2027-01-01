@@ -67,7 +67,8 @@ bool ue_security_manager::init_security_context(const security::security_context
   logger.debug("Integrity protection algorithms supported list: {}", sec_context.supported_int_algos);
   logger.debug("Ciphering algorithms preference list: {}", sec_context.supported_enc_algos);
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not sec_context.select_algorithms(cfg.int_algo_pref_list, cfg.enc_algo_pref_list)) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_cu_cp_security_select_ok(
+          sec_context.select_algorithms(cfg.int_algo_pref_list, cfg.enc_algo_pref_list) ? 1 : 0) == 0) {
 #else
   if (not sec_context.select_algorithms(cfg.int_algo_pref_list, cfg.enc_algo_pref_list)) {
 #endif

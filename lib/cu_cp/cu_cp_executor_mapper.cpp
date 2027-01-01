@@ -45,7 +45,7 @@ public:
   {
     // Decorate strand if needed.
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((config.exec_metrics_channel_registry != nullptr) ? 1 : 0)) != 0) {
+    if (srsran_ran_zig_cu_cp_metrics_registry_present(config.exec_metrics_channel_registry != nullptr ? 1 : 0) != 0) {
 #else
     if (config.exec_metrics_channel_registry != nullptr) {
 #endif

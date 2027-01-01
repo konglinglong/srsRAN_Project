@@ -121,7 +121,8 @@ cu_cp_impl::cu_cp_impl(const cu_cp_configuration& config_) :
                               [this](timer_id_t /*tid*/) { on_statistics_report_timer_expired(); });
   statistics_report_timer.run();
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((cfg.metrics_notifier != nullptr and cfg.metrics.metrics_report_period.count() != 0) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_cu_cp_metrics_enabled(cfg.metrics_notifier != nullptr ? 1 : 0,
+                                           cfg.metrics.metrics_report_period.count() != 0 ? 1 : 0) != 0) {
 #else
   if (cfg.metrics_notifier != nullptr and cfg.metrics.metrics_report_period.count() != 0) {
 #endif
