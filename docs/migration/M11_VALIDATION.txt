@@ -2057,3 +2057,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 ef891de02909e647a350a43dad811f4e462c5a604129c978b4bb5c773f17734b
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 41.8 Mbps; crc=OK 10677 crc=KO 0
+
+140. Slice 6bbb2fc (M16 P53 ASN.1 future replacement 清零审计)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 340/340; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m16_p53_asn1_future_replacement_closure_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 1c5f2894085069036eb977061942d16bed15755a28be9f2455b976269fb54a1d
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 47.7 Mbps; crc=OK 11495 crc=KO 0

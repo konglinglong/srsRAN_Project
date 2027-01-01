@@ -434,3 +434,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.66 M16 P52 RRC-NR/其他 Zig ASN.1 codec 路径接入（`fd90fa9`）
 
 - RRC-NR/CU-CP/DU/MAC 15 文件 33 处 zig_codec_scope，RRC-NR RadioBearerConfig 双后端 TV 一致，ASN.1 oracle 50/50 双边，48 白名单/12 future replacement 不变；`M16_P52_RRC_OTHER_CODEC_AUDIT.json` 9 checks。
+
+### 4.67 M16 P53 ASN.1 future replacement 清零审计（`6bbb2fc`）
+
+- 12 项 future replacement 全部闭环（6 项 Zig PER guarded / 6 项非 PER 无 codec 调用），lib/asn1 之外 0 未 guard codec 文件，48 白名单保持不变；`M16_P53_ASN1_FUTURE_REPLACEMENT_CLOSURE_AUDIT.json` 9 checks。

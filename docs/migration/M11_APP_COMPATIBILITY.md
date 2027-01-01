@@ -204,3 +204,5 @@
 - P51（`ca1722c`）：E1AP packer/gateway 4 文件 7 处 zig_codec_scope，E1AP BearerContextSetup 双后端 TV 一致，ASN.1 oracle 49/49 双边，48 白名单/12 future replacement 不变；`M16_P51_E1AP_CODEC_AUDIT.json` 7 checks。
 
 - P52（`fd90fa9`）：RRC-NR/CU-CP/DU/MAC 15 文件 33 处 zig_codec_scope，RRC-NR RadioBearerConfig 双后端 TV 一致，ASN.1 oracle 50/50 双边，48 白名单/12 future replacement 不变；`M16_P52_RRC_OTHER_CODEC_AUDIT.json` 9 checks。
+
+- P53（`6bbb2fc`）：12 项 future replacement 全部闭环（6 项 Zig PER guarded / 6 项非 PER 无 codec 调用），lib/asn1 之外 0 未 guard codec 文件，48 白名单保持不变；`M16_P53_ASN1_FUTURE_REPLACEMENT_CLOSURE_AUDIT.json` 9 checks。
