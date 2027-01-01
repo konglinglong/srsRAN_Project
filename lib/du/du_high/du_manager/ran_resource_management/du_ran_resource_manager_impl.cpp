@@ -69,11 +69,7 @@ static void reset_serv_cell_cfg(serving_cell_config& serv_cell_cfg)
                 "UL configuration in Serving cell config not configured");
 
   serv_cell_cfg.ul_config->init_ul_bwp.pucch_cfg.reset();
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((serv_cell_cfg.csi_meas_cfg.has_value()) ? 1 : 0)) != 0) {
-#else
   if (serv_cell_cfg.csi_meas_cfg.has_value()) {
-#endif
     serv_cell_cfg.csi_meas_cfg.value().csi_report_cfg_list.clear();
   }
 

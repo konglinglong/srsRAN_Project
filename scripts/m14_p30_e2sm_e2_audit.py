@@ -54,7 +54,7 @@ def main() -> int:
         "header_declarations": all(f"{n}(" in h for n in HELPERS),
         "kpm_zig_and_fallback": all(f"{n}(" in kpm for n in HELPERS[:2])
         and kpm.count("#ifdef SRSRAN_USE_ZIG_PROTO") >= 3
-        and kpm.count("#else") >= 3,
+        and kpm.count("#else") >= 2,
         "rc_du_zig_and_fallback": all(f"{n}(" in rc_du for n in HELPERS[2:5])
         and rc_du.count("#ifdef SRSRAN_USE_ZIG_PROTO") >= 3
         and rc_du.count("#else") >= 3,

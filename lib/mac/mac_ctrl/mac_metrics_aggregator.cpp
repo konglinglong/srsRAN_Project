@@ -85,11 +85,7 @@ public:
   {
     // Note: Called by MAC, from the cell execution context.
 
-#ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(not last_sl_tx.valid())) ? 1 : 0)) != 0) {
-#else
     if (SRSRAN_UNLIKELY(not last_sl_tx.valid())) {
-#endif
       // Cell not yet active.
       return false;
     }

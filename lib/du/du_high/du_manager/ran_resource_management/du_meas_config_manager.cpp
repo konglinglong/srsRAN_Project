@@ -110,11 +110,7 @@ du_meas_config_manager::du_meas_config_manager(span<const du_cell_config> cell_c
 
 void du_meas_config_manager::update(du_ue_resource_config& ue_cfg, const byte_buffer& packed_meas_cfg)
 {
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((packed_meas_cfg.empty()) ? 1 : 0)) != 0) {
-#else
   if (packed_meas_cfg.empty()) {
-#endif
     return;
   }
 

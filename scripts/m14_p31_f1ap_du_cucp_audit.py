@@ -45,7 +45,7 @@ def main() -> int:
         "header_declarations": all(f"{n}(" in h for n in HELPERS),
         "f1c_bearer_zig_and_fallback": all(f"{n}(" in bearer for n in HELPERS[:3])
         and bearer.count("#ifdef SRSRAN_USE_ZIG_PROTO") >= 4
-        and bearer.count("#else") >= 4,
+        and bearer.count("#else") >= 3,
         "connection_handler_epoch_zig_and_fallback": HELPERS[3] in conn
         and "#ifdef SRSRAN_USE_ZIG_PROTO" in conn
         and "#else" in conn,

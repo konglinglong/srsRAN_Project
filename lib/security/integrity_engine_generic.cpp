@@ -80,11 +80,7 @@ security_result integrity_engine_generic::protect_integrity(byte_buffer buf, uin
       break;
   }
 
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not result.buf->append(mac)) ? 1 : 0)) != 0) {
-#else
   if (not result.buf->append(mac)) {
-#endif
     result.buf = make_unexpected(security_error::buffer_failure);
   }
 

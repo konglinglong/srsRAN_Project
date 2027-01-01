@@ -78,11 +78,7 @@ static srs_du::du_param_config_request convert_to_du_config_request(const e2sm_r
     const auto& e2_plmn_id  = e2_cell_ctrl.cell_global_id.nr_cgi().plmn_id;
     std::string plmn_str    = e2_plmn_id.mcc.to_string() + e2_plmn_id.mnc.to_string();
     auto        plmn_id_exp = plmn_identity::parse(plmn_str);
-#ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((plmn_id_exp.has_value()) ? 1 : 0)) != 0) {
-#else
     if (plmn_id_exp.has_value()) {
-#endif
       cell_cfg.nr_cgi.emplace();
       cell_cfg.nr_cgi->plmn_id = plmn_id_exp.value();
     }

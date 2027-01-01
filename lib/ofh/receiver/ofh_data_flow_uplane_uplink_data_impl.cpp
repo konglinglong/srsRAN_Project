@@ -54,11 +54,7 @@ void data_flow_uplane_uplink_data_impl::decode_type1_message(unsigned eaxc, span
   trace_point decode_tp = ofh_tracer.now();
 
   uplane_message_decoder_results results;
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!uplane_decoder->decode(results, message)) ? 1 : 0)) != 0) {
-#else
   if (!uplane_decoder->decode(results, message)) {
-#endif
     metrics_collector.increase_dropped_messages();
     return;
   }

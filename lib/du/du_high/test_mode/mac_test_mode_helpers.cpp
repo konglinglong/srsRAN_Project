@@ -44,11 +44,7 @@ srs_du::create_test_pdu_with_bsr(du_cell_index_t cell_index, slot_point sl_rx, r
 
   // We pass BSR=254, which according to TS38.321 is the maximum value for the LBSR size.
   auto buf = byte_buffer::create({0x3e, 0x02, 0x01, 254});
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not buf.has_value()) ? 1 : 0)) != 0) {
-#else
   if (not buf.has_value()) {
-#endif
     return make_unexpected(default_error_t{});
   }
   return mac_rx_data_indication{

@@ -41,11 +41,7 @@ bool uplane_rx_symbol_data_flow_writer::write_to_resource_grid(unsigned         
   slot_point     slot       = results.params.slot;
   unsigned       symbol     = results.params.symbol_id;
   uplink_context ul_context = ul_context_repo->get(slot, symbol);
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(ul_context.empty())) ? 1 : 0)) != 0) {
-#else
   if (SRSRAN_UNLIKELY(ul_context.empty())) {
-#endif
     logger.info(
         "Sector#{}: dropped received Open Fronthaul message as no uplink slot context was found for slot '{}', symbol "
         "'{}' and eAxC '{}'",

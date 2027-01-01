@@ -45,11 +45,7 @@ void iq_compression_bfp_impl::quantize_input(span<int16_t> out, span<const bf16_
   // Convert input to int16_t representation.
   q.to_fixed_point(out, in, iq_scaling);
 
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(logger.debug.enabled() && !out.empty())) ? 1 : 0)) != 0) {
-#else
   if (SRSRAN_UNLIKELY(logger.debug.enabled() && !out.empty())) {
-#endif
     // Calculate and print RMS of quantized samples. Accumulate in 64-bit to avoid signed overflow.
     int64_t sum_squares = srsvec::dot_prod(out, out, int64_t{0});
     float   rms         = std::sqrt(static_cast<float>(sum_squares) / out.size());

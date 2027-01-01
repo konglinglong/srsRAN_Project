@@ -38,11 +38,7 @@ bool uplane_prach_symbol_data_flow_writer::write_to_prach_buffer(unsigned       
   slot_point slot = results.params.slot;
 
   prach_context prach_context = prach_context_repo->get(slot);
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(prach_context.empty())) ? 1 : 0)) != 0) {
-#else
   if (SRSRAN_UNLIKELY(prach_context.empty())) {
-#endif
     logger.info("Sector#{}: dropped received Open Fronthaul message as no uplink PRACH context was found for slot '{}' "
                 "and eAxC '{}'",
                 sector_id,

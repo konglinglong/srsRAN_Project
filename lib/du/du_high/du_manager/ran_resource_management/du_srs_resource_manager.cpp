@@ -54,11 +54,7 @@ static std::optional<unsigned> compute_srs_bw_param(unsigned nof_ul_rbs)
   for (uint8_t c_srs = 0; c_srs != max_non_valid_c_srs; ++c_srs) {
     auto srs_params = srs_configuration_get(c_srs, b_srs_0);
 
-#ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not srs_params.has_value()) ? 1 : 0)) != 0) {
-#else
     if (not srs_params.has_value()) {
-#endif
       srsran_assertion_failure("C_SRS is not compatible with the current BW configuration");
       return std::nullopt;
     }

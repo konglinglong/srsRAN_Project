@@ -37,11 +37,7 @@ using namespace srsran;
 e2sm_rc_control_service_base::e2sm_rc_control_service_base(uint32_t style_id_) :
   logger(srslog::fetch_basic_logger("E2SM-RC")), style_id(style_id_)
 {
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!get_e2sm_rc_control_style_def(style_id_, control_service_def)) ? 1 : 0)) != 0) {
-#else
   if (!get_e2sm_rc_control_style_def(style_id_, control_service_def)) {
-#endif
     logger.error("Control Service Style %i does not exist\n", style_id_);
   }
 }
