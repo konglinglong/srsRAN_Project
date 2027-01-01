@@ -21,8 +21,8 @@
   },
   "files": {
     "include/srsran/zig/proto.h": {
-      "lines": 946,
-      "sha256": "a472401f2bbdbf7000ea7430c3affbd55cfaa6f59fcc50d9ec6a0cd281930867"
+      "lines": 957,
+      "sha256": "2ff410ff886a067f51bca48f27ca23d647a4c3ec7569186b30f6757a5969ed9d"
     },
     "lib/e2/e2sm/e2sm_ccc/e2sm_ccc_control_action_du_executor.cpp": {
       "lines": 356,
@@ -49,12 +49,12 @@
       "sha256": "84c7635a85994bbcaba1c915eca9c8af04b42d6d3e8d89899a25102ef27bb371"
     },
     "zig/proto/root.zig": {
-      "lines": 2754,
-      "sha256": "623fa1f2e85fdb4fda0f38fe235f7b4f2be136635f4e755d3523d33582815a6b"
+      "lines": 2758,
+      "sha256": "a9bd8a66cdbbab96be5f30773bf8b30ecd74d6903c42b56b25a3fcaf0e6c0bc1"
     },
     "zig/tests/proto_tests.zig": {
-      "lines": 1217,
-      "sha256": "25ca7f65f7e660c672ecf43bcc1e54740a0ea3e03db99f776f9c8d709ef66b9b"
+      "lines": 1233,
+      "sha256": "89857b03ca4a30ce30bb53aa3e9c2e60cba52bc815c7b17af2a594d3c212f4de"
     }
   },
   "helper_count": 10,

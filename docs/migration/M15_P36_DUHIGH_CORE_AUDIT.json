@@ -1,0 +1,105 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "du_cell_and_manager_helpers": true,
+    "header_declarations": true,
+    "meas_gap_helper": true,
+    "metrics_and_bearer_helpers": true,
+    "rlf_helpers": true,
+    "root_reexports": true,
+    "ue_capability_helpers": true,
+    "ue_manager_and_ran_resource_helpers": true,
+    "zig_helpers_exported": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "0f4ed2071801ea9b7a4aa51191978eb541050fbe2b0f3649739d1894cce6402a",
+    "du_high_oracle_fallback": "100% tests passed, 0 tests failed out of 80",
+    "du_high_oracle_zig_on": "100% tests passed, 0 tests failed out of 80",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_test_declarations": "333/333",
+    "zmq": "three-way ping 0% loss; TCP 53.8 Mbps; crc=OK 12351 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ran.h": {
+      "lines": 1105,
+      "sha256": "01f020b688c63ee77d64be30884e2433f1b62b41e60815366b4659f0fb9add06"
+    },
+    "lib/du/du_high/du_manager/du_cell_manager.cpp": {
+      "lines": 308,
+      "sha256": "78b7045a446d5d017d4fe3c849073bcc033948d1b2ef1352958986ff46370bec"
+    },
+    "lib/du/du_high/du_manager/du_manager_impl.cpp": {
+      "lines": 299,
+      "sha256": "0a281fb31be4d287aa050b3fe21af0d17d552025dad7b4592ac0b1e5cb2adaca"
+    },
+    "lib/du/du_high/du_manager/du_metrics_aggregator_impl.cpp": {
+      "lines": 112,
+      "sha256": "40c20fa2d0d1df4cdfa63ea10c3905e24da016de9d675310c030ca4e48c5078c"
+    },
+    "lib/du/du_high/du_manager/du_ue/du_bearer.cpp": {
+      "lines": 237,
+      "sha256": "545a89edd181be35ae3485fb10110bf2c6843e94170dc0bb6610a1f78df8d417"
+    },
+    "lib/du/du_high/du_manager/du_ue/du_ue_controller_impl.cpp": {
+      "lines": 408,
+      "sha256": "9936fd09794108d90cedd5aa5b25387037daf92080e4a8435f5ff5b86ceb3c8c"
+    },
+    "lib/du/du_high/du_manager/du_ue/du_ue_manager.cpp": {
+      "lines": 307,
+      "sha256": "7b61da20d059728ecd7bdf76baeb02f70f7b0ee52a6adeb2b07717ee702b05df"
+    },
+    "lib/du/du_high/du_manager/ran_resource_management/du_meas_config_manager.cpp": {
+      "lines": 150,
+      "sha256": "a03ecbe0dbf7c71fa7a58a227a80da6c20df9ace59d6b289f297ec4d29e8f161"
+    },
+    "lib/du/du_high/du_manager/ran_resource_management/du_ran_resource_manager_impl.cpp": {
+      "lines": 340,
+      "sha256": "60d59bb870c2b010948851d92704d05c227abcedf8fb7c46c5b422b56a1e0edf"
+    },
+    "lib/du/du_high/du_manager/ran_resource_management/ue_capability_manager.cpp": {
+      "lines": 741,
+      "sha256": "c255aa3601b51e3fff0bfa54766f97935db52e99c5e367b862cfdff146614c3a"
+    },
+    "zig/ran/ran_du.zig": {
+      "lines": 493,
+      "sha256": "b91b9edee591ed0fb0dcae428f408d4bdf75f378d1e0dfbff0b028b596dc004a"
+    },
+    "zig/ran/root.zig": {
+      "lines": 468,
+      "sha256": "1621e79da67d96e06a6ff195ee01266231764e8740f570fbbb4d8baf19acb50c"
+    },
+    "zig/tests/ran_tests.zig": {
+      "lines": 1795,
+      "sha256": "22f1774c59efb3b8f0e604b12ae7abbb0dc5a5dd36132cc6543425a08e0fd53c"
+    }
+  },
+  "helper_count": 19,
+  "helpers": [
+    "srsran_ran_zig_du_si_segments_uniform",
+    "srsran_ran_zig_du_metrics_init_flags",
+    "srsran_ran_zig_rlf_promote_cause",
+    "srsran_ran_zig_rlf_timer_ms",
+    "srsran_ran_zig_rlf_cancel_by_crnti",
+    "srsran_ran_zig_rlf_release_cause_is_mac",
+    "srsran_ran_zig_du_ue_index_available",
+    "srsran_ran_zig_du_cell_max_ues",
+    "srsran_ran_zig_du_drb_stop_once",
+    "srsran_ran_zig_meas_gap_length",
+    "srsran_ran_zig_ue_caps_dl_mcs_table",
+    "srsran_ran_zig_ue_caps_ul_mcs_table",
+    "srsran_ran_zig_ue_caps_interleaving",
+    "srsran_ran_zig_ue_caps_bounded",
+    "srsran_ran_zig_ue_caps_harq_limit",
+    "srsran_ran_zig_ue_caps_dci_field_size",
+    "srsran_ran_zig_ue_caps_ul_harq_mode_b",
+    "srsran_ran_zig_du_manager_running",
+    "srsran_ran_zig_du_ue_index_invalid"
+  ],
+  "phase": "P36",
+  "schema_version": 1,
+  "scope": "M15 P36 DU-high resource management, UE state core, RLF state machine and UE capability selection helpers",
+  "status": "completed"
+}
