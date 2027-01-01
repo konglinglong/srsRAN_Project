@@ -1921,3 +1921,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 8648f3e791b71b6820b9948ce82cd9adf28c8e6c9f680146e1b57d5d52a47dfa
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 53.4 Mbps; crc=OK 12355 crc=KO 0
+
+123. Slice c66fc20 (M15 P35 残余 backlog 精分与 SNOW3G Security 收口)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 332/332; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m15_p35_security_triage_audit.py --verify: OK checks=6/6
+   Direct gnb: 1060 objects/192 archives; sha256 b9e21c5a184c5024f4a7e664208c3a0c0ffa9708fa0fef3a89b46cfb83061336
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 54.3 Mbps; crc=OK 12427 crc=KO 0

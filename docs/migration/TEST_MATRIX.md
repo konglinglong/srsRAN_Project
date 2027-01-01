@@ -105,3 +105,4 @@
 - M14 P32 Security ZUC/integrity 与 MAC ctrl/scheduler helper 迁移（`1c83b05`），`M11_P32_SECURITY_MAC_CTRL_AUDIT.json` 7/7 checks、Zig 330/330、直接 gNB `6704346a...`、ZeroMQ 52.3 Mbps/crc=OK 12152；证据 `results_zmq/m11_p32/`。
 - M14 P33 剩余协议与 DU 配置边界 helper 迁移（`85b128b`），`M11_P33_REMAINING_PROTOCOL_AUDIT.json` 7/7 checks、Zig 331/331、直接 gNB `ea063043...`、ZeroMQ 56.5 Mbps/crc=OK 12755；证据 `results_zmq/m11_p33/`。
 - M14 P34 全仓阶段闭包审计（`d87037a`），`M14_CLOSURE_AUDIT.json` 8/8 checks、Zig 331/331、直接 gNB `8648f3e7...`、ZeroMQ 53.4 Mbps/crc=OK 12355；证据 `results_zmq/m11_p34/`。
+- M15 P35 残余 backlog 精分与 SNOW3G Security 收口（`c66fc20`），`M15_P35_SECURITY_TRIAGE_AUDIT.json` 6/6 checks、Zig 332/332、直接 gNB `b9e21c5a...`、ZeroMQ 54.3 Mbps/crc=OK 12427；证据 `results_zmq/m11_p35/`。

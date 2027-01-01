@@ -1,0 +1,61 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "asn1_policy_preserved": true,
+    "backlog_triage_completed": true,
+    "proto_header_declarations": true,
+    "s3g_cpp_zig_and_fallback": true,
+    "snow3g_zig_helpers_exported": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "b9e21c5a184c5024f4a7e664208c3a0c0ffa9708fa0fef3a89b46cfb83061336",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "security_oracle_fallback": "127/127 CTest cases passed",
+    "security_oracle_zig_on": "127/127 CTest cases passed",
+    "zig_test_declarations": "332/332",
+    "zmq": "three-way ping 0% loss; TCP 54.3 Mbps; crc=OK 12427 / KO 0"
+  },
+  "files": {
+    "docs/migration/M15_BACKLOG_BASELINE.json": {
+      "lines": 324,
+      "sha256": "22ebe20323359979b80d2155578a3fee68e4aa16d42f35faa2b36b9d2f128580"
+    },
+    "include/srsran/zig/proto.h": {
+      "lines": 957,
+      "sha256": "2ff410ff886a067f51bca48f27ca23d647a4c3ec7569186b30f6757a5969ed9d"
+    },
+    "lib/security/s3g.cpp": {
+      "lines": 593,
+      "sha256": "ffac768ad46c4218188d680d24ef7a15677fdc7b70a103620da5fd4a1746ac92"
+    },
+    "scripts/m15_backlog_audit.py": {
+      "lines": 148,
+      "sha256": "431b6875e0f20ce9ef1685bfe96b94de1849474d8a368024a729b87c9d4572ab"
+    },
+    "zig/proto/root.zig": {
+      "lines": 2758,
+      "sha256": "a9bd8a66cdbbab96be5f30773bf8b30ecd74d6903c42b56b25a3fcaf0e6c0bc1"
+    },
+    "zig/proto/security_snow3g.zig": {
+      "lines": 578,
+      "sha256": "84d613eebceb12c4aa15381a7501315384ecffdbf39632694765b2028399458c"
+    },
+    "zig/tests/proto_tests.zig": {
+      "lines": 1233,
+      "sha256": "89857b03ca4a30ce30bb53aa3e9c2e60cba52bc815c7b17af2a594d3c212f4de"
+    }
+  },
+  "helper_count": 3,
+  "helpers": [
+    "srsran_proto_zig_s3g_initialize",
+    "srsran_proto_zig_s3g_generate_keystream",
+    "srsran_proto_zig_s3g_f9"
+  ],
+  "phase": "P35",
+  "schema_version": 1,
+  "scope": "M15 P35 residual backlog triage and SNOW3G (128-EEA1/128-EIA1) Zig implementation",
+  "status": "completed"
+}

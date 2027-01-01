@@ -366,3 +366,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.49 M14 P34 全仓阶段闭包审计（`d87037a`）
 
 - P34 全仓闭包审计 8/8 checks：276 backlog 精分、P28–P33 全 completed、M14 已迁移 22/153 候选、剩余 131、ASN.1 12 项未来替换；最终 B210 长稳待 backlog 清零；`M14_CLOSURE_AUDIT.json` 8/8 checks。
+
+### 4.50 M15 P35 残余 backlog 精分与 SNOW3G Security 收口（`c66fc20`）
+
+- SNOW3G 完整 Zig 实现并接入 s3g.cpp；残余 131 精分为 93 manual + 37 boundary + 1 migrated；Security oracle 127/127 双边；`M15_P35_SECURITY_TRIAGE_AUDIT.json` 6/6 checks。
