@@ -99,7 +99,7 @@
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
 
-- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 985 个 Zig C ABI 导出与 984 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 989 个 Zig C ABI 导出与 988 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
 
 
 ## P7/P8a 最终边界与第三方白名单冻结
@@ -140,3 +140,5 @@
 - P18（`556fa8a`）：OFH 66 个 `.cpp` 收口分类完成，未迁移真实逻辑 0；分类清单 `docs/migration/M12_OFH_CLOSURE.json`，8/8 checks；证据 `results_zmq/m11_p18/`。
 
 - P19（`acd54f9`）：全仓 1095 个 `.cpp` 分类基线 4/4 checks，新增统一 gate 与 finalize 工具；`M13_REPO_PROGRESS_BASELINE.json` 4/4 checks。
+
+- P20（`69c994a`）：CBS DCS 编码选择、GSM-7 字符计数/打包与 UCS-2 转换迁入 `zig/ran/ran_du.zig`，Zig 318/318、cbs oracle 1203/1203 双边；`M11_P20_DUHIGH_CBS_AUDIT.json` 5/5 checks。

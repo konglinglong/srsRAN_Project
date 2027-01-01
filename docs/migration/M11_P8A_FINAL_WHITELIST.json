@@ -1121,12 +1121,16 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 5,
       "file": "lib/du/du_high/du_manager/cbs/cbs_encoder_impl.cpp",
-      "lines": 435,
+      "lines": 476,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "0bacbbe1adcd7bee032a7f6cfc7fcf02b6b5db44327b6362abb8fbe4cded3426",
+      "sha256": "20703a23d875950900b52a023a35f068aa222b88514b7ac9773d28c4c07b86d7",
       "zig_calls": [
+        "srsran_ran_zig_cbs_gsm7_encode",
+        "srsran_ran_zig_cbs_nof_gsm7_chars",
+        "srsran_ran_zig_cbs_select_encoding",
+        "srsran_ran_zig_cbs_ucs2_encode",
         "srsran_ran_zig_p7_bool_identity"
       ],
       "zig_macros": [
