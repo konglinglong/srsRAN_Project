@@ -168,3 +168,5 @@
 - P32（`1c83b05`）：ZUC 128-EEA3/128-EIA3 keystream 与 integrity 分派、MAC HOL/BSR/UE ctrl helper 迁入 Zig，Zig 330/330、security+MAC oracle 136/136 双边；`M11_P32_SECURITY_MAC_CTRL_AUDIT.json` 7/7 checks。
 
 - P33（`85b128b`）：PUCCH PRB 区间/SR-CSI 资源数/PUSCH TD 复制计数、NGAP metrics entry 判定与 test-mode RNTI 范围迁入 `zig/ran`，Zig 331/331、oracle 27/27 双边；`M11_P33_REMAINING_PROTOCOL_AUDIT.json` 7/7 checks。
+
+- P34（`d87037a`）：P34 全仓闭包审计 8/8 checks：276 backlog 精分、P28–P33 全 completed、M14 已迁移 22/153 候选、剩余 131、ASN.1 12 项未来替换；最终 B210 长稳待 backlog 清零；`M14_CLOSURE_AUDIT.json` 8/8 checks。

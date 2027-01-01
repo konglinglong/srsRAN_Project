@@ -362,3 +362,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.48 M14 P33 剩余协议与 DU 配置边界 helper 迁移（`85b128b`）
 
 - PUCCH PRB 区间/SR-CSI 资源数/PUSCH TD 复制计数、NGAP metrics entry 判定与 test-mode RNTI 范围迁入 `zig/ran`，Zig 331/331、oracle 27/27 双边；`M11_P33_REMAINING_PROTOCOL_AUDIT.json` 7/7 checks。
+
+### 4.49 M14 P34 全仓阶段闭包审计（`d87037a`）
+
+- P34 全仓闭包审计 8/8 checks：276 backlog 精分、P28–P33 全 completed、M14 已迁移 22/153 候选、剩余 131、ASN.1 12 项未来替换；最终 B210 长稳待 backlog 清零；`M14_CLOSURE_AUDIT.json` 8/8 checks。
