@@ -20,6 +20,7 @@
  *
  */
 
+#include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/asn1/e1ap/common.h"
 #include "srsran/asn1/e1ap/e1ap.h"
 #include "srsran/asn1/e1ap/e1ap_pdu_contents.h"
@@ -61,7 +62,8 @@ protected:
   std::unique_ptr<task_executor> pcap_exec   = make_task_executor_ptr(worker);
   std::unique_ptr<dlt_pcap>      pcap_writer = create_e1ap_pcap("/tmp/e1ap.pcap", *pcap_exec);
 #endif
-  srslog::basic_logger& test_logger = srslog::fetch_basic_logger("TEST");
+  asn1::zig_codec_scope  zig_codec_guard;
+  srslog::basic_logger&  test_logger = srslog::fetch_basic_logger("TEST");
 };
 
 TEST_F(asn1_e1ap_test, when_gnb_cu_up_e1_setup_correct_then_packing_successful)

@@ -9,6 +9,7 @@
 #include "srsran/asn1/e2sm/e2sm_rc_ies.h"
 #include "srsran/asn1/f1ap/f1ap.h"
 #include "srsran/asn1/ngap/ngap.h"
+#include "srsran/asn1/e1ap/e1ap.h"
 #include <array>
 #include <optional>
 #include <vector>
@@ -342,6 +343,38 @@ TEST(asn1_zig_codec_conformance_test, ngap_dl_nas_transport_vectors_match_with_z
     auto                   buf = srsran::byte_buffer::create(input).value();
     cbit_ref               bref{buf};
     asn1::ngap::ngap_pdu_c pdu;
+    EXPECT_EQ(pdu.unpack(bref), SRSASN_SUCCESS);
+    srsran::byte_buffer out;
+    bit_ref             wref(out);
+    EXPECT_EQ(pdu.pack(wref), SRSASN_SUCCESS);
+    return std::vector<uint8_t>(out.begin(), out.end());
+  };
+  const auto fallback_msg = roundtrip(original, false);
+  const auto calls_before = zig_codec_backend_calls();
+  const auto zig_msg      = roundtrip(original, true);
+  EXPECT_GT(zig_codec_backend_calls(), calls_before);
+  EXPECT_EQ(fallback_msg, original);
+  EXPECT_EQ(zig_msg, original);
+}
+
+TEST(asn1_zig_codec_conformance_test, e1ap_bearer_context_setup_vectors_match_with_zig_backend)
+{
+  const std::vector<uint8_t> original = {
+      0x00, 0x08, 0x00, 0x69, 0x00, 0x00, 0x07, 0x00, 0x02, 0x00, 0x02, 0x00, 0x09, 0x00, 0x0d, 0x00,
+      0x13, 0x00, 0x00, 0x10, 0xa6, 0xae, 0x39, 0xef, 0xbe, 0x0d, 0x42, 0x4c, 0xd8, 0x5f, 0x4a, 0x9c,
+      0x3a, 0xee, 0x04, 0x14, 0x00, 0x0e, 0x00, 0x05, 0x30, 0x3b, 0x9a, 0xca, 0x00, 0x00, 0x3a, 0x40,
+      0x03, 0x02, 0xf8, 0x99, 0x00, 0x17, 0x00, 0x01, 0x40, 0x00, 0x0f, 0x00, 0x2a, 0x40, 0x00, 0x01,
+      0x00, 0x2a, 0x00, 0x23, 0x00, 0x40, 0x01, 0x00, 0x02, 0x12, 0x30, 0x05, 0xf5, 0xe1, 0x00, 0x01,
+      0xf0, 0xac, 0x15, 0x04, 0x86, 0x00, 0x00, 0x00, 0x36, 0x00, 0x03, 0x01, 0x30, 0x0a, 0x20, 0xef,
+      0x00, 0x00, 0x00, 0x80, 0x00, 0x09, 0x7a, 0x00, 0x4d, 0x40, 0x02, 0x00, 0x00};
+  auto roundtrip = [](const std::vector<uint8_t>& input, bool use_zig) {
+    std::optional<zig_codec_scope> scope;
+    if (use_zig) {
+      scope.emplace();
+    }
+    auto                   buf = srsran::byte_buffer::create(input).value();
+    cbit_ref               bref{buf};
+    asn1::e1ap::e1ap_pdu_c pdu;
     EXPECT_EQ(pdu.unpack(bref), SRSASN_SUCCESS);
     srsran::byte_buffer out;
     bit_ref             wref(out);

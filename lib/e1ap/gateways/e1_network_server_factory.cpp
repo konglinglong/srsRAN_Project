@@ -21,6 +21,7 @@
  */
 
 #include "srsran/e1ap/gateways/e1_network_server_factory.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -49,8 +50,9 @@ public:
   void on_new_message(const e1ap_message& msg) override
   {
     // pack E1AP PDU into SCTP SDU.
-    byte_buffer   tx_sdu{byte_buffer::fallback_allocation_tag{}};
-    asn1::bit_ref bref(tx_sdu);
+    asn1::zig_codec_scope zig_codec_guard;
+    byte_buffer           tx_sdu{byte_buffer::fallback_allocation_tag{}};
+    asn1::bit_ref         bref(tx_sdu);
 #ifdef SRSRAN_USE_ZIG_RAN
     if (srsran_ran_zig_p7_bool_identity(static_cast<double>((msg.pdu.pack(bref) != asn1::SRSASN_SUCCESS) ? 1 : 0)) != 0) {
 #else
@@ -89,7 +91,8 @@ public:
   bool on_new_sdu(byte_buffer sdu) override
   {
     // Unpack SCTP SDU into E1AP PDU.
-    asn1::cbit_ref bref(sdu);
+    asn1::zig_codec_scope zig_codec_guard;
+    asn1::cbit_ref         bref(sdu);
     e1ap_message   msg;
     if (msg.pdu.unpack(bref) != asn1::SRSASN_SUCCESS) {
       logger.error("Couldn't unpack E1AP PDU");
