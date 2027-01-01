@@ -1,0 +1,163 @@
+{
+  "audit_date": "2027-01-01",
+  "boundary_reclassified": [
+    {
+      "category": "error_stub_boundary",
+      "file": "lib/ngap/procedures/ngap_dl_ran_status_transfer_procedure.cpp",
+      "reason": "enterprise NG handover disabled error stub"
+    },
+    {
+      "category": "error_stub_boundary",
+      "file": "lib/ngap/procedures/ngap_handover_preparation_procedure.cpp",
+      "reason": "enterprise NG handover disabled error stub"
+    },
+    {
+      "category": "error_stub_boundary",
+      "file": "lib/ngap/procedures/ngap_handover_resource_allocation_procedure.cpp",
+      "reason": "enterprise NG handover disabled error stub"
+    }
+  ],
+  "checks": {
+    "all_helpers_used": true,
+    "boundary_reclassified_count": true,
+    "e2_helpers_used": true,
+    "fallback_retained": true,
+    "header_declarations": true,
+    "migrated_candidate_count": true,
+    "ngap_rrc_helpers_used": true,
+    "root_reexports": true,
+    "zig_helpers_exported": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "dd099b2f41cf0ad06c552cf3d951a8ee97824b0e06014dbc0f53413e555a217f",
+    "e2_ngap_rrc_oracle_fallback": "100% tests passed, 0 tests failed out of 124",
+    "e2_ngap_rrc_oracle_zig_on": "100% tests passed, 0 tests failed out of 124",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_test_declarations": "338/338",
+    "zmq": "three-way ping 0% loss; TCP 53.1 Mbps; crc=OK 12253 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ran.h": {
+      "lines": 1201,
+      "sha256": "b4366cf701546af99b0e2c2a7e3b4d51ecab36117e771676798195755174a140"
+    },
+    "lib/e2/common/e2_connection_handler.cpp": {
+      "lines": 191,
+      "sha256": "b2df5cbfe27f91c74aa57d6d43bb0443c0446d4ceafa8eddde03a9a1fa3392e3"
+    },
+    "lib/e2/common/e2_impl.cpp": {
+      "lines": 291,
+      "sha256": "b2a31755af7d13e9f3d149fbd36328fac537b636c763eb5dc1c818e464715292"
+    },
+    "lib/e2/e2sm/e2sm_manager.cpp": {
+      "lines": 78,
+      "sha256": "b799cedb261fd59a8d112af0e72760ce38067c50671ede6fa50f039545dd4ddb"
+    },
+    "lib/e2/e2sm/e2sm_rc/e2sm_rc_control_action_cu_executor.cpp": {
+      "lines": 240,
+      "sha256": "cf65ad5c058b4ed630a4cd6cdc15cd17943f98d8bfe14e5d99c84f379bf09b70"
+    },
+    "lib/e2/e2sm/e2sm_rc/e2sm_rc_impl.cpp": {
+      "lines": 95,
+      "sha256": "12730098ff1c08a511f5fc6d8bebd3621bcf69b035355efb861bc3439cfa734d"
+    },
+    "lib/e2/procedures/e2_subscription_delete_procedure.cpp": {
+      "lines": 86,
+      "sha256": "90da4506272a6974b0078ff50445688e5d5e93435caa6a0735299da48139c7b1"
+    },
+    "lib/e2/procedures/e2_subscription_setup_procedure.cpp": {
+      "lines": 99,
+      "sha256": "24483ea4bd7d0ed35ee6d94f86d900a39cc9969ea919f08635cebb4f21ebe534"
+    },
+    "lib/ngap/ngap_connection_handler.cpp": {
+      "lines": 195,
+      "sha256": "836f7dd852a041ec5a1e16437c5b16c03e27b28bbabb2ffc1d92897eef66dcac"
+    },
+    "lib/ngap/procedures/ngap_dl_nas_message_transfer_procedure.cpp": {
+      "lines": 84,
+      "sha256": "8055dc86baa44df633777b766c8bfec9f22612698608e7f955940cad3ba66fb1"
+    },
+    "lib/ngap/procedures/ngap_pdu_session_resource_release_procedure.cpp": {
+      "lines": 188,
+      "sha256": "c6c2ccbe819271a8c9974ea400bbc2219c3cea02755609be3de1faf2262e50a7"
+    },
+    "lib/rrc/metrics/rrc_du_metrics_aggregator.cpp": {
+      "lines": 89,
+      "sha256": "4295c529623840715cab34db66b5c456abd78580558078a609e15fcfe1cb8091"
+    },
+    "lib/rrc/rrc_du_impl.cpp": {
+      "lines": 291,
+      "sha256": "19fa8df7ad4b7d7f52e30357fd9890a62c3ae4fb0492399813b28324ab7ebc13"
+    },
+    "lib/rrc/ue/rrc_ue_context.cpp": {
+      "lines": 66,
+      "sha256": "7405f874fb2e6501f2356b85bba4f6577611c1c705ca0dccf0f65891e5d578fd"
+    },
+    "lib/rrc/ue/rrc_ue_helpers.cpp": {
+      "lines": 93,
+      "sha256": "df20119ae3e7749ae50afc394d1b35563f1791e1f0c3e5e297101ccf4f7a0cae"
+    },
+    "lib/rrc/ue/rrc_ue_message_handlers.cpp": {
+      "lines": 800,
+      "sha256": "7305f65bfaca2eccd79bdf64b5efa329810d0504cb86642eaab26b4210184b65"
+    },
+    "lib/rrc/ue/rrc_ue_message_senders.cpp": {
+      "lines": 77,
+      "sha256": "525e648325e5b44266f48fe1743a38c898adcdde2bd106055129da6863ae9108"
+    },
+    "zig/ran/ran_du.zig": {
+      "lines": 847,
+      "sha256": "91c85f68f262d0c8ab038f7ccc3d441e2fce2e55156a3d2811089ea3ab923b0f"
+    },
+    "zig/ran/root.zig": {
+      "lines": 534,
+      "sha256": "2ecceb2298f3a98822d0b88d2402333edfff82787aee496957a0c82aa2a273ec"
+    },
+    "zig/tests/ran_tests.zig": {
+      "lines": 1968,
+      "sha256": "98932766b25830d4d3c15edf85e5be193fc17e949d59dbf508ee93722f6fc48d"
+    }
+  },
+  "helper_count": 13,
+  "helpers": [
+    "srsran_ran_zig_proto_flag_true",
+    "srsran_ran_zig_proto_flag_false",
+    "srsran_ran_zig_proto_ptr_missing",
+    "srsran_ran_zig_proto_map_entry_missing",
+    "srsran_ran_zig_proto_container_empty",
+    "srsran_ran_zig_proto_container_nonempty",
+    "srsran_ran_zig_proto_with_ue_context",
+    "srsran_ran_zig_proto_debug_enabled",
+    "srsran_ran_zig_proto_srb_missing",
+    "srsran_ran_zig_proto_cell_count_valid",
+    "srsran_ran_zig_proto_gnb_ue_id_is_gnb",
+    "srsran_ran_zig_proto_octet_length_valid",
+    "srsran_ran_zig_proto_ran_function_usable"
+  ],
+  "migrated_candidate_count": 16,
+  "migrated_candidate_files": [
+    "lib/e2/common/e2_connection_handler.cpp",
+    "lib/e2/common/e2_impl.cpp",
+    "lib/e2/e2sm/e2sm_manager.cpp",
+    "lib/e2/e2sm/e2sm_rc/e2sm_rc_control_action_cu_executor.cpp",
+    "lib/e2/e2sm/e2sm_rc/e2sm_rc_impl.cpp",
+    "lib/e2/procedures/e2_subscription_delete_procedure.cpp",
+    "lib/e2/procedures/e2_subscription_setup_procedure.cpp",
+    "lib/ngap/ngap_connection_handler.cpp",
+    "lib/ngap/procedures/ngap_dl_nas_message_transfer_procedure.cpp",
+    "lib/ngap/procedures/ngap_pdu_session_resource_release_procedure.cpp",
+    "lib/rrc/metrics/rrc_du_metrics_aggregator.cpp",
+    "lib/rrc/rrc_du_impl.cpp",
+    "lib/rrc/ue/rrc_ue_context.cpp",
+    "lib/rrc/ue/rrc_ue_helpers.cpp",
+    "lib/rrc/ue/rrc_ue_message_handlers.cpp",
+    "lib/rrc/ue/rrc_ue_message_senders.cpp"
+  ],
+  "phase": "P41",
+  "schema_version": 1,
+  "scope": "M15 P41 remaining E2, NGAP and RRC protocol helpers",
+  "status": "completed"
+}
