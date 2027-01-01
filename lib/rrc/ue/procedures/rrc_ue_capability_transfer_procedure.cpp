@@ -21,6 +21,7 @@
  */
 
 #include "rrc_ue_capability_transfer_procedure.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #include "../rrc_asn1_helpers.h"
 #ifdef SRSRAN_USE_ZIG_PROTO
 #include "srsran/zig/proto.h"
@@ -78,6 +79,7 @@ void rrc_ue_capability_transfer_procedure::operator()(coro_context<async_task<bo
     for (const auto& ue_cap_rat_container :
          transaction.response().msg.c1().ue_cap_info().crit_exts.ue_cap_info().ue_cap_rat_container_list) {
       if (ue_cap_rat_container.rat_type.value == asn1::rrc_nr::rat_type_e::nr) {
+        asn1::zig_codec_scope zig_codec_guard_1;
         asn1::cbit_ref            bref{ue_cap_rat_container.ue_cap_rat_container.copy()};
         asn1::rrc_nr::ue_nr_cap_s ue_nr_cap;
         if (ue_nr_cap.unpack(bref) != asn1::SRSASN_SUCCESS) {
@@ -109,6 +111,7 @@ void rrc_ue_capability_transfer_procedure::operator()(coro_context<async_task<bo
       for (const auto& ue_cap_rat_container :
            transaction.response().msg.c1().ue_cap_info().crit_exts.ue_cap_info().ue_cap_rat_container_list) {
         if (ue_cap_rat_container.rat_type.value == asn1::rrc_nr::rat_type_e::nr) {
+          asn1::zig_codec_scope zig_codec_guard_2;
           asn1::cbit_ref            bref{ue_cap_rat_container.ue_cap_rat_container.copy()};
           asn1::rrc_nr::ue_nr_cap_s ue_nr_cap;
           if (ue_nr_cap.unpack(bref) != asn1::SRSASN_SUCCESS) {

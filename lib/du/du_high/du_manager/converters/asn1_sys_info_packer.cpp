@@ -21,6 +21,7 @@
  */
 
 #include "asn1_sys_info_packer.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -67,6 +68,7 @@ byte_buffer asn1_packer::pack_mib(const du_cell_config& du_cfg)
       du_cfg.intra_freq_resel ? mib_s::intra_freq_resel_opts::allowed : mib_s::intra_freq_resel_opts::not_allowed;
 
   byte_buffer       buf;
+  asn1::zig_codec_scope zig_codec_guard_1;
   asn1::bit_ref     bref{buf};
   asn1::SRSASN_CODE ret = mib.pack(bref);
   srsran_assert(ret == asn1::SRSASN_SUCCESS, "Failed to pack MIB");
@@ -501,6 +503,7 @@ static asn1::rrc_nr::sib1_s make_asn1_rrc_cell_sib1(const du_cell_config& du_cfg
 byte_buffer asn1_packer::pack_sib1(const du_cell_config& du_cfg, std::string* js_str)
 {
   byte_buffer          buf;
+  asn1::zig_codec_scope zig_codec_guard_2;
   asn1::bit_ref        bref{buf};
   asn1::rrc_nr::sib1_s sib1 = make_asn1_rrc_cell_sib1(du_cfg);
   asn1::SRSASN_CODE    ret  = sib1.pack(bref);
@@ -716,6 +719,7 @@ static std::vector<asn1::rrc_nr::sib8_s> make_asn1_rrc_cell_sib8(const sib8_info
 byte_buffer asn1_packer::pack_sib19(const sib19_info& sib19_params, std::string* js_str)
 {
   byte_buffer               buf;
+  asn1::zig_codec_scope zig_codec_guard_3;
   asn1::bit_ref             bref{buf};
   asn1::rrc_nr::sib19_r17_s sib19 = make_asn1_rrc_cell_sib19(sib19_params);
   asn1::SRSASN_CODE         ret   = sib19.pack(bref);
@@ -812,6 +816,7 @@ static std::vector<asn1::rrc_nr::sys_info_ies_s::sib_type_and_info_item_c_> make
 static void pack_si_message(byte_buffer& buffer, const asn1::rrc_nr::bcch_dl_sch_msg_s& msg)
 {
   // Pack into the buffer.
+  asn1::zig_codec_scope zig_codec_guard_4;
   asn1::bit_ref     bref{buffer};
   asn1::SRSASN_CODE ret = msg.pack(bref);
 

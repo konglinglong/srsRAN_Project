@@ -21,6 +21,7 @@
  */
 
 #include "f1ap_configuration_helpers.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -37,6 +38,7 @@ using namespace srs_du;
 byte_buffer srsran::srs_du::make_asn1_meas_time_cfg_buffer(const du_cell_config& du_cfg)
 {
   byte_buffer                     buf;
+  asn1::zig_codec_scope zig_codec_guard_1;
   asn1::bit_ref                   bref{buf};
   asn1::rrc_nr::meas_timing_cfg_s cfg;
   auto&                           meas_timing = cfg.crit_exts.set_c1().set_meas_timing_conf();

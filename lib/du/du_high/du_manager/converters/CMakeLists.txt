@@ -30,3 +30,7 @@ set(SOURCES
 
 add_library(du_manager_converters STATIC ${SOURCES})
 target_link_libraries(du_manager_converters rrc_nr_asn1 srsran_support srsran_ran srsran_sched srsran_cbs_encoder)
+if (ENABLE_ZIG_PROTO)
+    target_compile_definitions(du_manager_converters PRIVATE SRSRAN_USE_ZIG_PROTO SRSRAN_ASN1_ZIG_BRIDGE)
+    target_link_libraries(du_manager_converters srsran_proto_zig)
+endif()

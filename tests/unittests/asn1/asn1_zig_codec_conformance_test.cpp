@@ -10,6 +10,7 @@
 #include "srsran/asn1/f1ap/f1ap.h"
 #include "srsran/asn1/ngap/ngap.h"
 #include "srsran/asn1/e1ap/e1ap.h"
+#include "srsran/asn1/rrc_nr/rrc_nr.h"
 #include <array>
 #include <optional>
 #include <vector>
@@ -379,6 +380,31 @@ TEST(asn1_zig_codec_conformance_test, e1ap_bearer_context_setup_vectors_match_wi
     srsran::byte_buffer out;
     bit_ref             wref(out);
     EXPECT_EQ(pdu.pack(wref), SRSASN_SUCCESS);
+    return std::vector<uint8_t>(out.begin(), out.end());
+  };
+  const auto fallback_msg = roundtrip(original, false);
+  const auto calls_before = zig_codec_backend_calls();
+  const auto zig_msg      = roundtrip(original, true);
+  EXPECT_GT(zig_codec_backend_calls(), calls_before);
+  EXPECT_EQ(fallback_msg, original);
+  EXPECT_EQ(zig_msg, original);
+}
+
+TEST(asn1_zig_codec_conformance_test, rrc_nr_radio_bearer_config_vectors_match_with_zig_backend)
+{
+  const std::vector<uint8_t> original = {0x14, 0x09, 0x28, 0x17, 0x87, 0xc0, 0x0c, 0x28};
+  auto roundtrip = [](const std::vector<uint8_t>& input, bool use_zig) {
+    std::optional<zig_codec_scope> scope;
+    if (use_zig) {
+      scope.emplace();
+    }
+    auto                                  buf = srsran::byte_buffer::create(input).value();
+    cbit_ref                              bref{buf};
+    asn1::rrc_nr::radio_bearer_cfg_s      cfg;
+    EXPECT_EQ(cfg.unpack(bref), SRSASN_SUCCESS);
+    srsran::byte_buffer out;
+    bit_ref             wref(out);
+    EXPECT_EQ(cfg.pack(wref), SRSASN_SUCCESS);
     return std::vector<uint8_t>(out.begin(), out.end());
   };
   const auto fallback_msg = roundtrip(original, false);

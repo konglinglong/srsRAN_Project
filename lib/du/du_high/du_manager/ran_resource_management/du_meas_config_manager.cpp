@@ -21,6 +21,7 @@
  */
 
 #include "du_meas_config_manager.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -34,6 +35,7 @@ using namespace asn1::rrc_nr;
 
 static bool unpack_meas_cfg(meas_cfg_s& meas_cfg, const byte_buffer& container)
 {
+  asn1::zig_codec_scope zig_codec_guard_1;
   asn1::cbit_ref bref{container};
   return meas_cfg.unpack(bref) == asn1::SRSASN_SUCCESS;
 }

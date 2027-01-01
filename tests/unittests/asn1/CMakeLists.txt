@@ -28,6 +28,9 @@ add_test(asn1_utils_test asn1_utils_test)
 
 add_executable(asn1_rrc_nr_test asn1_rrc_nr_test.cpp)
 target_link_libraries(asn1_rrc_nr_test asn1_utils srsran_support rrc_nr_asn1 gtest gtest_main)
+if (ENABLE_ZIG_PROTO)
+  target_compile_definitions(asn1_rrc_nr_test PRIVATE SRSRAN_USE_ZIG_PROTO SRSRAN_ASN1_ZIG_BRIDGE)
+endif()
 gtest_discover_tests(asn1_rrc_nr_test)
 
 add_executable(asn1_e1ap_test asn1_e1ap_test.cpp)
@@ -66,7 +69,7 @@ target_link_libraries(asn1_cause_conversion_test ngap_asn1 f1ap_asn1 e1ap_asn1 s
 gtest_discover_tests(asn1_cause_conversion_test)
 
 add_executable(asn1_zig_codec_conformance_test asn1_zig_codec_conformance_test.cpp)
-target_link_libraries(asn1_zig_codec_conformance_test asn1_utils e2ap_asn1 f1ap_asn1 ngap_asn1 e1ap_asn1 srsran_support gtest gtest_main)
+target_link_libraries(asn1_zig_codec_conformance_test asn1_utils e2ap_asn1 f1ap_asn1 ngap_asn1 e1ap_asn1 rrc_nr_asn1 srsran_support gtest gtest_main)
 target_include_directories(asn1_zig_codec_conformance_test PRIVATE ${CMAKE_SOURCE_DIR})
 if (ENABLE_ZIG_PROTO)
   target_link_libraries(asn1_zig_codec_conformance_test srsran_proto_zig)

@@ -21,6 +21,7 @@
  */
 
 #include "rrc_reestablishment_procedure.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #include "rrc_setup_procedure.h"
 #include "srsran/asn1/rrc_nr/dl_dcch_msg.h"
 #include "srsran/asn1/rrc_nr/nr_ue_variables.h"
@@ -274,6 +275,7 @@ bool rrc_reestablishment_procedure::verify_security_context()
   var_short_mac_input.target_cell_id.from_number(context.cell.cgi.nci.value());
   var_short_mac_input.source_c_rnti        = reestablishment_request.rrc_reest_request.ue_id.c_rnti;
   byte_buffer   var_short_mac_input_packed = {};
+  asn1::zig_codec_scope zig_codec_guard_1;
   asn1::bit_ref bref(var_short_mac_input_packed);
   var_short_mac_input.pack(bref);
 

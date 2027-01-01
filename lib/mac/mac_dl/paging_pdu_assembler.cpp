@@ -21,6 +21,7 @@
  */
 
 #include "paging_pdu_assembler.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_MAC
 #include "srsran/zig/mac.h"
 #endif
@@ -86,6 +87,7 @@ span<const uint8_t> paging_pdu_assembler::encode_paging_pdu(const dl_paging_allo
   // Encode ASN.1 Paging message into a byte buffer.
   byte_buffer payload{byte_buffer::fallback_allocation_tag{}};
   {
+    asn1::zig_codec_scope zig_codec_guard_1;
     asn1::bit_ref                   bref{payload};
     const asn1::rrc_nr::pcch_msg_s& pcch_msg = buffer->to_asn1(pg);
     const asn1::SRSASN_CODE         ret      = pcch_msg.pack(bref);

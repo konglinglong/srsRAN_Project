@@ -34,4 +34,8 @@ set(SOURCES
 )
 add_library(srsran_du_manager_procedures STATIC ${SOURCES})
 target_link_libraries(srsran_du_manager_procedures sched_config srsran_ran mac_configuration_helpers du_ue srsran_du_manager)
+if (ENABLE_ZIG_PROTO)
+    target_compile_definitions(srsran_du_manager_procedures PRIVATE SRSRAN_USE_ZIG_PROTO SRSRAN_ASN1_ZIG_BRIDGE)
+    target_link_libraries(srsran_du_manager_procedures srsran_proto_zig)
+endif()
 

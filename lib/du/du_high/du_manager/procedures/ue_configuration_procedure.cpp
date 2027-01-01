@@ -21,6 +21,7 @@
  */
 
 #include "ue_configuration_procedure.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -385,6 +386,7 @@ f1ap_ue_context_update_response ue_configuration_procedure::make_ue_config_respo
     // Parse HandoverPreparationInformation.
     asn1::rrc_nr::ho_prep_info_s ho_prep_info;
     {
+      asn1::zig_codec_scope zig_codec_guard_1;
       asn1::cbit_ref    bref{request.ho_prep_info};
       asn1::SRSASN_CODE code = ho_prep_info.unpack(bref);
       if (code != asn1::SRSASN_SUCCESS) {
@@ -443,6 +445,7 @@ f1ap_ue_context_update_response ue_configuration_procedure::make_ue_config_respo
 
   // Pack cellGroupConfig.
   {
+    asn1::zig_codec_scope zig_codec_guard_2;
     asn1::bit_ref     bref{resp.cell_group_cfg};
     asn1::SRSASN_CODE code = asn1_cell_group.pack(bref);
     srsran_assert(code == asn1::SRSASN_SUCCESS, "Invalid cellGroupConfig");
@@ -455,6 +458,7 @@ f1ap_ue_context_update_response ue_configuration_procedure::make_ue_config_respo
 
     // Pack measGapConfig.
     {
+      asn1::zig_codec_scope zig_codec_guard_3;
       asn1::bit_ref     bref{resp.meas_gap_cfg};
       asn1::SRSASN_CODE code = meas_gap.pack(bref);
       srsran_assert(code == asn1::SRSASN_SUCCESS, "Invalid measGapConfig");

@@ -21,6 +21,7 @@
  */
 
 #include "procedures/rrc_reconfiguration_procedure.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -48,6 +49,7 @@ void rrc_ue_impl::handle_ul_ccch_pdu(byte_buffer pdu)
   // Parse UL-CCCH.
   ul_ccch_msg_s ul_ccch_msg;
   {
+    asn1::zig_codec_scope zig_codec_guard_1;
     asn1::cbit_ref bref(pdu);
     if (ul_ccch_msg.unpack(bref) != asn1::SRSASN_SUCCESS or
         ul_ccch_msg.msg.type().value != ul_ccch_msg_type_c::types_opts::c1) {
@@ -183,6 +185,7 @@ void rrc_ue_impl::handle_pdu(const srb_id_t srb_id, byte_buffer rrc_pdu)
   // Parse UL-DCCH.
   ul_dcch_msg_s ul_dcch_msg;
   {
+    asn1::zig_codec_scope zig_codec_guard_2;
     asn1::cbit_ref bref(rrc_pdu);
     if (ul_dcch_msg.unpack(bref) != asn1::SRSASN_SUCCESS or
         ul_dcch_msg.msg.type().value != ul_dcch_msg_type_c::types_opts::c1) {
@@ -405,6 +408,7 @@ byte_buffer rrc_ue_impl::get_packed_ue_capability_rat_container_list() const
   byte_buffer pdu{};
 
   if (context.capabilities_list.has_value()) {
+    asn1::zig_codec_scope zig_codec_guard_3;
     asn1::bit_ref bref{pdu};
 
     if (pack_dyn_seq_of(bref, context.capabilities_list.value(), 0, 8) != asn1::SRSASN_SUCCESS) {
@@ -432,6 +436,7 @@ bool rrc_ue_impl::handle_rrc_handover_preparation_info(byte_buffer pdu)
 {
   // Unpack Handover Preparation Info.
   asn1::rrc_nr::ho_prep_info_s ho_prep_info;
+  asn1::zig_codec_scope zig_codec_guard_4;
   asn1::cbit_ref               bref({pdu.begin(), pdu.end()});
 
   if (ho_prep_info.unpack(bref) != asn1::SRSASN_SUCCESS) {
@@ -540,6 +545,7 @@ bool rrc_ue_impl::store_ue_capabilities(byte_buffer ue_capabilities)
 {
   // Unpack UE capabilities.
   asn1::rrc_nr::ue_radio_access_cap_info_s ue_radio_access_cap_info;
+  asn1::zig_codec_scope zig_codec_guard_5;
   asn1::cbit_ref                           bref({ue_capabilities.begin(), ue_capabilities.end()});
 
   if (ue_radio_access_cap_info.unpack(bref) != asn1::SRSASN_SUCCESS) {
@@ -548,6 +554,7 @@ bool rrc_ue_impl::store_ue_capabilities(byte_buffer ue_capabilities)
   }
 
   asn1::rrc_nr::ue_cap_rat_container_list_l ue_cap_rat_container_list;
+  asn1::zig_codec_scope zig_codec_guard_6;
   asn1::cbit_ref                            bref2(
       {ue_radio_access_cap_info.crit_exts.c1().ue_radio_access_cap_info().ue_radio_access_cap_info.begin(),
                                   ue_radio_access_cap_info.crit_exts.c1().ue_radio_access_cap_info().ue_radio_access_cap_info.end()});
@@ -728,6 +735,7 @@ byte_buffer rrc_ue_impl::get_rrc_handover_command(const rrc_reconfiguration_proc
 {
   // Unpack MasterCellGroup to extract T304.
   asn1::rrc_nr::cell_group_cfg_s cell_group_cfg;
+  asn1::zig_codec_scope zig_codec_guard_7;
   asn1::cbit_ref                 bref2(request.non_crit_ext->master_cell_group);
   if (cell_group_cfg.unpack(bref2) != asn1::SRSASN_SUCCESS) {
     report_fatal_error("Failed to unpack MasterCellGroupCfg");
@@ -762,6 +770,7 @@ byte_buffer rrc_ue_impl::handle_rrc_handover_command(byte_buffer cmd)
 
   // Unpack HandoverCommand.
   asn1::rrc_nr::ho_cmd_s handover_command;
+  asn1::zig_codec_scope zig_codec_guard_8;
   asn1::cbit_ref         bref({cmd.begin(), cmd.end()});
 
   if (handover_command.unpack(bref) != asn1::SRSASN_SUCCESS) {
@@ -770,6 +779,7 @@ byte_buffer rrc_ue_impl::handle_rrc_handover_command(byte_buffer cmd)
   }
 
   // Unpack RRCReconfiguration to new DL DCCH message.
+  asn1::zig_codec_scope zig_codec_guard_9;
   asn1::cbit_ref bref2({handover_command.crit_exts.c1().ho_cmd().ho_cmd_msg.begin(),
                         handover_command.crit_exts.c1().ho_cmd().ho_cmd_msg.end()});
 

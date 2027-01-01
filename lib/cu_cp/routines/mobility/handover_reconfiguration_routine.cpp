@@ -21,6 +21,7 @@
  */
 
 #include "handover_reconfiguration_routine.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -53,6 +54,7 @@ handover_reconfiguration_routine::handover_reconfiguration_routine(
 
   // Unpack MasterCellGroup to extract T304.
   asn1::rrc_nr::cell_group_cfg_s cell_group_cfg;
+  asn1::zig_codec_scope zig_codec_guard_1;
   asn1::cbit_ref                 bref(request.non_crit_ext->master_cell_group);
 #ifdef SRSRAN_USE_ZIG_RAN
   if (srsran_ran_zig_cu_cp_unpack_failed(cell_group_cfg.unpack(bref) == asn1::SRSASN_SUCCESS ? 1 : 0) != 0) {
@@ -71,6 +73,7 @@ handover_reconfiguration_routine::handover_reconfiguration_routine(
 
   // Unpack SIB1 to extract T311.
   asn1::rrc_nr::sib1_s sib1_msg;
+  asn1::zig_codec_scope zig_codec_guard_2;
   asn1::cbit_ref       bref2(request.non_crit_ext->ded_sib1_delivery);
   if (sib1_msg.unpack(bref2) != asn1::SRSASN_SUCCESS) {
     report_fatal_error("Failed to unpack SIB1");

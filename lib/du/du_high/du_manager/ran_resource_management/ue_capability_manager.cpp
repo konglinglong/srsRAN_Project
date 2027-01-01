@@ -21,6 +21,7 @@
  */
 
 #include "ue_capability_manager.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -35,6 +36,7 @@ srsran::srs_du::decode_ue_nr_cap_container(const byte_buffer& ue_cap_container)
 {
   asn1::rrc_nr::ue_nr_cap_s ue_cap;
   {
+    asn1::zig_codec_scope zig_codec_guard_1;
     asn1::cbit_ref bref{ue_cap_container};
     if (ue_cap.unpack(bref) != asn1::SRSASN_SUCCESS) {
       return make_unexpected(std::string("Couldn't unpack UE NR Capability RRC container"));
@@ -310,6 +312,7 @@ bool ue_capability_manager::decode_ue_capability_list(const byte_buffer& ue_cap_
 
   ue_cap_rat_container_list_l asn1_cap_list;
   {
+    asn1::zig_codec_scope zig_codec_guard_2;
     asn1::cbit_ref bref{ue_cap_rat_list};
     if (asn1::unpack_dyn_seq_of(asn1_cap_list, bref, 0, 8) != asn1::SRSASN_SUCCESS) {
       logger.error("Couldn't unpack UE Capability RAT Container List RRC container");

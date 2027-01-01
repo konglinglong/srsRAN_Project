@@ -20,6 +20,7 @@
  *
  */
 
+#include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/asn1/rrc_nr/rrc_nr.h"
 #include "srsran/asn1/rrc_nr/ul_dcch_msg.h"
 #include "srsran/support/test_utils.h"
@@ -56,7 +57,8 @@ protected:
     srslog::flush();
   }
 
-  srslog::basic_logger& test_logger = srslog::fetch_basic_logger("TEST");
+  asn1::zig_codec_scope  zig_codec_guard;
+  srslog::basic_logger&  test_logger = srslog::fetch_basic_logger("TEST");
 };
 
 TEST_F(asn1_rrc_nr_test, when_eutra_nr_capabilities_correct_then_packing_successful)

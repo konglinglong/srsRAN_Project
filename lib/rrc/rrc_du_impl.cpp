@@ -21,6 +21,7 @@
  */
 
 #include "rrc_du_impl.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -71,6 +72,7 @@ rrc_du_impl::get_cell_info(const std::vector<cu_cp_du_served_cells_item>& served
     }
     cell_info.nr_pci = served_cell.served_cell_info.nr_pci;
 
+    asn1::zig_codec_scope zig_codec_guard_1;
     asn1::cbit_ref                  bref_meas{served_cell.served_cell_info.meas_timing_cfg};
     asn1::rrc_nr::meas_timing_cfg_s asn1_meas_timing_cfg;
     if (asn1_meas_timing_cfg.unpack(bref_meas) != asn1::SRSASN_SUCCESS) {
@@ -98,6 +100,7 @@ rrc_du_impl::get_cell_info(const std::vector<cu_cp_du_served_cells_item>& served
 
     // Unpack SIB1 to store timers.
     asn1::rrc_nr::sib1_s sib1_msg;
+    asn1::zig_codec_scope zig_codec_guard_2;
     asn1::cbit_ref       bref2(served_cell.gnb_du_sys_info.value().sib1_msg);
     if (sib1_msg.unpack(bref2) != asn1::SRSASN_SUCCESS) {
       logger.error("Failed to unpack SIB1");
@@ -183,6 +186,7 @@ rrc_ue_interface* rrc_du_impl::add_ue(const rrc_ue_creation_message& msg)
   if (!msg.du_to_cu_container.empty()) {
     // Unpack DU to CU container.
     asn1::rrc_nr::cell_group_cfg_s cell_group_cfg;
+    asn1::zig_codec_scope zig_codec_guard_3;
     asn1::cbit_ref                 bref_cell({msg.du_to_cu_container.begin(), msg.du_to_cu_container.end()});
     if (cell_group_cfg.unpack(bref_cell) != asn1::SRSASN_SUCCESS) {
       logger.error("Failed to unpack DU to CU RRC container - aborting user creation");

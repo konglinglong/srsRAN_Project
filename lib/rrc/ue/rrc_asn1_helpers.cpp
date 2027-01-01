@@ -21,6 +21,7 @@
  */
 
 #include "rrc_asn1_helpers.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #include "rrc_asn1_converters.h"
 #include "rrc_measurement_types_asn1_converters.h"
 #ifdef SRSRAN_USE_ZIG_PROTO
@@ -253,6 +254,7 @@ void srsran::srs_cu_cp::fill_asn1_rrc_reconfiguration_msg(asn1::rrc_nr::rrc_recf
 
       // Unpack measurement gap config PDU.
       asn1::rrc_nr::meas_gap_cfg_s asn1_meas_gap_cfg;
+      asn1::zig_codec_scope zig_codec_guard_1;
       asn1::cbit_ref               bref(rrc_reconf.meas_gap_cfg);
 
       if (asn1_reconfig_ies.meas_cfg.meas_gap_cfg.unpack(bref) != asn1::SRSASN_SUCCESS) {

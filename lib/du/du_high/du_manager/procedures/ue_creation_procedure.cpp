@@ -21,6 +21,7 @@
  */
 
 #include "ue_creation_procedure.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -289,6 +290,7 @@ f1ap_ue_creation_response ue_creation_procedure::create_f1ap_ue()
     // TS38.473, Section 8.4.1.2.
     calculate_cell_group_config_diff(cell_group, {}, ue_ctx->resources.value());
 
+    asn1::zig_codec_scope zig_codec_guard_1;
     asn1::bit_ref     bref{f1ap_msg.du_cu_rrc_container};
     asn1::SRSASN_CODE result = cell_group.pack(bref);
     srsran_assert(result == asn1::SRSASN_SUCCESS, "Failed to generate CellConfigGroup");

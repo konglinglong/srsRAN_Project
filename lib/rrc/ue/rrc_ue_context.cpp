@@ -21,6 +21,7 @@
  */
 
 #include "rrc_ue_context.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
@@ -49,6 +50,7 @@ rrc_ue_context_t::rrc_ue_context_t(const ue_index_t                       ue_ind
     // Handle handover preparation info.
     if (!transfer_context.value().handover_preparation_info.empty()) {
       asn1::rrc_nr::ho_prep_info_s ho_prep;
+      asn1::zig_codec_scope zig_codec_guard_1;
       asn1::cbit_ref               bref({transfer_context.value().handover_preparation_info.begin(),
                                          transfer_context.value().handover_preparation_info.end()});
 
