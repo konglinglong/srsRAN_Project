@@ -1,0 +1,51 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "clock_controller_zig_and_fallback": true,
+    "header_declarations": true,
+    "root_reexports": true,
+    "test_mode_repo_zig_and_fallback": true,
+    "zig_helpers_exported": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "32/32 identical",
+    "direct_gnb_sha256": "762e29a86ad28322fd370b3fc2b6ecdb7e3ef8577c6636380bb51e9ea9defd68",
+    "du_high_clock_and_test_mode_oracle_fallback": "2/2 CTest executables passed",
+    "du_high_clock_and_test_mode_oracle_zig_on": "2/2 CTest executables passed",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_test_declarations": "326/326",
+    "zmq": "three-way ping 0% loss; TCP 53.9 Mbps; crc=OK 12420 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ran.h": {
+      "lines": 1037,
+      "sha256": "5fda46d607390e3ea52491e6428a16eff55f88bc4ce59ebb0dbdaabaa2f7c749"
+    },
+    "lib/du/du_high/du_high_clock_controller_factory.cpp": {
+      "lines": 344,
+      "sha256": "ea69c47904f3ea9545610267d395f6abf15d099cbca85d47e7358281117171f7"
+    },
+    "lib/du/du_high/test_mode/mac_test_mode_ue_repository.cpp": {
+      "lines": 136,
+      "sha256": "d9fe090bd0383e46fc0d762f66324a5ccd6013a8749940991758aa47030ae33a"
+    },
+    "zig/ran/ran_du.zig": {
+      "lines": 211,
+      "sha256": "027f43487f23039828927262a6f1a89d7612804b883e51585df2c659f8c2db20"
+    },
+    "zig/ran/root.zig": {
+      "lines": 443,
+      "sha256": "7d9066c452cf0c6ba7ac44684dba3ed8083c1002bb4b4372efb2c9099faa0999"
+    },
+    "zig/tests/ran_tests.zig": {
+      "lines": 1679,
+      "sha256": "4f0467357fe41e743d9ed4b9b010b754501dd59b89144455abd45159611d2cde"
+    }
+  },
+  "phase": "P29",
+  "schema_version": 1,
+  "scope": "M14 P29 DU-high clock rollover/skipped-subframe and MAC test-mode RNTI-to-cell index helpers",
+  "status": "completed"
+}

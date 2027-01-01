@@ -20,8 +20,8 @@
   },
   "files": {
     "include/srsran/zig/ran.h": {
-      "lines": 1032,
-      "sha256": "43fe6cc499f04edc4830abc4940d42713d9061d0b65ce2c16a8377efd4cd8d93"
+      "lines": 1037,
+      "sha256": "5fda46d607390e3ea52491e6428a16eff55f88bc4ce59ebb0dbdaabaa2f7c749"
     },
     "lib/du/du_high/du_manager/ran_resource_management/du_srs_resource_manager.cpp": {
       "lines": 414,
@@ -32,20 +32,20 @@
       "sha256": "a07ee82020313e7839c15a152c388313052e5f9d02d731ce6865d5855f207f58"
     },
     "zig/ran/ran_du.zig": {
-      "lines": 191,
-      "sha256": "a2c4849e7803430c27ac4fe56f17d76d634c305129ade4bbf4d0e065e201b555"
+      "lines": 211,
+      "sha256": "027f43487f23039828927262a6f1a89d7612804b883e51585df2c659f8c2db20"
     },
     "zig/ran/ran_srs_vrb.zig": {
       "lines": 206,
       "sha256": "85e1dcc3c29eaf7a39841ec119ad4a5b88a8853a8d2f5828b206dfb9d2961bda"
     },
     "zig/ran/root.zig": {
-      "lines": 440,
-      "sha256": "028417823f35e16f5da96445ea22e4ce01be22ac4f4ad124f4ac8ae96279d492"
+      "lines": 443,
+      "sha256": "7d9066c452cf0c6ba7ac44684dba3ed8083c1002bb4b4372efb2c9099faa0999"
     },
     "zig/tests/ran_tests.zig": {
-      "lines": 1665,
-      "sha256": "ff44fbab809f7679315b4bba7613171fd227955dbd978590819e20bce11d6149"
+      "lines": 1679,
+      "sha256": "4f0467357fe41e743d9ed4b9b010b754501dd59b89144455abd45159611d2cde"
     }
   },
   "phase": "P28",

@@ -1068,13 +1068,14 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 3,
       "file": "lib/du/du_high/du_high_clock_controller_factory.cpp",
-      "lines": 334,
+      "lines": 344,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "5f2d13d88ca76193358c1344d4b3ec8a8e10795d9ef59edd6cfe642a03c0fe90",
+      "sha256": "ea69c47904f3ea9545610267d395f6abf15d099cbca85d47e7358281117171f7",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_du_clock_rollover_delta",
+        "srsran_ran_zig_du_clock_skipped_subframes"
       ],
       "zig_macros": [
         "SRSRAN_USE_ZIG_RAN"
@@ -1763,12 +1764,13 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 2,
       "file": "lib/du/du_high/test_mode/mac_test_mode_ue_repository.cpp",
-      "lines": 129,
+      "lines": 136,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "c0b27a919c988984a439535de25163097400d0308df611b9a9bbda2a64e98664",
+      "sha256": "d9fe090bd0383e46fc0d762f66324a5ccd6013a8749940991758aa47030ae33a",
       "zig_calls": [
+        "srsran_ran_zig_mac_test_mode_cell_index",
         "srsran_ran_zig_p7_bool_identity"
       ],
       "zig_macros": [
