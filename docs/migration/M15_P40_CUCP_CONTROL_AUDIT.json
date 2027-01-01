@@ -1,0 +1,158 @@
+{
+  "audit_date": "2027-01-01",
+  "boundary_reclassified": [
+    {
+      "category": "thin_metrics_counter_boundary",
+      "file": "lib/cu_cp/mobility_manager/metrics/mobility_manager_metrics_aggregator.cpp",
+      "reason": "simple handover metrics counter increments only"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/cu_cp/o_cu_cp_impl.cpp",
+      "reason": "O-CU-CP wrapper lifecycle delegation only"
+    }
+  ],
+  "checks": {
+    "all_helpers_used_in_cu_cp": true,
+    "boundary_reclassified_count": true,
+    "controller_connection_helpers": true,
+    "fallback_retained": true,
+    "header_declarations": true,
+    "migrated_candidate_count": true,
+    "repository_security_helpers": true,
+    "root_reexports": true,
+    "zig_helpers_exported": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "cu_cp_oracle_fallback": "100% tests passed, 0 tests failed out of 104",
+    "cu_cp_oracle_zig_on": "100% tests passed, 0 tests failed out of 104",
+    "direct_gnb_sha256": "9e484c0bf01f2136f62d22bc8434d52b517f01996275ba09953713ef62c03ce7",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_test_declarations": "337/337",
+    "zmq": "three-way ping 0% loss; TCP 53.4 Mbps; crc=OK 12245 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ran.h": {
+      "lines": 1186,
+      "sha256": "a30fa4a076293e3b6d334379f5c8fd10d116242840755a4804f0fc1c3c9bf1a9"
+    },
+    "lib/cu_cp/cu_configurator_impl.cpp": {
+      "lines": 118,
+      "sha256": "366a0d93c1232bdfc556bc73274575a5d084b2109a6caa376cf1689097693f76"
+    },
+    "lib/cu_cp/cu_cp_controller/amf_connection_manager.cpp": {
+      "lines": 218,
+      "sha256": "a0892ac84b3157e7ee72851875c79c1562b38232824863049a79e0e36397e0d3"
+    },
+    "lib/cu_cp/cu_cp_controller/cu_cp_controller.cpp": {
+      "lines": 114,
+      "sha256": "5549b2f191f098b6367026a1555e5809db043ff4a068defd0b2ff915382a9023"
+    },
+    "lib/cu_cp/cu_cp_controller/cu_up_connection_manager.cpp": {
+      "lines": 276,
+      "sha256": "d7951bbd0b35dbd5aad14b1ecb3070a0d37666a95bb3faa7316394b51dedb4db"
+    },
+    "lib/cu_cp/cu_cp_controller/du_connection_manager.cpp": {
+      "lines": 280,
+      "sha256": "212f81a42e0a0370c51702d3b84ecc2107d42e07efa2bcf23aa50660363fe410"
+    },
+    "lib/cu_cp/cu_cp_executor_mapper.cpp": {
+      "lines": 85,
+      "sha256": "6133c47efdc83b37e2909935a44f91fbc0762d5c995ad94a8b45ba4c0b95f3fe"
+    },
+    "lib/cu_cp/cu_cp_impl.cpp": {
+      "lines": 1088,
+      "sha256": "30137ed86ae1c36e73c2ddc96ba9242095208359544e8c1ca2a19d0c62950e34"
+    },
+    "lib/cu_cp/cu_up_processor/cu_up_processor_impl.cpp": {
+      "lines": 128,
+      "sha256": "981f62749384def068ffab30bf0f77e35e2aad1544bf7729c6963684233d3172"
+    },
+    "lib/cu_cp/cu_up_processor/cu_up_processor_repository.cpp": {
+      "lines": 174,
+      "sha256": "4e11ca8a77b5f23a2c9710ed29b2d2aa1169c6bbbd1fc22a8933f9e08843708c"
+    },
+    "lib/cu_cp/du_processor/du_processor_repository.cpp": {
+      "lines": 209,
+      "sha256": "8d530e107077c47f10dda09edcc8232977467b47af95bf361159713fea591fec"
+    },
+    "lib/cu_cp/metrics_handler/metrics_handler_impl.cpp": {
+      "lines": 174,
+      "sha256": "c152bd42cd0af95594272ec7e8d2ce4c743aece55355fce77c0c008231b57581"
+    },
+    "lib/cu_cp/mobility_manager/mobility_manager_impl.cpp": {
+      "lines": 227,
+      "sha256": "0ab959084953f309be80c6922db02a882c9b82931afa80498d5e012a66a0ce7b"
+    },
+    "lib/cu_cp/ngap_repository.cpp": {
+      "lines": 157,
+      "sha256": "9183a40a3a8a116546fbd82370f0439efeb98a38f4e0086288a9621ca8e53fd3"
+    },
+    "lib/cu_cp/ue_manager/cu_cp_ue_impl.cpp": {
+      "lines": 115,
+      "sha256": "da1c501eeff526cd804e3e85c57babc2e1c02a3d24f5ae3fa8188dadf09496c9"
+    },
+    "lib/cu_cp/ue_security_manager/ue_security_manager_impl.cpp": {
+      "lines": 128,
+      "sha256": "2b7799840029328c6eb63c78722439e1d59abfe941f6d39936045c7dc57583cd"
+    },
+    "lib/cu_cp/up_resource_manager/up_resource_manager_impl.cpp": {
+      "lines": 264,
+      "sha256": "db67361f76d96a9478aa54198ed57a88c686474257a7606eebb4c0aacb364e40"
+    },
+    "zig/ran/ran_du.zig": {
+      "lines": 795,
+      "sha256": "4f3a42904088a2c2312d26d9ac0c02e49ca2e4f411006da46b3e458bb9c87e9d"
+    },
+    "zig/ran/root.zig": {
+      "lines": 521,
+      "sha256": "5c9db1a664c4a76d500ed03122580ffdcba8c12a8433e4dfd778aaecc24aa40e"
+    },
+    "zig/tests/ran_tests.zig": {
+      "lines": 1937,
+      "sha256": "2d5205115950e9d7823f1a1c22d79d0d9418785a08e110698ec1ff3cde6ab6b9"
+    }
+  },
+  "helper_count": 13,
+  "helpers": [
+    "srsran_ran_zig_cu_cp_flag_false",
+    "srsran_ran_zig_cu_cp_flag_true",
+    "srsran_ran_zig_cu_cp_invalid_index",
+    "srsran_ran_zig_cu_cp_optional_present",
+    "srsran_ran_zig_cu_cp_optional_id_valid",
+    "srsran_ran_zig_cu_cp_conn_accept",
+    "srsran_ran_zig_cu_cp_conn_close_needed",
+    "srsran_ran_zig_cu_cp_metrics_enabled",
+    "srsran_ran_zig_cu_cp_metrics_registry_present",
+    "srsran_ran_zig_cu_cp_list_empty",
+    "srsran_ran_zig_cu_cp_cu_up_selection_better",
+    "srsran_ran_zig_cu_cp_mobility_ho_precheck",
+    "srsran_ran_zig_cu_cp_security_select_ok"
+  ],
+  "migrated_candidate_count": 16,
+  "migrated_candidate_files": [
+    "lib/cu_cp/cu_configurator_impl.cpp",
+    "lib/cu_cp/cu_cp_controller/amf_connection_manager.cpp",
+    "lib/cu_cp/cu_cp_controller/cu_cp_controller.cpp",
+    "lib/cu_cp/cu_cp_controller/cu_up_connection_manager.cpp",
+    "lib/cu_cp/cu_cp_controller/du_connection_manager.cpp",
+    "lib/cu_cp/cu_cp_executor_mapper.cpp",
+    "lib/cu_cp/cu_cp_impl.cpp",
+    "lib/cu_cp/cu_up_processor/cu_up_processor_impl.cpp",
+    "lib/cu_cp/cu_up_processor/cu_up_processor_repository.cpp",
+    "lib/cu_cp/du_processor/du_processor_repository.cpp",
+    "lib/cu_cp/metrics_handler/metrics_handler_impl.cpp",
+    "lib/cu_cp/mobility_manager/mobility_manager_impl.cpp",
+    "lib/cu_cp/ngap_repository.cpp",
+    "lib/cu_cp/ue_manager/cu_cp_ue_impl.cpp",
+    "lib/cu_cp/ue_security_manager/ue_security_manager_impl.cpp",
+    "lib/cu_cp/up_resource_manager/up_resource_manager_impl.cpp"
+  ],
+  "phase": "P40",
+  "schema_version": 1,
+  "scope": "M15 P40 CU-CP controller, CU-UP/DU processors, repositories, metrics handler, mobility manager and security/UP resource helpers",
+  "status": "completed"
+}

@@ -99,7 +99,7 @@
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
 
-- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1113 个 Zig C ABI 导出与 1112 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1126 个 Zig C ABI 导出与 1125 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
 
 
 ## P7/P8a 最终边界与第三方白名单冻结
@@ -180,3 +180,5 @@
 - P38（`15ffe73`）：DU-high stop/executor decoration/O-DU metrics/helper 与 F1AP/RLC/scheduler 非 ASN.1 converter 判定迁入 `zig/ran`，Zig 335/335、oracle 35/35 双边；`M15_P38_DUHIGH_WIRING_AUDIT.json` 8/8 checks。
 
 - P39（`9a206e7`）：AMF/UE removal、transaction release、handover timer/unpack、intra-CU handover 检查迁入 `zig/ran`，Zig 336/336、oracle 61/61 双边；`M15_P39_CUCP_MOBILITY_AUDIT.json` 9/9 checks。
+
+- P40（`1482cb1`）：CU-CP 连接接受/关闭、metrics 判定、CU-UP 选择、mobility 预检、security/UP resource 判定迁入 `zig/ran`，Zig 337/337、oracle 104/104 双边；`M15_P40_CUCP_CONTROL_AUDIT.json` 10/10 checks。
