@@ -132,7 +132,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 | P8a | 最终边界与白名单冻结审计 | **已完成 `66b7b91`**：`M11_P8A_FINAL_WHITELIST.json` total=1143/migrated=1095/whitelist=48/unbranched=0/missing_calls=0 | M11 收口 |
 | P8b | 最终收口验证 | **已完成 `5c277b5`**：`M11_P8B_CLOSURE.json` status=completed，12/12 checks | M11 收口 |
 | P8c | 第三方/生成代码边界审计 | **已完成 `5d34f4d`**：`M11_P8C_THIRD_PARTY_AUDIT.json` status=completed，5/5 checks | M11 收口 |
-| P8d | C ABI 导出/头文件一致性审计 | **已完成 `500170c`**：1030 Zig exports / 1029 header decls，5/5 checks，missing=0/0 | M11 收口 |
+| P8d | C ABI 导出/头文件一致性审计 | **已完成 `500170c`**：1035 Zig exports / 1034 header decls，5/5 checks，missing=0/0 | M11 收口 |
 
 ### 4.3 批次验收建议
 - 批次定义：同一目录或同一公开接口组（建议 5–20 个相关文件/逻辑单元），统一 C ABI facade 与综合测试；
@@ -241,7 +241,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 
 ### 4.19 P8d C ABI 导出/头文件一致性审计（`500170c`）
 
-- `scripts/m11_p8d_abi_audit.py --verify` 通过（5/5 checks）：1030 Zig C ABI exports、1029 C header declarations、missing_in_zig=0、missing_in_header=0、仅 `main` 无 header 声明；`docs/migration/M11_P8D_ABI_AUDIT.json` status=completed。
+- `scripts/m11_p8d_abi_audit.py --verify` 通过（5/5 checks）：1035 Zig C ABI exports、1034 C header declarations、missing_in_zig=0、missing_in_header=0、仅 `main` 无 header 声明；`docs/migration/M11_P8D_ABI_AUDIT.json` status=completed。
 
 ### 4.20 M12 P9a OFH BFP 真实算法迁移（`37fd911`）
 
@@ -350,3 +350,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.45 M14 P30 E2SM/E2 非 ASN.1 校验与聚合 helper 迁移（`198300d`）
 
 - KPM 粒度/action style、RC PRB quota 分派校验与响应聚合、CCC style/cell/resource type 校验迁入 `zig/proto`，Zig 327/327、E2 oracle 30/30 双边；`M11_P30_E2SM_E2_AUDIT.json` 7/7 checks。
+
+### 4.46 M14 P31 F1AP-DU/CU-CP F1-C 通知与 transaction-loss helper 迁移（`c540816`）
+
+- F1-C PDCP SN 通知、RRC delivery report、epoch guard 与 F1 removal/stop transaction-loss 判定迁入 `zig/proto`，Zig 328/328、F1AP oracle 39/39 双边；`M11_P31_F1AP_DU_CUCP_AUDIT.json` 6/6 checks。

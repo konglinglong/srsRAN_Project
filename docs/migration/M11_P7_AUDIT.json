@@ -1984,11 +1984,11 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/f1ap/cu_cp/procedures/f1_removal_procedure.cpp",
-      "lines": 102,
+      "lines": 105,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "4e87a351fda80aeba1c3e8e3f1a34cb1fe97471185927d09c17cba52a6efeae5",
+      "sha256": "03286e246237db43ffdd97451c4de6d1514293c85955c7a4ce15f93db285cf15",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_f1ap_transaction_loss_needed"
       ]
     },
     {
@@ -2005,11 +2005,11 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/f1ap/cu_cp/procedures/f1ap_stop_procedure.cpp",
-      "lines": 83,
+      "lines": 86,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "d8ec087baacaf50cefd2ed230529c54ed8c5df181427e09a7828a9badcd9c967",
+      "sha256": "1957ce5f34d5375ad9d964a74177a81c8ebb23dbed6c00e82dab54d6a618123e",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_f1ap_transaction_loss_needed"
       ]
     },
     {
@@ -2087,11 +2087,11 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/f1ap/du/f1ap_du_connection_handler.cpp",
-      "lines": 206,
+      "lines": 209,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "53724369f6e2ed6645ebd0945f2a4f2caa8f9a4d52a0eca662e84240bcb69dfa",
+      "sha256": "720a09f5883ceb369437ae98ec9a2fd024746db43d4a8b5f1c2a9c4ba2730cfc",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_f1ap_tx_epoch_match"
       ]
     },
     {
@@ -2271,10 +2271,13 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/f1ap/du/ue_context/f1c_du_bearer_impl.cpp",
-      "lines": 414,
+      "lines": 434,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "0971a671d380d0bd9361f155305f23ca87fd54063fc3891d28487e5df06a3dda",
+      "sha256": "588a707e65a0bbfd412c4dcfe8247056497f99f16150f33fcc91bea376a4044e",
       "zig_calls": [
+        "srsran_proto_zig_f1ap_notification_event_ready",
+        "srsran_proto_zig_f1ap_pdcp_sn_already_notified",
+        "srsran_proto_zig_f1ap_rrc_delivery_report_due",
         "srsran_ran_zig_p7_bool_identity"
       ]
     },

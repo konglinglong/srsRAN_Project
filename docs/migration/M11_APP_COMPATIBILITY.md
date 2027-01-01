@@ -99,7 +99,7 @@
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
 
-- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1030 个 Zig C ABI 导出与 1029 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1035 个 Zig C ABI 导出与 1034 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
 
 
 ## P7/P8a 最终边界与第三方白名单冻结
@@ -162,3 +162,5 @@
 - P29（`7e17699`）：DU clock rollover/skipped subframe 与 MAC test-mode RNTI→cell 映射迁入 `zig/ran/ran_du.zig`，Zig 326/326、du clock/test-mode oracle 2/2 双边；`M11_P29_DUHIGH_CLOCK_TESTMODE_AUDIT.json` 6/6 checks。
 
 - P30（`198300d`）：KPM 粒度/action style、RC PRB quota 分派校验与响应聚合、CCC style/cell/resource type 校验迁入 `zig/proto`，Zig 327/327、E2 oracle 30/30 双边；`M11_P30_E2SM_E2_AUDIT.json` 7/7 checks。
+
+- P31（`c540816`）：F1-C PDCP SN 通知、RRC delivery report、epoch guard 与 F1 removal/stop transaction-loss 判定迁入 `zig/proto`，Zig 328/328、F1AP oracle 39/39 双边；`M11_P31_F1AP_DU_CUCP_AUDIT.json` 6/6 checks。

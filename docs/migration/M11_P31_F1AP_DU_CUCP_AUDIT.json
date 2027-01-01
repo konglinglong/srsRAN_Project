@@ -1,0 +1,63 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "connection_handler_epoch_zig_and_fallback": true,
+    "f1c_bearer_zig_and_fallback": true,
+    "header_declarations": true,
+    "transaction_loss_zig_and_fallback": true,
+    "zig_helpers_exported": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "32/32 identical",
+    "direct_gnb_sha256": "a066c97753e7176c47f36f716a7601b7dbc0765db20fec468db1284d4105d764",
+    "f1ap_oracle_fallback": "39/39 CTest cases passed",
+    "f1ap_oracle_zig_on": "39/39 CTest cases passed",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_test_declarations": "328/328",
+    "zmq": "three-way ping 0% loss; TCP 55.5 Mbps; crc=OK 12663 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/proto.h": {
+      "lines": 940,
+      "sha256": "608ab31305e33a19fe8243b83549fd42dfaa8516187cc0adb7bcdbe73d735b8c"
+    },
+    "lib/f1ap/cu_cp/procedures/f1_removal_procedure.cpp": {
+      "lines": 105,
+      "sha256": "03286e246237db43ffdd97451c4de6d1514293c85955c7a4ce15f93db285cf15"
+    },
+    "lib/f1ap/cu_cp/procedures/f1ap_stop_procedure.cpp": {
+      "lines": 86,
+      "sha256": "1957ce5f34d5375ad9d964a74177a81c8ebb23dbed6c00e82dab54d6a618123e"
+    },
+    "lib/f1ap/du/f1ap_du_connection_handler.cpp": {
+      "lines": 209,
+      "sha256": "720a09f5883ceb369437ae98ec9a2fd024746db43d4a8b5f1c2a9c4ba2730cfc"
+    },
+    "lib/f1ap/du/ue_context/f1c_du_bearer_impl.cpp": {
+      "lines": 434,
+      "sha256": "588a707e65a0bbfd412c4dcfe8247056497f99f16150f33fcc91bea376a4044e"
+    },
+    "zig/proto/root.zig": {
+      "lines": 2721,
+      "sha256": "e9a7492a201f10e72c685c5e4a4b1d986db28ba41d7db92dfe48a7cd7f098b76"
+    },
+    "zig/tests/proto_tests.zig": {
+      "lines": 1194,
+      "sha256": "6b7b0848f7500b124b9940a779fb418825169e70f09d34382834684d3b0e6ae6"
+    }
+  },
+  "helper_count": 5,
+  "helpers": [
+    "srsran_proto_zig_f1ap_pdcp_sn_already_notified",
+    "srsran_proto_zig_f1ap_notification_event_ready",
+    "srsran_proto_zig_f1ap_rrc_delivery_report_due",
+    "srsran_proto_zig_f1ap_tx_epoch_match",
+    "srsran_proto_zig_f1ap_transaction_loss_needed"
+  ],
+  "phase": "P31",
+  "schema_version": 1,
+  "scope": "M14 P31 F1AP-DU F1-C PDCP SN delivery/transmission notification and epoch guard plus F1AP-CU-CP removal/stop transaction-loss decision helpers",
+  "status": "completed"
+}
