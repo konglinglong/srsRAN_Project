@@ -422,3 +422,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.63 M16 P49 F1AP Zig ASN.1 codec 路径接入（`24f0258`）
 
 - F1AP packer/gateway 4 文件 7 处 zig_codec_scope，F1AP InitULRRC 双后端 TV 一致，ASN.1 oracle 47/47 双边，48 白名单/12 future replacement 不变；`M16_P49_F1AP_CODEC_AUDIT.json` 8 checks。
+
+### 4.64 M16 P50 NGAP Zig ASN.1 codec 路径接入（`304beea`）
+
+- NGAP packer/N2 gateway 2 文件 6 处 zig_codec_scope，NGAP DL NAS Transport 双后端 TV 一致，ASN.1 oracle 48/48 双边，48 白名单/12 future replacement 不变；`M16_P50_NGAP_CODEC_AUDIT.json` 8 checks。

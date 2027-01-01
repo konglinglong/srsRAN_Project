@@ -61,16 +61,16 @@
       "sha256": "13bfa45ccea7d91a06863ae7adf1635620aa24df471e008891e1a9112ef5686d"
     },
     "tests/unittests/asn1/CMakeLists.txt": {
-      "lines": 69,
-      "sha256": "6641efcd0d83527d5872d70d5c77ecccbc3130342aee2335a1c799237aa23edc"
+      "lines": 72,
+      "sha256": "cf891ac170cc0ad03d28758e70e08524fe09df0ea0e281003355be9020cc8a8c"
     },
     "tests/unittests/asn1/asn1_f1ap_test.cpp": {
       "lines": 352,
       "sha256": "096a384f6b0d570eede29be7bcf03067cb133459d30a3ca296ee3264847be604"
     },
     "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
-      "lines": 360,
-      "sha256": "3ddac76141b14f580f74e0b4d99d8258f3d4ad808c68619287f35f2ad4631f2e"
+      "lines": 391,
+      "sha256": "4e76af3f025aeb3d5a5f38aa9ad23d2d8aa81127de7735eaf3e4a59eac418980"
     }
   },
   "guard_call_sites": {

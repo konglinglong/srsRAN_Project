@@ -5367,9 +5367,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/ngap/gateways/n2_connection_client_factory.cpp",
-      "lines": 321,
+      "lines": 326,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "1ae59dba3140b6256688c91480f5534e4726f55b5331034f7237b872a9d68df8",
+      "sha256": "d20e50290d90bcd3503e538934f08c21fa9715fb4cc4ea3085258e1f394f6493",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ],
@@ -5409,9 +5409,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/ngap/ngap_asn1_packer.cpp",
-      "lines": 78,
+      "lines": 81,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "19c3f97c6535aca6ab62b55eb4975a415ca3ecabe3a8d9d783d412375ad005ea",
+      "sha256": "94b3a85b50f47cd59fddcf361b5517d6728da75702c6de605a7145cb3967cf1b",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ],

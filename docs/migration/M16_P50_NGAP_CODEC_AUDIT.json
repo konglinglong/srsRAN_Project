@@ -1,0 +1,72 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "asn1_future_replacement_policy_unchanged_12": true,
+    "audit_document_present": true,
+    "ngap_asn1_utils_no_per_codec_calls": true,
+    "ngap_codec_call_sites_guarded": true,
+    "ngap_targets_enable_bridge_macro": true,
+    "ngap_tests_cover_zig_backend": true,
+    "p49_zig_codec_bridge_and_scope_retained": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "codec_integration": {
+    "activation": "asn1::zig_codec_scope in NGAP packer / N2 gateway codec call sites; default C++ fallback elsewhere",
+    "backend": "P48 Zig PER bit writer/reader + length determinant bridge (12 linker --wrap symbols)",
+    "fallback_build": "ENABLE_ZIG_PROTO=OFF / direct gNB build uses no-op scope and original lib/asn1/asn1_utils.cpp",
+    "generated_bindings_rewritten": false,
+    "lib_asn1_whitelist_files_modified": 0,
+    "ngap_asn1_utils_scope": "ngap_asn1_utils.cpp only builds/inspects C++ ASN.1 structs and has no bit_ref/cbit_ref codec calls",
+    "ngap_guard_call_sites": 6,
+    "wrap_symbol_count": 12
+  },
+  "evidence": {
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 41",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 48",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "f8fad39e84dc6fd07bc1f5af3ddfe3040f9a0b552e1cee1d79b0be22c8aaf397",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "340/340",
+    "zmq": "three-way ping 0% loss; TCP 46.3 Mbps; crc=OK 11330 / KO 0"
+  },
+  "files": {
+    "lib/ngap/CMakeLists.txt": {
+      "lines": 57,
+      "sha256": "42ab70b559487762099a42dc1447a02ad3dc33c1e38f28fd3d2b431c38c2adcd"
+    },
+    "lib/ngap/gateways/n2_connection_client_factory.cpp": {
+      "lines": 326,
+      "sha256": "d20e50290d90bcd3503e538934f08c21fa9715fb4cc4ea3085258e1f394f6493"
+    },
+    "lib/ngap/ngap_asn1_packer.cpp": {
+      "lines": 81,
+      "sha256": "94b3a85b50f47cd59fddcf361b5517d6728da75702c6de605a7145cb3967cf1b"
+    },
+    "lib/ngap/ngap_asn1_utils.cpp": {
+      "lines": 338,
+      "sha256": "ec3e654d553516e4b9b753b3949d83a634d2ff3f82d0ffd914f2369fc5de3373"
+    },
+    "tests/unittests/asn1/CMakeLists.txt": {
+      "lines": 72,
+      "sha256": "cf891ac170cc0ad03d28758e70e08524fe09df0ea0e281003355be9020cc8a8c"
+    },
+    "tests/unittests/asn1/asn1_ngap_test.cpp": {
+      "lines": 478,
+      "sha256": "e02bad3506027010dd477e6ff4cc4f37c9ac95ff8073774666e63cae7517ab5c"
+    },
+    "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
+      "lines": 391,
+      "sha256": "4e76af3f025aeb3d5a5f38aa9ad23d2d8aa81127de7735eaf3e4a59eac418980"
+    }
+  },
+  "guard_call_sites": {
+    "lib/ngap/gateways/n2_connection_client_factory.cpp": 4,
+    "lib/ngap/ngap_asn1_packer.cpp": 2
+  },
+  "phase": "P50",
+  "schema_version": 1,
+  "scope": "M16 P50 NGAP Zig PER codec backend integration via P48 asn1::zig_codec_scope bridge",
+  "status": "completed"
+}

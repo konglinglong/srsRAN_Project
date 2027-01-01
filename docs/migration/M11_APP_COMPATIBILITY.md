@@ -198,3 +198,5 @@
 - P48（`f089425`）：Zig PER codec bridge 通过 linker wrap 接入 E2AP/E2SM 路径，5 文件 13 处 zig_codec_scope，ASN.1 oracle 46/46 双边，48 白名单/12 future replacement 不变；`M16_P48_E2AP_E2SM_CODEC_AUDIT.json` 9 checks。
 
 - P49（`24f0258`）：F1AP packer/gateway 4 文件 7 处 zig_codec_scope，F1AP InitULRRC 双后端 TV 一致，ASN.1 oracle 47/47 双边，48 白名单/12 future replacement 不变；`M16_P49_F1AP_CODEC_AUDIT.json` 8 checks。
+
+- P50（`304beea`）：NGAP packer/N2 gateway 2 文件 6 处 zig_codec_scope，NGAP DL NAS Transport 双后端 TV 一致，ASN.1 oracle 48/48 双边，48 白名单/12 future replacement 不变；`M16_P50_NGAP_CODEC_AUDIT.json` 8 checks。
