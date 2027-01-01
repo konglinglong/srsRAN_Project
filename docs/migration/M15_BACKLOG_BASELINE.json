@@ -319,6 +319,6 @@
   "schema_version": 1,
   "scope": "M15 P35 residual 131 backlog triage with boundary reclassification and P35 Snow3G migration",
   "source_closure": "docs/migration/M14_CLOSURE_AUDIT.json",
-  "source_closure_sha256": "62e10c4ee6e96f64be78c61ed0e06449a15959bc1e6efa0e3ed1e2f03f2eb84e",
+  "source_closure_sha256": "4cbdaf9e7b594b27a19bd2d8c3081eb8816b3b42d7b1c9e8a5f5f321e768d162",
   "status": "completed"
 }

@@ -27,8 +27,8 @@
       "sha256": "9f78126d6b827ab30f1695258a5d41698d1969cec2d4e8a2b481bae48c74e04c"
     },
     "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_report_service_impl.cpp": {
-      "lines": 614,
-      "sha256": "22363cdfc693fc7ec228d96e7dbe5fbf2aa06e339a7b0fc267295cb3d7e52b26"
+      "lines": 618,
+      "sha256": "cedba6434e32bd1334d1da806618efd668cfd869c47d7c7ef0747cf8254aee8b"
     },
     "zig/proto/root.zig": {
       "lines": 2780,

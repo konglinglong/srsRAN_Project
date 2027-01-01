@@ -194,3 +194,5 @@
 - P46（`0eb2063`）：31 文件 p7 代理清理（126→95 files），剩余 95 个 p7-only boundary 分类并确认与 M15 真实逻辑迁移无交集；`M16_P46_P7_CLEANUP_BOUNDARY_AUDIT.json` 8/8 checks。
 
 - P47（`c6a4e51`）：Zig ASN.1 PER codec 核心 21 个导出原语与 C++/Zig 双向一致性测试，ASN.1 oracle 44/44 双边，48 白名单/12 future replacement 不变；`M16_P47_ASN1_CODEC_CONFORMANCE_AUDIT.json` 9 checks。
+
+- P48（`f089425`）：Zig PER codec bridge 通过 linker wrap 接入 E2AP/E2SM 路径，5 文件 13 处 zig_codec_scope，ASN.1 oracle 46/46 双边，48 白名单/12 future replacement 不变；`M16_P48_E2AP_E2SM_CODEC_AUDIT.json` 9 checks。

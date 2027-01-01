@@ -2502,9 +2502,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_asn1_packer.cpp",
-      "lines": 203,
+      "lines": 207,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "f0a137eb15a47d9ce134bb950b0ac41a030234fdf69ac77e3a5d0f61065bb7fe",
+      "sha256": "90b316b66de8d2199116f590947b013596b73a27c8674e338464ee95adf2c2d0",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ],
@@ -2572,9 +2572,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_report_service_impl.cpp",
-      "lines": 614,
+      "lines": 618,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "22363cdfc693fc7ec228d96e7dbe5fbf2aa06e339a7b0fc267295cb3d7e52b26",
+      "sha256": "cedba6434e32bd1334d1da806618efd668cfd869c47d7c7ef0747cf8254aee8b",
       "zig_calls": [
         "srsran_proto_zig_e2sm_kpm_ntp_timestamp"
       ],
@@ -2617,9 +2617,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/e2/e2sm/e2sm_rc/e2sm_rc_asn1_packer.cpp",
-      "lines": 182,
+      "lines": 187,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "fbe11299c3b80d9ceb858c0edd507fa087f9dc7be387fab8c5c1a62fa64fbac5",
+      "sha256": "3b7f50d3b6d2e2c00034e6b76b39155e5c91800077ba76e2d7a94555e97ea574",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ],
@@ -2631,9 +2631,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 3,
       "file": "lib/e2/e2sm/e2sm_rc/e2sm_rc_control_action_cu_executor.cpp",
-      "lines": 240,
+      "lines": 242,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "cf65ad5c058b4ed630a4cd6cdc15cd17943f98d8bfe14e5d99c84f379bf09b70",
+      "sha256": "64c4071debef99790ca2eb27838607c454bd234d95873908be75137708149a13",
       "zig_calls": [
         "srsran_ran_zig_proto_container_empty",
         "srsran_ran_zig_proto_gnb_ue_id_is_gnb",
@@ -2694,9 +2694,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/e2/gateways/e2_network_client_factory.cpp",
-      "lines": 176,
+      "lines": 179,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "173e1911a6520af508beb6e59823ddf850be82015ddb0f23bce8679d4d50e346",
+      "sha256": "e13f3c1ed162d4ef19881f8e0a482da80ff7be7b65ea11a750ec961e61d70e0c",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ],

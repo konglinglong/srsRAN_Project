@@ -1,0 +1,102 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "asn1_future_replacement_policy_unchanged_12": true,
+    "audit_document_present": true,
+    "bridge_only_built_with_zig_proto_and_links_proto_zig": true,
+    "codec_scope_api_and_backend_counter_present": true,
+    "e2ap_e2sm_codec_call_sites_guarded": true,
+    "e2ap_e2sm_fixtures_and_conformance_tests_cover_zig_backend": true,
+    "p47_codec_core_and_scope_still_intact": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true,
+    "zig_bridge_wraps_required_symbols": true
+  },
+  "codec_integration": {
+    "activation": "asn1::zig_codec_scope in E2AP/E2SM codec call sites; default C++ fallback elsewhere",
+    "backend": "Zig PER bit writer/reader + length determinant via srsran_proto_zig_asn1_*",
+    "fallback_build": "ENABLE_ZIG_PROTO=OFF uses original lib/asn1/asn1_utils.cpp without bridge/wrap flags",
+    "generated_bindings_rewritten": false,
+    "lib_asn1_whitelist_files_modified": 0,
+    "wrap_symbol_count": 12
+  },
+  "evidence": {
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 41",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 46",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "9ef286b3f55d5a316174518eea5bb18b3660a06fb0bb81fc786df11d567b1dfd",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "340/340",
+    "zmq": "three-way ping 0% loss; TCP 51.0 Mbps; crc=OK 11919 / KO 0"
+  },
+  "files": {
+    "include/srsran/asn1/asn1_codec_bridge.h": {
+      "lines": 38,
+      "sha256": "1d3c8f0a6c743863c37bbd04bde39b6da45080405ff8243ef0636390fd926dab"
+    },
+    "include/srsran/asn1/asn1_utils.h": {
+      "lines": 1902,
+      "sha256": "8ea25d0ab8cae46f577f55055fb73b24c5f91c1d6e4fb6487a29c4e11e039e99"
+    },
+    "lib/asn1/CMakeLists.txt": {
+      "lines": 72,
+      "sha256": "03ff8d7f17be1be2d851e8b4de91d6f1923a272e418ba8450b6bbfc220a76e34"
+    },
+    "lib/e2/CMakeLists.txt": {
+      "lines": 64,
+      "sha256": "ba3c6b3f25897e98ea5c5be9f2a76dadf27812cc19b8864ff48de8d1ea3a00e4"
+    },
+    "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_asn1_packer.cpp": {
+      "lines": 207,
+      "sha256": "90b316b66de8d2199116f590947b013596b73a27c8674e338464ee95adf2c2d0"
+    },
+    "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_report_service_impl.cpp": {
+      "lines": 618,
+      "sha256": "cedba6434e32bd1334d1da806618efd668cfd869c47d7c7ef0747cf8254aee8b"
+    },
+    "lib/e2/e2sm/e2sm_rc/e2sm_rc_asn1_packer.cpp": {
+      "lines": 187,
+      "sha256": "3b7f50d3b6d2e2c00034e6b76b39155e5c91800077ba76e2d7a94555e97ea574"
+    },
+    "lib/e2/e2sm/e2sm_rc/e2sm_rc_control_action_cu_executor.cpp": {
+      "lines": 242,
+      "sha256": "64c4071debef99790ca2eb27838607c454bd234d95873908be75137708149a13"
+    },
+    "lib/e2/gateways/e2_network_client_factory.cpp": {
+      "lines": 179,
+      "sha256": "e13f3c1ed162d4ef19881f8e0a482da80ff7be7b65ea11a750ec961e61d70e0c"
+    },
+    "tests/unittests/asn1/CMakeLists.txt": {
+      "lines": 66,
+      "sha256": "cefa1cdfa221a14599bc37bd3651bb45f9be2a7985f58d466aff4b9335fd814f"
+    },
+    "tests/unittests/asn1/asn1_e2ap_test.cpp": {
+      "lines": 167,
+      "sha256": "856e24e2941c174bc47e7bc8d60c558577b9951e9415ea352b3baa2cf8b02400"
+    },
+    "tests/unittests/asn1/asn1_e2sm_test.cpp": {
+      "lines": 129,
+      "sha256": "53e3031a001b9cb0fec80aed999afcc6893fc588b58684c3267677a51842fd05"
+    },
+    "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
+      "lines": 325,
+      "sha256": "623e308e9f6cccbd5894c9f7deae8aa36ea83cdbcb1444697467cfc98a9caf5d"
+    },
+    "zig/asn1/asn1_codec_bridge.cpp": {
+      "lines": 250,
+      "sha256": "21f32e3f942a0ad76399f17cb18e6d8893530691678868a189e600ccf8699258"
+    }
+  },
+  "guard_call_sites": {
+    "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_asn1_packer.cpp": 3,
+    "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_report_service_impl.cpp": 3,
+    "lib/e2/e2sm/e2sm_rc/e2sm_rc_asn1_packer.cpp": 4,
+    "lib/e2/e2sm/e2sm_rc/e2sm_rc_control_action_cu_executor.cpp": 1,
+    "lib/e2/gateways/e2_network_client_factory.cpp": 2
+  },
+  "phase": "P48",
+  "schema_version": 1,
+  "scope": "M16 P48 E2AP/E2SM Zig PER codec backend integration via asn1::bit_ref/cbit_ref + length determinant bridge and zig_codec_scope",
+  "status": "completed"
+}

@@ -57,8 +57,8 @@
       "sha256": "b799cedb261fd59a8d112af0e72760ce38067c50671ede6fa50f039545dd4ddb"
     },
     "lib/e2/e2sm/e2sm_rc/e2sm_rc_control_action_cu_executor.cpp": {
-      "lines": 240,
-      "sha256": "cf65ad5c058b4ed630a4cd6cdc15cd17943f98d8bfe14e5d99c84f379bf09b70"
+      "lines": 242,
+      "sha256": "64c4071debef99790ca2eb27838607c454bd234d95873908be75137708149a13"
     },
     "lib/e2/e2sm/e2sm_rc/e2sm_rc_impl.cpp": {
       "lines": 95,

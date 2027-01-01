@@ -2017,3 +2017,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 884ea338d149bdd7ffe8fcd8ae63ff2a454ca2659b35b86360ce87705fe515a8
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 52.0 Mbps; crc=OK 12070 crc=KO 0
+
+135. Slice f089425 (M16 P48 E2AP/E2SM Zig ASN.1 codec 后端接入)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 340/340; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m16_p48_e2ap_e2sm_codec_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 9ef286b3f55d5a316174518eea5bb18b3660a06fb0bb81fc786df11d567b1dfd
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 51.0 Mbps; crc=OK 11919 crc=KO 0
