@@ -74,7 +74,7 @@ public:
   void on_new_message(const e2_message& msg) override
   {
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((e2_notifier == nullptr) ? 1 : 0)) != 0) {
+    if (srsran_ran_zig_proto_ptr_missing(e2_notifier != nullptr ? 1 : 0) != 0) {
 #else
     if (e2_notifier == nullptr) {
 #endif

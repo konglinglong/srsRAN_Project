@@ -42,7 +42,7 @@ rrc_ue_context_t::rrc_ue_context_t(const ue_index_t                       ue_ind
   logger(srslog::fetch_basic_logger("RRC"))
 {
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((transfer_context.has_value()) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_flag_true(transfer_context.has_value() ? 1 : 0) != 0) {
 #else
   if (transfer_context.has_value()) {
 #endif

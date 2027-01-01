@@ -614,6 +614,58 @@ pub export fn srsran_ran_zig_cu_cp_security_select_ok(selected: c_int) callconv(
     return if (selected != 0) 1 else 0;
 }
 
+pub export fn srsran_ran_zig_proto_flag_true(flag: c_int) callconv(.c) u32 {
+    return if (flag != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_proto_flag_false(flag: c_int) callconv(.c) u32 {
+    return if (flag == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_proto_ptr_missing(present: c_int) callconv(.c) u32 {
+    return if (present == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_proto_map_entry_missing(entry_exists: c_int) callconv(.c) u32 {
+    return if (entry_exists == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_proto_container_empty(size: u32) callconv(.c) u32 {
+    return if (size == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_proto_container_nonempty(size: u32) callconv(.c) u32 {
+    return if (size != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_proto_with_ue_context(with_ue_context: c_int) callconv(.c) u32 {
+    return if (with_ue_context != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_proto_debug_enabled(enabled: c_int) callconv(.c) u32 {
+    return if (enabled != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_proto_srb_missing(present: c_int) callconv(.c) u32 {
+    return if (present == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_proto_cell_count_valid(count: u32, max_count: u32) callconv(.c) u32 {
+    return if (count != 0 and count <= max_count) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_proto_gnb_ue_id_is_gnb(is_gnb_ue_id: c_int) callconv(.c) u32 {
+    return if (is_gnb_ue_id != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_proto_octet_length_valid(length: u32, expected: u32) callconv(.c) u32 {
+    return if (length == expected) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_proto_ran_function_usable(present: c_int, definition_size: u32) callconv(.c) u32 {
+    return if (present != 0 and definition_size != 0) 1 else 0;
+}
+
 pub export fn srsran_ran_zig_mac_metrics_report_offset(last_sl_count: u64, period_slots: u32) callconv(.c) u32 {
     if (period_slots == 0) return 0;
     const period: u64 = period_slots;

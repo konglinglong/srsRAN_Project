@@ -48,7 +48,7 @@ void rrc_ue_impl::send_dl_ccch(const dl_ccch_msg_s& dl_ccch_msg)
 void rrc_ue_impl::send_dl_dcch(srb_id_t srb_id, const dl_dcch_msg_s& dl_dcch_msg)
 {
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((context.srbs.find(srb_id) == context.srbs.end()) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_srb_missing(context.srbs.find(srb_id) != context.srbs.end() ? 1 : 0) != 0) {
 #else
   if (context.srbs.find(srb_id) == context.srbs.end()) {
 #endif

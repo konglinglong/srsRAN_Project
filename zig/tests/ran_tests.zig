@@ -1935,3 +1935,34 @@ test "M15 P40 CU-CP controller/processor/repository/security helpers" {
     try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_cu_cp_security_select_ok(1));
     try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_cu_cp_security_select_ok(0));
 }
+
+test "M15 P41 E2/NGAP/RRC remaining protocol helpers" {
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_proto_flag_true(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_flag_true(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_proto_flag_false(0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_flag_false(1));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_proto_ptr_missing(0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_ptr_missing(1));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_proto_map_entry_missing(0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_map_entry_missing(1));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_proto_container_empty(0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_container_empty(1));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_proto_container_nonempty(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_container_nonempty(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_proto_with_ue_context(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_with_ue_context(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_proto_debug_enabled(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_debug_enabled(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_proto_srb_missing(0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_srb_missing(1));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_proto_cell_count_valid(1, 12));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_cell_count_valid(0, 12));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_cell_count_valid(13, 12));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_proto_gnb_ue_id_is_gnb(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_gnb_ue_id_is_gnb(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_proto_octet_length_valid(9, 9));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_octet_length_valid(8, 9));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_proto_ran_function_usable(1, 10));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_ran_function_usable(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_ran_function_usable(0, 10));
+}

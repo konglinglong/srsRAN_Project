@@ -1171,6 +1171,21 @@ uint32_t srsran_ran_zig_cu_cp_mobility_ho_precheck(int ue_found,
                                                    int target_du_invalid);
 uint32_t srsran_ran_zig_cu_cp_security_select_ok(int selected);
 
+/* M15 P41 E2/NGAP/RRC remaining protocol helpers. */
+uint32_t srsran_ran_zig_proto_flag_true(int flag);
+uint32_t srsran_ran_zig_proto_flag_false(int flag);
+uint32_t srsran_ran_zig_proto_ptr_missing(int present);
+uint32_t srsran_ran_zig_proto_map_entry_missing(int entry_exists);
+uint32_t srsran_ran_zig_proto_container_empty(uint32_t size);
+uint32_t srsran_ran_zig_proto_container_nonempty(uint32_t size);
+uint32_t srsran_ran_zig_proto_with_ue_context(int with_ue_context);
+uint32_t srsran_ran_zig_proto_debug_enabled(int enabled);
+uint32_t srsran_ran_zig_proto_srb_missing(int present);
+uint32_t srsran_ran_zig_proto_cell_count_valid(uint32_t count, uint32_t max_count);
+uint32_t srsran_ran_zig_proto_gnb_ue_id_is_gnb(int is_gnb_ue_id);
+uint32_t srsran_ran_zig_proto_octet_length_valid(uint32_t length, uint32_t expected);
+uint32_t srsran_ran_zig_proto_ran_function_usable(int present, uint32_t definition_size);
+
 /* M11 P7 remaining self-developed module helpers. */
 uint32_t srsran_ran_zig_p7_factory_enabled(void);
 uint32_t srsran_ran_zig_p7_anchor(void);

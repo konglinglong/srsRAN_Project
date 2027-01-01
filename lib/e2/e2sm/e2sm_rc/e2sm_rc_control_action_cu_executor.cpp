@@ -106,14 +106,19 @@ e2sm_rc_control_action_3_1_cu_executor::execute_ric_control_action(const e2sm_ri
       std::get<e2sm_rc_ctrl_msg_s>(req.request_ctrl_msg).ric_ctrl_msg_formats.ctrl_msg_format1();
 
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ctrl_hdr.ue_id.type() != ue_id_c::types_opts::gnb_ue_id) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_gnb_ue_id_is_gnb(
+          ctrl_hdr.ue_id.type() == ue_id_c::types_opts::gnb_ue_id ? 1 : 0) == 0) {
 #else
   if (ctrl_hdr.ue_id.type() != ue_id_c::types_opts::gnb_ue_id) {
 #endif
     return return_ctrl_failure(req);
   }
   const ue_id_gnb_s& gnb_ue_id = ctrl_hdr.ue_id.gnb_ue_id();
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_proto_container_empty(static_cast<uint32_t>(gnb_ue_id.gnb_cu_ue_f1ap_id_list.size())) != 0) {
+#else
   if (gnb_ue_id.gnb_cu_ue_f1ap_id_list.size() == 0) {
+#endif
     return return_ctrl_failure(req);
   }
 
@@ -211,7 +216,11 @@ void e2sm_rc_control_action_3_1_cu_executor::parse_action_ran_parameter_value(
   if (ran_param_id == 4) {
     if (ran_p.ran_p_choice_elem_false().ran_param_value_present) {
       const auto& value_oct = ran_p.ran_p_choice_elem_false().ran_param_value.value_oct_s();
+#ifdef SRSRAN_USE_ZIG_RAN
+      if (srsran_ran_zig_proto_octet_length_valid(static_cast<uint32_t>(value_oct.size()), 9) == 0) {
+#else
       if (value_oct.size() != 9) {
+#endif
         logger.error("Invalid NR CGI octet string length: {}", value_oct.size());
         return;
       }

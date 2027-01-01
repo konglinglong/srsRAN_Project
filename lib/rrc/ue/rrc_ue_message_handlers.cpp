@@ -82,7 +82,7 @@ void rrc_ue_impl::handle_rrc_setup_request(const asn1::rrc_nr::rrc_setup_request
 
   // Perform various checks to make sure we can serve the RRC Setup Request.
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not cu_cp_notifier.on_ue_setup_request()) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_flag_false(cu_cp_notifier.on_ue_setup_request() ? 1 : 0) != 0) {
 #else
   if (not cu_cp_notifier.on_ue_setup_request()) {
 #endif
@@ -91,7 +91,11 @@ void rrc_ue_impl::handle_rrc_setup_request(const asn1::rrc_nr::rrc_setup_request
     return;
   }
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_proto_container_empty(static_cast<uint32_t>(du_to_cu_container.length())) != 0) {
+#else
   if (du_to_cu_container.empty()) {
+#endif
     // If the DU to CU container is missing, assume the DU can't serve the UE, so the CU-CP should reject the UE, see
     // TS 38.473 section 8.4.1.2.
     logger.log_debug("Sending rrcReject. Cause: DU is not able to serve the UE");
@@ -229,7 +233,11 @@ void rrc_ue_impl::handle_ul_dcch_pdu(const srb_id_t srb_id, byte_buffer pdcp_pdu
 {
   logger.log_debug(pdcp_pdu.begin(), pdcp_pdu.end(), "Rx {} PDCP PDU", srb_id);
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_proto_srb_missing(context.srbs.find(srb_id) != context.srbs.end() ? 1 : 0) != 0) {
+#else
   if (context.srbs.find(srb_id) == context.srbs.end()) {
+#endif
     logger.log_error(pdcp_pdu.begin(), pdcp_pdu.end(), "Dropping UL-DCCH PDU. Rx {} is not set up", srb_id);
     return;
   }

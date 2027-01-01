@@ -51,7 +51,7 @@ void e2_subscription_delete_procedure::operator()(coro_context<async_task<void>>
   e2_subscribe_delete_response_message response;
   response = subscription_mngr.handle_subscription_delete(request);
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((response.success) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_flag_true(response.success ? 1 : 0) != 0) {
 #else
   if (response.success) {
 #endif

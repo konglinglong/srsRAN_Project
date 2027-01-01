@@ -43,7 +43,7 @@ void srsran::srs_cu_cp::log_rrc_message(rrc_ue_logger&    logger,
                                         const char*       msg_type)
 {
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((logger.get_basic_logger().debug.enabled()) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_debug_enabled(logger.get_basic_logger().debug.enabled() ? 1 : 0) != 0) {
 #else
   if (logger.get_basic_logger().debug.enabled()) {
 #endif

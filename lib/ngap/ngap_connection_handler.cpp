@@ -75,7 +75,7 @@ public:
   [[nodiscard]] bool on_new_message(const ngap_message& msg) override
   {
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((n2_notifier == nullptr) ? 1 : 0)) != 0) {
+    if (srsran_ran_zig_proto_ptr_missing(n2_notifier != nullptr ? 1 : 0) != 0) {
 #else
     if (n2_notifier == nullptr) {
 #endif

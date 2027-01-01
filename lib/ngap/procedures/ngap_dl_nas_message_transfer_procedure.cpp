@@ -48,7 +48,7 @@ void ngap_dl_nas_message_transfer_procedure::operator()(coro_context<async_task<
   send_pdu_to_rrc_ue();
 
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((msg.ue_cap_info_request) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_flag_true(msg.ue_cap_info_request ? 1 : 0) != 0) {
 #else
   if (msg.ue_cap_info_request) {
 #endif
@@ -73,7 +73,12 @@ void ngap_dl_nas_message_transfer_procedure::send_ue_radio_capability_info_indic
   ue_radio_cap_info_indication.ue_index                  = msg.ue_index;
   ue_radio_cap_info_indication.ue_cap_rat_container_list = rrc_ue_notifier.on_ue_radio_access_cap_info_required();
   // Only transmit UE Radio Capability Info Indication if UE Capabilities are available
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_proto_container_nonempty(
+          static_cast<uint32_t>(ue_radio_cap_info_indication.ue_cap_rat_container_list.length())) != 0) {
+#else
   if (!ue_radio_cap_info_indication.ue_cap_rat_container_list.empty()) {
+#endif
     ngap_handler.handle_tx_ue_radio_capability_info_indication_required(ue_radio_cap_info_indication);
   }
 }

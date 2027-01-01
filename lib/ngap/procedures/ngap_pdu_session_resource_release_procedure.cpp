@@ -54,7 +54,7 @@ void ngap_pdu_session_resource_release_procedure::operator()(coro_context<async_
   // TODO: Handle optional IEs.
 
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((send_pdu_session_resource_release_response()) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_flag_true(send_pdu_session_resource_release_response() ? 1 : 0) != 0) {
 #else
   if (send_pdu_session_resource_release_response()) {
 #endif
@@ -142,7 +142,11 @@ fill_asn1_pdu_session_resource_release_response(asn1::ngap::pdu_session_res_rele
 
     // Pack PDU session resource release response transfer container.
     byte_buffer pdu = pack_into_pdu(res_release_resp_transfer);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_proto_container_nonempty(static_cast<uint32_t>(pdu.length())) == 0) {
+#else
     if (pdu.empty()) {
+#endif
       return false;
     }
     asn1_pdu_session_res_released_item.pdu_session_res_release_resp_transfer = std::move(pdu);

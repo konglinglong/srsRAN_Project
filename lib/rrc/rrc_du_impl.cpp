@@ -49,7 +49,7 @@ rrc_du_impl::get_cell_info(const std::vector<cu_cp_du_served_cells_item>& served
   std::map<nr_cell_global_id_t, rrc_cell_info> cell_info_map;
   for (const auto& served_cell : served_cell_list) {
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!served_cell.gnb_du_sys_info.has_value()) ? 1 : 0)) != 0) {
+    if (srsran_ran_zig_proto_flag_false(served_cell.gnb_du_sys_info.has_value() ? 1 : 0) != 0) {
 #else
     if (!served_cell.gnb_du_sys_info.has_value()) {
 #endif
@@ -136,12 +136,21 @@ rrc_du_impl::get_cell_info(const std::vector<cu_cp_du_served_cells_item>& served
       }
     }
 
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_proto_container_empty(static_cast<uint32_t>(cell_info.plmn_identity_list.size())) != 0) {
+#else
     if (cell_info.plmn_identity_list.empty()) {
+#endif
       logger.error("No PLMN identities found in SIB1 RRC container");
       return {};
     }
 
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_proto_cell_count_valid(
+            static_cast<uint32_t>(cell_info.plmn_identity_list.size()), 12) == 0) {
+#else
     if (cell_info.plmn_identity_list.size() > 12U) {
+#endif
       logger.error("Too many PLMN identities found in SIB1 RRC container ({}>12)", cell_info.plmn_identity_list.size());
       return {};
     }

@@ -77,7 +77,7 @@ async_task<e2_setup_response_message> e2_impl::handle_e2_setup_request(e2_setup_
     std::string     ran_oid  = ran_function_item.ran_function_o_id.to_string();
     e2sm_interface* e2_iface = e2sm_mngr.get_e2sm_interface(ran_oid);
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((e2_iface == nullptr) ? 1 : 0)) != 0) {
+    if (srsran_ran_zig_proto_ptr_missing(e2_iface != nullptr ? 1 : 0) != 0) {
 #else
     if (e2_iface == nullptr) {
 #endif
@@ -85,7 +85,11 @@ async_task<e2_setup_response_message> e2_impl::handle_e2_setup_request(e2_setup_
       continue;
     }
     ran_function_item.ran_function_definition = e2_iface->get_e2sm_packer().pack_ran_function_description();
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_proto_ran_function_usable(1, static_cast<uint32_t>(ran_function_item.ran_function_definition.size())) == 0) {
+#else
     if (ran_function_item.ran_function_definition.size() == 0) {
+#endif
       logger.error("Failed to pack RAN function description");
       continue;
     }

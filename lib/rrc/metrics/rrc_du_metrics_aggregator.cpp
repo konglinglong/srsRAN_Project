@@ -61,7 +61,7 @@ void rrc_du_metrics_aggregator::aggregate_attempted_connection_reestablishment()
 void rrc_du_metrics_aggregator::aggregate_successful_connection_reestablishment(bool with_ue_context)
 {
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((with_ue_context) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_with_ue_context(with_ue_context ? 1 : 0) != 0) {
 #else
   if (with_ue_context) {
 #endif

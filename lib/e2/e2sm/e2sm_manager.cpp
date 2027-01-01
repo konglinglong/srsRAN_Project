@@ -40,7 +40,7 @@ e2sm_interface* e2sm_manager::get_e2sm_interface(std::string oid)
 {
   auto it = e2sm_iface_list.find(oid);
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((it == e2sm_iface_list.end()) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_map_entry_missing(it != e2sm_iface_list.end() ? 1 : 0) != 0) {
 #else
   if (it == e2sm_iface_list.end()) {
 #endif
@@ -53,7 +53,11 @@ e2sm_interface* e2sm_manager::get_e2sm_interface(std::string oid)
 e2sm_interface* e2sm_manager::get_e2sm_interface(uint16_t ran_func_id)
 {
   auto it = supported_ran_functions.find(ran_func_id);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_proto_map_entry_missing(it != supported_ran_functions.end() ? 1 : 0) != 0) {
+#else
   if (it == supported_ran_functions.end()) {
+#endif
     logger.error("RAN function ID not supported");
     return nullptr;
   }
@@ -62,7 +66,11 @@ e2sm_interface* e2sm_manager::get_e2sm_interface(uint16_t ran_func_id)
 
 void e2sm_manager::add_supported_ran_function(uint16_t ran_func_id, std::string oid)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_proto_map_entry_missing(e2sm_iface_list.count(oid) ? 1 : 0) == 0) {
+#else
   if (e2sm_iface_list.count(oid)) {
+#endif
     supported_ran_functions.emplace(ran_func_id, oid);
   } else {
     logger.error("OID/RAN function ID not supported");

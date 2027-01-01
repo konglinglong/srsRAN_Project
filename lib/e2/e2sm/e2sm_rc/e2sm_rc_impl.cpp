@@ -84,7 +84,8 @@ e2sm_control_service* e2sm_rc_impl::get_e2sm_control_service(const e2sm_ric_cont
   }
 
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((control_services.find(ric_style_type) != control_services.end()) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_map_entry_missing(
+          control_services.find(ric_style_type) != control_services.end() ? 1 : 0) == 0) {
 #else
   if (control_services.find(ric_style_type) != control_services.end()) {
 #endif
