@@ -312,6 +312,148 @@ pub export fn srsran_ran_zig_du_ue_index_invalid(index: u32, invalid_index: u32)
     return if (index == invalid_index) 1 else 0;
 }
 
+pub export fn srsran_ran_zig_du_cell_start_failed(start_success: c_int) callconv(.c) u32 {
+    return if (start_success == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_cell_stop_timeout(count: u32, max_checks: u32) callconv(.c) u32 {
+    return if (count >= max_checks) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_param_config_precheck(
+    nof_cells: u32,
+    missing_pwr_and_rrm: u32,
+    single_no_cgi_with_ssb: c_int,
+    multi_missing_cgi: u32,
+) callconv(.c) u32 {
+    if (nof_cells == 0) return 1;
+    if (missing_pwr_and_rrm != 0) return 2;
+    if (single_no_cgi_with_ssb != 0) return 3;
+    if (multi_missing_cgi != 0) return 4;
+    return 0;
+}
+
+pub export fn srsran_ran_zig_du_setup_retries_exhausted(count: u32, max_retries: u32) callconv(.c) u32 {
+    return if (count >= max_retries) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_setup_can_retry(count: u32, max_retries: u32) callconv(.c) u32 {
+    if (max_retries <= 1) return 0;
+    return if (count < max_retries - 1) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_setup_abort(stop_received: c_int) callconv(.c) u32 {
+    return if (stop_received != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_ue_reset_cause_present(cause_present: c_int) callconv(.c) u32 {
+    return if (cause_present != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_ue_reset_needs_all(ue_count: u32) callconv(.c) u32 {
+    return if (ue_count == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_ric_config_precheck(ue_found: c_int, rrm_policy_count: u32) callconv(.c) u32 {
+    if (ue_found == 0) return 1;
+    if (rrm_policy_count == 0) return 2;
+    return 0;
+}
+
+pub export fn srsran_ran_zig_du_prb_ratio_limit(ratio_pct: u32, nof_prbs: u32) callconv(.c) u32 {
+    const clamped = @min(ratio_pct, 100);
+    return (clamped *% nof_prbs) / 100;
+}
+
+pub export fn srsran_ran_zig_du_cell_stop_action(cell_active: c_int) callconv(.c) u32 {
+    return if (cell_active != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_ue_lookup_missing(ue_found: c_int) callconv(.c) u32 {
+    return if (ue_found == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_ue_creation_outcome_missing(has_outcome: c_int) callconv(.c) u32 {
+    return if (has_outcome == 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_ue_rnti_invalid(assigned: u32, invalid_rnti: u32) callconv(.c) u32 {
+    return if (assigned == invalid_rnti) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_ue_release_timeout_wait(timeout_ms: u32) callconv(.c) u32 {
+    return if (timeout_ms > 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_ue_config_change_detected(
+    drbs_to_setup: u32,
+    drbs_to_mod: u32,
+    srbs_to_setup: u32,
+    drbs_to_rem: u32,
+    scells_to_setup: u32,
+    scells_to_rem: u32,
+    ho_prep_present: c_int,
+    full_config_required: c_int,
+) callconv(.c) u32 {
+    if (drbs_to_setup != 0 or drbs_to_mod != 0 or srbs_to_setup != 0 or drbs_to_rem != 0 or
+        scells_to_setup != 0 or scells_to_rem != 0 or ho_prep_present != 0 or full_config_required != 0)
+    {
+        return 1;
+    }
+    return 0;
+}
+
+fn log2CeilU32(n: u32) u32 {
+    if (n <= 1) return 0;
+    var v: u32 = 1;
+    var bits: u32 = 0;
+    while (v < n) : (bits += 1) v <<= 1;
+    return bits;
+}
+
+pub export fn srsran_ran_zig_du_test_mode_csi_layout(
+    nof_ports: u32,
+    ri: u32,
+    nof_allowed_ri: u32,
+    out_ri_bits: ?*u32,
+    out_pad: ?*u32,
+    out_i11_bits: ?*u32,
+    out_i13_bits: ?*u32,
+    out_i2_bits: ?*u32,
+) callconv(.c) u32 {
+    const ri_bits = out_ri_bits orelse return 1;
+    const pad = out_pad orelse return 1;
+    const i11_bits = out_i11_bits orelse return 1;
+    const i13_bits = out_i13_bits orelse return 1;
+    const i2_bits = out_i2_bits orelse return 1;
+    ri_bits.* = 0;
+    pad.* = 0;
+    i11_bits.* = 0;
+    i13_bits.* = 0;
+    i2_bits.* = 0;
+    if (nof_ports == 2) {
+        ri_bits.* = @min(@as(u32, 1), log2CeilU32(nof_allowed_ri));
+        i11_bits.* = 2;
+    } else if (nof_ports > 2) {
+        ri_bits.* = @min(@as(u32, 2), log2CeilU32(nof_allowed_ri));
+        i11_bits.* = 3;
+        i13_bits.* = if (ri == 2) 1 else 0;
+        i2_bits.* = if (ri == 1) 2 else 1;
+        if (i2_bits.* + i11_bits.* + i13_bits.* < 5) {
+            pad.* = 1;
+        }
+    }
+    return 0;
+}
+
+pub export fn srsran_ran_zig_du_test_mode_auto_ack_enabled(has_delay: c_int) callconv(.c) u32 {
+    return if (has_delay != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_du_test_mode_history_present(entry_present: c_int) callconv(.c) u32 {
+    return if (entry_present != 0) 1 else 0;
+}
+
 pub export fn srsran_ran_zig_mac_metrics_report_offset(last_sl_count: u64, period_slots: u32) callconv(.c) u32 {
     if (period_slots == 0) return 0;
     const period: u64 = period_slots;

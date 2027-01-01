@@ -55,7 +55,7 @@ void du_cell_stop_procedure::operator()(coro_context<async_task<void>>& ctx)
   proc_logger.log_proc_started();
 
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not cell_mng.is_cell_active(cell_index)) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_du_cell_stop_action(cell_mng.is_cell_active(cell_index) ? 1 : 0) == 0) {
 #else
   if (not cell_mng.is_cell_active(cell_index)) {
 #endif
@@ -158,7 +158,11 @@ async_task<void> du_cell_stop_procedure::await_cu_to_release_ues()
         }
       }
 
+#ifdef SRSRAN_USE_ZIG_RAN
+      if (srsran_ran_zig_du_cell_stop_timeout(count, nof_checks) != 0) {
+#else
       if (count == nof_checks) {
+#endif
         // Timeout reached and there are still UEs attached to the cell. Force their removal.
         CORO_AWAIT(force_ue_removal());
       }

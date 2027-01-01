@@ -79,6 +79,40 @@ static void fill_csi_bits(bounded_bitset<uci_constants::MAX_NOF_CSI_PART1_OR_PAR
   static constexpr size_t CQI_BITLEN = 4;
 
   payload.resize(0);
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint32_t ri_bits  = 0;
+  uint32_t pad      = 0;
+  uint32_t i11_bits = 0;
+  uint32_t i13_bits = 0;
+  uint32_t i2_bits  = 0;
+  (void)srsran_ran_zig_du_test_mode_csi_layout(static_cast<uint32_t>(nof_ports),
+                                               static_cast<uint32_t>(test_ue_cfg.ri),
+                                               static_cast<uint32_t>(nof_allowed_ri),
+                                               &ri_bits,
+                                               &pad,
+                                               &i11_bits,
+                                               &i13_bits,
+                                               &i2_bits);
+  if (ri_bits > 0) {
+    payload.push_back(test_ue_cfg.ri - 1, ri_bits);
+  }
+  if (pad != 0) {
+    payload.push_back(false);
+  }
+  if (i11_bits > 0) {
+    if (nof_ports == 2) {
+      payload.push_back(test_ue_cfg.pmi, i11_bits);
+    } else {
+      payload.push_back(test_ue_cfg.i_1_1, i11_bits);
+    }
+  }
+  if (i13_bits > 0) {
+    payload.push_back(*test_ue_cfg.i_1_3, i13_bits);
+  }
+  if (i2_bits > 0) {
+    payload.push_back(test_ue_cfg.i_2, i2_bits);
+  }
+#else
   if (nof_ports == 2) {
     const size_t RI_BITLEN  = std::min(1U, log2_ceil(nof_allowed_ri));
     const size_t PMI_BITLEN = 2;
@@ -99,6 +133,7 @@ static void fill_csi_bits(bounded_bitset<uci_constants::MAX_NOF_CSI_PART1_OR_PAR
     }
     payload.push_back(test_ue_cfg.i_2, I_2_BITLEN);
   }
+#endif
   payload.push_back(test_ue_cfg.cqi, CQI_BITLEN);
 }
 

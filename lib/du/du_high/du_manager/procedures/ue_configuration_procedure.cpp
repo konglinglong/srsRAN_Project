@@ -484,9 +484,21 @@ f1ap_ue_context_update_response ue_configuration_procedure::make_empty_ue_config
 
 bool ue_configuration_procedure::changed_detected() const
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_du_ue_config_change_detected(
+             static_cast<uint32_t>(request.drbs_to_setup.size()),
+             static_cast<uint32_t>(request.drbs_to_mod.size()),
+             static_cast<uint32_t>(request.srbs_to_setup.size()),
+             static_cast<uint32_t>(request.drbs_to_rem.size()),
+             static_cast<uint32_t>(request.scells_to_setup.size()),
+             static_cast<uint32_t>(request.scells_to_rem.size()),
+             request.ho_prep_info.empty() ? 0 : 1,
+             request.full_config_required ? 1 : 0) != 0;
+#else
   return !request.drbs_to_setup.empty() || !request.drbs_to_mod.empty() || !request.srbs_to_setup.empty() ||
          !request.drbs_to_rem.empty() || !request.scells_to_setup.empty() || !request.scells_to_rem.empty() ||
          !request.ho_prep_info.empty() || request.full_config_required;
+#endif
 }
 
 void ue_configuration_procedure::handle_rrc_reconfiguration_complete_ind()

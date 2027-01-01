@@ -47,7 +47,7 @@ void du_ue_reset_procedure::operator()(coro_context<async_task<void>>& ctx)
   CORO_AWAIT(reset_ues());
 
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((cause.has_value()) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_du_ue_reset_cause_present(cause.has_value() ? 1 : 0) != 0) {
 #else
   if (cause.has_value()) {
 #endif
@@ -60,7 +60,11 @@ void du_ue_reset_procedure::operator()(coro_context<async_task<void>>& ctx)
 
 async_task<void> du_ue_reset_procedure::reset_ues()
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_du_ue_reset_needs_all(static_cast<uint32_t>(ues_to_reset.size())) != 0) {
+#else
   if (ues_to_reset.empty()) {
+#endif
     // Need to delete all UEs. Update ues_to_reset with current UEs.
     auto& ue_db = ue_mng.get_du_ues();
     ues_to_reset.reserve(ue_db.size());

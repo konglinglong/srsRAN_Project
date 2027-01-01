@@ -50,7 +50,7 @@ void ue_deletion_procedure::operator()(coro_context<async_task<void>>& ctx)
 
   ue = ue_mng.find_ue(ue_index);
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue == nullptr) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_du_ue_lookup_missing(ue != nullptr ? 1 : 0) != 0) {
 #else
   if (ue == nullptr) {
 #endif
@@ -72,7 +72,11 @@ void ue_deletion_procedure::operator()(coro_context<async_task<void>>& ctx)
     }
   }
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_du_ue_release_timeout_wait(static_cast<uint32_t>(ran_res_release_timeout.count())) != 0) {
+#else
   if (ran_res_release_timeout.count() > 0) {
+#endif
     // Timeout specified between UE deactivation and UE actual removal.
     CORO_AWAIT(async_wait_for(du_params.services.timers.create_unique_timer(du_params.services.du_mng_exec),
                               ran_res_release_timeout));

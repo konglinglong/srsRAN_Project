@@ -101,12 +101,16 @@ mac_test_mode_cell_adapter::mac_test_mode_cell_adapter(
 
 void mac_test_mode_cell_adapter::handle_slot_indication(const mac_cell_timing_context& context)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_du_test_mode_auto_ack_enabled(test_ue_cfg.auto_ack_indication_delay.has_value() ? 1 : 0) != 0) {
+#else
   if (test_ue_cfg.auto_ack_indication_delay.has_value()) {
+#endif
     // auto-generation of CRC/UCI indication is enabled.
     slot_point sl_rx = context.sl_tx - test_ue_cfg.auto_ack_indication_delay.value();
     const auto entry = history.read(sl_rx);
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((entry != nullptr) ? 1 : 0)) != 0) {
+    if (srsran_ran_zig_du_test_mode_history_present(entry != nullptr ? 1 : 0) != 0) {
 #else
     if (entry != nullptr) {
 #endif

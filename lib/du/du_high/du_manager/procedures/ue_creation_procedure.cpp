@@ -54,7 +54,7 @@ void ue_creation_procedure::operator()(coro_context<async_task<void>>& ctx)
   // > Check if UE context was created in the DU manager.
   ue_ctx_creation_outcome = create_du_ue_context();
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not ue_ctx_creation_outcome.has_value()) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_du_ue_creation_outcome_missing(ue_ctx_creation_outcome.has_value() ? 1 : 0) != 0) {
 #else
   if (not ue_ctx_creation_outcome.has_value()) {
 #endif
@@ -87,7 +87,11 @@ void ue_creation_procedure::operator()(coro_context<async_task<void>>& ctx)
 
   // > Initiate MAC UE creation and await result.
   CORO_AWAIT_VALUE(mac_resp, create_mac_ue());
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_du_ue_rnti_invalid(to_value(mac_resp.allocated_crnti), to_value(rnti_t::INVALID_RNTI)) != 0) {
+#else
   if (mac_resp.allocated_crnti == rnti_t::INVALID_RNTI) {
+#endif
     proc_logger.log_proc_failure("Failed to create MAC UE context");
     CORO_AWAIT(clear_ue());
     CORO_EARLY_RETURN();
@@ -136,7 +140,11 @@ async_task<void> ue_creation_procedure::clear_ue()
   return launch_async([this](coro_context<async_task<void>>& ctx) {
     CORO_BEGIN(ctx);
 
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_du_ue_lookup_missing(ue_ctx != nullptr ? 1 : 0) != 0) {
+#else
     if (ue_ctx == nullptr) {
+#endif
       // No UE context to clear.
       CORO_EARLY_RETURN();
     }
@@ -147,7 +155,11 @@ async_task<void> ue_creation_procedure::clear_ue()
       du_params.f1ap.ue_mng.handle_ue_deletion_request(req.ue_index);
     }
 
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_du_ue_rnti_invalid(to_value(mac_resp.allocated_crnti), to_value(rnti_t::INVALID_RNTI)) == 0) {
+#else
     if (mac_resp.allocated_crnti != rnti_t::INVALID_RNTI) {
+#endif
       CORO_AWAIT(du_params.mac.mgr.get_ue_configurator().handle_ue_delete_request(
           mac_ue_delete_request{req.pcell_index, req.ue_index, mac_resp.allocated_crnti}));
     }

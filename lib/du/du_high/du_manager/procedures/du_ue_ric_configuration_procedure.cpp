@@ -58,16 +58,11 @@ manual_event<du_mac_sched_control_config_response>& du_ue_ric_configuration_proc
   // Find UE context based on F1AP UE ID.
   ue = ue_mng.find_f1ap_ue_id(request.ue_id);
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue == nullptr) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_du_ric_config_precheck(ue != nullptr ? 1 : 0,
+                                            static_cast<uint32_t>(request.rrm_policy_ratio_list.size())) != 0) {
 #else
-  if (ue == nullptr) {
+  if (ue == nullptr or request.rrm_policy_ratio_list.empty()) {
 #endif
-    du_mac_sched_control_config_response fail{false, false, false};
-    ue_config_completed.set(fail);
-    return ue_config_completed;
-  }
-
-  if (request.rrm_policy_ratio_list.empty()) {
     du_mac_sched_control_config_response fail{false, false, false};
     ue_config_completed.set(fail);
     return ue_config_completed;
@@ -119,8 +114,13 @@ async_task<mac_ue_reconfiguration_response> du_ue_ric_configuration_procedure::h
   min_prb_ratio = std::clamp(min_prb_ratio, static_cast<unsigned>(0), static_cast<unsigned>(100));
   max_prb_ratio = std::clamp(max_prb_ratio, static_cast<unsigned>(0), static_cast<unsigned>(100));
 
+#ifdef SRSRAN_USE_ZIG_RAN
+  const unsigned min_prb_limit = srsran_ran_zig_du_prb_ratio_limit(min_prb_ratio, nof_prbs);
+  const unsigned max_prb_limit = srsran_ran_zig_du_prb_ratio_limit(max_prb_ratio, nof_prbs);
+#else
   unsigned min_prb_limit = static_cast<int>((1.0 * min_prb_ratio / 100) * nof_prbs);
   unsigned max_prb_limit = static_cast<int>((1.0 * max_prb_ratio / 100) * nof_prbs);
+#endif
 
   res_alloc_cfg.pdsch_grant_size_limits = {min_prb_limit, max_prb_limit};
   res_alloc_cfg.pusch_grant_size_limits = {min_prb_limit, max_prb_limit};

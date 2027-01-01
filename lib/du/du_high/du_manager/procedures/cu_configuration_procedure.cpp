@@ -57,7 +57,7 @@ void cu_configuration_procedure::operator()(coro_context<async_task<gnbcu_config
   for (list_index = 0; list_index != request.cells_to_activate.size(); ++list_index) {
     CORO_AWAIT_VALUE(bool success, start_cell(request.cells_to_activate[list_index].cgi));
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not success) ? 1 : 0)) != 0) {
+    if (srsran_ran_zig_du_cell_start_failed(success ? 1 : 0) != 0) {
 #else
     if (not success) {
 #endif

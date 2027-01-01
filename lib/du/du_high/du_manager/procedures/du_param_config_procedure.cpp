@@ -33,6 +33,44 @@ using namespace srs_du;
 
 static error_type<std::string> validate_du_param_config_request(const du_param_config_request& req)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  uint32_t missing_pwr_and_rrm = 0;
+  uint32_t multi_missing_cgi   = 0;
+  for (const auto& cell : req.cells) {
+    if (not cell.ssb_pwr_mod.has_value() and cell.rrm_policy_ratio_list.empty()) {
+      ++missing_pwr_and_rrm;
+    }
+  }
+  if (req.cells.size() > 1) {
+    for (const auto& cell : req.cells) {
+      if (not cell.nr_cgi.has_value()) {
+        ++multi_missing_cgi;
+      }
+    }
+  }
+  const bool single_no_cgi_with_ssb =
+      req.cells.size() == 1 and not req.cells.front().nr_cgi.has_value() and req.cells.front().ssb_pwr_mod.has_value();
+  const uint32_t validation = srsran_ran_zig_du_param_config_precheck(
+      static_cast<uint32_t>(req.cells.size()),
+      missing_pwr_and_rrm,
+      single_no_cgi_with_ssb ? 1 : 0,
+      multi_missing_cgi);
+  switch (validation) {
+    case 0:
+      return {};
+    case 1:
+      return make_unexpected("At least one cell configuration must be present");
+    case 2:
+      return make_unexpected("Cell config requests must specify either SSB power mod. or rrm_policy_ratio_list");
+    case 3:
+      return make_unexpected("SSB power modification requires NR-CGI");
+    case 4:
+      return make_unexpected("Missing NR-CGI for one of the cell config requests");
+    default:
+      return make_unexpected("Invalid DU parameter configuration request");
+  }
+#else
+
   // There must be at least a cell config request.
 #ifdef SRSRAN_USE_ZIG_RAN
   if (srsran_ran_zig_p7_bool_identity(static_cast<double>((req.cells.empty()) ? 1 : 0)) != 0) {
@@ -66,6 +104,7 @@ static error_type<std::string> validate_du_param_config_request(const du_param_c
   }
 
   return {};
+#endif
 }
 
 du_param_config_procedure::du_param_config_procedure(const du_param_config_request& request_,

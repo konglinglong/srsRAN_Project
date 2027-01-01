@@ -1090,6 +1090,44 @@ uint32_t srsran_ran_zig_ue_caps_ul_harq_mode_b(int cell_mode_b,
 uint32_t srsran_ran_zig_du_manager_running(int running);
 uint32_t srsran_ran_zig_du_ue_index_invalid(uint32_t index, uint32_t invalid_index);
 
+/* M15 P37 DU-high procedure and test-mode helpers. */
+uint32_t srsran_ran_zig_du_cell_start_failed(int start_success);
+uint32_t srsran_ran_zig_du_cell_stop_timeout(uint32_t count, uint32_t max_checks);
+uint32_t srsran_ran_zig_du_param_config_precheck(uint32_t nof_cells,
+                                                 uint32_t missing_pwr_and_rrm,
+                                                 int single_no_cgi_with_ssb,
+                                                 uint32_t multi_missing_cgi);
+uint32_t srsran_ran_zig_du_setup_retries_exhausted(uint32_t count, uint32_t max_retries);
+uint32_t srsran_ran_zig_du_setup_can_retry(uint32_t count, uint32_t max_retries);
+uint32_t srsran_ran_zig_du_setup_abort(int stop_received);
+uint32_t srsran_ran_zig_du_ue_reset_cause_present(int cause_present);
+uint32_t srsran_ran_zig_du_ue_reset_needs_all(uint32_t ue_count);
+uint32_t srsran_ran_zig_du_ric_config_precheck(int ue_found, uint32_t rrm_policy_count);
+uint32_t srsran_ran_zig_du_prb_ratio_limit(uint32_t ratio_pct, uint32_t nof_prbs);
+uint32_t srsran_ran_zig_du_cell_stop_action(int cell_active);
+uint32_t srsran_ran_zig_du_ue_lookup_missing(int ue_found);
+uint32_t srsran_ran_zig_du_ue_creation_outcome_missing(int has_outcome);
+uint32_t srsran_ran_zig_du_ue_rnti_invalid(uint32_t assigned, uint32_t invalid_rnti);
+uint32_t srsran_ran_zig_du_ue_release_timeout_wait(uint32_t timeout_ms);
+uint32_t srsran_ran_zig_du_ue_config_change_detected(uint32_t drbs_to_setup,
+                                                     uint32_t drbs_to_mod,
+                                                     uint32_t srbs_to_setup,
+                                                     uint32_t drbs_to_rem,
+                                                     uint32_t scells_to_setup,
+                                                     uint32_t scells_to_rem,
+                                                     int ho_prep_present,
+                                                     int full_config_required);
+uint32_t srsran_ran_zig_du_test_mode_csi_layout(uint32_t nof_ports,
+                                                uint32_t ri,
+                                                uint32_t nof_allowed_ri,
+                                                uint32_t* out_ri_bits,
+                                                uint32_t* out_pad,
+                                                uint32_t* out_i11_bits,
+                                                uint32_t* out_i13_bits,
+                                                uint32_t* out_i2_bits);
+uint32_t srsran_ran_zig_du_test_mode_auto_ack_enabled(int has_delay);
+uint32_t srsran_ran_zig_du_test_mode_history_present(int entry_present);
+
 /* M11 P7 remaining self-developed module helpers. */
 uint32_t srsran_ran_zig_p7_factory_enabled(void);
 uint32_t srsran_ran_zig_p7_anchor(void);

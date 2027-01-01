@@ -63,13 +63,17 @@ void du_setup_procedure::operator()(coro_context<async_task<void>>& ctx)
     CORO_AWAIT(async_wait_for(timer, request.f1c_tnl_connection_retry_wait));
   }
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((count == request.max_f1c_tnl_connection_retries) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_du_setup_retries_exhausted(count, request.max_f1c_tnl_connection_retries) != 0) {
 #else
   if (count == request.max_f1c_tnl_connection_retries) {
 #endif
     report_error("F1 Setup failed. Cause: F1-C TNL connection failed");
   }
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_du_setup_abort(ctxt.ctxt.stop_command_received ? 1 : 0) != 0) {
+#else
   if (ctxt.ctxt.stop_command_received) {
+#endif
     // DU is being shutdown.
     CORO_EARLY_RETURN();
   }
@@ -190,7 +194,11 @@ async_task<void> du_setup_procedure::handle_f1_setup_response(const f1_setup_res
         report_fatal_error("Invalid F1 Setup Response");
     }
 
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_du_setup_can_retry(count, request.max_f1c_tnl_connection_retries) != 0) {
+#else
     if (count < request.max_f1c_tnl_connection_retries - 1) {
+#endif
       ctxt.logger.warning("F1 Setup attempt {}/{} failed. Cause: {}. Retrying in {} ms...",
                           count + 1,
                           request.max_f1c_tnl_connection_retries,
