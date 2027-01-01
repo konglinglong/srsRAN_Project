@@ -19,8 +19,8 @@
   },
   "files": {
     "include/srsran/zig/proto.h": {
-      "lines": 909,
-      "sha256": "d4fadf85140c84305a84882b114807cb4579b79b33bb8772841a659923a261fe"
+      "lines": 917,
+      "sha256": "1c1327423b3a7ebf96fd1139c68026c0a3216b901cba5522400337028ec9a57c"
     },
     "lib/cu_cp/paging/paging_message_handler.cpp": {
       "lines": 155,
@@ -31,12 +31,12 @@
       "sha256": "151861ca409fe4c5e76c24a1a8a2f3c35fe69446cd52236354bafba7dadcbf9c"
     },
     "zig/proto/root.zig": {
-      "lines": 2559,
-      "sha256": "55f978322310d42bb1bd8a44ccbbdffdfa2bddb0a604fc80bad6939face48477"
+      "lines": 2623,
+      "sha256": "7388c339831da868966e633c70e2e44ca6df9498a9d5eaeafbc5cc2900935194"
     },
     "zig/tests/proto_tests.zig": {
-      "lines": 1095,
-      "sha256": "a196dc4a0ab1c926b9bf582b81ee9b39062737b35e9b7da90fe3cac8affc1d3b"
+      "lines": 1132,
+      "sha256": "6c605afb022a79a1e7a21ec8911f39243f463bbc1d4dc00853706adf3e133c57"
     }
   },
   "phase": "P22",

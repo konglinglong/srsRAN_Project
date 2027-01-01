@@ -1,0 +1,46 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "header_declarations": true,
+    "nia2_non_cmac_zig_and_fallback": true,
+    "security_engine_zig_and_fallback": true,
+    "zig_helpers_exported": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "32/32 identical",
+    "direct_gnb_sha256": "330fbf387c38ba9cec543b98404f6545335a16b99428df7ba33f190e694430cf",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "security_oracle_fallback": "59 tests, 0 failures",
+    "security_oracle_zig_on": "59 tests, 0 failures",
+    "zig_test_declarations": "323/323",
+    "zmq": "three-way ping 0% loss; TCP 51.7 Mbps; crc=OK 12068 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/proto.h": {
+      "lines": 917,
+      "sha256": "1c1327423b3a7ebf96fd1139c68026c0a3216b901cba5522400337028ec9a57c"
+    },
+    "lib/security/integrity_engine_nia2_non_cmac.cpp": {
+      "lines": 217,
+      "sha256": "cfb3a8c3cd38fda439d4b10de3159046dca17da5a555776fc213efe9d3c78f71"
+    },
+    "lib/security/security_engine_impl.cpp": {
+      "lines": 159,
+      "sha256": "009141f0d2c92d4df77382a67b0955c81eacd960950ef27fdb7e41d269148e90"
+    },
+    "zig/proto/root.zig": {
+      "lines": 2623,
+      "sha256": "7388c339831da868966e633c70e2e44ca6df9498a9d5eaeafbc5cc2900935194"
+    },
+    "zig/tests/proto_tests.zig": {
+      "lines": 1132,
+      "sha256": "6c605afb022a79a1e7a21ec8911f39243f463bbc1d4dc00853706adf3e133c57"
+    }
+  },
+  "phase": "P24",
+  "schema_version": 1,
+  "scope": "M13 P24 security NIA2 subkey derivation/padding plan and integrity/ciphering engine kind selection helpers",
+  "status": "completed"
+}

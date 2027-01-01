@@ -12386,15 +12386,18 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 4,
       "file": "lib/security/integrity_engine_nia2_non_cmac.cpp",
-      "lines": 193,
+      "lines": 217,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "3e287d164cb562755278bf21b9bc285beba2d1f520d7f48305e4f602797989b4",
+      "sha256": "cfb3a8c3cd38fda439d4b10de3159046dca17da5a555776fc213efe9d3c78f71",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_security_nia2_derive_subkeys",
+        "srsran_proto_zig_security_nia2_pad_info",
+        "srsran_proto_zig_security_nia2_preamble"
       ],
       "zig_macros": [
+        "SRSRAN_USE_ZIG_PROTO",
         "SRSRAN_USE_ZIG_RAN"
       ]
     },
@@ -12433,15 +12436,17 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 2,
+      "fallback_branches": 3,
       "file": "lib/security/security_engine_impl.cpp",
-      "lines": 121,
+      "lines": 159,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "453890148f2e41c840df8b9218d98b2a22deff3f09e0f82ce943c53817f2b05c",
+      "sha256": "009141f0d2c92d4df77382a67b0955c81eacd960950ef27fdb7e41d269148e90",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_proto_zig_security_ciphering_engine_kind",
+        "srsran_proto_zig_security_integrity_engine_kind"
       ],
       "zig_macros": [
+        "SRSRAN_USE_ZIG_PROTO",
         "SRSRAN_USE_ZIG_RAN"
       ]
     },
