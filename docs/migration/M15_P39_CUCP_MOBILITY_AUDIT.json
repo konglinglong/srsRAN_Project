@@ -46,8 +46,8 @@
   },
   "files": {
     "include/srsran/zig/ran.h": {
-      "lines": 1201,
-      "sha256": "b4366cf701546af99b0e2c2a7e3b4d51ecab36117e771676798195755174a140"
+      "lines": 1204,
+      "sha256": "9bb8eac5893b1563f3f8a5767fa8a9d843e3c6511ab88f13ffc530aaf32cd2fe"
     },
     "lib/cu_cp/routines/amf_connection_removal_routine.cpp": {
       "lines": 71,
@@ -70,16 +70,16 @@
       "sha256": "ef18d310b8f37aad93a6f463e3f1b0914980089955d8c72fa03820a6099d5acc"
     },
     "zig/ran/ran_du.zig": {
-      "lines": 847,
-      "sha256": "91c85f68f262d0c8ab038f7ccc3d441e2fce2e55156a3d2811089ea3ab923b0f"
+      "lines": 855,
+      "sha256": "44339841cc66ff37f03f3c1a9807880e5c1091a4a9e6c6023c7dbdd1696a52af"
     },
     "zig/ran/root.zig": {
-      "lines": 534,
-      "sha256": "2ecceb2298f3a98822d0b88d2402333edfff82787aee496957a0c82aa2a273ec"
+      "lines": 536,
+      "sha256": "124b4015b4fce331deb2e5518ef3630009646515e3c79ba30eb5513ee9e02cac"
     },
     "zig/tests/ran_tests.zig": {
-      "lines": 1968,
-      "sha256": "98932766b25830d4d3c15edf85e5be193fc17e949d59dbf508ee93722f6fc48d"
+      "lines": 1975,
+      "sha256": "5a3e65cb948250a8aace4bb24c64d7c0110019215bb3b0b318a89594aa97b6ed"
     }
   },
   "helper_count": 11,

@@ -1,0 +1,132 @@
+{
+  "audit_date": "2027-01-01",
+  "boundary_reclassified": [
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/cu_up/o_cu_up_impl.cpp",
+      "reason": "O-CU-UP wrapper start/stop delegation only"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/cu_up/routines/cu_up_test_mode_routines.cpp",
+      "reason": "CU-UP test-mode coroutine orchestration wrapper"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/e1ap/cu_up/procedures/bearer_context_release_procedure.cpp",
+      "reason": "CU-UP E1AP bearer release coroutine response wrapper"
+    }
+  ],
+  "checks": {
+    "boundary_reclassified_count": true,
+    "cu_up_helpers_used": true,
+    "e1ap_helpers_used": true,
+    "f1ap_f1u_helpers_used": true,
+    "fallback_retained": true,
+    "header_declarations": true,
+    "migrated_candidate_count": true,
+    "new_zig_helpers_exported": true,
+    "root_reexports": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "12c70408579b2210ec5c6f1857a475bdce022f7ac53f34b735d7223ded4fbc92",
+    "e1ap_f1ap_f1u_cuup_oracle_fallback": "100% tests passed, 0 tests failed out of 121",
+    "e1ap_f1ap_f1u_cuup_oracle_zig_on": "100% tests passed, 0 tests failed out of 121",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_test_declarations": "339/339",
+    "zmq": "three-way ping 0% loss; TCP 56.2 Mbps; crc=OK 12722 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ran.h": {
+      "lines": 1204,
+      "sha256": "9bb8eac5893b1563f3f8a5767fa8a9d843e3c6511ab88f13ffc530aaf32cd2fe"
+    },
+    "lib/cu_up/cu_up_executor_mapper.cpp": {
+      "lines": 334,
+      "sha256": "f31d3d11d6167a141d28009f26c132f1a05b8b5dd641680e5341ba168f2c4476"
+    },
+    "lib/cu_up/cu_up_impl.cpp": {
+      "lines": 314,
+      "sha256": "5afc8386614ec86550aed907780f43e3ce9d60c3a01b7791921dfaeaede62b92"
+    },
+    "lib/e1ap/cu_cp/procedures/bearer_context_release_procedure.cpp": {
+      "lines": 91,
+      "sha256": "a229c218af23fbc5b41ffddabce089082786c49f9e66ed7f83b3d045d8201d03"
+    },
+    "lib/e1ap/cu_cp/procedures/e1_release_procedure.cpp": {
+      "lines": 97,
+      "sha256": "cd34b753bbde6ca6b45afa9c9dc23f0c481fa02fef0d727e3d470648efda46dc"
+    },
+    "lib/e1ap/cu_cp/procedures/e1ap_stop_procedure.cpp": {
+      "lines": 83,
+      "sha256": "9aecd86253f33445803c988c73a1c2ee0e329a9dc9e19a7f7525d33c7f27b029"
+    },
+    "lib/e1ap/cu_up/e1ap_cu_up_connection_handler.cpp": {
+      "lines": 154,
+      "sha256": "d17cc1a9b5517204555a280ab0e41f59cbabf63352875d84aa6d263ae8e89475"
+    },
+    "lib/f1ap/cu_cp/ue_context/f1ap_cu_ue_context.cpp": {
+      "lines": 65,
+      "sha256": "3b6ec28bc9fec260e4aef276de3686f5b29473d4c278e8713bb367b78765361d"
+    },
+    "lib/f1ap/du/ue_context/f1ap_du_ue_config_update.cpp": {
+      "lines": 87,
+      "sha256": "edcdf2f74284d825fbb76ae9d112f9d0a6a1c78440f7d74099703004cced81e9"
+    },
+    "lib/f1u/cu_up/split_connector/f1u_split_connector.cpp": {
+      "lines": 294,
+      "sha256": "b1040dffbd3bac7fe6b1e78769118b1f66ebbf580ab274c1b236b5cd349b09ef"
+    },
+    "lib/f1u/du/split_connector/f1u_split_connector.cpp": {
+      "lines": 168,
+      "sha256": "5678e7ddc1a3f8cdbf02ab65026e63598d4c163cd419e18032400507e61e161d"
+    },
+    "lib/f1u/local_connector/f1u_local_connector.cpp": {
+      "lines": 170,
+      "sha256": "f0e79096b63f4b8de913accd00ec8cc827ff45801707c710e6771a1a31810faf"
+    },
+    "lib/f1u/split_connector/f1u_session_manager_impl.cpp": {
+      "lines": 69,
+      "sha256": "17c057eb1bf873bb781e8a9a3c64f7dea301f287a96f204965753afc64e7ee90"
+    },
+    "zig/ran/ran_du.zig": {
+      "lines": 855,
+      "sha256": "44339841cc66ff37f03f3c1a9807880e5c1091a4a9e6c6023c7dbdd1696a52af"
+    },
+    "zig/ran/root.zig": {
+      "lines": 536,
+      "sha256": "124b4015b4fce331deb2e5518ef3630009646515e3c79ba30eb5513ee9e02cac"
+    },
+    "zig/tests/ran_tests.zig": {
+      "lines": 1975,
+      "sha256": "5a3e65cb948250a8aace4bb24c64d7c0110019215bb3b0b318a89594aa97b6ed"
+    }
+  },
+  "helper_count": 2,
+  "helpers": [
+    "srsran_ran_zig_proto_ptr_present",
+    "srsran_ran_zig_proto_srb0_check"
+  ],
+  "migrated_candidate_count": 12,
+  "migrated_candidate_files": [
+    "lib/cu_up/cu_up_executor_mapper.cpp",
+    "lib/cu_up/cu_up_impl.cpp",
+    "lib/e1ap/cu_cp/procedures/bearer_context_release_procedure.cpp",
+    "lib/e1ap/cu_cp/procedures/e1_release_procedure.cpp",
+    "lib/e1ap/cu_cp/procedures/e1ap_stop_procedure.cpp",
+    "lib/e1ap/cu_up/e1ap_cu_up_connection_handler.cpp",
+    "lib/f1ap/cu_cp/ue_context/f1ap_cu_ue_context.cpp",
+    "lib/f1ap/du/ue_context/f1ap_du_ue_config_update.cpp",
+    "lib/f1u/cu_up/split_connector/f1u_split_connector.cpp",
+    "lib/f1u/du/split_connector/f1u_split_connector.cpp",
+    "lib/f1u/local_connector/f1u_local_connector.cpp",
+    "lib/f1u/split_connector/f1u_session_manager_impl.cpp"
+  ],
+  "phase": "P42",
+  "schema_version": 1,
+  "scope": "M15 P42 remaining E1AP, F1AP, F1U and CU-UP helpers",
+  "status": "completed"
+}
