@@ -1231,3 +1231,50 @@ test "M15 P35 SNOW 3G f9 standard vector" {
     try std.testing.expectEqual(@as(u8, 0x11), mac[2]);
     try std.testing.expectEqual(@as(u8, 0x65), mac[3]);
 }
+
+test "M16 P47 ASN.1 PER bit codec conformance primitives" {
+    var wstate: [32]u8 align(8) = undefined;
+    var out = [_]u8{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    proto.srsran_proto_zig_asn1_bit_writer_init(@ptrCast(&wstate), &out, out.len);
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_bit_writer_pack(@ptrCast(&wstate), 0xAB, 8));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_bit_writer_pack(@ptrCast(&wstate), 0x5, 3));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_bit_writer_pack(@ptrCast(&wstate), 0x3, 5));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_asn1_bit_writer_distance_bytes(@ptrCast(&wstate)));
+    try std.testing.expectEqual(@as(u8, 0xAB), out[0]);
+    try std.testing.expectEqual(@as(u8, 0xA3), out[1]);
+
+    var rstate: [32]u8 align(8) = undefined;
+    proto.srsran_proto_zig_asn1_bit_reader_init(@ptrCast(&rstate), &out, 2);
+    var v: u64 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_bit_reader_unpack(@ptrCast(&rstate), &v, 8));
+    try std.testing.expectEqual(@as(u64, 0xAB), v);
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_bit_reader_unpack(@ptrCast(&rstate), &v, 3));
+    try std.testing.expectEqual(@as(u64, 0x5), v);
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_bit_reader_unpack(@ptrCast(&rstate), &v, 5));
+    try std.testing.expectEqual(@as(u64, 0x3), v);
+
+    // Constrained whole number: aligned 0..255 and unaligned 0..7.
+    var out2 = [_]u8{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    proto.srsran_proto_zig_asn1_bit_writer_init(@ptrCast(&wstate), &out2, out2.len);
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_pack_constrained_whole_number(@ptrCast(&wstate), 0x5A, 0, 255, 1));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_pack_constrained_whole_number(@ptrCast(&wstate), 5, 0, 7, 0));
+    // 0x5A then 3-bit 101 => second byte 0b10100000 = 0xA0.
+    try std.testing.expectEqual(@as(u8, 0x5A), out2[0]);
+    try std.testing.expectEqual(@as(u8, 0xA0), out2[1]);
+    proto.srsran_proto_zig_asn1_bit_reader_init(@ptrCast(&rstate), &out2, 2);
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_unpack_constrained_whole_number(@ptrCast(&rstate), 0, 255, 1, &v));
+    try std.testing.expectEqual(@as(u64, 0x5A), v);
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_unpack_constrained_whole_number(@ptrCast(&rstate), 0, 7, 0, &v));
+    try std.testing.expectEqual(@as(u64, 5), v);
+
+    // Length determinant unaligned 128 -> 0x80 0x80.
+    var out3 = [_]u8{ 0, 0, 0, 0, 0, 0, 0, 0 };
+    proto.srsran_proto_zig_asn1_bit_writer_init(@ptrCast(&wstate), &out3, out3.len);
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_pack_length_determinant(@ptrCast(&wstate), 128, 0));
+    try std.testing.expectEqual(@as(u8, 0x80), out3[0]);
+    try std.testing.expectEqual(@as(u8, 0x80), out3[1]);
+    var lv: u32 = 0;
+    proto.srsran_proto_zig_asn1_bit_reader_init(@ptrCast(&rstate), &out3, 2);
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_unpack_length_determinant(@ptrCast(&rstate), 0, &lv));
+    try std.testing.expectEqual(@as(u32, 128), lv);
+}

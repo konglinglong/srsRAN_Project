@@ -952,6 +952,43 @@ void srsran_proto_zig_s3g_f9(uint8_t* mac,
                              const uint8_t* data,
                              uint64_t length);
 
+/* M16 P47 Zig ASN.1 PER codec core conformance ABI. */
+typedef struct {
+    uint8_t* data;
+    uint32_t cap;
+    uint32_t len;
+    uint8_t  offset;
+} srsran_proto_zig_asn1_bit_writer;
+
+typedef struct {
+    const uint8_t* data;
+    uint32_t       len;
+    uint32_t       pos;
+    uint8_t        offset;
+} srsran_proto_zig_asn1_bit_reader;
+
+void srsran_proto_zig_asn1_bit_writer_init(void* state, uint8_t* buf, uint32_t cap);
+int  srsran_proto_zig_asn1_bit_writer_pack(void* state, uint64_t val, uint32_t n_bits);
+int  srsran_proto_zig_asn1_bit_writer_pack_bytes(void* state, const uint8_t* bytes, uint32_t len);
+int  srsran_proto_zig_asn1_bit_writer_align(void* state);
+uint32_t srsran_proto_zig_asn1_bit_writer_distance_bytes(void* state);
+uint32_t srsran_proto_zig_asn1_bit_writer_distance_bits(void* state);
+void srsran_proto_zig_asn1_bit_reader_init(void* state, const uint8_t* buf, uint32_t len);
+int  srsran_proto_zig_asn1_bit_reader_unpack(void* state, uint64_t* out, uint32_t n_bits);
+int  srsran_proto_zig_asn1_bit_reader_unpack_bytes(void* state, uint8_t* out, uint32_t len);
+int  srsran_proto_zig_asn1_bit_reader_align(void* state);
+int  srsran_proto_zig_asn1_bit_reader_advance_bits(void* state, uint32_t n_bits);
+int  srsran_proto_zig_asn1_bit_reader_advance_bytes(void* state, uint32_t bytes);
+uint32_t srsran_proto_zig_asn1_bit_reader_distance(void* state);
+int  srsran_proto_zig_asn1_pack_constrained_whole_number(void* state, uint64_t val, uint64_t lb, uint64_t ub, int aligned);
+int  srsran_proto_zig_asn1_unpack_constrained_whole_number(void* state, uint64_t lb, uint64_t ub, int aligned, uint64_t* out);
+int  srsran_proto_zig_asn1_pack_norm_small_non_neg_whole_number(void* state, uint64_t val);
+int  srsran_proto_zig_asn1_unpack_norm_small_non_neg_whole_number(void* state, uint64_t* out);
+int  srsran_proto_zig_asn1_pack_unconstrained_whole_number(void* state, uint64_t val, int aligned);
+int  srsran_proto_zig_asn1_unpack_unconstrained_whole_number(void* state, uint32_t len_bytes, int aligned, uint64_t* out);
+int  srsran_proto_zig_asn1_pack_length_determinant(void* state, uint32_t val, int aligned);
+int  srsran_proto_zig_asn1_unpack_length_determinant(void* state, int aligned, uint32_t* out);
+
 #ifdef __cplusplus
 }
 #endif

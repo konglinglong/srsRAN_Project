@@ -258,8 +258,30 @@ pub export fn srsran_proto_zig_security_nia2_pad_info(
 comptime {
     _ = @import("security_zuc.zig");
     _ = @import("security_snow3g.zig");
+    _ = @import("asn1_codec.zig");
 }
 
+pub const srsran_proto_zig_asn1_bit_writer_init = @import("asn1_codec.zig").srsran_proto_zig_asn1_bit_writer_init;
+pub const srsran_proto_zig_asn1_bit_writer_pack = @import("asn1_codec.zig").srsran_proto_zig_asn1_bit_writer_pack;
+pub const srsran_proto_zig_asn1_bit_writer_pack_bytes = @import("asn1_codec.zig").srsran_proto_zig_asn1_bit_writer_pack_bytes;
+pub const srsran_proto_zig_asn1_bit_writer_align = @import("asn1_codec.zig").srsran_proto_zig_asn1_bit_writer_align;
+pub const srsran_proto_zig_asn1_bit_writer_distance_bytes = @import("asn1_codec.zig").srsran_proto_zig_asn1_bit_writer_distance_bytes;
+pub const srsran_proto_zig_asn1_bit_writer_distance_bits = @import("asn1_codec.zig").srsran_proto_zig_asn1_bit_writer_distance_bits;
+pub const srsran_proto_zig_asn1_bit_reader_init = @import("asn1_codec.zig").srsran_proto_zig_asn1_bit_reader_init;
+pub const srsran_proto_zig_asn1_bit_reader_unpack = @import("asn1_codec.zig").srsran_proto_zig_asn1_bit_reader_unpack;
+pub const srsran_proto_zig_asn1_bit_reader_unpack_bytes = @import("asn1_codec.zig").srsran_proto_zig_asn1_bit_reader_unpack_bytes;
+pub const srsran_proto_zig_asn1_bit_reader_align = @import("asn1_codec.zig").srsran_proto_zig_asn1_bit_reader_align;
+pub const srsran_proto_zig_asn1_bit_reader_advance_bits = @import("asn1_codec.zig").srsran_proto_zig_asn1_bit_reader_advance_bits;
+pub const srsran_proto_zig_asn1_bit_reader_advance_bytes = @import("asn1_codec.zig").srsran_proto_zig_asn1_bit_reader_advance_bytes;
+pub const srsran_proto_zig_asn1_bit_reader_distance = @import("asn1_codec.zig").srsran_proto_zig_asn1_bit_reader_distance;
+pub const srsran_proto_zig_asn1_pack_constrained_whole_number = @import("asn1_codec.zig").srsran_proto_zig_asn1_pack_constrained_whole_number;
+pub const srsran_proto_zig_asn1_unpack_constrained_whole_number = @import("asn1_codec.zig").srsran_proto_zig_asn1_unpack_constrained_whole_number;
+pub const srsran_proto_zig_asn1_pack_norm_small_non_neg_whole_number = @import("asn1_codec.zig").srsran_proto_zig_asn1_pack_norm_small_non_neg_whole_number;
+pub const srsran_proto_zig_asn1_unpack_norm_small_non_neg_whole_number = @import("asn1_codec.zig").srsran_proto_zig_asn1_unpack_norm_small_non_neg_whole_number;
+pub const srsran_proto_zig_asn1_pack_unconstrained_whole_number = @import("asn1_codec.zig").srsran_proto_zig_asn1_pack_unconstrained_whole_number;
+pub const srsran_proto_zig_asn1_unpack_unconstrained_whole_number = @import("asn1_codec.zig").srsran_proto_zig_asn1_unpack_unconstrained_whole_number;
+pub const srsran_proto_zig_asn1_pack_length_determinant = @import("asn1_codec.zig").srsran_proto_zig_asn1_pack_length_determinant;
+pub const srsran_proto_zig_asn1_unpack_length_determinant = @import("asn1_codec.zig").srsran_proto_zig_asn1_unpack_length_determinant;
 pub const srsran_proto_zig_s3g_initialize = @import("security_snow3g.zig").srsran_proto_zig_s3g_initialize;
 pub const srsran_proto_zig_s3g_generate_keystream = @import("security_snow3g.zig").srsran_proto_zig_s3g_generate_keystream;
 pub const srsran_proto_zig_s3g_f9 = @import("security_snow3g.zig").srsran_proto_zig_s3g_f9;
