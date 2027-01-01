@@ -24,8 +24,8 @@
       "sha256": "79837b4d80f7e98fb8fb6076acfe4f84565c5e883b3cf5f374bc09ea5e0b4cca"
     },
     "include/srsran/zig/proto.h": {
-      "lines": 957,
-      "sha256": "2ff410ff886a067f51bca48f27ca23d647a4c3ec7569186b30f6757a5969ed9d"
+      "lines": 994,
+      "sha256": "07bf69b1194dfc67afa31779acc7221f10aa4c66b5d5959b21dc447dd6942d88"
     },
     "lib/security/s3g.cpp": {
       "lines": 593,
@@ -36,16 +36,16 @@
       "sha256": "431b6875e0f20ce9ef1685bfe96b94de1849474d8a368024a729b87c9d4572ab"
     },
     "zig/proto/root.zig": {
-      "lines": 2758,
-      "sha256": "a9bd8a66cdbbab96be5f30773bf8b30ecd74d6903c42b56b25a3fcaf0e6c0bc1"
+      "lines": 2780,
+      "sha256": "8ad11560cceb396a01ba2b44b2643bc713716251bff565beefe52e20bd96d81f"
     },
     "zig/proto/security_snow3g.zig": {
       "lines": 578,
       "sha256": "84d613eebceb12c4aa15381a7501315384ecffdbf39632694765b2028399458c"
     },
     "zig/tests/proto_tests.zig": {
-      "lines": 1233,
-      "sha256": "89857b03ca4a30ce30bb53aa3e9c2e60cba52bc815c7b17af2a594d3c212f4de"
+      "lines": 1280,
+      "sha256": "6555deb896e314d2b2fb088e4f63fb6526fe590643bf55307d683adfe12a86c6"
     }
   },
   "helper_count": 3,

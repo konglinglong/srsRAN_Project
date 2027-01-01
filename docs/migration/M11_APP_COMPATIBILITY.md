@@ -99,7 +99,7 @@
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
 
-- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1141 个 Zig C ABI 导出与 1140 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1162 个 Zig C ABI 导出与 1161 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
 
 
 ## P7/P8a 最终边界与第三方白名单冻结
@@ -192,3 +192,5 @@
 - P44（`0eb36ce`）：P44 M15 最终闭包审计 8/8 checks：full_repo_manual_migration_closed=true，manual_real_logic_remaining=0，ASN.1 12 项 future replacement 保持；`M15_CLOSURE_AUDIT.json` 8/8 checks。
 
 - P46（`0eb2063`）：31 文件 p7 代理清理（126→95 files），剩余 95 个 p7-only boundary 分类并确认与 M15 真实逻辑迁移无交集；`M16_P46_P7_CLEANUP_BOUNDARY_AUDIT.json` 8/8 checks。
+
+- P47（`c6a4e51`）：Zig ASN.1 PER codec 核心 21 个导出原语与 C++/Zig 双向一致性测试，ASN.1 oracle 44/44 双边，48 白名单/12 future replacement 不变；`M16_P47_ASN1_CODEC_CONFORMANCE_AUDIT.json` 9 checks。

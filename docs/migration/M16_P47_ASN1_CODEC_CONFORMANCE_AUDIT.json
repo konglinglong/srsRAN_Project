@@ -1,0 +1,85 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "asn1_future_replacement_policy_unchanged_12": true,
+    "audit_document_present": true,
+    "cmake_conformance_target_wired": true,
+    "cpp_bidirectional_conformance_test_present": true,
+    "lib_asn1_whitelist_unchanged_48": true,
+    "proto_header_declarations_and_state_structs": true,
+    "root_reexports_complete": true,
+    "zig_codec_exports_complete": true,
+    "zig_conformance_test_present": true
+  },
+  "codec_selection": {
+    "abi_prefix": "srsran_proto_zig_asn1_*",
+    "aligned_and_unaligned": true,
+    "lib_asn1_generated_rewrite": false,
+    "module": "zig/proto/asn1_codec.zig",
+    "scope": "Zig PER bit reader/writer and X.691 constrained/small/unconstrained/length primitives; protocol schema adapters to be layered in P48-P52"
+  },
+  "evidence": {
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 41",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 44",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "884ea338d149bdd7ffe8fcd8ae63ff2a454ca2659b35b86360ce87705fe515a8",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_test_declarations": "340/340",
+    "zmq": "three-way ping 0% loss; TCP 52.0 Mbps; crc=OK 12070 / KO 0"
+  },
+  "export_count": 21,
+  "exports": [
+    "srsran_proto_zig_asn1_bit_writer_init",
+    "srsran_proto_zig_asn1_bit_writer_pack",
+    "srsran_proto_zig_asn1_bit_writer_pack_bytes",
+    "srsran_proto_zig_asn1_bit_writer_align",
+    "srsran_proto_zig_asn1_bit_writer_distance_bytes",
+    "srsran_proto_zig_asn1_bit_writer_distance_bits",
+    "srsran_proto_zig_asn1_bit_reader_init",
+    "srsran_proto_zig_asn1_bit_reader_unpack",
+    "srsran_proto_zig_asn1_bit_reader_unpack_bytes",
+    "srsran_proto_zig_asn1_bit_reader_align",
+    "srsran_proto_zig_asn1_bit_reader_advance_bits",
+    "srsran_proto_zig_asn1_bit_reader_advance_bytes",
+    "srsran_proto_zig_asn1_bit_reader_distance",
+    "srsran_proto_zig_asn1_pack_constrained_whole_number",
+    "srsran_proto_zig_asn1_unpack_constrained_whole_number",
+    "srsran_proto_zig_asn1_pack_norm_small_non_neg_whole_number",
+    "srsran_proto_zig_asn1_unpack_norm_small_non_neg_whole_number",
+    "srsran_proto_zig_asn1_pack_unconstrained_whole_number",
+    "srsran_proto_zig_asn1_unpack_unconstrained_whole_number",
+    "srsran_proto_zig_asn1_pack_length_determinant",
+    "srsran_proto_zig_asn1_unpack_length_determinant"
+  ],
+  "files": {
+    "include/srsran/zig/proto.h": {
+      "lines": 994,
+      "sha256": "07bf69b1194dfc67afa31779acc7221f10aa4c66b5d5959b21dc447dd6942d88"
+    },
+    "tests/unittests/asn1/CMakeLists.txt": {
+      "lines": 63,
+      "sha256": "b74629f450ba919f835b6ddef6c57a03f9fe9f5ca837512067a85857271db427"
+    },
+    "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
+      "lines": 208,
+      "sha256": "643f63fa3c452dabc17e940bdcc5dbd732f03e6940a07e0b9e5a5a18fb77c507"
+    },
+    "zig/proto/asn1_codec.zig": {
+      "lines": 424,
+      "sha256": "27df3e37173d3f497ee01eb221f43410fdb0b6b7138c2f2e0cd4a7aa4dfda513"
+    },
+    "zig/proto/root.zig": {
+      "lines": 2780,
+      "sha256": "8ad11560cceb396a01ba2b44b2643bc713716251bff565beefe52e20bd96d81f"
+    },
+    "zig/tests/proto_tests.zig": {
+      "lines": 1280,
+      "sha256": "6555deb896e314d2b2fb088e4f63fb6526fe590643bf55307d683adfe12a86c6"
+    }
+  },
+  "phase": "P47",
+  "schema_version": 1,
+  "scope": "M16 P47 Zig ASN.1 PER codec core selection and bidirectional conformance framework against lib/asn1 bit_ref/cbit_ref",
+  "status": "completed"
+}
