@@ -330,3 +330,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.41 M13 P26 全仓阶段收口审计与剩余 backlog 盘点（`b0adf3c`）
 
 - 全仓 1095 文件阶段基线更新，OFH 0 未迁移真实逻辑、P20–P25 审计完成，明确剩余 276 个 proxy/fallback-only backlog；Zig 324/324、ZeroMQ 51.8 Mbps/crc=OK 12123；`M13_REPO_CLOSURE_AUDIT.json` 8/8 checks。
+
+### ASN.1 策略更新（2027-01-01）
+
+- ASN.1 编解码库/生成代码（`lib/asn1`、`include/srsran/asn1`）**不要用 Zig 重写**；后续直接替换为 Zig 实现的 ASN.1 编解码库。当前保持 ASN.1 生成代码与 `zig/proto` 扁平 C ABI 边界，M14 及后续 backlog 审计将该项单列为未来替换项，不纳入 Zig 手工迁移候选。

@@ -96,3 +96,4 @@
 - M13 P24 security NIA2 子密钥/填充与 engine 选择 helper 迁移（`a2d6a3e`），`M11_P24_SECURITY_AUDIT.json` 5/5 checks、Zig 323/323、直接 gNB `330fbf38...`、ZeroMQ 51.7 Mbps/crc=OK 12068；证据 `results_zmq/m11_p24/`。
 - M13 P25 MAC metrics、RU OFH timing 与 wrapper 收尾迁移（`d18a24f`），`M11_P25_MAC_RU_AUDIT.json` 7/7 checks、Zig 324/324、直接 gNB `18b4ff0f...`、ZeroMQ 54.3 Mbps/crc=OK 12363；证据 `results_zmq/m11_p25/`。
 - M13 P26 全仓阶段收口审计与剩余 backlog 盘点（`b0adf3c`），`M13_REPO_CLOSURE_AUDIT.json` 8/8 checks、Zig 324/324、直接 gNB `76fb4e27...`、ZeroMQ 51.8 Mbps/crc=OK 12123；证据 `results_zmq/m11_p26/`。
+- **ASN.1 策略（2027-01-01）**：ASN.1 编解码库/生成代码不用 Zig 手工重写，M14+ 不计入手工迁移候选；后续直接替换为 Zig 实现的 ASN.1 编解码库。

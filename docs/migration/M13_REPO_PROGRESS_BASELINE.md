@@ -3,6 +3,7 @@
 - 自研 `.cpp` 总数：1095
 - 分类统计：`{'zig_real_logic': 782, 'proxy_or_fallback_only': 276, 'zig_generic_routed_simd_boundary': 6, 'error_stub_boundary': 1, 'thin_orchestration_or_factory': 23, 'posix_or_dpdk_transport_boundary': 7}`
 - 说明：OFH 文件分类直接复用 `M12_OFH_CLOSURE.json`；其他模块按直接 Zig 符号调用与 `SRSRAN_USE_ZIG` marker 分类。
+- **ASN.1 策略**：ASN.1 编解码库/生成代码（`lib/asn1`、`include/srsran/asn1`）不作为 Zig 手工重写对象；后续直接替换为 Zig 实现的 ASN.1 编解码库。
 
 ## 待深化模块 Top 25（proxy_or_fallback_only）
 

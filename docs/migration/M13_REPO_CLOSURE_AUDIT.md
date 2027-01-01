@@ -45,4 +45,5 @@
 ## 结论与后续
 - M13 P19–P26 阶段任务已完成，但全仓仍有剩余 proxy/fallback-only 文件，不能宣称全仓真实逻辑迁移已完成。
 - 按中日韩/既有政策，当前不触发最终双 B210 32 分钟长稳；待 M14 清除剩余真实逻辑 backlog 后再安排最终双 B210 长稳并归档。
+- **ASN.1 策略**：`lib/asn1`/`include/srsran/asn1` 的 ASN.1 编解码库与生成代码**不要用 Zig 重写**，不计入 M14 手工迁移 backlog；后续直接替换为 Zig 实现的 ASN.1 编解码库。
 - 本轮门禁：Zig 324/324、M11 CTest 307/307、fallback 153/153、ZeroMQ TCP 51.8 Mbps / crc=OK 12123 KO 0、直接 gNB `76fb4e27e17106933ce66e14f6d9e9c5e5924fce6372464eddf7adb79891136f`。
