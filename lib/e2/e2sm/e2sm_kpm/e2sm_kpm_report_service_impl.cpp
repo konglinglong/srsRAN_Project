@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "e2sm_kpm_utils.h"
 #include <algorithm>
 #include <chrono>
@@ -34,8 +37,10 @@ using namespace srsran;
 
 static uint64_t get_ntp_timestamp()
 {
+#ifndef SRSRAN_USE_ZIG_PROTO
   // Offset between Unix and NTP epochs (1900-1970 in seconds).
   constexpr uint64_t ntp_epoch_offset = 2208988800ULL;
+#endif
 
   auto now = std::chrono::system_clock::now();
 
@@ -46,6 +51,9 @@ static uint64_t get_ntp_timestamp()
   uint64_t seconds_since_epoch = std::chrono::duration_cast<std::chrono::seconds>(duration_since_epoch).count();
   uint64_t microseconds = std::chrono::duration_cast<std::chrono::microseconds>(duration_since_epoch).count() % 1000000;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  return srsran_proto_zig_e2sm_kpm_ntp_timestamp(seconds_since_epoch, static_cast<uint32_t>(microseconds));
+#else
   // Calculate the fractional part of the NTP timestamp.
   uint64_t fractional_part = static_cast<uint64_t>((microseconds * ((1ULL << 32) / 1000000ULL)));
 
@@ -53,6 +61,7 @@ static uint64_t get_ntp_timestamp()
   uint64_t ntp_timestamp = ((seconds_since_epoch + ntp_epoch_offset) << 32) | fractional_part;
 
   return ntp_timestamp;
+#endif
 }
 
 e2sm_kpm_report_service_base::e2sm_kpm_report_service_base(e2sm_kpm_action_definition_s action_def_,

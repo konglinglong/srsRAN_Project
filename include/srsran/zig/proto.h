@@ -726,6 +726,13 @@ uint32_t srsran_proto_zig_ngap_ng_setup_misconfig_action(int cause_is_misc, int 
 uint32_t srsran_proto_zig_f1ap_du_cfg_update_result_action(int aborted, int has_value, int type_valid);
 
 /* E2SM-KPM RLC metrics clear action: 0 keep, 1 clear (older than 1000 ms). */
+/* M13 P21 E2SM-KPM numeric and NTP helpers. */
+uint64_t srsran_proto_zig_e2sm_kpm_ntp_timestamp(uint64_t seconds_since_epoch, uint32_t microseconds);
+uint32_t srsran_proto_zig_e2sm_kpm_prb_mean(uint64_t sum_prbs, uint32_t nof_slots);
+uint32_t srsran_proto_zig_e2sm_kpm_prb_percent(uint64_t mean_prbs, uint32_t nof_cell_prbs);
+uint32_t srsran_proto_zig_e2sm_kpm_rlc_drop_rate_percent(uint32_t dropped_sdus, uint32_t total_tx_sdus);
+uint32_t srsran_proto_zig_e2sm_kpm_bytes_to_kbits(uint64_t bytes);
+
 uint32_t srsran_proto_zig_e2sm_kpm_clear_rlc_metrics_action(int64_t elapsed_ms);
 
 

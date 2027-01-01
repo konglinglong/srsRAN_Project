@@ -1064,3 +1064,15 @@ test "M6 F1AP outcome transaction, CU-CP release response and NGAP paging identi
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_ngap_paging_id_supported_action(1));
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_ngap_paging_id_supported_action(0));
 }
+
+test "M13 P21 E2SM-KPM NTP and metric arithmetic helpers" {
+    try std.testing.expectEqual(@as(u64, (2208988800 << 32)), proto.srsran_proto_zig_e2sm_kpm_ntp_timestamp(0, 0));
+    try std.testing.expectEqual(@as(u64, ((2208988800 + 1) << 32) | (500000 * 4294)), proto.srsran_proto_zig_e2sm_kpm_ntp_timestamp(1, 500000));
+    try std.testing.expectEqual(@as(u32, 10), proto.srsran_proto_zig_e2sm_kpm_prb_mean(100, 10));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_prb_mean(100, 0));
+    try std.testing.expectEqual(@as(u32, 40), proto.srsran_proto_zig_e2sm_kpm_prb_percent(10, 25));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_prb_percent(10, 0));
+    try std.testing.expectEqual(@as(u32, 20), proto.srsran_proto_zig_e2sm_kpm_rlc_drop_rate_percent(1, 5));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_rlc_drop_rate_percent(1, 0));
+    try std.testing.expectEqual(@as(u32, 80), proto.srsran_proto_zig_e2sm_kpm_bytes_to_kbits(10000));
+}

@@ -465,12 +465,18 @@ bool e2sm_kpm_du_meas_provider_impl::get_prb_avail_dl(const asn1::e2sm::label_in
     logger.debug("Metric: RRU.PrbAvailDl supports only NO_LABEL label.");
     return meas_collected;
   }
-  int mean_dl_prbs_used =
-      std::accumulate(last_ue_metrics.begin(),
-                      last_ue_metrics.end(),
-                      0,
-                      [](size_t sum, const scheduler_ue_metrics& metric) { return sum + metric.tot_pdsch_prbs_used; }) /
-      nof_dl_slots;
+  const uint64_t dl_prbs_used_sum =
+      static_cast<uint64_t>(std::accumulate(last_ue_metrics.begin(),
+                                            last_ue_metrics.end(),
+                                            0,
+                                            [](size_t sum, const scheduler_ue_metrics& metric) {
+                                              return sum + metric.tot_pdsch_prbs_used;
+                                            }));
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const int mean_dl_prbs_used = static_cast<int>(srsran_proto_zig_e2sm_kpm_prb_mean(dl_prbs_used_sum, nof_dl_slots));
+#else
+  const int mean_dl_prbs_used = dl_prbs_used_sum / nof_dl_slots;
+#endif
 
   for (size_t i = 0; i < std::max(ues.size(), size_t(1)); ++i) {
     meas_record_item_c meas_record_item;
@@ -496,12 +502,18 @@ bool e2sm_kpm_du_meas_provider_impl::get_prb_avail_ul(const asn1::e2sm::label_in
     logger.debug("Metric: RRU.PrbAvailUl supports only NO_LABEL label.");
     return meas_collected;
   }
-  int mean_ul_prbs_used =
-      std::accumulate(last_ue_metrics.begin(),
-                      last_ue_metrics.end(),
-                      0,
-                      [](size_t sum, const scheduler_ue_metrics& metric) { return sum + metric.tot_pusch_prbs_used; }) /
-      nof_ul_slots;
+  const uint64_t ul_prbs_used_sum =
+      static_cast<uint64_t>(std::accumulate(last_ue_metrics.begin(),
+                                            last_ue_metrics.end(),
+                                            0,
+                                            [](size_t sum, const scheduler_ue_metrics& metric) {
+                                              return sum + metric.tot_pusch_prbs_used;
+                                            }));
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const int mean_ul_prbs_used = static_cast<int>(srsran_proto_zig_e2sm_kpm_prb_mean(ul_prbs_used_sum, nof_ul_slots));
+#else
+  const int mean_ul_prbs_used = ul_prbs_used_sum / nof_ul_slots;
+#endif
 
   for (size_t i = 0; i < std::max(ues.size(), size_t(1)); ++i) {
     meas_record_item_c meas_record_item;
@@ -621,15 +633,21 @@ bool e2sm_kpm_du_meas_provider_impl::get_prb_use_perc_dl(const asn1::e2sm::label
   }
 
   if (ues.empty()) {
-    double mean_dl_prbs_used = std::accumulate(last_ue_metrics.begin(),
-                                               last_ue_metrics.end(),
-                                               0,
-                                               [](size_t sum, const scheduler_ue_metrics& metric) {
-                                                 return sum + metric.tot_pdsch_prbs_used;
-                                               }) /
-                               nof_dl_slots;
+    const uint64_t dl_prbs_used_sum =
+        static_cast<uint64_t>(std::accumulate(last_ue_metrics.begin(),
+                                              last_ue_metrics.end(),
+                                              0,
+                                              [](size_t sum, const scheduler_ue_metrics& metric) {
+                                                return sum + metric.tot_pdsch_prbs_used;
+                                              }));
     meas_record_item_c meas_record_item;
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const uint32_t mean_dl_prbs_used = srsran_proto_zig_e2sm_kpm_prb_mean(dl_prbs_used_sum, nof_dl_slots);
+    meas_record_item.set_integer() = srsran_proto_zig_e2sm_kpm_prb_percent(mean_dl_prbs_used, nof_cell_prbs);
+#else
+    double mean_dl_prbs_used = dl_prbs_used_sum / nof_dl_slots;
     meas_record_item.set_integer() = mean_dl_prbs_used * 100 / nof_cell_prbs;
+#endif
     items.push_back(meas_record_item);
     meas_collected = true;
   }
@@ -639,8 +657,14 @@ bool e2sm_kpm_du_meas_provider_impl::get_prb_use_perc_dl(const asn1::e2sm::label
     uint32_t            ue_idx            = f1ap_ue_id_provider.get_ue_index(gnb_cu_ue_f1ap_id);
     meas_record_item_c  meas_record_item;
     if (ue_idx != du_ue_index_t::INVALID_DU_UE_INDEX && ue_idx < last_ue_metrics.size()) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+      const uint32_t ue_mean_dl_prbs_used =
+          srsran_proto_zig_e2sm_kpm_prb_mean(last_ue_metrics[ue_idx].tot_pdsch_prbs_used, nof_dl_slots);
+      meas_record_item.set_integer() = srsran_proto_zig_e2sm_kpm_prb_percent(ue_mean_dl_prbs_used, nof_cell_prbs);
+#else
       unsigned ue_mean_dl_prbs_used = nof_dl_slots > 0 ? last_ue_metrics[ue_idx].tot_pdsch_prbs_used / nof_dl_slots : 0;
       meas_record_item.set_integer() = ue_mean_dl_prbs_used * 100 / nof_cell_prbs;
+#endif
     } else {
       meas_record_item.set_no_value();
     }
@@ -666,15 +690,21 @@ bool e2sm_kpm_du_meas_provider_impl::get_prb_use_perc_ul(const asn1::e2sm::label
     return meas_collected;
   }
   if (ues.empty()) {
-    double mean_ul_prbs_used = std::accumulate(last_ue_metrics.begin(),
-                                               last_ue_metrics.end(),
-                                               0,
-                                               [](size_t sum, const scheduler_ue_metrics& metric) {
-                                                 return sum + metric.tot_pusch_prbs_used;
-                                               }) /
-                               nof_ul_slots;
+    const uint64_t ul_prbs_used_sum =
+        static_cast<uint64_t>(std::accumulate(last_ue_metrics.begin(),
+                                              last_ue_metrics.end(),
+                                              0,
+                                              [](size_t sum, const scheduler_ue_metrics& metric) {
+                                                return sum + metric.tot_pusch_prbs_used;
+                                              }));
     meas_record_item_c meas_record_item;
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const uint32_t mean_ul_prbs_used = srsran_proto_zig_e2sm_kpm_prb_mean(ul_prbs_used_sum, nof_ul_slots);
+    meas_record_item.set_integer() = srsran_proto_zig_e2sm_kpm_prb_percent(mean_ul_prbs_used, nof_cell_prbs);
+#else
+    double mean_ul_prbs_used = ul_prbs_used_sum / nof_ul_slots;
     meas_record_item.set_integer() = mean_ul_prbs_used * 100 / nof_cell_prbs;
+#endif
     items.push_back(meas_record_item);
     meas_collected = true;
   }
@@ -684,8 +714,14 @@ bool e2sm_kpm_du_meas_provider_impl::get_prb_use_perc_ul(const asn1::e2sm::label
     uint32_t            ue_idx            = f1ap_ue_id_provider.get_ue_index(gnb_cu_ue_f1ap_id);
     meas_record_item_c  meas_record_item;
     if (ue_idx != du_ue_index_t::INVALID_DU_UE_INDEX && ue_idx < last_ue_metrics.size()) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+      const uint32_t ue_mean_ul_prbs_used =
+          srsran_proto_zig_e2sm_kpm_prb_mean(last_ue_metrics[ue_idx].tot_pusch_prbs_used, nof_ul_slots);
+      meas_record_item.set_integer() = srsran_proto_zig_e2sm_kpm_prb_percent(ue_mean_ul_prbs_used, nof_cell_prbs);
+#else
       unsigned ue_mean_ul_prbs_used = nof_ul_slots > 0 ? last_ue_metrics[ue_idx].tot_pusch_prbs_used / nof_ul_slots : 0;
       meas_record_item.set_integer() = ue_mean_ul_prbs_used * 100 / nof_cell_prbs;
+#endif
     } else {
       meas_record_item.set_no_value();
     }
@@ -930,7 +966,9 @@ bool e2sm_kpm_du_meas_provider_impl::get_drb_rlc_packet_drop_rate_dl(
   if (ues.empty()) {
     // E2 level measurements.
     meas_record_item_c meas_record_item;
+#ifndef SRSRAN_USE_ZIG_PROTO
     float              drop_rate          = 0;
+#endif
     uint32_t           total_dropped_sdus = 0;
     uint32_t           total_tx_num_sdus  = 0;
     for (auto& rlc_metric : ue_aggr_rlc_metrics) {
@@ -943,10 +981,15 @@ bool e2sm_kpm_du_meas_provider_impl::get_drb_rlc_packet_drop_rate_dl(
             return sum + metric.tx.tx_high.num_sdus;
           });
     }
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const uint32_t drop_rate_int =
+        srsran_proto_zig_e2sm_kpm_rlc_drop_rate_percent(total_dropped_sdus, total_tx_num_sdus);
+#else
     if (total_tx_num_sdus) {
       drop_rate = 1.0 * total_dropped_sdus / total_tx_num_sdus;
     }
-    uint32_t drop_rate_int         = drop_rate * 100;
+    uint32_t drop_rate_int = drop_rate * 100;
+#endif
     meas_record_item.set_integer() = drop_rate_int;
     items.push_back(meas_record_item);
     meas_collected = true;
@@ -962,7 +1005,9 @@ bool e2sm_kpm_du_meas_provider_impl::get_drb_rlc_packet_drop_rate_dl(
         meas_collected = true;
         continue;
       }
+#ifndef SRSRAN_USE_ZIG_PROTO
       float    drop_rate = 0;
+#endif
       uint32_t total_dropped_sdus =
           std::accumulate(ue_aggr_rlc_metrics[ue_idx].begin(),
                           ue_aggr_rlc_metrics[ue_idx].end(),
@@ -975,10 +1020,15 @@ bool e2sm_kpm_du_meas_provider_impl::get_drb_rlc_packet_drop_rate_dl(
                           ue_aggr_rlc_metrics[ue_idx].end(),
                           0,
                           [](size_t sum, const rlc_metrics& metric) { return sum + metric.tx.tx_high.num_sdus; });
+#ifdef SRSRAN_USE_ZIG_PROTO
+      const uint32_t drop_rate_int =
+          srsran_proto_zig_e2sm_kpm_rlc_drop_rate_percent(total_dropped_sdus, total_tx_num_sdus);
+#else
       if (total_tx_num_sdus) {
         drop_rate = 1.0 * total_dropped_sdus / total_tx_num_sdus;
       }
-      uint32_t drop_rate_int         = drop_rate * 100;
+      uint32_t drop_rate_int = drop_rate * 100;
+#endif
       meas_record_item.set_integer() = drop_rate_int;
       items.push_back(meas_record_item);
       meas_collected = true;
@@ -1018,7 +1068,11 @@ bool e2sm_kpm_du_meas_provider_impl::get_drb_rlc_sdu_transmitted_volume_dl(
             return sum + metric.tx.tx_high.num_sdu_bytes;
           });
     }
+#ifdef SRSRAN_USE_ZIG_PROTO
+    meas_record_item.set_integer() = srsran_proto_zig_e2sm_kpm_bytes_to_kbits(total_tx_num_sdu_bytes);
+#else
     meas_record_item.set_integer() = total_tx_num_sdu_bytes * 8 / 1000; // unit is kbit
+#endif
     items.push_back(meas_record_item);
     meas_collected = true;
   } else {
@@ -1038,7 +1092,11 @@ bool e2sm_kpm_du_meas_provider_impl::get_drb_rlc_sdu_transmitted_volume_dl(
                           ue_aggr_rlc_metrics[ue_idx].end(),
                           0,
                           [](size_t sum, const rlc_metrics& metric) { return sum + metric.tx.tx_high.num_sdu_bytes; });
+#ifdef SRSRAN_USE_ZIG_PROTO
+      meas_record_item.set_integer() = srsran_proto_zig_e2sm_kpm_bytes_to_kbits(static_cast<uint64_t>(num_sdu_bytes));
+#else
       meas_record_item.set_integer() = num_sdu_bytes * 8 / 1000; // unit is kbit
+#endif
       items.push_back(meas_record_item);
       meas_collected = true;
     }
@@ -1077,7 +1135,11 @@ bool e2sm_kpm_du_meas_provider_impl::get_drb_rlc_sdu_transmitted_volume_ul(
             return sum + metric.rx.num_sdu_bytes;
           });
     }
+#ifdef SRSRAN_USE_ZIG_PROTO
+    meas_record_item.set_integer() = srsran_proto_zig_e2sm_kpm_bytes_to_kbits(total_rx_num_sdu_bytes);
+#else
     meas_record_item.set_integer() = total_rx_num_sdu_bytes * 8 / 1000; // unit is kbit
+#endif
     items.push_back(meas_record_item);
     meas_collected = true;
   } else {
@@ -1097,7 +1159,11 @@ bool e2sm_kpm_du_meas_provider_impl::get_drb_rlc_sdu_transmitted_volume_ul(
                           ue_aggr_rlc_metrics[ue_idx].end(),
                           0,
                           [](size_t sum, const rlc_metrics& metric) { return sum + metric.rx.num_sdu_bytes; });
+#ifdef SRSRAN_USE_ZIG_PROTO
+      meas_record_item.set_integer() = srsran_proto_zig_e2sm_kpm_bytes_to_kbits(static_cast<uint64_t>(num_sdu_bytes));
+#else
       meas_record_item.set_integer() = num_sdu_bytes * 8 / 1000; // unit is kbit
+#endif
       items.push_back(meas_record_item);
       meas_collected = true;
     }

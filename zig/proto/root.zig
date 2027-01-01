@@ -2199,6 +2199,37 @@ pub export fn srsran_proto_zig_f1ap_du_cfg_update_result_action(
     return 1;
 }
 
+pub export fn srsran_proto_zig_e2sm_kpm_ntp_timestamp(seconds_since_epoch: u64, microseconds: u32) callconv(.c) u64 {
+    const ntp_epoch_offset: u64 = 2208988800;
+    const fractional_part: u64 = @as(u64, microseconds) * ((@as(u64, 1) << 32) / 1000000);
+    return ((seconds_since_epoch + ntp_epoch_offset) << 32) | fractional_part;
+}
+
+pub export fn srsran_proto_zig_e2sm_kpm_prb_mean(sum_prbs: u64, nof_slots: u32) callconv(.c) u32 {
+    if (nof_slots == 0) return 0;
+    return @intCast(sum_prbs / @as(u64, nof_slots));
+}
+
+pub export fn srsran_proto_zig_e2sm_kpm_prb_percent(mean_prbs: u64, nof_cell_prbs: u32) callconv(.c) u32 {
+    if (nof_cell_prbs == 0) return 0;
+    return @intCast((mean_prbs * 100) / @as(u64, nof_cell_prbs));
+}
+
+pub export fn srsran_proto_zig_e2sm_kpm_rlc_drop_rate_percent(
+    dropped_sdus: u32,
+    total_tx_sdus: u32,
+) callconv(.c) u32 {
+    if (total_tx_sdus == 0) return 0;
+    const ratio_f64: f64 =
+        @as(f64, @floatFromInt(dropped_sdus)) / @as(f64, @floatFromInt(total_tx_sdus));
+    const ratio_f32: f32 = @floatCast(ratio_f64);
+    return @intFromFloat(ratio_f32 * 100.0);
+}
+
+pub export fn srsran_proto_zig_e2sm_kpm_bytes_to_kbits(bytes: u64) callconv(.c) u32 {
+    return @intCast((bytes * 8) / 1000);
+}
+
 pub export fn srsran_proto_zig_e2sm_kpm_clear_rlc_metrics_action(elapsed_ms: i64) callconv(.c) u32 {
     return if (elapsed_ms > 1000) 1 else 0;
 }
