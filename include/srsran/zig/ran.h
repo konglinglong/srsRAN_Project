@@ -996,6 +996,12 @@ int srsran_ran_zig_prach_validation_info(uint8_t                      frequency_
                                         uint8_t                      common_scs,
                                         srsran_ran_zig_prach_validation_info_result* out);
 
+/* M13 P20 DU-high CBS encoder helpers. */
+int32_t srsran_ran_zig_cbs_select_encoding(uint32_t data_coding_scheme);
+int32_t srsran_ran_zig_cbs_nof_gsm7_chars(const uint8_t* data, uint32_t data_len);
+int32_t srsran_ran_zig_cbs_gsm7_encode(uint8_t* out, uint32_t out_len, const uint8_t* data, uint32_t data_len);
+int32_t srsran_ran_zig_cbs_ucs2_encode(uint8_t* out, uint32_t out_len, const uint8_t* data, uint32_t data_len);
+
 /* M11 P7 remaining self-developed module helpers. */
 uint32_t srsran_ran_zig_p7_factory_enabled(void);
 uint32_t srsran_ran_zig_p7_anchor(void);

@@ -261,6 +261,16 @@ std::vector<uint8_t> cbs_encoder_impl::fill_cb_data_ucs2(const std::string& mess
 
 bool encode_gsm7(std::vector<uint8_t>& out, const std::string& data)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  std::vector<uint8_t> tmp(((data.size() * 2 * 7) + 7) / 8 + 1);
+  const int32_t written = srsran_ran_zig_cbs_gsm7_encode(
+      tmp.data(), static_cast<uint32_t>(tmp.size()), reinterpret_cast<const uint8_t*>(data.data()), static_cast<uint32_t>(data.size()));
+  if (written < 0) {
+    return false;
+  }
+  out.insert(out.end(), tmp.begin(), tmp.begin() + written);
+  return true;
+#else
   // GSM-7 escape code.
   static constexpr uint8_t esc_code = 0x1b;
   // GSM-7 carriage return (CR) code.
@@ -310,10 +320,17 @@ bool encode_gsm7(std::vector<uint8_t>& out, const std::string& data)
   }
 
   return true;
+#endif
 }
 
 unsigned get_nof_gsm7_chars(const std::string& data)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  const int32_t count = srsran_ran_zig_cbs_nof_gsm7_chars(
+      reinterpret_cast<const uint8_t*>(data.data()), static_cast<uint32_t>(data.size()));
+  srsran_assert(count >= 0, "Zig CBS GSM-7 character count failed");
+  return static_cast<unsigned>(count);
+#else
   unsigned nof_chars = 0;
   for (unsigned i_char = 0, i_char_end = data.length(); i_char != i_char_end; ++i_char) {
     // Each ASCII character is converted into a GSM-7 character.
@@ -330,10 +347,21 @@ unsigned get_nof_gsm7_chars(const std::string& data)
   }
 
   return nof_chars;
+#endif
 }
 
 bool encode_ucs2(std::vector<uint8_t>& out, const std::string& data)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  std::vector<uint8_t> tmp(data.size() * 2 + 2);
+  const int32_t written = srsran_ran_zig_cbs_ucs2_encode(
+      tmp.data(), static_cast<uint32_t>(tmp.size()), reinterpret_cast<const uint8_t*>(data.data()), static_cast<uint32_t>(data.size()));
+  if (written < 0) {
+    return false;
+  }
+  out.insert(out.end(), tmp.begin(), tmp.begin() + written);
+  return true;
+#else
   std::u16string   ucs2_data;
   span<const char> data_view(data.data(), data.size());
 
@@ -396,10 +424,22 @@ bool encode_ucs2(std::vector<uint8_t>& out, const std::string& data)
   }
 
   return true;
+#endif
 }
 
 cbs_encoder_impl::encoding_type cbs_encoder_impl::select_cbs_encoding(uint8_t data_coding_scheme)
 {
+#ifdef SRSRAN_USE_ZIG_RAN
+  const int32_t selected = srsran_ran_zig_cbs_select_encoding(data_coding_scheme);
+  switch (selected) {
+    case 0:
+      return cbs_encoder_impl::encoding_type::GSM7;
+    case 1:
+      return cbs_encoder_impl::encoding_type::UCS2;
+    default:
+      return cbs_encoder_impl::encoding_type::INVALID;
+  }
+#else
   {
     uint8_t coding_group = data_coding_scheme >> 4U;
     uint8_t bits3_0      = data_coding_scheme & 0x0f;
@@ -432,4 +472,5 @@ cbs_encoder_impl::encoding_type cbs_encoder_impl::select_cbs_encoding(uint8_t da
         return cbs_encoder_impl::encoding_type::INVALID;
     }
   }
+#endif
 }

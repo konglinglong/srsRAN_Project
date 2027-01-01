@@ -22,8 +22,13 @@ comptime {
     _ = @import("ran_precoding.zig");
     _ = @import("ran_prach_config.zig");
     _ = @import("ran_tpmi.zig");
+    _ = @import("ran_du.zig");
 }
 
+pub const srsran_ran_zig_cbs_select_encoding = @import("ran_du.zig").srsran_ran_zig_cbs_select_encoding;
+pub const srsran_ran_zig_cbs_nof_gsm7_chars = @import("ran_du.zig").srsran_ran_zig_cbs_nof_gsm7_chars;
+pub const srsran_ran_zig_cbs_gsm7_encode = @import("ran_du.zig").srsran_ran_zig_cbs_gsm7_encode;
+pub const srsran_ran_zig_cbs_ucs2_encode = @import("ran_du.zig").srsran_ran_zig_cbs_ucs2_encode;
 pub const srsran_ran_zig_tbs_scaling_factor = @import("ran_common.zig").srsran_ran_zig_tbs_scaling_factor;
 pub const srsran_ran_zig_tbs_table_find = @import("ran_common.zig").srsran_ran_zig_tbs_table_find;
 pub const srsran_ran_zig_tbs_calculate = @import("ran_common.zig").srsran_ran_zig_tbs_calculate;

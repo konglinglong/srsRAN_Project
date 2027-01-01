@@ -1585,3 +1585,48 @@ test "M11 P7 remaining module helpers" {
     try std.testing.expectEqual(@as(u32, 3), ran.srsran_ran_zig_p7_clamp_u32(7, 3));
     try std.testing.expectEqual(@as(u32, 2), ran.srsran_ran_zig_p7_clamp_u32(2, 3));
 }
+
+test "M13 P20 DU-high CBS encoder helpers" {
+    try std.testing.expectEqual(@as(i32, 0), ran.srsran_ran_zig_cbs_select_encoding(0x00));
+    try std.testing.expectEqual(@as(i32, 0), ran.srsran_ran_zig_cbs_select_encoding(0x40));
+    try std.testing.expectEqual(@as(i32, 1), ran.srsran_ran_zig_cbs_select_encoding(0x48));
+    try std.testing.expectEqual(@as(i32, 0), ran.srsran_ran_zig_cbs_select_encoding(0x50));
+    try std.testing.expectEqual(@as(i32, 1), ran.srsran_ran_zig_cbs_select_encoding(0x58));
+    try std.testing.expectEqual(@as(i32, 0), ran.srsran_ran_zig_cbs_select_encoding(0xf0));
+    try std.testing.expectEqual(@as(i32, 2), ran.srsran_ran_zig_cbs_select_encoding(0xf4));
+    try std.testing.expectEqual(@as(i32, 2), ran.srsran_ran_zig_cbs_select_encoding(0x10));
+
+    const msg_a = "A";
+    const msg_ext = "A^B";
+    const msg_bad = "A\tB";
+    try std.testing.expectEqual(@as(i32, 1), ran.srsran_ran_zig_cbs_nof_gsm7_chars(msg_a.ptr, msg_a.len));
+    try std.testing.expectEqual(@as(i32, 4), ran.srsran_ran_zig_cbs_nof_gsm7_chars(msg_ext.ptr, msg_ext.len));
+    try std.testing.expectEqual(@as(i32, 3), ran.srsran_ran_zig_cbs_nof_gsm7_chars(msg_bad.ptr, msg_bad.len));
+
+    var out: [64]u8 = @splat(0);
+    try std.testing.expectEqual(@as(i32, 1), ran.srsran_ran_zig_cbs_gsm7_encode(&out, out.len, msg_a.ptr, msg_a.len));
+    try std.testing.expectEqual(@as(u8, 0x41), out[0]);
+    const ext = "^";
+    try std.testing.expectEqual(@as(i32, 2), ran.srsran_ran_zig_cbs_gsm7_encode(&out, out.len, ext.ptr, ext.len));
+    try std.testing.expectEqual(@as(u8, 0x1b), out[0]);
+    try std.testing.expectEqual(@as(u8, 0x0a), out[1]);
+    try std.testing.expectEqual(@as(i32, -1), ran.srsran_ran_zig_cbs_gsm7_encode(&out, out.len, msg_bad.ptr, msg_bad.len));
+    try std.testing.expectEqual(@as(i32, -2), ran.srsran_ran_zig_cbs_gsm7_encode(&out, 0, msg_a.ptr, msg_a.len));
+
+    const ascii = "A";
+    const utf8_2 = "é";
+    const utf8_3 = "€";
+    const utf8_4 = "\xF0\x9F\x98\x80";
+    const utf8_trunc = "\xC3";
+    try std.testing.expectEqual(@as(i32, 2), ran.srsran_ran_zig_cbs_ucs2_encode(&out, out.len, ascii.ptr, ascii.len));
+    try std.testing.expectEqual(@as(u8, 0x00), out[0]);
+    try std.testing.expectEqual(@as(u8, 0x41), out[1]);
+    try std.testing.expectEqual(@as(i32, 2), ran.srsran_ran_zig_cbs_ucs2_encode(&out, out.len, utf8_2.ptr, utf8_2.len));
+    try std.testing.expectEqual(@as(u8, 0x00), out[0]);
+    try std.testing.expectEqual(@as(u8, 0xe9), out[1]);
+    try std.testing.expectEqual(@as(i32, 2), ran.srsran_ran_zig_cbs_ucs2_encode(&out, out.len, utf8_3.ptr, utf8_3.len));
+    try std.testing.expectEqual(@as(u8, 0x20), out[0]);
+    try std.testing.expectEqual(@as(u8, 0xac), out[1]);
+    try std.testing.expectEqual(@as(i32, -1), ran.srsran_ran_zig_cbs_ucs2_encode(&out, out.len, utf8_4.ptr, utf8_4.len));
+    try std.testing.expectEqual(@as(i32, -1), ran.srsran_ran_zig_cbs_ucs2_encode(&out, out.len, utf8_trunc.ptr, utf8_trunc.len));
+}
