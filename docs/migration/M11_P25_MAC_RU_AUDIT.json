@@ -1,0 +1,306 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "header_declarations": true,
+    "mac_metrics_zig_and_fallback": true,
+    "root_reexports": true,
+    "ru_ofh_timing_zig_and_fallback": true,
+    "wrapper_dirs_classified_and_marked": true,
+    "zig_helpers_exported": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "32/32 identical",
+    "direct_gnb_sha256": "18b4ff0ffe266e8b00a35f2bae26e4331d80e39e6b95c93024f8c239a4a8a165",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "mac_metrics_oracle_fallback": "8 tests, 0 failures",
+    "mac_metrics_oracle_zig_on": "8 tests, 0 failures",
+    "zig_test_declarations": "324/324",
+    "zmq": "three-way ping 0% loss; TCP 54.3 Mbps; crc=OK 12363 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ran.h": {
+      "lines": 1026,
+      "sha256": "431b55d007165111f2cdcbdd4519c6e84c9d57a8ffa8ad7e33b6ce5b7c2e1643"
+    },
+    "lib/mac/mac_ctrl/mac_metrics_aggregator.cpp": {
+      "lines": 428,
+      "sha256": "a61802551da35d9900fd52fce5ee22108520af0efe6c0f6089c3e8d31ff9347a"
+    },
+    "lib/ru/ofh/ru_ofh_timing_notifier_impl.cpp": {
+      "lines": 82,
+      "sha256": "dfebc95a14bc304264a578df04ccb2f3709a934362a7cc4540f9be4bd5e9cd21"
+    },
+    "zig/ran/ran_du.zig": {
+      "lines": 183,
+      "sha256": "9fff56ea35e436407bb1270310d40900bda4e7c29ce88c1973e8db19c4eb3692"
+    },
+    "zig/ran/root.zig": {
+      "lines": 437,
+      "sha256": "5a28f64222b159be1b425b408bd73879668d9c694eb454da6735e8182643eaaa"
+    },
+    "zig/tests/ran_tests.zig": {
+      "lines": 1649,
+      "sha256": "d530995382d6514f2386453b5ff969ca9f2085496238b8b512c9634f8dd47a15"
+    }
+  },
+  "phase": "P25",
+  "schema_version": 1,
+  "scope": "M13 P25 MAC metrics report scheduling, RU OFH timing notifier helpers and RU-SDR/RU-OFH/DU-low wrapper classification",
+  "status": "completed",
+  "wrapper_classification": [
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/sdr/lower_phy/lower_phy_factory.cpp",
+      "has_zig_marker": true,
+      "lines": 140,
+      "sha256": "f6c4e006c9a0fc78faf9007eee0ce06a769e67027594fac753a3874449b0fb80",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/sdr/lower_phy/lower_phy_sector.cpp",
+      "has_zig_marker": true,
+      "lines": 73,
+      "sha256": "1ad778da1b4e528bcf9172dd8367e13a5c672add323b0db6e7a29a79a476b11e",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/sdr/lower_phy/lower_phy_sector_metrics_collector.cpp",
+      "has_zig_marker": true,
+      "lines": 96,
+      "sha256": "57cecc70da2642767dc58d640343ef96b3828016697ba851c03a522ef24baf32",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/sdr/lower_phy/lower_phy_sector_timing_handler.cpp",
+      "has_zig_marker": true,
+      "lines": 73,
+      "sha256": "c11c9ab66703c4eed3bc34520f2daa49359c04b5f2e76160f559efb0ae5cea3c",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/sdr/ru_controller_sdr_impl.cpp",
+      "has_zig_marker": true,
+      "lines": 185,
+      "sha256": "13058d162ac7cfda7491f1cf8b952af79d458fe9a2b09c92ccbab467070abdc6",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/sdr/ru_factory_sdr_impl.cpp",
+      "has_zig_marker": true,
+      "lines": 106,
+      "sha256": "b0070ac16c8213e72f770093ba0465b97d54817795627519a029106b9e49bcb3",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/sdr/ru_lower_phy_downlink_handler_impl.cpp",
+      "has_zig_marker": true,
+      "lines": 43,
+      "sha256": "8b80527e60f736aa8cb993e0aec01eb33bf355efe17bb6b0d1084a85a30c4612",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/sdr/ru_lower_phy_uplink_request_handler_impl.cpp",
+      "has_zig_marker": true,
+      "lines": 53,
+      "sha256": "94bdc84eb4a5353fe776a415c3838fd37612a12ea57dd237e932631e280ead85",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/sdr/ru_metrics_collector_sdr_impl.cpp",
+      "has_zig_marker": true,
+      "lines": 53,
+      "sha256": "63faf01e97eb0c6d1aaa4e44781cdc5a8e8faadae4c7b836e142611e2adbeffd",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/sdr/ru_radio_metrics_collector.cpp",
+      "has_zig_marker": true,
+      "lines": 62,
+      "sha256": "ea5002b3715664184466faf80a1cb3f5348af96a492ced5d8e3c51bd0d9432db",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/sdr/ru_sdr_executor_mapper.cpp",
+      "has_zig_marker": true,
+      "lines": 183,
+      "sha256": "33391136db4b6d2f416a7e680ad6866618865865b383b6464a43da644006e25e",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/sdr/ru_sdr_impl.cpp",
+      "has_zig_marker": true,
+      "lines": 92,
+      "sha256": "efa23eac79264da47bd5812adf470d2b64f18d8b2e650fe6663314b4fe997b1e",
+      "zig_calls": []
+    },
+    {
+      "category": "zig_real_logic",
+      "file": "lib/ru/ofh/ru_ofh_config_validator.cpp",
+      "has_zig_marker": true,
+      "lines": 153,
+      "sha256": "6ec0e51dbe4c31aca8520549130e283c6d349d6ac795589208f8eecc07a9028c",
+      "zig_calls": [
+        "srsran_ofh_zig_ru_ofh_validate_sector"
+      ]
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/ofh/ru_ofh_controller_impl.cpp",
+      "has_zig_marker": true,
+      "lines": 64,
+      "sha256": "42d838a7f3f0a51b5a38050980c9697ae60bb6173f959c7be1b2bc135375416d",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/ofh/ru_ofh_downlink_plane_handler_proxy.cpp",
+      "has_zig_marker": true,
+      "lines": 46,
+      "sha256": "de266292febf968f5c06049cf312e9db9847575c830a60802f103ae8fcd44539",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/ofh/ru_ofh_error_handler_impl.cpp",
+      "has_zig_marker": true,
+      "lines": 60,
+      "sha256": "6cf1f17ff3868ee5270a3a6411929d9e3bc305700352818206ebd0daf67ba841",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/ofh/ru_ofh_executor_mapper.cpp",
+      "has_zig_marker": true,
+      "lines": 131,
+      "sha256": "d6c20a77d00fe7db3432256bbf0f677be51e896e911840f36971abbcb76d8cad",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/ofh/ru_ofh_factory.cpp",
+      "has_zig_marker": true,
+      "lines": 111,
+      "sha256": "67c3d0afa55c4f79c9cc9a2b77de1add9b3e85ca9cad36bda0c706a8021dde57",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/ofh/ru_ofh_impl.cpp",
+      "has_zig_marker": true,
+      "lines": 129,
+      "sha256": "e3fd21397252316bad71cd357a77a7a4db96ea940f23f48636698efd7b4908a0",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/ofh/ru_ofh_metrics_collector_impl.cpp",
+      "has_zig_marker": true,
+      "lines": 53,
+      "sha256": "2b374a70f6ebf5063a97925ac6e23e80ce1953e7b114da047e2fe9a9c6fde721",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/ofh/ru_ofh_rx_symbol_handler_impl.cpp",
+      "has_zig_marker": true,
+      "lines": 52,
+      "sha256": "60ad01f039c9aa77ebf6125215abb602cfa6a77e94f2956d8dcb03d1caba5742",
+      "zig_calls": []
+    },
+    {
+      "category": "zig_real_logic",
+      "file": "lib/ru/ofh/ru_ofh_timing_notifier_impl.cpp",
+      "has_zig_marker": true,
+      "lines": 82,
+      "sha256": "dfebc95a14bc304264a578df04ccb2f3709a934362a7cc4540f9be4bd5e9cd21",
+      "zig_calls": [
+        "srsran_ran_zig_ru_ofh_full_slot_symbol",
+        "srsran_ran_zig_ru_ofh_half_slot_symbol",
+        "srsran_ran_zig_ru_ofh_slot_offset_ns",
+        "srsran_ran_zig_ru_ofh_symbol_boundary_kind"
+      ]
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/ru/ofh/ru_ofh_uplink_plane_handler_proxy.cpp",
+      "has_zig_marker": true,
+      "lines": 56,
+      "sha256": "adcb02ca50829c048906e2f9c86d31b3d0dd43b62d815d87da47b959ae64d27e",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/du/du_low/du_low_executor_mapper.cpp",
+      "has_zig_marker": true,
+      "lines": 321,
+      "sha256": "a8802c9c9df8702ecac2aab42d1d4fd75caaedb33f69d33e5c0e4f0dbb9d50a7",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/du/du_low/du_low_factory.cpp",
+      "has_zig_marker": true,
+      "lines": 54,
+      "sha256": "73040c5ce97d2b65199bc330789bab7e1474955388e7e5dc935fe32b7de72064",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/du/du_low/du_low_impl.cpp",
+      "has_zig_marker": true,
+      "lines": 67,
+      "sha256": "ad32eef2e8779d12aca964a778cce92fc26a2a9785658e284720bf3d6b4bb4f9",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/du/du_low/du_low_metrics_collector_impl.cpp",
+      "has_zig_marker": true,
+      "lines": 43,
+      "sha256": "14ea170eb7844237f787d6cea7d76f1beb56c4dd8f2c52a77c29c6af7b88d19d",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/du/du_low/o_du_low_factory.cpp",
+      "has_zig_marker": true,
+      "lines": 85,
+      "sha256": "c8237f08a9e4bb83b8e27ebea9e8886811860e52f28ed24243688a4115e2b4d7",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/du/du_low/o_du_low_impl.cpp",
+      "has_zig_marker": true,
+      "lines": 84,
+      "sha256": "0d4a830382dc8e3f52b619bb91f3c9295dd910076b62b7ec5dae661d865c758b",
+      "zig_calls": []
+    },
+    {
+      "category": "thin_orchestration_or_factory_boundary",
+      "file": "lib/du/du_low/o_du_low_metrics_collector_impl.cpp",
+      "has_zig_marker": true,
+      "lines": 45,
+      "sha256": "626f1bc1dff8b15b62b09b1ff15b06dc0b76d53ad14a8842ba22de848a468993",
+      "zig_calls": []
+    }
+  ],
+  "wrapper_counts": {
+    "thin_orchestration_or_factory_boundary": 28,
+    "total": 30,
+    "zig_real_logic": 2
+  }
+}

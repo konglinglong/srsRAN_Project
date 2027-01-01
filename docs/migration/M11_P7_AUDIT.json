@@ -3511,10 +3511,11 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/mac/mac_ctrl/mac_metrics_aggregator.cpp",
-      "lines": 423,
+      "lines": 428,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "2ae6ba23cea486de995d7759a2828e2698272fb35884a5cbb9ac1738634f98d9",
+      "sha256": "a61802551da35d9900fd52fce5ee22108520af0efe6c0f6089c3e8d31ff9347a",
       "zig_calls": [
+        "srsran_ran_zig_mac_metrics_report_offset",
         "srsran_ran_zig_p7_bool_identity"
       ]
     },
@@ -7874,11 +7875,14 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ru/ofh/ru_ofh_timing_notifier_impl.cpp",
-      "lines": 67,
+      "lines": 82,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "06c1b7dea861ac0741b7e0fb2c1a929674d17d36d393553cf30d9064a2e3015a",
+      "sha256": "dfebc95a14bc304264a578df04ccb2f3709a934362a7cc4540f9be4bd5e9cd21",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_ru_ofh_full_slot_symbol",
+        "srsran_ran_zig_ru_ofh_half_slot_symbol",
+        "srsran_ran_zig_ru_ofh_slot_offset_ns",
+        "srsran_ran_zig_ru_ofh_symbol_boundary_kind"
       ]
     },
     {

@@ -19,24 +19,24 @@
   },
   "files": {
     "include/srsran/zig/ran.h": {
-      "lines": 1017,
-      "sha256": "2f8554a892d3243270c6271d41a53d9d46b92cd5a87fa1d655489554b299bc70"
+      "lines": 1026,
+      "sha256": "431b55d007165111f2cdcbdd4519c6e84c9d57a8ffa8ad7e33b6ce5b7c2e1643"
     },
     "lib/du/du_high/du_manager/cbs/cbs_encoder_impl.cpp": {
       "lines": 476,
       "sha256": "20703a23d875950900b52a023a35f068aa222b88514b7ac9773d28c4c07b86d7"
     },
     "zig/ran/ran_du.zig": {
-      "lines": 146,
-      "sha256": "ad4ea32054c76410eb6ad68cf89b59422722d01825ed0a94720fbc0619cdba28"
+      "lines": 183,
+      "sha256": "9fff56ea35e436407bb1270310d40900bda4e7c29ce88c1973e8db19c4eb3692"
     },
     "zig/ran/root.zig": {
-      "lines": 432,
-      "sha256": "c5a85990ae6a958b641a328e50e79c48d4e451ca5276bb231ac6493c99f7ca70"
+      "lines": 437,
+      "sha256": "5a28f64222b159be1b425b408bd73879668d9c694eb454da6735e8182643eaaa"
     },
     "zig/tests/ran_tests.zig": {
-      "lines": 1632,
-      "sha256": "f98ef54905540dc65e096502d00b38089efb867321ae89b01c0d19cda6b7b1c1"
+      "lines": 1649,
+      "sha256": "d530995382d6514f2386453b5ff969ca9f2085496238b8b512c9634f8dd47a15"
     }
   },
   "phase": "P20",
