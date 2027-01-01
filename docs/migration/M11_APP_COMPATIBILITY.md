@@ -99,7 +99,7 @@
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
 
-- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1014 个 Zig C ABI 导出与 1013 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1017 个 Zig C ABI 导出与 1016 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
 
 
 ## P7/P8a 最终边界与第三方白名单冻结
@@ -156,3 +156,5 @@
 - P26（`b0adf3c`）：全仓 1095 文件阶段基线更新，OFH 0 未迁移真实逻辑、P20–P25 审计完成，明确剩余 276 个 proxy/fallback-only backlog；Zig 324/324、ZeroMQ 51.8 Mbps/crc=OK 12123；`M13_REPO_CLOSURE_AUDIT.json` 8/8 checks。
 
 - P27（`98cea71`）：276 proxy backlog 精分：153 real candidates、12 ASN.1 future replacement、111 boundary；`M14_BACKLOG_BASELINE.json` 5/5 checks；`M14_BACKLOG_BASELINE.json` 5/5 checks。
+
+- P28（`f1cbd79`）：SRS C_SRS 选择、中心频移与 CFRA preamble 计数迁入 `zig/ran`，Zig 325/325、du resource oracle 33/33 双边；`M11_P28_DUHIGH_RESOURCE_AUDIT.json` 6/6 checks。

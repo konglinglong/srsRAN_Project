@@ -1620,13 +1620,15 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 3,
       "file": "lib/du/du_high/du_manager/ran_resource_management/du_srs_resource_manager.cpp",
-      "lines": 399,
+      "lines": 414,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "8b23b4aa4de2b619744dfa49f8e49defb0357c9e902c27875d3c233610ebafab",
+      "sha256": "7cca1cf903d22ae6006d1126f98118c8022c113e72fd5801a2a349d3ecad4e83",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_p7_bool_identity",
+        "srsran_ran_zig_srs_bw_param",
+        "srsran_ran_zig_srs_freq_shift"
       ],
       "zig_macros": [
         "SRSRAN_USE_ZIG_RAN"
@@ -1634,13 +1636,14 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 2,
       "file": "lib/du/du_high/du_manager/ran_resource_management/ra_resource_manager.cpp",
-      "lines": 88,
+      "lines": 93,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "d1e1fa62a69e3eeafb1415988f3b95492eaa225408ef3f1b544418ff387e5492",
+      "sha256": "a07ee82020313e7839c15a152c388313052e5f9d02d731ce6865d5855f207f58",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_p7_bool_identity",
+        "srsran_ran_zig_ra_cfra_nof_preambles"
       ],
       "zig_macros": [
         "SRSRAN_USE_ZIG_RAN"
