@@ -99,7 +99,7 @@
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
 
-- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1045 个 Zig C ABI 导出与 1044 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1051 个 Zig C ABI 导出与 1050 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
 
 
 ## P7/P8a 最终边界与第三方白名单冻结
@@ -166,3 +166,5 @@
 - P31（`c540816`）：F1-C PDCP SN 通知、RRC delivery report、epoch guard 与 F1 removal/stop transaction-loss 判定迁入 `zig/proto`，Zig 328/328、F1AP oracle 39/39 双边；`M11_P31_F1AP_DU_CUCP_AUDIT.json` 6/6 checks。
 
 - P32（`1c83b05`）：ZUC 128-EEA3/128-EIA3 keystream 与 integrity 分派、MAC HOL/BSR/UE ctrl helper 迁入 Zig，Zig 330/330、security+MAC oracle 136/136 双边；`M11_P32_SECURITY_MAC_CTRL_AUDIT.json` 7/7 checks。
+
+- P33（`85b128b`）：PUCCH PRB 区间/SR-CSI 资源数/PUSCH TD 复制计数、NGAP metrics entry 判定与 test-mode RNTI 范围迁入 `zig/ran`，Zig 331/331、oracle 27/27 双边；`M11_P33_REMAINING_PROTOCOL_AUDIT.json` 7/7 checks。

@@ -20,8 +20,8 @@
   },
   "files": {
     "include/srsran/zig/ran.h": {
-      "lines": 1037,
-      "sha256": "5fda46d607390e3ea52491e6428a16eff55f88bc4ce59ebb0dbdaabaa2f7c749"
+      "lines": 1063,
+      "sha256": "a6883489c7330415f2a908eef7edbc3dec9b3f1a89adc30648307d3bdfb4e45b"
     },
     "lib/du/du_high/du_high_clock_controller_factory.cpp": {
       "lines": 344,
@@ -32,16 +32,16 @@
       "sha256": "d9fe090bd0383e46fc0d762f66324a5ccd6013a8749940991758aa47030ae33a"
     },
     "zig/ran/ran_du.zig": {
-      "lines": 211,
-      "sha256": "027f43487f23039828927262a6f1a89d7612804b883e51585df2c659f8c2db20"
+      "lines": 319,
+      "sha256": "fc1aff710061ea639aec2ff9fc69adc2a39fca179422bb09e992e648ff4b7f50"
     },
     "zig/ran/root.zig": {
-      "lines": 443,
-      "sha256": "7d9066c452cf0c6ba7ac44684dba3ed8083c1002bb4b4372efb2c9099faa0999"
+      "lines": 449,
+      "sha256": "1dcecae05575f845dac6c986ebc8b099ff5677c152f9de5ac42ef28b2748a94d"
     },
     "zig/tests/ran_tests.zig": {
-      "lines": 1679,
-      "sha256": "4f0467357fe41e743d9ed4b9b010b754501dd59b89144455abd45159611d2cde"
+      "lines": 1729,
+      "sha256": "c288277bdc5ce596ceeaada13c9c5d2c43badc2e9fdec08cafc5aff179cc7687"
     }
   },
   "phase": "P29",

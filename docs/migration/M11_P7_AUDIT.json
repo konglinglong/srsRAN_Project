@@ -1208,11 +1208,11 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/du/du_high/test_mode/f1ap_test_mode_adapter.cpp",
-      "lines": 328,
+      "lines": 329,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "9bf8f4c2ca368a969e1e09af15e35e0c6c61c58e7ec207e8950218a11db7cd7f",
+      "sha256": "0dac6aa7d9e2d25edd300d10e2a56941806e24d4a65f5f810d34f012e0956611",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_test_mode_rnti_in_range"
       ]
     },
     {
@@ -1319,11 +1319,14 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/du/du_update_config_helpers.cpp",
-      "lines": 231,
+      "lines": 277,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "241876c5f148dd967f465955849c03a0bc8f7c9bb9de7fbca6cf8129353e3a1f",
+      "sha256": "044d7c6e38f74b47d316722895bcc878714ccf5dd0a424f48c29662fb726db7d",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_du_max_pucch_symbols",
+        "srsran_ran_zig_du_pucch_inner_bounds",
+        "srsran_ran_zig_du_pucch_sr_csi_resources",
+        "srsran_ran_zig_du_pusch_td_dup_counts"
       ]
     },
     {
@@ -3832,11 +3835,11 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/ngap/metrics/ngap_metrics_aggregator.cpp",
-      "lines": 70,
+      "lines": 87,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "3724320ce78c78cb4e17b125443cb8975116f3e9961949ede32230dea4a276ca",
+      "sha256": "388078f034c0edc0a1160556578f557bc0440a1bf45d10ca247e51d87ca122f3",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_metric_entry_missing"
       ]
     },
     {
