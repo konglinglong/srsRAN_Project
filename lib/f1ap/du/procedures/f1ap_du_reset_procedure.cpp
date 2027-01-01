@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "../ue_context/f1ap_du_ue_manager.h"
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/f1ap/f1ap_message.h"
@@ -58,27 +61,26 @@ void reset_procedure::operator()(coro_context<async_task<void>>& ctx)
 
 async_task<void> reset_procedure::handle_reset()
 {
-  using reset_choice = asn1::f1ap::reset_type_c;
-
-  switch (msg->reset_type.type().value) {
-    case reset_choice::types_opts::f1_interface:
-      // Request DU to remove all UEs.
-#ifdef SRSRAN_USE_ZIG_RAN
-      if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue_mng.nof_ues() != 0) ? 1 : 0)) != 0) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t reset_scope = srsran_proto_zig_f1ap_du_reset_scope(static_cast<uint32_t>(msg->reset_type.type().value));
 #else
-      if (ue_mng.nof_ues() != 0) {
+  const uint32_t reset_scope = static_cast<uint32_t>(msg->reset_type.type().value);
 #endif
+  switch (reset_scope) {
+    case 0:
+      // Request DU to remove all UEs.
+      if (ue_mng.nof_ues() != 0) {
         return du_mng.request_reset({});
       }
       break;
-    case reset_choice::types_opts::part_of_f1_interface: {
+    case 1: {
       // Request DU to remove a subset of UEs.
       std::vector<du_ue_index_t> ues_to_rem = create_ues_to_reset();
       if (not ues_to_rem.empty()) {
         return du_mng.request_reset(ues_to_rem);
       }
     } break;
-    case reset_choice::types_opts::choice_ext:
+    case 2:
       logger.warning("Ignoring RESET message. Cause: choiceExt option not supported");
       break;
     default:
@@ -99,23 +101,44 @@ std::vector<du_ue_index_t> reset_procedure::create_ues_to_reset() const
   for (const auto& elem : in_list) {
     const auto& conn_item = elem->ue_associated_lc_f1_conn_item();
 
+    bool           du_found   = false;
+    du_ue_index_t  du_ue_idx  = INVALID_DU_UE_INDEX;
     if (conn_item.gnb_du_ue_f1ap_id_present) {
       const gnb_du_ue_f1ap_id_t du_ue_id = int_to_gnb_du_ue_f1ap_id(conn_item.gnb_du_ue_f1ap_id);
       auto*                     u        = ue_mng.find(du_ue_id);
       if (u != nullptr) {
-        ues_to_reset.push_back(u->context.ue_index);
-        continue;
+        du_found  = true;
+        du_ue_idx = u->context.ue_index;
       }
     }
-
+    bool          cu_found  = false;
+    du_ue_index_t cu_ue_idx = INVALID_DU_UE_INDEX;
     if (conn_item.gnb_cu_ue_f1ap_id_present) {
       const gnb_cu_ue_f1ap_id_t cu_ue_id = int_to_gnb_cu_ue_f1ap_id(conn_item.gnb_cu_ue_f1ap_id);
       auto*                     u        = ue_mng.find(cu_ue_id);
       if (u != nullptr) {
-        ues_to_reset.push_back(u->context.ue_index);
-        continue;
+        cu_found  = true;
+        cu_ue_idx = u->context.ue_index;
       }
     }
+#ifdef SRSRAN_USE_ZIG_PROTO
+    const int32_t selected = srsran_proto_zig_f1ap_du_reset_select_ue(
+        conn_item.gnb_du_ue_f1ap_id_present ? 1 : 0,
+        du_found ? 1 : 0,
+        static_cast<uint32_t>(du_ue_idx),
+        conn_item.gnb_cu_ue_f1ap_id_present ? 1 : 0,
+        cu_found ? 1 : 0,
+        static_cast<uint32_t>(cu_ue_idx));
+    if (selected >= 0) {
+      ues_to_reset.push_back(static_cast<du_ue_index_t>(selected));
+    }
+#else
+    if (du_found) {
+      ues_to_reset.push_back(du_ue_idx);
+    } else if (cu_found) {
+      ues_to_reset.push_back(cu_ue_idx);
+    }
+#endif
 
     // UE could not be found. We still include it in the RESET ACK, as per TS 38.473.
     // "The gNB-DU shall include in the RESET ACKNOWLEDGE message, for each UE association to be reset, the

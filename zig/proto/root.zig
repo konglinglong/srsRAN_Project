@@ -2199,6 +2199,49 @@ pub export fn srsran_proto_zig_f1ap_du_cfg_update_result_action(
     return 1;
 }
 
+pub export fn srsran_proto_zig_cu_cp_paging_tac_matches(
+    tac: u32,
+    tac_list: ?[*]const u32,
+    tac_list_len: u32,
+) callconv(.c) u32 {
+    if (tac_list_len > 0 and tac_list == null) return 0;
+    if (tac_list) |list| {
+        var i: u32 = 0;
+        while (i < tac_list_len) : (i += 1) {
+            if (list[i] == tac) return 1;
+        }
+    }
+    return 0;
+}
+
+pub export fn srsran_proto_zig_cu_cp_paging_cell_add(
+    tac_matches: c_int,
+    already_present: c_int,
+) callconv(.c) u32 {
+    if (already_present != 0 or tac_matches == 0) return 0;
+    return 1;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_reset_scope(reset_type: u32) callconv(.c) u32 {
+    if (reset_type == 0) return 0;
+    if (reset_type == 1) return 1;
+    if (reset_type == 2) return 2;
+    return 3;
+}
+
+pub export fn srsran_proto_zig_f1ap_du_reset_select_ue(
+    du_id_present: c_int,
+    du_id_valid: c_int,
+    du_ue_index: u32,
+    cu_id_present: c_int,
+    cu_id_valid: c_int,
+    cu_ue_index: u32,
+) callconv(.c) i32 {
+    if (du_id_present != 0 and du_id_valid != 0) return @intCast(du_ue_index);
+    if (cu_id_present != 0 and cu_id_valid != 0) return @intCast(cu_ue_index);
+    return -1;
+}
+
 pub export fn srsran_proto_zig_e2sm_kpm_ntp_timestamp(seconds_since_epoch: u64, microseconds: u32) callconv(.c) u64 {
     const ntp_epoch_offset: u64 = 2208988800;
     const fractional_part: u64 = @as(u64, microseconds) * ((@as(u64, 1) << 32) / 1000000);

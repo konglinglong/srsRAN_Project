@@ -1076,3 +1076,20 @@ test "M13 P21 E2SM-KPM NTP and metric arithmetic helpers" {
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_rlc_drop_rate_percent(1, 0));
     try std.testing.expectEqual(@as(u32, 80), proto.srsran_proto_zig_e2sm_kpm_bytes_to_kbits(10000));
 }
+
+test "M13 P22 CU-CP paging and F1AP-DU reset decision helpers" {
+    const tacs = [_]u32{ 1, 5, 7 };
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_paging_tac_matches(5, &tacs, tacs.len));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_paging_tac_matches(3, &tacs, tacs.len));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_paging_tac_matches(5, null, 3));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_cu_cp_paging_cell_add(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_paging_cell_add(0, 0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_cu_cp_paging_cell_add(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_f1ap_du_reset_scope(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_f1ap_du_reset_scope(1));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_f1ap_du_reset_scope(2));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_f1ap_du_reset_scope(9));
+    try std.testing.expectEqual(@as(i32, 4), proto.srsran_proto_zig_f1ap_du_reset_select_ue(1, 1, 4, 1, 1, 7));
+    try std.testing.expectEqual(@as(i32, 7), proto.srsran_proto_zig_f1ap_du_reset_select_ue(1, 0, 4, 1, 1, 7));
+    try std.testing.expectEqual(@as(i32, -1), proto.srsran_proto_zig_f1ap_du_reset_select_ue(1, 0, 4, 1, 0, 7));
+}

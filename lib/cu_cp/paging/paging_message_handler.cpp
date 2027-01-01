@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "../du_processor/du_processor_repository.h"
 #include "srsran/cu_cp/cu_cp_types.h"
 #include "srsran/ran/tac.h"
@@ -55,7 +58,17 @@ void paging_message_handler::handle_paging_message(const cu_cp_paging_message& m
 
 static bool is_tac_in_list(span<const cu_cp_tai_list_for_paging_item> tai_list, tac_t tac)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  std::vector<uint32_t> tacs;
+  tacs.reserve(tai_list.size());
+  for (const auto& tai : tai_list) {
+    tacs.push_back(static_cast<uint32_t>(tai.tai.tac));
+  }
+  return srsran_proto_zig_cu_cp_paging_tac_matches(
+             static_cast<uint32_t>(tac), tacs.empty() ? nullptr : tacs.data(), static_cast<uint32_t>(tacs.size())) != 0;
+#else
   return std::any_of(tai_list.begin(), tai_list.end(), [&tac](const auto& tai) { return tai.tai.tac == tac; });
+#endif
 }
 
 /// Remove recommended cells that do not match any TAC in the TAI list or that do not belong to this DU.
@@ -106,14 +119,23 @@ bool paging_message_handler::handle_du_paging_message(du_index_t du_index, const
 
   for (const du_cell_configuration& cell : du_cfg->served_cells) {
     // Check if cell already exists in the list of recommended.
-    if (std::any_of(recommended_cells.begin(), recommended_cells.end(), [&cell](const auto& c) {
+    const bool already_recommended =
+        std::any_of(recommended_cells.begin(), recommended_cells.end(), [&cell](const auto& c) {
           return c.ngran_cgi == cell.cgi;
-        })) {
+        });
+    const bool tac_matches = is_tac_in_list(msg_filtered.tai_list_for_paging, cell.tac);
+#ifdef SRSRAN_USE_ZIG_PROTO
+    if (srsran_proto_zig_cu_cp_paging_cell_add(tac_matches ? 1 : 0, already_recommended ? 1 : 0) == 0) {
       continue;
     }
-    if (not is_tac_in_list(msg_filtered.tai_list_for_paging, cell.tac)) {
+#else
+    if (already_recommended) {
       continue;
     }
+    if (not tac_matches) {
+      continue;
+    }
+#endif
 
     // Setup recommended cell item to add in case it doesn't exist
     cu_cp_recommended_cell_item cell_item;

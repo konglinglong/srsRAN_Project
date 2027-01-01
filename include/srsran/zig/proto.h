@@ -726,6 +726,17 @@ uint32_t srsran_proto_zig_ngap_ng_setup_misconfig_action(int cause_is_misc, int 
 uint32_t srsran_proto_zig_f1ap_du_cfg_update_result_action(int aborted, int has_value, int type_valid);
 
 /* E2SM-KPM RLC metrics clear action: 0 keep, 1 clear (older than 1000 ms). */
+/* M13 P22 CU-CP paging and F1AP-DU reset decision helpers. */
+uint32_t srsran_proto_zig_cu_cp_paging_tac_matches(uint32_t tac, const uint32_t* tac_list, uint32_t tac_list_len);
+uint32_t srsran_proto_zig_cu_cp_paging_cell_add(int tac_matches, int already_present);
+uint32_t srsran_proto_zig_f1ap_du_reset_scope(uint32_t reset_type);
+int32_t  srsran_proto_zig_f1ap_du_reset_select_ue(int du_id_present,
+                                                   int du_id_valid,
+                                                   uint32_t du_ue_index,
+                                                   int cu_id_present,
+                                                   int cu_id_valid,
+                                                   uint32_t cu_ue_index);
+
 /* M13 P21 E2SM-KPM numeric and NTP helpers. */
 uint64_t srsran_proto_zig_e2sm_kpm_ntp_timestamp(uint64_t seconds_since_epoch, uint32_t microseconds);
 uint32_t srsran_proto_zig_e2sm_kpm_prb_mean(uint64_t sum_prbs, uint32_t nof_slots);
