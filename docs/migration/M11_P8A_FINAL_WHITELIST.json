@@ -4916,13 +4916,14 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/mac/mac_ctrl/mac_controller.cpp",
-      "lines": 176,
+      "lines": 179,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "9023c0809b2d349e61f2c3c25c1eda12fae113e5011476b59223656362da3b42",
+      "sha256": "6495189365a6d1f3ded7595b70d46b7701985df2b9736ab4108df1a45bfe844c",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_mac_zig_ue_create_conflict"
       ],
       "zig_macros": [
+        "SRSRAN_USE_ZIG_MAC",
         "SRSRAN_USE_ZIG_RAN"
       ]
     },
@@ -4957,29 +4958,32 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 2,
       "file": "lib/mac/mac_ctrl/ue_creation_procedure.cpp",
-      "lines": 117,
+      "lines": 125,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "164462b8f44b84786df4137062814f153b57baaab3d7e50a7a616a721cafceba",
+      "sha256": "ab0f81218ba01719bb8aa7c39dad882dd9cd73972d3527b10c00b2b757a9f85c",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_mac_zig_ue_create_crnti_valid",
+        "srsran_mac_zig_ue_create_response_crnti"
       ],
       "zig_macros": [
+        "SRSRAN_USE_ZIG_MAC",
         "SRSRAN_USE_ZIG_RAN"
       ]
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 2,
       "file": "lib/mac/mac_ctrl/ue_reconfiguration_procedure.cpp",
-      "lines": 106,
+      "lines": 113,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "a50171e0918706e8eb4f0b802fdb46599d6e4dcbfa953277ada42195f06bf8ef",
+      "sha256": "f5c7e34a9f45bbed9822bdca28ffb5b0d9cde246cb6de09f0dedb9078d3a605a",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_mac_zig_ue_reconfig_bearers_present"
       ],
       "zig_macros": [
+        "SRSRAN_USE_ZIG_MAC",
         "SRSRAN_USE_ZIG_RAN"
       ]
     },
@@ -5212,15 +5216,18 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 3,
       "file": "lib/mac/mac_sched/srsran_scheduler_adapter.cpp",
-      "lines": 435,
+      "lines": 450,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "e9c1cb968ca60fd4fd08e9ce31d9231474699e95a7b74895729a51c45f30a8a4",
+      "sha256": "e6bb4ff6072ec509421bff14532b94186a3191dbf539fc917ef035de8f5b8853",
       "zig_calls": [
+        "srsran_mac_zig_bsr_short_zero",
+        "srsran_mac_zig_hol_delay_slots",
         "srsran_ran_zig_p7_bool_identity"
       ],
       "zig_macros": [
+        "SRSRAN_USE_ZIG_MAC",
         "SRSRAN_USE_ZIG_RAN"
       ]
     },
@@ -12390,15 +12397,18 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 4,
       "file": "lib/security/integrity_engine_generic.cpp",
-      "lines": 146,
+      "lines": 163,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "b0f01640323165c36d0a1a098c2001bdd97232bf2fd44fcdc188db96f4491c5f",
+      "sha256": "d4697372939e6f11871ce823075301d6a42bf246ebe88739e779fdbc8ef5b0cb",
       "zig_calls": [
+        "srsran_proto_zig_security_integrity_action",
+        "srsran_proto_zig_security_mac_equal",
         "srsran_ran_zig_p7_bool_identity"
       ],
       "zig_macros": [
+        "SRSRAN_USE_ZIG_PROTO",
         "SRSRAN_USE_ZIG_RAN"
       ]
     },
@@ -12484,15 +12494,18 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 0,
+      "fallback_branches": 2,
       "file": "lib/security/zuc.cpp",
-      "lines": 261,
+      "lines": 277,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "0d0221b9f89ea9edd15841fc31721bbfde4f1ec7c282fd4b3a67ac088c3cabaa",
+      "sha256": "92e20817ca190b25d339d384c25d701078463c0f6a7b56b1fa69c86e787a4a30",
       "zig_calls": [
+        "srsran_proto_zig_zuc_generate_keystream",
+        "srsran_proto_zig_zuc_initialize",
         "srsran_ran_zig_p7_anchor"
       ],
       "zig_macros": [
+        "SRSRAN_USE_ZIG_PROTO",
         "SRSRAN_USE_ZIG_RAN"
       ]
     },

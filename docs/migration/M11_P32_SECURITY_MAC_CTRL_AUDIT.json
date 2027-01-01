@@ -1,0 +1,86 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "mac_helpers_exported_and_declared": true,
+    "mac_helpers_reexported": true,
+    "mac_sched_and_ctrl_zig_and_fallback": true,
+    "proto_helpers_exported_and_declared": true,
+    "security_cpp_zig_and_fallback": true,
+    "zig_unique_tests": true,
+    "zuc_zig_keystream_exported": true
+  },
+  "evidence": {
+    "config_matrix": "32/32 identical",
+    "direct_gnb_sha256": "6704346a931d7255146a7369941755989fd53d25d62073dcce160d335ae84bf3",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "security_and_mac_oracle_fallback": "136/136 CTest cases passed",
+    "security_and_mac_oracle_zig_on": "136/136 CTest cases passed",
+    "zig_test_declarations": "330/330",
+    "zmq": "three-way ping 0% loss; TCP 52.3 Mbps; crc=OK 12152 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/mac.h": {
+      "lines": 527,
+      "sha256": "92c0aaf49b9ba87bc87e9bca934bacd19b7dfa9eee509444673eb1ff57b21d1a"
+    },
+    "include/srsran/zig/proto.h": {
+      "lines": 946,
+      "sha256": "a472401f2bbdbf7000ea7430c3affbd55cfaa6f59fcc50d9ec6a0cd281930867"
+    },
+    "lib/mac/mac_ctrl/mac_controller.cpp": {
+      "lines": 179,
+      "sha256": "6495189365a6d1f3ded7595b70d46b7701985df2b9736ab4108df1a45bfe844c"
+    },
+    "lib/mac/mac_ctrl/ue_creation_procedure.cpp": {
+      "lines": 125,
+      "sha256": "ab0f81218ba01719bb8aa7c39dad882dd9cd73972d3527b10c00b2b757a9f85c"
+    },
+    "lib/mac/mac_ctrl/ue_reconfiguration_procedure.cpp": {
+      "lines": 113,
+      "sha256": "f5c7e34a9f45bbed9822bdca28ffb5b0d9cde246cb6de09f0dedb9078d3a605a"
+    },
+    "lib/mac/mac_sched/srsran_scheduler_adapter.cpp": {
+      "lines": 450,
+      "sha256": "e6bb4ff6072ec509421bff14532b94186a3191dbf539fc917ef035de8f5b8853"
+    },
+    "lib/security/integrity_engine_generic.cpp": {
+      "lines": 163,
+      "sha256": "d4697372939e6f11871ce823075301d6a42bf246ebe88739e779fdbc8ef5b0cb"
+    },
+    "lib/security/zuc.cpp": {
+      "lines": 277,
+      "sha256": "92e20817ca190b25d339d384c25d701078463c0f6a7b56b1fa69c86e787a4a30"
+    },
+    "zig/mac/mac_ctrl.zig": {
+      "lines": 37,
+      "sha256": "8f017ebcd2a3dc27316a3062b6330e7e976c18c5fca28a85998c56ef10e921a1"
+    },
+    "zig/mac/root.zig": {
+      "lines": 235,
+      "sha256": "a61be5404f827e9a1b4b3e5421ce96dd9f8ff202dea8b559c2d76e5d37cc0fd2"
+    },
+    "zig/proto/root.zig": {
+      "lines": 2754,
+      "sha256": "623fa1f2e85fdb4fda0f38fe235f7b4f2be136635f4e755d3523d33582815a6b"
+    },
+    "zig/proto/security_zuc.zig": {
+      "lines": 243,
+      "sha256": "eb4dd5053d83c077b10abfa321f971de54bfc2305b910bbf783ce4529c6ff3f7"
+    },
+    "zig/tests/mac_tests.zig": {
+      "lines": 733,
+      "sha256": "38cdd270ac6995f2f8861041e16a42481f049a5e7a81570526c19179f3217302"
+    },
+    "zig/tests/proto_tests.zig": {
+      "lines": 1217,
+      "sha256": "25ca7f65f7e660c672ecf43bcc1e54740a0ea3e03db99f776f9c8d709ef66b9b"
+    }
+  },
+  "mac_helper_count": 6,
+  "phase": "P32",
+  "proto_helper_count": 4,
+  "schema_version": 1,
+  "scope": "M14 P32 ZUC (128-EEA3/128-EIA3) keystream engine to Zig, integrity engine dispatch/MAC compare plus MAC scheduler-adapter and MAC ctrl UE procedure helpers",
+  "status": "completed"
+}
