@@ -435,9 +435,9 @@
       "file": "lib/cu_cp/routines/amf_connection_removal_routine.cpp",
       "lines": 71,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "376b4964e1323c9758c9574b3a45996ecc555a83625f04a458e6ddaf47709398",
+      "sha256": "996f77af907f226c26e66eebca1d6a04f369dea4fe5ff82821ea62f9c334b45e",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_cu_cp_ptr_missing"
       ],
       "zig_macros": [
         "SRSRAN_USE_ZIG_RAN"
@@ -515,13 +515,16 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 4,
       "file": "lib/cu_cp/routines/mobility/handover_reconfiguration_routine.cpp",
-      "lines": 143,
+      "lines": 156,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "ff798fc0c289d43a832bea8d8ec8e7c533541c9ff3148610d58cd9fc572b8fe3",
+      "sha256": "d17e2b287e062c78533761fb55eaac34d678faef62c36af012e8181e53bf579a",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_cu_cp_ho_release_timer_ms",
+        "srsran_ran_zig_cu_cp_ho_target_timeout_ms",
+        "srsran_ran_zig_cu_cp_ho_timeout_ms",
+        "srsran_ran_zig_cu_cp_unpack_failed"
       ],
       "zig_macros": [
         "SRSRAN_USE_ZIG_RAN"
@@ -585,13 +588,14 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 3,
       "file": "lib/cu_cp/routines/mobility/intra_cu_handover_target_routine.cpp",
-      "lines": 183,
+      "lines": 192,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "c0ffeb8fee7bee3cf18dcea4de19ba24830cb06fa2d612a977faa24e8f581658",
+      "sha256": "7ce224a9dc6ef22721fbfe9a77555886da8c93ad5a9ce77cbc6d39d2bd63aefd",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_cu_cp_ptr_missing",
+        "srsran_ran_zig_cu_cp_security_context_ready"
       ],
       "zig_macros": [
         "SRSRAN_USE_ZIG_RAN"
@@ -721,13 +725,13 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 3,
       "file": "lib/cu_cp/routines/ue_removal_routine.cpp",
-      "lines": 87,
+      "lines": 95,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "95edb69105b5e818ec9e659d953074c73548479e37271a7f4addfd13ee1d0415",
+      "sha256": "577b7b0725c2c7d35f0cd83037440239e413cbb8b07dc221fddffb1afe4fb1aa",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_cu_cp_ptr_present"
       ],
       "zig_macros": [
         "SRSRAN_USE_ZIG_RAN"
@@ -735,13 +739,17 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 9,
       "file": "lib/cu_cp/routines/ue_transaction_info_release_routine.cpp",
-      "lines": 179,
+      "lines": 214,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "0097db549f6524ffc6254e69e09cb78fb9436a1e22f11b829a9a4002c2b2a856",
+      "sha256": "ef18d310b8f37aad93a6f463e3f1b0914980089955d8c72fa03820a6099d5acc",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_cu_cp_cu_up_index_valid",
+        "srsran_ran_zig_cu_cp_decrement_zero",
+        "srsran_ran_zig_cu_cp_map_entry_missing",
+        "srsran_ran_zig_cu_cp_ptr_missing",
+        "srsran_ran_zig_cu_cp_remaining_nonzero"
       ],
       "zig_macros": [
         "SRSRAN_USE_ZIG_RAN"

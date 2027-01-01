@@ -21,8 +21,8 @@
   },
   "files": {
     "include/srsran/zig/ran.h": {
-      "lines": 1155,
-      "sha256": "8bce7f377ae981cf5a926ab5d0fe6311dd81bcd1b00098ca77757e9f90b8d4e6"
+      "lines": 1168,
+      "sha256": "fce4019fd687951a7a1df79f469d588a67939f04f593de23939c485df478f596"
     },
     "lib/du/du_high/test_mode/f1ap_test_mode_adapter.cpp": {
       "lines": 329,
@@ -37,16 +37,16 @@
       "sha256": "388078f034c0edc0a1160556578f557bc0440a1bf45d10ca247e51d87ca122f3"
     },
     "zig/ran/ran_du.zig": {
-      "lines": 684,
-      "sha256": "18f35c3bb42417d3ee027260d5d04e69b8b6679e112e3507ce6b07833c04c9e9"
+      "lines": 728,
+      "sha256": "b901ec3a45ffc2bf88762ffc4e64dffd9ef3df61aa997f7a0245e39b18eb47a2"
     },
     "zig/ran/root.zig": {
-      "lines": 497,
-      "sha256": "aab3bfbbb2abd61bdefa50824afcb01de77b9974a172b0decd371a5190d885bd"
+      "lines": 508,
+      "sha256": "25efe52ae2e0e9d85eff29ed18960236d9c49de39d63f1fa843e1f0d7b8bd960"
     },
     "zig/tests/ran_tests.zig": {
-      "lines": 1882,
-      "sha256": "2d75148b1069ded25f0313345aed532961220d5a01c45c2fc811db14fdfcb009"
+      "lines": 1904,
+      "sha256": "fd4a5ed5c2d6c7d2fedcdf77f7a244f00ee353d27105bb374726d8901de2b9ce"
     }
   },
   "helper_count": 6,

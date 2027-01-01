@@ -1,0 +1,111 @@
+{
+  "audit_date": "2027-01-01",
+  "boundary_reclassified": [
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/cu_cp/routines/amf_connection_loss_routine.cpp",
+      "reason": "AMF loss coroutine orchestration wrapper"
+    },
+    {
+      "category": "error_stub_boundary",
+      "file": "lib/cu_cp/routines/mobility/inter_cu_handover_execution_target_routine.cpp",
+      "reason": "enterprise-only inter-CU handover disabled stub"
+    },
+    {
+      "category": "error_stub_boundary",
+      "file": "lib/cu_cp/routines/mobility/inter_cu_handover_source_routine.cpp",
+      "reason": "enterprise-only inter-CU handover disabled stub"
+    },
+    {
+      "category": "error_stub_boundary",
+      "file": "lib/cu_cp/routines/mobility/inter_cu_handover_target_routine.cpp",
+      "reason": "enterprise-only inter-CU handover disabled stub"
+    }
+  ],
+  "checks": {
+    "boundary_reclassified_count": true,
+    "fallback_retained": true,
+    "handover_timer_helpers_used": true,
+    "header_declarations": true,
+    "intra_handover_helpers_used": true,
+    "migrated_candidate_count": true,
+    "pointer_and_count_helpers_used": true,
+    "root_reexports": true,
+    "zig_helpers_exported": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "cu_cp_oracle_fallback": "100% tests passed, 0 tests failed out of 61",
+    "cu_cp_oracle_zig_on": "100% tests passed, 0 tests failed out of 61",
+    "direct_gnb_sha256": "6ad2b15f57665fd8e8ed797aa70bdece55cf0b564ec48f4aacda70afa607ff1c",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_test_declarations": "336/336",
+    "zmq": "three-way ping 0% loss; TCP 53.2 Mbps; crc=OK 12252 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ran.h": {
+      "lines": 1168,
+      "sha256": "fce4019fd687951a7a1df79f469d588a67939f04f593de23939c485df478f596"
+    },
+    "lib/cu_cp/routines/amf_connection_removal_routine.cpp": {
+      "lines": 71,
+      "sha256": "996f77af907f226c26e66eebca1d6a04f369dea4fe5ff82821ea62f9c334b45e"
+    },
+    "lib/cu_cp/routines/mobility/handover_reconfiguration_routine.cpp": {
+      "lines": 156,
+      "sha256": "d17e2b287e062c78533761fb55eaac34d678faef62c36af012e8181e53bf579a"
+    },
+    "lib/cu_cp/routines/mobility/intra_cu_handover_target_routine.cpp": {
+      "lines": 192,
+      "sha256": "7ce224a9dc6ef22721fbfe9a77555886da8c93ad5a9ce77cbc6d39d2bd63aefd"
+    },
+    "lib/cu_cp/routines/ue_removal_routine.cpp": {
+      "lines": 95,
+      "sha256": "577b7b0725c2c7d35f0cd83037440239e413cbb8b07dc221fddffb1afe4fb1aa"
+    },
+    "lib/cu_cp/routines/ue_transaction_info_release_routine.cpp": {
+      "lines": 214,
+      "sha256": "ef18d310b8f37aad93a6f463e3f1b0914980089955d8c72fa03820a6099d5acc"
+    },
+    "zig/ran/ran_du.zig": {
+      "lines": 728,
+      "sha256": "b901ec3a45ffc2bf88762ffc4e64dffd9ef3df61aa997f7a0245e39b18eb47a2"
+    },
+    "zig/ran/root.zig": {
+      "lines": 508,
+      "sha256": "25efe52ae2e0e9d85eff29ed18960236d9c49de39d63f1fa843e1f0d7b8bd960"
+    },
+    "zig/tests/ran_tests.zig": {
+      "lines": 1904,
+      "sha256": "fd4a5ed5c2d6c7d2fedcdf77f7a244f00ee353d27105bb374726d8901de2b9ce"
+    }
+  },
+  "helper_count": 11,
+  "helpers": [
+    "srsran_ran_zig_cu_cp_ptr_missing",
+    "srsran_ran_zig_cu_cp_ptr_present",
+    "srsran_ran_zig_cu_cp_remaining_nonzero",
+    "srsran_ran_zig_cu_cp_decrement_zero",
+    "srsran_ran_zig_cu_cp_ho_timeout_ms",
+    "srsran_ran_zig_cu_cp_ho_target_timeout_ms",
+    "srsran_ran_zig_cu_cp_ho_release_timer_ms",
+    "srsran_ran_zig_cu_cp_unpack_failed",
+    "srsran_ran_zig_cu_cp_security_context_ready",
+    "srsran_ran_zig_cu_cp_cu_up_index_valid",
+    "srsran_ran_zig_cu_cp_map_entry_missing"
+  ],
+  "migrated_candidate_count": 5,
+  "migrated_candidate_files": [
+    "lib/cu_cp/routines/amf_connection_removal_routine.cpp",
+    "lib/cu_cp/routines/ue_removal_routine.cpp",
+    "lib/cu_cp/routines/ue_transaction_info_release_routine.cpp",
+    "lib/cu_cp/routines/mobility/handover_reconfiguration_routine.cpp",
+    "lib/cu_cp/routines/mobility/intra_cu_handover_target_routine.cpp"
+  ],
+  "phase": "P39",
+  "schema_version": 1,
+  "scope": "M15 P39 CU-CP AMF removal/UE removal/transaction-info release and intra-CU handover mobility routine helpers",
+  "status": "completed"
+}
