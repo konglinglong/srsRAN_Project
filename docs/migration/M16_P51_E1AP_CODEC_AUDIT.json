@@ -1,0 +1,80 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "asn1_future_replacement_policy_unchanged_12": true,
+    "audit_document_present": true,
+    "e1ap_codec_call_sites_guarded": true,
+    "e1ap_targets_enable_bridge_macro": true,
+    "e1ap_tests_cover_zig_backend": true,
+    "p50_zig_codec_bridge_and_scope_retained": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "codec_integration": {
+    "activation": "asn1::zig_codec_scope in E1AP packer / E1 gateway codec call sites; default C++ fallback elsewhere",
+    "backend": "P48 Zig PER bit writer/reader + length determinant bridge (12 linker --wrap symbols)",
+    "e1ap_guard_call_sites": 7,
+    "fallback_build": "ENABLE_ZIG_PROTO=OFF / direct gNB build uses no-op scope and original lib/asn1/asn1_utils.cpp",
+    "generated_bindings_rewritten": false,
+    "lib_asn1_whitelist_files_modified": 0,
+    "wrap_symbol_count": 12
+  },
+  "evidence": {
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 41",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 49",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "bc2f4ed2907a859fc85c3a6c98263e3e02b39076cc6cb70e0c588fd0a177f944",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "340/340",
+    "zmq": "three-way ping 0% loss; TCP 50.3 Mbps; crc=OK 11941 / KO 0"
+  },
+  "files": {
+    "lib/e1ap/common/CMakeLists.txt": {
+      "lines": 31,
+      "sha256": "43a7cc4a8a43f3c90c4c8c472ea4c5088cffcb5513eaa9d00411c6eeeade7d2e"
+    },
+    "lib/e1ap/common/e1ap_asn1_packer.cpp": {
+      "lines": 71,
+      "sha256": "c7a60d968177bae0e4ae0abfd3002e041c748b49ddfd7c21534435bf34b51d0b"
+    },
+    "lib/e1ap/gateways/CMakeLists.txt": {
+      "lines": 29,
+      "sha256": "c04159c93ece2b5b910c3d1546e0fa7822956c90b3d44fe1e87abc5cafcfe958"
+    },
+    "lib/e1ap/gateways/e1_local_connector_factory.cpp": {
+      "lines": 176,
+      "sha256": "e8bd45f57e1cf8d8b79ffbd0c115240164b458ccc660b1b3c6084bb3cf719fc1"
+    },
+    "lib/e1ap/gateways/e1_network_client_factory.cpp": {
+      "lines": 180,
+      "sha256": "8545372ead1ccf0aebda7bbc097be2b4088848476b21b22d5a3782c27fdc52e8"
+    },
+    "lib/e1ap/gateways/e1_network_server_factory.cpp": {
+      "lines": 177,
+      "sha256": "12391256a539636715769232951e3ad50c4a59bd29cbf919ddb663f587c93e5e"
+    },
+    "tests/unittests/asn1/CMakeLists.txt": {
+      "lines": 75,
+      "sha256": "279cce6873b808cae71a963fb1d3b9c3e34e8b65bc7b6b2286e8bff20c5290ec"
+    },
+    "tests/unittests/asn1/asn1_e1ap_test.cpp": {
+      "lines": 228,
+      "sha256": "5fc6dfdadd33375f22bd7942cf6ef2e0d80c520b06ebdd350fec15ababa5b6ec"
+    },
+    "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
+      "lines": 424,
+      "sha256": "0948a3f0b106f85065d4977ca0b1c8a0918aa5d94c7cdd92d0274d1e989e1608"
+    }
+  },
+  "guard_call_sites": {
+    "lib/e1ap/common/e1ap_asn1_packer.cpp": 2,
+    "lib/e1ap/gateways/e1_local_connector_factory.cpp": 1,
+    "lib/e1ap/gateways/e1_network_client_factory.cpp": 2,
+    "lib/e1ap/gateways/e1_network_server_factory.cpp": 2
+  },
+  "phase": "P51",
+  "schema_version": 1,
+  "scope": "M16 P51 E1AP Zig PER codec backend integration via P48 asn1::zig_codec_scope bridge",
+  "status": "completed"
+}

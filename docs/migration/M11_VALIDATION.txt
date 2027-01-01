@@ -2041,3 +2041,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 f8fad39e84dc6fd07bc1f5af3ddfe3040f9a0b552e1cee1d79b0be22c8aaf397
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 46.3 Mbps; crc=OK 11330 crc=KO 0
+
+138. Slice ca1722c (M16 P51 E1AP Zig ASN.1 codec 路径接入)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 340/340; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m16_p51_e1ap_codec_audit.py --verify: OK checks=7
+   Direct gnb: 1060 objects/192 archives; sha256 bc2f4ed2907a859fc85c3a6c98263e3e02b39076cc6cb70e0c588fd0a177f944
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 50.3 Mbps; crc=OK 11941 crc=KO 0

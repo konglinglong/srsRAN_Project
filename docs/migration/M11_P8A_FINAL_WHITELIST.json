@@ -1972,9 +1972,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/e1ap/common/e1ap_asn1_packer.cpp",
-      "lines": 68,
+      "lines": 71,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "0799394529f16dcbdde20de092ef23868b17c1c4d2515d3b41cf6cd52a76d214",
+      "sha256": "c7a60d968177bae0e4ae0abfd3002e041c748b49ddfd7c21534435bf34b51d0b",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ],
@@ -2270,9 +2270,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/e1ap/gateways/e1_local_connector_factory.cpp",
-      "lines": 174,
+      "lines": 176,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "e34630eb71b0f18ab01a0890ef432f6762a15318199792ba2de925bbeb5cc73f",
+      "sha256": "e8bd45f57e1cf8d8b79ffbd0c115240164b458ccc660b1b3c6084bb3cf719fc1",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ],
@@ -2284,9 +2284,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/e1ap/gateways/e1_network_client_factory.cpp",
-      "lines": 177,
+      "lines": 180,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "dae76fdd4403dfa5b1bb45a00f3691b9ea6ffcc8276834fd99a22f028afcef55",
+      "sha256": "8545372ead1ccf0aebda7bbc097be2b4088848476b21b22d5a3782c27fdc52e8",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ],
@@ -2298,9 +2298,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/e1ap/gateways/e1_network_server_factory.cpp",
-      "lines": 174,
+      "lines": 177,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "4db955e4093ff01756501e174d766fe3918fa05999cbe7e2b278ef0f0ba68d5b",
+      "sha256": "12391256a539636715769232951e3ad50c4a59bd29cbf919ddb663f587c93e5e",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ],
