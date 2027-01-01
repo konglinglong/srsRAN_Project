@@ -1083,13 +1083,14 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 2,
       "file": "lib/du/du_high/du_high_executor_mapper.cpp",
-      "lines": 482,
+      "lines": 489,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "50c4b24fdcba63cffe3388a7a2b386c213a36e22188fe6ab72c32a79cf8f10f6",
+      "sha256": "d25e10aa38ce344926caef594c583f0c19e2bd176d9f5721c48fb2e442e62f0e",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_executor_needs_decoration",
+        "srsran_ran_zig_executor_should_decorate_strands"
       ],
       "zig_macros": [
         "SRSRAN_USE_ZIG_RAN"
@@ -1113,11 +1114,11 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/du/du_high/du_high_impl.cpp",
-      "lines": 180,
+      "lines": 181,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "187e94cf077ebb5845b4c71195aeb84be92f40d4054182b37e35447d12156197",
+      "sha256": "cd837a6e12672a0977946092f9081d81b7b2122d8a3494207e8bc1d0df1b5688",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_du_high_stop_skip"
       ],
       "zig_macros": [
         "SRSRAN_USE_ZIG_RAN"
@@ -1203,9 +1204,9 @@
       "file": "lib/du/du_high/du_manager/converters/f1ap_configuration_helpers.cpp",
       "lines": 142,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "cb6797ba480efcf906c3a749f1c1cee0e8364b3d7d05d23aa7d68b7338f2d0ac",
+      "sha256": "3604ec328417293c36a03b49da0ecdcb66ffb912cc2a3a3c29d4540f7c176fc0",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_du_duplex_is_fdd"
       ],
       "zig_macros": [
         "SRSRAN_USE_ZIG_RAN"
@@ -1217,9 +1218,9 @@
       "file": "lib/du/du_high/du_manager/converters/rlc_config_helpers.cpp",
       "lines": 98,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "cc01d4ee21dd079b5833fc1b951e69b2a3c5af287cfeeeb5b791c68822ba6eda",
+      "sha256": "0bf0498332a9467a472b6eebcd90b76f3f610aed067911740b3f447026045726",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_du_rlc_metrics_missing"
       ],
       "zig_macros": [
         "SRSRAN_USE_ZIG_RAN"
@@ -1227,13 +1228,14 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 2,
       "file": "lib/du/du_high/du_manager/converters/scheduler_configuration_helpers.cpp",
-      "lines": 157,
+      "lines": 164,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "5c02e46d1761e0b40c5f8bdff9a36f897324921dbc8b1dbd484e44a02da90c6b",
+      "sha256": "a67b1a1c7b8c5f86613ad44ad7ba534169417b062eb927d92ea85ec24db057c8",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_du_pucch_cfg_present",
+        "srsran_ran_zig_du_si_config_present"
       ],
       "zig_macros": [
         "SRSRAN_USE_ZIG_RAN"
@@ -1718,13 +1720,13 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 2,
       "file": "lib/du/du_high/o_du_high_impl.cpp",
-      "lines": 134,
+      "lines": 138,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "2ed890ae1b67d6e0d4d3ec7a065ebb772e6fbcc2abb85094cfd9b050b98cc30f",
+      "sha256": "87c99d85d8e0b6e86fca53f57e358be7e549e7ab1e3ed854f7932c831f33bc51",
       "zig_calls": [
-        "srsran_ran_zig_p7_bool_identity"
+        "srsran_ran_zig_e2_agent_present"
       ],
       "zig_macros": [
         "SRSRAN_USE_ZIG_RAN"
@@ -1732,12 +1734,13 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 0,
+      "fallback_branches": 1,
       "file": "lib/du/du_high/o_du_high_metrics_notifier_proxy.cpp",
-      "lines": 81,
+      "lines": 87,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "7a20f48b6a908f7b374eb92b103590fad20221a26c705c73ef6f56364d9c3b11",
+      "sha256": "b44ab812d576372016417dd662251dd5c8dae8ab200de5928995bf115e4adc39",
       "zig_calls": [
+        "srsran_ran_zig_metrics_notifier_use_external",
         "srsran_ran_zig_p7_anchor"
       ],
       "zig_macros": [
@@ -1934,12 +1937,13 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 0,
+      "fallback_branches": 1,
       "file": "lib/du/o_du_impl.cpp",
-      "lines": 106,
+      "lines": 111,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "0b166f170931b6de1de3efc215ce32ed9fb8839f736b6243414cc4ebc1b4affe",
+      "sha256": "152f4b4a2a803767461f0c1e6411d376458f5508cb806162f2b64cb5d3601037",
       "zig_calls": [
+        "srsran_ran_zig_metrics_collector_present",
         "srsran_ran_zig_p7_anchor"
       ],
       "zig_macros": [

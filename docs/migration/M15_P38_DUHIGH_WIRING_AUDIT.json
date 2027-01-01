@@ -1,0 +1,102 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "converter_helpers": true,
+    "du_high_impl_and_executor_helpers": true,
+    "fallback_retained": true,
+    "header_declarations": true,
+    "migrated_candidate_count": true,
+    "odu_high_and_metrics_helpers": true,
+    "root_reexports": true,
+    "zig_helpers_exported": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "b2777c97241bf2272b3215aa87185865abae35ebede09454430a481fe134ff3c",
+    "du_high_oracle_fallback": "100% tests passed, 0 tests failed out of 35",
+    "du_high_oracle_zig_on": "100% tests passed, 0 tests failed out of 35",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_test_declarations": "335/335",
+    "zmq": "three-way ping 0% loss; TCP 54.9 Mbps; crc=OK 12520 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ran.h": {
+      "lines": 1155,
+      "sha256": "8bce7f377ae981cf5a926ab5d0fe6311dd81bcd1b00098ca77757e9f90b8d4e6"
+    },
+    "lib/du/du_high/du_high_executor_mapper.cpp": {
+      "lines": 489,
+      "sha256": "d25e10aa38ce344926caef594c583f0c19e2bd176d9f5721c48fb2e442e62f0e"
+    },
+    "lib/du/du_high/du_high_impl.cpp": {
+      "lines": 181,
+      "sha256": "cd837a6e12672a0977946092f9081d81b7b2122d8a3494207e8bc1d0df1b5688"
+    },
+    "lib/du/du_high/du_manager/converters/f1ap_configuration_helpers.cpp": {
+      "lines": 142,
+      "sha256": "3604ec328417293c36a03b49da0ecdcb66ffb912cc2a3a3c29d4540f7c176fc0"
+    },
+    "lib/du/du_high/du_manager/converters/rlc_config_helpers.cpp": {
+      "lines": 98,
+      "sha256": "0bf0498332a9467a472b6eebcd90b76f3f610aed067911740b3f447026045726"
+    },
+    "lib/du/du_high/du_manager/converters/scheduler_configuration_helpers.cpp": {
+      "lines": 164,
+      "sha256": "a67b1a1c7b8c5f86613ad44ad7ba534169417b062eb927d92ea85ec24db057c8"
+    },
+    "lib/du/du_high/o_du_high_impl.cpp": {
+      "lines": 138,
+      "sha256": "87c99d85d8e0b6e86fca53f57e358be7e549e7ab1e3ed854f7932c831f33bc51"
+    },
+    "lib/du/du_high/o_du_high_metrics_notifier_proxy.cpp": {
+      "lines": 87,
+      "sha256": "b44ab812d576372016417dd662251dd5c8dae8ab200de5928995bf115e4adc39"
+    },
+    "lib/du/o_du_impl.cpp": {
+      "lines": 111,
+      "sha256": "152f4b4a2a803767461f0c1e6411d376458f5508cb806162f2b64cb5d3601037"
+    },
+    "zig/ran/ran_du.zig": {
+      "lines": 684,
+      "sha256": "18f35c3bb42417d3ee027260d5d04e69b8b6679e112e3507ce6b07833c04c9e9"
+    },
+    "zig/ran/root.zig": {
+      "lines": 497,
+      "sha256": "aab3bfbbb2abd61bdefa50824afcb01de77b9974a172b0decd371a5190d885bd"
+    },
+    "zig/tests/ran_tests.zig": {
+      "lines": 1882,
+      "sha256": "2d75148b1069ded25f0313345aed532961220d5a01c45c2fc811db14fdfcb009"
+    }
+  },
+  "helper_count": 10,
+  "helpers": [
+    "srsran_ran_zig_du_high_stop_skip",
+    "srsran_ran_zig_executor_needs_decoration",
+    "srsran_ran_zig_executor_should_decorate_strands",
+    "srsran_ran_zig_e2_agent_present",
+    "srsran_ran_zig_metrics_notifier_use_external",
+    "srsran_ran_zig_metrics_collector_present",
+    "srsran_ran_zig_du_duplex_is_fdd",
+    "srsran_ran_zig_du_rlc_metrics_missing",
+    "srsran_ran_zig_du_si_config_present",
+    "srsran_ran_zig_du_pucch_cfg_present"
+  ],
+  "migrated_candidate_count": 8,
+  "migrated_candidate_files": [
+    "lib/du/du_high/du_high_impl.cpp",
+    "lib/du/du_high/du_high_executor_mapper.cpp",
+    "lib/du/du_high/o_du_high_impl.cpp",
+    "lib/du/du_high/o_du_high_metrics_notifier_proxy.cpp",
+    "lib/du/o_du_impl.cpp",
+    "lib/du/du_high/du_manager/converters/f1ap_configuration_helpers.cpp",
+    "lib/du/du_high/du_manager/converters/rlc_config_helpers.cpp",
+    "lib/du/du_high/du_manager/converters/scheduler_configuration_helpers.cpp"
+  ],
+  "phase": "P38",
+  "schema_version": 1,
+  "scope": "M15 P38 DU-high top-level lifecycle, executor mapper decoration, O-DU wiring/metrics proxy and non-ASN.1 converter helpers",
+  "status": "completed"
+}
