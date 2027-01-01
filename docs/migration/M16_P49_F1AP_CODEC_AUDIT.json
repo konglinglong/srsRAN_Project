@@ -1,0 +1,86 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "asn1_future_replacement_policy_unchanged_12": true,
+    "audit_document_present": true,
+    "f1ap_codec_call_sites_guarded": true,
+    "f1ap_converters_no_per_codec_calls": true,
+    "f1ap_targets_enable_bridge_macro": true,
+    "f1ap_tests_cover_zig_backend": true,
+    "p48_zig_codec_bridge_and_scope_retained": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "codec_integration": {
+    "activation": "asn1::zig_codec_scope in F1AP packer/gateway codec call sites; default C++ fallback elsewhere",
+    "backend": "P48 Zig PER bit writer/reader + length determinant bridge (12 linker --wrap symbols)",
+    "f1ap_converters_scope": "f1ap_asn1_converters.cpp only builds C++ ASN.1 structs and has no bit_ref/cbit_ref codec calls",
+    "f1ap_guard_call_sites": 7,
+    "fallback_build": "ENABLE_ZIG_PROTO=OFF / direct gNB build uses no-op scope and original lib/asn1/asn1_utils.cpp",
+    "generated_bindings_rewritten": false,
+    "lib_asn1_whitelist_files_modified": 0,
+    "wrap_symbol_count": 12
+  },
+  "evidence": {
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 41",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 47",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "7edac36b9e1fc240ce0f1b265c6ecd41d8ff8459009407f2932106665e317f8a",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "340/340",
+    "zmq": "three-way ping 0% loss; TCP 50.6 Mbps; crc=OK 11888 / KO 0"
+  },
+  "files": {
+    "lib/f1ap/CMakeLists.txt": {
+      "lines": 31,
+      "sha256": "2c5adaa8e3405be6a6662224ac461bac1fab3a100266d22ecd1b541fdda6d21b"
+    },
+    "lib/f1ap/du/f1ap_asn1_converters.cpp": {
+      "lines": 106,
+      "sha256": "d90064cf71541e36b41f89943c9a313bc3b5e3f8f5b6f855dc6cc73f3e4f739b"
+    },
+    "lib/f1ap/f1ap_asn1_packer.cpp": {
+      "lines": 71,
+      "sha256": "8c7e1497e20554004abefdba81bcbcb49730d8effa97e9cdc7cb9f35118d4e95"
+    },
+    "lib/f1ap/gateways/CMakeLists.txt": {
+      "lines": 30,
+      "sha256": "f375c22c7c73c5de027837436fdb040f3c28f05fd4091bec5bf2894acf731c9a"
+    },
+    "lib/f1ap/gateways/f1c_local_connector_factory.cpp": {
+      "lines": 180,
+      "sha256": "5d8334c86cda00815729e9dd6e84b331093aca06ffebefda94477c854c0e44b2"
+    },
+    "lib/f1ap/gateways/f1c_network_client_factory.cpp": {
+      "lines": 178,
+      "sha256": "f9b4c9fc03ef0b07c8547720014a461023a392689a2db026275155379323e818"
+    },
+    "lib/f1ap/gateways/f1c_network_server_factory.cpp": {
+      "lines": 178,
+      "sha256": "13bfa45ccea7d91a06863ae7adf1635620aa24df471e008891e1a9112ef5686d"
+    },
+    "tests/unittests/asn1/CMakeLists.txt": {
+      "lines": 69,
+      "sha256": "6641efcd0d83527d5872d70d5c77ecccbc3130342aee2335a1c799237aa23edc"
+    },
+    "tests/unittests/asn1/asn1_f1ap_test.cpp": {
+      "lines": 352,
+      "sha256": "096a384f6b0d570eede29be7bcf03067cb133459d30a3ca296ee3264847be604"
+    },
+    "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
+      "lines": 360,
+      "sha256": "3ddac76141b14f580f74e0b4d99d8258f3d4ad808c68619287f35f2ad4631f2e"
+    }
+  },
+  "guard_call_sites": {
+    "lib/f1ap/f1ap_asn1_packer.cpp": 2,
+    "lib/f1ap/gateways/f1c_local_connector_factory.cpp": 1,
+    "lib/f1ap/gateways/f1c_network_client_factory.cpp": 2,
+    "lib/f1ap/gateways/f1c_network_server_factory.cpp": 2
+  },
+  "phase": "P49",
+  "schema_version": 1,
+  "scope": "M16 P49 F1AP Zig PER codec backend integration via P48 asn1::zig_codec_scope bridge",
+  "status": "completed"
+}

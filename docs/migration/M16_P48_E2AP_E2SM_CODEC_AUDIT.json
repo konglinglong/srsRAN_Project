@@ -68,8 +68,8 @@
       "sha256": "e13f3c1ed162d4ef19881f8e0a482da80ff7be7b65ea11a750ec961e61d70e0c"
     },
     "tests/unittests/asn1/CMakeLists.txt": {
-      "lines": 66,
-      "sha256": "cefa1cdfa221a14599bc37bd3651bb45f9be2a7985f58d466aff4b9335fd814f"
+      "lines": 69,
+      "sha256": "6641efcd0d83527d5872d70d5c77ecccbc3130342aee2335a1c799237aa23edc"
     },
     "tests/unittests/asn1/asn1_e2ap_test.cpp": {
       "lines": 167,
@@ -80,8 +80,8 @@
       "sha256": "53e3031a001b9cb0fec80aed999afcc6893fc588b58684c3267677a51842fd05"
     },
     "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
-      "lines": 325,
-      "sha256": "623e308e9f6cccbd5894c9f7deae8aa36ea83cdbcb1444697467cfc98a9caf5d"
+      "lines": 360,
+      "sha256": "3ddac76141b14f580f74e0b4d99d8258f3d4ad808c68619287f35f2ad4631f2e"
     },
     "zig/asn1/asn1_codec_bridge.cpp": {
       "lines": 250,

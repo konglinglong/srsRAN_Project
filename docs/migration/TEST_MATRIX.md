@@ -118,3 +118,4 @@
 - M16 P46 残余 p7 代理清理与 boundary 硬化审计（`0eb2063`），`M16_P46_P7_CLEANUP_BOUNDARY_AUDIT.json` 8/8 checks、Zig 339/339、直接 gNB `0679f41d...`、ZeroMQ 52.8 Mbps/crc=OK 12268；证据 `results_zmq/m11_p46/`。
 - M16 P47 Zig ASN.1 PER codec 选型与一致性验证框架（`c6a4e51`），`M16_P47_ASN1_CODEC_CONFORMANCE_AUDIT.json` 9 checks、Zig 340/340、直接 gNB `884ea338...`、ZeroMQ 52.0 Mbps/crc=OK 12070；证据 `results_zmq/m11_p47/`。
 - M16 P48 E2AP/E2SM Zig ASN.1 codec 后端接入（`f089425`），`M16_P48_E2AP_E2SM_CODEC_AUDIT.json` 9 checks、Zig 340/340、直接 gNB `9ef286b3...`、ZeroMQ 51.0 Mbps/crc=OK 11919；证据 `results_zmq/m11_p48/`。
+- M16 P49 F1AP Zig ASN.1 codec 路径接入（`24f0258`），`M16_P49_F1AP_CODEC_AUDIT.json` 8 checks、Zig 340/340、直接 gNB `7edac36b...`、ZeroMQ 50.6 Mbps/crc=OK 11888；证据 `results_zmq/m11_p49/`。

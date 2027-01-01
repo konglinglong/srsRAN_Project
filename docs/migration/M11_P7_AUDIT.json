@@ -2343,9 +2343,9 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/f1ap/f1ap_asn1_packer.cpp",
-      "lines": 68,
+      "lines": 71,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "2b723cf1ec5b9a8e76eff906ce7e620c59e6a3df3cbe43a8aa75cadad596115c",
+      "sha256": "8c7e1497e20554004abefdba81bcbcb49730d8effa97e9cdc7cb9f35118d4e95",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ]
@@ -2364,9 +2364,9 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/f1ap/gateways/f1c_local_connector_factory.cpp",
-      "lines": 178,
+      "lines": 180,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "cc88dcae969e88f6b9d29e1bfb2465dd77d82aaab53a85cad452a2a1b0ea42eb",
+      "sha256": "5d8334c86cda00815729e9dd6e84b331093aca06ffebefda94477c854c0e44b2",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ]
@@ -2374,9 +2374,9 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/f1ap/gateways/f1c_network_client_factory.cpp",
-      "lines": 175,
+      "lines": 178,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "3d5c5532f46378a437171c82a52f2982f0c9623ec79c509c3d258d0f755e66ae",
+      "sha256": "f9b4c9fc03ef0b07c8547720014a461023a392689a2db026275155379323e818",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ]
@@ -2384,9 +2384,9 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/f1ap/gateways/f1c_network_server_factory.cpp",
-      "lines": 175,
+      "lines": 178,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "1bd50bf51d9e703b13223097146fa1d188fa2dc46f672a99f833e30c1a7f413d",
+      "sha256": "13bfa45ccea7d91a06863ae7adf1635620aa24df471e008891e1a9112ef5686d",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ]
