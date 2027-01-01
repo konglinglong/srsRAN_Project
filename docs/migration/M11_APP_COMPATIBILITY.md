@@ -186,3 +186,5 @@
 - P41（`d67e5ed`）：E2 subscription/RC manager、NGAP connection/DL NAS/PDU release、RRC UE handlers/senders/metrics 判定迁入 `zig/ran`，Zig 338/338、oracle 124/124 双边；`M15_P41_E2_NGAP_RRC_AUDIT.json` 10/10 checks。
 
 - P42（`2e7b443`）：CU-UP executor/impl、E1AP release/connection、F1AP UE context/config、F1U connector/session 判定迁入 `zig/ran`，Zig 339/339、oracle 121/121 双边；`M15_P42_E1AP_F1AP_F1U_CUUP_AUDIT.json` 10/10 checks。
+
+- P43（`6015fce`）：M15 P43 boundary closure audit：131 候选全部对账，剩余手工真实逻辑候选 0，ASN.1 12 项未来替换保持；`M15_P43_BOUNDARY_CLOSURE_AUDIT.json` 9/9 checks。

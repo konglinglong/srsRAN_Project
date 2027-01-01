@@ -398,3 +398,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.57 M15 P42 E1AP/F1AP/F1U/CU-UP 剩余 helper 迁移（`2e7b443`）
 
 - CU-UP executor/impl、E1AP release/connection、F1AP UE context/config、F1U connector/session 判定迁入 `zig/ran`，Zig 339/339、oracle 121/121 双边；`M15_P42_E1AP_F1AP_F1U_CUUP_AUDIT.json` 10/10 checks。
+
+### 4.58 M15 P43 Boundary 收口与残余 backlog 对账（`6015fce`）
+
+- M15 P43 boundary closure audit：131 候选全部对账，剩余手工真实逻辑候选 0，ASN.1 12 项未来替换保持；`M15_P43_BOUNDARY_CLOSURE_AUDIT.json` 9/9 checks。
