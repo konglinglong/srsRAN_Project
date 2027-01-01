@@ -9,6 +9,22 @@ fn snBitsValid(sn_bits: u32) bool {
     return sn_bits == 12 or sn_bits == 18;
 }
 
+pub export fn srsran_up_zig_gtpu_demux_read_teid_required(test_mode: c_int) callconv(.c) u32 {
+    return if (test_mode == 0) 1 else 0;
+}
+
+pub export fn srsran_up_zig_gtpu_demux_effective_teid(
+    test_mode: c_int,
+    read_teid: u32,
+    test_teid: u32,
+) callconv(.c) u32 {
+    return if (test_mode != 0) test_teid else read_teid;
+}
+
+pub export fn srsran_up_zig_gtpu_demux_drop_warning(queue_full: c_int, warn_on_drop: c_int) callconv(.c) u32 {
+    return if (queue_full != 0 and warn_on_drop != 0) 1 else 0;
+}
+
 pub export fn srsran_up_zig_pdcp_sn_size_valid(sn_bits: u32) callconv(.c) u32 {
     return if (snBitsValid(sn_bits)) 1 else 0;
 }

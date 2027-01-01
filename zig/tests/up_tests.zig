@@ -380,3 +380,13 @@ test "M11 P4 UP PDCP/RLC helpers" {
     try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_rlc_am_status_needed(0, 0));
     try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_rlc_am_status_needed(0, 1));
 }
+
+test "M13 P23 GTP-U demux effective TEID helpers" {
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_gtpu_demux_read_teid_required(0));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_demux_read_teid_required(1));
+    try std.testing.expectEqual(@as(u32, 0x1234), up.srsran_up_zig_gtpu_demux_effective_teid(0, 0x1234, 0x5678));
+    try std.testing.expectEqual(@as(u32, 0x5678), up.srsran_up_zig_gtpu_demux_effective_teid(1, 0x1234, 0x5678));
+    try std.testing.expectEqual(@as(u32, 1), up.srsran_up_zig_gtpu_demux_drop_warning(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_demux_drop_warning(1, 0));
+    try std.testing.expectEqual(@as(u32, 0), up.srsran_up_zig_gtpu_demux_drop_warning(0, 1));
+}

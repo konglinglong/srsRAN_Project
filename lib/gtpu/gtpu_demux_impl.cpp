@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
 #include "gtpu_pdu.h"
 #include <sys/socket.h>
 
@@ -95,7 +98,11 @@ void gtpu_demux_impl::handle_pdu(byte_buffer pdu, const sockaddr_storage& src_ad
   }
 
   uint32_t read_teid = 0;
+#ifdef SRSRAN_USE_ZIG_UP
+  if (srsran_up_zig_gtpu_demux_read_teid_required(cfg.test_mode ? 1 : 0) != 0) {
+#else
   if (not cfg.test_mode) {
+#endif
     if (not gtpu_read_teid(read_teid, pdu, logger)) {
       logger.error("Failed to read TEID from GTP-U PDU. pdu_len={}", pdu.length());
       return;
@@ -104,11 +111,17 @@ void gtpu_demux_impl::handle_pdu(byte_buffer pdu, const sockaddr_storage& src_ad
 
   std::lock_guard<std::mutex> guard(map_mutex);
 
+#ifdef SRSRAN_USE_ZIG_UP
+  gtpu_teid_t teid{0U};
+  teid = gtpu_teid_t{srsran_up_zig_gtpu_demux_effective_teid(
+      cfg.test_mode ? 1 : 0, read_teid, test_teid.value())};
+#else
   gtpu_teid_t teid{read_teid};
 
   if (cfg.test_mode) {
     teid = test_teid;
   }
+#endif
 
   auto it = teid_to_tunnel.find(teid);
   if (it == teid_to_tunnel.end()) {
@@ -116,10 +129,14 @@ void gtpu_demux_impl::handle_pdu(byte_buffer pdu, const sockaddr_storage& src_ad
     return;
   }
   if (not it->second.batched_queue.try_push(gtpu_demux_pdu_ctx_t{std::move(pdu), src_addr})) {
-    if (not cfg.warn_on_drop) {
-      logger.info("Dropped GTP-U PDU, queue is full. teid={}", teid);
-    } else {
+#ifdef SRSRAN_USE_ZIG_UP
+    if (srsran_up_zig_gtpu_demux_drop_warning(1, cfg.warn_on_drop ? 1 : 0) != 0) {
+#else
+    if (cfg.warn_on_drop) {
+#endif
       logger.warning("Dropped GTP-U PDU, queue is full. teid={}", teid);
+    } else {
+      logger.info("Dropped GTP-U PDU, queue is full. teid={}", teid);
     }
   }
 }

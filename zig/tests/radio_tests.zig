@@ -231,3 +231,13 @@ test "M10 radio UHD validator" {
         try std.testing.expectEqual(@as(i32, 9), radio.srsran_radio_zig_validate_uhd(&bad_cfg, &result));
     }
 }
+
+test "M13 P23 ZMQ socket validation and timestamp helpers" {
+    try std.testing.expectEqual(@as(u32, 1), radio.srsran_radio_zig_zmq_socket_type_valid(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), radio.srsran_radio_zig_zmq_socket_type_valid(1, 3));
+    try std.testing.expectEqual(@as(u32, 1), radio.srsran_radio_zig_zmq_tx_needs_align(5, 10));
+    try std.testing.expectEqual(@as(u32, 0), radio.srsran_radio_zig_zmq_tx_needs_align(10, 10));
+    try std.testing.expectEqual(@as(u32, 1), radio.srsran_radio_zig_zmq_tx_late(11, 10));
+    try std.testing.expectEqual(@as(u32, 0), radio.srsran_radio_zig_zmq_tx_late(10, 10));
+    try std.testing.expectEqual(@as(u64, 25), radio.srsran_radio_zig_zmq_timestamp_add(10, 15));
+}

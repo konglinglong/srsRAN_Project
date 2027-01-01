@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_RADIO
+#include "srsran/zig/radio.h"
+#endif
 #include "srsran/srsvec/conversion.h"
 
 using namespace srsran;
@@ -93,7 +96,11 @@ baseband_gateway_receiver::metadata radio_zmq_rx_stream::receive(baseband_gatewa
   baseband_gateway_receiver::metadata ret = {.ts = get_sample_count()};
 
   // Calculate transmit timestamp that has already expired.
+#ifdef SRSRAN_USE_ZIG_RADIO
+  uint64_t passed_timestamp = srsran_radio_zig_zmq_timestamp_add(ret.ts, data.get_nof_samples());
+#else
   uint64_t passed_timestamp = ret.ts + data.get_nof_samples();
+#endif
 
   // Align all transmit timestamps.
   tx_align.align(passed_timestamp, RECEIVE_TS_ALIGN_TIMEOUT);
@@ -106,7 +113,11 @@ baseband_gateway_receiver::metadata radio_zmq_rx_stream::receive(baseband_gatewa
   }
 
   // Increment the number of samples.
+#ifdef SRSRAN_USE_ZIG_RADIO
+  sample_count = srsran_radio_zig_zmq_timestamp_add(sample_count, data.get_nof_samples());
+#else
   sample_count += data.get_nof_samples();
+#endif
 
   return ret;
 }

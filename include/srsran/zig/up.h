@@ -163,6 +163,11 @@ uint32_t srsran_up_zig_gtpu_encode_ie_private_extension(uint16_t extension_ident
                                                         size_t         value_len,
                                                         uint8_t*       out,
                                                         size_t         out_cap);
+/* M13 P23 GTP-U demux effective TEID and drop-warning helpers. */
+uint32_t srsran_up_zig_gtpu_demux_read_teid_required(int test_mode);
+uint32_t srsran_up_zig_gtpu_demux_effective_teid(int test_mode, uint32_t read_teid, uint32_t test_teid);
+uint32_t srsran_up_zig_gtpu_demux_drop_warning(int queue_full, int warn_on_drop);
+
 uint32_t srsran_up_zig_gtpu_read_teid(const uint8_t* bytes, size_t len, uint32_t* out_teid);
 
 typedef struct {

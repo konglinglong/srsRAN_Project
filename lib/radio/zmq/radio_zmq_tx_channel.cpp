@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_RADIO
+#include "srsran/zig/radio.h"
+#endif
 #include "srsran/support/synchronization/sync_event.h"
 
 using namespace srsran;
@@ -48,8 +51,8 @@ radio_zmq_tx_channel::radio_zmq_tx_channel(void*                      zmq_contex
   logger.set_level(config.log_level);
 
   // Validate the socket type.
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((VALID_SOCKET_TYPES.count(config.socket_type) == 0) ? 1 : 0)) != 0) {
+#ifdef SRSRAN_USE_ZIG_RADIO
+  if (srsran_radio_zig_zmq_socket_type_valid(config.socket_type, ZMQ_REP) == 0) {
 #else
   if (VALID_SOCKET_TYPES.count(config.socket_type) == 0) {
 #endif
@@ -274,10 +277,16 @@ bool radio_zmq_tx_channel::align(uint64_t timestamp, std::chrono::milliseconds t
   unsigned count = 0;
 
   // Early return if alignment is unnecessary.
+#ifdef SRSRAN_USE_ZIG_RADIO
+  if (srsran_radio_zig_zmq_tx_needs_align(sample_count, timestamp) == 0) {
+    return srsran_radio_zig_zmq_tx_late(sample_count, timestamp) != 0;
+  }
+#else
   if (sample_count >= timestamp) {
     // Return true if the timestamp is in the past.
     return sample_count > timestamp;
   }
+#endif
 
   // Protect concurrent alignment and transmit.
   std::unique_lock<std::mutex> lock(transmit_alignment_mutex);
@@ -288,7 +297,11 @@ bool radio_zmq_tx_channel::align(uint64_t timestamp, std::chrono::milliseconds t
     bool is_not_timeout =
         transmit_alignment_cvar.wait_for(lock, timeout, [this, timestamp]() { return sample_count >= timestamp; });
     if (is_not_timeout) {
+#ifdef SRSRAN_USE_ZIG_RADIO
+      return srsran_radio_zig_zmq_tx_late(sample_count, timestamp) != 0;
+#else
       return sample_count > timestamp;
+#endif
     }
     logger.debug("Transmit timed out. Enabling transmit zeros.");
     is_tx_enabled = false;

@@ -63,6 +63,12 @@ int32_t srsran_radio_zig_validate_zmq(const srsran_radio_zig_config* config,
 int32_t srsran_radio_zig_validate_uhd(const srsran_radio_zig_config* config,
                                       srsran_radio_zig_result*       result);
 
+/* M13 P23 ZMQ channel validation and timestamp helpers. */
+uint32_t srsran_radio_zig_zmq_socket_type_valid(int32_t actual, int32_t expected);
+uint32_t srsran_radio_zig_zmq_tx_needs_align(uint64_t sample_count, uint64_t timestamp);
+uint32_t srsran_radio_zig_zmq_tx_late(uint64_t sample_count, uint64_t timestamp);
+uint64_t srsran_radio_zig_zmq_timestamp_add(uint64_t base, uint64_t increment);
+
 #ifdef __cplusplus
 }
 #endif

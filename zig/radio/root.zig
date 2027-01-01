@@ -38,6 +38,22 @@ pub const ValidationResult = extern struct {
     args_len: u32,
 };
 
+pub export fn srsran_radio_zig_zmq_socket_type_valid(actual: i32, expected: i32) callconv(.c) u32 {
+    return if (actual == expected) 1 else 0;
+}
+
+pub export fn srsran_radio_zig_zmq_tx_needs_align(sample_count: u64, timestamp: u64) callconv(.c) u32 {
+    return if (sample_count < timestamp) 1 else 0;
+}
+
+pub export fn srsran_radio_zig_zmq_tx_late(sample_count: u64, timestamp: u64) callconv(.c) u32 {
+    return if (sample_count > timestamp) 1 else 0;
+}
+
+pub export fn srsran_radio_zig_zmq_timestamp_add(base: u64, increment: u64) callconv(.c) u64 {
+    return base +% increment;
+}
+
 fn isNormalF64(x: f64) bool {
     return std.math.isFinite(x) and x != 0 and @abs(x) >= 0x1p-1022;
 }

@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_RADIO
+#include "srsran/zig/radio.h"
+#endif
 #include "srsran/srsvec/zero.h"
 #include "srsran/support/synchronization/sync_event.h"
 
@@ -49,8 +52,8 @@ radio_zmq_rx_channel::radio_zmq_rx_channel(void*                      zmq_contex
   logger.set_level(config.log_level);
 
   // Validate the socket type.
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((VALID_SOCKET_TYPES.count(config.socket_type) == 0) ? 1 : 0)) != 0) {
+#ifdef SRSRAN_USE_ZIG_RADIO
+  if (srsran_radio_zig_zmq_socket_type_valid(config.socket_type, ZMQ_REQ) == 0) {
 #else
   if (VALID_SOCKET_TYPES.count(config.socket_type) == 0) {
 #endif
