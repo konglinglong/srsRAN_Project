@@ -912,6 +912,22 @@ uint32_t srsran_proto_zig_cu_cp_pdu_session_release_response_action(int success)
 /* NGAP paging identity support action: 0 supported 5G-S-TMSI, 1 unsupported type. */
 uint32_t srsran_proto_zig_ngap_paging_id_supported_action(int is_five_g_s_tmsi);
 
+/* M14 P30 E2SM-KPM/RC/CCC validation and aggregation helpers. */
+uint32_t srsran_proto_zig_e2sm_kpm_granul_period_valid(uint64_t granul_period);
+uint32_t srsran_proto_zig_e2sm_kpm_action_style_supported(uint32_t style);
+uint32_t srsran_proto_zig_e2sm_rc_prb_quota_param_action(uint64_t param_id);
+uint32_t srsran_proto_zig_e2sm_rc_prb_quota_validate(uint32_t nof_policies,
+                                                     uint32_t missing_members,
+                                                     uint32_t missing_min,
+                                                     uint32_t missing_max,
+                                                     uint32_t missing_dedicated);
+uint32_t srsran_proto_zig_e2sm_rc_prb_quota_result_success(int harq_processes_ok, int max_prb_ok, int min_prb_ok);
+uint32_t srsran_proto_zig_e2sm_rc_style_255_style_supported(uint32_t style_type);
+uint32_t srsran_proto_zig_e2sm_rc_aggregate_success(int current, int next);
+uint32_t srsran_proto_zig_e2sm_ccc_control_style_valid(uint32_t style_id);
+uint32_t srsran_proto_zig_e2sm_ccc_cell_supported(int is_nr_cgi, uint64_t nr_cell_id);
+uint32_t srsran_proto_zig_e2sm_ccc_rrm_res_type_supported(uint32_t res_type);
+
 #ifdef __cplusplus
 }
 #endif

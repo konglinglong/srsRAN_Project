@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "e2sm_rc_control_action_du_executor.h"
 #include <algorithm>
 
@@ -221,7 +224,11 @@ bool e2sm_rc_control_service_style_255::control_request_supported(const e2sm_ric
   }
 
   for (auto& style : ctrl_msg_f2.ric_ctrl_style_list) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+    if (srsran_proto_zig_e2sm_rc_style_255_style_supported(style.indicated_ctrl_style_type) == 0) {
+#else
     if (style.indicated_ctrl_style_type > 10) {
+#endif
       return false;
     }
 
@@ -284,7 +291,13 @@ e2sm_rc_control_service_style_255::execute_control_request(const e2sm_ric_contro
     for (; i < tasks.size(); i++) {
       CORO_AWAIT_VALUE(task_response, tasks[i]);
       // Aggregate RIC control action response.
+#ifdef SRSRAN_USE_ZIG_PROTO
+      aggregated_response.success =
+          srsran_proto_zig_e2sm_rc_aggregate_success(aggregated_response.success ? 1 : 0,
+                                                     task_response.success ? 1 : 0) != 0;
+#else
       aggregated_response.success &= task_response.success;
+#endif
     }
     CORO_RETURN(aggregated_response);
   });

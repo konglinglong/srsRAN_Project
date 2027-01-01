@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "srsran/f1ap/du/f1ap_du.h"
 #include "srsran/support/format/fmt_to_c_str.h"
 #include <future>
@@ -113,19 +116,40 @@ void e2sm_rc_control_action_2_6_du_executor::parse_action_ran_parameter_value(
     srs_du::du_mac_sched_control_config& ctrl_cfg)
 {
   // TODO: validate types.
-#ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ran_param_id == 1 or ran_param_id == 3 or ran_param_id == 5 or ran_param_id == 8) ? 1 : 0)) != 0) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  const uint32_t param_action = srsran_proto_zig_e2sm_rc_prb_quota_param_action(ran_param_id);
 #else
+  uint32_t param_action = 9;
   if (ran_param_id == 1 or ran_param_id == 3 or ran_param_id == 5 or ran_param_id == 8) {
-#endif
-    // No need to parse.
+    param_action = 0;
   } else if (ran_param_id == 2) {
+    param_action = 1;
+  } else if (ran_param_id == 6) {
+    param_action = 2;
+  } else if (ran_param_id == 7) {
+    param_action = 3;
+  } else if (param_action == 4) {
+    param_action = 4;
+  } else if (param_action == 5) {
+    param_action = 5;
+  } else if (param_action == 6) {
+    param_action = 6;
+  } else if (param_action == 7) {
+    param_action = 7;
+  } else if (param_action == 8) {
+    param_action = 8;
+  }
+#endif
+
+  if (param_action == 0) {
+    // No need to parse.
+  } else if (param_action == 1) {
     // RRM Policy Ratio Group.
     ctrl_cfg.rrm_policy_ratio_list.emplace_back();
-  } else if (ran_param_id == 6) {
+  } else if (param_action == 2) {
     // RRM Policy Member List.
     ctrl_cfg.rrm_policy_ratio_list.back().policy_members_list.emplace_back();
-  } else if (ran_param_id == 7) {
+  } else if (param_action == 3) {
     // PLMN Identity.
     if (ran_param.ran_p_choice_elem_false().ran_param_value.value_oct_s().size() != 3) {
       logger.info("E2SM-RC Slice-level PRB quota Control Request: PLMN (param_id={}) encoded not correctly.",
@@ -181,6 +205,33 @@ async_task<e2sm_ric_control_response>
 e2sm_rc_control_action_2_6_du_executor::execute_ric_control_action(const e2sm_ric_control_request& req)
 {
   srs_du::du_mac_sched_control_config ctrl_config = convert_to_du_config_request(req);
+#ifdef SRSRAN_USE_ZIG_PROTO
+  uint32_t missing_members     = 0;
+  uint32_t missing_min         = 0;
+  uint32_t missing_max         = 0;
+  uint32_t missing_dedicated   = 0;
+  for (const auto& policy : ctrl_config.rrm_policy_ratio_list) {
+    if (policy.policy_members_list.empty()) {
+      ++missing_members;
+    }
+    if (!policy.minimum_ratio.has_value()) {
+      ++missing_min;
+    }
+    if (!policy.maximum_ratio.has_value()) {
+      ++missing_max;
+    }
+    if (!policy.dedicated_ratio.has_value()) {
+      ++missing_dedicated;
+    }
+  }
+  if (srsran_proto_zig_e2sm_rc_prb_quota_validate(static_cast<uint32_t>(ctrl_config.rrm_policy_ratio_list.size()),
+                                                  missing_members,
+                                                  missing_min,
+                                                  missing_max,
+                                                  missing_dedicated) != 0) {
+    return return_ctrl_failure(req);
+  }
+#else
   // If empty request, return failure.
   if (ctrl_config.rrm_policy_ratio_list.empty()) {
     return return_ctrl_failure(req);
@@ -203,6 +254,7 @@ e2sm_rc_control_action_2_6_du_executor::execute_ric_control_action(const e2sm_ri
       return return_ctrl_failure(req);
     }
   }
+#endif
 
   // Log received control request.
   fmt::memory_buffer log_buffer;
@@ -286,8 +338,15 @@ e2sm_ric_control_response e2sm_rc_control_action_2_6_du_executor::convert_to_e2s
     const srs_du::du_mac_sched_control_config_response& du_response_)
 {
   e2sm_ric_control_response e2sm_response;
+#ifdef SRSRAN_USE_ZIG_PROTO
+  e2sm_response.success = srsran_proto_zig_e2sm_rc_prb_quota_result_success(
+                              du_response_.harq_processes_result ? 1 : 0,
+                              du_response_.max_prb_alloc_result ? 1 : 0,
+                              du_response_.min_prb_alloc_result ? 1 : 0) != 0;
+#else
   e2sm_response.success =
       du_response_.harq_processes_result and du_response_.max_prb_alloc_result and du_response_.min_prb_alloc_result;
+#endif
 
   // Always fill outcome here, it will be decided later whether it should be included in the e2 response.
   e2sm_response.ric_ctrl_outcome_present = false;

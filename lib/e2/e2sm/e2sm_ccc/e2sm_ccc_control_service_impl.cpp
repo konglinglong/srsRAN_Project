@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "e2sm_ccc_control_action_du_executor.h"
 
 using namespace asn1::e2ap;
@@ -79,6 +82,14 @@ bool e2sm_ccc_control_service_style_2::control_request_supported(const e2sm_ric_
 
   const auto& cell_ctrl_list = ctrl_msg.ctrl_msg_format.ctrl_msg_format2().list_of_cells_ctrl;
   for (auto const& cell_ctrl : cell_ctrl_list) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+    // Check if requested cells are present.
+    const bool     is_nr_cgi = cell_ctrl.cell_global_id.type() == cell_global_id_c::types::nr_cgi;
+    const uint64_t nr_cell_id = is_nr_cgi ? cell_ctrl.cell_global_id.nr_cgi().nr_cell_id.to_number() : 0;
+    if (srsran_proto_zig_e2sm_ccc_cell_supported(is_nr_cgi ? 1 : 0, nr_cell_id) == 0) {
+      return false;
+    }
+#else
     // Check if requested cells are present.
     if (cell_ctrl.cell_global_id.type() != cell_global_id_c::types::nr_cgi) {
       return false;
@@ -89,6 +100,7 @@ bool e2sm_ccc_control_service_style_2::control_request_supported(const e2sm_ric_
     if (nr_cgi.nr_cell_id.to_number() == 0) {
       return false;
     }
+#endif
 
     // Check if requested RAN control structures are present.
     for (auto const& cfg_struct : cell_ctrl.list_of_cfg_structures) {

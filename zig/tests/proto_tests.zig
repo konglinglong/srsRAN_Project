@@ -1130,3 +1130,48 @@ test "M13 P24 security NIA2 subkey/padding and engine kind helpers" {
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_security_ciphering_engine_kind(1, 0));
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_security_ciphering_engine_kind(0, 1));
 }
+
+test "M14 P30 E2SM KPM/RC/CCC validation helpers" {
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_kpm_granul_period_valid(1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_kpm_granul_period_valid(1000));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_granul_period_valid(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_kpm_action_style_supported(1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_kpm_action_style_supported(5));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_action_style_supported(0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_kpm_action_style_supported(6));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_rc_prb_quota_param_action(1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_rc_prb_quota_param_action(8));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_rc_prb_quota_param_action(2));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e2sm_rc_prb_quota_param_action(6));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e2sm_rc_prb_quota_param_action(7));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_e2sm_rc_prb_quota_param_action(9));
+    try std.testing.expectEqual(@as(u32, 5), proto.srsran_proto_zig_e2sm_rc_prb_quota_param_action(10));
+    try std.testing.expectEqual(@as(u32, 6), proto.srsran_proto_zig_e2sm_rc_prb_quota_param_action(11));
+    try std.testing.expectEqual(@as(u32, 7), proto.srsran_proto_zig_e2sm_rc_prb_quota_param_action(12));
+    try std.testing.expectEqual(@as(u32, 8), proto.srsran_proto_zig_e2sm_rc_prb_quota_param_action(13));
+    try std.testing.expectEqual(@as(u32, 9), proto.srsran_proto_zig_e2sm_rc_prb_quota_param_action(4));
+    try std.testing.expectEqual(@as(u32, 9), proto.srsran_proto_zig_e2sm_rc_prb_quota_param_action(14));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_rc_prb_quota_validate(0, 0, 0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 2), proto.srsran_proto_zig_e2sm_rc_prb_quota_validate(2, 1, 0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 3), proto.srsran_proto_zig_e2sm_rc_prb_quota_validate(2, 0, 1, 0, 0));
+    try std.testing.expectEqual(@as(u32, 4), proto.srsran_proto_zig_e2sm_rc_prb_quota_validate(2, 0, 0, 1, 0));
+    try std.testing.expectEqual(@as(u32, 5), proto.srsran_proto_zig_e2sm_rc_prb_quota_validate(2, 0, 0, 0, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_rc_prb_quota_validate(2, 0, 0, 0, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_rc_prb_quota_result_success(1, 1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_rc_prb_quota_result_success(1, 0, 1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_rc_style_255_style_supported(10));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_rc_style_255_style_supported(11));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_rc_aggregate_success(1, 1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_rc_aggregate_success(1, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_ccc_control_style_valid(1));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_ccc_control_style_valid(2));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_ccc_control_style_valid(0));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_ccc_control_style_valid(3));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_ccc_cell_supported(1, 123));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_ccc_cell_supported(0, 123));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_ccc_cell_supported(1, 0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_ccc_rrm_res_type_supported(0));
+    try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_e2sm_ccc_rrm_res_type_supported(1));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_ccc_rrm_res_type_supported(2));
+    try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_e2sm_ccc_rrm_res_type_supported(3));
+}

@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "srsran/support/format/fmt_to_c_str.h"
 
 using namespace asn1::e2ap;
@@ -276,7 +279,11 @@ bool e2sm_ccc_control_o_rrm_policy_ratio_executor::ric_control_action_supported(
     return false;
   }
   const auto& rrm_cfg = ran_cfg_struct.new_values_of_attributes.ran_cfg_structure.o_rrm_policy_ratio();
+#ifdef SRSRAN_USE_ZIG_PROTO
+  return srsran_proto_zig_e2sm_ccc_rrm_res_type_supported(static_cast<uint32_t>(rrm_cfg.res_type.value)) != 0;
+#else
   return !(rrm_cfg.res_type.value != res_type_opts::prb_dl and rrm_cfg.res_type.value != res_type_opts::prb_ul);
+#endif
 }
 
 async_task<e2sm_ric_control_response>
@@ -285,6 +292,33 @@ e2sm_ccc_control_o_rrm_policy_ratio_executor::execute_ric_control_action(const e
   srs_du::du_param_config_request du_ctrl_config_req = convert_to_du_config_request(req);
 
   for (const auto& cell_cfg : du_ctrl_config_req.cells) {
+#ifdef SRSRAN_USE_ZIG_PROTO
+    uint32_t missing_members   = 0;
+    uint32_t missing_min       = 0;
+    uint32_t missing_max       = 0;
+    uint32_t missing_dedicated = 0;
+    for (const auto& policy : cell_cfg.rrm_policy_ratio_list) {
+      if (policy.policy_members_list.empty()) {
+        ++missing_members;
+      }
+      if (!policy.minimum_ratio.has_value()) {
+        ++missing_min;
+      }
+      if (!policy.maximum_ratio.has_value()) {
+        ++missing_max;
+      }
+      if (!policy.dedicated_ratio.has_value()) {
+        ++missing_dedicated;
+      }
+    }
+    if (srsran_proto_zig_e2sm_rc_prb_quota_validate(static_cast<uint32_t>(cell_cfg.rrm_policy_ratio_list.size()),
+                                                    missing_members,
+                                                    missing_min,
+                                                    missing_max,
+                                                    missing_dedicated) != 0) {
+      return return_ctrl_failure(req);
+    }
+#else
     // If empty request, return failure.
     if (cell_cfg.rrm_policy_ratio_list.empty()) {
       return return_ctrl_failure(req);
@@ -307,6 +341,7 @@ e2sm_ccc_control_o_rrm_policy_ratio_executor::execute_ric_control_action(const e
         return return_ctrl_failure(req);
       }
     }
+#endif
   }
   // Log received control request.
   log_du_config_request(logger, du_ctrl_config_req);

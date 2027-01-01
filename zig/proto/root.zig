@@ -2337,6 +2337,73 @@ pub export fn srsran_proto_zig_e2sm_kpm_bytes_to_kbits(bytes: u64) callconv(.c) 
     return @intCast((bytes * 8) / 1000);
 }
 
+pub export fn srsran_proto_zig_e2sm_kpm_granul_period_valid(granul_period: u64) callconv(.c) u32 {
+    return if (granul_period != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_e2sm_kpm_action_style_supported(style: u32) callconv(.c) u32 {
+    return if (style >= 1 and style <= 5) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_e2sm_rc_prb_quota_param_action(param_id: u64) callconv(.c) u32 {
+    return switch (param_id) {
+        1, 3, 5, 8 => 0,
+        2 => 1,
+        6 => 2,
+        7 => 3,
+        9 => 4,
+        10 => 5,
+        11 => 6,
+        12 => 7,
+        13 => 8,
+        else => 9,
+    };
+}
+
+pub export fn srsran_proto_zig_e2sm_rc_prb_quota_validate(
+    nof_policies: u32,
+    missing_members: u32,
+    missing_min: u32,
+    missing_max: u32,
+    missing_dedicated: u32,
+) callconv(.c) u32 {
+    if (nof_policies == 0) return 1;
+    if (missing_members != 0) return 2;
+    if (missing_min != 0) return 3;
+    if (missing_max != 0) return 4;
+    if (missing_dedicated != 0) return 5;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_e2sm_rc_prb_quota_result_success(
+    harq_processes_ok: c_int,
+    max_prb_ok: c_int,
+    min_prb_ok: c_int,
+) callconv(.c) u32 {
+    return if (harq_processes_ok != 0 and max_prb_ok != 0 and min_prb_ok != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_e2sm_rc_style_255_style_supported(style_type: u32) callconv(.c) u32 {
+    return if (style_type <= 10) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_e2sm_rc_aggregate_success(current: c_int, next: c_int) callconv(.c) u32 {
+    return if (current != 0 and next != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_e2sm_ccc_control_style_valid(style_id: u32) callconv(.c) u32 {
+    return if (style_id >= 1 and style_id <= 2) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_e2sm_ccc_cell_supported(is_nr_cgi: c_int, nr_cell_id: u64) callconv(.c) u32 {
+    if (is_nr_cgi == 0) return 0;
+    return if (nr_cell_id != 0) 1 else 0;
+}
+
+pub export fn srsran_proto_zig_e2sm_ccc_rrm_res_type_supported(res_type: u32) callconv(.c) u32 {
+    return if (res_type == 0 or res_type == 1) 1 else 0;
+}
+
 pub export fn srsran_proto_zig_e2sm_kpm_clear_rlc_metrics_action(elapsed_ms: i64) callconv(.c) u32 {
     return if (elapsed_ms > 1000) 1 else 0;
 }

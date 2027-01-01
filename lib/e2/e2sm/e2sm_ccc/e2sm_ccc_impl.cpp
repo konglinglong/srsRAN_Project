@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "srsran/asn1/asn1_utils.h"
 #include "srsran/asn1/e2sm/e2sm_ccc.h"
 #include "srsran/e2/e2sm/e2sm.h"
@@ -65,7 +68,11 @@ bool e2sm_ccc_impl::add_e2sm_control_service(std::unique_ptr<e2sm_control_servic
     return false;
   }
   // Only 2 control service styles are defined.
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_e2sm_ccc_control_style_valid(control_service->get_style_type()) == 0) {
+#else
   if (control_service->get_style_type() == 0 or control_service->get_style_type() > 2) {
+#endif
     return false;
   }
   control_services.emplace(control_service->get_style_type(), std::move(control_service));

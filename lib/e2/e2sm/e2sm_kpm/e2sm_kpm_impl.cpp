@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "e2sm_kpm_report_service_impl.h"
 #include "srsran/asn1/asn1_utils.h"
 
@@ -57,6 +60,16 @@ bool e2sm_kpm_impl::action_supported(const asn1::e2ap::ric_action_to_be_setup_it
       "Admitting action {} (type {})", ric_action.ric_action_id, fmt::underlying(ric_action.ric_action_type.value));
   e2sm_kpm_action_definition_s& e2sm_kpm_action_def =
       std::get<e2sm_kpm_action_definition_s>(action_def.action_definition);
+
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_e2sm_kpm_action_style_supported(e2sm_kpm_action_def.ric_style_type) == 0) {
+    logger.info("Unknown RIC style type %i -> do not admit action %i (type %i)",
+                e2sm_kpm_action_def.ric_style_type,
+                ric_action.ric_action_id,
+                fmt::underlying(ric_action.ric_action_type.value));
+    return false;
+  }
+#endif
 
   switch (e2sm_kpm_action_def.ric_style_type) {
     case 1:
@@ -115,7 +128,11 @@ bool e2sm_kpm_impl::process_action_definition_format1(
   uint64_t         granul_period  = action_definition.granul_period;
   meas_info_list_l meas_info_list = action_definition.meas_info_list;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_e2sm_kpm_granul_period_valid(granul_period) == 0) {
+#else
   if (granul_period == 0) {
+#endif
     logger.debug("Action granularity period of %i is not supported -> do not admitted action\n", granul_period);
     return false;
   }
@@ -163,7 +180,11 @@ bool e2sm_kpm_impl::process_action_definition_format3(const e2sm_kpm_action_defi
   bool     cell_scope    = action_definition.cell_global_id_present;
   uint64_t granul_period = action_definition.granul_period;
 
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_e2sm_kpm_granul_period_valid(granul_period) == 0) {
+#else
   if (granul_period == 0) {
+#endif
     logger.debug("Action granularity period of %i is not supported -> do not admitted action\n", granul_period);
     return false;
   }
@@ -247,6 +268,12 @@ e2sm_kpm_impl::get_e2sm_report_service(const srsran::byte_buffer& action_definit
   e2sm_kpm_action_definition_s& e2sm_kpm_action_def =
       std::get<e2sm_kpm_action_definition_s>(action_def.action_definition);
   uint32_t ric_style_type = e2sm_kpm_action_def.ric_style_type;
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_e2sm_kpm_action_style_supported(ric_style_type) == 0) {
+    logger.info("Unknown RIC style type %i", ric_style_type);
+    return nullptr;
+  }
+#endif
   switch (ric_style_type) {
     case 1:
       return std::make_unique<e2sm_kpm_report_service_style1>(std::move(e2sm_kpm_action_def), du_meas_provider);
