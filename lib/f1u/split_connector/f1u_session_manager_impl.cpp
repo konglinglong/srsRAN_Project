@@ -47,7 +47,8 @@ gtpu_tnl_pdu_session& f1u_session_manager_impl::get_next_f1u_gateway(s_nssai_t s
   // Try to select S-NSSAI/5QI specific session.
   auto s_nssai_it = f1u_sessions.session_maps.find(s_nssai);
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((s_nssai_it != f1u_sessions.session_maps.end()) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_map_entry_missing(
+          s_nssai_it != f1u_sessions.session_maps.end() ? 1 : 0) == 0) {
 #else
   if (s_nssai_it != f1u_sessions.session_maps.end()) {
 #endif

@@ -34,7 +34,7 @@ expected<std::string> f1u_split_gateway_du_bearer::get_bind_address() const
 {
   std::string ip_address;
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not udp_session.get_bind_address(ip_address)) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_flag_false(udp_session.get_bind_address(ip_address) ? 1 : 0) != 0) {
 #else
   if (not udp_session.get_bind_address(ip_address)) {
 #endif

@@ -75,7 +75,7 @@ void bearer_context_release_procedure::send_bearer_context_release_command()
 void bearer_context_release_procedure::handle_bearer_context_release_complete()
 {
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((transaction_sink.successful()) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_flag_true(transaction_sink.successful() ? 1 : 0) != 0) {
 #else
   if (transaction_sink.successful()) {
 #endif

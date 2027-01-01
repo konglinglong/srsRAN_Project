@@ -66,7 +66,7 @@ e1ap_cu_up_connection_handler::~e1ap_cu_up_connection_handler()
 {
   // Check whether the N2 TNL association was previously shutdown as part of the E1 Removal procedure.
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((is_connected()) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_flag_true(is_connected() ? 1 : 0) != 0) {
 #else
   if (is_connected()) {
 #endif
@@ -83,7 +83,11 @@ e1ap_message_notifier* e1ap_cu_up_connection_handler::connect_to_cu_cp()
 
   e1ap_notifier = e1_client_handler.handle_cu_up_connection_request(
       std::make_unique<e1ap_rx_pdu_adapter>(e1ap_pdu_handler, [this]() { handle_connection_loss(); }));
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_proto_ptr_missing(e1ap_notifier != nullptr ? 1 : 0) != 0) {
+#else
   if (e1ap_notifier == nullptr) {
+#endif
     return nullptr;
   }
 
@@ -112,7 +116,11 @@ void e1ap_cu_up_connection_handler::handle_connection_loss_impl()
   connected_flag = false;
 
   // In case of unexpected E1 connection loss, the Tx path is still up.
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_proto_ptr_present(e1ap_notifier != nullptr ? 1 : 0) != 0) {
+#else
   if (e1ap_notifier != nullptr) {
+#endif
     // Disconnect Tx path.
     e1ap_notifier.reset();
 

@@ -666,6 +666,14 @@ pub export fn srsran_ran_zig_proto_ran_function_usable(present: c_int, definitio
     return if (present != 0 and definition_size != 0) 1 else 0;
 }
 
+pub export fn srsran_ran_zig_proto_ptr_present(present: c_int) callconv(.c) u32 {
+    return if (present != 0) 1 else 0;
+}
+
+pub export fn srsran_ran_zig_proto_srb0_check(is_srb0: c_int) callconv(.c) u32 {
+    return if (is_srb0 != 0) 1 else 0;
+}
+
 pub export fn srsran_ran_zig_mac_metrics_report_offset(last_sl_count: u64, period_slots: u32) callconv(.c) u32 {
     if (period_slots == 0) return 0;
     const period: u64 = period_slots;

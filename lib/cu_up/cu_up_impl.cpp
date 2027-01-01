@@ -117,7 +117,7 @@ cu_up::cu_up(const cu_up_config& config_, const cu_up_dependencies& dependencies
   for (gtpu_gateway* gw : dependencies.ngu_gws) {
     std::unique_ptr<gtpu_tnl_pdu_session> ngu_session = gw->create(gw_data_gtpu_demux_adapter);
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ngu_session == nullptr) ? 1 : 0)) != 0) {
+    if (srsran_ran_zig_proto_ptr_missing(ngu_session != nullptr ? 1 : 0) != 0) {
 #else
     if (ngu_session == nullptr) {
 #endif
@@ -162,7 +162,11 @@ cu_up::cu_up(const cu_up_config& config_, const cu_up_dependencies& dependencies
   /// > Connect E1AP to CU-UP manager
   e1ap_cu_up_mng_adapter.connect_cu_up_manager(*cu_up_mng);
   // Start statistics report timer
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_proto_flag_true(cfg.statistics_report_period.count() > 0 ? 1 : 0) != 0) {
+#else
   if (cfg.statistics_report_period.count() > 0) {
+#endif
     statistics_report_timer = dependencies.timers->create_unique_timer(dependencies.exec_mapper->ctrl_executor());
     statistics_report_timer.set(cfg.statistics_report_period,
                                 [this](timer_id_t /*tid*/) { on_statistics_report_timer_expired(); });
@@ -222,7 +226,11 @@ void cu_up::start()
 void cu_up::stop()
 {
   std::unique_lock<std::mutex> lock(mutex);
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_proto_flag_false(running ? 1 : 0) != 0) {
+#else
   if (not running) {
+#endif
     return;
   }
 

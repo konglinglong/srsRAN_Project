@@ -40,7 +40,7 @@ public:
   void on_new_pdu(byte_buffer buf, const sockaddr_storage& addr) override
   {
 #ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((handler != nullptr) ? 1 : 0)) != 0) {
+    if (srsran_ran_zig_proto_ptr_present(handler != nullptr ? 1 : 0) != 0) {
 #else
     if (handler != nullptr) {
 #endif
@@ -66,7 +66,11 @@ public:
   /// \param ul_message NR-U UL message with optional T-PDU.
   void on_new_sdu(nru_ul_message ul_message) override
   {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_proto_ptr_present(handler != nullptr ? 1 : 0) != 0) {
+#else
     if (handler != nullptr) {
+#endif
       handler->on_new_pdu(std::move(ul_message));
     }
   }

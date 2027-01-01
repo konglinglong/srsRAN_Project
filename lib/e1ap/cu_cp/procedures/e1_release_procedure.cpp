@@ -59,7 +59,7 @@ void e1_release_procedure::operator()(coro_context<async_task<void>>& ctx)
 
   // If there are still active UEs, release them.
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((ue_list.size() > 0) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_container_nonempty(static_cast<uint32_t>(ue_list.size())) != 0) {
 #else
   if (ue_list.size() > 0) {
 #endif

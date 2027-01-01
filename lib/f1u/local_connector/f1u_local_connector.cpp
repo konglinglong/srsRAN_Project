@@ -54,7 +54,8 @@ void f1u_local_connector::attach_dl_teid(const up_transport_layer_info& ul_up_tn
 {
   std::unique_lock<std::mutex> lock(map_mutex);
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((cu_map.find(ul_up_tnl_info.gtp_teid) == cu_map.end()) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_map_entry_missing(
+          cu_map.find(ul_up_tnl_info.gtp_teid) != cu_map.end() ? 1 : 0) != 0) {
 #else
   if (cu_map.find(ul_up_tnl_info.gtp_teid) == cu_map.end()) {
 #endif

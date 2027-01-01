@@ -1966,3 +1966,10 @@ test "M15 P41 E2/NGAP/RRC remaining protocol helpers" {
     try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_ran_function_usable(1, 0));
     try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_ran_function_usable(0, 10));
 }
+
+test "M15 P42 E1AP/F1AP/F1U/CU-UP helpers" {
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_proto_ptr_present(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_ptr_present(0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_proto_srb0_check(1));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_proto_srb0_check(0));
+}

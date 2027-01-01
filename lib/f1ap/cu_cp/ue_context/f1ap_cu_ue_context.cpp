@@ -42,7 +42,7 @@ void f1ap_ue_context::handle_dl_rrc_message(const f1ap_dl_rrc_message& msg, f1ap
   dl_rrc_msg->rrc_container                    = msg.rrc_container.copy();
 
 #ifdef SRSRAN_USE_ZIG_RAN
-  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((pending_old_ue_id.has_value()) ? 1 : 0)) != 0) {
+  if (srsran_ran_zig_proto_flag_true(pending_old_ue_id.has_value() ? 1 : 0) != 0) {
 #else
   if (pending_old_ue_id.has_value()) {
 #endif

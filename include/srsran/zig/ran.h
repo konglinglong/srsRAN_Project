@@ -1186,6 +1186,9 @@ uint32_t srsran_ran_zig_proto_gnb_ue_id_is_gnb(int is_gnb_ue_id);
 uint32_t srsran_ran_zig_proto_octet_length_valid(uint32_t length, uint32_t expected);
 uint32_t srsran_ran_zig_proto_ran_function_usable(int present, uint32_t definition_size);
 
+uint32_t srsran_ran_zig_proto_ptr_present(int present);
+uint32_t srsran_ran_zig_proto_srb0_check(int is_srb0);
+
 /* M11 P7 remaining self-developed module helpers. */
 uint32_t srsran_ran_zig_p7_factory_enabled(void);
 uint32_t srsran_ran_zig_p7_anchor(void);
