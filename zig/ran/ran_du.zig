@@ -2,6 +2,43 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // M13 P20 DU-high CBS encoder helpers.
 
+pub export fn srsran_ran_zig_mac_metrics_report_offset(last_sl_count: u64, period_slots: u32) callconv(.c) u32 {
+    if (period_slots == 0) return 0;
+    const period: u64 = period_slots;
+    const slot_mod: u64 = last_sl_count % period;
+    return @intCast(period - slot_mod);
+}
+
+pub export fn srsran_ran_zig_ru_ofh_half_slot_symbol(nof_symbols_per_slot: u32) callconv(.c) u32 {
+    if (nof_symbols_per_slot < 2) return 0;
+    return nof_symbols_per_slot / 2 - 1;
+}
+
+pub export fn srsran_ran_zig_ru_ofh_full_slot_symbol(nof_symbols_per_slot: u32) callconv(.c) u32 {
+    if (nof_symbols_per_slot == 0) return 0;
+    return nof_symbols_per_slot - 1;
+}
+
+pub export fn srsran_ran_zig_ru_ofh_slot_offset_ns(
+    nof_slot_offset_du_ru: u32,
+    nof_slots_per_subframe: u32,
+) callconv(.c) u64 {
+    if (nof_slots_per_subframe == 0) return 0;
+    return (@as(u64, nof_slot_offset_du_ru) * 1000000) / @as(u64, nof_slots_per_subframe);
+}
+
+pub export fn srsran_ran_zig_ru_ofh_symbol_boundary_kind(
+    symbol_index: u32,
+    half_slot_symbol: u32,
+    full_slot_symbol: u32,
+) callconv(.c) u32 {
+    var kind: u32 = 0;
+    if (symbol_index == half_slot_symbol) kind |= 1;
+    if (symbol_index == full_slot_symbol) kind |= 2;
+    if (symbol_index == 0) kind |= 4;
+    return kind;
+}
+
 const Gsm7Char = struct { code: u8, ext: bool };
 
 fn gsm7Lookup(ascii: u8) ?Gsm7Char {

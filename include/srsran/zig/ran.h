@@ -1002,6 +1002,15 @@ int32_t srsran_ran_zig_cbs_nof_gsm7_chars(const uint8_t* data, uint32_t data_len
 int32_t srsran_ran_zig_cbs_gsm7_encode(uint8_t* out, uint32_t out_len, const uint8_t* data, uint32_t data_len);
 int32_t srsran_ran_zig_cbs_ucs2_encode(uint8_t* out, uint32_t out_len, const uint8_t* data, uint32_t data_len);
 
+/* M13 P25 MAC metrics report scheduling and RU OFH timing notifier helpers. */
+uint32_t srsran_ran_zig_mac_metrics_report_offset(uint64_t last_sl_count, uint32_t period_slots);
+uint32_t srsran_ran_zig_ru_ofh_half_slot_symbol(uint32_t nof_symbols_per_slot);
+uint32_t srsran_ran_zig_ru_ofh_full_slot_symbol(uint32_t nof_symbols_per_slot);
+uint64_t srsran_ran_zig_ru_ofh_slot_offset_ns(uint32_t nof_slot_offset_du_ru, uint32_t nof_slots_per_subframe);
+uint32_t srsran_ran_zig_ru_ofh_symbol_boundary_kind(uint32_t symbol_index,
+                                                     uint32_t half_slot_symbol,
+                                                     uint32_t full_slot_symbol);
+
 /* M11 P7 remaining self-developed module helpers. */
 uint32_t srsran_ran_zig_p7_factory_enabled(void);
 uint32_t srsran_ran_zig_p7_anchor(void);

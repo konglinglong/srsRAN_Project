@@ -1630,3 +1630,20 @@ test "M13 P20 DU-high CBS encoder helpers" {
     try std.testing.expectEqual(@as(i32, -1), ran.srsran_ran_zig_cbs_ucs2_encode(&out, out.len, utf8_4.ptr, utf8_4.len));
     try std.testing.expectEqual(@as(i32, -1), ran.srsran_ran_zig_cbs_ucs2_encode(&out, out.len, utf8_trunc.ptr, utf8_trunc.len));
 }
+
+test "M13 P25 MAC metrics and RU OFH timing notifier helpers" {
+    try std.testing.expectEqual(@as(u32, 10), ran.srsran_ran_zig_mac_metrics_report_offset(0, 10));
+    try std.testing.expectEqual(@as(u32, 4), ran.srsran_ran_zig_mac_metrics_report_offset(6, 10));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_mac_metrics_report_offset(6, 0));
+    try std.testing.expectEqual(@as(u32, 6), ran.srsran_ran_zig_ru_ofh_half_slot_symbol(14));
+    try std.testing.expectEqual(@as(u32, 13), ran.srsran_ran_zig_ru_ofh_full_slot_symbol(14));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_ru_ofh_half_slot_symbol(0));
+    try std.testing.expectEqual(@as(u32, 0), ran.srsran_ran_zig_ru_ofh_full_slot_symbol(0));
+    try std.testing.expectEqual(@as(u64, 1000000), ran.srsran_ran_zig_ru_ofh_slot_offset_ns(20, 20));
+    try std.testing.expectEqual(@as(u64, 500000), ran.srsran_ran_zig_ru_ofh_slot_offset_ns(10, 20));
+    try std.testing.expectEqual(@as(u64, 0), ran.srsran_ran_zig_ru_ofh_slot_offset_ns(10, 0));
+    try std.testing.expectEqual(@as(u32, 1), ran.srsran_ran_zig_ru_ofh_symbol_boundary_kind(6, 6, 13));
+    try std.testing.expectEqual(@as(u32, 2), ran.srsran_ran_zig_ru_ofh_symbol_boundary_kind(13, 6, 13));
+    try std.testing.expectEqual(@as(u32, 4), ran.srsran_ran_zig_ru_ofh_symbol_boundary_kind(0, 6, 13));
+    try std.testing.expectEqual(@as(u32, 7), ran.srsran_ran_zig_ru_ofh_symbol_boundary_kind(0, 0, 0));
+}
