@@ -99,7 +99,7 @@
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
 
-- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1073 个 Zig C ABI 导出与 1072 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1092 个 Zig C ABI 导出与 1091 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
 
 
 ## P7/P8a 最终边界与第三方白名单冻结
@@ -174,3 +174,5 @@
 - P35（`c66fc20`）：SNOW3G 完整 Zig 实现并接入 s3g.cpp；残余 131 精分为 93 manual + 37 boundary + 1 migrated；Security oracle 127/127 双边；`M15_P35_SECURITY_TRIAGE_AUDIT.json` 6/6 checks。
 
 - P36（`280b401`）：SI 分段、metrics flags、RLF 状态机、UE index/cell 上限、meas gap 与 UE capability 选择迁入 `zig/ran`，Zig 333/333、oracle 80/80 双边；`M15_P36_DUHIGH_CORE_AUDIT.json` 10/10 checks。
+
+- P37（`cfb2c54`）：CU config/cell stop/param config/DU setup/UE reset/RIC/config/creation/deletion/F1-C 与 test-mode helper 迁入 `zig/ran`，Zig 334/334、oracle 30/30 双边；`M15_P37_DUHIGH_PROCEDURES_AUDIT.json` 12/12 checks。

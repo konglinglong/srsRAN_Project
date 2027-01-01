@@ -1,0 +1,151 @@
+{
+  "audit_date": "2027-01-01",
+  "boundary_reclassified": [
+    {
+      "category": "bearer_adapter_wiring_boundary",
+      "file": "lib/du/du_high/du_manager/du_ue/du_ue_adapters.cpp",
+      "reason": "null-sink disconnect wiring only"
+    },
+    {
+      "category": "error_stub_boundary",
+      "file": "lib/du/du_high/du_manager/procedures/du_mac_si_pdu_update_procedure.cpp",
+      "reason": "enterprise NTN disabled error stub"
+    },
+    {
+      "category": "thin_factory_or_lifecycle_boundary",
+      "file": "lib/du/du_high/du_manager/procedures/du_stop_procedure.cpp",
+      "reason": "coroutine stop sequence wrapper"
+    }
+  ],
+  "checks": {
+    "boundary_reclassified_count": true,
+    "cu_cellstop_f1c_helpers": true,
+    "fallback_retained": true,
+    "header_declarations": true,
+    "migrated_candidate_count": true,
+    "param_setup_helpers": true,
+    "reset_ric_helpers": true,
+    "root_reexports": true,
+    "test_mode_helpers": true,
+    "ue_procedure_helpers": true,
+    "zig_helpers_exported": true,
+    "zig_unique_test": true
+  },
+  "evidence": {
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "3e75eac47afc7e6efa87f8ce076454e9b7f8aa11d1922240d15569d865ff0c88",
+    "du_high_oracle_fallback": "100% tests passed, 0 tests failed out of 30",
+    "du_high_oracle_zig_on": "100% tests passed, 0 tests failed out of 30",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_test_declarations": "334/334",
+    "zmq": "three-way ping 0% loss; TCP 54.8 Mbps; crc=OK 12515 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/ran.h": {
+      "lines": 1143,
+      "sha256": "cce347cf72b8020dc470e20f35247c34e52c81ed4dbb0c5eee4fb5356dbabc38"
+    },
+    "lib/du/du_high/du_manager/procedures/cu_configuration_procedure.cpp": {
+      "lines": 90,
+      "sha256": "4238f7276205b6931e396efe8f7cf6e6623e7f88774e975f918d7c4492ca7621"
+    },
+    "lib/du/du_high/du_manager/procedures/du_cell_stop_procedure.cpp": {
+      "lines": 173,
+      "sha256": "f1e8f21871df92b4d99f3ac543296a8f00b51c9dff320f9268525a8ec635b6ac"
+    },
+    "lib/du/du_high/du_manager/procedures/du_param_config_procedure.cpp": {
+      "lines": 230,
+      "sha256": "f74af93ca10e81aef2967e6ab07dd08fca2fa48554f8016f879864711de46171"
+    },
+    "lib/du/du_high/du_manager/procedures/du_setup_procedure.cpp": {
+      "lines": 237,
+      "sha256": "d1022dfa7cb154a79b7e5106867590ee1144a68f6b737743cd962227ef6240f4"
+    },
+    "lib/du/du_high/du_manager/procedures/du_ue_reset_procedure.cpp": {
+      "lines": 81,
+      "sha256": "40318a05facd86856a5a4a7aba97ed5cf4391bd95419e9c3f66b0ca9ccf8b6ac"
+    },
+    "lib/du/du_high/du_manager/procedures/du_ue_ric_configuration_procedure.cpp": {
+      "lines": 134,
+      "sha256": "84f66ea2f3614d61980b18bb6747f8eec1dfeb86130460532c0c35524f6e5129"
+    },
+    "lib/du/du_high/du_manager/procedures/f1c_disconnection_handling_procedure.cpp": {
+      "lines": 70,
+      "sha256": "89f268937b40b07bb03a5a8074e58185ff10ecb728df8576b895d8e2832b2cdc"
+    },
+    "lib/du/du_high/du_manager/procedures/ue_configuration_procedure.cpp": {
+      "lines": 519,
+      "sha256": "2388d11bf1a4ca530bdc616e24fe91683b59554de34bf3af10cab3de41155be8"
+    },
+    "lib/du/du_high/du_manager/procedures/ue_creation_procedure.cpp": {
+      "lines": 319,
+      "sha256": "0da4625b68ceee11b242c7b4d04c2c4d1bd47555b1cbd8dd2b0e2d187392b24a"
+    },
+    "lib/du/du_high/du_manager/procedures/ue_deletion_procedure.cpp": {
+      "lines": 109,
+      "sha256": "b6136b0c7c8d621866c9cc314717f3e3cf970a73fd23cf79b3ab279b3e2760f0"
+    },
+    "lib/du/du_high/test_mode/mac_test_mode_adapter.cpp": {
+      "lines": 659,
+      "sha256": "7112018ecd3e03dff86140964a8d9e87f096342fa5c9b2fe1f220caad7df78c4"
+    },
+    "lib/du/du_high/test_mode/mac_test_mode_helpers.cpp": {
+      "lines": 330,
+      "sha256": "1dcc6c2e084da97cb09261faed4fc4757f4de663e43f25a014c2cc1e3f353946"
+    },
+    "zig/ran/ran_du.zig": {
+      "lines": 635,
+      "sha256": "5351877bdefd03cd78d6a794deb3e753a8a81eb96c331d841b14b512403f9213"
+    },
+    "zig/ran/root.zig": {
+      "lines": 487,
+      "sha256": "cf7b4c72e6d615aa543593c8edbc3c07ae6d4bfe9a7c2177cca205108012bd23"
+    },
+    "zig/tests/ran_tests.zig": {
+      "lines": 1856,
+      "sha256": "7d82f6987c978e7242be4d238acc2d115b78faf3289a2696d4952feecb0f5356"
+    }
+  },
+  "helper_count": 19,
+  "helpers": [
+    "srsran_ran_zig_du_cell_start_failed",
+    "srsran_ran_zig_du_cell_stop_timeout",
+    "srsran_ran_zig_du_param_config_precheck",
+    "srsran_ran_zig_du_setup_retries_exhausted",
+    "srsran_ran_zig_du_setup_can_retry",
+    "srsran_ran_zig_du_setup_abort",
+    "srsran_ran_zig_du_ue_reset_cause_present",
+    "srsran_ran_zig_du_ue_reset_needs_all",
+    "srsran_ran_zig_du_ric_config_precheck",
+    "srsran_ran_zig_du_prb_ratio_limit",
+    "srsran_ran_zig_du_cell_stop_action",
+    "srsran_ran_zig_du_ue_lookup_missing",
+    "srsran_ran_zig_du_ue_creation_outcome_missing",
+    "srsran_ran_zig_du_ue_rnti_invalid",
+    "srsran_ran_zig_du_ue_release_timeout_wait",
+    "srsran_ran_zig_du_ue_config_change_detected",
+    "srsran_ran_zig_du_test_mode_csi_layout",
+    "srsran_ran_zig_du_test_mode_auto_ack_enabled",
+    "srsran_ran_zig_du_test_mode_history_present"
+  ],
+  "migrated_candidate_count": 12,
+  "migrated_candidate_files": [
+    "lib/du/du_high/du_manager/procedures/cu_configuration_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/du_cell_stop_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/du_param_config_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/du_setup_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/du_ue_reset_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/du_ue_ric_configuration_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/f1c_disconnection_handling_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/ue_configuration_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/ue_creation_procedure.cpp",
+    "lib/du/du_high/du_manager/procedures/ue_deletion_procedure.cpp",
+    "lib/du/du_high/test_mode/mac_test_mode_adapter.cpp",
+    "lib/du/du_high/test_mode/mac_test_mode_helpers.cpp"
+  ],
+  "phase": "P37",
+  "schema_version": 1,
+  "scope": "M15 P37 DU-high procedures (CU config, cell stop, param config, setup, UE reset/RIC/config/creation/deletion, F1-C disconnection) and MAC test-mode helpers",
+  "status": "completed"
+}
