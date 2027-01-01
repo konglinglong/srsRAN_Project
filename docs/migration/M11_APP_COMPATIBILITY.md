@@ -202,3 +202,5 @@
 - P50（`304beea`）：NGAP packer/N2 gateway 2 文件 6 处 zig_codec_scope，NGAP DL NAS Transport 双后端 TV 一致，ASN.1 oracle 48/48 双边，48 白名单/12 future replacement 不变；`M16_P50_NGAP_CODEC_AUDIT.json` 8 checks。
 
 - P51（`ca1722c`）：E1AP packer/gateway 4 文件 7 处 zig_codec_scope，E1AP BearerContextSetup 双后端 TV 一致，ASN.1 oracle 49/49 双边，48 白名单/12 future replacement 不变；`M16_P51_E1AP_CODEC_AUDIT.json` 7 checks。
+
+- P52（`fd90fa9`）：RRC-NR/CU-CP/DU/MAC 15 文件 33 处 zig_codec_scope，RRC-NR RadioBearerConfig 双后端 TV 一致，ASN.1 oracle 50/50 双边，48 白名单/12 future replacement 不变；`M16_P52_RRC_OTHER_CODEC_AUDIT.json` 9 checks。

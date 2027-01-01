@@ -121,3 +121,4 @@
 - M16 P49 F1AP Zig ASN.1 codec 路径接入（`24f0258`），`M16_P49_F1AP_CODEC_AUDIT.json` 8 checks、Zig 340/340、直接 gNB `7edac36b...`、ZeroMQ 50.6 Mbps/crc=OK 11888；证据 `results_zmq/m11_p49/`。
 - M16 P50 NGAP Zig ASN.1 codec 路径接入（`304beea`），`M16_P50_NGAP_CODEC_AUDIT.json` 8 checks、Zig 340/340、直接 gNB `f8fad39e...`、ZeroMQ 46.3 Mbps/crc=OK 11330；证据 `results_zmq/m11_p50/`。
 - M16 P51 E1AP Zig ASN.1 codec 路径接入（`ca1722c`），`M16_P51_E1AP_CODEC_AUDIT.json` 7 checks、Zig 340/340、直接 gNB `bc2f4ed2...`、ZeroMQ 50.3 Mbps/crc=OK 11941；证据 `results_zmq/m11_p51/`。
+- M16 P52 RRC-NR/其他 Zig ASN.1 codec 路径接入（`fd90fa9`），`M16_P52_RRC_OTHER_CODEC_AUDIT.json` 9 checks、Zig 340/340、直接 gNB `ef891de0...`、ZeroMQ 41.8 Mbps/crc=OK 10677；证据 `results_zmq/m11_p52/`。

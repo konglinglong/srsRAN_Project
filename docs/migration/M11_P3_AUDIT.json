@@ -96,9 +96,9 @@
     {
       "classification": "zig_migrated_with_fallback",
       "file": "lib/mac/mac_dl/paging_pdu_assembler.cpp",
-      "lines": 119,
+      "lines": 121,
       "reason": "contains SRSRAN_USE_ZIG_MAC branch and #else fallback; key decisions/helpers listed in zig_calls use Zig C ABI",
-      "sha256": "99072f64fb796aaa9c4f836c8bfe744ef2101364f3905ffd5ad84d341624606a",
+      "sha256": "afc9948a5c0eaa03d76d45be476175256274937980886ff2f9b44e284592ccfc",
       "zig_calls": [
         "srsran_mac_zig_paging_padding_bytes",
         "srsran_mac_zig_paging_tbs_fits"

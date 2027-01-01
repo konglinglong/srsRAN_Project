@@ -75,12 +75,12 @@
       "sha256": "89f268937b40b07bb03a5a8074e58185ff10ecb728df8576b895d8e2832b2cdc"
     },
     "lib/du/du_high/du_manager/procedures/ue_configuration_procedure.cpp": {
-      "lines": 515,
-      "sha256": "17feed2bc8d886c1945b2649def33e6a56ab88b15c2aa87137ea8dfe7c0b4301"
+      "lines": 519,
+      "sha256": "2088edb1c92cd69ace9a883e83a842fb3df5ca0de2d634b07cdfdf2e7ad6d12f"
     },
     "lib/du/du_high/du_manager/procedures/ue_creation_procedure.cpp": {
-      "lines": 319,
-      "sha256": "0da4625b68ceee11b242c7b4d04c2c4d1bd47555b1cbd8dd2b0e2d187392b24a"
+      "lines": 321,
+      "sha256": "15aeef1453e5d639a767919b580c5bfdf50d52218ed4019e9e5e78495378d144"
     },
     "lib/du/du_high/du_manager/procedures/ue_deletion_procedure.cpp": {
       "lines": 109,

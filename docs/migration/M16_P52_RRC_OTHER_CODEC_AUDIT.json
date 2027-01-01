@@ -1,0 +1,155 @@
+{
+  "audit_date": "2027-01-01",
+  "checks": {
+    "all_remaining_rrc_other_codec_call_sites_guarded": true,
+    "asn1_future_replacement_policy_unchanged_12": true,
+    "audit_document_present": true,
+    "du_future_replacement_files_accounted": true,
+    "no_unguarded_codec_files_outside_lib_asn1": true,
+    "p51_zig_codec_bridge_and_scope_retained": true,
+    "rrc_tests_cover_zig_backend": true,
+    "targets_enable_bridge_macro": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "codec_integration": {
+    "activation": "asn1::zig_codec_scope in all remaining RRC-NR/CU-CP/DU/MAC codec call sites; default C++ fallback elsewhere",
+    "backend": "P48 Zig PER bit writer/reader + length determinant bridge (12 linker --wrap symbols)",
+    "fallback_build": "ENABLE_ZIG_PROTO=OFF / direct gNB build uses no-op scope and original lib/asn1/asn1_utils.cpp",
+    "generated_bindings_rewritten": false,
+    "guard_call_sites": 33,
+    "guarded_files": 15,
+    "lib_asn1_whitelist_files_modified": 0,
+    "unguarded_codec_files_outside_lib_asn1": [],
+    "wrap_symbol_count": 12
+  },
+  "evidence": {
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 41",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 50",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "ef891de02909e647a350a43dad811f4e462c5a604129c978b4bb5c773f17734b",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "340/340",
+    "zmq": "three-way ping 0% loss; TCP 41.8 Mbps; crc=OK 10677 / KO 0"
+  },
+  "files": {
+    "lib/cu_cp/CMakeLists.txt": {
+      "lines": 99,
+      "sha256": "f01aef2822c37ea9373b37b36e3509ac38d454622681fe06cdc8da5c6a849062"
+    },
+    "lib/cu_cp/routines/mobility/handover_reconfiguration_routine.cpp": {
+      "lines": 159,
+      "sha256": "5bc3066c3e67d36007160402139c0be356342f74b54be76099ad1844b7eb730e"
+    },
+    "lib/cu_cp/routines/pdu_session_routine_helpers.cpp": {
+      "lines": 518,
+      "sha256": "b566c64a159306378f885a99cf66f9d7dfbe6172af28d4e513af1efe9ee59cfd"
+    },
+    "lib/du/du_high/du_manager/converters/CMakeLists.txt": {
+      "lines": 36,
+      "sha256": "8e20d5fbe8078d97dafdcbecf2b3d61ad223cd8d02d8977925930b71eff259fa"
+    },
+    "lib/du/du_high/du_manager/converters/asn1_sys_info_packer.cpp": {
+      "lines": 912,
+      "sha256": "9930949334073821dbab4da00bc375f2b228df52e3a169560a61981f74f72259"
+    },
+    "lib/du/du_high/du_manager/converters/f1ap_configuration_helpers.cpp": {
+      "lines": 144,
+      "sha256": "d7cb48639d2690be58ce5861b49fd029f12df367a282d01a0b7a440b94adb69c"
+    },
+    "lib/du/du_high/du_manager/procedures/CMakeLists.txt": {
+      "lines": 41,
+      "sha256": "b251506cec6135f0b11dc38fcdc40983c8f2d4a3ebcef9ac84664d45366dafd2"
+    },
+    "lib/du/du_high/du_manager/procedures/ue_configuration_procedure.cpp": {
+      "lines": 519,
+      "sha256": "2088edb1c92cd69ace9a883e83a842fb3df5ca0de2d634b07cdfdf2e7ad6d12f"
+    },
+    "lib/du/du_high/du_manager/procedures/ue_creation_procedure.cpp": {
+      "lines": 321,
+      "sha256": "15aeef1453e5d639a767919b580c5bfdf50d52218ed4019e9e5e78495378d144"
+    },
+    "lib/du/du_high/du_manager/ran_resource_management/CMakeLists.txt": {
+      "lines": 46,
+      "sha256": "b458975021a2b46fa118a550100aca9342e6152a17b044761efcb1ffd72c820c"
+    },
+    "lib/du/du_high/du_manager/ran_resource_management/du_meas_config_manager.cpp": {
+      "lines": 148,
+      "sha256": "7c430df988baf14789b11eaf1e411ac31070316ca9a2c2c3f506ac3799aa62d0"
+    },
+    "lib/du/du_high/du_manager/ran_resource_management/ue_capability_manager.cpp": {
+      "lines": 740,
+      "sha256": "598eca7701862da3589d478511ba177ece1c9cd40dec98cc3dabf2c2a900a1eb"
+    },
+    "lib/mac/CMakeLists.txt": {
+      "lines": 70,
+      "sha256": "ddfb33ea4479fe9ab06b0f250c768054ec1e55e266c2b4c050e5ec900ab5d8fd"
+    },
+    "lib/mac/mac_dl/paging_pdu_assembler.cpp": {
+      "lines": 121,
+      "sha256": "afc9948a5c0eaa03d76d45be476175256274937980886ff2f9b44e284592ccfc"
+    },
+    "lib/rrc/CMakeLists.txt": {
+      "lines": 48,
+      "sha256": "907c53e3548b27ee9341f9fe8f006c58afeec9443d148b6093ff41afe856a882"
+    },
+    "lib/rrc/rrc_du_impl.cpp": {
+      "lines": 295,
+      "sha256": "3fc84ad6afb634179188532da42a6178a862a915b33b66c8ea4cce345272d3c1"
+    },
+    "lib/rrc/ue/procedures/rrc_reestablishment_procedure.cpp": {
+      "lines": 378,
+      "sha256": "8d9197ea682d4bc27bb873696082084bbb08ec2d9accef0dec0869470651b797"
+    },
+    "lib/rrc/ue/procedures/rrc_ue_capability_transfer_procedure.cpp": {
+      "lines": 150,
+      "sha256": "b250d54732f625433b9585656902eb1a39c70f5a382c4808ce2b21657080f843"
+    },
+    "lib/rrc/ue/rrc_asn1_helpers.cpp": {
+      "lines": 328,
+      "sha256": "bd864b6412a7f12e852a9c0d32745c7e45ccf81b9f9c519a46a3594ddefa1549"
+    },
+    "lib/rrc/ue/rrc_ue_context.cpp": {
+      "lines": 68,
+      "sha256": "540065f396e44629e4d30ffa50048ffb60b0802e792800e2bf83938ca721e700"
+    },
+    "lib/rrc/ue/rrc_ue_message_handlers.cpp": {
+      "lines": 810,
+      "sha256": "63f67ddd08c12b4fcdcf782b9897bd6bd9e54650c63b60be57508cad937794e6"
+    },
+    "tests/unittests/asn1/CMakeLists.txt": {
+      "lines": 78,
+      "sha256": "49dd4107c9c579d644800cfb49de37e36a7243e666a8725b5eea7ef2956157a8"
+    },
+    "tests/unittests/asn1/asn1_rrc_nr_test.cpp": {
+      "lines": 615,
+      "sha256": "7bc8d1a5926c648bf25c752709eff60348b51a0a2e7b9a6a74dcce39684712e3"
+    },
+    "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
+      "lines": 450,
+      "sha256": "8ba39a95bd3c5215d49cbc5a93b05586b51049da64389436aa230417819b5567"
+    }
+  },
+  "guard_call_sites": {
+    "lib/cu_cp/routines/mobility/handover_reconfiguration_routine.cpp": 2,
+    "lib/cu_cp/routines/pdu_session_routine_helpers.cpp": 1,
+    "lib/du/du_high/du_manager/converters/asn1_sys_info_packer.cpp": 4,
+    "lib/du/du_high/du_manager/converters/f1ap_configuration_helpers.cpp": 1,
+    "lib/du/du_high/du_manager/procedures/ue_configuration_procedure.cpp": 3,
+    "lib/du/du_high/du_manager/procedures/ue_creation_procedure.cpp": 1,
+    "lib/du/du_high/du_manager/ran_resource_management/du_meas_config_manager.cpp": 1,
+    "lib/du/du_high/du_manager/ran_resource_management/ue_capability_manager.cpp": 2,
+    "lib/mac/mac_dl/paging_pdu_assembler.cpp": 1,
+    "lib/rrc/rrc_du_impl.cpp": 3,
+    "lib/rrc/ue/procedures/rrc_reestablishment_procedure.cpp": 1,
+    "lib/rrc/ue/procedures/rrc_ue_capability_transfer_procedure.cpp": 2,
+    "lib/rrc/ue/rrc_asn1_helpers.cpp": 1,
+    "lib/rrc/ue/rrc_ue_context.cpp": 1,
+    "lib/rrc/ue/rrc_ue_message_handlers.cpp": 9
+  },
+  "phase": "P52",
+  "schema_version": 1,
+  "scope": "M16 P52 RRC-NR/remaining codec paths Zig PER codec backend integration via P48 asn1::zig_codec_scope bridge",
+  "status": "completed"
+}

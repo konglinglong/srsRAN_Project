@@ -2049,3 +2049,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 bc2f4ed2907a859fc85c3a6c98263e3e02b39076cc6cb70e0c588fd0a177f944
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 50.3 Mbps; crc=OK 11941 crc=KO 0
+
+139. Slice fd90fa9 (M16 P52 RRC-NR/其他 Zig ASN.1 codec 路径接入)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 340/340; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m16_p52_rrc_other_codec_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 ef891de02909e647a350a43dad811f4e462c5a604129c978b4bb5c773f17734b
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 41.8 Mbps; crc=OK 10677 crc=KO 0

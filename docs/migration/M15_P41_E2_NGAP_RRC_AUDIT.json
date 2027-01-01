@@ -89,20 +89,20 @@
       "sha256": "4295c529623840715cab34db66b5c456abd78580558078a609e15fcfe1cb8091"
     },
     "lib/rrc/rrc_du_impl.cpp": {
-      "lines": 291,
-      "sha256": "19fa8df7ad4b7d7f52e30357fd9890a62c3ae4fb0492399813b28324ab7ebc13"
+      "lines": 295,
+      "sha256": "3fc84ad6afb634179188532da42a6178a862a915b33b66c8ea4cce345272d3c1"
     },
     "lib/rrc/ue/rrc_ue_context.cpp": {
-      "lines": 66,
-      "sha256": "7405f874fb2e6501f2356b85bba4f6577611c1c705ca0dccf0f65891e5d578fd"
+      "lines": 68,
+      "sha256": "540065f396e44629e4d30ffa50048ffb60b0802e792800e2bf83938ca721e700"
     },
     "lib/rrc/ue/rrc_ue_helpers.cpp": {
       "lines": 93,
       "sha256": "df20119ae3e7749ae50afc394d1b35563f1791e1f0c3e5e297101ccf4f7a0cae"
     },
     "lib/rrc/ue/rrc_ue_message_handlers.cpp": {
-      "lines": 800,
-      "sha256": "7305f65bfaca2eccd79bdf64b5efa329810d0504cb86642eaab26b4210184b65"
+      "lines": 810,
+      "sha256": "63f67ddd08c12b4fcdcf782b9897bd6bd9e54650c63b60be57508cad937794e6"
     },
     "lib/rrc/ue/rrc_ue_message_senders.cpp": {
       "lines": 77,

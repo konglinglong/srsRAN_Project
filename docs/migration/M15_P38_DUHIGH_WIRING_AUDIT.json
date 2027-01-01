@@ -35,8 +35,8 @@
       "sha256": "cd837a6e12672a0977946092f9081d81b7b2122d8a3494207e8bc1d0df1b5688"
     },
     "lib/du/du_high/du_manager/converters/f1ap_configuration_helpers.cpp": {
-      "lines": 142,
-      "sha256": "3604ec328417293c36a03b49da0ecdcb66ffb912cc2a3a3c29d4540f7c176fc0"
+      "lines": 144,
+      "sha256": "d7cb48639d2690be58ce5861b49fd029f12df367a282d01a0b7a440b94adb69c"
     },
     "lib/du/du_high/du_manager/converters/rlc_config_helpers.cpp": {
       "lines": 98,

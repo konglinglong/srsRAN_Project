@@ -536,9 +536,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 4,
       "file": "lib/cu_cp/routines/mobility/handover_reconfiguration_routine.cpp",
-      "lines": 156,
+      "lines": 159,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "d17e2b287e062c78533761fb55eaac34d678faef62c36af012e8181e53bf579a",
+      "sha256": "5bc3066c3e67d36007160402139c0be356342f74b54be76099ad1844b7eb730e",
       "zig_calls": [
         "srsran_ran_zig_cu_cp_ho_release_timer_ms",
         "srsran_ran_zig_cu_cp_ho_target_timeout_ms",
@@ -687,9 +687,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 6,
       "file": "lib/cu_cp/routines/pdu_session_routine_helpers.cpp",
-      "lines": 516,
+      "lines": 518,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "051c92628957dbcd16e48297398a4c66ca162733cd5d1c0e17f1ff384202051c",
+      "sha256": "b566c64a159306378f885a99cf66f9d7dfbe6172af28d4e513af1efe9ee59cfd",
       "zig_calls": [
         "srsran_proto_zig_cu_cp_rrc_reconfig_flags",
         "srsran_proto_zig_cu_cp_validate_e1ap_drb_modification"
@@ -1216,9 +1216,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/du/du_high/du_manager/converters/asn1_sys_info_packer.cpp",
-      "lines": 907,
+      "lines": 912,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "0282ef9752f6969203232a50a4d7505a3374dab1a53133536b9bd9ef18cd175f",
+      "sha256": "9930949334073821dbab4da00bc375f2b228df52e3a169560a61981f74f72259",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ],
@@ -1230,9 +1230,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/du/du_high/du_manager/converters/f1ap_configuration_helpers.cpp",
-      "lines": 142,
+      "lines": 144,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "3604ec328417293c36a03b49da0ecdcb66ffb912cc2a3a3c29d4540f7c176fc0",
+      "sha256": "d7cb48639d2690be58ce5861b49fd029f12df367a282d01a0b7a440b94adb69c",
       "zig_calls": [
         "srsran_ran_zig_du_duplex_is_fdd"
       ],
@@ -1548,9 +1548,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/du/du_high/du_manager/procedures/ue_configuration_procedure.cpp",
-      "lines": 515,
+      "lines": 519,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "17feed2bc8d886c1945b2649def33e6a56ab88b15c2aa87137ea8dfe7c0b4301",
+      "sha256": "2088edb1c92cd69ace9a883e83a842fb3df5ca0de2d634b07cdfdf2e7ad6d12f",
       "zig_calls": [
         "srsran_ran_zig_du_ue_config_change_detected"
       ],
@@ -1562,9 +1562,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 4,
       "file": "lib/du/du_high/du_manager/procedures/ue_creation_procedure.cpp",
-      "lines": 319,
+      "lines": 321,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "0da4625b68ceee11b242c7b4d04c2c4d1bd47555b1cbd8dd2b0e2d187392b24a",
+      "sha256": "15aeef1453e5d639a767919b580c5bfdf50d52218ed4019e9e5e78495378d144",
       "zig_calls": [
         "srsran_ran_zig_du_ue_creation_outcome_missing",
         "srsran_ran_zig_du_ue_lookup_missing",
@@ -1623,9 +1623,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/du/du_high/du_manager/ran_resource_management/du_meas_config_manager.cpp",
-      "lines": 146,
+      "lines": 148,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "22fa6eded892ec8111ceeadce3a9ed9714f763da203a5ff096820dee7d06ddf2",
+      "sha256": "7c430df988baf14789b11eaf1e411ac31070316ca9a2c2c3f506ac3799aa62d0",
       "zig_calls": [
         "srsran_ran_zig_meas_gap_length"
       ],
@@ -1708,9 +1708,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 9,
       "file": "lib/du/du_high/du_manager/ran_resource_management/ue_capability_manager.cpp",
-      "lines": 737,
+      "lines": 740,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "6c00285683a25d0f25385754073d28e83fa8121567e80b73902975e13e27f65f",
+      "sha256": "598eca7701862da3589d478511ba177ece1c9cd40dec98cc3dabf2c2a900a1eb",
       "zig_calls": [
         "srsran_ran_zig_ue_caps_bounded",
         "srsran_ran_zig_ue_caps_dci_field_size",
@@ -5149,9 +5149,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 2,
       "file": "lib/mac/mac_dl/paging_pdu_assembler.cpp",
-      "lines": 119,
+      "lines": 121,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "99072f64fb796aaa9c4f836c8bfe744ef2101364f3905ffd5ad84d341624606a",
+      "sha256": "afc9948a5c0eaa03d76d45be476175256274937980886ff2f9b44e284592ccfc",
       "zig_calls": [
         "srsran_mac_zig_paging_padding_bytes",
         "srsran_mac_zig_paging_tbs_fits"
@@ -10609,9 +10609,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 3,
       "file": "lib/rrc/rrc_du_impl.cpp",
-      "lines": 291,
+      "lines": 295,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "19fa8df7ad4b7d7f52e30357fd9890a62c3ae4fb0492399813b28324ab7ebc13",
+      "sha256": "3fc84ad6afb634179188532da42a6178a862a915b33b66c8ea4cce345272d3c1",
       "zig_calls": [
         "srsran_ran_zig_proto_cell_count_valid",
         "srsran_ran_zig_proto_container_empty",
@@ -10654,9 +10654,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 5,
       "file": "lib/rrc/ue/procedures/rrc_reestablishment_procedure.cpp",
-      "lines": 376,
+      "lines": 378,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "b33fadfa8a86c652d5385a813ad50f77761b425ed401229fb9bef9b54e2adbdc",
+      "sha256": "8d9197ea682d4bc27bb873696082084bbb08ec2d9accef0dec0869470651b797",
       "zig_calls": [
         "srsran_proto_zig_rrc_capability_present_action",
         "srsran_proto_zig_rrc_reest_accept_reason",
@@ -10688,9 +10688,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 2,
       "file": "lib/rrc/ue/procedures/rrc_ue_capability_transfer_procedure.cpp",
-      "lines": 147,
+      "lines": 150,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "34375d00dae62c8747eda9f131fd7c8e68f050c67c0f334799b596c637815856",
+      "sha256": "b250d54732f625433b9585656902eb1a39c70f5a382c4808ce2b21657080f843",
       "zig_calls": [
         "srsran_proto_zig_rrc_capability_present_action",
         "srsran_proto_zig_rrc_capability_transfer_response_action"
@@ -10723,9 +10723,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/rrc/ue/rrc_asn1_helpers.cpp",
-      "lines": 326,
+      "lines": 328,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "238b5ecf68605d35ea1ab8f44ea8eb156da0402031312e02eb8013237fa730dc",
+      "sha256": "bd864b6412a7f12e852a9c0d32745c7e45ccf81b9f9c519a46a3594ddefa1549",
       "zig_calls": [
         "srsran_proto_zig_rrc_map_security_algorithm"
       ],
@@ -10758,9 +10758,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/rrc/ue/rrc_ue_context.cpp",
-      "lines": 66,
+      "lines": 68,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "7405f874fb2e6501f2356b85bba4f6577611c1c705ca0dccf0f65891e5d578fd",
+      "sha256": "540065f396e44629e4d30ffa50048ffb60b0802e792800e2bf83938ca721e700",
       "zig_calls": [
         "srsran_ran_zig_proto_flag_true"
       ],
@@ -10804,9 +10804,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 3,
       "file": "lib/rrc/ue/rrc_ue_message_handlers.cpp",
-      "lines": 800,
+      "lines": 810,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "7305f65bfaca2eccd79bdf64b5efa329810d0504cb86642eaab26b4210184b65",
+      "sha256": "63f67ddd08c12b4fcdcf782b9897bd6bd9e54650c63b60be57508cad937794e6",
       "zig_calls": [
         "srsran_ran_zig_proto_container_empty",
         "srsran_ran_zig_proto_flag_false",
