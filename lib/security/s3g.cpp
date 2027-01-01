@@ -24,6 +24,9 @@
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 #include "s3g.h"
 
 using namespace srsran;
@@ -284,6 +287,11 @@ uint32_t s3g_clock_fsm(S3G_STATE* state)
 *********************************************************************/
 void srsran::security::s3g_initialize(S3G_STATE* state, uint32_t k[4], uint32_t iv[4])
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  state->lfsr = (uint32_t*)calloc(16, sizeof(uint32_t));
+  state->fsm  = (uint32_t*)calloc(3, sizeof(uint32_t));
+  srsran_proto_zig_s3g_initialize(state->lfsr, state->fsm, k, iv);
+#else
   uint8_t  i = 0;
   uint32_t f = 0x0;
 
@@ -315,6 +323,8 @@ void srsran::security::s3g_initialize(S3G_STATE* state, uint32_t k[4], uint32_t 
     f = s3g_clock_fsm(state);
     s3g_clock_lfsr(state, f);
   }
+
+#endif
 }
 
 /*********************************************************************
@@ -342,6 +352,9 @@ void srsran::security::s3g_deinitialize(S3G_STATE* state)
 *********************************************************************/
 void srsran::security::s3g_generate_keystream(S3G_STATE* state, uint32_t n, uint32_t* ks)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  srsran_proto_zig_s3g_generate_keystream(state->lfsr, state->fsm, n, ks);
+#else
   uint32_t t = 0;
   uint32_t f = 0x0;
 
@@ -356,8 +369,11 @@ void srsran::security::s3g_generate_keystream(S3G_STATE* state, uint32_t n, uint
     ks[t] = f ^ state->lfsr[0];
     s3g_clock_lfsr(state, 0x0);
   }
+
+#endif
 }
 
+#ifndef SRSRAN_USE_ZIG_PROTO
 /* MUL64x.
  * Input V: a 64-bit input.
  * Input c: a 64-bit input.
@@ -429,11 +445,7 @@ static void s3g_PRE_MUL_P(std::array<std::array<uint64_t, 256>, 8>& PM, uint64_t
     PM[i >> 3][1 << (i & 0x7)] = a << 1;
     // If the leftmost bit...
     static constexpr uint64_t leftmost_bit_mask = 1UL << 63UL;
-#ifdef SRSRAN_USE_ZIG_RAN
-    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((a & leftmost_bit_mask) ? 1 : 0)) != 0) {
-#else
     if (a & leftmost_bit_mask) {
-#endif
       PM[i >> 3][1 << (i & 0x7)] ^= c;
     }
   }
@@ -469,6 +481,8 @@ static uint8_t mask8bit(int n)
   return 0xff ^ ((1 << (8 - n)) - 1);
 }
 
+#endif
+
 /* f9.
  * Input key: 128 bit Integrity Key.
  * Input count:32-bit Count, Frame dependent input.
@@ -487,6 +501,9 @@ void srsran::security::s3g_f9(srsran::security::sec_mac& mac,
                               uint8_t*                   data,
                               uint64_t                   length)
 {
+#ifdef SRSRAN_USE_ZIG_PROTO
+  srsran_proto_zig_s3g_f9(mac.data(), key, count, fresh, dir, data, length);
+#else
   uint32_t  K[4], IV[4], z[5];
   uint32_t  i = 0, D;
   uint64_t  EVAL;
@@ -571,4 +588,6 @@ void srsran::security::s3g_f9(srsran::security::sec_mac& mac,
     */
     mac[i] = ((EVAL >> (56 - (i * 8))) ^ (z[4] >> (24 - (i * 8)))) & 0xff;
   }
+
+#endif
 }

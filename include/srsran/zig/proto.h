@@ -941,6 +941,17 @@ void srsran_proto_zig_zuc_generate_keystream(void* state, int key_stream_len, ui
 uint32_t srsran_proto_zig_security_integrity_action(uint32_t algorithm);
 uint32_t srsran_proto_zig_security_mac_equal(const uint8_t* a, const uint8_t* b, uint32_t len);
 
+/* M15 P35 SNOW 3G key stream and f9 helpers. */
+void srsran_proto_zig_s3g_initialize(uint32_t* lfsr, uint32_t* fsm, const uint32_t* k, const uint32_t* iv);
+void srsran_proto_zig_s3g_generate_keystream(uint32_t* lfsr, uint32_t* fsm, uint32_t n, uint32_t* ks);
+void srsran_proto_zig_s3g_f9(uint8_t* mac,
+                             const uint8_t* key,
+                             uint32_t count,
+                             uint32_t fresh,
+                             uint32_t dir,
+                             const uint8_t* data,
+                             uint64_t length);
+
 #ifdef __cplusplus
 }
 #endif

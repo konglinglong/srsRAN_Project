@@ -1215,3 +1215,19 @@ test "M14 P32 ZUC keystream and integrity helper" {
     try std.testing.expectEqual(@as(u32, 0), proto.srsran_proto_zig_security_mac_equal(&a, &c, 4));
     try std.testing.expectEqual(@as(u32, 1), proto.srsran_proto_zig_security_mac_equal(null, null, 0));
 }
+
+test "M15 P35 SNOW 3G f9 standard vector" {
+    const key = [_]u8{
+        0x2b, 0xd6, 0x45, 0x9f, 0x82, 0xc5, 0xb3, 0x00,
+        0x95, 0x2c, 0x49, 0x10, 0x48, 0x81, 0xff, 0x48,
+    };
+    const msg = [_]u8{
+        0x33, 0x32, 0x34, 0x62, 0x63, 0x39, 0x38, 0x61, 0x37, 0x34, 0x79,
+    };
+    var mac = [_]u8{ 0, 0, 0, 0 };
+    proto.srsran_proto_zig_s3g_f9(&mac, &key, 0x38a6f056, 0x1f << 27, 0, &msg, 88);
+    try std.testing.expectEqual(@as(u8, 0x73), mac[0]);
+    try std.testing.expectEqual(@as(u8, 0x1f), mac[1]);
+    try std.testing.expectEqual(@as(u8, 0x11), mac[2]);
+    try std.testing.expectEqual(@as(u8, 0x65), mac[3]);
+}

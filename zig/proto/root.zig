@@ -257,8 +257,12 @@ pub export fn srsran_proto_zig_security_nia2_pad_info(
 
 comptime {
     _ = @import("security_zuc.zig");
+    _ = @import("security_snow3g.zig");
 }
 
+pub const srsran_proto_zig_s3g_initialize = @import("security_snow3g.zig").srsran_proto_zig_s3g_initialize;
+pub const srsran_proto_zig_s3g_generate_keystream = @import("security_snow3g.zig").srsran_proto_zig_s3g_generate_keystream;
+pub const srsran_proto_zig_s3g_f9 = @import("security_snow3g.zig").srsran_proto_zig_s3g_f9;
 pub const srsran_proto_zig_zuc_initialize = @import("security_zuc.zig").srsran_proto_zig_zuc_initialize;
 pub const srsran_proto_zig_zuc_generate_keystream = @import("security_zuc.zig").srsran_proto_zig_zuc_generate_keystream;
 
