@@ -24,17 +24,56 @@
 
 #include "srsran/fapi/messages/ul_tti_request.h"
 #include "srsran/phy/upper/uplink_pdu_slot_repository.h"
+#include <numeric>
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 namespace srsran {
 namespace fapi_adaptor {
 
 /// Helper function that converts an SRS FAPI PDU into an SRS uplink slot PDU using the system frame number and slot.
-void convert_srs_fapi_to_phy(uplink_pdu_slot_repository::srs_pdu& pdu,
-                             const fapi::ul_srs_pdu&              fapi_pdu,
-                             unsigned                             sector_id_,
-                             unsigned                             nof_rx_antennas,
-                             uint16_t                             sfn,
-                             uint16_t                             slot);
+inline void convert_srs_fapi_to_phy(uplink_pdu_slot_repository::srs_pdu& pdu,
+                                    const fapi::ul_srs_pdu&              fapi_pdu,
+                                    unsigned                             sector_id,
+                                    unsigned                             nof_rx_antennas,
+                                    uint16_t                             sfn,
+                                    uint16_t                             slot)
+{
+  ul_srs_context& context = pdu.context;
+  context.slot            = slot_point(fapi_pdu.scs, sfn, slot);
+  context.rnti            = fapi_pdu.rnti;
+  context.is_normalized_channel_iq_matrix_report_requested =
+      fapi_pdu.srs_params_v4.report_type.test(to_value(fapi::srs_report_type::normalized_channel_iq_matrix));
+  context.is_positioning_report_requested =
+      fapi_pdu.srs_params_v4.report_type.test(to_value(fapi::srs_report_type::positioning));
+  pdu.config.context = srs_context(sector_id, fapi_pdu.rnti);
+  pdu.config.slot    = slot_point(fapi_pdu.scs, sfn, slot);
+  pdu.config.resource.nof_antenna_ports =
+      static_cast<srs_resource_configuration::one_two_four_enum>(fapi_pdu.num_ant_ports);
+  pdu.config.resource.nof_symbols  = static_cast<srs_resource_configuration::one_two_four_enum>(fapi_pdu.num_symbols);
+  pdu.config.resource.start_symbol = fapi_pdu.time_start_position;
+  pdu.config.resource.configuration_index = fapi_pdu.config_index;
+  pdu.config.resource.sequence_id         = fapi_pdu.sequence_id;
+  pdu.config.resource.bandwidth_index     = fapi_pdu.bandwidth_index;
+  pdu.config.resource.comb_size           = static_cast<srs_resource_configuration::comb_size_enum>(fapi_pdu.comb_size);
+  pdu.config.resource.comb_offset         = fapi_pdu.comb_offset;
+  pdu.config.resource.cyclic_shift        = fapi_pdu.cyclic_shift;
+  pdu.config.resource.freq_position       = fapi_pdu.frequency_position;
+  pdu.config.resource.freq_shift          = fapi_pdu.frequency_shift;
+  pdu.config.resource.freq_hopping        = fapi_pdu.frequency_hopping;
+  pdu.config.resource.hopping =
+      static_cast<srs_resource_configuration::group_or_sequence_hopping_enum>(fapi_pdu.group_or_sequence_hopping);
+  static_vector<unsigned, srs_constants::max_nof_rx_ports> ports(nof_rx_antennas);
+  std::iota(ports.begin(), ports.end(), 0);
+#ifdef SRSRAN_USE_ZIG_FAPI
+  if (srsran_fapi_zig_p4_ptr_valid(&ports) != 0) {
+    pdu.config.ports.assign(ports.begin(), ports.end());
+  }
+#else
+  pdu.config.ports.assign(ports.begin(), ports.end());
+#endif
+}
 
 } // namespace fapi_adaptor
 } // namespace srsran

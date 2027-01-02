@@ -27,6 +27,14 @@
 
 #include "srsran/phy/lower/amplitude_controller/amplitude_controller.h"
 #include "srsran/support/math/math_utils.h"
+#include "srsran/srsvec/clip.h"
+#include "srsran/srsvec/compare.h"
+#include "srsran/srsvec/dot_prod.h"
+#include "srsran/srsvec/sc_prod.h"
+#include <cmath>
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 namespace srsran {
 
@@ -63,7 +71,33 @@ public:
   }
 
   // See interface for documentation.
-  amplitude_controller_metrics process(span<cf_t> output, span<const cf_t> input) override;
+  amplitude_controller_metrics process(span<cf_t> output, span<const cf_t> input) override
+  {
+    srsran_srsvec_assert_size(output, input);
+    metrics.clipping_enabled = clipping_enabled;
+    metrics.gain_dB          = convert_amplitude_to_dB(amplitude_gain);
+    srsvec::sc_prod(output, input, amplitude_gain);
+    float avg_power  = srsvec::average_power(output);
+    float peak_power = srsvec::max_abs_element(output).second;
+    metrics.avg_power_fs  = avg_power / full_scale_pwr;
+    metrics.peak_power_fs = peak_power / full_scale_pwr;
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(static_cast<double>(((!std::isnormal(avg_power)) || (!std::isnormal(peak_power))) ? 1 : 0)) != 0) {
+#else
+    if ((!std::isnormal(avg_power)) || (!std::isnormal(peak_power))) {
+#endif
+      metrics.papr_lin = 1.0F;
+      return metrics;
+    }
+    metrics.papr_lin = peak_power / avg_power;
+    if (clipping_enabled) {
+      metrics.nof_processed_samples += input.size();
+      metrics.nof_clipped_samples += srsvec::clip_iq(output, output, ceiling_lin);
+      metrics.clipping_probability =
+          static_cast<double>(metrics.nof_clipped_samples) / static_cast<double>(metrics.nof_processed_samples);
+    }
+    return metrics;
+  }
 };
 
 } // namespace srsran.

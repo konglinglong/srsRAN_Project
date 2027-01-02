@@ -23,6 +23,10 @@
 #pragma once
 
 #include "srsran/fapi/message_builders.h"
+#include "srsran/scheduler/result/srs_info.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 namespace srsran {
 
@@ -30,17 +34,36 @@ struct srs_info;
 
 namespace fapi_adaptor {
 
-/// \brief Helper function that converts from a SRS MAC PDU to a SRS FAPI PDU.
-///
-/// \param[out] fapi_pdu     SRS FAPI PDU that will store the converted data.
-/// \param[in]  mac_pdu      MAC PDU that contains the SRS parameters.
-void convert_srs_mac_to_fapi(fapi::ul_srs_pdu& fapi_pdu, const srs_info& mac_pdu);
+inline void convert_srs_mac_to_fapi(fapi::ul_srs_pdu_builder& builder, const srs_info& mac_pdu)
+{
+#ifdef SRSRAN_USE_ZIG_FAPI
+  const unsigned handle = srsran_fapi_zig_p4_zero_u32();
+#else
+  static constexpr unsigned handle = 0;
+#endif
+  builder.set_basic_parameters(mac_pdu.crnti, handle);
+  const bwp_configuration& bwp = *mac_pdu.bwp_cfg;
+  builder.set_bwp_parameters(bwp.crbs.length(), bwp.crbs.start(), bwp.scs, bwp.cp);
+  builder.set_frequency_params(
+      mac_pdu.freq_position, mac_pdu.freq_shift, mac_pdu.freq_hopping, mac_pdu.group_or_seq_hopping);
+  builder.set_comb_params(mac_pdu.tx_comb, mac_pdu.comb_offset);
+  builder.set_timing_params(mac_pdu.symbols.start(), mac_pdu.t_srs_period, mac_pdu.t_offset);
+  builder.set_srs_params(mac_pdu.nof_antenna_ports,
+                         mac_pdu.symbols.length(),
+                         mac_pdu.nof_repetitions,
+                         mac_pdu.config_index,
+                         mac_pdu.sequence_id,
+                         mac_pdu.bw_index,
+                         mac_pdu.cyclic_shift,
+                         mac_pdu.resource_type);
+  builder.set_report_params(mac_pdu.normalized_channel_iq_matrix_requested, mac_pdu.positioning_report_requested);
+}
 
-/// \brief Helper function that converts from a SRS MAC PDU to a SRS FAPI PDU.
-///
-/// \param[out] fapi_pdu     SRS FAPI builder that helps to fill the PDU.
-/// \param[in]  mac_pdu      MAC PDU that contains the SRS parameters.
-void convert_srs_mac_to_fapi(fapi::ul_srs_pdu_builder& builder, const srs_info& mac_pdu);
+inline void convert_srs_mac_to_fapi(fapi::ul_srs_pdu& fapi_pdu, const srs_info& mac_pdu)
+{
+  fapi::ul_srs_pdu_builder builder(fapi_pdu);
+  convert_srs_mac_to_fapi(builder, mac_pdu);
+}
 
 } // namespace fapi_adaptor
 } // namespace srsran

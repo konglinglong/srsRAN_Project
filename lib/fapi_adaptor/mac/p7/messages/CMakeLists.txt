@@ -17,19 +17,15 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         pdcch.cpp
         pdsch.cpp
         prach.cpp
         pucch.cpp
         pusch.cpp
-        srs.cpp
         ssb.cpp)
-
 add_library(srsran_mac_fapi_adaptors STATIC ${SOURCES})
 target_link_libraries(srsran_mac_fapi_adaptors srsran_fapi_precoding_matrix_tools srsran_fapi_uci_part2_tools srslog)
-
 if (ENABLE_ZIG_FAPI)
     target_compile_definitions(srsran_mac_fapi_adaptors PRIVATE SRSRAN_USE_ZIG_FAPI)
     target_link_libraries(srsran_mac_fapi_adaptors srsran_fapi_zig)

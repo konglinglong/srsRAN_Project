@@ -18,7 +18,6 @@
 # and at http://www.gnu.org/licenses/.
 #
 add_library(srsran_polar STATIC
-        polar_allocator_impl.cpp
         polar_code_impl.cpp
         polar_decoder_impl.cpp
         polar_encoder_impl.cpp

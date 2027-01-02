@@ -17,23 +17,19 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_library(srsran_phy_support STATIC
         interpolator/interpolator_linear_impl.cpp
         time_alignment_estimator/time_alignment_estimator_dft_impl.cpp
         time_alignment_estimator/time_alignment_estimator_factories.cpp
         rb_allocation.cpp
         re_pattern.cpp
-        resource_grid_impl.cpp
         resource_grid_mapper_impl.cpp
         resource_grid_pool_impl.cpp
         resource_grid_reader_impl.cpp
         resource_grid_writer_impl.cpp
         support_factories.cpp)
 target_link_libraries(srsran_phy_support srsvec srsran_instrumentation srsran_ran)
-
 add_to_exported_libs(srsran_phy_support)
-
 if (ENABLE_ZIG_PHY)
     target_compile_definitions(srsran_phy_support PRIVATE SRSRAN_USE_ZIG_PHY)
     target_link_libraries(srsran_phy_support srsran_phy_zig)
