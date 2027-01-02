@@ -18,7 +18,6 @@
 # and at http://www.gnu.org/licenses/.
 #
 set(SOURCES
-        lower_phy/lower_phy_sector_metrics_collector.cpp
         lower_phy/lower_phy_factory.cpp
         ru_controller_sdr_impl.cpp
         ru_factory_sdr_impl.cpp

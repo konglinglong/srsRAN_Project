@@ -25,6 +25,12 @@
 #include "srsran/phy/lower/lower_phy_metrics_notifier.h"
 #include "srsran/support/math/stats.h"
 #include <mutex>
+#include "srsran/phy/lower/lower_phy_baseband_metrics.h"
+#include "srsran/ru/sdr/ru_sdr_metrics.h"
+#include "srsran/support/math/math_utils.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include <optional>
 
 namespace srsran {
@@ -36,13 +42,72 @@ class lower_phy_sector_metrics_collector : public lower_phy_metrics_notifier
 {
 public:
   // See interface for documentation.
-  void on_new_transmit_metrics(const lower_phy_baseband_metrics& metrics) override;
+  void on_new_transmit_metrics(const lower_phy_baseband_metrics& metrics) override
+  {
+    std::lock_guard<std::mutex> lock(tx_mutex);
+    tx_avg_power.update(metrics.avg_power);
+    tx_peak_power.update(metrics.peak_power);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!tx_clipping.has_value()) ? 1 : 0)) != 0) {
+#else
+    if (!tx_clipping.has_value()) {
+#endif
+      tx_clipping = metrics.clipping;
+    } else {
+      tx_clipping->first += metrics.clipping->first;
+      tx_clipping->second += metrics.clipping->second;
+    }
+  }
 
   // See interface for documentation.
-  void on_new_receive_metrics(const lower_phy_baseband_metrics& metrics) override;
+  void on_new_receive_metrics(const lower_phy_baseband_metrics& metrics) override
+  {
+    std::lock_guard<std::mutex> lock(rx_mutex);
+    rx_avg_power.update(metrics.avg_power);
+    rx_peak_power.update(metrics.peak_power);
+    if (metrics.clipping.has_value()) {
+      if (!rx_clipping.has_value()) {
+        rx_clipping = metrics.clipping;
+      } else {
+        rx_clipping->first += metrics.clipping->first;
+        rx_clipping->second += metrics.clipping->second;
+      }
+    }
+  }
 
   /// Collects the metrics of the lower PHY sector and fills the given structure.
-  void collect_metrics(ru_sdr_sector_metrics& metrics);
+  void collect_metrics(ru_sdr_sector_metrics& metrics)
+  {
+    {
+      std::lock_guard<std::mutex> lock(tx_mutex);
+      metrics.tx_avg_power_dB  = convert_power_to_dB(tx_avg_power.get_mean());
+      metrics.tx_peak_power_dB = convert_power_to_dB(tx_peak_power.get_max());
+      metrics.tx_papr_dB       = convert_power_to_dB(tx_peak_power.get_max() / tx_avg_power.get_mean());
+      if (tx_clipping.has_value()) {
+        double num               = tx_clipping.value().first;
+        double den               = tx_clipping.value().second;
+        metrics.tx_clipping_prob = num / den;
+      }
+      tx_avg_power.reset();
+      tx_peak_power.reset();
+      tx_clipping.reset();
+    }
+
+    {
+      std::lock_guard<std::mutex> lock(rx_mutex);
+      metrics.rx_avg_power_dB  = convert_power_to_dB(rx_avg_power.get_mean());
+      metrics.rx_peak_power_dB = convert_power_to_dB(rx_peak_power.get_max());
+      metrics.rx_papr_dB       = convert_power_to_dB(rx_peak_power.get_max() / rx_avg_power.get_mean());
+      if (rx_clipping.has_value()) {
+        double num               = rx_clipping.value().first;
+        double den               = rx_clipping.value().second;
+        metrics.rx_clipping_prob = num / den;
+      }
+      rx_avg_power.reset();
+      rx_peak_power.reset();
+      rx_clipping.reset();
+    }
+  }
 
 private:
   std::mutex                                   tx_mutex;

@@ -17,7 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         dl_csi_pdu.cpp
         dl_pdcch_pdu.cpp
@@ -25,16 +24,13 @@ set(SOURCES
         dl_prs_pdu.cpp
         dl_ssb_pdu.cpp
         message_validators.cpp
-        tx_precoding_and_beamforming_pdu.cpp
         uci_pdus.cpp
         ul_prach_pdu.cpp
         ul_pucch_pdu.cpp
         ul_pusch_pdu.cpp
         ul_srs_pdu.cpp)
-
 add_library(srsran_fapi_validators STATIC ${SOURCES})
 target_link_libraries(srsran_fapi_validators srslog)
-
 if (ENABLE_ZIG_FAPI)
     target_compile_definitions(srsran_fapi_validators PRIVATE SRSRAN_USE_ZIG_FAPI)
     target_link_libraries(srsran_fapi_validators srsran_fapi_zig)

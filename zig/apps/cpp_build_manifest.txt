@@ -1,4 +1,4 @@
-# generated direct-build manifest: 67 combos, 808 target-sources, 168 archives (P64 auto bridge=1, scoped-sources=26)
+# generated direct-build manifest: 67 combos, 802 target-sources, 168 archives (P64 auto bridge=1, scoped-sources=26)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -106,7 +106,6 @@ SRC apps/units/flexible_o_du/split_7_2/helpers/libsrsran_split_7_2_app_unit_help
 SRC apps/units/flexible_o_du/split_7_2/helpers/libsrsran_split_7_2_app_unit_helpers.a apps/units/flexible_o_du/split_7_2/helpers/ru_ofh_config_validator.cpp 11
 SRC apps/units/flexible_o_du/split_7_2/helpers/libsrsran_split_7_2_app_unit_helpers.a apps/units/flexible_o_du/split_7_2/helpers/ru_ofh_config_yaml_writer.cpp 11
 SRC apps/units/flexible_o_du/split_helpers/libsrsran_flexible_o_du_helpers.a apps/units/flexible_o_du/split_helpers/flexible_o_du_factory.cpp 1
-SRC apps/units/flexible_o_du/split_helpers/libsrsran_flexible_o_du_helpers.a apps/units/flexible_o_du/split_helpers/flexible_o_du_impl.cpp 1
 SRC apps/services/cmdline/libsrsran_cmdline_app_service.a apps/services/cmdline/cmdline_command_dispatcher.cpp 6
 SRC apps/services/cmdline/libsrsran_cmdline_app_service.a apps/services/cmdline/stdout_metrics_command.cpp 6
 SRC apps/services/remote_control/libsrsran_remote_control_app_service.a apps/services/remote_control/remote_server.cpp 8
@@ -208,7 +207,6 @@ SRC lib/rrc/libsrsran_rrc.a lib/rrc/ue/procedures/rrc_reestablishment_procedure.
 SRC lib/cu_cp/ue_security_manager/libsrsran_ue_security_manager.a lib/cu_cp/ue_security_manager/ue_security_manager_impl.cpp 25
 SRC lib/cu_cp/up_resource_manager/libsrsran_up_resource_manager.a lib/cu_cp/up_resource_manager/up_resource_manager_impl.cpp 24
 SRC lib/cu_cp/up_resource_manager/libsrsran_up_resource_manager.a lib/cu_cp/up_resource_manager/up_resource_manager_helpers.cpp 24
-SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/lower_phy/lower_phy_sector_metrics_collector.cpp 4
 SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/lower_phy/lower_phy_factory.cpp 4
 SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/ru_controller_sdr_impl.cpp 4
 SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/ru_factory_sdr_impl.cpp 4
@@ -476,7 +474,6 @@ SRC lib/e2/libsrsran_e2.a lib/e2/e2sm/e2sm_ccc/e2sm_ccc_control_action_du_execut
 SRC lib/e2/libsrsran_e2.a lib/e2/e2sm/e2sm_kpm/e2sm_kpm_impl.cpp 32
 SRC lib/e2/libsrsran_e2.a lib/e2/e2sm/e2sm_kpm/e2sm_kpm_asn1_packer.cpp 32
 SRC lib/e2/libsrsran_e2.a lib/e2/e2sm/e2sm_rc/e2sm_rc_asn1_packer.cpp 32
-SRC lib/e2/libsrsran_e2.a lib/e2/e2sm/e2sm_rc/e2sm_rc_impl.cpp 32
 SRC lib/e2/libsrsran_e2.a lib/e2/e2sm/e2sm_rc/e2sm_rc_control_service_impl.cpp 32
 SRC lib/e2/libsrsran_e2.a lib/e2/e2sm/e2sm_rc/e2sm_rc_control_action_du_executor.cpp 32
 SRC lib/e2/libsrsran_e2.a lib/e2/e2sm/e2sm_rc/e2sm_rc_control_action_cu_executor.cpp 32
@@ -604,7 +601,6 @@ SRC lib/fapi_adaptor/mac/p7/libsrsran_mac_to_fapi_p7_sector_fastpath_adaptor.a l
 SRC lib/fapi_adaptor/mac/p7/libsrsran_mac_to_fapi_p7_fastpath_translator.a lib/fapi_adaptor/mac/p7/mac_to_fapi_fastpath_translator.cpp 5
 SRC lib/fapi_adaptor/mac/p7/messages/libsrsran_mac_fapi_adaptors.a lib/fapi_adaptor/mac/p7/messages/pdcch.cpp 5
 SRC lib/fapi_adaptor/mac/p7/messages/libsrsran_mac_fapi_adaptors.a lib/fapi_adaptor/mac/p7/messages/pdsch.cpp 5
-SRC lib/fapi_adaptor/mac/p7/messages/libsrsran_mac_fapi_adaptors.a lib/fapi_adaptor/mac/p7/messages/prach.cpp 5
 SRC lib/fapi_adaptor/mac/p7/messages/libsrsran_mac_fapi_adaptors.a lib/fapi_adaptor/mac/p7/messages/pucch.cpp 5
 SRC lib/fapi_adaptor/mac/p7/messages/libsrsran_mac_fapi_adaptors.a lib/fapi_adaptor/mac/p7/messages/pusch.cpp 5
 SRC lib/fapi_adaptor/libsrsran_fapi_precoding_matrix_tools.a lib/fapi_adaptor/precoding_matrix_mapper.cpp 5
@@ -624,7 +620,6 @@ SRC lib/fapi/validators/libsrsran_fapi_validators.a lib/fapi/validators/dl_pdsch
 SRC lib/fapi/validators/libsrsran_fapi_validators.a lib/fapi/validators/dl_prs_pdu.cpp 5
 SRC lib/fapi/validators/libsrsran_fapi_validators.a lib/fapi/validators/dl_ssb_pdu.cpp 5
 SRC lib/fapi/validators/libsrsran_fapi_validators.a lib/fapi/validators/message_validators.cpp 5
-SRC lib/fapi/validators/libsrsran_fapi_validators.a lib/fapi/validators/tx_precoding_and_beamforming_pdu.cpp 5
 SRC lib/fapi/validators/libsrsran_fapi_validators.a lib/fapi/validators/uci_pdus.cpp 5
 SRC lib/fapi/validators/libsrsran_fapi_validators.a lib/fapi/validators/ul_prach_pdu.cpp 5
 SRC lib/fapi/validators/libsrsran_fapi_validators.a lib/fapi/validators/ul_pucch_pdu.cpp 5
@@ -671,7 +666,6 @@ SRC lib/scheduler/libsrsran_sched.a lib/scheduler/pucch_scheduling/pucch_resourc
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/uci_scheduling/uci_scheduler_impl.cpp 27
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/uci_scheduling/uci_allocator_impl.cpp 27
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/slicing/inter_slice_scheduler.cpp 27
-SRC lib/scheduler/libsrsran_sched.a lib/scheduler/slicing/ran_slice_instance.cpp 27
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/slicing/slice_ue_repository.cpp 27
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/srs/srs_scheduler_impl.cpp 27
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/cell_scheduler.cpp 27
