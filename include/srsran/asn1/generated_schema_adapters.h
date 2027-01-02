@@ -63,6 +63,36 @@ inline int unpack_e1ap_drb_failed_item_ng_ran(const uint8_t* in, uint32_t len, u
   return srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_unpack(in, len, ext, present_0, value_1, choice_2, value_2);
 }
 
+inline int pack_selftest_var_octs(uint8_t* out, uint32_t cap, uint32_t ext, const uint8_t* data_0, uint32_t len_0, const uint8_t* data_1, uint32_t len_1, uint32_t* out_len)
+{
+  return srsran_proto_zig_asn1_schema_selftest_var_octs_pack(out, cap, ext, data_0, len_0, data_1, len_1, out_len);
+}
+
+inline int unpack_selftest_var_octs(const uint8_t* in, uint32_t len, uint32_t* ext, uint8_t* data_0, uint32_t cap_0, uint32_t* len_0, uint8_t* data_1, uint32_t cap_1, uint32_t* len_1)
+{
+  return srsran_proto_zig_asn1_schema_selftest_var_octs_unpack(in, len, ext, data_0, cap_0, len_0, data_1, cap_1, len_1);
+}
+
+inline int pack_selftest_var_bits(uint8_t* out, uint32_t cap, uint32_t ext, const uint8_t* data_0, uint32_t len_0, const uint8_t* data_1, uint32_t len_1, uint32_t* out_len)
+{
+  return srsran_proto_zig_asn1_schema_selftest_var_bits_pack(out, cap, ext, data_0, len_0, data_1, len_1, out_len);
+}
+
+inline int unpack_selftest_var_bits(const uint8_t* in, uint32_t len, uint32_t* ext, uint8_t* data_0, uint32_t cap_0, uint32_t* len_0, uint8_t* data_1, uint32_t cap_1, uint32_t* len_1)
+{
+  return srsran_proto_zig_asn1_schema_selftest_var_bits_unpack(in, len, ext, data_0, cap_0, len_0, data_1, cap_1, len_1);
+}
+
+inline int pack_selftest_seqof(uint8_t* out, uint32_t cap, uint32_t ext, const int64_t* items_0, uint32_t count_0, const uint32_t* choice_1, const uint32_t* value_1, uint32_t count_1, uint32_t* out_len)
+{
+  return srsran_proto_zig_asn1_schema_selftest_seqof_pack(out, cap, ext, items_0, count_0, choice_1, value_1, count_1, out_len);
+}
+
+inline int unpack_selftest_seqof(const uint8_t* in, uint32_t len, uint32_t* ext, int64_t* items_0, uint32_t cap_0, uint32_t* count_0, uint32_t* choice_1, uint32_t* value_1, uint32_t cap_1, uint32_t* count_1)
+{
+  return srsran_proto_zig_asn1_schema_selftest_seqof_unpack(in, len, ext, items_0, cap_0, count_0, choice_1, value_1, cap_1, count_1);
+}
+
 inline int pack_ngap_cause(uint8_t* out, uint32_t cap, uint32_t choice, uint32_t value, uint32_t* out_len)
 {
   return srsran_proto_zig_asn1_schema_ngap_cause_pack(out, cap, choice, value, out_len);

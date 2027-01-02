@@ -111,6 +111,79 @@
           "schema": "e1ap_cause"
         }
       ]
+    },
+    {
+      "name": "selftest_var_octs",
+      "kind": "sequence",
+      "extension_bit": true,
+      "fields": [
+        {
+          "name": "payload",
+          "type": "variable_octstring",
+          "lb": 1,
+          "ub": 16,
+          "aligned": true
+        },
+        {
+          "name": "raw",
+          "type": "variable_octstring",
+          "unbounded": true,
+          "aligned": true
+        }
+      ]
+    },
+    {
+      "name": "selftest_var_bits",
+      "kind": "sequence",
+      "extension_bit": true,
+      "fields": [
+        {
+          "name": "bits",
+          "type": "variable_bitstring",
+          "lb": 1,
+          "ub": 24,
+          "aligned": false
+        },
+        {
+          "name": "bits_aligned",
+          "type": "variable_bitstring",
+          "lb": 1,
+          "ub": 160,
+          "aligned": true,
+          "has_ext": true
+        }
+      ]
+    },
+    {
+      "name": "selftest_seqof",
+      "kind": "sequence",
+      "extension_bit": true,
+      "fields": [
+        {
+          "name": "ids",
+          "type": "seq_of",
+          "lb": 0,
+          "ub": 4,
+          "aligned": false,
+          "item": {
+            "type": "integer",
+            "lb": 0,
+            "ub": 63,
+            "aligned": false
+          }
+        },
+        {
+          "name": "causes",
+          "type": "seq_of",
+          "lb": 0,
+          "ub": 2,
+          "aligned": false,
+          "item": {
+            "type": "schema",
+            "schema": "e1ap_cause"
+          }
+        }
+      ]
     }
   ],
   "external_schema_adapters": [

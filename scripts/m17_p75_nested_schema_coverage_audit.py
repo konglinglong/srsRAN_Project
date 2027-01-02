@@ -66,14 +66,14 @@ def write_report(spec: dict, symbol_count: int, p8d: dict) -> None:
         "",
         f"- 生成 schemas：`{', '.join(names)}`",
         "- 嵌套组合：`e1ap_drb_failed_item_ng_ran` SEQUENCE 内嵌 `e1ap_cause` CHOICE，生成器内部状态函数复用嵌套 codec。",
+        "- 已支持类型：CHOICE、SEQUENCE、constrained INTEGER、OPTIONAL、`has_ext`、fixed/variable OCTET STRING、fixed/variable BIT STRING、presence_guard、嵌套 schema、SEQUENCE OF（整数与 schema 自检）。",
         f"- P8D ABI：**{totals.get('zig_pub_export_functions', 0)} exports / {totals.get('header_declared_functions', 0)} header decls**；canonical wrap 符号 **{symbol_count}**。",
         "",
         "## 剩余 PDU 级缺口",
         "",
-        "- 非固定长度 OCTET STRING / BIT STRING 与 SEQUENCE OF 长度前缀尚未生成。",
         "- 非空 protocol extension container / choice-Extension 仍回退原 C++ codec。",
         "- 多层嵌套 SEQUENCE 与顶层 PDU（含 protocol IE container）尚未纳入生成器。",
-        "- 当前为 IE/组合 IE 生产试点；下一步应在 P76–P77 评估生成式 C++ adapter、性能与 PDU 化成本后再扩展。",
+        "- 当前为 IE/组合 IE 与 selftest schema 覆盖；下一步 P81–P85 扩展 extension container、真实 IE 与协议 PDU 覆盖，P86–P88 推进 direct C++ cutover 与最终长稳。",
         "",
     ]
     REPORT.write_text("\n".join(lines))

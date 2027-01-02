@@ -1000,6 +1000,12 @@ int  srsran_proto_zig_asn1_schema_f1ap_nr_cgi_pack(uint8_t* out, uint32_t cap, u
 int  srsran_proto_zig_asn1_schema_f1ap_nr_cgi_unpack(const uint8_t* in, uint32_t len, uint32_t* ext, uint32_t* ie_exts_present, uint8_t* plmn_id, uint8_t* nr_cell_id);
 int  srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_pack(uint8_t* out, uint32_t cap, uint32_t ext, uint32_t ie_exts_present, int64_t drb_id, uint32_t cause_choice, uint32_t cause_value, uint32_t* out_len);
 int  srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_unpack(const uint8_t* in, uint32_t len, uint32_t* ext, uint32_t* ie_exts_present, int64_t* drb_id, uint32_t* cause_choice, uint32_t* cause_value);
+int  srsran_proto_zig_asn1_schema_selftest_var_octs_pack(uint8_t* out, uint32_t cap, uint32_t ext, const uint8_t* data_0, uint32_t len_0, const uint8_t* data_1, uint32_t len_1, uint32_t* out_len);
+int  srsran_proto_zig_asn1_schema_selftest_var_octs_unpack(const uint8_t* in, uint32_t len, uint32_t* ext, uint8_t* data_0, uint32_t cap_0, uint32_t* len_0, uint8_t* data_1, uint32_t cap_1, uint32_t* len_1);
+int  srsran_proto_zig_asn1_schema_selftest_var_bits_pack(uint8_t* out, uint32_t cap, uint32_t ext, const uint8_t* data_0, uint32_t len_0, const uint8_t* data_1, uint32_t len_1, uint32_t* out_len);
+int  srsran_proto_zig_asn1_schema_selftest_var_bits_unpack(const uint8_t* in, uint32_t len, uint32_t* ext, uint8_t* data_0, uint32_t cap_0, uint32_t* len_0, uint8_t* data_1, uint32_t cap_1, uint32_t* len_1);
+int  srsran_proto_zig_asn1_schema_selftest_seqof_pack(uint8_t* out, uint32_t cap, uint32_t ext, const int64_t* items_0, uint32_t count_0, const uint32_t* choice_1, const uint32_t* value_1, uint32_t count_1, uint32_t* out_len);
+int  srsran_proto_zig_asn1_schema_selftest_seqof_unpack(const uint8_t* in, uint32_t len, uint32_t* ext, int64_t* items_0, uint32_t cap_0, uint32_t* count_0, uint32_t* choice_1, uint32_t* value_1, uint32_t cap_1, uint32_t* count_1);
 
 #ifdef __cplusplus
 }

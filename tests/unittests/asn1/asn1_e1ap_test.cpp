@@ -485,4 +485,122 @@ TEST(asn1_e1ap_schema_codec_pilot_test, chunked_schema_bit_io_matches_msb_bounda
     }
   }
 }
+
+TEST(asn1_e1ap_schema_codec_pilot_test, selftest_variable_and_seqof_adapters_match_cpp_bitstream)
+{
+  // Variable bounded/unbounded OCTET STRING.
+  {
+    uint8_t          packet[64] = {};
+    uint32_t         packet_len = 0;
+    const uint8_t    payload[3] = {0xaa, 0xbb, 0xcc};
+    const uint8_t    raw[1]     = {0x5a};
+    ASSERT_EQ(srsran::asn1_schema_adapters::pack_selftest_var_octs(
+                  packet, sizeof(packet), 1, payload, 3, raw, 1, &packet_len),
+              0);
+    srsran::byte_buffer cpp_buf;
+    asn1::bit_ref       wref(cpp_buf);
+    wref.pack(1, 1);
+    asn1::bounded_octstring<1, 16, true> cpp_payload;
+    cpp_payload.from_string("aabbcc");
+    cpp_payload.pack(wref);
+    asn1::unbounded_octstring<true> cpp_raw;
+    cpp_raw.from_string("5a");
+    cpp_raw.pack(wref);
+    EXPECT_EQ(std::vector<uint8_t>(packet, packet + packet_len), e1ap_bytes(cpp_buf));
+
+    auto        zbuf = srsran::byte_buffer::create(std::vector<uint8_t>(packet, packet + packet_len)).value();
+    asn1::cbit_ref rref(zbuf);
+    uint64_t      ext = 0;
+    ASSERT_EQ(rref.unpack(ext, 1), asn1::SRSASN_SUCCESS);
+    EXPECT_EQ(ext, 1U);
+    asn1::bounded_octstring<1, 16, true> cpp_payload_out;
+    ASSERT_EQ(cpp_payload_out.unpack(rref), asn1::SRSASN_SUCCESS);
+    EXPECT_EQ(cpp_payload_out.to_string(), "aabbcc");
+    asn1::unbounded_octstring<true> cpp_raw_out;
+    ASSERT_EQ(cpp_raw_out.unpack(rref), asn1::SRSASN_SUCCESS);
+    EXPECT_EQ(cpp_raw_out.to_string(), "5a");
+  }
+
+  // Variable bounded unaligned/aligned BIT STRING with field extension bit.
+  {
+    uint8_t packet[64] = {};
+    uint32_t         packet_len = 0;
+    asn1::bounded_bitstring<1, 24, false, false> bits;
+    bits.from_string("0101010011");
+    asn1::bounded_bitstring<1, 160, true, true> bits_aligned;
+    bits_aligned.from_string("101010110011");
+    ASSERT_EQ(srsran::asn1_schema_adapters::pack_selftest_var_bits(
+                  packet,
+                  sizeof(packet),
+                  0,
+                  bits.data(),
+                  bits.length(),
+                  bits_aligned.data(),
+                  bits_aligned.length(),
+                  &packet_len),
+              0);
+    srsran::byte_buffer cpp_buf;
+    asn1::bit_ref       wref(cpp_buf);
+    wref.pack(0, 1);
+    bits.pack(wref);
+    bits_aligned.pack(wref);
+    EXPECT_EQ(std::vector<uint8_t>(packet, packet + packet_len), e1ap_bytes(cpp_buf));
+
+    auto        zbuf = srsran::byte_buffer::create(std::vector<uint8_t>(packet, packet + packet_len)).value();
+    asn1::cbit_ref rref(zbuf);
+    uint64_t      ext = 0;
+    ASSERT_EQ(rref.unpack(ext, 1), asn1::SRSASN_SUCCESS);
+    asn1::bounded_bitstring<1, 24, false, false> bits_out;
+    ASSERT_EQ(bits_out.unpack(rref), asn1::SRSASN_SUCCESS);
+    EXPECT_EQ(bits_out.to_string(), "0101010011");
+    asn1::bounded_bitstring<1, 160, true, true> bits_aligned_out;
+    ASSERT_EQ(bits_aligned_out.unpack(rref), asn1::SRSASN_SUCCESS);
+    EXPECT_EQ(bits_aligned_out.to_string(), "101010110011");
+  }
+
+  // SEQUENCE OF constrained INTEGER and SEQUENCE OF nested Cause schema.
+  {
+    uint8_t packet[64] = {};
+    uint32_t         packet_len = 0;
+    const int64_t    ids[3]     = {0, 5, 63};
+    const uint32_t   choices[2] = {0, 2};
+    const uint32_t   values[2]  = {24, 6};
+    ASSERT_EQ(srsran::asn1_schema_adapters::pack_selftest_seqof(
+                  packet, sizeof(packet), 1, ids, 3, choices, values, 2, &packet_len),
+              0);
+    srsran::byte_buffer cpp_buf;
+    asn1::bit_ref       wref(cpp_buf);
+    wref.pack(1, 1);
+    asn1::pack_length(wref, (uint32_t)3, (uint32_t)0, (uint32_t)4, false);
+    for (int64_t id : ids) {
+      ASSERT_EQ(asn1::pack_integer(wref, (uint8_t)id, (uint8_t)0, (uint8_t)63, false, false), asn1::SRSASN_SUCCESS);
+    }
+    asn1::dyn_array<asn1::e1ap::cause_c> causes;
+    causes.resize(2);
+    set_e1ap_cause(causes[0], choices[0], values[0]);
+    set_e1ap_cause(causes[1], choices[1], values[1]);
+    ASSERT_EQ(asn1::pack_dyn_seq_of(wref, causes, (uint32_t)0, (uint32_t)2, false), asn1::SRSASN_SUCCESS);
+    EXPECT_EQ(std::vector<uint8_t>(packet, packet + packet_len), e1ap_bytes(cpp_buf));
+
+    auto        zbuf = srsran::byte_buffer::create(std::vector<uint8_t>(packet, packet + packet_len)).value();
+    asn1::cbit_ref rref(zbuf);
+    uint64_t      ext = 0;
+    ASSERT_EQ(rref.unpack(ext, 1), asn1::SRSASN_SUCCESS);
+    uint32_t count = 0;
+    ASSERT_EQ(asn1::unpack_length(count, rref, (uint32_t)0, (uint32_t)4, false), asn1::SRSASN_SUCCESS);
+    EXPECT_EQ(count, 3U);
+    for (int64_t expected : ids) {
+      uint8_t got = 0;
+      ASSERT_EQ(asn1::unpack_integer(got, rref, (uint8_t)0, (uint8_t)63, false, false), asn1::SRSASN_SUCCESS);
+      EXPECT_EQ(got, expected);
+    }
+    asn1::dyn_array<asn1::e1ap::cause_c> causes_out;
+    ASSERT_EQ(asn1::unpack_dyn_seq_of(causes_out, rref, (uint32_t)0, (uint32_t)2, false), asn1::SRSASN_SUCCESS);
+    ASSERT_EQ(causes_out.size(), 2U);
+    EXPECT_EQ(static_cast<uint32_t>(causes_out[0].type()), choices[0]);
+    EXPECT_EQ(e1ap_cause_value(causes_out[0]), values[0]);
+    EXPECT_EQ(static_cast<uint32_t>(causes_out[1].type()), choices[1]);
+    EXPECT_EQ(e1ap_cause_value(causes_out[1]), values[1]);
+  }
+}
 #endif

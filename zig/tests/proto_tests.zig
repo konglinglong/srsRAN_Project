@@ -1433,3 +1433,83 @@ test "M17 P75 nested E1AP DRB-Failed-Item schema composition codec" {
     var len: u32 = 0;
     try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_pack(&buf, buf.len, 0, 1, 1, 0, 0, &len));
 }
+
+test "M17 P80 generated variable octet string schema codec" {
+    const payload = [_]u8{ 0xab, 0xcd, 0x01 };
+    const raw_buf = [_]u8{0x5a};
+    var buf: [64]u8 = @splat(0);
+    var len: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_selftest_var_octs_pack(&buf, buf.len, 1, &payload, payload.len, &raw_buf, 1, &len));
+    var ext: u32 = 9;
+    var p_out: [16]u8 = @splat(0);
+    var p_len: u32 = 0;
+    var r_out: [16]u8 = @splat(0);
+    var r_len: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_selftest_var_octs_unpack(&buf, len, &ext, &p_out, p_out.len, &p_len, &r_out, r_out.len, &r_len));
+    try std.testing.expectEqual(@as(u32, 1), ext);
+    try std.testing.expectEqual(@as(u32, 3), p_len);
+    try std.testing.expectEqualSlices(u8, &payload, p_out[0..3]);
+    try std.testing.expectEqual(@as(u32, 1), r_len);
+    try std.testing.expectEqual(@as(u8, 0x5a), r_out[0]);
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_selftest_var_octs_pack(&buf, buf.len, 0, &payload, 0, &raw_buf, 0, &len));
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_selftest_var_octs_unpack(&buf, len, &ext, &p_out, 2, &p_len, &r_out, r_out.len, &r_len));
+
+    var empty_len: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_selftest_var_octs_pack(&buf, buf.len, 0, &payload, 2, &raw_buf, 0, &empty_len));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_selftest_var_octs_unpack(&buf, empty_len, &ext, &p_out, p_out.len, &p_len, &r_out, r_out.len, &r_len));
+    try std.testing.expectEqual(@as(u32, 0), ext);
+    try std.testing.expectEqual(@as(u32, 2), p_len);
+    try std.testing.expectEqual(@as(u32, 0), r_len);
+}
+
+test "M17 P80 generated variable bitstring schema codec" {
+    const bits = [_]u8{ 0x35, 0x02 };
+    const bits_aligned = [_]u8{ 0xab, 0x03 };
+    var buf: [64]u8 = @splat(0);
+    var len: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_selftest_var_bits_pack(&buf, buf.len, 0, &bits, 10, &bits_aligned, 10, &len));
+    var ext: u32 = 9;
+    var b_out: [8]u8 = @splat(0);
+    var b_len: u32 = 0;
+    var ba_out: [32]u8 = @splat(0);
+    var ba_len: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_selftest_var_bits_unpack(&buf, len, &ext, &b_out, 64, &b_len, &ba_out, 160, &ba_len));
+    try std.testing.expectEqual(@as(u32, 0), ext);
+    try std.testing.expectEqual(@as(u32, 10), b_len);
+    try std.testing.expectEqual(@as(u8, 0x35), b_out[0]);
+    try std.testing.expectEqual(@as(u8, 0x02), b_out[1]);
+    try std.testing.expectEqual(@as(u32, 10), ba_len);
+    try std.testing.expectEqual(@as(u8, 0xab), ba_out[0]);
+    try std.testing.expectEqual(@as(u8, 0x03), ba_out[1]);
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_selftest_var_bits_pack(&buf, buf.len, 0, &bits, 0, &bits_aligned, 10, &len));
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_selftest_var_bits_pack(&buf, buf.len, 0, &bits, 25, &bits_aligned, 10, &len));
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_selftest_var_bits_unpack(&buf, len, &ext, &b_out, 8, &b_len, &ba_out, 160, &ba_len));
+}
+
+test "M17 P80 generated sequence-of schema codec" {
+    const ids = [_]i64{ 0, 5, 63 };
+    const choices = [_]u32{ 0, 2 };
+    const values = [_]u32{ 24, 6 };
+    var buf: [64]u8 = @splat(0);
+    var len: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_selftest_seqof_pack(&buf, buf.len, 1, &ids, ids.len, &choices, &values, choices.len, &len));
+    const good_buf = buf;
+    const good_len = len;
+    var ext: u32 = 9;
+    var ids_out: [8]i64 = @splat(0);
+    var ids_count: u32 = 0;
+    var choices_out: [4]u32 = @splat(0);
+    var values_out: [4]u32 = @splat(0);
+    var causes_count: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_selftest_seqof_unpack(&buf, len, &ext, &ids_out, ids_out.len, &ids_count, &choices_out, &values_out, values_out.len, &causes_count));
+    try std.testing.expectEqual(@as(u32, 1), ext);
+    try std.testing.expectEqual(@as(u32, 3), ids_count);
+    try std.testing.expectEqualSlices(i64, &ids, ids_out[0..3]);
+    try std.testing.expectEqual(@as(u32, 2), causes_count);
+    try std.testing.expectEqualSlices(u32, &choices, choices_out[0..2]);
+    try std.testing.expectEqualSlices(u32, &values, values_out[0..2]);
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_selftest_seqof_pack(&buf, buf.len, 0, &ids, 5, &choices, &values, choices.len, &len));
+    const bad_ids = [_]i64{64};
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_selftest_seqof_pack(&buf, buf.len, 0, &bad_ids, 1, &choices, &values, 0, &len));
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_selftest_seqof_unpack(&good_buf, good_len, &ext, &ids_out, 2, &ids_count, &choices_out, &values_out, values_out.len, &causes_count));
+}

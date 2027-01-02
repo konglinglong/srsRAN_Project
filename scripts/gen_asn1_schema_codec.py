@@ -163,7 +163,8 @@ def validate_sequence_schema(schema: dict) -> None:
         raise SystemExit(f"{schema['name']}: sequence requires at least one field")
     for i, fld in enumerate(fields):
         ftype = fld.get("type", "integer")
-        if ftype not in ("integer", "fixed_octstring", "fixed_bitstring", "presence_guard", "schema"):
+        if ftype not in ("integer", "fixed_octstring", "fixed_bitstring", "presence_guard", "schema",
+                         "variable_octstring", "variable_bitstring", "seq_of"):
             raise SystemExit(f"{schema['name']} field {i}: unsupported sequence field type {ftype}")
         if ftype == "integer":
             lb = int(fld["lb"])
@@ -178,6 +179,46 @@ def validate_sequence_schema(schema: dict) -> None:
         elif ftype == "schema":
             if not fld.get("schema"):
                 raise SystemExit(f"{schema['name']} field {i}: nested schema name missing")
+        elif ftype == "variable_octstring":
+            if fld.get("optional", False):
+                raise SystemExit(f"{schema['name']} field {i}: optional variable octstring is unsupported")
+            if not fld.get("unbounded", False):
+                lb = int(fld.get("lb", 0))
+                ub = int(fld.get("ub", 0))
+                if lb < 0 or ub < lb or ub >= 65536:
+                    raise SystemExit(f"{schema['name']} field {i}: invalid bounded octstring range [{lb}, {ub}]")
+        elif ftype == "variable_bitstring":
+            if fld.get("optional", False):
+                raise SystemExit(f"{schema['name']} field {i}: optional variable bitstring is unsupported")
+            unbounded = bool(fld.get("unbounded", False))
+            if unbounded and fld.get("aligned", False):
+                raise SystemExit(f"{schema['name']} field {i}: aligned unbounded bitstring is unsupported")
+            if fld.get("has_ext", False) and unbounded:
+                raise SystemExit(f"{schema['name']} field {i}: extensible unbounded bitstring is unsupported")
+            if not unbounded:
+                lb = int(fld.get("lb", 0))
+                ub = int(fld.get("ub", 0))
+                if lb < 0 or ub <= lb or ub >= 65536:
+                    raise SystemExit(f"{schema['name']} field {i}: invalid bounded bitstring range [{lb}, {ub}]")
+        elif ftype == "seq_of":
+            lb = int(fld.get("lb", 0))
+            ub = int(fld.get("ub", 0))
+            if lb < 0 or ub < lb:
+                raise SystemExit(f"{schema['name']} field {i}: invalid seq_of bounds [{lb}, {ub}]")
+            item = fld.get("item")
+            if not isinstance(item, dict):
+                raise SystemExit(f"{schema['name']} field {i}: seq_of item spec missing")
+            itype = item.get("type", "integer")
+            if itype == "integer":
+                ilb = int(item.get("lb", 0))
+                iub = int(item.get("ub", 0))
+                if ilb < 0 or iub < ilb or iub > (1 << 62):
+                    raise SystemExit(f"{schema['name']} field {i}: invalid seq_of integer range [{ilb}, {iub}]")
+            elif itype == "schema":
+                if not item.get("schema"):
+                    raise SystemExit(f"{schema['name']} field {i}: seq_of nested schema missing")
+            else:
+                raise SystemExit(f"{schema['name']} field {i}: unsupported seq_of item type {itype}")
 
 
 def emit_sequence_schema(schema: dict) -> list[str]:
@@ -207,6 +248,18 @@ def emit_sequence_schema(schema: dict) -> list[str]:
             elif ft == "schema":
                 args.append(f"choice_{i}: u32")
                 args.append(f"value_{i}: u32")
+            elif ft in ("variable_octstring", "variable_bitstring"):
+                args.append(f"data_{i}: ?[*]const u8")
+                args.append(f"len_{i}: u32")
+            elif ft == "seq_of":
+                itype = fld["item"].get("type", "integer")
+                if itype == "integer":
+                    args.append(f"items_{i}: ?[*]const i64")
+                    args.append(f"count_{i}: u32")
+                else:
+                    args.append(f"choice_{i}: ?[*]const u32")
+                    args.append(f"value_{i}: ?[*]const u32")
+                    args.append(f"count_{i}: u32")
             else:
                 args.append(f"present_{i}: u32")
         return args
@@ -226,6 +279,21 @@ def emit_sequence_schema(schema: dict) -> list[str]:
             elif ft == "schema":
                 args.append(f"choice_{i}_opt: ?*u32")
                 args.append(f"value_{i}_opt: ?*u32")
+            elif ft in ("variable_octstring", "variable_bitstring"):
+                args.append(f"data_{i}_opt: ?[*]u8")
+                args.append(f"cap_{i}: u32")
+                args.append(f"len_{i}_opt: ?*u32")
+            elif ft == "seq_of":
+                itype = fld["item"].get("type", "integer")
+                if itype == "integer":
+                    args.append(f"items_{i}_opt: ?[*]i64")
+                    args.append(f"cap_{i}: u32")
+                    args.append(f"count_{i}_opt: ?*u32")
+                else:
+                    args.append(f"choice_{i}_opt: ?[*]u32")
+                    args.append(f"value_{i}_opt: ?[*]u32")
+                    args.append(f"cap_{i}: u32")
+                    args.append(f"count_{i}_opt: ?*u32")
             else:
                 args.append(f"present_{i}_opt: ?*u32")
         return args
@@ -305,6 +373,105 @@ def emit_sequence_schema(schema: dict) -> list[str]:
             lines += [
                 f"    if (pack{nested}Into(st, choice_{i}, value_{i}) != 0) return -1;",
             ]
+        elif ft == "variable_octstring":
+            unbounded = bool(fld.get("unbounded", False))
+            aligned = 1 if fld.get("aligned", False) else 0
+            lines += [f"    const data_{i}_ptr = data_{i} orelse return -1;"]
+            if unbounded:
+                lines += [
+                    f"    if (asn1_codec.srsran_proto_zig_asn1_pack_length_determinant(st, len_{i}, {aligned}) != 0) return -1;",
+                ]
+            else:
+                lb = int(fld.get("lb", 0))
+                ub = int(fld.get("ub", 0))
+                lines += [
+                    f"    if (len_{i} < ({lb}) or len_{i} > ({ub})) return -1;",
+                    f"    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, len_{i}, {lb}, {ub}, {aligned}) != 0) return -1;",
+                ]
+            if aligned:
+                lines.append("    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_align(st) != 0) return -1;")
+            lines += [
+                f"    for (0..len_{i}) |j| {{",
+                f"        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, data_{i}_ptr[j], 8) != 0) return -1;",
+                "    }",
+            ]
+        elif ft == "variable_bitstring":
+            unbounded = bool(fld.get("unbounded", False))
+            aligned = bool(fld.get("aligned", False))
+            has_ext = bool(fld.get("has_ext", False))
+            lb = int(fld.get("lb", 0))
+            ub = int(fld.get("ub", 0))
+            lines += [f"    const data_{i}_ptr = data_{i} orelse return -1;"]
+            if has_ext:
+                lines += [
+                    f"    const within_{i} = len_{i} >= ({lb}) and len_{i} <= ({ub});",
+                    f"    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, if (within_{i}) @as(u64, 0) else @as(u64, 1), 1) != 0) return -1;",
+                ]
+            else:
+                lines.append(f"    if (len_{i} < ({lb}) or len_{i} > ({ub})) return -1;")
+            lines.append(f"    if (len_{i} == 0) return -1;")
+            if unbounded:
+                lines.append(f"    if (asn1_codec.srsran_proto_zig_asn1_pack_length_determinant(st, len_{i}, 0) != 0) return -1;")
+            else:
+                len_bits = ceil_log2(ub - lb)
+                indent = "        " if has_ext else "    "
+                if has_ext:
+                    lines.append(f"    if (within_{i}) {{")
+                if len_bits > 0:
+                    lines.append(f"{indent}if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, len_{i} - ({lb}), {len_bits}) != 0) return -1;")
+                if aligned:
+                    lines.append(f"{indent}if (asn1_codec.srsran_proto_zig_asn1_bit_writer_align(st) != 0) return -1;")
+                if has_ext:
+                    lines.append("    } else {")
+                    lines.append(f"        if (asn1_codec.srsran_proto_zig_asn1_pack_length_determinant(st, len_{i}, 0) != 0) return -1;")
+                    lines.append("    }")
+            if aligned and (lb != ub or ub > 16):
+                lines.append("    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_align(st) != 0) return -1;")
+            lines += [
+                f"    const n_octs_{i}: u32 = (len_{i} + 7) / 8;",
+                f"    const last_bits_{i}: u32 = ((len_{i} - 1) % 8) + 1;",
+                f"    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, data_{i}_ptr[n_octs_{i} - 1], last_bits_{i}) != 0) return -1;",
+                f"    for (1..n_octs_{i}) |j| {{",
+                f"        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, data_{i}_ptr[n_octs_{i} - 1 - j], 8) != 0) return -1;",
+                "    }",
+            ]
+        elif ft == "seq_of":
+            lb = int(fld.get("lb", 0))
+            ub = int(fld.get("ub", 0))
+            aligned = 1 if fld.get("aligned", False) else 0
+            item = fld["item"]
+            itype = item.get("type", "integer")
+            lines.append(f"    if (count_{i} < ({lb}) or count_{i} > ({ub})) return -1;")
+            if ub >= 65536:
+                lines.append(f"    if (asn1_codec.srsran_proto_zig_asn1_pack_length_determinant(st, count_{i}, {aligned}) != 0) return -1;")
+            else:
+                lines.append(f"    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, count_{i}, {lb}, {ub}, {aligned}) != 0) return -1;")
+            if itype == "integer":
+                ilb = int(item.get("lb", 0))
+                iub = int(item.get("ub", 0))
+                ialigned = 1 if item.get("aligned", False) else 0
+                lines += [
+                    f"    if (count_{i} != 0) {{",
+                    f"        const items_{i}_ptr = items_{i} orelse return -1;",
+                    f"        for (0..count_{i}) |j| {{",
+                    f"            if (items_{i}_ptr[j] < 0) return -1;",
+                    f"            const item_val: u64 = @intCast(items_{i}_ptr[j]);",
+                    f"            if (item_val < ({ilb}) or item_val > ({iub})) return -1;",
+                    f"            if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, item_val, {ilb}, {iub}, {ialigned}) != 0) return -1;",
+                    "        }",
+                    "    }",
+                ]
+            else:
+                nested = camel(item["schema"])
+                lines += [
+                    f"    if (count_{i} != 0) {{",
+                    f"        const choice_{i}_ptr = choice_{i} orelse return -1;",
+                    f"        const value_{i}_ptr = value_{i} orelse return -1;",
+                    f"        for (0..count_{i}) |j| {{",
+                    f"            if (pack{nested}Into(st, choice_{i}_ptr[j], value_{i}_ptr[j]) != 0) return -1;",
+                    "        }",
+                    "    }",
+                ]
         else:  # presence_guard
             lines += [
                 f"    if (present_{i} != 0) return -1;",
@@ -425,6 +592,160 @@ def emit_sequence_schema(schema: dict) -> list[str]:
                 f"    choice_{i}_out.* = nested_choice_{i};",
                 f"    value_{i}_out.* = nested_value_{i};",
             ]
+        elif ft == "variable_octstring":
+            unbounded = bool(fld.get("unbounded", False))
+            aligned = 1 if fld.get("aligned", False) else 0
+            lines += [
+                f"    const data_{i}_out = data_{i}_opt orelse return -1;",
+                f"    const len_{i}_out = len_{i}_opt orelse return -1;",
+                f"    var len_{i}_val: u64 = 0;",
+            ]
+            if unbounded:
+                lines += [
+                    "    {",
+                    f"        var len_{i}_det: u32 = 0;",
+                    f"        if (asn1_codec.srsran_proto_zig_asn1_unpack_length_determinant(st, {aligned}, &len_{i}_det) != 0) return -1;",
+                    f"        len_{i}_val = len_{i}_det;",
+                    "    }",
+                ]
+            else:
+                lb = int(fld.get("lb", 0))
+                ub = int(fld.get("ub", 0))
+                lines += [
+                    f"    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, {lb}, {ub}, {aligned}, &len_{i}_val) != 0) return -1;",
+                ]
+            if aligned:
+                lines.append("    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_align(st) != 0) return -1;")
+            lines += [
+                f"    if (len_{i}_val > cap_{i}) return -1;",
+                f"    const len_{i}_actual: u32 = @intCast(len_{i}_val);",
+                f"    for (0..len_{i}_actual) |j| {{",
+                "        var v: u64 = 0;",
+                "        if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &v, 8) != 0) return -1;",
+                f"        data_{i}_out[j] = @intCast(v);",
+                "    }",
+                f"    len_{i}_out.* = len_{i}_actual;",
+            ]
+        elif ft == "variable_bitstring":
+            unbounded = bool(fld.get("unbounded", False))
+            aligned = bool(fld.get("aligned", False))
+            has_ext = bool(fld.get("has_ext", False))
+            lb = int(fld.get("lb", 0))
+            ub = int(fld.get("ub", 0))
+            lines += [
+                f"    const data_{i}_out = data_{i}_opt orelse return -1;",
+                f"    const len_{i}_out = len_{i}_opt orelse return -1;",
+                f"    var len_{i}_val: u64 = 0;",
+            ]
+
+            def emit_bounded_len(indent: str):
+                if lb == ub:
+                    lines.append(f"{indent}len_{i}_val = {lb};")
+                elif ub >= 65536:
+                    lines.extend([
+                        f"{indent}{{",
+                        f"{indent}    var len_{i}_det: u32 = 0;",
+                        f"{indent}    if (asn1_codec.srsran_proto_zig_asn1_unpack_length_determinant(st, {1 if aligned else 0}, &len_{i}_det) != 0) return -1;",
+                        f"{indent}    len_{i}_val = len_{i}_det;",
+                        f"{indent}}}",
+                    ])
+                else:
+                    lines.append(f"{indent}if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, {lb}, {ub}, {1 if aligned else 0}, &len_{i}_val) != 0) return -1;")
+
+            if has_ext:
+                lines += [
+                    f"    var ext_{i}: u64 = 0;",
+                    "    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &ext_{i}, 1) != 0) return -1;".replace("{i}", str(i)),
+                    f"    if (ext_{i} != 0) {{",
+                    "        var len_det: u32 = 0;",
+                    f"        if (asn1_codec.srsran_proto_zig_asn1_unpack_length_determinant(st, {1 if aligned else 0}, &len_det) != 0) return -1;",
+                    f"        len_{i}_val = len_det;",
+                    "    } else {",
+                ]
+                emit_bounded_len("        ")
+                lines.append("    }")
+            elif unbounded:
+                lines += [
+                    "    {",
+                    f"        var len_{i}_det: u32 = 0;",
+                    f"        if (asn1_codec.srsran_proto_zig_asn1_unpack_length_determinant(st, 0, &len_{i}_det) != 0) return -1;",
+                    f"        len_{i}_val = len_{i}_det;",
+                    "    }",
+                ]
+            else:
+                emit_bounded_len("    ")
+            lines.append(f"    if (len_{i}_val > cap_{i}) return -1;")
+            if aligned and (lb != ub or ub > 16):
+                lines.append("    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_align(st) != 0) return -1;")
+            lines += [
+                f"    const len_{i}_actual: u32 = @intCast(len_{i}_val);",
+                f"    const n_octs_{i}: u32 = (len_{i}_actual + 7) / 8;",
+                f"    if (n_octs_{i} != 0) {{",
+                f"        for (0..n_octs_{i}) |j| data_{i}_out[j] = 0;",
+                f"        const last_bits_{i}: u32 = ((len_{i}_actual - 1) % 8) + 1;",
+                f"        var last_{i}: u64 = 0;",
+                f"        if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &last_{i}, last_bits_{i}) != 0) return -1;",
+                f"        data_{i}_out[n_octs_{i} - 1] = @intCast(last_{i});",
+                f"        if (n_octs_{i} > 1) {{",
+                f"            for (1..n_octs_{i}) |j| {{",
+                "                var v: u64 = 0;",
+                "                if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &v, 8) != 0) return -1;",
+                f"                data_{i}_out[n_octs_{i} - 1 - j] = @intCast(v);",
+                "            }",
+                "        }",
+                "    }",
+                f"    len_{i}_out.* = len_{i}_actual;",
+            ]
+        elif ft == "seq_of":
+            lb = int(fld.get("lb", 0))
+            ub = int(fld.get("ub", 0))
+            aligned = 1 if fld.get("aligned", False) else 0
+            item = fld["item"]
+            itype = item.get("type", "integer")
+            lines += [
+                f"    const count_{i}_out = count_{i}_opt orelse return -1;",
+                f"    var count_{i}_val: u64 = 0;",
+            ]
+            if ub >= 65536:
+                lines += [
+                    "    {",
+                    f"        var count_{i}_det: u32 = 0;",
+                    f"        if (asn1_codec.srsran_proto_zig_asn1_unpack_length_determinant(st, {aligned}, &count_{i}_det) != 0) return -1;",
+                    f"        count_{i}_val = count_{i}_det;",
+                    "    }",
+                ]
+            else:
+                lines.append(f"    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, {lb}, {ub}, {aligned}, &count_{i}_val) != 0) return -1;")
+            lines += [
+                f"    if (count_{i}_val > cap_{i}) return -1;",
+                f"    const count_{i}_actual: u32 = @intCast(count_{i}_val);",
+            ]
+            if itype == "integer":
+                ilb = int(item.get("lb", 0))
+                iub = int(item.get("ub", 0))
+                ialigned = 1 if item.get("aligned", False) else 0
+                lines += [
+                    f"    const items_{i}_out = items_{i}_opt orelse return -1;",
+                    f"    for (0..count_{i}_actual) |j| {{",
+                    f"        var v: u64 = 0;",
+                    f"        if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, {ilb}, {iub}, {ialigned}, &v) != 0) return -1;",
+                    f"        items_{i}_out[j] = @intCast(v);",
+                    "    }",
+                ]
+            else:
+                nested = camel(item["schema"])
+                lines += [
+                    f"    const choice_{i}_out = choice_{i}_opt orelse return -1;",
+                    f"    const value_{i}_out = value_{i}_opt orelse return -1;",
+                    f"    for (0..count_{i}_actual) |j| {{",
+                    "        var c: u32 = 0;",
+                    "        var v: u32 = 0;",
+                    f"        if (unpack{nested}From(st, &c, &v) != 0) return -1;",
+                    f"        choice_{i}_out[j] = c;",
+                    f"        value_{i}_out[j] = v;",
+                    "    }",
+                ]
+            lines.append(f"    count_{i}_out.* = count_{i}_actual;")
         else:  # presence_guard
             lines += [
                 f"    const present_{i}_out = present_{i}_opt orelse return -1;",
@@ -554,6 +875,23 @@ def generate_cpp_adapters(spec: dict, spec_label: str = "zig/schema/asn1_schema_
                 pack_args += [f"choice_{i}", f"value_{i}"]
                 unpack_decls += [f"uint32_t* choice_{i}", f"uint32_t* value_{i}"]
                 unpack_args += [f"choice_{i}", f"value_{i}"]
+            elif ft in ("variable_octstring", "variable_bitstring"):
+                pack_decls += [f"const uint8_t* data_{i}", f"uint32_t len_{i}"]
+                pack_args += [f"data_{i}", f"len_{i}"]
+                unpack_decls += [f"uint8_t* data_{i}", f"uint32_t cap_{i}", f"uint32_t* len_{i}"]
+                unpack_args += [f"data_{i}", f"cap_{i}", f"len_{i}"]
+            elif ft == "seq_of":
+                itype = fld["item"].get("type", "integer")
+                if itype == "integer":
+                    pack_decls += [f"const int64_t* items_{i}", f"uint32_t count_{i}"]
+                    pack_args += [f"items_{i}", f"count_{i}"]
+                    unpack_decls += [f"int64_t* items_{i}", f"uint32_t cap_{i}", f"uint32_t* count_{i}"]
+                    unpack_args += [f"items_{i}", f"cap_{i}", f"count_{i}"]
+                else:
+                    pack_decls += [f"const uint32_t* choice_{i}", f"const uint32_t* value_{i}", f"uint32_t count_{i}"]
+                    pack_args += [f"choice_{i}", f"value_{i}", f"count_{i}"]
+                    unpack_decls += [f"uint32_t* choice_{i}", f"uint32_t* value_{i}", f"uint32_t cap_{i}", f"uint32_t* count_{i}"]
+                    unpack_args += [f"choice_{i}", f"value_{i}", f"cap_{i}", f"count_{i}"]
             else:  # presence_guard
                 pack_decls.append(f"uint32_t present_{i}")
                 pack_args.append(f"present_{i}")
