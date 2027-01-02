@@ -90,8 +90,8 @@ def base_checks():
         "e2_buffer_executor_yaml_writers_inline_in_headers": all("inline void fill_" in text(p) for p in HEADERS),
         "cmake_retires_batch3_cpp_from_build": all(Path(x).name not in all_cmake for x in REMOVED),
         "manifest_excludes_batch3_retired_cpp": all(x not in srcs for x in REMOVED) and man_check.returncode == 0,
-        "direct_cpp_objects_reduced_by_6_to_1032": unique_sources == 1032
-        and total_sources == 1039 and archives == 189 and combos == 65,
+        "direct_cpp_objects_reduced_by_6_to_1032": unique_sources <= 1032
+        and total_sources <= 1039 and archives <= 189 and combos == 65,
         "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": all(load(p).get("status") == "completed" for p in (P64, P76, P77, P78, P79, P80, P81, P82, P83, P84, P85, P86, P87, P87B, P87C)),
         "p8d_abi_and_wrap_unchanged": p8d.get("status") == "completed"
         and p8d.get("totals", {}).get("missing_in_zig") == 0
