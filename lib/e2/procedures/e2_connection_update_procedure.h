@@ -28,7 +28,6 @@
 #include "srsran/support/async/async_task.h"
 #include "srsran/support/timers.h"
 #include "srsran/support/async/coroutine.h"
-#include "srsran/asn1/e2ap/e2ap_pdu_contents.h"
 #ifdef SRSRAN_USE_ZIG_RAN
 #include "srsran/zig/ran.h"
 #endif
