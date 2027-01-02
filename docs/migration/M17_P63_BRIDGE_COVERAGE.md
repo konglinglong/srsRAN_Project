@@ -1,6 +1,6 @@
 # M17 P63 ASN.1 Bridge Coverage Report
 
-- Canonical wrap symbols: **80** (P62 71 + P63 7).
+- Canonical wrap symbols: **82** (P62 71 + P63 7).
 - Bridge scope: PER bit/length/whole-number/norm-small/enum/bitstring/restricted-string/REAL/octet-string primitives.
 
 ## Covered by P63

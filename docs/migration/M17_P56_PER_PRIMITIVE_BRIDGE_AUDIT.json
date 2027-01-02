@@ -1,9 +1,9 @@
 {
   "audit_date": "2027-01-02",
   "bridge": {
-    "cmake_wrap_count": 80,
+    "cmake_wrap_count": 82,
     "direct_binary_bridge_symbols": true,
-    "direct_build_wrap_count": 80,
+    "direct_build_wrap_count": 82,
     "new_wrap_symbols": 28
   },
   "checks": {
@@ -31,8 +31,8 @@
   },
   "files": {
     "lib/asn1/CMakeLists.txt": {
-      "lines": 72,
-      "sha256": "fafb7437acbdf2b7184430745b3ce28d7bc21246083184d3818ceafe7019d6fb"
+      "lines": 79,
+      "sha256": "667d5b42e6b6abee9eaebee042a4c8900af5ff2afbc3d3ca1c581394ec86a704"
     },
     "scripts/build_gnb_direct.py": {
       "lines": 251,
@@ -47,8 +47,8 @@
       "sha256": "db51ba6a1836255fff308cc29dfaf867539a75a436354a01f76968cbaa657fa2"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1327,
-      "sha256": "72af60ef4b5ba6cb12252595c339aada89d852015a71ce191c43d2e889e12864"
+      "lines": 1328,
+      "sha256": "de1b1fa84550deeed380a80de698ffd1dc8e7e3f61e5e6fc9e0272bfa1db46e9"
     },
     "zig/asn1/asn1_codec_bridge.cpp": {
       "lines": 1440,
