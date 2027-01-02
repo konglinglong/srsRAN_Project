@@ -24,6 +24,9 @@
 
 #include "srsran/adt/slotted_vector.h"
 #include "srsran/f1ap/du/f1ap_du_metrics_collector.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 namespace srsran {
 
@@ -35,18 +38,58 @@ namespace srs_du {
 class f1ap_metrics_collector_impl final : public f1ap_metrics_collector
 {
 public:
-  f1ap_metrics_collector_impl(bool enabled);
+  f1ap_metrics_collector_impl(bool enabled) : enabled_flag(enabled) {}
 
-  void collect_metrics_report(f1ap_metrics_report& report) override;
+  void collect_metrics_report(f1ap_metrics_report& report) override
+  {
+    report = {};
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((not enabled_flag) ? 1 : 0)) != 0) {
+#else
+    if (not enabled_flag) {
+#endif
+      return;
+    }
+
+    // Prepare report.
+    report.nof_rx_pdus = data.nof_rx_pdus;
+    for (const auto& u : ues) {
+      report.ues.push_back(u);
+    }
+
+    // Reset report data.
+    data = {};
+  }
 
   /// Called on every UE creation in the F1AP.
-  void on_ue_creation(du_ue_index_t ue_index, gnb_du_ue_f1ap_id_t du_ue_id);
+  void on_ue_creation(du_ue_index_t ue_index, gnb_du_ue_f1ap_id_t du_ue_id)
+  {
+    if (not enabled_flag) {
+      return;
+    }
+
+    ues.emplace(ue_index, f1ap_metrics_report::ue_metrics{ue_index, du_ue_id});
+  }
 
   /// Called on every UE removal in the F1AP.
-  void on_ue_removal(du_ue_index_t ue_index);
+  void on_ue_removal(du_ue_index_t ue_index)
+  {
+    if (not enabled_flag) {
+      return;
+    }
+
+    ues.erase(ue_index);
+  }
 
   /// Called on every received PDU from the F1-C.
-  void on_rx_pdu(const f1ap_message& msg);
+  void on_rx_pdu(const f1ap_message& msg)
+  {
+    if (not enabled_flag) {
+      return;
+    }
+
+    data.nof_rx_pdus++;
+  }
 
 private:
   struct non_persistent_common_data {

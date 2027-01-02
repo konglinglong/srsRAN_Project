@@ -26,6 +26,7 @@
 #include "srsran/cu_cp/cu_cp_operation_controller.h"
 #include "srsran/cu_cp/o_cu_cp.h"
 #include "srsran/e2/e2.h"
+#include "srsran/support/srsran_assert.h"
 #include <memory>
 
 namespace srsran {
@@ -35,7 +36,10 @@ namespace srs_cu_cp {
 class o_cu_cp_impl : public o_cu_cp, public cu_cp_operation_controller
 {
 public:
-  explicit o_cu_cp_impl(std::unique_ptr<cu_cp> cu_cp_);
+  explicit o_cu_cp_impl(std::unique_ptr<cu_cp> cu_cp_) : cu_impl(std::move(cu_cp_))
+  {
+    srsran_assert(cu_impl, "Invalid CU-CP");
+  }
 
   // See interface for documentation.
   cu_cp& get_cu_cp() override { return *cu_impl; }
@@ -44,10 +48,10 @@ public:
   cu_cp_operation_controller& get_operation_controller() override { return *this; }
 
   // See interface for documentation.
-  void start() override;
+  void start() override { cu_impl->start(); }
 
   // See interface for documentation.
-  void stop() override;
+  void stop() override { cu_impl->stop(); }
 
 private:
   std::unique_ptr<cu_cp> cu_impl;
@@ -57,13 +61,25 @@ private:
 class o_cu_cp_with_e2_impl : public o_cu_cp_impl
 {
 public:
-  o_cu_cp_with_e2_impl(std::unique_ptr<e2_agent> e2agent_, std::unique_ptr<cu_cp> cu_cp_);
+  o_cu_cp_with_e2_impl(std::unique_ptr<e2_agent> e2agent_, std::unique_ptr<cu_cp> cu_cp_) :
+    o_cu_cp_impl(std::move(cu_cp_)), e2agent(std::move(e2agent_))
+  {
+    srsran_assert(e2agent, "Invalid E2 agent");
+  }
 
   // See interface for documentation.
-  void start() override;
+  void start() override
+  {
+    o_cu_cp_impl::start();
+    e2agent->start();
+  }
 
   // See interface for documentation.
-  void stop() override;
+  void stop() override
+  {
+    e2agent->stop();
+    o_cu_cp_impl::stop();
+  }
 
 private:
   std::unique_ptr<e2_agent> e2agent;

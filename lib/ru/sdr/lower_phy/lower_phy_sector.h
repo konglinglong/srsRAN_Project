@@ -25,6 +25,12 @@
 #include "lower_phy_sector_metrics_collector.h"
 #include "lower_phy_sector_timing_handler.h"
 #include "srsran/phy/lower/lower_phy.h"
+#include "srsran/phy/lower/lower_phy_controller.h"
+#include "srsran/phy/lower/lower_phy_downlink_handler.h"
+#include "srsran/phy/lower/lower_phy_uplink_request_handler.h"
+#include "srsran/phy/lower/processors/lower_phy_center_freq_controller.h"
+#include "srsran/phy/lower/processors/lower_phy_cfo_controller.h"
+#include "srsran/phy/lower/processors/lower_phy_tx_time_offset_controller.h"
 
 namespace srsran {
 
@@ -38,28 +44,43 @@ public:
   explicit lower_phy_sector(lower_phy_timing_notifier* timing_notifier) : timing_handler(timing_notifier) {}
 
   // See interface for documentation.
-  lower_phy_uplink_request_handler& get_uplink_request_handler() override;
+  lower_phy_uplink_request_handler& get_uplink_request_handler() override
+  {
+    return lower_phy->get_uplink_request_handler();
+  }
 
   // See interface for documentation.
-  lower_phy_downlink_handler& get_downlink_handler() override;
+  lower_phy_downlink_handler& get_downlink_handler() override
+  {
+    return lower_phy->get_downlink_handler();
+  }
 
   // See interface for documentation.
-  lower_phy_controller& get_controller() override;
+  lower_phy_controller& get_controller() override { return lower_phy->get_controller(); }
 
   // See interface for documentation.
-  lower_phy_cfo_controller& get_tx_cfo_control() override;
+  lower_phy_cfo_controller& get_tx_cfo_control() override { return lower_phy->get_tx_cfo_control(); }
 
   // See interface for documentation.
-  lower_phy_cfo_controller& get_rx_cfo_control() override;
+  lower_phy_cfo_controller& get_rx_cfo_control() override { return lower_phy->get_rx_cfo_control(); }
 
   // See interface for documentation.
-  lower_phy_center_freq_controller& get_tx_center_freq_control() override;
+  lower_phy_center_freq_controller& get_tx_center_freq_control() override
+  {
+    return lower_phy->get_tx_center_freq_control();
+  }
 
   // See interface for documentation.
-  lower_phy_center_freq_controller& get_rx_center_freq_control() override;
+  lower_phy_center_freq_controller& get_rx_center_freq_control() override
+  {
+    return lower_phy->get_rx_center_freq_control();
+  }
 
   // See interface for documentation.
-  lower_phy_tx_time_offset_controller& get_tx_time_offset_control() override;
+  lower_phy_tx_time_offset_controller& get_tx_time_offset_control() override
+  {
+    return lower_phy->get_tx_time_offset_control();
+  }
 
   /// Sets the lower PHY of this sector to the given one.
   void set_lower_phy(std::unique_ptr<lower_phy> phy)

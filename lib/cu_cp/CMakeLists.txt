@@ -74,7 +74,7 @@ target_link_libraries(srsran_cu_cp
         srsran_e2
         ${CMAKE_DL_LIBS}
 )
-add_library(srsran_o_cu_cp o_cu_cp_factory.cpp o_cu_cp_impl.cpp)
+add_library(srsran_o_cu_cp o_cu_cp_factory.cpp)
 target_link_libraries(srsran_o_cu_cp PRIVATE srsran_cu_cp)
 if (ENABLE_ZIG_PROTO)
     target_compile_definitions(srsran_cu_cp PRIVATE SRSRAN_USE_ZIG_PROTO SRSRAN_ASN1_ZIG_BRIDGE)

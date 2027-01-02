@@ -17,12 +17,9 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(channel_precoder_sources
-        channel_precoder_impl.cpp
         channel_precoder_generic.cpp
         precoding_factories.cpp)
-
 if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
     list(APPEND channel_precoder_sources
             channel_precoder_avx2.cpp
@@ -30,12 +27,8 @@ if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
     set_source_files_properties(channel_precoder_avx2.cpp PROPERTIES COMPILE_OPTIONS "-mavx2;-mfma;")
     set_source_files_properties(channel_precoder_avx512.cpp PROPERTIES COMPILE_OPTIONS "-mavx512f;-mavx512bw")
 endif (${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
-
 if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "aarch64")
     list(APPEND channel_precoder_sources channel_precoder_neon.cpp)
 endif (${CMAKE_SYSTEM_PROCESSOR} MATCHES "aarch64")
-
-
 add_library(srsran_channel_precoder STATIC ${channel_precoder_sources})
-
 add_to_exported_libs(srsran_channel_precoder)
