@@ -18,27 +18,17 @@
 # and at http://www.gnu.org/licenses/.
 #
 
-set(SOURCES
-  rohc_factory.cpp
-  rohc_support.cpp
-)
-
-add_library(srsran_rohc STATIC ${SOURCES})
-
-set(SRSGNB_ROHC_DEFINITIONS "")
-set(SRSGNB_ROHC_LIBRARIES "")
-
+# P84 cutover: rohc_support and the no-library rohc_factory are header-inline Zig/default paths.
 if(ROHC_FOUND)
   add_subdirectory(rohc_lib)
-  list(APPEND SRSGNB_ROHC_DEFINITIONS -DENABLE_ROHC_LIB)
-  list(APPEND SRSGNB_ROHC_LIBRARIES srsran_rohc_lib)
+  add_library(srsran_rohc STATIC rohc_factory.cpp)
+  target_compile_definitions(srsran_rohc PUBLIC ENABLE_ROHC_LIB)
+  target_link_libraries(srsran_rohc PUBLIC srsran_rohc_lib)
+else()
+  add_library(srsran_rohc INTERFACE)
 endif()
 
-add_definitions(${SRSGNB_ROHC_DEFINITIONS})
-
-target_link_libraries(srsran_rohc ${SRSGNB_ROHC_LIBRARIES})
-
 if (ENABLE_ZIG_UP)
-    target_compile_definitions(srsran_rohc PUBLIC SRSRAN_USE_ZIG_UP)
-    target_link_libraries(srsran_rohc PUBLIC srsran_up_zig)
+    target_compile_definitions(srsran_rohc INTERFACE SRSRAN_USE_ZIG_UP)
+    target_link_libraries(srsran_rohc INTERFACE srsran_up_zig)
 endif()

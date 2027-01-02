@@ -34,6 +34,6 @@ constexpr bool OFH_TRACE_ENABLED = true;
 #endif
 
 /// OFH event tracing. This tracer is used to analyze latencies in the OFH processing.
-extern file_event_tracer<OFH_TRACE_ENABLED> ofh_tracer;
+inline file_event_tracer<OFH_TRACE_ENABLED> ofh_tracer;
 
 } // namespace srsran

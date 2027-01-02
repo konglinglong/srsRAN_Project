@@ -18,26 +18,14 @@
 # and at http://www.gnu.org/licenses/.
 #
 
-set(SOURCES
-        traces/critical_traces.cpp
-        traces/du_traces.cpp
-        traces/ru_traces.cpp
-        traces/up_traces.cpp
-        traces/ofh_traces.cpp)
-
-set(LIBS srsran_support)
-
+# P84 cutover: trace tracer globals are C++17 inline variables in their headers.
 if(ENABLE_SRSRAN_TRACY)
-	list(APPEND SOURCES ${CMAKE_SOURCE_DIR}/external/tracy/public/TracyClient.cpp)
-	list(APPEND LIBS ${TRACY_LIBRARIES})
-endif()
-
-add_library(srsran_instrumentation ${SOURCES})
-
-if(ENABLE_SRSRAN_TRACY)
+  add_library(srsran_instrumentation STATIC ${CMAKE_SOURCE_DIR}/external/tracy/public/TracyClient.cpp)
   target_include_directories(srsran_instrumentation PUBLIC ${CMAKE_SOURCE_DIR}/external/tracy/public/)
+  target_link_libraries(srsran_instrumentation PUBLIC srsran_support ${TRACY_LIBRARIES})
+else()
+  add_library(srsran_instrumentation INTERFACE)
+  target_link_libraries(srsran_instrumentation INTERFACE srsran_support)
 endif()
-
-target_link_libraries(srsran_instrumentation ${LIBS})
 
 add_to_exported_libs(srsran_instrumentation)

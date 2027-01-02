@@ -24,6 +24,13 @@
 
 namespace srsran::rohc {
 
-bool rohc_supported();
+inline bool rohc_supported()
+{
+#ifdef ENABLE_ROHC_LIB
+  return true;
+#else
+  return false;
+#endif
+}
 
 } // namespace srsran::rohc

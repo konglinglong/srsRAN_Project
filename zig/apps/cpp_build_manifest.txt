@@ -1,4 +1,4 @@
-# generated direct-build manifest: 65 combos, 1075 target-sources, 192 archives (P64 auto bridge=1, scoped-sources=30)
+# generated direct-build manifest: 65 combos, 1068 target-sources, 190 archives (P64 auto bridge=1, scoped-sources=30)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -436,8 +436,6 @@ SRC lib/security/libsrsran_security.a lib/security/security.cpp 59
 SRC lib/security/libsrsran_security.a lib/security/security_engine_impl.cpp 59
 SRC lib/security/libsrsran_security.a lib/security/s3g.cpp 59
 SRC lib/security/libsrsran_security.a lib/security/zuc.cpp 59
-SRC lib/rohc/libsrsran_rohc.a lib/rohc/rohc_factory.cpp 36
-SRC lib/rohc/libsrsran_rohc.a lib/rohc/rohc_support.cpp 36
 SRC lib/sdap/libsrsran_sdap.a lib/sdap/sdap_factory.cpp 36
 SRC lib/du/libsrsran_o_du.a lib/du/o_du_impl.cpp 25
 SRC lib/du/libsrsran_o_du.a lib/du/o_du_factory.cpp 25
@@ -745,11 +743,6 @@ SRC lib/pcap/libsrsran_pcap.a lib/pcap/mac_pcap_impl.cpp 46
 SRC lib/pcap/libsrsran_pcap.a lib/pcap/pcap_file_writer.cpp 46
 SRC lib/pcap/libsrsran_pcap.a lib/pcap/rlc_pcap_impl.cpp 46
 SRC lib/pcap/libsrsran_pcap.a lib/pcap/pcap_rlc_pdu_context.cpp 46
-SRC lib/instrumentation/libsrsran_instrumentation.a lib/instrumentation/traces/critical_traces.cpp 11
-SRC lib/instrumentation/libsrsran_instrumentation.a lib/instrumentation/traces/du_traces.cpp 11
-SRC lib/instrumentation/libsrsran_instrumentation.a lib/instrumentation/traces/ru_traces.cpp 11
-SRC lib/instrumentation/libsrsran_instrumentation.a lib/instrumentation/traces/up_traces.cpp 11
-SRC lib/instrumentation/libsrsran_instrumentation.a lib/instrumentation/traces/ofh_traces.cpp 11
 SRC lib/f1ap/du/libsrsran_f1ap_du.a lib/f1ap/du/f1ap_du_impl.cpp 33
 SRC lib/f1ap/du/libsrsran_f1ap_du.a lib/f1ap/du/f1ap_du_factory.cpp 33
 SRC lib/f1ap/du/libsrsran_f1ap_du.a lib/f1ap/du/f1ap_du_connection_handler.cpp 33
@@ -1208,7 +1201,6 @@ ARCHIVE lib/e1ap/common/libsrsran_e1ap_common.a
 ARCHIVE lib/asn1/libe1ap_asn1.a
 ARCHIVE lib/pdcp/libsrsran_pdcp.a
 ARCHIVE lib/security/libsrsran_security.a
-ARCHIVE lib/rohc/libsrsran_rohc.a
 ARCHIVE lib/sdap/libsrsran_sdap.a
 ARCHIVE lib/du/libsrsran_o_du.a
 ARCHIVE apps/units/flexible_o_du/o_du_low/libsrsran_o_du_low_unit_helpers.a
@@ -1272,7 +1264,6 @@ ARCHIVE lib/nru/libsrsran_nru.a
 ARCHIVE lib/psup/libsrsran_psup.a
 ARCHIVE lib/mac/libsrsran_mac.a
 ARCHIVE lib/pcap/libsrsran_pcap.a
-ARCHIVE lib/instrumentation/libsrsran_instrumentation.a
 ARCHIVE lib/f1ap/du/libsrsran_f1ap_du.a
 ARCHIVE lib/f1u/libsrsran_f1u_du.a
 ARCHIVE lib/f1ap/du/procedures/libsrsran_f1ap_du_procedures.a

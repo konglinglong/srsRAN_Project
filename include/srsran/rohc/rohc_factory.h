@@ -27,6 +27,13 @@
 
 namespace srsran::rohc {
 
+#ifdef ENABLE_ROHC_LIB
 std::unique_ptr<rohc_engine> create_rohc_engine();
+#else
+inline std::unique_ptr<rohc_engine> create_rohc_engine()
+{
+  return nullptr;
+}
+#endif
 
 } // namespace srsran::rohc

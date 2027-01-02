@@ -28,6 +28,6 @@
 namespace srsran {
 
 /// General event tracing for critical events such as real-time errors.
-extern file_event_tracer<true> general_critical_tracer;
+inline file_event_tracer<true> general_critical_tracer;
 
 } // namespace srsran

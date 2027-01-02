@@ -35,6 +35,6 @@ constexpr bool UP_TRACE_ENABLED = true;
 
 /// UP event tracing. This tracer is used to analyze latencies in the CU-UP/DU high processing
 /// of the user plane traffic.
-extern file_event_tracer<UP_TRACE_ENABLED> up_tracer;
+inline file_event_tracer<UP_TRACE_ENABLED> up_tracer;
 
 } // namespace srsran
