@@ -22,8 +22,8 @@
       "lib/e2/e2sm/e2sm_rc/e2sm_rc_impl.cpp",
       "lib/fapi_adaptor/mac/p7/messages/prach.cpp"
     ],
-    "target_sources": 742,
-    "unique_direct_cpp_objects": 736
+    "target_sources": 736,
+    "unique_direct_cpp_objects": 730
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -88,8 +88,8 @@
       "sha256": "4c2d7eaac29cc106b878ffe1d55c8e7001b5d89adf5eafaf2a8d90da5336f6ec"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 971,
-      "sha256": "d4d4cb861dbae2a4efc129af4f9160ab1680209db2273f1cf28b2405377dcd76"
+      "lines": 965,
+      "sha256": "b9cab3c007f6c729f78d1a929e0b420a3c996042445138e39bb5578aa90d9bf2"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

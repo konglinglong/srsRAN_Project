@@ -22,8 +22,8 @@
       "lib/cu_cp/mobility_manager/metrics/mobility_manager_metrics_aggregator.cpp",
       "lib/mac/mac_dl/ssb_assembler.cpp"
     ],
-    "target_sources": 742,
-    "unique_direct_cpp_objects": 736
+    "target_sources": 736,
+    "unique_direct_cpp_objects": 730
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -40,8 +40,8 @@
   },
   "files": {
     "lib/cu_cp/CMakeLists.txt": {
-      "lines": 79,
-      "sha256": "624fbc67eb1e2fcd3d3622e1be8a4509980806e44f20adfe4671ac54c12830ba"
+      "lines": 78,
+      "sha256": "8646fe63e60fa80263301fc496dac1adaf6f714fbdfc50a8dcdc1ef31f0abe6f"
     },
     "lib/cu_cp/cu_up_processor/cu_up_processor_factory.h": {
       "lines": 46,
@@ -84,8 +84,8 @@
       "sha256": "bebb7ef0c0855dc98cd11e981528803c08e23cb80504502fcaca4005c5d7f1c9"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 971,
-      "sha256": "d4d4cb861dbae2a4efc129af4f9160ab1680209db2273f1cf28b2405377dcd76"
+      "lines": 965,
+      "sha256": "b9cab3c007f6c729f78d1a929e0b420a3c996042445138e39bb5578aa90d9bf2"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

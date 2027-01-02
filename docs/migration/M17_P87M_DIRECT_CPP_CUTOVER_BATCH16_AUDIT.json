@@ -20,8 +20,8 @@
       "lib/security/ciphering_engine_nea1.cpp",
       "lib/security/ciphering_engine_nea3.cpp"
     ],
-    "target_sources": 742,
-    "unique_direct_cpp_objects": 736
+    "target_sources": 736,
+    "unique_direct_cpp_objects": 730
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -62,8 +62,8 @@
       "sha256": "6dd2fc3da94693f76c83063f332d9294ba2db36cc9fcf04c13e0b6f3982e838e"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 971,
-      "sha256": "d4d4cb861dbae2a4efc129af4f9160ab1680209db2273f1cf28b2405377dcd76"
+      "lines": 965,
+      "sha256": "b9cab3c007f6c729f78d1a929e0b420a3c996042445138e39bb5578aa90d9bf2"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

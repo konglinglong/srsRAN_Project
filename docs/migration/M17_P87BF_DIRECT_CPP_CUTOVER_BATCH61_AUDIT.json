@@ -22,8 +22,8 @@
       "lib/e1ap/cu_cp/procedures/bearer_context_setup_procedure.cpp",
       "lib/ofh/receiver/ofh_data_flow_uplane_uplink_data_impl.cpp"
     ],
-    "target_sources": 742,
-    "unique_direct_cpp_objects": 736
+    "target_sources": 736,
+    "unique_direct_cpp_objects": 730
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -64,8 +64,8 @@
       "sha256": "a8dd7318fdcd8950f85800982c592612dda4d1d8394b43a0ea0e3e92d782077e"
     },
     "lib/ngap/CMakeLists.txt": {
-      "lines": 43,
-      "sha256": "7346c65b4a18fb1cfb31924659bbeaed63a133337b41b126250c311e9a0ed6e4"
+      "lines": 42,
+      "sha256": "f9f70feaa9cdc25a379049c3031fd4a61ea3144db6f5132df0dab829d28ad2b8"
     },
     "lib/ngap/procedures/ng_reset_procedure.h": {
       "lines": 143,
@@ -88,8 +88,8 @@
       "sha256": "5a5c0db62e65980162da0801d692f25b4b35a357281aad475c05ce1eee82b519"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 971,
-      "sha256": "d4d4cb861dbae2a4efc129af4f9160ab1680209db2273f1cf28b2405377dcd76"
+      "lines": 965,
+      "sha256": "b9cab3c007f6c729f78d1a929e0b420a3c996042445138e39bb5578aa90d9bf2"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

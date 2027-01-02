@@ -22,8 +22,8 @@
       "lib/f1ap/cu_cp/ue_context/ue_ul_bearer_manager.cpp",
       "lib/e1ap/common/e1ap_common_messages.cpp"
     ],
-    "target_sources": 742,
-    "unique_direct_cpp_objects": 736
+    "target_sources": 736,
+    "unique_direct_cpp_objects": 730
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -40,8 +40,8 @@
   },
   "files": {
     "lib/cu_cp/CMakeLists.txt": {
-      "lines": 79,
-      "sha256": "624fbc67eb1e2fcd3d3622e1be8a4509980806e44f20adfe4671ac54c12830ba"
+      "lines": 78,
+      "sha256": "8646fe63e60fa80263301fc496dac1adaf6f714fbdfc50a8dcdc1ef31f0abe6f"
     },
     "lib/cu_cp/routines/amf_reconnection_routine.h": {
       "lines": 110,
@@ -80,8 +80,8 @@
       "sha256": "9d127aadfbc21ffe9d8d031591a81d604dfc9539c0c45c126f4d912586b044c8"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 971,
-      "sha256": "d4d4cb861dbae2a4efc129af4f9160ab1680209db2273f1cf28b2405377dcd76"
+      "lines": 965,
+      "sha256": "b9cab3c007f6c729f78d1a929e0b420a3c996042445138e39bb5578aa90d9bf2"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

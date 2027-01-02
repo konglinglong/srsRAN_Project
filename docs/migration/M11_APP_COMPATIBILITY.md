@@ -388,3 +388,5 @@
 - P87BE（`eec5acf2`）：E1AP bearer context mod + MAC UE reconfig + RRC reconfig + ZMQ RX stream + OFH U-plane writer + UE security manager 6 C++ objects 退役且 archive 减 1，manifest 748 sources/164 archives/742 objects；9/9 audit；`M17_P87BE_DIRECT_CPP_CUTOVER_BATCH60_AUDIT.json` 9 checks。
 
 - P87BF（`c6ff5a72`）：ZMQ TX stream + MAC UE creation + gNB-CU config update + NG reset + E1AP bearer setup + OFH U-plane uplink data 6 C++ objects 退役，manifest 742 sources/164 archives/736 objects；9/9 audit；`M17_P87BF_DIRECT_CPP_CUTOVER_BATCH61_AUDIT.json` 9 checks。
+
+- P87BG（`b593bede`）：eCPRI builder + MAC test mode repository + CSI-RS FAPI converter + E1AP CU-UP release + NGAP UE release + cell activation routine 6 C++ objects 退役，manifest 736 sources/164 archives/730 objects；9/9 audit；`M17_P87BG_DIRECT_CPP_CUTOVER_BATCH62_AUDIT.json` 9 checks。

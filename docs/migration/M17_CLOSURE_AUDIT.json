@@ -65,7 +65,7 @@
     },
     "docs/migration/M16_P50_NGAP_CODEC_AUDIT.json": {
       "lines": 72,
-      "sha256": "e9ffc5cd64faa961548b289bd2578416fbddbf1e97cd1b93f51d336752bd3096"
+      "sha256": "dee1c82861afa160692a0abb6446d4656f51bb223cdd5ed04828e789f527722c"
     },
     "docs/migration/M16_P51_E1AP_CODEC_AUDIT.json": {
       "lines": 80,
@@ -73,7 +73,7 @@
     },
     "docs/migration/M16_P52_RRC_OTHER_CODEC_AUDIT.json": {
       "lines": 155,
-      "sha256": "074910ba420c3282ab7658805dee04749a8c078596f207864be43e927deefed4"
+      "sha256": "5a0724c4c317092f709f1a507c5085f96d2d455973534eb23cfabd5f43d2acee"
     },
     "docs/migration/M16_P53_ASN1_FUTURE_REPLACEMENT_CLOSURE_AUDIT.json": {
       "lines": 194,
@@ -81,11 +81,11 @@
     },
     "docs/migration/M17_P55_DIRECT_GNB_CODEC_BRIDGE_AUDIT.json": {
       "lines": 112,
-      "sha256": "5c5457e057e017b54df69ef10df60d3a6cb406eaca8ed2a1ae4194794ad521df"
+      "sha256": "e7aba15d598a00a6806e3049c700598dc1a1ffa107da706e62e246fa6b83b56f"
     },
     "docs/migration/M17_P56_PER_PRIMITIVE_BRIDGE_AUDIT.json": {
       "lines": 92,
-      "sha256": "555821eb100e3680592b78b4e160b712d08ba2ab9208e846dcf8b39dd1aef3ea"
+      "sha256": "20d391b91b4104bfbd66bacb0bbd6ea7a3ff53e345d3734dfce800c645b2ac96"
     },
     "docs/migration/M17_P57_WRAP_CONFIG_SINGLE_SOURCE_AUDIT.json": {
       "lines": 139,

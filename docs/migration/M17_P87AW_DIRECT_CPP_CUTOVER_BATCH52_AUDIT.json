@@ -22,8 +22,8 @@
       "apps/units/flexible_o_du/o_du_low/o_du_low_unit_factory.cpp",
       "lib/ngap/log_helpers.cpp"
     ],
-    "target_sources": 742,
-    "unique_direct_cpp_objects": 736
+    "target_sources": 736,
+    "unique_direct_cpp_objects": 730
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -56,16 +56,16 @@
       "sha256": "29b5248179a9b2da7492b8661c3c369cbbd1ab5a9cb7e95c4665883653053be7"
     },
     "lib/fapi_adaptor/phy/p7/messages/CMakeLists.txt": {
-      "lines": 32,
-      "sha256": "53163450312d357ac56b5ef56cc0fdd29c32f9a607fab6a4c174472882657831"
+      "lines": 31,
+      "sha256": "0e36bf55b4bef473b73ecf268e0f1beb65b0c37fc05e166604ad17deb54efec9"
     },
     "lib/fapi_adaptor/phy/p7/messages/ssb.h": {
       "lines": 115,
       "sha256": "09d8b8c661b25dabae62ecf9c5aff8d26f8e310ada180e32e655674c71db48a5"
     },
     "lib/ngap/CMakeLists.txt": {
-      "lines": 43,
-      "sha256": "7346c65b4a18fb1cfb31924659bbeaed63a133337b41b126250c311e9a0ed6e4"
+      "lines": 42,
+      "sha256": "f9f70feaa9cdc25a379049c3031fd4a61ea3144db6f5132df0dab829d28ad2b8"
     },
     "lib/ngap/log_helpers.h": {
       "lines": 94,
@@ -88,8 +88,8 @@
       "sha256": "39f329161baea59ff246fc4e70788d9d4d588638b0be54984e12ffe94211eb5f"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 971,
-      "sha256": "d4d4cb861dbae2a4efc129af4f9160ab1680209db2273f1cf28b2405377dcd76"
+      "lines": 965,
+      "sha256": "b9cab3c007f6c729f78d1a929e0b420a3c996042445138e39bb5578aa90d9bf2"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

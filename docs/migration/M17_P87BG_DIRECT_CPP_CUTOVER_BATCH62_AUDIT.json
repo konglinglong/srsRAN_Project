@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_730": true,
+    "ecpri_mac_test_csi_rs_e1_cu_release_ngap_release_and_cell_activation_inline_in_headers": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87bg_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 164,
+    "combos": 64,
+    "removed_cpp": [
+      "lib/ofh/ecpri/ecpri_packet_builder_impl.cpp",
+      "lib/du/du_high/test_mode/mac_test_mode_ue_repository.cpp",
+      "lib/fapi_adaptor/phy/p7/messages/csi_rs.cpp",
+      "lib/e1ap/cu_up/procedures/e1ap_cu_up_release_procedure.cpp",
+      "lib/ngap/procedures/ngap_ue_context_release_procedure.cpp",
+      "lib/cu_cp/routines/cell_activation_routine.cpp"
+    ],
+    "target_sources": 736,
+    "unique_direct_cpp_objects": 730
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "942498c8e8d91d365756c59be0429f53105b367eaedb41b48bb364d36a5a5cfd",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 60.5 Mbps; crc=OK 13327 / KO 0"
+  },
+  "files": {
+    "lib/cu_cp/CMakeLists.txt": {
+      "lines": 78,
+      "sha256": "8646fe63e60fa80263301fc496dac1adaf6f714fbdfc50a8dcdc1ef31f0abe6f"
+    },
+    "lib/cu_cp/routines/cell_activation_routine.h": {
+      "lines": 156,
+      "sha256": "d14464ae71e5c5ba6a98ba1bd024cc61e439f89172b76d20db344cf9d0056e1e"
+    },
+    "lib/du/du_high/test_mode/CMakeLists.txt": {
+      "lines": 24,
+      "sha256": "069916995dc2a52e0f4e39a1e08f7751424ae362505a09e7f262aadc2e2046d2"
+    },
+    "lib/du/du_high/test_mode/mac_test_mode_ue_repository.h": {
+      "lines": 185,
+      "sha256": "8df645e94436fb7b40ed8575a05a8f5d9968216c8d181acae258b50d26713c07"
+    },
+    "lib/e1ap/cu_up/CMakeLists.txt": {
+      "lines": 33,
+      "sha256": "a8eecbc0e738f3bb13668e1cf2148de03dbdd500c6ef0317d40161fec3ac58a9"
+    },
+    "lib/e1ap/cu_up/procedures/e1ap_cu_up_release_procedure.h": {
+      "lines": 133,
+      "sha256": "86036a49c144e4888e5da8b82505d362a680d4b6f8ace0acb9e1611d885c70d5"
+    },
+    "lib/fapi_adaptor/phy/p7/messages/CMakeLists.txt": {
+      "lines": 31,
+      "sha256": "0e36bf55b4bef473b73ecf268e0f1beb65b0c37fc05e166604ad17deb54efec9"
+    },
+    "lib/fapi_adaptor/phy/p7/messages/csi_rs.h": {
+      "lines": 129,
+      "sha256": "9114c0691a61c36243435b221db09bfe2f6b70f49a9c04513ecf7d8d6059220f"
+    },
+    "lib/ngap/CMakeLists.txt": {
+      "lines": 42,
+      "sha256": "f9f70feaa9cdc25a379049c3031fd4a61ea3144db6f5132df0dab829d28ad2b8"
+    },
+    "lib/ngap/procedures/ngap_ue_context_release_procedure.h": {
+      "lines": 142,
+      "sha256": "b67dd3c0d2e81a5b3494859b697b5b334e833fb58858cf5f8cc023d695720828"
+    },
+    "lib/ofh/ecpri/CMakeLists.txt": {
+      "lines": 28,
+      "sha256": "fc87aa849803bd62d49ace73ff16acd3ebdf82c8b75197e3f27e5893f57478dd"
+    },
+    "lib/ofh/ecpri/ecpri_packet_builder_impl.h": {
+      "lines": 118,
+      "sha256": "04ce7443262ef580034070ba02f2a101fea8609165dca2e707e4c866bbdfd7ee"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 965,
+      "sha256": "b9cab3c007f6c729f78d1a929e0b420a3c996042445138e39bb5578aa90d9bf2"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87BG",
+  "schema_version": 1,
+  "scope": "M17 P87BG direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}
