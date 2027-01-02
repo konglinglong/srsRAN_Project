@@ -76,7 +76,7 @@ def base_checks():
     schema_names = [s.get("name") for s in spec.get("schemas", [])]
     return {
         "generator_supports_schema_spec_and_deterministic_check": all(
-            x in gen for x in ["--spec", "--output", "--check", "asn1_schema_pilot.json", "e1ap_cause"]
+            x in gen for x in ["--spec", "--output", "--check", "asn1_schema_pilot.json"]
         )
         and check_run.returncode == 0,
         "generated_zig_codec_contains_e1ap_cause_exports": "e1ap_cause" in schema_names
