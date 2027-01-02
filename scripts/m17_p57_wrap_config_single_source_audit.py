@@ -44,7 +44,7 @@ def config_checks():
     return {
         "canonical_wrap_symbol_file_has_at_least_40_unique_symbols": len(symbols) >= EXPECTED_WRAPS
         and len(set(symbols)) == len(symbols)
-        and all(s.startswith("_ZN4asn1") for s in symbols),
+        and all(s.startswith(("_ZN4asn1", "_ZNK4asn1")) for s in symbols),
         "cmake_reads_canonical_symbol_file_without_hardcoded_wrap_list": "asn1_wrap_symbols.txt" in cmake
         and "foreach(sym IN LISTS ZIG_ASN1_WRAP_SYMBOLS)" in cmake
         and "--wrap=_ZN" not in cmake,
