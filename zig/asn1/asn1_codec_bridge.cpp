@@ -612,6 +612,75 @@ struct zig_codec_bridge {
     std::memcpy(&n, &ieee_bits, sizeof(n));
     return SRSASN_SUCCESS;
   }
+
+  template <typename T>
+  static uint32_t unconstrained_whole_number_len(T n)
+  {
+    return static_cast<uint32_t>(static_cast<T>(std::ceil((std::log2(n) + 1.0f) / 8.0f)));
+  }
+
+  template <typename T>
+  static SRSASN_CODE pack_unconstrained_whole_typed(bit_ref& self, T n, bool aligned)
+  {
+    const uint32_t len = unconstrained_whole_number_len<T>(n);
+    if (aligned) {
+      self.offset = 0;
+    }
+    return pack_bits(self, static_cast<uint64_t>(n), len * 8U);
+  }
+
+  template <typename T>
+  static SRSASN_CODE unpack_unconstrained_whole_typed(T& out, cbit_ref& self, uint32_t len, bool aligned)
+  {
+    if (aligned) {
+      auto rc = self.align_bytes();
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+    }
+    uint64_t val = 0;
+    auto     rc  = unpack_bits(self, val, len * 8U);
+    if (rc != SRSASN_SUCCESS) {
+      return rc;
+    }
+    out = static_cast<T>(val);
+    return SRSASN_SUCCESS;
+  }
+
+  template <typename T>
+  static SRSASN_CODE pack_unconstrained_integer_typed(bit_ref& self, T n, bool has_ext, bool aligned)
+  {
+    if (has_ext) {
+      auto rc = pack_bits(self, 0, 1);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+    }
+    const uint32_t len = unconstrained_whole_number_len<T>(n);
+    auto           rc  = pack_length(self, len, aligned);
+    if (rc != SRSASN_SUCCESS) {
+      return rc;
+    }
+    return pack_unconstrained_whole_typed<T>(self, n, aligned);
+  }
+
+  template <typename T>
+  static SRSASN_CODE unpack_unconstrained_integer_typed(T& out, cbit_ref& self, bool has_ext, bool aligned)
+  {
+    if (has_ext) {
+      uint64_t e = 0;
+      auto     rc = unpack_bits(self, e, 1);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+    }
+    uint32_t len = 0;
+    auto     rc  = unpack_length(len, self, aligned);
+    if (rc != SRSASN_SUCCESS) {
+      return rc;
+    }
+    return unpack_unconstrained_whole_typed<T>(out, self, len, aligned);
+  }
 };
 
 zig_codec_scope::zig_codec_scope()
@@ -1130,7 +1199,66 @@ extern "C" asn1::SRSASN_CODE wrap_unconstrained_real_unpack(float& n, asn1::cbit
   return asn1::zig_codec_bridge::unpack_real(n, *self, aligned);
 }
 
+#define SRSRAN_DEFINE_WRAP_UNCONSTRAINED_WHOLE(SUFFIX, TYPE, MPACK, MUNPACK)                                       \
+  extern "C" asn1::SRSASN_CODE real_uw_pack_##SUFFIX(asn1::bit_ref*, TYPE, bool) asm("__real_" MPACK);                \
+  extern "C" asn1::SRSASN_CODE wrap_uw_pack_##SUFFIX(asn1::bit_ref* self, TYPE n, bool aligned) asm("__wrap_" MPACK);  \
+  extern "C" asn1::SRSASN_CODE wrap_uw_pack_##SUFFIX(asn1::bit_ref* self, TYPE n, bool aligned)                         \
+  {                                                                                                                     \
+    if (not asn1::zig_codec_bridge::active()) {                                                                         \
+      return real_uw_pack_##SUFFIX(self, n, aligned);                                                                   \
+    }                                                                                                                   \
+    return asn1::zig_codec_bridge::pack_unconstrained_whole_typed<TYPE>(*self, n, aligned);                             \
+  }                                                                                                                     \
+  extern "C" asn1::SRSASN_CODE real_uw_unpack_##SUFFIX(TYPE&, asn1::cbit_ref*, uint32_t, bool) asm("__real_" MUNPACK); \
+  extern "C" asn1::SRSASN_CODE wrap_uw_unpack_##SUFFIX(TYPE& out, asn1::cbit_ref* self, uint32_t len, bool aligned)     \
+      asm("__wrap_" MUNPACK);                                                                                           \
+  extern "C" asn1::SRSASN_CODE wrap_uw_unpack_##SUFFIX(TYPE& out, asn1::cbit_ref* self, uint32_t len, bool aligned)     \
+  {                                                                                                                     \
+    if (not asn1::zig_codec_bridge::active()) {                                                                         \
+      return real_uw_unpack_##SUFFIX(out, self, len, aligned);                                                          \
+    }                                                                                                                   \
+    return asn1::zig_codec_bridge::unpack_unconstrained_whole_typed<TYPE>(out, *self, len, aligned);                     \
+  }
+
+SRSRAN_DEFINE_WRAP_UNCONSTRAINED_WHOLE(i8, int8_t, "_ZN4asn131pack_unconstrained_whole_numberIaEENS_11SRSASN_CODEERNS_7bit_refET_b", "_ZN4asn133unpack_unconstrained_whole_numberIaEENS_11SRSASN_CODEERT_RNS_8cbit_refEjb")
+SRSRAN_DEFINE_WRAP_UNCONSTRAINED_WHOLE(u8, uint8_t, "_ZN4asn131pack_unconstrained_whole_numberIhEENS_11SRSASN_CODEERNS_7bit_refET_b", "_ZN4asn133unpack_unconstrained_whole_numberIhEENS_11SRSASN_CODEERT_RNS_8cbit_refEjb")
+SRSRAN_DEFINE_WRAP_UNCONSTRAINED_WHOLE(i16, int16_t, "_ZN4asn131pack_unconstrained_whole_numberIsEENS_11SRSASN_CODEERNS_7bit_refET_b", "_ZN4asn133unpack_unconstrained_whole_numberIsEENS_11SRSASN_CODEERT_RNS_8cbit_refEjb")
+SRSRAN_DEFINE_WRAP_UNCONSTRAINED_WHOLE(u16, uint16_t, "_ZN4asn131pack_unconstrained_whole_numberItEENS_11SRSASN_CODEERNS_7bit_refET_b", "_ZN4asn133unpack_unconstrained_whole_numberItEENS_11SRSASN_CODEERT_RNS_8cbit_refEjb")
+SRSRAN_DEFINE_WRAP_UNCONSTRAINED_WHOLE(i32, int32_t, "_ZN4asn131pack_unconstrained_whole_numberIiEENS_11SRSASN_CODEERNS_7bit_refET_b", "_ZN4asn133unpack_unconstrained_whole_numberIiEENS_11SRSASN_CODEERT_RNS_8cbit_refEjb")
+SRSRAN_DEFINE_WRAP_UNCONSTRAINED_WHOLE(u32, uint32_t, "_ZN4asn131pack_unconstrained_whole_numberIjEENS_11SRSASN_CODEERNS_7bit_refET_b", "_ZN4asn133unpack_unconstrained_whole_numberIjEENS_11SRSASN_CODEERT_RNS_8cbit_refEjb")
+SRSRAN_DEFINE_WRAP_UNCONSTRAINED_WHOLE(i64, int64_t, "_ZN4asn131pack_unconstrained_whole_numberIlEENS_11SRSASN_CODEERNS_7bit_refET_b", "_ZN4asn133unpack_unconstrained_whole_numberIlEENS_11SRSASN_CODEERT_RNS_8cbit_refEjb")
+SRSRAN_DEFINE_WRAP_UNCONSTRAINED_WHOLE(u64, uint64_t, "_ZN4asn131pack_unconstrained_whole_numberImEENS_11SRSASN_CODEERNS_7bit_refET_b", "_ZN4asn133unpack_unconstrained_whole_numberImEENS_11SRSASN_CODEERT_RNS_8cbit_refEjb")
+
+#define SRSRAN_DEFINE_WRAP_UNCONSTRAINED_INT(SUFFIX, TYPE, MPACK, MUNPACK)                                       \
+  extern "C" asn1::SRSASN_CODE real_ui_pack_##SUFFIX(asn1::bit_ref*, TYPE, bool, bool) asm("__real_" MPACK);   \
+  extern "C" asn1::SRSASN_CODE wrap_ui_pack_##SUFFIX(asn1::bit_ref* self, TYPE n, bool has_ext, bool aligned)    \
+      asm("__wrap_" MPACK);                                                                                      \
+  extern "C" asn1::SRSASN_CODE wrap_ui_pack_##SUFFIX(asn1::bit_ref* self, TYPE n, bool has_ext, bool aligned)    \
+  {                                                                                                              \
+    if (not asn1::zig_codec_bridge::active()) {                                                                  \
+      return real_ui_pack_##SUFFIX(self, n, has_ext, aligned);                                                   \
+    }                                                                                                            \
+    return asn1::zig_codec_bridge::pack_unconstrained_integer_typed<TYPE>(*self, n, has_ext, aligned);            \
+  }                                                                                                              \
+  extern "C" asn1::SRSASN_CODE real_ui_unpack_##SUFFIX(TYPE&, asn1::cbit_ref*, bool, bool) asm("__real_" MUNPACK);\
+  extern "C" asn1::SRSASN_CODE wrap_ui_unpack_##SUFFIX(TYPE& out, asn1::cbit_ref* self, bool has_ext, bool aligned) \
+      asm("__wrap_" MUNPACK);                                                                                    \
+  extern "C" asn1::SRSASN_CODE wrap_ui_unpack_##SUFFIX(TYPE& out, asn1::cbit_ref* self, bool has_ext, bool aligned) \
+  {                                                                                                              \
+    if (not asn1::zig_codec_bridge::active()) {                                                                  \
+      return real_ui_unpack_##SUFFIX(out, self, has_ext, aligned);                                               \
+    }                                                                                                            \
+    return asn1::zig_codec_bridge::unpack_unconstrained_integer_typed<TYPE>(out, *self, has_ext, aligned);        \
+  }
+
+SRSRAN_DEFINE_WRAP_UNCONSTRAINED_INT(i8, int8_t, "_ZN4asn126pack_unconstrained_integerIaEENS_11SRSASN_CODEERNS_7bit_refET_bb", "_ZN4asn128unpack_unconstrained_integerIaEENS_11SRSASN_CODEERT_RNS_8cbit_refEbb")
+SRSRAN_DEFINE_WRAP_UNCONSTRAINED_INT(i16, int16_t, "_ZN4asn126pack_unconstrained_integerIsEENS_11SRSASN_CODEERNS_7bit_refET_bb", "_ZN4asn128unpack_unconstrained_integerIsEENS_11SRSASN_CODEERT_RNS_8cbit_refEbb")
+SRSRAN_DEFINE_WRAP_UNCONSTRAINED_INT(i32, int32_t, "_ZN4asn126pack_unconstrained_integerIiEENS_11SRSASN_CODEERNS_7bit_refET_bb", "_ZN4asn128unpack_unconstrained_integerIiEENS_11SRSASN_CODEERT_RNS_8cbit_refEbb")
+SRSRAN_DEFINE_WRAP_UNCONSTRAINED_INT(i64, int64_t, "_ZN4asn126pack_unconstrained_integerIlEENS_11SRSASN_CODEERNS_7bit_refET_bb", "_ZN4asn128unpack_unconstrained_integerIlEENS_11SRSASN_CODEERT_RNS_8cbit_refEbb")
+
 #undef SRSRAN_DEFINE_WRAP_PACK
 #undef SRSRAN_DEFINE_WRAP_UNPACK
 #undef SRSRAN_DEFINE_WRAP_CONSTRAINED
 #undef SRSRAN_DEFINE_WRAP_NORM
+#undef SRSRAN_DEFINE_WRAP_UNCONSTRAINED_WHOLE
+#undef SRSRAN_DEFINE_WRAP_UNCONSTRAINED_INT

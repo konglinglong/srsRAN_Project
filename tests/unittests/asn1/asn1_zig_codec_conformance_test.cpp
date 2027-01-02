@@ -733,6 +733,79 @@ TEST(asn1_zig_codec_conformance_test, real_primitive_wrapped_backend_matches_fal
   check(std::numeric_limits<float>::quiet_NaN(), false);
 }
 
+TEST(asn1_zig_codec_conformance_test, unconstrained_whole_number_wrapped_backend_matches_fallback)
+{
+  auto vec = [](const srsran::byte_buffer& b) { return std::vector<uint8_t>(b.begin(), b.end()); };
+  auto check = [&](auto n, bool aligned) {
+    using T = decltype(n);
+    auto encode = [&](bool use_zig) {
+      std::optional<zig_codec_scope> scope;
+      if (use_zig) {
+        scope.emplace();
+      }
+      srsran::byte_buffer buf;
+      bit_ref             bref(buf);
+      EXPECT_EQ(pack_unconstrained_whole_number<T>(bref, n, aligned), SRSASN_SUCCESS);
+      return vec(buf);
+    };
+    const auto cpp_bytes    = encode(false);
+    const auto calls_before = zig_codec_backend_calls();
+    const auto zig_bytes    = encode(true);
+    EXPECT_GT(zig_codec_backend_calls(), calls_before);
+    EXPECT_EQ(cpp_bytes, zig_bytes);
+  };
+  check(uint8_t{1}, false);
+  check(uint8_t{128}, false);
+  check(uint8_t{129}, true);
+  check(uint16_t{255}, true);
+  check(uint16_t{32768}, false);
+  check(uint32_t{65536}, true);
+  check(uint32_t{100000}, false);
+  check(uint64_t{1000000000}, true);
+  check(int8_t{100}, false);
+  check(int16_t{1000}, true);
+  check(int32_t{100000}, false);
+  check(int64_t{1000000000}, true);
+}
+
+TEST(asn1_zig_codec_conformance_test, unconstrained_integer_wrapped_backend_matches_fallback)
+{
+  auto vec = [](const srsran::byte_buffer& b) { return std::vector<uint8_t>(b.begin(), b.end()); };
+  auto check = [&](auto n, bool has_ext, bool aligned) {
+    using T = decltype(n);
+    auto encode = [&](bool use_zig) {
+      std::optional<zig_codec_scope> scope;
+      if (use_zig) {
+        scope.emplace();
+      }
+      srsran::byte_buffer buf;
+      bit_ref             bref(buf);
+      EXPECT_EQ(pack_unconstrained_integer<T>(bref, n, has_ext, aligned), SRSASN_SUCCESS);
+      return vec(buf);
+    };
+    const auto cpp_bytes    = encode(false);
+    const auto calls_before = zig_codec_backend_calls();
+    const auto zig_bytes    = encode(true);
+    EXPECT_GT(zig_codec_backend_calls(), calls_before);
+    EXPECT_EQ(cpp_bytes, zig_bytes);
+    for (bool use_zig : {false, true}) {
+      std::optional<zig_codec_scope> scope;
+      if (use_zig) {
+        scope.emplace();
+      }
+      auto     buf = srsran::byte_buffer::create(cpp_bytes).value();
+      cbit_ref bref{buf};
+      T        out = 0;
+      EXPECT_EQ(unpack_unconstrained_integer<T>(out, bref, has_ext, aligned), SRSASN_SUCCESS);
+      EXPECT_EQ(out, n);
+    }
+  };
+  check(int8_t{100}, false, false);
+  check(int16_t{1000}, false, true);
+  check(int32_t{100000}, true, false);
+  check(int64_t{1000000000}, true, true);
+}
+
 TEST(asn1_zig_codec_conformance_test, length_determinant_matches_existing)
 {
   const uint32_t values[] = {0, 1, 5, 127, 128, 1000, 16383};
