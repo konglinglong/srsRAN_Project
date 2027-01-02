@@ -17,11 +17,8 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         buffer_pool_appconfig_cli11_schema.cpp
-        buffer_pool_config_yaml_writer.cpp
         metrics/buffer_pool_metrics_builder.cpp)
-
 add_library(srsran_buffer_pool_app_service STATIC ${SOURCES})
 target_include_directories(srsran_buffer_pool_app_service PRIVATE ${CMAKE_SOURCE_DIR})

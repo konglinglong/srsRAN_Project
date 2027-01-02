@@ -24,11 +24,20 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include "apps/helpers/e2/e2_config_yaml_writer.h"
+#include "o_cu_up_e2_config.h"
 namespace srsran {
 
 struct o_cu_up_e2_config;
 
 /// Fills the given node with the O-RAN CU-UP E2 configuration values.
-void fill_o_cu_up_e2_config_in_yaml_schema(YAML::Node& node, const o_cu_up_e2_config& config);
+inline void fill_o_cu_up_e2_config_in_yaml_schema(YAML::Node& node, const o_cu_up_e2_config& config)
+{
+  YAML::Node e2_node = node["e2"];
+  e2_node["enable_cu_up_e2"] = config.base_config.enable_unit_e2;
+  fill_e2_config_in_yaml_schema(e2_node, config.base_config);
+  node["pcap"]["e2ap_cu_up_filename"] = config.pcaps.filename;
+  node["pcap"]["e2ap_cu_up_enable"]   = config.pcaps.enabled;
+}
 
 } // namespace srsran

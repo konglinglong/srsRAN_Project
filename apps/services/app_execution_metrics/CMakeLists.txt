@@ -17,12 +17,9 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         executor_metrics_config_cli11_schema.cpp
-        executor_metrics_config_yaml_writer.cpp
         metrics/app_execution_metrics_builder.cpp)
-
 add_library(srsran_exec_metrics_app_service STATIC ${SOURCES})
 target_include_directories(srsran_exec_metrics_app_service PRIVATE ${CMAKE_SOURCE_DIR})
 target_link_libraries(srsran_exec_metrics_app_service PRIVATE srsran_metrics_app_helpers srsran_metrics_json_generators)

@@ -24,11 +24,25 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include "srsran/e2/e2ap_configuration.h"
 namespace srsran {
 
 struct e2_config;
 
 /// Fills the E2 configuration in the given YAML node.
-void fill_e2_config_in_yaml_schema(YAML::Node node, const e2_config& config);
+inline void fill_e2_config_in_yaml_schema(YAML::Node node, const e2_config& config)
+{
+  node["addr"]                   = config.ip_addr;
+  node["port"]                   = config.port;
+  node["bind_addr"]              = config.bind_addr;
+  node["sctp_rto_initial"]       = config.sctp_rto_initial;
+  node["sctp_rto_min"]           = config.sctp_rto_min;
+  node["sctp_rto_max"]           = config.sctp_rto_max;
+  node["sctp_init_max_attempts"] = config.sctp_init_max_attempts;
+  node["sctp_max_init_timeo"]    = config.sctp_max_init_timeo;
+  node["e2sm_kpm_enabled"]       = config.e2sm_kpm_enabled;
+  node["e2sm_rc_enabled"]        = config.e2sm_rc_enabled;
+  node["e2sm_ccc_enabled"]       = config.e2sm_ccc_enabled;
+}
 
 } // namespace srsran

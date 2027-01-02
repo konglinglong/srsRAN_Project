@@ -17,16 +17,13 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         o_du_high_e2_config_cli11_schema.cpp
         o_du_high_e2_config_translators.cpp
-        o_du_high_e2_config_yaml_writer.cpp)
-
+)
 add_library(srsran_o_du_high_app_unit_e2 STATIC ${SOURCES})
 target_include_directories(srsran_o_du_high_app_unit_e2 PRIVATE ${CMAKE_SOURCE_DIR})
 target_link_libraries(srsran_o_du_high_app_unit_e2 srsran_e2_app_helpers)
-
 if (ENABLE_ZIG_APPS)
     target_compile_definitions(srsran_o_du_high_app_unit_e2 PRIVATE SRSRAN_USE_ZIG_APPS)
     target_link_libraries(srsran_o_du_high_app_unit_e2 srsran_apps_zig)

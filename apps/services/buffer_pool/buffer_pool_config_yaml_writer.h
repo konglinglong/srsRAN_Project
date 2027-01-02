@@ -24,13 +24,21 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include "apps/helpers/metrics/metrics_config_yaml_writer.h"
+#include "buffer_pool_appconfig.h"
 namespace srsran {
 namespace app_services {
 
 struct buffer_pool_appconfig;
 
 /// Fills the given node with the buffer pool configuration values.
-void fill_buffer_pool_config_in_yaml_schema(YAML::Node& node, const buffer_pool_appconfig& config);
+inline void fill_buffer_pool_config_in_yaml_schema(YAML::Node& node, const buffer_pool_appconfig& config)
+{
+  app_helpers::fill_metrics_appconfig_in_yaml_schema(node, config.metrics_config.common_metrics_cfg);
+  auto buffer_pool_node            = node["buffer_pool"];
+  buffer_pool_node["nof_segments"] = config.nof_segments;
+  buffer_pool_node["segment_size"] = config.segment_size;
+}
 
 } // namespace app_services
 } // namespace srsran

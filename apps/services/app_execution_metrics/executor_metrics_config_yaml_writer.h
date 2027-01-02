@@ -24,13 +24,21 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include "apps/helpers/metrics/metrics_config_yaml_writer.h"
+#include "executor_metrics_config.h"
 namespace srsran {
 namespace app_services {
 
 struct executor_metrics_config;
 
 /// Fills the given node with the application resource usage configuration values.
-void fill_app_exec_metrics_config_in_yaml_schema(YAML::Node& node, const executor_metrics_config& config);
+inline void fill_app_exec_metrics_config_in_yaml_schema(YAML::Node& node, const executor_metrics_config& config)
+{
+  app_helpers::fill_metrics_appconfig_in_yaml_schema(node, config.common_metrics_cfg);
+  YAML::Node metrics_node = node["metrics"];
+  metrics_node["layers"]["enable_executor"]              = config.enable_executor_metrics;
+  metrics_node["periodicity"]["executors_report_period"] = config.report_period_ms.count();
+}
 
 } // namespace app_services
 } // namespace srsran

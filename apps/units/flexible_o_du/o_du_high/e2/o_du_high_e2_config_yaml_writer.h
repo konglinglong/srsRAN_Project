@@ -24,11 +24,20 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include "apps/helpers/e2/e2_config_yaml_writer.h"
+#include "o_du_high_e2_config.h"
 namespace srsran {
 
 struct o_du_high_e2_config;
 
 /// Fills the given node with the O-RAN DU high E2 configuration values.
-void fill_o_du_high_e2_config_in_yaml_schema(YAML::Node& node, const o_du_high_e2_config& config);
+inline void fill_o_du_high_e2_config_in_yaml_schema(YAML::Node& node, const o_du_high_e2_config& config)
+{
+  YAML::Node e2_node = node["e2"];
+  e2_node["enable_du_e2"] = config.base_cfg.enable_unit_e2;
+  fill_e2_config_in_yaml_schema(e2_node, config.base_cfg);
+  node["pcap"]["e2ap_du_filename"] = config.pcaps.filename;
+  node["pcap"]["e2ap_du_enable"]   = config.pcaps.enabled;
+}
 
 } // namespace srsran
