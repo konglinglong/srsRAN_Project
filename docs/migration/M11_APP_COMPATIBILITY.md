@@ -332,3 +332,5 @@
 - P87AC（`50d2776`）：VLAN ethernet + amplitude clipping + polar allocator + FAPI SRS converters + resource grid 7 C++ objects 退役，manifest 917 sources/175 archives/910 objects；9/9 audit；`M17_P87AC_DIRECT_CPP_CUTOVER_BATCH32_AUDIT.json` 9 checks。
 
 - P87AD（`8cc3b23`）：app metrics JSON generators + consumers 6 C++ objects 退役且 archive 减 1，manifest 911 sources/174 archives/904 objects；9/9 audit；`M17_P87AD_DIRECT_CPP_CUTOVER_BATCH33_AUDIT.json` 9 checks。
+
+- P87AE（`0d5f336`）：NGAP/DU/CU-CP procedures + scheduler policy factory + F1AP DU UE + O-CU-CP unit impl 6 C++ objects 退役，manifest 905 sources/174 archives/898 objects；9/9 audit；`M17_P87AE_DIRECT_CPP_CUTOVER_BATCH34_AUDIT.json` 9 checks。

@@ -2569,3 +2569,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 d4ab71e5569b7bbe39b6c5fec523a14399a19e3930bd12a7bbcd0e6f37bea13c
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 61.3 Mbps; crc=OK 13409 crc=KO 0
+
+204. Slice 0d5f336 (M17 P87AE Direct C++ Cutover 第三十四批：NGAP/DU/CU-CP Procedures、Scheduler Policy Factory、F1AP DU UE 与 O-CU-CP Unit Impl 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch34_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 2b897dfba8811a03aeb073a648563f1e0e2ae4a048030eced29ee6ebe3a2f87f
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 62.0 Mbps; crc=OK 13533 crc=KO 0

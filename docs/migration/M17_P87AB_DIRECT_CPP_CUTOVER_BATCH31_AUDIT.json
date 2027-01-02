@@ -22,8 +22,8 @@
       "lib/ngap/procedures/ngap_handover_resource_allocation_procedure.cpp",
       "lib/fapi/loggers/logging_slot_data_notifier_decorator.cpp"
     ],
-    "target_sources": 911,
-    "unique_direct_cpp_objects": 904
+    "target_sources": 905,
+    "unique_direct_cpp_objects": 898
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -44,16 +44,16 @@
       "sha256": "fc431f6f07b316e9a3a2a02e1a631be566e1a674d0014f1a13ff145e24a21bbf"
     },
     "lib/cu_cp/CMakeLists.txt": {
-      "lines": 92,
-      "sha256": "2776e2aef2fb505c99549bda012849f6024ba9fc60fa77c45585948be82624a4"
+      "lines": 91,
+      "sha256": "cf062fd8dee7a902ce379dc32e831fb863f694c6fb041a180d46356e4025bd30"
     },
     "lib/cu_cp/task_schedulers/ngap_task_scheduler.h": {
       "lines": 73,
       "sha256": "4829bcb1f764c2cdba3577f2b39c0d411b32ec14eaed998211918d82f832d31e"
     },
     "lib/f1ap/du/CMakeLists.txt": {
-      "lines": 37,
-      "sha256": "55ff72edfb3b9420c5939204e64b231bb1afe919efe98150f87b101b5cd09679"
+      "lines": 36,
+      "sha256": "032069a2c9d321d270f21aff35ab966fb8b800ad95b519421a77aa832188cb15"
     },
     "lib/f1ap/du/ue_context/ue_bearer_manager.h": {
       "lines": 111,
@@ -68,8 +68,8 @@
       "sha256": "f1b3e6b80cd4be73621a0620ccef9807b9330e808fa92da84f795c2763661010"
     },
     "lib/ngap/CMakeLists.txt": {
-      "lines": 49,
-      "sha256": "7e581aff743fd183f12fa0ed2573ca94c776c3498562d037bce7db9e218c5825"
+      "lines": 48,
+      "sha256": "6707a61a45f924bcdfe886c797c9cf4c23dd7114ff83bb3d2b88cf88dfd1397c"
     },
     "lib/ngap/procedures/ngap_dl_ran_status_transfer_procedure.h": {
       "lines": 51,
@@ -84,8 +84,8 @@
       "sha256": "190dcee942b72b934dba167f7079dd57f24407791bde0f82a489e23d2b732a3a"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1153,
-      "sha256": "d6cf248895d093875446801e534d3f3fb707f57fb0a24ea426b9219586dd2aa5"
+      "lines": 1147,
+      "sha256": "3aa83f91641f2ba691e0d5daaf0f2465f9a2df91038bb245e67de1c256170d5f"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

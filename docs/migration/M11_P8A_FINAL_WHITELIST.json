@@ -3145,9 +3145,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 6,
       "file": "lib/f1ap/du/procedures/f1ap_du_ue_context_modification_procedure.cpp",
-      "lines": 350,
+      "lines": 351,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "b2305d2a72df2d3506b10d2a8c17fc6a382c455e4697f904b648d320ab9faa3d",
+      "sha256": "3a405459ee7ff4f4621380b3abc141a5635f77a30b3f45b0c82597f539d637b5",
       "zig_calls": [
         "srsran_proto_zig_f1ap_du_rrc_delivery_status_action",
         "srsran_proto_zig_f1ap_du_tx_action_decision",

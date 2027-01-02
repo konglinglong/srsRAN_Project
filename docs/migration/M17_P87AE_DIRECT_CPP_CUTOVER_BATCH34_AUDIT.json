@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_898": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "ngap_du_cucp_scheduler_f1ap_and_o_cu_cp_inline_in_headers": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87ae_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 174,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/ngap/procedures/ngap_handover_preparation_procedure.cpp",
+      "lib/du/du_high/du_manager/procedures/du_mac_si_pdu_update_procedure.cpp",
+      "lib/cu_cp/routines/mobility/inter_cu_handover_execution_target_routine.cpp",
+      "lib/f1ap/du/ue_context/f1ap_du_ue.cpp",
+      "lib/scheduler/policy/scheduler_policy_factory.cpp",
+      "apps/units/o_cu_cp/o_cu_cp_unit_impl.cpp"
+    ],
+    "target_sources": 905,
+    "unique_direct_cpp_objects": 898
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "2b897dfba8811a03aeb073a648563f1e0e2ae4a048030eced29ee6ebe3a2f87f",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 62.0 Mbps; crc=OK 13533 / KO 0"
+  },
+  "files": {
+    "apps/units/o_cu_cp/CMakeLists.txt": {
+      "lines": 28,
+      "sha256": "1187de50a5362e7750cc2b20e7624232d787eef652d337d0ed215c72afd9e89e"
+    },
+    "apps/units/o_cu_cp/o_cu_cp_unit_impl.h": {
+      "lines": 62,
+      "sha256": "7dd3422fc453333dcf3b600249614557896cd0434b0f41720e4d38ed96da921f"
+    },
+    "lib/cu_cp/CMakeLists.txt": {
+      "lines": 91,
+      "sha256": "cf062fd8dee7a902ce379dc32e831fb863f694c6fb041a180d46356e4025bd30"
+    },
+    "lib/cu_cp/routines/mobility/inter_cu_handover_execution_target_routine.h": {
+      "lines": 49,
+      "sha256": "2ab6ba6ecf32c8c3bde2a70e5a5f0a8cba4b03d023eb6fd6e210b981252a771a"
+    },
+    "lib/du/du_high/du_manager/procedures/CMakeLists.txt": {
+      "lines": 38,
+      "sha256": "2d77a2feaf44729fb8fc67c4d1eb3248530bf3e1b65a804f1d07bec83b9e3715"
+    },
+    "lib/du/du_high/du_manager/procedures/du_mac_si_pdu_update_procedure.h": {
+      "lines": 51,
+      "sha256": "f9bd6df2b31e05f4e828a868f618ebbee912b4b3c31e278e4e29a68a0888433f"
+    },
+    "lib/f1ap/du/CMakeLists.txt": {
+      "lines": 36,
+      "sha256": "032069a2c9d321d270f21aff35ab966fb8b800ad95b519421a77aa832188cb15"
+    },
+    "lib/f1ap/du/ue_context/f1ap_du_ue.h": {
+      "lines": 73,
+      "sha256": "ced9df822f218aa240985faae7e3101055e4b84aa69818996a3520c44e0ca4d5"
+    },
+    "lib/ngap/CMakeLists.txt": {
+      "lines": 48,
+      "sha256": "6707a61a45f924bcdfe886c797c9cf4c23dd7114ff83bb3d2b88cf88dfd1397c"
+    },
+    "lib/ngap/procedures/ngap_handover_preparation_procedure.h": {
+      "lines": 58,
+      "sha256": "819fdb28ba8bb79e681e55d879ce6e8772b2186b8c22fcb1cb80971937cdd50a"
+    },
+    "lib/scheduler/CMakeLists.txt": {
+      "lines": 56,
+      "sha256": "67508e76a35bfc29275e2d6e6ca2592268ae247c4041bc9a9b52d4a0f673b2b9"
+    },
+    "lib/scheduler/policy/scheduler_policy_factory.h": {
+      "lines": 63,
+      "sha256": "99d4eedd0d56448fd6e089354e1b91243c8370cd271b6e10e52e787b7207c450"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1147,
+      "sha256": "3aa83f91641f2ba691e0d5daaf0f2465f9a2df91038bb245e67de1c256170d5f"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AE",
+  "schema_version": 1,
+  "scope": "M17 P87AE direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

@@ -35,8 +35,8 @@
   },
   "files": {
     "lib/cu_cp/CMakeLists.txt": {
-      "lines": 92,
-      "sha256": "2776e2aef2fb505c99549bda012849f6024ba9fc60fa77c45585948be82624a4"
+      "lines": 91,
+      "sha256": "cf062fd8dee7a902ce379dc32e831fb863f694c6fb041a180d46356e4025bd30"
     },
     "lib/cu_cp/routines/mobility/handover_reconfiguration_routine.cpp": {
       "lines": 159,
@@ -59,8 +59,8 @@
       "sha256": "d7cb48639d2690be58ce5861b49fd029f12df367a282d01a0b7a440b94adb69c"
     },
     "lib/du/du_high/du_manager/procedures/CMakeLists.txt": {
-      "lines": 41,
-      "sha256": "b251506cec6135f0b11dc38fcdc40983c8f2d4a3ebcef9ac84664d45366dafd2"
+      "lines": 38,
+      "sha256": "2d77a2feaf44729fb8fc67c4d1eb3248530bf3e1b65a804f1d07bec83b9e3715"
     },
     "lib/du/du_high/du_manager/procedures/ue_configuration_procedure.cpp": {
       "lines": 519,
