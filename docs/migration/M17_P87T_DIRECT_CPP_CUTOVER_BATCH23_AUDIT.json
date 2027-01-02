@@ -1,0 +1,135 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "app_cli11_fapi_and_validator_inline_in_headers": true,
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_10_to_969_and_archives_184": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87t_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 184,
+    "combos": 65,
+    "removed_cpp": [
+      "apps/helpers/hal/hal_cli11_schema.cpp",
+      "apps/services/metrics/metrics_config_cli11_schema.cpp",
+      "apps/helpers/metrics/metrics_config_cli11_schema.cpp",
+      "apps/services/app_resource_usage/app_resource_usage_config_cli11_schema.cpp",
+      "apps/services/remote_control/remote_control_appconfig_cli11_schema.cpp",
+      "apps/helpers/tracing/tracer_appconfig_cli11_schema.cpp",
+      "apps/units/flexible_o_du/o_du_high/fapi/fapi_config_cli11_schema.cpp",
+      "apps/units/flexible_o_du/o_du_high/fapi/fapi_config_translator.cpp",
+      "apps/services/worker_manager/worker_manager_appconfig_validator.cpp",
+      "apps/units/o_cu_cp/e2/o_cu_cp_e2_config_cli11_schema.cpp"
+    ],
+    "target_sources": 976,
+    "unique_direct_cpp_objects": 969
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "49199d8b6cb8887bbabd6907ea2c0ce43e94e4c4dc10cb86024dc080fe5d1883",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 55.0 Mbps; crc=OK 12605 / KO 0"
+  },
+  "files": {
+    "apps/helpers/hal/CMakeLists.txt": {
+      "lines": 22,
+      "sha256": "9f93222f7b2a313016666fad7237578b1bdad8fe1bf9ed2c56807df8deb16fab"
+    },
+    "apps/helpers/hal/hal_cli11_schema.h": {
+      "lines": 47,
+      "sha256": "3c9a393c7f2006a9628e4c1887aaf08c7f24c249f0381c8493208653b69a353b"
+    },
+    "apps/helpers/metrics/CMakeLists.txt": {
+      "lines": 24,
+      "sha256": "23fb3be71262ce4d01b9ab641728756f5fb566f876f4540231785c1641527895"
+    },
+    "apps/helpers/metrics/metrics_config_cli11_schema.h": {
+      "lines": 47,
+      "sha256": "54e010fbd9e02f4370c773c72967b2af97881e64f88f6829eaa749fea4a3b79f"
+    },
+    "apps/helpers/tracing/CMakeLists.txt": {
+      "lines": 22,
+      "sha256": "058cc979a05c3371688961497bba12443ff94010de8f55ac27e23ff4a95aaad1"
+    },
+    "apps/helpers/tracing/tracer_appconfig_cli11_schema.h": {
+      "lines": 45,
+      "sha256": "2b4526225b33f241faf07ff0266ccbd157e42d85151843dc6cfb8a5cd9e2a192"
+    },
+    "apps/services/app_resource_usage/CMakeLists.txt": {
+      "lines": 29,
+      "sha256": "873d54c4a4249fa67052433daf7e7d4ac1f5cf90da924d23262e8f2313f700e5"
+    },
+    "apps/services/app_resource_usage/app_resource_usage_config_cli11_schema.h": {
+      "lines": 46,
+      "sha256": "2ce0cedd143920193258bf3f3791ffaf64a9a07fb5270367293328f9df6855dc"
+    },
+    "apps/services/metrics/CMakeLists.txt": {
+      "lines": 22,
+      "sha256": "750289834b48dcec70456f8ff73116bfbc261f36e084808fbad4d2639065b090"
+    },
+    "apps/services/metrics/metrics_config_cli11_schema.h": {
+      "lines": 47,
+      "sha256": "7d6b32edf807612020c6179b1644ac1a6bbc9732cb039614ff0e43dd72515387"
+    },
+    "apps/services/remote_control/CMakeLists.txt": {
+      "lines": 25,
+      "sha256": "8fd6632282d417582f72d710765361f74e86490274154328d3a8422d18119c07"
+    },
+    "apps/services/remote_control/remote_control_appconfig_cli11_schema.h": {
+      "lines": 48,
+      "sha256": "8dadcbbad6dce78ed643b64cd42c18609efa6324e71e722b1fef339d8ac81f37"
+    },
+    "apps/services/worker_manager/CMakeLists.txt": {
+      "lines": 43,
+      "sha256": "787ad84420b7e1fd4f23ec93cc7f605cf1237726568249d3dc266029c7135931"
+    },
+    "apps/services/worker_manager/worker_manager_appconfig_validator.h": {
+      "lines": 56,
+      "sha256": "77847810546f174354610c5ad4ca61d14b5c146e00975197b3148214e9a9cef0"
+    },
+    "apps/units/flexible_o_du/o_du_high/fapi/CMakeLists.txt": {
+      "lines": 26,
+      "sha256": "aedd5d85342150a42a7a20e71ad7371105e1576a5730de11bc09f65f79f9d751"
+    },
+    "apps/units/flexible_o_du/o_du_high/fapi/fapi_config_cli11_schema.h": {
+      "lines": 41,
+      "sha256": "5f125d3074c70382b628ac8b8135e09c9c15e66842c5b605d01a22d7d4754dc8"
+    },
+    "apps/units/flexible_o_du/o_du_high/fapi/fapi_config_translator.h": {
+      "lines": 57,
+      "sha256": "b3573aa9abd4a54a0318a2d9a54062d98cdbc80655c136444df0fddbd350ecf9"
+    },
+    "apps/units/o_cu_cp/e2/CMakeLists.txt": {
+      "lines": 29,
+      "sha256": "d0f7bf21d89453609b28364d0f91065bc63df7efa42a3e171fc6f20c8b2cb899"
+    },
+    "apps/units/o_cu_cp/e2/o_cu_cp_e2_config_cli11_schema.h": {
+      "lines": 50,
+      "sha256": "863a3c143ad011d28e3ebdff8ebf42caec0923b7197511cb83b63f52a5cf73ca"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1226,
+      "sha256": "6086d89790378da90e3d2d956a401fb6358f9a23b1cf33d815d5120504ebe068"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87T",
+  "schema_version": 1,
+  "scope": "M17 P87T direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

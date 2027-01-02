@@ -646,3 +646,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.119 M17 P87S Direct C++ Cutover 第二十二批：PSS/SSS Processor、PRS Converter 与 RRC Meas Validator 内联化（`bfca519`）
 
 - PSS/SSS processors + PRS converter + RRC meas validators 4 C++ objects 退役，manifest 986 sources/188 archives/979 objects；9/9 audit；`M17_P87S_DIRECT_CPP_CUTOVER_BATCH22_AUDIT.json` 9 checks。
+
+### 4.120 M17 P87T Direct C++ Cutover 第二十三批：App CLI11 Schema、FAPI Config/Translator 与 Worker Validator 内联化（`deaea70`）
+
+- App CLI11 schemas + FAPI config/translator + worker validator 10 C++ objects 退役且 archive 减 4，manifest 976 sources/184 archives/969 objects；9/9 audit；`M17_P87T_DIRECT_CPP_CUTOVER_BATCH23_AUDIT.json` 9 checks。

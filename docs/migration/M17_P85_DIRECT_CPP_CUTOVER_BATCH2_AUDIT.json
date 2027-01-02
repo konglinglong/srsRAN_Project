@@ -13,7 +13,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 188,
+    "archives": 184,
     "combos": 65,
     "removed_cpp": [
       "lib/pdcp/pdcp_pdu.cpp",
@@ -23,8 +23,8 @@
       "lib/fapi/decorator_helpers/slot_last_message_notifier_dummy.cpp",
       "lib/fapi/decorator_helpers/slot_time_notifier_dummy.cpp"
     ],
-    "target_sources": 986,
-    "unique_direct_cpp_objects": 979
+    "target_sources": 976,
+    "unique_direct_cpp_objects": 969
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -73,8 +73,8 @@
       "sha256": "4d6d4efbe5461d8aedc87845af9e84b96a8b80e52d8c197d9f129912265d1c72"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1240,
-      "sha256": "10c832bd4711c9ca06a1710a0f1f00fd928a6f5feb0966824647a20db5c9669e"
+      "lines": 1226,
+      "sha256": "6086d89790378da90e3d2d956a401fb6358f9a23b1cf33d815d5120504ebe068"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

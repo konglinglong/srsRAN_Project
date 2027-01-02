@@ -12,7 +12,7 @@
     "yaml_writers_inline_in_headers": true
   },
   "cutover_metrics": {
-    "archives": 188,
+    "archives": 184,
     "combos": 65,
     "removed_cpp": [
       "apps/helpers/logger/logger_appconfig_yaml_writer.cpp",
@@ -20,8 +20,8 @@
       "apps/helpers/network/udp_config_yaml_writer.cpp",
       "apps/services/app_resource_usage/app_resource_usage_config_yaml_writer.cpp"
     ],
-    "target_sources": 986,
-    "unique_direct_cpp_objects": 979
+    "target_sources": 976,
+    "unique_direct_cpp_objects": 969
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -54,24 +54,24 @@
       "sha256": "0a7802304bf8860594e9b477d295b60ceebb296b3ce88506399e5ca733de4ecc"
     },
     "apps/services/app_resource_usage/CMakeLists.txt": {
-      "lines": 32,
-      "sha256": "579ebcf0bf4779c18ec8fd8d2acc27e161c8430174b4ef37a14fbe44142f4888"
+      "lines": 29,
+      "sha256": "873d54c4a4249fa67052433daf7e7d4ac1f5cf90da924d23262e8f2313f700e5"
     },
     "apps/services/app_resource_usage/app_resource_usage_config_yaml_writer.h": {
       "lines": 44,
       "sha256": "44501081adb246e2d5da3bcb204e476cdeb031946ebba90331079fe205b92758"
     },
     "apps/units/flexible_o_du/o_du_high/fapi/CMakeLists.txt": {
-      "lines": 32,
-      "sha256": "638b8b4c75f83369f086b662c93fb6232024afbb6fa54639256547794c9a1bda"
+      "lines": 26,
+      "sha256": "aedd5d85342150a42a7a20e71ad7371105e1576a5730de11bc09f65f79f9d751"
     },
     "apps/units/flexible_o_du/o_du_high/fapi/fapi_config_yaml_writer.h": {
       "lines": 40,
       "sha256": "30ed8fd865e932f307f0250a4599ce9db1d5b8e2fec7f5453c2ba41f987e0631"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1240,
-      "sha256": "10c832bd4711c9ca06a1710a0f1f00fd928a6f5feb0966824647a20db5c9669e"
+      "lines": 1226,
+      "sha256": "6086d89790378da90e3d2d956a401fb6358f9a23b1cf33d815d5120504ebe068"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

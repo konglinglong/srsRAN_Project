@@ -12,7 +12,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 188,
+    "archives": 184,
     "combos": 65,
     "removed_cpp": [
       "lib/du/du_low/du_low_metrics_collector_impl.cpp",
@@ -21,8 +21,8 @@
       "apps/services/metrics/metrics_config_yaml_writer.cpp",
       "apps/helpers/tracing/tracer_appconfig_yaml_writer.cpp"
     ],
-    "target_sources": 986,
-    "unique_direct_cpp_objects": 979
+    "target_sources": 976,
+    "unique_direct_cpp_objects": 969
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -39,24 +39,24 @@
   },
   "files": {
     "apps/helpers/metrics/CMakeLists.txt": {
-      "lines": 25,
-      "sha256": "cc2644b1d8b0846e89ac54ba042fe9e8e9a9978888c3223c26077fc8cef06f0f"
+      "lines": 24,
+      "sha256": "23fb3be71262ce4d01b9ab641728756f5fb566f876f4540231785c1641527895"
     },
     "apps/helpers/metrics/metrics_config_yaml_writer.h": {
       "lines": 43,
       "sha256": "be030f4066f8725440a6dcec22d58bc76fc79849a546814daaf7ed4f05ff0324"
     },
     "apps/helpers/tracing/CMakeLists.txt": {
-      "lines": 24,
-      "sha256": "75a9c1cc1e8607dadc5b7bfad592d2565d995245722c3a1ec92320ffb0fc84d0"
+      "lines": 22,
+      "sha256": "058cc979a05c3371688961497bba12443ff94010de8f55ac27e23ff4a95aaad1"
     },
     "apps/helpers/tracing/tracer_appconfig_yaml_writer.h": {
       "lines": 41,
       "sha256": "defa45f98d63639bc2b9f98616b76d2564f6f269d682ab45204122d01ec84062"
     },
     "apps/services/metrics/CMakeLists.txt": {
-      "lines": 24,
-      "sha256": "39083f6ab37739f663a82057d8e2e1aad2e82e4f9ecc1991e55e10a298d527ab"
+      "lines": 22,
+      "sha256": "750289834b48dcec70456f8ff73116bfbc261f36e084808fbad4d2639065b090"
     },
     "apps/services/metrics/metrics_config_yaml_writer.h": {
       "lines": 42,
@@ -75,8 +75,8 @@
       "sha256": "1b06c22788b638c568c628259cf93d39d1c0a2d5c248852a22eadf88f7c74aaa"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1240,
-      "sha256": "10c832bd4711c9ca06a1710a0f1f00fd928a6f5feb0966824647a20db5c9669e"
+      "lines": 1226,
+      "sha256": "6086d89790378da90e3d2d956a401fb6358f9a23b1cf33d815d5120504ebe068"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
