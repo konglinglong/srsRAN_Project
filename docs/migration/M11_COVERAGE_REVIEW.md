@@ -486,3 +486,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.79 M17 P65 NGAP Cause Schema 级 Zig Codec 试点（`1c9df72`）
 
 - NGAP Cause schema 级 Zig codec 试点（2 C ABI 导出、扁平 ABI 适配、C++ fallback、差分测试通过），P8D 1164/1163，48 白名单不变；`M17_P65_SCHEMA_CODEC_PILOT_AUDIT.json` 10 checks。
+
+### 4.80 M17 P62–P66 工程闭包与 B210 工具收口（`97bb5ae`）
+
+- P62–P66 闭环：78 wrap、manifest 自动生成防漂移、NGAP Cause schema codec 试点、B210 工具入库、P1 审计修复，11/11 checks；`M17_P62_P66_CLOSURE_AUDIT.json` 11 checks。

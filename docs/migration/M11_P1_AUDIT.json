@@ -1,15 +1,25 @@
 {
-  "audit_date": "2026-12-31",
+  "audit_date": "2027-01-02",
   "evidence": {
-    "config_matrix": "results_zmq/m11_p1b/config_matrix.txt 32/32 identical",
+    "config_matrix": "results_zmq/m11_p66/config_matrix.txt PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
     "fallback_ctest": "153/153",
     "m11_ctest": "307/307",
     "rule": "All files are audited individually; whitelist entries contain sha256/lines/functions and reason; migrated entries list Zig C ABI calls",
     "zig_build_test": "196/196",
-    "zig_tests": "294/294",
-    "zmq": "results_zmq/m11_p1b/zmq/ crc=OK 12064 KO 0 TCP 50.9 Mbps"
+    "zig_tests": "341/341",
+    "zmq": "results_zmq/m11_p66/zmq/ crc=OK 12474 KO 0 TCP 54.5 Mbps"
   },
   "migrated_files": [
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/cu/cu_appconfig_cli11_schema.cpp",
+      "lines": 78,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "22555f46f02ab20c31193a5660a4491ef5a43500da403665c496a1f89e7cc069",
+      "zig_calls": [
+        "srsran_apps_zig_p5b_anchor"
+      ]
+    },
     {
       "classification": "zig_migrated_with_fallback",
       "file": "apps/cu/cu_appconfig_validator.cpp",
@@ -22,12 +32,52 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
+      "file": "apps/cu/cu_appconfig_yaml_writer.cpp",
+      "lines": 74,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "75ac379e7db0b37b87a3211e6f77993100c044c0b9306d09e56610caea360708",
+      "zig_calls": [
+        "srsran_apps_zig_p5b_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/cu_cp/cu_cp_appconfig_cli11_schema.cpp",
+      "lines": 84,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "faaa66c0e66e5c1ecf2f013df0c7c50c66b35d9eb8fcb3a170c83b0eff956773",
+      "zig_calls": [
+        "srsran_apps_zig_p5b_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/cu_up/cu_up_appconfig_cli11_schema.cpp",
+      "lines": 84,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "be6d85363e6a1cf9c01e1b6e699f5b442974027b85b465fadc11bdf17a46d8c4",
+      "zig_calls": [
+        "srsran_apps_zig_p5b_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
       "file": "apps/cu_up/cu_up_appconfig_validator.cpp",
       "lines": 57,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
       "sha256": "9871b2054cd006f809106a3dd3b9d3751949da9c582c2622bd18c83251cc35c4",
       "zig_calls": [
         "srsran_apps_zig_validate_compose3"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/du/du_appconfig_cli11_schema.cpp",
+      "lines": 141,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "79ec2556ccba352d4eef2c511edeec0af111e93801590c4cebfa1c8ca579a474",
+      "zig_calls": [
+        "srsran_apps_zig_p5b_bool_identity"
       ]
     },
     {
@@ -53,6 +103,26 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
+      "file": "apps/du/du_appconfig_yaml_writer.cpp",
+      "lines": 109,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "ee2b75b5ffb8941cac1a60918132aec85c4ac67a2695b99b8a7b456623db6159",
+      "zig_calls": [
+        "srsran_apps_zig_p5b_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/du_low/du_low_appconfig_cli11_schema.cpp",
+      "lines": 95,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "cb72f7d73ca4dcb797cc4be5cad8aa5b52e21f5403210718c589f1812ef2f00e",
+      "zig_calls": [
+        "srsran_apps_zig_p5b_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
       "file": "apps/du_low/du_low_appconfig_translators.cpp",
       "lines": 60,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
@@ -70,6 +140,26 @@
       "sha256": "3c64c98ad2963960fad0d2e6d1fdffa83a508030317e3028d85606b697f62ca4",
       "zig_calls": [
         "srsran_apps_zig_validate_compose1"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/du_low/du_low_appconfig_yaml_writer.cpp",
+      "lines": 81,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "e923855ccf4dbda3b23db009ee1ea6bd865ed25ecf9105589222193953a50404",
+      "zig_calls": [
+        "srsran_apps_zig_p5b_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/examples/ofh/ru_emulator_cli11_schema.cpp",
+      "lines": 224,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "b64cd09026828ca5f0b908106999723e123319ab7f291f38f62a860974fe5973",
+      "zig_calls": [
+        "srsran_apps_zig_p5b_bool_identity"
       ]
     },
     {
@@ -107,12 +197,82 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
+      "file": "apps/gnb/gnb_appconfig_yaml_writer.cpp",
+      "lines": 98,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "4e636d356f2d29573806c37ba34b3965aa30d1968f8d7e7823165d8f71047bae",
+      "zig_calls": [
+        "srsran_apps_zig_p5b_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/helpers/e2/e2_cli11_schema.cpp",
+      "lines": 67,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "01ad752404066091a0109727f1574c54445d1a14e0de92a1590bae9255eca763",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/helpers/e2/e2_config_yaml_writer.cpp",
+      "lines": 49,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "5dc609a5ff31526d7d374d0c4a6ef7abe1a3661ad20f012c39a84cc3cd42ba24",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
       "file": "apps/helpers/f1u/f1u_appconfig_validator.cpp",
       "lines": 70,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
       "sha256": "11526f3332a057aca6712db149703164fa7a499f37357ea8917a1f3b9c66d6c7",
       "zig_calls": [
         "srsran_config_zig_f1u_pair_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/helpers/f1u/f1u_cli11_schema.cpp",
+      "lines": 77,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "4a141f1a25c3416e78af21e890f76451a9839d0308a8e0a9b72f4b851076e7c1",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/helpers/f1u/f1u_config_yaml_writer.cpp",
+      "lines": 71,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "952b86a46bb53f0190d69a73b688277c76a895038160da9a2bfb58ee33998748",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/helpers/hal/hal_cli11_schema.cpp",
+      "lines": 52,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "a79c29fc231a0432b1a8deb6155403f55872b431b8967c1e3306e421fc81ca27",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/helpers/logger/logger_appconfig_cli11_schema.cpp",
+      "lines": 108,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "7e87dd99b5782001697fc7d877ffe7280e87b1ba0aecc0d0f60de416d43195c0",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
       ]
     },
     {
@@ -127,12 +287,192 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
+      "file": "apps/helpers/logger/logger_appconfig_yaml_writer.cpp",
+      "lines": 44,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "5cfa25c00bbcd90caeca9c90b28464c003821b6cd25329fe93f03fb49fc3ce5c",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/helpers/metrics/metrics_config_cli11_schema.cpp",
+      "lines": 55,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "4281dbdfad887dd1009346aea2968d104e981ddb34f07ccd5e56a084697e923f",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/helpers/metrics/metrics_config_yaml_writer.cpp",
+      "lines": 43,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "0879fd19512fa269dd4af23d56bc532100ce107d603e268cb853ece816a4b78c",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/helpers/network/udp_cli11_schema.cpp",
+      "lines": 63,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "8bc773a14ddcf35d3aa2945a002f40aa97efb65316e76264fd3ed62b8dbbc66a",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/helpers/network/udp_config_yaml_writer.cpp",
+      "lines": 47,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "3c70df633721f9ffbbdcbff94778439d0b85bea3f120690b04af97a194001d22",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/helpers/tracing/tracer_appconfig_cli11_schema.cpp",
+      "lines": 58,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "af7e98852a1ab47ab8e365e3e535a2b23bfdd639ad6fd7b6168230811e7a97d2",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/helpers/tracing/tracer_appconfig_yaml_writer.cpp",
+      "lines": 42,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "3b2ae34903c5a9c2398ac6370430fbab1561b651917a2576eaa4da6c7d748c02",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/services/app_execution_metrics/executor_metrics_config_cli11_schema.cpp",
+      "lines": 65,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "6e806be65a8d4464dc3722d834dbc593e5c027e3746556d2c51d4c13184c908d",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/services/app_execution_metrics/executor_metrics_config_yaml_writer.cpp",
+      "lines": 51,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "aec6fb6493c2ec27fe7479700367f8cdc7f822084bd3d2728851b72de10c18a9",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/services/app_resource_usage/app_resource_usage_config_cli11_schema.cpp",
+      "lines": 53,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "0d22af0e131b5cd36278268c999376607102aa93d14eec95524c98e7342ee6b9",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/services/app_resource_usage/app_resource_usage_config_yaml_writer.cpp",
+      "lines": 48,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "adfce1eef416a68ab84dd034bf683a75c705e5fadeeb15d18b7ff57c55057232",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/services/buffer_pool/buffer_pool_appconfig_cli11_schema.cpp",
+      "lines": 65,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "f15150604cee8b7b9e45b7c4715267011a1b78dfd9f4172b8ca837d18dc8cedd",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/services/buffer_pool/buffer_pool_config_yaml_writer.cpp",
+      "lines": 49,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "ba5e28a209ca0736982d37efb5896f4f72a4e09e84cef829a667f82a8f69ae91",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/services/metrics/metrics_config_cli11_schema.cpp",
+      "lines": 52,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "c1e3dd057233a5cfb67e42729d2d07666288b1dea1a51430595b20aa2663e85b",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/services/metrics/metrics_config_yaml_writer.cpp",
+      "lines": 42,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "a81d463cb178adaa5e343354c24bff99912df897aab6151b167757a7b98abf7c",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/services/remote_control/remote_control_appconfig_cli11_schema.cpp",
+      "lines": 56,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "92c56c8213aeda102e522d37514f67db75080eaeda227c3aec5db8e402544a12",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
       "file": "apps/services/worker_manager/worker_manager_appconfig_validator.cpp",
       "lines": 50,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
       "sha256": "fa974731002d5f43eae0d08913c9a906b58a2d5e08ca6d9dc5a4ad65217c8fde",
       "zig_calls": [
         "srsran_config_zig_nof_threads_valid"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/services/worker_manager/worker_manager_cli11_schema.cpp",
+      "lines": 95,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "3279ceb2595cc3abdddb54d68d0685d8344db5cd45f8a7388b43cbc6e3dc5f8c",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/o_du_high/du_high/du_high_config_cli11_schema.cpp",
+      "lines": 2151,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "d196f89b83bcd4ed773971c23af6966af830fb555cf30a330ce6f4c7f2a6a44c",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
       ]
     },
     {
@@ -234,6 +574,26 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/o_du_high/du_high/du_high_config_yaml_writer.cpp",
+      "lines": 892,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "05ba65f3489ef2d21f75c182590d7b85e88020a1a22697362d9e68e8602e7817",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/o_du_high/e2/o_du_high_e2_config_cli11_schema.cpp",
+      "lines": 58,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "50f131d9ed60f70c5eeb12b6da52c8b4542f517e22a8e4fa500c0910840ee1c4",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
       "file": "apps/units/flexible_o_du/o_du_high/e2/o_du_high_e2_config_translators.cpp",
       "lines": 76,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
@@ -245,12 +605,52 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/o_du_high/e2/o_du_high_e2_config_yaml_writer.cpp",
+      "lines": 51,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "88e35aacd1b773936c153c9fef2425b6d24f7861e9362cccbdfe2adfcda04fc4",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/o_du_high/fapi/fapi_config_cli11_schema.cpp",
+      "lines": 48,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "206e526056c8865017a94481a709e61a1196ba6c4a7d93779ecf3ef461525334",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
       "file": "apps/units/flexible_o_du/o_du_high/fapi/fapi_config_translator.cpp",
       "lines": 52,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
       "sha256": "1b5f04e38b761e9eb0dcff112b87daa5463cde287e0d0a67c2d6f59b4c8e3813",
       "zig_calls": [
         "srsran_apps_zig_fapi_worker_config"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/o_du_high/fapi/fapi_config_yaml_writer.cpp",
+      "lines": 46,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "bf320c9aa9d9ce0e10a1ba4cb717e5a895d921ba6e3ffaca28e85f368e32b34a",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/o_du_low/du_low_config_cli11_schema.cpp",
+      "lines": 452,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "49d62d423778bffce6d017e698e121af3f98b01286bfcf89f9c7f450030e3a8a",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
       ]
     },
     {
@@ -282,6 +682,26 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/o_du_low/du_low_config_yaml_writer.cpp",
+      "lines": 159,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "dd2191d94a747f491cdd25476a5bc735cf011d75df9cdd4db8093a1e52f6b648",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/split_6/o_du_high/split6_o_du_unit_cli11_schema.cpp",
+      "lines": 57,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "522766ac72c32aa735bec1eda8f872aea4b187d9f322f08cc043a72b6b83e9d6",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
       "file": "apps/units/flexible_o_du/split_6/o_du_high/split6_o_du_unit_config_validator.cpp",
       "lines": 44,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
@@ -292,12 +712,32 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/split_6/o_du_low/split6_o_du_low_unit_cli11_schema.cpp",
+      "lines": 118,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "25847366bb2212af5c49614b70785c0f266b47db52ce001ea30aaa276682f63f",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
       "file": "apps/units/flexible_o_du/split_6/o_du_low/split6_o_du_low_unit_config_validator.cpp",
       "lines": 52,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
       "sha256": "34053f334b6d72f910d457ec375242240dc60782aebdf9e2907fbdd24b38f36c",
       "zig_calls": [
         "srsran_apps_zig_validate_split6_o_du_low_config"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/split_7_2/helpers/ru_ofh_config_cli11_schema.cpp",
+      "lines": 526,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "87ff352d1c633821d19a2ebaf65a480ead0b35310249481e2b4071e38ad55c5a",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
       ]
     },
     {
@@ -327,6 +767,26 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/split_7_2/helpers/ru_ofh_config_yaml_writer.cpp",
+      "lines": 174,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "b7ee07d377461ddc8624364a980eab73c3519d3623de9b2119e1964517a95c0c",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/split_7_2/split_7_2_o_du_unit_cli11_schema.cpp",
+      "lines": 57,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "0fb5e1546d3772a25c171b82c32382f15407266330660f7134917eadec65ab43",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
       "file": "apps/units/flexible_o_du/split_7_2/split_7_2_o_du_unit_config_validator.cpp",
       "lines": 130,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
@@ -335,6 +795,26 @@
         "srsran_apps_zig_validate_compose1",
         "srsran_ran_zig_prach_validation_info",
         "srsran_ran_zig_prach_validation_info_result"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/split_7_2/split_7_2_o_du_unit_config_yaml_writer.cpp",
+      "lines": 44,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "5ec79005d30d1e37abfc3c6753ba8ee50b1a0bcae5a0ffca2a7e0e902bca6205",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/split_8/helpers/ru_sdr_config_cli11_schema.cpp",
+      "lines": 314,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "7a7b8dc068d2811b45665242e6edaaeaf051c80177839aad0ab6fa30741f5c97",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
       ]
     },
     {
@@ -372,6 +852,26 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/split_8/helpers/ru_sdr_config_yaml_writer.cpp",
+      "lines": 148,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "1b7372d317687f26e42f672398cfedfcc0063c8cc21368888acfbcc60c69c31a",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/split_8/split_8_o_du_unit_cli11_schema.cpp",
+      "lines": 58,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "3919818b01a6d4885066a40a9164edb5ab905731ce50635db99c72d612923e02",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
       "file": "apps/units/flexible_o_du/split_8/split_8_o_du_unit_config_validator.cpp",
       "lines": 156,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
@@ -380,6 +880,16 @@
         "srsran_apps_zig_validate_compose1",
         "srsran_ran_zig_prach_validation_info",
         "srsran_ran_zig_prach_validation_info_result"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/split_8/split_8_o_du_unit_config_yaml_writer.cpp",
+      "lines": 44,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "a43a9b3d1f43a652bde39ad790a15d94905e47eb9b1653b1de9d3f25a509b003",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
       ]
     },
     {
@@ -396,6 +906,16 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/split_dynamic/dynamic_o_du_unit_cli11_schema.cpp",
+      "lines": 191,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "fb5239a0a2747991e536cb27a9664785b9f4d59a01ba012858addf796c227eb8",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
       "file": "apps/units/flexible_o_du/split_dynamic/dynamic_o_du_unit_config_validator.cpp",
       "lines": 185,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
@@ -404,6 +924,16 @@
         "srsran_apps_zig_validate_compose1",
         "srsran_ran_zig_prach_validation_info",
         "srsran_ran_zig_prach_validation_info_result"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/flexible_o_du/split_dynamic/dynamic_o_du_unit_config_yaml_writer.cpp",
+      "lines": 89,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "3d88dc38abf748f0b3677bad3556ece16281608bd82006c0f886c3f0c3c4e35f",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
       ]
     },
     {
@@ -420,6 +950,16 @@
         "srsran_apps_zig_cu_cp_qos_item_result",
         "srsran_apps_zig_translate_cu_cp_qos_item",
         "srsran_config_zig_security_algo_list"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/o_cu_cp/cu_cp/cu_cp_unit_config_cli11_schema.cpp",
+      "lines": 657,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "095202b033c1927f9d253203fde641be3e3e846b6a7ec09ad73b88010d7509a6",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
       ]
     },
     {
@@ -450,6 +990,26 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/o_cu_cp/cu_cp/cu_cp_unit_config_yaml_writer.cpp",
+      "lines": 451,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "1941fef33dd592ca323eb102848446112a9a012e313a0f525f4c0c0a413ab14a",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/o_cu_cp/e2/o_cu_cp_e2_config_cli11_schema.cpp",
+      "lines": 58,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "6f78a156d5a455ead04852f2e63960a955339dd1afbfe4db3e76458361298d24",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
       "file": "apps/units/o_cu_cp/e2/o_cu_cp_e2_config_translators.cpp",
       "lines": 71,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
@@ -457,6 +1017,26 @@
       "zig_calls": [
         "srsran_apps_zig_e2_config_flags",
         "srsran_apps_zig_e2_config_flags_result"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/o_cu_cp/e2/o_cu_cp_e2_config_yaml_writer.cpp",
+      "lines": 51,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "ac81abf509248d185677461c23d5f0533f5a30a6b4c5b041d0f77f9646187032",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/o_cu_up/cu_up/cu_up_unit_config_cli11_schema.cpp",
+      "lines": 292,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "33d86d4bd875796ee73d2505bd33e2caef1c7547b2653e1db7e185e9a9397a04",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
       ]
     },
     {
@@ -490,6 +1070,26 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/o_cu_up/cu_up/cu_up_unit_config_yaml_writer.cpp",
+      "lines": 174,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "afb763578eda869ebbd7b3f7353ee3755c8c7ab9fadb9376dab72eb801b201d5",
+      "zig_calls": [
+        "srsran_apps_zig_p5_bool_identity"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/o_cu_up/e2/o_cu_up_e2_config_cli11_schema.cpp",
+      "lines": 58,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "7b37b10f5a50f4671103da53f7b482f6b5f27704b0305571959c261ce6408c67",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
       "file": "apps/units/o_cu_up/e2/o_cu_up_e2_config_translators.cpp",
       "lines": 76,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
@@ -498,840 +1098,20 @@
         "srsran_apps_zig_e2_config_flags",
         "srsran_apps_zig_e2_config_flags_result"
       ]
+    },
+    {
+      "classification": "zig_migrated_with_fallback",
+      "file": "apps/units/o_cu_up/e2/o_cu_up_e2_config_yaml_writer.cpp",
+      "lines": 51,
+      "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback",
+      "sha256": "6d1743a93710275f139383af8d14ccd1168b0b2acaaa046d4135f4e201972da3",
+      "zig_calls": [
+        "srsran_apps_zig_p5_anchor"
+      ]
     }
   ],
   "schema_version": 1,
   "scope": "P1 application configuration validation/translation and CLI11/YAML binding audit",
   "thin_adapters": [],
-  "whitelist_files": [
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/cu/cu_appconfig_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_f1ap_args",
-        "srsran::configure_cli11_with_cu_appconfig_schema"
-      ],
-      "lines": 70,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "cbc6971ad59bf1060190207c720293b41fb9fc7e21336495ac4998b8143787b5"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/cu/cu_appconfig_yaml_writer.cpp",
-      "functions": [
-        "fill_cu_appconfig_f1ap_section",
-        "fill_cu_appconfig_f1u_section",
-        "fill_cu_appconfig_remote_control_section",
-        "srsran::fill_cu_appconfig_in_yaml_schema"
-      ],
-      "lines": 66,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "daaf13452f21068c438487e77b39f29b69b27a77f45e259daa62d29240378ba5"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/cu_cp/cu_cp_appconfig_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_e1ap_args",
-        "configure_cli11_f1ap_args",
-        "srsran::configure_cli11_with_cu_cp_appconfig_schema"
-      ],
-      "lines": 76,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "eff0499c6f7b02036951607161e786d76b5c2a70817a7703a154aac7a30c4943"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/cu_up/cu_up_appconfig_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_e1ap_args",
-        "srsran::configure_cli11_with_cu_appconfig_schema"
-      ],
-      "lines": 76,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "3ae7320c518d55d46237b1e935605f575faf1f49ddad6f4ee1db09ad91c1ddd6"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/du/du_appconfig_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_f1ap_args",
-        "configure_cli11_f1u_args",
-        "configure_cli11_metrics_args",
-        "configure_default_f1u",
-        "manage_hal_optional",
-        "srsran::autoderive_du_parameters_after_parsing",
-        "srsran::configure_cli11_with_du_appconfig_schema"
-      ],
-      "lines": 134,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "eea39ddec926a7e213ba9703c9cc20482e3de6fe3f6d5ace050377b0875e52f8"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/du/du_appconfig_yaml_writer.cpp",
-      "functions": [
-        "fill_du_appconfig_expert_execution_section",
-        "fill_du_appconfig_f1ap_section",
-        "fill_du_appconfig_f1u_section",
-        "fill_du_appconfig_hal_section",
-        "fill_du_appconfig_remote_control_section",
-        "srsran::fill_du_appconfig_in_yaml_schema"
-      ],
-      "lines": 102,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "294d7c9adea9b24cf51b5e921655bee36f81b27cc4a49449806a3124c6893457"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/du_low/du_low_appconfig_cli11_schema.cpp",
-      "functions": [
-        "manage_hal_optional",
-        "srsran::autoderive_du_low_parameters_after_parsing",
-        "srsran::configure_cli11_with_du_low_appconfig_schema"
-      ],
-      "lines": 88,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "d65514bf6a3cc2d79000702fb7f5a11e29f5da59aa720ed339e19ee110dfcdaa"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/du_low/du_low_appconfig_yaml_writer.cpp",
-      "functions": [
-        "fill_du_appconfig_expert_execution_section",
-        "fill_du_appconfig_remote_control_section",
-        "srsran::fill_du_low_appconfig_in_yaml_schema"
-      ],
-      "lines": 74,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "55bbbdf065d756e1ec756c5ead97bb99375d268ea50c5fd665333684acafdda0"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/examples/ofh/ru_emulator_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_log_args",
-        "configure_cli11_ru_emu_args",
-        "configure_cli11_ru_emu_dpdk_args",
-        "prach_format_to_str",
-        "srsran::configure_cli11_with_ru_emulator_appconfig_schema"
-      ],
-      "lines": 217,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "26453af8df4ccba9b963eeb531225a834818e57a6d6f871fb97bf5825ffb26f7"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/gnb/gnb_appconfig_yaml_writer.cpp",
-      "functions": [
-        "fill_gnb_appconfig_expert_execution_section",
-        "fill_gnb_appconfig_hal_section",
-        "fill_gnb_appconfig_remote_control_section",
-        "srsran::fill_gnb_appconfig_in_yaml_schema"
-      ],
-      "lines": 91,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "b0eb8f0785a8b49dcaba3cd63de0d61f0b0fd473151668925f7ea8bcc68685d2"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/helpers/e2/e2_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_e2_args",
-        "srsran::configure_cli11_with_e2_config_schema"
-      ],
-      "lines": 59,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "5cd3dc3c396db53d4d75c2ecbddb99b5fe79193e0287ffee51a8e72f89464d01"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/helpers/e2/e2_config_yaml_writer.cpp",
-      "functions": [
-        "srsran::fill_e2_config_in_yaml_schema"
-      ],
-      "lines": 41,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "66705ee756535c077d51af2627bba5a83bf237015dc5ab415fbeb329aeb5b9cb"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/helpers/f1u/f1u_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_f1u_socket_args",
-        "srsran::configure_cli11_f1u_sockets_args"
-      ],
-      "lines": 69,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "c7ac3e7a9b73fc0231a7f3bedfcf09658bd6f25baf3654d4ac4d6bca8c4c5dc5"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/helpers/f1u/f1u_config_yaml_writer.cpp",
-      "functions": [
-        "fill_cu_up_f1u_socket_entry",
-        "fill_f1u_socket_section",
-        "srsran::fill_f1u_config_yaml_schema"
-      ],
-      "lines": 64,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "4ad97d206cea9cc892349f26a07c9384f66d6b725ae14757e02b09bd07369914"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/helpers/hal/hal_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_hal_args",
-        "srsran::configure_cli11_with_hal_appconfig_schema",
-        "srsran::is_hal_section_present"
-      ],
-      "lines": 44,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "61a010da3f9010c7a2f3b1dc859d3bfaff62991d92b4b6287ecf00fdbe54d527"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/helpers/logger/logger_appconfig_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_log_args",
-        "srsran::configure_cli11_with_logger_appconfig_schema"
-      ],
-      "lines": 101,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "c6ab97e0c085b26491fc8340608f38c81c1c36b29c67daea1b3decb4743785ca"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/helpers/logger/logger_appconfig_yaml_writer.cpp",
-      "functions": [
-        "srsran::fill_logger_appconfig_in_yaml_schema"
-      ],
-      "lines": 36,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "f1b1a4ee31b984e5d27354cb05fac32994f24f463878d1090bf2fae299c39f0e"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/helpers/metrics/metrics_config_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_metrics_args",
-        "srsran::app_helpers::configure_cli11_with_metrics_appconfig_schema"
-      ],
-      "lines": 47,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "52de0a6b32deb04546685877f99038d482de2eb7fa559c08750a2c88cf710fd2"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/helpers/metrics/metrics_config_yaml_writer.cpp",
-      "functions": [
-        "srsran::app_helpers::fill_metrics_appconfig_in_yaml_schema"
-      ],
-      "lines": 35,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "9f6819b92b143c22748852bad2c316d660112136e5dabc8baf2d0c0610c10785"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/helpers/network/udp_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_udp_args",
-        "srsran::configure_cli11_with_udp_config_schema"
-      ],
-      "lines": 55,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "f27302409f1887bcb489071c5cbbe41a99bd6cadc66c50d322f49d21ffc89656"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/helpers/network/udp_config_yaml_writer.cpp",
-      "functions": [
-        "srsran::fill_udp_config_in_yaml_schema"
-      ],
-      "lines": 40,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "c2302179f4add59881d248fe521db9a6c52647e3a1b75b71d77b9889b5aab8ba"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/helpers/tracing/tracer_appconfig_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_tracing_args",
-        "srsran::configure_cli11_with_tracer_appconfig_schema"
-      ],
-      "lines": 50,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "09550b428d48eeffd4d4f143ebf90ed5a849dcaceef69c2d076eb139d263426e"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/helpers/tracing/tracer_appconfig_yaml_writer.cpp",
-      "functions": [
-        "srsran::fill_tracer_appconfig_in_yaml_schema"
-      ],
-      "lines": 34,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "a037badbd6c6da904d390f60a10fd703ed44b4291753387c8affe4497775186a"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/services/app_execution_metrics/executor_metrics_config_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_metrics_args",
-        "srsran::app_services::configure_cli11_with_executor_metrics_appconfig_schema"
-      ],
-      "lines": 57,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "4f0d2c3cbc40f0f359a351f0406632ac81695bea90f73064a37851bb47716b95"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/services/app_execution_metrics/executor_metrics_config_yaml_writer.cpp",
-      "functions": [
-        "app_services::fill_app_exec_metrics_config_in_yaml_schema",
-        "fill_exec_metrics_section"
-      ],
-      "lines": 43,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "28d67fd788d0f4df8378de7040b459d558e1a37cd598c306f01a22fa2db3a381"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/services/app_resource_usage/app_resource_usage_config_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_metrics_args",
-        "srsran::app_services::configure_cli11_with_app_resource_usage_config_schema"
-      ],
-      "lines": 45,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "76384ef9377772a6ad85b4db5cb8d7bbec7fe75210ea98c1b1824876ecb73cea"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/services/app_resource_usage/app_resource_usage_config_yaml_writer.cpp",
-      "functions": [
-        "app_services::fill_app_resource_usage_config_in_yaml_schema",
-        "fill_metrics_section"
-      ],
-      "lines": 40,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "32bd8b3f924c2d61b77b8508eca2eac01e16faa03a529c13e0925c6e1450f1fb"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/services/buffer_pool/buffer_pool_appconfig_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_buffer_pool_args",
-        "configure_cli11_metrics_args",
-        "srsran::app_services::configure_cli11_with_buffer_pool_appconfig_schema"
-      ],
-      "lines": 57,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "ab855e5b64757565b91605397e874bdf138c2314711a919e0b87bed027de8b11"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/services/buffer_pool/buffer_pool_config_yaml_writer.cpp",
-      "functions": [
-        "fill_buffer_pool_section",
-        "srsran::app_services::fill_buffer_pool_config_in_yaml_schema"
-      ],
-      "lines": 41,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "c574f9e6d3ff6128f828d2554a8cfe9f89dd63ebb721cd1f8858387fe1c69783"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/services/metrics/metrics_config_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_metrics_args",
-        "srsran::app_services::configure_cli11_with_metrics_appconfig_schema"
-      ],
-      "lines": 44,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "0b9eb69b4f7754f5e1de6c91a5d207d03b50abf93f0708aca1d347e2eec24876"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/services/metrics/metrics_config_yaml_writer.cpp",
-      "functions": [
-        "srsran::app_services::fill_metrics_appconfig_in_yaml_schema"
-      ],
-      "lines": 34,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "665b7774cba0f7b0079d0719a1f61eaba8ba040c691d4630c7fc23d735d972c9"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/services/remote_control/remote_control_appconfig_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_remote_control_args",
-        "srsran::configure_cli11_with_remote_control_appconfig_schema"
-      ],
-      "lines": 48,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "563fc5d74ad6e8bdee994866305205b3508a047ee7e369543eced01927a17591"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/services/worker_manager/worker_manager_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_cpu_affinities_args",
-        "configure_cli11_expert_execution_args",
-        "configure_cli11_main_pool_threads_args",
-        "srsran::configure_cli11_with_worker_manager_appconfig_schema"
-      ],
-      "lines": 88,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "a7de1f8f15799fea6e8970e5b22196aa553a26b34a5160c54d3cb1d313319ebb"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/o_du_high/du_high/du_high_config_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_cells_args",
-        "configure_cli11_cmas_args",
-        "configure_cli11_common_cell_args",
-        "configure_cli11_csi_args",
-        "configure_cli11_drx_args",
-        "configure_cli11_du_args",
-        "configure_cli11_etws_args",
-        "configure_cli11_expert_execution_args",
-        "configure_cli11_f1u_du_args",
-        "configure_cli11_log_args",
-        "configure_cli11_mac_bsr_args",
-        "configure_cli11_mac_cell_group_args",
-        "configure_cli11_mac_phr_args",
-        "configure_cli11_mac_sr_args",
-        "configure_cli11_metrics_args",
-        "configure_cli11_metrics_layers_args",
-        "configure_cli11_paging_args",
-        "configure_cli11_pcap_args",
-        "configure_cli11_pdcch_args",
-        "configure_cli11_pdcch_common_args"
-      ],
-      "lines": 2144,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "5a5808698236b011b476cad24e1a017e49d15a2d771ce4c8c77a1d2a249171f9"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/o_du_high/du_high/du_high_config_yaml_writer.cpp",
-      "functions": [
-        "build_du_high_cells_section",
-        "build_du_high_sbr_section",
-        "fill_du_high_am_section",
-        "fill_du_high_f1u_qos_section",
-        "fill_du_high_log_section",
-        "fill_du_high_metrics_layers_section",
-        "fill_du_high_metrics_section",
-        "fill_du_high_pcap_section",
-        "fill_du_high_qos_entry",
-        "fill_du_high_rlc_qos_section",
-        "fill_du_high_sched_expert_section",
-        "fill_du_high_tdd_section",
-        "fill_du_high_trace_section",
-        "fill_du_high_tracer_layers_section",
-        "fill_du_high_um_bidir_section",
-        "fill_qos_section",
-        "srsran::fill_du_high_config_in_yaml_schema",
-        "to_string"
-      ],
-      "lines": 885,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "3567a4e73936882b004244fb4a51851c58dd661cb9a77374a3ba024639ebb11f"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/o_du_high/e2/o_du_high_e2_config_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_pcap_args",
-        "srsran::autoderive_o_du_high_e2_parameters_after_parsing",
-        "srsran::configure_cli11_with_o_du_high_e2_config_schema"
-      ],
-      "lines": 50,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "2a18411dccb77bdaf0527ce140d54826dc055fac97fab385b6d1e9b71ac8f539"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/o_du_high/e2/o_du_high_e2_config_yaml_writer.cpp",
-      "functions": [
-        "fill_o_du_high_e2_pcap_section",
-        "srsran::fill_o_du_high_e2_config_in_yaml_schema"
-      ],
-      "lines": 43,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "7474bf2d297e5b78bbf01c7311c066d022da9cfc9b496ac72476df65ba70cefd"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/o_du_high/fapi/fapi_config_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_log_args",
-        "srsran::configure_cli11_with_fapi_config_schema"
-      ],
-      "lines": 40,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "ae01835154577e97fe49e83ade7665dc97f3b16842950009f2fd253eb3ac6c91"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/o_du_high/fapi/fapi_config_yaml_writer.cpp",
-      "functions": [
-        "fill_du_low_log_section",
-        "srsran::fill_fapi_config_in_yaml_schema"
-      ],
-      "lines": 38,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "3129d397bd3cc2cbed0eada5391cd957b34fd28faa10608119acd708fd98f4f1"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/o_du_low/du_low_config_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_bbdev_hwacc_args",
-        "configure_cli11_expert_execution_args",
-        "configure_cli11_expert_phy_args",
-        "configure_cli11_hal_args",
-        "configure_cli11_hwacc_pdsch_enc_args",
-        "configure_cli11_hwacc_pusch_dec_args",
-        "configure_cli11_log_args",
-        "configure_cli11_metrics_args",
-        "configure_cli11_trace_args",
-        "configure_cli11_upper_phy_threads_args",
-        "manage_hal_optional",
-        "srsran::autoderive_du_low_parameters_after_parsing",
-        "srsran::configure_cli11_with_du_low_config_schema"
-      ],
-      "lines": 445,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "19d5f241c8e6cc1ed047f46c6408941405ecdc47f130643af07a627846a5ccdf"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/o_du_low/du_low_config_yaml_writer.cpp",
-      "functions": [
-        "fill_du_low_bbdev_pdsch_enc_section",
-        "fill_du_low_bbdev_pusch_dec_section",
-        "fill_du_low_bbdev_section",
-        "fill_du_low_expert_execution_section",
-        "fill_du_low_expert_section",
-        "fill_du_low_hal_section",
-        "fill_du_low_log_section",
-        "fill_du_low_metrics_section",
-        "fill_du_low_trace_section",
-        "fill_du_low_tracer_layers_section",
-        "srsran::fill_du_low_config_in_yaml_schema"
-      ],
-      "lines": 152,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "486aa4525b0769368144c314f452a5e146e1c4b57b6e825a102c5d36a4d9146a"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/split_6/o_du_high/split6_o_du_unit_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_fapi_args",
-        "srsran::autoderive_split6_o_du_parameters_after_parsing",
-        "srsran::configure_cli11_with_split6_o_du_unit_config_schema"
-      ],
-      "lines": 49,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "f25cff44579dc6db47fe7c555f5d97fc56f30393cbb1c4a10f9ce17da61fbcfb"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/split_6/o_du_low/split6_o_du_low_unit_cli11_schema.cpp",
-      "functions": [
-        "manage_ru",
-        "srsran::autoderive_split6_o_du_low_parameters_after_parsing",
-        "srsran::configure_cli11_with_split6_o_du_low_unit_config_schema"
-      ],
-      "lines": 111,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "44445a7bf5c44af29528c7244a2980168e7e0f6f39d43ec7e2c6bf2a655d2b1f"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/split_7_2/helpers/ru_ofh_config_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_cell_affinity_args",
-        "configure_cli11_expert_execution_args",
-        "configure_cli11_hal_args",
-        "configure_cli11_log_args",
-        "configure_cli11_metrics_args",
-        "configure_cli11_ru_ofh_args",
-        "configure_cli11_ru_ofh_base_cell_args",
-        "configure_cli11_ru_ofh_cells_args",
-        "manage_hal_optional",
-        "srsran::autoderive_ru_ofh_parameters_after_parsing",
-        "srsran::configure_cli11_with_ru_ofh_config_schema"
-      ],
-      "lines": 519,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "2318aca23fd20341964dbba0f4d203f946b97fc9520f3f890889b048ac1849a2"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/split_7_2/helpers/ru_ofh_config_yaml_writer.cpp",
-      "functions": [
-        "fill_ru_ofh_expert_execution_section",
-        "fill_ru_ofh_hal_section",
-        "fill_ru_ofh_log_section",
-        "fill_ru_ofh_metrics_section",
-        "fill_ru_ofh_section",
-        "srsran::fill_ru_ofh_config_in_yaml_schema"
-      ],
-      "lines": 167,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "5812677d8f196c2ffbf2fd73c4d66634c6611b4e3e5a4fe7dccaabdb2ea23b18"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/split_7_2/split_7_2_o_du_unit_cli11_schema.cpp",
-      "functions": [
-        "srsran::autoderive_split_7_2_o_du_parameters_after_parsing",
-        "srsran::configure_cli11_with_split_7_2_o_du_unit_config_schema"
-      ],
-      "lines": 49,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "56060ccfb3652fdfcea848a0a3714357c84dd352978a9330c00a76ba5f91624a"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/split_7_2/split_7_2_o_du_unit_config_yaml_writer.cpp",
-      "functions": [
-        "srsran::fill_split_7_2_o_du_unit_config_in_yaml_schema"
-      ],
-      "lines": 36,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "f8b5d539fbac3276b15d83b1517f1b27dd52b624909c7cf37c8606a072d32f2b"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/split_8/helpers/ru_sdr_config_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_amplitude_control_args",
-        "configure_cli11_cell_affinity_args",
-        "configure_cli11_expert_execution_args",
-        "configure_cli11_log_args",
-        "configure_cli11_lower_phy_threads_args",
-        "configure_cli11_metrics_args",
-        "configure_cli11_ru_sdr_args",
-        "configure_cli11_ru_sdr_expert_args",
-        "srsran::autoderive_ru_sdr_parameters_after_parsing",
-        "srsran::configure_cli11_with_ru_sdr_config_schema"
-      ],
-      "lines": 307,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "bc743f6c707d1ebb50dceda3a5dfaf78efd5ffc2f5292ae89c9f7edc0ef55846"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/split_8/helpers/ru_sdr_config_yaml_writer.cpp",
-      "functions": [
-        "fill_ru_sdr_expert_execution_section",
-        "fill_ru_sdr_log_section",
-        "fill_ru_sdr_metrics_section",
-        "fill_ru_sdr_section",
-        "srsran::fill_ru_sdr_config_in_yaml_schema",
-        "to_string"
-      ],
-      "lines": 141,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "643428edcd3241d3791d9251410f64e876fb4a65fbc9c358b4e23f3238b573e3"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/split_8/split_8_o_du_unit_cli11_schema.cpp",
-      "functions": [
-        "srsran::autoderive_split_8_o_du_parameters_after_parsing",
-        "srsran::configure_cli11_with_split_8_o_du_unit_config_schema"
-      ],
-      "lines": 50,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "6334c8282216cbc0642a9cc1a5507c4312279d9c3d39e96c4a7bcb622669065e"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/split_8/split_8_o_du_unit_config_yaml_writer.cpp",
-      "functions": [
-        "srsran::fill_split_8_o_du_unit_config_in_yaml_schema"
-      ],
-      "lines": 36,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "aba812cc50343fbebb7f97eb8c61b85658544a661b7ce658a7163ef77de9443f"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/split_dynamic/dynamic_o_du_unit_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_cell_affinity_args",
-        "configure_cli11_expert_execution_args",
-        "configure_cli11_metrics_args",
-        "configure_cli11_ru_dummy_args",
-        "manage_ru",
-        "srsran::autoderive_dynamic_o_du_parameters_after_parsing",
-        "srsran::configure_cli11_with_dynamic_o_du_unit_config_schema"
-      ],
-      "lines": 184,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "73b5f63d758f90766b4727677a1c45296243e637de551a127e05201cacdbc7f7"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/flexible_o_du/split_dynamic/dynamic_o_du_unit_config_yaml_writer.cpp",
-      "functions": [
-        "fill_ru_dummy_config",
-        "fill_ru_dummy_metrics_section",
-        "srsran::fill_dynamic_o_du_unit_config_in_yaml_schema"
-      ],
-      "lines": 82,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "6b25dc12b9272c054b67268b29e22f4dcef42c5704636fa033c191a714fb6960"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/o_cu_cp/cu_cp/cu_cp_unit_config_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_amf_args",
-        "configure_cli11_amf_item_args",
-        "configure_cli11_cells_args",
-        "configure_cli11_cu_cp_args",
-        "configure_cli11_e1ap_args",
-        "configure_cli11_f1ap_args",
-        "configure_cli11_log_args",
-        "configure_cli11_metrics_args",
-        "configure_cli11_metrics_layers_args",
-        "configure_cli11_mobility_args",
-        "configure_cli11_ncell_args",
-        "configure_cli11_pcap_args",
-        "configure_cli11_pdcp_args",
-        "configure_cli11_pdcp_rx_args",
-        "configure_cli11_pdcp_tx_args",
-        "configure_cli11_plmn_item_args",
-        "configure_cli11_qos_args",
-        "configure_cli11_report_args",
-        "configure_cli11_rlc_am_args",
-        "configure_cli11_rlc_args"
-      ],
-      "lines": 650,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "cc560cc12890459a000550fdcea22e9c6a5511382c9c64b0e1b818e55c6258a4"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/o_cu_cp/cu_cp/cu_cp_unit_config_yaml_writer.cpp",
-      "functions": [
-        "build_cu_cp_slicing_section",
-        "fill_cu_cp_am_section",
-        "fill_cu_cp_log_section",
-        "fill_cu_cp_metrics_layers_section",
-        "fill_cu_cp_metrics_section",
-        "fill_cu_cp_pcap_section",
-        "fill_cu_cp_pdcp_qos_section",
-        "fill_cu_cp_qos_entry",
-        "fill_cu_cp_qos_section",
-        "fill_cu_cp_rlc_qos_section",
-        "fill_cu_cp_um_bidir_section",
-        "srsran::fill_cu_cp_config_in_yaml_schema"
-      ],
-      "lines": 444,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "8b545ed5c50d640d6d2f91e2ec009fa97907a10599be36fecc27d34be9f13936"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/o_cu_cp/e2/o_cu_cp_e2_config_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_pcap_args",
-        "srsran::autoderive_o_cu_cp_e2_parameters_after_parsing",
-        "srsran::configure_cli11_with_o_cu_cp_e2_config_schema"
-      ],
-      "lines": 50,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "65135f17e2f29fdda4f3a9bf8806777f49e85e2151ddeb096581f8314ee8f2b9"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/o_cu_cp/e2/o_cu_cp_e2_config_yaml_writer.cpp",
-      "functions": [
-        "fill_o_cu_cp_e2_pcap_section",
-        "srsran::fill_o_cu_cp_e2_config_in_yaml_schema"
-      ],
-      "lines": 43,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "881d3b2ae20d883747fb18e85ffa8a130e316aaad050639ce4e48be9273e0b7e"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/o_cu_up/cu_up/cu_up_unit_config_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_cu_up_args",
-        "configure_cli11_execution_args",
-        "configure_cli11_f1u_cu_up_args",
-        "configure_cli11_log_args",
-        "configure_cli11_metrics_args",
-        "configure_cli11_metrics_layers_args",
-        "configure_cli11_ngu_args",
-        "configure_cli11_ngu_gtpu_args",
-        "configure_cli11_ngu_socket_args",
-        "configure_cli11_pcap_args",
-        "configure_cli11_qos_args",
-        "configure_cli11_test_mode_args",
-        "configure_cli11_trace",
-        "srsran::configure_cli11_with_cu_up_unit_config_schema"
-      ],
-      "lines": 284,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "ceb64e9f7e503e8954379f2f2bc29d54be9feb35f3a86d20ade859588e654732"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/o_cu_up/cu_up/cu_up_unit_config_yaml_writer.cpp",
-      "functions": [
-        "fill_cu_up_f1_qos_section",
-        "fill_cu_up_log_section",
-        "fill_cu_up_metrics_layers_section",
-        "fill_cu_up_metrics_section",
-        "fill_cu_up_ngu_gtpu_section",
-        "fill_cu_up_ngu_section",
-        "fill_cu_up_ngu_socket_entry",
-        "fill_cu_up_ngu_socket_section",
-        "fill_cu_up_pcap_section",
-        "fill_cu_up_qos_entry",
-        "fill_cu_up_qos_section",
-        "fill_cu_up_section",
-        "fill_cu_up_trace_section",
-        "srsran::fill_cu_up_config_in_yaml_schema"
-      ],
-      "lines": 167,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "622b9d51de8107e59c4c392c3593d7a65e81c89fea17e8432d4265c5b3685342"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/o_cu_up/e2/o_cu_up_e2_config_cli11_schema.cpp",
-      "functions": [
-        "configure_cli11_pcap_args",
-        "srsran::autoderive_o_cu_up_e2_parameters_after_parsing",
-        "srsran::configure_cli11_with_o_cu_up_e2_config_schema"
-      ],
-      "lines": 50,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "173f8a55a12170c38d42eea36e1fa7882378ff5cdb11aa2bfcac03bca2c49d8f"
-    },
-    {
-      "classification": "third_party_binding_whitelist",
-      "file": "apps/units/o_cu_up/e2/o_cu_up_e2_config_yaml_writer.cpp",
-      "functions": [
-        "fill_o_cu_up_e2_pcap_section",
-        "srsran::fill_o_cu_up_e2_config_in_yaml_schema"
-      ],
-      "lines": 43,
-      "reason": "CLI11 option schema or YAML writer binding only; audited as no independent validation/default/decision logic; covered by 32/32 config --dryrun matrix and parse/round-trip tests where applicable",
-      "sha256": "38420bfca658ad96da48be3a1a54fb7ae135db91d5051c93521148d5c7c76931"
-    }
-  ]
+  "whitelist_files": []
 }

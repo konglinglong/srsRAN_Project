@@ -135,3 +135,4 @@
 - M17 P63 Octet String / Bytes IO Zig bridge 接入与覆盖审计（`94eca7e`），`M17_P63_OCTET_BRIDGE_AUDIT.json` 8 checks、Zig 340/340、直接 gNB `694e60de...`、ZeroMQ 51.8 Mbps/crc=OK 12097；证据 `results_zmq/m11_p63/`。
 - M17 P64 Direct gNB Manifest 自动生成与漂移校验（`34a48cc`），`M17_P64_MANIFEST_GENERATION_AUDIT.json` 8 checks、Zig 340/340、直接 gNB `de6e5897...`、ZeroMQ 52.1 Mbps/crc=OK 12153；证据 `results_zmq/m11_p64/`。
 - M17 P65 NGAP Cause Schema 级 Zig Codec 试点（`1c9df72`），`M17_P65_SCHEMA_CODEC_PILOT_AUDIT.json` 10 checks、Zig 341/341、直接 gNB `b9ab23a5...`、ZeroMQ 54.2 Mbps/crc=OK 12465；证据 `results_zmq/m11_p65/`。
+- M17 P62–P66 工程闭包与 B210 工具收口（`97bb5ae`），`M17_P62_P66_CLOSURE_AUDIT.json` 11 checks、Zig 341/341、直接 gNB `a214e49c...`、ZeroMQ 54.5 Mbps/crc=OK 12474；证据 `results_zmq/m11_p66/`。

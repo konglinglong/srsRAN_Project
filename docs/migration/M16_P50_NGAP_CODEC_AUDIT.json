@@ -16,7 +16,7 @@
     "fallback_build": "ENABLE_ZIG_PROTO=OFF / direct gNB build uses no-op scope and original lib/asn1/asn1_utils.cpp",
     "generated_bindings_rewritten": false,
     "lib_asn1_whitelist_files_modified": 0,
-    "ngap_asn1_utils_scope": "ngap_asn1_utils.cpp only builds/inspects C++ ASN.1 structs and has no bit_ref/cbit_ref codec calls",
+    "ngap_asn1_utils_scope": "ngap_asn1_utils.cpp builds/inspects C++ ASN.1 structs; only P65 schema pilot adapter has a bounded C++ fallback bit_ref/cbit_ref pair",
     "ngap_guard_call_sites": 6,
     "wrap_symbol_count": 12
   },
@@ -45,8 +45,8 @@
       "sha256": "94b3a85b50f47cd59fddcf361b5517d6728da75702c6de605a7145cb3967cf1b"
     },
     "lib/ngap/ngap_asn1_utils.cpp": {
-      "lines": 338,
-      "sha256": "ec3e654d553516e4b9b753b3949d83a634d2ff3f82d0ffd914f2369fc5de3373"
+      "lines": 458,
+      "sha256": "b6f187fd21416fb3c09d4fd06f629a6a09d3e232a16eaeb1bbd7fa45573d7ede"
     },
     "tests/unittests/asn1/CMakeLists.txt": {
       "lines": 78,
@@ -57,8 +57,8 @@
       "sha256": "e02bad3506027010dd477e6ff4cc4f37c9ac95ff8073774666e63cae7517ab5c"
     },
     "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
-      "lines": 768,
-      "sha256": "828944c8d1dc910a3130572adb9f860d4269592707b1f4d754d166390f5c3a19"
+      "lines": 966,
+      "sha256": "db51ba6a1836255fff308cc29dfaf867539a75a436354a01f76968cbaa657fa2"
     }
   },
   "guard_call_sites": {

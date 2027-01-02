@@ -87,6 +87,7 @@
       "lib/mac/mac_dl/paging_pdu_assembler.cpp",
       "lib/ngap/gateways/n2_connection_client_factory.cpp",
       "lib/ngap/ngap_asn1_packer.cpp",
+      "lib/ngap/ngap_asn1_utils.cpp",
       "lib/rrc/rrc_du_impl.cpp",
       "lib/rrc/ue/procedures/rrc_reestablishment_procedure.cpp",
       "lib/rrc/ue/procedures/rrc_ue_capability_transfer_procedure.cpp",
@@ -170,20 +171,20 @@
       "sha256": "94b3a85b50f47cd59fddcf361b5517d6728da75702c6de605a7145cb3967cf1b"
     },
     "lib/ngap/ngap_asn1_utils.cpp": {
-      "lines": 338,
-      "sha256": "ec3e654d553516e4b9b753b3949d83a634d2ff3f82d0ffd914f2369fc5de3373"
+      "lines": 458,
+      "sha256": "b6f187fd21416fb3c09d4fd06f629a6a09d3e232a16eaeb1bbd7fa45573d7ede"
     },
     "tests/unittests/asn1/CMakeLists.txt": {
       "lines": 78,
       "sha256": "49dd4107c9c579d644800cfb49de37e36a7243e666a8725b5eea7ef2956157a8"
     },
     "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
-      "lines": 768,
-      "sha256": "828944c8d1dc910a3130572adb9f860d4269592707b1f4d754d166390f5c3a19"
+      "lines": 966,
+      "sha256": "db51ba6a1836255fff308cc29dfaf867539a75a436354a01f76968cbaa657fa2"
     },
     "zig/asn1/asn1_codec_bridge.cpp": {
-      "lines": 1136,
-      "sha256": "0f59deba433296c69f95cc5deed11d8a53229bcbed947bd21cafb7f9bd250be1"
+      "lines": 1435,
+      "sha256": "a791eab5fea6d2edc24097227a0f43dae1a1c274467b6b4d2f4fc78e81b99f5d"
     }
   },
   "phase": "P53",

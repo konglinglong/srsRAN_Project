@@ -1,0 +1,66 @@
+{
+  "audit_date": "2027-01-02",
+  "b210_long_stability_executed": false,
+  "b210_policy": "excluded by user directive for P62-P66; no B210 long stability run performed; P61 final 180s/rf=0 evidence preserved",
+  "b210_tooling": {
+    "attempt_archive": "scripts/archive_b210_attempt.sh",
+    "preflight": "scripts/b210_preflight.sh",
+    "stability_runner": "scripts/run_b210_stability.sh"
+  },
+  "checks": {
+    "audit_document_present": true,
+    "b210_long_stability_not_required_for_p62_p66": true,
+    "b210_tooling_archived_in_repo": true,
+    "canonical_wrap_symbols_final_78": true,
+    "p1_audit_regenerated_and_verify_ok": true,
+    "p61_m17_final_closure_and_b210_evidence_preserved": true,
+    "p62_p65_stages_completed": true,
+    "p64_manifest_auto_generation_completed": true,
+    "p65_schema_codec_pilot_completed": true,
+    "p66_gate_evidence_complete": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 62",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "a214e49cff8b3518f1dda0ab4dadbcb98d275b77a3e21c66a333c42ce19ac700",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "341/341",
+    "zmq": "three-way ping 0% loss; TCP 54.5 Mbps; crc=OK 12474 / KO 0"
+  },
+  "files": {
+    "scripts/archive_b210_attempt.sh": {
+      "lines": 11,
+      "sha256": "8f7db6b6a5d9cb39a08a27992cde10b148484cb70f7175103126349e58b3dd3b"
+    },
+    "scripts/b210_preflight.sh": {
+      "lines": 28,
+      "sha256": "c86517c505a26c0167aed8ab22ce85c0aa2285f31505e375c8bd2f06f94e85dd"
+    },
+    "scripts/m11_p1_audit.py": {
+      "lines": 125,
+      "sha256": "a813241539f0bc23a1ab55abf9bf229714e4678a334ed677087cf80a4aa85f9a"
+    },
+    "scripts/run_b210_stability.sh": {
+      "lines": 152,
+      "sha256": "21434793948bbbbb4b95548e05ddf1132ec2b963cb3ad66b500be67d33ecd65c"
+    }
+  },
+  "p1_audit_verify": "P1 audit verify: OK migrated=95 thin=0 whitelist=0",
+  "phase": "P66",
+  "schema_version": 1,
+  "scope": "M17 P62-P66 engineering closure: primitive completion, manifest reproducibility, schema codec pilot, repo B210 tooling and P1 audit cleanup",
+  "stage_audits": {
+    "P62": "completed",
+    "P63": "completed",
+    "P64": "completed",
+    "P65": "completed"
+  },
+  "status": "completed",
+  "symbol_count": 78
+}

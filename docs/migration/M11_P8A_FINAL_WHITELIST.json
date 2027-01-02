@@ -5421,15 +5421,18 @@
     },
     {
       "classification": "zig_migrated_with_fallback",
-      "fallback_branches": 1,
+      "fallback_branches": 3,
       "file": "lib/ngap/ngap_asn1_utils.cpp",
-      "lines": 338,
+      "lines": 458,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "ec3e654d553516e4b9b753b3949d83a634d2ff3f82d0ffd914f2369fc5de3373",
+      "sha256": "b6f187fd21416fb3c09d4fd06f629a6a09d3e232a16eaeb1bbd7fa45573d7ede",
       "zig_calls": [
+        "srsran_proto_zig_asn1_schema_ngap_cause_pack",
+        "srsran_proto_zig_asn1_schema_ngap_cause_unpack",
         "srsran_ran_zig_p7_bool_identity"
       ],
       "zig_macros": [
+        "SRSRAN_USE_ZIG_PROTO",
         "SRSRAN_USE_ZIG_RAN"
       ]
     },
