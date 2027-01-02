@@ -1,0 +1,108 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_7_to_910": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87ac_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "vlan_amplitude_polar_fapi_srs_and_resource_grid_inline_in_headers": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 175,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/ofh/ethernet/vlan_ethernet_frame_builder_impl.cpp",
+      "lib/ofh/ethernet/vlan_ethernet_frame_decoder_impl.cpp",
+      "lib/phy/lower/amplitude_controller/amplitude_controller_clipping_impl.cpp",
+      "lib/phy/upper/channel_coding/polar/polar_allocator_impl.cpp",
+      "lib/fapi_adaptor/mac/p7/messages/srs.cpp",
+      "lib/fapi_adaptor/phy/p7/messages/srs.cpp",
+      "lib/phy/support/resource_grid_impl.cpp"
+    ],
+    "target_sources": 917,
+    "unique_direct_cpp_objects": 910
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "4d067ecfebec6a8d78e01dddac61fc551f5a5bf1cf0c51629bd96278b4e142f0",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 62.1 Mbps; crc=OK 13523 / KO 0"
+  },
+  "files": {
+    "lib/fapi_adaptor/mac/p7/messages/CMakeLists.txt": {
+      "lines": 32,
+      "sha256": "3a43e4fa0c3b77ba89c27de46bc85167e89b9cc395697ff5e48282952b1e671d"
+    },
+    "lib/fapi_adaptor/mac/p7/messages/srs.h": {
+      "lines": 69,
+      "sha256": "90b0949507a4173b98800ac7dc2bc87edcac4fdfa7b970bd6de3421d45cd255b"
+    },
+    "lib/fapi_adaptor/phy/p7/messages/CMakeLists.txt": {
+      "lines": 33,
+      "sha256": "9c6d8968c96b795a3e4ff900169ee87fcfa1ad8e7bcc1a6fb3ea7d1da5bdddb5"
+    },
+    "lib/fapi_adaptor/phy/p7/messages/srs.h": {
+      "lines": 79,
+      "sha256": "bfba64b314ba6086d1d355e200573bccf0cf21fad35c14cd7acddde07483549c"
+    },
+    "lib/ofh/ethernet/CMakeLists.txt": {
+      "lines": 35,
+      "sha256": "1f8670ae6539d4ed220478807c4197fdcedbc179431819059cc1ba1840e89b25"
+    },
+    "lib/ofh/ethernet/vlan_ethernet_frame_builder_impl.h": {
+      "lines": 80,
+      "sha256": "d50384c98458aba187c8f094ccc320edc118651c254afc83d8d3f2e205358ac6"
+    },
+    "lib/ofh/ethernet/vlan_ethernet_frame_decoder_impl.h": {
+      "lines": 88,
+      "sha256": "d6af4b97a57321d8783a9ebcfb4a77ee2d3112d6bd1ca955e09914d5112ddb87"
+    },
+    "lib/phy/lower/amplitude_controller/CMakeLists.txt": {
+      "lines": 22,
+      "sha256": "971d20e4ff8bf8b2a051e7f3ceb6aec6053e5d5c1bccc7981a80d8d8b8f04c53"
+    },
+    "lib/phy/lower/amplitude_controller/amplitude_controller_clipping_impl.h": {
+      "lines": 103,
+      "sha256": "7b7c836ce4371c46e9be06c1280153341219bbcb14a17436acc7f3dde90c8bee"
+    },
+    "lib/phy/support/CMakeLists.txt": {
+      "lines": 36,
+      "sha256": "522f234f4faadb71d0a6ccd05ac13bf6b61c755deccad33a9a68fadfa5817cb2"
+    },
+    "lib/phy/support/resource_grid_impl.h": {
+      "lines": 99,
+      "sha256": "5152f08d6a54b100de9e68c91dd0c566dfc78793803def5f2f6f18d9dd27b52f"
+    },
+    "lib/phy/upper/channel_coding/polar/CMakeLists.txt": {
+      "lines": 31,
+      "sha256": "31cf14fa6fa349dee6b4d89c10e9d016d0e85410a2cce42f67e5ea5bd13d722a"
+    },
+    "lib/phy/upper/channel_coding/polar/polar_allocator_impl.h": {
+      "lines": 82,
+      "sha256": "5056a90f31197fd6b93f16c87bad263a3d1f53b33580d06c933c712271f34d38"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1160,
+      "sha256": "312969081ea92a62c60039324c3462eea6eb105d44884a118b585e527a12b992"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AC",
+  "schema_version": 1,
+  "scope": "M17 P87AC direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

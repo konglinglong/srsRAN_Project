@@ -682,3 +682,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.128 M17 P87AB Direct C++ Cutover 第三十一批：Priority Task Worker、UE Bearer Manager、NGAP Scheduler/Procedures 与 FAPI Data Logger 内联化（`dec1915`）
 
 - priority task worker + ue bearer manager + NGAP scheduler/procedures + FAPI data logger 6 C++ objects 退役，manifest 924 sources/175 archives/917 objects；9/9 audit；`M17_P87AB_DIRECT_CPP_CUTOVER_BATCH31_AUDIT.json` 9 checks。
+
+### 4.129 M17 P87AC Direct C++ Cutover 第三十二批：VLAN Ethernet、Amplitude Clipping、Polar Allocator、FAPI SRS Converters 与 Resource Grid 内联化（`50d2776`）
+
+- VLAN ethernet + amplitude clipping + polar allocator + FAPI SRS converters + resource grid 7 C++ objects 退役，manifest 917 sources/175 archives/910 objects；9/9 audit；`M17_P87AC_DIRECT_CPP_CUTOVER_BATCH32_AUDIT.json` 9 checks。

@@ -21,8 +21,8 @@
       "lib/phy/lower/processors/adaptors/processor_handler_adaptor.cpp",
       "lib/phy/upper/downlink_processor_pool_impl.cpp"
     ],
-    "target_sources": 924,
-    "unique_direct_cpp_objects": 917
+    "target_sources": 917,
+    "unique_direct_cpp_objects": 910
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -51,8 +51,8 @@
       "sha256": "179ff2d8aba1b151f00e9be528a17093b5f6afc3a183b53cd3b203004f1a0820"
     },
     "lib/phy/upper/channel_coding/polar/CMakeLists.txt": {
-      "lines": 32,
-      "sha256": "8f22dc567f5506bf47b8ec359666f3b1fede23193e9bf4cc7c6b3b76ff632ff1"
+      "lines": 31,
+      "sha256": "31cf14fa6fa349dee6b4d89c10e9d016d0e85410a2cce42f67e5ea5bd13d722a"
     },
     "lib/phy/upper/channel_coding/polar/polar_deallocator_impl.h": {
       "lines": 58,
@@ -79,8 +79,8 @@
       "sha256": "389bab8b3c8223a54d5e730482e51a5417af7b7875a3ee9d352441153e7817ca"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1167,
-      "sha256": "b68a22e005eda34949b8e5595710e4520e91db89930efab9e395f223034e9f70"
+      "lines": 1160,
+      "sha256": "312969081ea92a62c60039324c3462eea6eb105d44884a118b585e527a12b992"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

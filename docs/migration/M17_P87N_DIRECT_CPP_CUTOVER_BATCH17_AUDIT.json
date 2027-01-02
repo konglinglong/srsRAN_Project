@@ -22,8 +22,8 @@
       "lib/nrppa/nrppa_dummy_impl.cpp",
       "lib/scheduler/support/sr_helper.cpp"
     ],
-    "target_sources": 924,
-    "unique_direct_cpp_objects": 917
+    "target_sources": 917,
+    "unique_direct_cpp_objects": 910
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -88,8 +88,8 @@
       "sha256": "f95ab6230368b1bbd971f9f2fc92d295dc98cbe988210e45af771ac64a89b7d5"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1167,
-      "sha256": "b68a22e005eda34949b8e5595710e4520e91db89930efab9e395f223034e9f70"
+      "lines": 1160,
+      "sha256": "312969081ea92a62c60039324c3462eea6eb105d44884a118b585e527a12b992"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

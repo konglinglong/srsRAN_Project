@@ -23,8 +23,8 @@
       "lib/srsvec/circ_shift.cpp",
       "lib/srsvec/mean.cpp"
     ],
-    "target_sources": 924,
-    "unique_direct_cpp_objects": 917
+    "target_sources": 917,
+    "unique_direct_cpp_objects": 910
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -65,8 +65,8 @@
       "sha256": "c17c8838782d11723679ded3ac2f4f9401bf3f9dad59ff3c947d31ea3230963c"
     },
     "lib/ofh/ethernet/CMakeLists.txt": {
-      "lines": 36,
-      "sha256": "e1e01f8a089379d67138e55bb73cee810451c57ce96e96a70a239487883c53d6"
+      "lines": 35,
+      "sha256": "1f8670ae6539d4ed220478807c4197fdcedbc179431819059cc1ba1840e89b25"
     },
     "lib/ofh/ethernet/ethernet_frame_builder_impl.h": {
       "lines": 73,
@@ -93,8 +93,8 @@
       "sha256": "190dcee942b72b934dba167f7079dd57f24407791bde0f82a489e23d2b732a3a"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1167,
-      "sha256": "b68a22e005eda34949b8e5595710e4520e91db89930efab9e395f223034e9f70"
+      "lines": 1160,
+      "sha256": "312969081ea92a62c60039324c3462eea6eb105d44884a118b585e527a12b992"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
