@@ -31,11 +31,9 @@ set(SOURCES
         cu_cp_controller/du_connection_manager.cpp
         cu_cp_controller/cu_up_connection_manager.cpp
         cu_up_processor/cu_up_processor_impl.cpp
-        cu_up_processor/cu_up_processor_factory.cpp
         cu_up_processor/cu_up_processor_repository.cpp
         du_processor/du_configuration_manager.cpp
         du_processor/du_processor_impl.cpp
-        du_processor/du_processor_factory.cpp
         du_processor/du_processor_repository.cpp
         metrics_handler/metrics_handler_impl.cpp
         ngap_repository.cpp

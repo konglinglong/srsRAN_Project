@@ -17,19 +17,15 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES_ZMQ
         radio_config_zmq_validator.cpp
-        radio_factory_zmq_impl.cpp
         radio_session_zmq_impl.cpp
         radio_zmq_rx_channel.cpp
         radio_zmq_rx_stream.cpp
         radio_zmq_tx_channel.cpp
         radio_zmq_tx_stream.cpp)
 add_library(srsran_radio_zmq STATIC ${SOURCES_ZMQ})
-
 target_link_libraries(srsran_radio_zmq ${ZEROMQ_LIBRARIES} fmt srslog srsvec srsran_support)
-
 add_to_exported_libs(srsran_radio_zmq)
 if (ENABLE_ZIG_RADIO)
     target_compile_definitions(srsran_radio_zmq PRIVATE SRSRAN_USE_ZIG_RADIO)

@@ -25,6 +25,7 @@
 #include "../ue_manager/ue_manager_impl.h"
 #include "du_processor.h"
 #include "du_processor_config.h"
+#include "du_processor_impl.h"
 #include "srsran/f1ap/f1ap_message_notifier.h"
 #include "srsran/rrc/rrc_ue.h"
 #include "srsran/support/executors/task_executor.h"
@@ -36,11 +37,15 @@ namespace srs_cu_cp {
 class common_task_scheduler;
 
 /// Creates an instance of an DU processor interface
-std::unique_ptr<du_processor> create_du_processor(du_processor_config_t        du_processor_config_,
-                                                  du_processor_cu_cp_notifier& cu_cp_notifier_,
-                                                  f1ap_message_notifier&       f1ap_pdu_notifier_,
-                                                  common_task_scheduler&       common_task_sched_,
-                                                  ue_manager&                  ue_mng_);
+inline std::unique_ptr<du_processor> create_du_processor(du_processor_config_t        du_processor_config_,
+                                                         du_processor_cu_cp_notifier& cu_cp_notifier_,
+                                                         f1ap_message_notifier&       f1ap_pdu_notifier_,
+                                                         common_task_scheduler&       common_task_sched_,
+                                                         ue_manager&                  ue_mng_)
+{
+  return std::make_unique<du_processor_impl>(
+      std::move(du_processor_config_), cu_cp_notifier_, f1ap_pdu_notifier_, common_task_sched_, ue_mng_);
+}
 
 } // namespace srs_cu_cp
 } // namespace srsran

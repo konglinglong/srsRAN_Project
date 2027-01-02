@@ -30,18 +30,30 @@ class mobility_manager_metrics_aggregator
 {
 public:
   /// \brief Aggregates the metrics for the requested handover preparation.
-  void aggregate_requested_handover_preparation();
+  void aggregate_requested_handover_preparation()
+  {
+    ++aggregated_mobility_manager_metrics.nof_handover_preparations_requested;
+  }
 
   /// \brief Aggregates the metrics for the successful handover preparation.
-  void aggregate_successful_handover_preparation();
+  void aggregate_successful_handover_preparation()
+  {
+    ++aggregated_mobility_manager_metrics.nof_successful_handover_preparations;
+  }
 
   /// \brief Aggregates the metrics for the requested handover execution.
-  void aggregate_requested_handover_execution();
+  void aggregate_requested_handover_execution()
+  {
+    ++aggregated_mobility_manager_metrics.nof_handover_executions_requested;
+  }
 
   /// \brief Aggregates the metrics for the successful handover execution.
-  void aggregate_successful_handover_execution();
+  void aggregate_successful_handover_execution()
+  {
+    ++aggregated_mobility_manager_metrics.nof_successful_handover_executions;
+  }
 
-  mobility_management_metrics request_metrics_report() const;
+  mobility_management_metrics request_metrics_report() const { return aggregated_mobility_manager_metrics; }
 
 private:
   mobility_management_metrics aggregated_mobility_manager_metrics;

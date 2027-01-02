@@ -24,6 +24,10 @@
 
 #include "radio_config_zmq_validator.h"
 #include "srsran/radio/radio_factory.h"
+#include "radio_session_zmq_impl.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 namespace srsran {
 
@@ -32,12 +36,28 @@ class radio_factory_zmq_impl : public radio_factory
 {
 public:
   // See interface for documentation.
-  const radio_configuration::validator& get_configuration_validator() const override;
+  const radio_configuration::validator& get_configuration_validator() const override
+  {
+    static radio_config_zmq_config_validator config_validator;
+    return config_validator;
+  }
 
   // See interface for documentation.
   std::unique_ptr<radio_session> create(const radio_configuration::radio& config,
                                         task_executor&                    async_task_executor,
-                                        radio_event_notifier&             notifier) override;
+                                        radio_event_notifier&             notifier) override
+  {
+    std::unique_ptr<radio_session_zmq_impl> session =
+        std::make_unique<radio_session_zmq_impl>(config, async_task_executor, notifier);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!session->is_successful()) ? 1 : 0)) != 0) {
+#else
+    if (!session->is_successful()) {
+#endif
+      return nullptr;
+    }
+    return session;
+  }
 };
 
 } // namespace srsran

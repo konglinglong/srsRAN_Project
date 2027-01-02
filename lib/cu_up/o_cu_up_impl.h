@@ -47,10 +47,10 @@ public:
   cu_up_operation_controller& get_operation_controller() override { return *this; }
 
   // See interface for documentation.
-  void start() override;
+  void start() override { cu_up->start(); }
 
   // See interface for documentation.
-  void stop() override;
+  void stop() override { cu_up->stop(); }
 
 private:
   std::unique_ptr<cu_up_interface> cu_up;
@@ -67,10 +67,18 @@ public:
   }
 
   // See interface for documentation.
-  void start() override;
+  void start() override
+  {
+    o_cu_up_impl::start();
+    e2agent->start();
+  }
 
   // See interface for documentation.
-  void stop() override;
+  void stop() override
+  {
+    e2agent->stop();
+    o_cu_up_impl::stop();
+  }
 
 private:
   std::unique_ptr<e2_agent> e2agent;

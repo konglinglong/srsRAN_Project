@@ -17,13 +17,9 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
   mobility_manager_impl.cpp
-  metrics/mobility_manager_metrics_aggregator.cpp
 )
-
 add_library(srsran_cu_cp_mobility_manager STATIC ${SOURCES})
 target_link_libraries(srsran_cu_cp_mobility_manager srsran_ran)
-
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
