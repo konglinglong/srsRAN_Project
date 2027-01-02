@@ -6,12 +6,12 @@
 
 | schema | cpp_pack ns | zig_pack ns | pack ratio | P77 pack ratio | pack 改善 | cpp_unpack ns | zig_unpack ns | unpack ratio | P77 unpack ratio | flat pack ops/s |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `ngap_cause` | 37.74 | 43.58 | 1.16x | 2.80x | 59% | 30.57 | 33.15 | 1.08x | 1.04x | 176,834,660 |
-| `e1ap_cause` | 45.53 | 51.06 | 1.12x | 2.60x | 57% | 34.09 | 42.86 | 1.26x | 1.12x | 117,550,253 |
-| `f1ap_cause` | 43.41 | 42.62 | 0.98x | 2.41x | 59% | 33.51 | 33.92 | 1.01x | 0.98x | 231,857,176 |
-| `f1ap_pos_srs_info` | 35.89 | 37.80 | 1.05x | 2.60x | 60% | 18.16 | 27.75 | 1.53x | 1.51x | 136,705,400 |
-| `f1ap_nr_cgi` | 85.62 | 94.61 | 1.10x | 7.54x | 85% | 66.69 | 96.76 | 1.45x | 11.05x | 94,135,367 |
-| `e1ap_drb_failed_item_ng_ran` | 72.41 | 57.80 | 0.80x | 2.77x | 71% | 61.52 | 53.39 | 0.87x | 0.93x | 62,441,461 |
+| `ngap_cause` | 36.99 | 37.88 | 1.02x | 2.80x | 63% | 27.45 | 28.53 | 1.04x | 1.04x | 222,172,850 |
+| `e1ap_cause` | 38.03 | 41.48 | 1.09x | 2.60x | 58% | 27.27 | 34.58 | 1.27x | 1.12x | 147,710,487 |
+| `f1ap_cause` | 35.66 | 33.76 | 0.95x | 2.41x | 61% | 26.50 | 28.25 | 1.07x | 0.98x | 296,208,531 |
+| `f1ap_pos_srs_info` | 29.88 | 31.45 | 1.05x | 2.60x | 60% | 15.56 | 22.98 | 1.48x | 1.51x | 174,581,006 |
+| `f1ap_nr_cgi` | 70.83 | 81.27 | 1.15x | 7.54x | 85% | 56.99 | 84.55 | 1.48x | 11.05x | 117,952,347 |
+| `e1ap_drb_failed_item_ng_ran` | 64.81 | 46.90 | 0.72x | 2.77x | 74% | 51.23 | 42.30 | 0.83x | 0.93x | 78,192,196 |
 
 - **回归门禁**：所有 schema `pack ratio <= 2.0x`、`unpack ratio <= 2.0x`，且所有 schema 的 pack ratio 相对 P77 基线改善 >= 25%；`f1ap_nr_cgi` unpack ratio <= 2.0x。该检查纳入 `M17_P79_CHUNKED_BIT_IO_PERF_AUDIT.json`。
 - **P79 门禁**：Zig **346/346**、`zig build test` **196/196**、M11 **307/307**、fallback **153/153**、ASN.1 oracle Zig ON **100% tests passed, 0 tests failed out of 64**、fallback **100% tests passed, 0 tests failed out of 43**、32/32 配置矩阵、aarch64/native rc 0、ZeroMQ three-way ping 0% loss / TCP **53.4 Mbps** / crc=OK 12338 KO 0、直接 gNB `03db8b0b7f2a015b4f723cbaea0b943da5dfd7b0f97e038f0472713010056dc2`；证据 `results_zmq/m11_p79/`。
