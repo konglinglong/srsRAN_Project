@@ -39,7 +39,7 @@ public:
   /// Constructor.
   ///
   /// \param[in] eth_params Ethernet message parameters.
-  explicit frame_builder_impl(const vlan_frame_params& eth_params) : eth_params(eth_params) {}
+  explicit frame_builder_impl(const vlan_frame_params& eth_params_) : eth_params(eth_params_) {}
 
   // See interface for documentation.
   units::bytes get_header_size() const override { return ETH_HEADER_SIZE; }
