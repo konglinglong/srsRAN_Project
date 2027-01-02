@@ -24,16 +24,16 @@
   },
   "files": {
     "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
-      "lines": 657,
-      "sha256": "ec9632f2c73468650fe53efb4191ed9a406b104d3525feca2c9def971bec5c73"
+      "lines": 709,
+      "sha256": "a8b8ffe85a26dea6ce3c3ec1e0101bb74f6bbf39d48871e1cde861a1e970eb74"
     },
     "zig/asn1/asn1_codec_bridge.cpp": {
-      "lines": 805,
-      "sha256": "5922adb11326a6d4881c036a428e66e00a071225df4fc9affa89c50a22909d03"
+      "lines": 955,
+      "sha256": "ba2201c9da8ea37ae07f7fa30d56659f3df2a8523d3f7129809b7b4187246f60"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
-      "lines": 43,
-      "sha256": "19e97893220653cad2f70572a9be4510af5f479eaafc9ab8c88f88a0f1f74db6"
+      "lines": 45,
+      "sha256": "bfaa59956d7ee26b965a90a1506ad94205431047f2982dd071451befe34cfe75"
     }
   },
   "new_symbols": [
@@ -45,5 +45,5 @@
   "schema_version": 1,
   "scope": "M17 P58 bitstring utility Zig bridge wrappers and conformance",
   "status": "completed",
-  "symbol_count": 43
+  "symbol_count": 45
 }

@@ -216,3 +216,5 @@
 - P57（`2317c1f`）：canonical asn1_wrap_symbols.txt 单一来源驱动 CMake/direct gNB 40 wrap 符号，P48–P56 历史审计适配并 verify，全门禁通过；`M17_P57_WRAP_CONFIG_SINGLE_SOURCE_AUDIT.json` 7 checks。
 
 - P58（`ba6107d`）：P58 新增 bitstring pack/unpack_length_prefix/unpack_bitfield 3 个 wrap 符号，Zig/fallback 位串差分测试，oracle 54/54 双边，43 wrap 单一来源，48 白名单不变；`M17_P58_BITSTRING_BRIDGE_AUDIT.json` 7 checks。
+
+- P59（`967e908`）：P59 新增 asn_string_utils pack/unpack 2 个 wrap 符号，Zig/fallback 字符串差分测试，oracle 55/55 双边，45 wrap 单一来源，48 白名单不变；`M17_P59_STRING_BRIDGE_AUDIT.json` 7 checks。

@@ -458,3 +458,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.72 M17 P58 Bitstring 工具 Zig bridge 接入（`ba6107d`）
 
 - P58 新增 bitstring pack/unpack_length_prefix/unpack_bitfield 3 个 wrap 符号，Zig/fallback 位串差分测试，oracle 54/54 双边，43 wrap 单一来源，48 白名单不变；`M17_P58_BITSTRING_BRIDGE_AUDIT.json` 7 checks。
+
+### 4.73 M17 P59 Restricted-string 工具 Zig bridge 接入（`967e908`）
+
+- P59 新增 asn_string_utils pack/unpack 2 个 wrap 符号，Zig/fallback 字符串差分测试，oracle 55/55 双边，45 wrap 单一来源，48 白名单不变；`M17_P59_STRING_BRIDGE_AUDIT.json` 7 checks。
