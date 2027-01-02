@@ -366,3 +366,5 @@
 - P87AT（`3d06fde3`）：NGAP metrics + DFT precoder + OFH packing + PDSCH metrics/DMRS + DU bearer manager 6 C++ objects 退役，manifest 814 sources/168 archives/808 objects；9/9 audit；`M17_P87AT_DIRECT_CPP_CUTOVER_BATCH49_AUDIT.json` 9 checks。
 
 - P87AU（`67ed3cfb`）：Powercap reader + SSB FAPI converter + DMRS PBCH processor + RLC config helpers + time-RR policy + cell configuration 6 C++ objects 退役，manifest 808 sources/168 archives/802 objects；9/9 audit；`M17_P87AU_DIRECT_CPP_CUTOVER_BATCH50_AUDIT.json` 9 checks。
+
+- P87AV（`6302ed77`）：TX precoding validator + RAN slice + flexible O-DU impl + lower PHY metrics + E2SM RC + PRACH FAPI converter 6 C++ objects 退役，manifest 802 sources/168 archives/796 objects；9/9 audit；`M17_P87AV_DIRECT_CPP_CUTOVER_BATCH51_AUDIT.json` 9 checks。

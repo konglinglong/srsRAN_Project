@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_796": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87av_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "tx_precoding_ran_slice_flexible_odu_lower_phy_metrics_e2sm_rc_and_prach_inline_in_headers": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 168,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/fapi/validators/tx_precoding_and_beamforming_pdu.cpp",
+      "lib/scheduler/slicing/ran_slice_instance.cpp",
+      "apps/units/flexible_o_du/split_helpers/flexible_o_du_impl.cpp",
+      "lib/ru/sdr/lower_phy/lower_phy_sector_metrics_collector.cpp",
+      "lib/e2/e2sm/e2sm_rc/e2sm_rc_impl.cpp",
+      "lib/fapi_adaptor/mac/p7/messages/prach.cpp"
+    ],
+    "target_sources": 802,
+    "unique_direct_cpp_objects": 796
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "fd2a137465b90d25d3d821b9b136b57f3a6197c0ede6112770106a081aa093a5",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 59.4 Mbps; crc=OK 13190 / KO 0"
+  },
+  "files": {
+    "apps/units/flexible_o_du/split_helpers/CMakeLists.txt": {
+      "lines": 32,
+      "sha256": "baaa40e61851faf574e135c48e8049d2fd0a97575d999ccebf66ab32a874ffed"
+    },
+    "apps/units/flexible_o_du/split_helpers/flexible_o_du_impl.h": {
+      "lines": 129,
+      "sha256": "57be5edbc540e167c9e6732a2df988d74dfe88d83c773db355528b69707f1932"
+    },
+    "lib/e2/CMakeLists.txt": {
+      "lines": 54,
+      "sha256": "9aad13e518d886cff162a080a8dac3bb4a65cf6e732e45d7e8abe008061e3c78"
+    },
+    "lib/e2/e2sm/e2sm_rc/e2sm_rc_impl.h": {
+      "lines": 103,
+      "sha256": "751641b9602b2161b599852069224fe6247caa1813f162d5f75e472913ac5ddb"
+    },
+    "lib/fapi/validators/CMakeLists.txt": {
+      "lines": 37,
+      "sha256": "9b8536814fda65d2b48c61f89c8105c0ef7e32dbe5b9d1096f8e75fd2450a590"
+    },
+    "lib/fapi/validators/tx_precoding_and_beamforming_pdu.h": {
+      "lines": 90,
+      "sha256": "8e855eb247e06b6b32218dd5620f13f29d1e2c3aa9a5ff8b941344bcff1c3e71"
+    },
+    "lib/fapi_adaptor/mac/p7/messages/CMakeLists.txt": {
+      "lines": 31,
+      "sha256": "d53ca338ebca656ddc49157d287c9b30ebd01f55b9725b68dcdf056bd3e34571"
+    },
+    "lib/fapi_adaptor/mac/p7/messages/prach.h": {
+      "lines": 118,
+      "sha256": "9e97a0e9cc631e40ebdf12e847b32877dc1552057893ca17c9ded1b22bc6b164"
+    },
+    "lib/ru/sdr/CMakeLists.txt": {
+      "lines": 27,
+      "sha256": "64ec22209b6cc5681ecd0a6801ad1b63456da1ac50a18e12445db6cc2da7311b"
+    },
+    "lib/ru/sdr/lower_phy/lower_phy_sector_metrics_collector.h": {
+      "lines": 123,
+      "sha256": "a2a4ea4e4cac56db8107d30d64a0ce8f8a17ab7053d41e67a87f50ea854f2399"
+    },
+    "lib/scheduler/CMakeLists.txt": {
+      "lines": 54,
+      "sha256": "f000a78cce9acae3cb48dd3635a14ecfcb925946055f05f13bca36022acb602e"
+    },
+    "lib/scheduler/slicing/ran_slice_instance.h": {
+      "lines": 178,
+      "sha256": "4c2d7eaac29cc106b878ffe1d55c8e7001b5d89adf5eafaf2a8d90da5336f6ec"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1038,
+      "sha256": "68e482a0803bdd5ab8b688840c3ad3b12b8c9e198b14485d2977eda57ba93a8a"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AV",
+  "schema_version": 1,
+  "scope": "M17 P87AV direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

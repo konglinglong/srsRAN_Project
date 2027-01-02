@@ -758,3 +758,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.147 M17 P87AU Direct C++ Cutover 第五十批：Powercap Reader、SSB FAPI Converter、DMRS PBCH Processor、RLC Config Helpers、Time-RR Policy 与 Cell Configuration 内联化（`67ed3cfb`）
 
 - Powercap reader + SSB FAPI converter + DMRS PBCH processor + RLC config helpers + time-RR policy + cell configuration 6 C++ objects 退役，manifest 808 sources/168 archives/802 objects；9/9 audit；`M17_P87AU_DIRECT_CPP_CUTOVER_BATCH50_AUDIT.json` 9 checks。
+
+### 4.148 M17 P87AV Direct C++ Cutover 第五十一批：TX Precoding Validator、RAN Slice、Flexible O-DU Impl、Lower PHY Metrics、E2SM RC 与 PRACH FAPI Converter 内联化（`6302ed77`）
+
+- TX precoding validator + RAN slice + flexible O-DU impl + lower PHY metrics + E2SM RC + PRACH FAPI converter 6 C++ objects 退役，manifest 802 sources/168 archives/796 objects；9/9 audit；`M17_P87AV_DIRECT_CPP_CUTOVER_BATCH51_AUDIT.json` 9 checks。

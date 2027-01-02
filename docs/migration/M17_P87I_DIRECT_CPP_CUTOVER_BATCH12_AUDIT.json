@@ -18,8 +18,8 @@
       "lib/phy/upper/channel_processors/pusch/pusch_processor_phy_capabilities.cpp",
       "lib/phy/lower/amplitude_controller/amplitude_controller_scaling_impl.cpp"
     ],
-    "target_sources": 808,
-    "unique_direct_cpp_objects": 802
+    "target_sources": 802,
+    "unique_direct_cpp_objects": 796
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -52,8 +52,8 @@
       "sha256": "f18ba480f86fb6592c93fb4cabe90072ffccda4cc53ed4f5245a27717e1cfd1d"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1044,
-      "sha256": "7d9f1182d2eab53a12629153b295c5c5797170188a4d8ae621e9190294d82d19"
+      "lines": 1038,
+      "sha256": "68e482a0803bdd5ab8b688840c3ad3b12b8c9e198b14485d2977eda57ba93a8a"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

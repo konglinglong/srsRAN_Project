@@ -21,8 +21,8 @@
       "lib/e2/common/e2_du_metrics_connector.cpp",
       "lib/ru/sdr/ru_lower_phy_uplink_request_handler_impl.cpp"
     ],
-    "target_sources": 808,
-    "unique_direct_cpp_objects": 802
+    "target_sources": 802,
+    "unique_direct_cpp_objects": 796
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -59,20 +59,20 @@
       "sha256": "b023edf13512f39434e433c81ce29fa3fbfe6dfa1f12fbb476848da1a704e0c8"
     },
     "lib/e2/CMakeLists.txt": {
-      "lines": 55,
-      "sha256": "5e9208b42a28191eff516fd96756beeb14a8760fe1d1c87dbf98f77e9d9150e2"
+      "lines": 54,
+      "sha256": "9aad13e518d886cff162a080a8dac3bb4a65cf6e732e45d7e8abe008061e3c78"
     },
     "lib/ru/sdr/CMakeLists.txt": {
-      "lines": 28,
-      "sha256": "3e1eb4f419ae38b2f90026071f3445682b33528578c7ec837dceedb73e3b008c"
+      "lines": 27,
+      "sha256": "64ec22209b6cc5681ecd0a6801ad1b63456da1ac50a18e12445db6cc2da7311b"
     },
     "lib/ru/sdr/ru_lower_phy_uplink_request_handler_impl.h": {
       "lines": 65,
       "sha256": "9653471f3388c843e3f7d234524ed44d32f213762c9166d91173f97f5bf1e8d8"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1044,
-      "sha256": "7d9f1182d2eab53a12629153b295c5c5797170188a4d8ae621e9190294d82d19"
+      "lines": 1038,
+      "sha256": "68e482a0803bdd5ab8b688840c3ad3b12b8c9e198b14485d2977eda57ba93a8a"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

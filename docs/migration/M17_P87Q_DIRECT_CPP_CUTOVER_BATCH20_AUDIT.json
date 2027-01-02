@@ -21,8 +21,8 @@
       "lib/phy/lower/processors/adaptors/processor_handler_adaptor.cpp",
       "lib/phy/upper/downlink_processor_pool_impl.cpp"
     ],
-    "target_sources": 808,
-    "unique_direct_cpp_objects": 802
+    "target_sources": 802,
+    "unique_direct_cpp_objects": 796
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -71,16 +71,16 @@
       "sha256": "2b23608dcd7b1e65a5e06d2fc49060c292238c713c73816afc9cd6260c6f3a49"
     },
     "lib/ru/sdr/CMakeLists.txt": {
-      "lines": 28,
-      "sha256": "3e1eb4f419ae38b2f90026071f3445682b33528578c7ec837dceedb73e3b008c"
+      "lines": 27,
+      "sha256": "64ec22209b6cc5681ecd0a6801ad1b63456da1ac50a18e12445db6cc2da7311b"
     },
     "lib/ru/sdr/ru_metrics_collector_sdr_impl.h": {
       "lines": 65,
       "sha256": "389bab8b3c8223a54d5e730482e51a5417af7b7875a3ee9d352441153e7817ca"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1044,
-      "sha256": "7d9f1182d2eab53a12629153b295c5c5797170188a4d8ae621e9190294d82d19"
+      "lines": 1038,
+      "sha256": "68e482a0803bdd5ab8b688840c3ad3b12b8c9e198b14485d2977eda57ba93a8a"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
