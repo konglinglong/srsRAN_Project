@@ -1,4 +1,4 @@
-# generated direct-build manifest: 65 combos, 990 target-sources, 188 archives (P64 auto bridge=1, scoped-sources=30)
+# generated direct-build manifest: 65 combos, 986 target-sources, 188 archives (P64 auto bridge=1, scoped-sources=30)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -241,7 +241,6 @@ SRC lib/f1ap/cu_cp/libsrsran_f1ap_cu.a lib/f1ap/cu_cp/ue_context/ue_ul_bearer_ma
 SRC lib/rrc/libsrsran_rrc.a lib/rrc/rrc_du_factory.cpp 57
 SRC lib/rrc/libsrsran_rrc.a lib/rrc/rrc_du_impl.cpp 57
 SRC lib/rrc/libsrsran_rrc.a lib/rrc/metrics/rrc_du_metrics_aggregator.cpp 57
-SRC lib/rrc/libsrsran_rrc.a lib/rrc/ue/meas_types_validators.cpp 57
 SRC lib/rrc/libsrsran_rrc.a lib/rrc/ue/rrc_asn1_helpers.cpp 57
 SRC lib/rrc/libsrsran_rrc.a lib/rrc/ue/rrc_asn1_converters.cpp 57
 SRC lib/rrc/libsrsran_rrc.a lib/rrc/ue/rrc_measurement_types_asn1_converters.cpp 57
@@ -418,7 +417,6 @@ SRC lib/fapi_adaptor/phy/p7/messages/libsrsran_fapi_phy_message_adaptors.a lib/f
 SRC lib/fapi_adaptor/phy/p7/messages/libsrsran_fapi_phy_message_adaptors.a lib/fapi_adaptor/phy/p7/messages/pdcch.cpp 6
 SRC lib/fapi_adaptor/phy/p7/messages/libsrsran_fapi_phy_message_adaptors.a lib/fapi_adaptor/phy/p7/messages/pdsch.cpp 6
 SRC lib/fapi_adaptor/phy/p7/messages/libsrsran_fapi_phy_message_adaptors.a lib/fapi_adaptor/phy/p7/messages/prach.cpp 6
-SRC lib/fapi_adaptor/phy/p7/messages/libsrsran_fapi_phy_message_adaptors.a lib/fapi_adaptor/phy/p7/messages/prs.cpp 6
 SRC lib/fapi_adaptor/phy/p7/messages/libsrsran_fapi_phy_message_adaptors.a lib/fapi_adaptor/phy/p7/messages/pucch.cpp 6
 SRC lib/fapi_adaptor/phy/p7/messages/libsrsran_fapi_phy_message_adaptors.a lib/fapi_adaptor/phy/p7/messages/pusch.cpp 6
 SRC lib/fapi_adaptor/phy/p7/messages/libsrsran_fapi_phy_message_adaptors.a lib/fapi_adaptor/phy/p7/messages/srs.cpp 6
@@ -518,8 +516,6 @@ SRC lib/phy/upper/signal_processors/libsrsran_srs_estimator.a lib/phy/upper/sign
 SRC lib/phy/upper/signal_processors/libsrsran_srs_estimator.a lib/phy/upper/signal_processors/srs/srs_validator_generic_impl.cpp 6
 SRC lib/phy/upper/signal_processors/libsrsran_ssb_generators.a lib/phy/upper/signal_processors/ssb/factories.cpp 11
 SRC lib/phy/upper/signal_processors/libsrsran_ssb_generators.a lib/phy/upper/signal_processors/ssb/dmrs_pbch_processor_impl.cpp 11
-SRC lib/phy/upper/signal_processors/libsrsran_ssb_generators.a lib/phy/upper/signal_processors/ssb/pss_processor_impl.cpp 11
-SRC lib/phy/upper/signal_processors/libsrsran_ssb_generators.a lib/phy/upper/signal_processors/ssb/sss_processor_impl.cpp 11
 SRC lib/phy/generic_functions/libsrsran_dft.a lib/phy/generic_functions/dft_processor_generic_impl.cpp 47
 SRC lib/phy/generic_functions/libsrsran_dft.a lib/phy/generic_functions/generic_functions_factories.cpp 47
 SRC lib/phy/generic_functions/libsrsran_dft.a lib/phy/generic_functions/dft_processor_fftw_impl.cpp 47

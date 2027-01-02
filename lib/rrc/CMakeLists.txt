@@ -17,12 +17,10 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
   rrc_du_factory.cpp
   rrc_du_impl.cpp
   metrics/rrc_du_metrics_aggregator.cpp
-  ue/meas_types_validators.cpp
   ue/rrc_asn1_helpers.cpp
   ue/rrc_asn1_converters.cpp
   ue/rrc_measurement_types_asn1_converters.cpp
@@ -36,12 +34,9 @@ set(SOURCES
   ue/procedures/rrc_ue_capability_transfer_procedure.cpp
   ue/procedures/rrc_reestablishment_procedure.cpp
 )
-
 add_library(srsran_rrc STATIC ${SOURCES})
 target_link_libraries(srsran_rrc srsran_up_resource_manager srsran_ue_security_manager srsran_security srsran_pdcp rrc_nr_asn1)
-
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
-
 if (ENABLE_ZIG_PROTO)
     target_compile_definitions(srsran_rrc PRIVATE SRSRAN_USE_ZIG_PROTO SRSRAN_ASN1_ZIG_BRIDGE)
     target_link_libraries(srsran_rrc srsran_proto_zig)

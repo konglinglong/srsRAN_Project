@@ -17,21 +17,17 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         csi_rs.cpp
         pdcch.cpp
         pdsch.cpp
         prach.cpp
-        prs.cpp
         pucch.cpp
         pusch.cpp
         srs.cpp
         ssb.cpp)
-
 add_library(srsran_fapi_phy_message_adaptors STATIC ${SOURCES})
 target_link_libraries(srsran_fapi_phy_message_adaptors srsvec srsran_phy_support srsran_fapi_precoding_matrix_tools srsran_fapi_uci_part2_tools srsran_upper_phy_support srsran_ran)
-
 if (ENABLE_ZIG_FAPI)
     target_compile_definitions(srsran_fapi_phy_message_adaptors PRIVATE SRSRAN_USE_ZIG_FAPI)
     target_link_libraries(srsran_fapi_phy_message_adaptors srsran_fapi_zig)

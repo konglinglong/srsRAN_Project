@@ -26,6 +26,8 @@
 #include "srsran/phy/constants.h"
 #include "srsran/phy/upper/sequence_generators/pss_sequence_generator.h"
 #include "srsran/phy/upper/signal_processors/ssb/pss_processor.h"
+#include "srsran/phy/support/resource_grid_writer.h"
+#include "srsran/srsvec/sc_prod.h"
 
 namespace srsran {
 class pss_processor_impl : public pss_processor
@@ -46,10 +48,22 @@ private:
   /// \param [out] grid provides the destination of the sequence mapping
   /// \param [in] config provides the necessary parameters to generate the sequence
   void
-  mapping(const std::array<cf_t, SEQUENCE_LEN>& sequence, resource_grid_writer& grid, const config_t& config) const;
+  mapping(const std::array<cf_t, SEQUENCE_LEN>& sequence, resource_grid_writer& grid, const config_t& config) const
+  {
+    unsigned l = config.ssb_first_symbol + SSB_L;
+    unsigned k = config.ssb_first_subcarrier + SSB_K_BEGIN;
+    for (unsigned port : config.ports) {
+      grid.put(port, l, k, sequence);
+    }
+  }
 
 public:
-  void map(resource_grid_writer& grid, const config_t& config) override;
+  void map(resource_grid_writer& grid, const config_t& config) override
+  {
+    std::array<cf_t, SEQUENCE_LEN> sequence;
+    sequence_generator.generate(sequence, config.phys_cell_id, config.amplitude);
+    mapping(sequence, grid, config);
+  }
 };
 
 } // namespace srsran

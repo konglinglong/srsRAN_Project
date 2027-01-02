@@ -23,13 +23,36 @@
 #pragma once
 
 #include "srsran/rrc/meas_types.h"
+#include "srsran/srslog/srslog.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 namespace srsran {
 namespace srs_cu_cp {
 
 /// Validates the provided config(s).
-bool validate_config(const rrc_meas_trigger_quant_offset& config);
-bool validate_config(const rrc_cond_event_a3& config);
+inline bool validate_config(const rrc_meas_trigger_quant_offset& config)
+{
+#ifdef SRSRAN_USE_ZIG_PROTO
+  if (srsran_proto_zig_rrc_validate_meas_quant_offset(
+          config.rsrp.has_value() ? 1 : 0, config.rsrq.has_value() ? 1 : 0, config.sinr.has_value() ? 1 : 0) == 0) {
+#else
+  if (not config.rsrp.has_value() and not config.rsrq.has_value() and not config.sinr.has_value()) {
+#endif
+    srslog::fetch_basic_logger("RRC").error("Either RSRP/RSRQ or SINR need to be configured.");
+    return false;
+  }
+  return true;
+}
+inline bool validate_config(const rrc_cond_event_a3& event)
+{
+  if (not validate_config(event.a3_offset)) {
+    srslog::fetch_basic_logger("RRC").error("A3 offset config not valid.");
+    return false;
+  }
+  return true;
+}
 
 } // namespace srs_cu_cp
 } // namespace srsran

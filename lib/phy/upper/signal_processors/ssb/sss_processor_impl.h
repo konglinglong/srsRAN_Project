@@ -25,6 +25,9 @@
 #include "srsran/adt/complex.h"
 #include "srsran/phy/upper/sequence_generators/sss_sequence_generator.h"
 #include "srsran/phy/upper/signal_processors/ssb/sss_processor.h"
+#include "srsran/phy/support/resource_grid_writer.h"
+#include "srsran/srsvec/prod.h"
+#include "srsran/srsvec/sc_prod.h"
 
 namespace srsran {
 class sss_processor_impl : public sss_processor
@@ -44,10 +47,22 @@ private:
   /// \param [in] sequence provides the source of the sequence
   /// \param [out] grid provides the destination of the sequence mapping
   /// \param [in] config provides the necessary parameters to generate the sequence
-  void mapping(span<const cf_t> sequence, resource_grid_writer& grid, const config_t& config) const;
+  void mapping(span<const cf_t> sequence, resource_grid_writer& grid, const config_t& config) const
+  {
+    unsigned l = config.ssb_first_symbol + ssb_l;
+    unsigned k = config.ssb_first_subcarrier + ssb_k_begin;
+    for (unsigned port : config.ports) {
+      grid.put(port, l, k, sequence);
+    }
+  }
 
 public:
-  void map(resource_grid_writer& grid, const config_t& config) override;
+  void map(resource_grid_writer& grid, const config_t& config) override
+  {
+    std::array<cf_t, sequence_len> sequence;
+    sequence_generator.generate(sequence, config.phys_cell_id, config.amplitude);
+    mapping(sequence, grid, config);
+  }
 };
 
 } // namespace srsran
