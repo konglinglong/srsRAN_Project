@@ -1,0 +1,99 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_718": true,
+    "dynamic_o_du_factory_translators_e2_entity_dmrs_helper_csi_rs_scheduler_and_ethernet_transmitter_inline_in_headers": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87bi_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 163,
+    "combos": 64,
+    "removed_cpp": [
+      "apps/units/flexible_o_du/split_dynamic/dynamic_o_du_factory.cpp",
+      "apps/units/flexible_o_du/split_dynamic/dynamic_o_du_translators.cpp",
+      "lib/e2/common/e2_entity.cpp",
+      "lib/phy/upper/signal_processors/dmrs_helper.cpp",
+      "lib/scheduler/common_scheduling/csi_rs_scheduler.cpp",
+      "lib/ofh/ethernet/ethernet_transmitter_impl.cpp"
+    ],
+    "target_sources": 724,
+    "unique_direct_cpp_objects": 718
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "01e9bc907e903875ca2779eb26d5cf167d038eba48f8a73f09c1c87f5846c2b3",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 60.9 Mbps; crc=OK 13405 / KO 0"
+  },
+  "files": {
+    "apps/units/flexible_o_du/split_dynamic/CMakeLists.txt": {
+      "lines": 36,
+      "sha256": "ab5177df9654f7263dfb54b225806d4b197628468498b0430690da960a75c6d4"
+    },
+    "apps/units/flexible_o_du/split_dynamic/dynamic_o_du_factory.h": {
+      "lines": 105,
+      "sha256": "d35402ca9fcb45254f9f9aac0ae304f270fa7fd792e15f545df3be41e9e4b22b"
+    },
+    "apps/units/flexible_o_du/split_dynamic/dynamic_o_du_translators.h": {
+      "lines": 125,
+      "sha256": "13740fbb2712136041ca2bab8037f2745210e17aa8bbdd44103056b716891b90"
+    },
+    "lib/e2/CMakeLists.txt": {
+      "lines": 52,
+      "sha256": "1894fbc23a88f10d3b6d2dcce271d69bc9e5dcccbc0cb13d9b2d06c80c27d1c3"
+    },
+    "lib/e2/common/e2_entity.h": {
+      "lines": 123,
+      "sha256": "d6840233af2cea6bfc4c3123b0b89fed5a9c17c8a4bc30dd55fd799150a8df3e"
+    },
+    "lib/ofh/ethernet/CMakeLists.txt": {
+      "lines": 33,
+      "sha256": "3760dd735b232fbd3dd28e2f4cb0d2220f7dea6fd4bfea145fd6ce67ffa6725d"
+    },
+    "lib/ofh/ethernet/ethernet_transmitter_impl.h": {
+      "lines": 147,
+      "sha256": "1eb37efaeb2b32aecf6c4cdbb0bc7830c47cff9ecc75d723ea4e0294d8e9c0b6"
+    },
+    "lib/phy/upper/signal_processors/CMakeLists.txt": {
+      "lines": 95,
+      "sha256": "72fd5ada56423ac5b517994d5d36020ce3355f92301796b0a0a342eae995903c"
+    },
+    "lib/phy/upper/signal_processors/dmrs_helper.h": {
+      "lines": 161,
+      "sha256": "a651ee74f230a66319b494ab908ddbc34d9853b1d394be3cabe7cfa0d1ab8d15"
+    },
+    "lib/scheduler/common_scheduling/CMakeLists.txt": {
+      "lines": 35,
+      "sha256": "bc978173a01bbcc1e3e9a4727720fbe37c1533b57081f58b47b1ec5164227aea"
+    },
+    "lib/scheduler/common_scheduling/csi_rs_scheduler.h": {
+      "lines": 142,
+      "sha256": "0b8479d40f1e533730fbfcbc142fdb6bb7c1036ee70317ddf9a5cf40ffd53c6c"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 952,
+      "sha256": "c593ad1a8dcd225062a41103de16a5d2d541effa6a66545f0f0cbc61b5d17988"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87BI",
+  "schema_version": 1,
+  "scope": "M17 P87BI direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

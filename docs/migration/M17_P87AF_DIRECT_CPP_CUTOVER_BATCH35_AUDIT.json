@@ -12,7 +12,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 164,
+    "archives": 163,
     "combos": 64,
     "removed_cpp": [
       "lib/security/ciphering_engine_nea2.cpp",
@@ -23,8 +23,8 @@
       "lib/phy/lower/processors/adaptors/processor_notifier_adaptor.cpp",
       "lib/phy/upper/sequence_generators/low_papr_sequence_collection_impl.cpp"
     ],
-    "target_sources": 730,
-    "unique_direct_cpp_objects": 724
+    "target_sources": 724,
+    "unique_direct_cpp_objects": 718
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -41,8 +41,8 @@
   },
   "files": {
     "lib/ofh/ethernet/CMakeLists.txt": {
-      "lines": 34,
-      "sha256": "5047341a961016fc04312977ddc7dd7c2008291568d1b5c8b7cb7c44613f4c6c"
+      "lines": 33,
+      "sha256": "3760dd735b232fbd3dd28e2f4cb0d2220f7dea6fd4bfea145fd6ce67ffa6725d"
     },
     "lib/ofh/ethernet/ethernet_rx_buffer_impl.h": {
       "lines": 130,
@@ -101,8 +101,8 @@
       "sha256": "019b1cfb4983eaa82980b195221e87def93fb7ca1b531c4976f27b3a53fe2096"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 959,
-      "sha256": "e937828583fe19e3469f1cb592f2f5348f08d85b7baee2e5a197198056dca7ed"
+      "lines": 952,
+      "sha256": "c593ad1a8dcd225062a41103de16a5d2d541effa6a66545f0f0cbc61b5d17988"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

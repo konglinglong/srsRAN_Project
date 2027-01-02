@@ -12,7 +12,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 164,
+    "archives": 163,
     "combos": 64,
     "removed_cpp": [
       "lib/support/resource_usage/powercap_energy_reader_impl.cpp",
@@ -22,8 +22,8 @@
       "lib/scheduler/policy/scheduler_time_rr.cpp",
       "lib/scheduler/config/cell_configuration.cpp"
     ],
-    "target_sources": 730,
-    "unique_direct_cpp_objects": 724
+    "target_sources": 724,
+    "unique_direct_cpp_objects": 718
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -57,7 +57,7 @@
     },
     "lib/phy/upper/signal_processors/CMakeLists.txt": {
       "lines": 95,
-      "sha256": "d87c37c6aafaac586d74bbd5d9bbd232776ab07df995b8edc8d35f7586c1339d"
+      "sha256": "72fd5ada56423ac5b517994d5d36020ce3355f92301796b0a0a342eae995903c"
     },
     "lib/phy/upper/signal_processors/ssb/dmrs_pbch_processor_impl.h": {
       "lines": 142,
@@ -88,8 +88,8 @@
       "sha256": "978ab5a6e2ac51d20711ca4053e9bb2148916ba33d65f6b5ae3558f21466fb59"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 959,
-      "sha256": "e937828583fe19e3469f1cb592f2f5348f08d85b7baee2e5a197198056dca7ed"
+      "lines": 952,
+      "sha256": "c593ad1a8dcd225062a41103de16a5d2d541effa6a66545f0f0cbc61b5d17988"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

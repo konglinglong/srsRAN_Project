@@ -12,7 +12,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 164,
+    "archives": 163,
     "combos": 64,
     "removed_cpp": [
       "apps/units/o_cu_cp/cu_cp/metrics/consumers/ngap_metrics_consumers.cpp",
@@ -21,8 +21,8 @@
       "lib/e2/common/e2_du_metrics_connector.cpp",
       "lib/ru/sdr/ru_lower_phy_uplink_request_handler_impl.cpp"
     ],
-    "target_sources": 730,
-    "unique_direct_cpp_objects": 724
+    "target_sources": 724,
+    "unique_direct_cpp_objects": 718
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -59,8 +59,8 @@
       "sha256": "b023edf13512f39434e433c81ce29fa3fbfe6dfa1f12fbb476848da1a704e0c8"
     },
     "lib/e2/CMakeLists.txt": {
-      "lines": 53,
-      "sha256": "155a345cda1dbc4efeee09e41a9d7f56f90002472543b0416f725b8c6bfb721b"
+      "lines": 52,
+      "sha256": "1894fbc23a88f10d3b6d2dcce271d69bc9e5dcccbc0cb13d9b2d06c80c27d1c3"
     },
     "lib/ru/sdr/CMakeLists.txt": {
       "lines": 27,
@@ -71,8 +71,8 @@
       "sha256": "9653471f3388c843e3f7d234524ed44d32f213762c9166d91173f97f5bf1e8d8"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 959,
-      "sha256": "e937828583fe19e3469f1cb592f2f5348f08d85b7baee2e5a197198056dca7ed"
+      "lines": 952,
+      "sha256": "c593ad1a8dcd225062a41103de16a5d2d541effa6a66545f0f0cbc61b5d17988"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

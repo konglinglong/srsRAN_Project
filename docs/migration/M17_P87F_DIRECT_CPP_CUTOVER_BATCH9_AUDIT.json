@@ -12,14 +12,14 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 164,
+    "archives": 163,
     "combos": 64,
     "removed_cpp": [
       "apps/gnb/gnb_appconfig_yaml_writer.cpp",
       "apps/units/flexible_o_du/split_dynamic/dynamic_o_du_unit_config_yaml_writer.cpp"
     ],
-    "target_sources": 730,
-    "unique_direct_cpp_objects": 724
+    "target_sources": 724,
+    "unique_direct_cpp_objects": 718
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -44,16 +44,16 @@
       "sha256": "e3116ed1fde2be070174e2b55bd271b38279cc4362646026b6443f2c321ffefa"
     },
     "apps/units/flexible_o_du/split_dynamic/CMakeLists.txt": {
-      "lines": 38,
-      "sha256": "c1b51b177132bd5b6795e129a4a94bf2f3637f1e1a8cff1566431215dcbe0b48"
+      "lines": 36,
+      "sha256": "ab5177df9654f7263dfb54b225806d4b197628468498b0430690da960a75c6d4"
     },
     "apps/units/flexible_o_du/split_dynamic/dynamic_o_du_unit_config_yaml_writer.h": {
       "lines": 77,
       "sha256": "329004d62e25045c65e8397ea3232b07120f7a44cda4349dec0e004cfd045963"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 959,
-      "sha256": "e937828583fe19e3469f1cb592f2f5348f08d85b7baee2e5a197198056dca7ed"
+      "lines": 952,
+      "sha256": "c593ad1a8dcd225062a41103de16a5d2d541effa6a66545f0f0cbc61b5d17988"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

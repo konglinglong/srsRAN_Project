@@ -12,7 +12,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 164,
+    "archives": 163,
     "combos": 64,
     "removed_cpp": [
       "lib/du/du_high/du_manager/ran_resource_management/ra_resource_manager.cpp",
@@ -22,8 +22,8 @@
       "lib/du/du_high/o_du_high_metrics_notifier_proxy.cpp",
       "lib/e2/e2sm/e2sm_ccc/e2sm_ccc_impl.cpp"
     ],
-    "target_sources": 730,
-    "unique_direct_cpp_objects": 724
+    "target_sources": 724,
+    "unique_direct_cpp_objects": 718
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -64,8 +64,8 @@
       "sha256": "59d2865a8e9f51c66d90346d0891c1f927493e0322d5d7771faec66883b272ad"
     },
     "lib/e2/CMakeLists.txt": {
-      "lines": 53,
-      "sha256": "155a345cda1dbc4efeee09e41a9d7f56f90002472543b0416f725b8c6bfb721b"
+      "lines": 52,
+      "sha256": "1894fbc23a88f10d3b6d2dcce271d69bc9e5dcccbc0cb13d9b2d06c80c27d1c3"
     },
     "lib/e2/e2sm/e2sm_ccc/e2sm_ccc_impl.h": {
       "lines": 94,
@@ -88,8 +88,8 @@
       "sha256": "8f8779906fddfc1f539f413c1e5a4ad41aa108c25d894238aa8f37ab5337038e"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 959,
-      "sha256": "e937828583fe19e3469f1cb592f2f5348f08d85b7baee2e5a197198056dca7ed"
+      "lines": 952,
+      "sha256": "c593ad1a8dcd225062a41103de16a5d2d541effa6a66545f0f0cbc61b5d17988"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
