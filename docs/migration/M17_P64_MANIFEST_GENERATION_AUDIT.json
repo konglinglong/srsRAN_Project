@@ -25,8 +25,8 @@
   },
   "files": {
     "scripts/gen_cpp_build_manifest.py": {
-      "lines": 225,
-      "sha256": "7aed6d6068573648bc00273f3b3e145770be0f735b7b9e788f6f609c1dbb4705"
+      "lines": 233,
+      "sha256": "1c9f9c3268f53afbc350822d1cf9b5b2072eeefecbe02a0ba5d28cf1ca5ab832"
     },
     "zig/apps/cpp_build_manifest.txt": {
       "lines": 1327,

@@ -234,3 +234,5 @@
 - P66（`97bb5ae`）：P62–P66 闭环：78 wrap、manifest 自动生成防漂移、NGAP Cause schema codec 试点、B210 工具入库、P1 审计修复，11/11 checks；`M17_P62_P66_CLOSURE_AUDIT.json` 11 checks。
 
 - P67（`1f43ffe`）：NGAP Cause 生产路径 link-wrap 接入（80 wrap、位偏移兼容、choice-Extensions fallback、64/64 oracle），48 白名单不变；`M17_P67_NGAP_CAUSE_SCHEMA_CUTOVER_AUDIT.json` 9 checks。
+
+- P68（`3ec7baf`）：gate 14 Zig 库路径固化（含 PROTO）、manifest --check 门禁、B210 工具自检脚本，8/8 checks，48 白名单不变；`M17_P68_GATE_HARDENING_AUDIT.json` 8 checks。

@@ -2177,3 +2177,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 5e7ffa49166655d5584feb453fcc295e37a6b67d98093d223007709d309547d8
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 56.0 Mbps; crc=OK 12707 crc=KO 0
+
+155. Slice 3ec7baf (M17 P68 门禁固化与 B210 工具自检)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 341/341; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p68_gate_hardening_audit.py --verify: OK checks=8
+   Direct gnb: 1060 objects/192 archives; sha256 08f455d9071a90d5b882e6b255c0c3dc0ac9fd0fab72212f12a4817cb7d7bbf2
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 46.1 Mbps; crc=OK 11326 crc=KO 0

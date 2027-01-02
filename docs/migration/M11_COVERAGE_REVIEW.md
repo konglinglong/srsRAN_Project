@@ -494,3 +494,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.81 M17 P67 NGAP Cause Schema Codec 生产路径接入（`1f43ffe`）
 
 - NGAP Cause 生产路径 link-wrap 接入（80 wrap、位偏移兼容、choice-Extensions fallback、64/64 oracle），48 白名单不变；`M17_P67_NGAP_CAUSE_SCHEMA_CUTOVER_AUDIT.json` 9 checks。
+
+### 4.82 M17 P68 门禁固化与 B210 工具自检（`3ec7baf`）
+
+- gate 14 Zig 库路径固化（含 PROTO）、manifest --check 门禁、B210 工具自检脚本，8/8 checks，48 白名单不变；`M17_P68_GATE_HARDENING_AUDIT.json` 8 checks。

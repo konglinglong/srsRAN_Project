@@ -1,0 +1,80 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "b210_tooling_selftest_passes": true,
+    "gate_checks_manifest_drift_before_direct_build": true,
+    "gate_reconfigure_passes_all_14_zig_lib_paths_including_proto": true,
+    "generator_check_mode_and_manifest_up_to_date": true,
+    "p67_ngap_cause_cutover_audit_completed": true,
+    "p68_gate_evidence_complete": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "08f455d9071a90d5b882e6b255c0c3dc0ac9fd0fab72212f12a4817cb7d7bbf2",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "341/341",
+    "zmq": "three-way ping 0% loss; TCP 46.1 Mbps; crc=OK 11326 / KO 0"
+  },
+  "files": {
+    "scripts/archive_b210_attempt.sh": {
+      "lines": 11,
+      "sha256": "8f7db6b6a5d9cb39a08a27992cde10b148484cb70f7175103126349e58b3dd3b"
+    },
+    "scripts/b210_preflight.sh": {
+      "lines": 28,
+      "sha256": "c86517c505a26c0167aed8ab22ce85c0aa2285f31505e375c8bd2f06f94e85dd"
+    },
+    "scripts/gen_cpp_build_manifest.py": {
+      "lines": 233,
+      "sha256": "1c9f9c3268f53afbc350822d1cf9b5b2072eeefecbe02a0ba5d28cf1ca5ab832"
+    },
+    "scripts/m13_batch_gate.sh": {
+      "lines": 140,
+      "sha256": "ceb106b4e9897b1ea5ad5f170ad6fc7c86bc5cc310f9ad9028e390e01e9dc151"
+    },
+    "scripts/run_b210_stability.sh": {
+      "lines": 152,
+      "sha256": "21434793948bbbbb4b95548e05ddf1132ec2b963cb3ad66b500be67d33ecd65c"
+    },
+    "scripts/test_b210_tooling.sh": {
+      "lines": 27,
+      "sha256": "a42a27e3ee2c39d009f9557b723313528e31db60c9be78c43f8166380b82e9dc"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1327,
+      "sha256": "72af60ef4b5ba6cb12252595c339aada89d852015a71ce191c43d2e889e12864"
+    }
+  },
+  "phase": "P68",
+  "schema_version": 1,
+  "scope": "M17 P68 batch gate Zig imported-library path hardening, manifest drift check and repo B210 tooling self-test",
+  "self_test": {
+    "b210_selftest": "B210 tooling selftest OK",
+    "manifest_check": "manifest up to date: /data/workspace/srs/srsRAN_Project/zig/apps/cpp_build_manifest.txt"
+  },
+  "status": "completed",
+  "zig_lib_cache_variables": [
+    "SRSRAN_ZIG_SRSVEC_LIB",
+    "SRSRAN_ZIG_SUPPORT_LIB",
+    "SRSRAN_ZIG_SRSLOG_LIB",
+    "SRSRAN_ZIG_PCAP_LIB",
+    "SRSRAN_ZIG_CONFIG_LIB",
+    "SRSRAN_ZIG_RAN_LIB",
+    "SRSRAN_ZIG_FAPI_LIB",
+    "SRSRAN_ZIG_PROTO_LIB",
+    "SRSRAN_ZIG_UP_LIB",
+    "SRSRAN_ZIG_MAC_LIB",
+    "SRSRAN_ZIG_PHY_LIB",
+    "SRSRAN_ZIG_OFH_LIB",
+    "SRSRAN_ZIG_RADIO_LIB",
+    "SRSRAN_ZIG_APPS_LIB"
+  ]
+}
