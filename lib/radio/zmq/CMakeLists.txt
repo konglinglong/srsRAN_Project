@@ -22,7 +22,7 @@ set(SOURCES_ZMQ
         radio_session_zmq_impl.cpp
         radio_zmq_rx_channel.cpp
         radio_zmq_tx_channel.cpp
-        radio_zmq_tx_stream.cpp)
+)
 add_library(srsran_radio_zmq STATIC ${SOURCES_ZMQ})
 target_link_libraries(srsran_radio_zmq ${ZEROMQ_LIBRARIES} fmt srslog srsvec srsran_support)
 add_to_exported_libs(srsran_radio_zmq)

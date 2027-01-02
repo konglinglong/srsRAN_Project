@@ -20,7 +20,6 @@
 add_library(srsran_e1ap_cu_cp
         e1ap_cu_cp_factory.cpp
         e1ap_cu_cp_impl.cpp
-        procedures/bearer_context_setup_procedure.cpp
         procedures/cu_cp_e1_reset_procedure.cpp
         ue_context/e1ap_cu_cp_ue_context.cpp)
 target_include_directories(srsran_e1ap_cu_cp PRIVATE ..)

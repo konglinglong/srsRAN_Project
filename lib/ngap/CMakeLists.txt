@@ -25,7 +25,6 @@ set(SOURCES
         ngap_validators/ngap_validators.cpp
         gateways/n2_connection_client_factory.cpp
         procedures/ng_setup_procedure.cpp
-        procedures/ng_reset_procedure.cpp
         procedures/ngap_initial_context_setup_procedure.cpp
         procedures/ngap_pdu_session_resource_setup_procedure.cpp
         procedures/ngap_pdu_session_resource_modify_procedure.cpp

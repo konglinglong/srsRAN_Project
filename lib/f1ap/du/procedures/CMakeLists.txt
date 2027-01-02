@@ -18,7 +18,6 @@
 # and at http://www.gnu.org/licenses/.
 #
 set(SOURCES
-        gnb_cu_configuration_update_procedure.cpp
         f1ap_du_setup_procedure.cpp
         f1ap_du_removal_procedure.cpp
         f1ap_du_ue_context_setup_procedure.cpp

@@ -22,7 +22,6 @@ add_library(mac_configuration_helpers STATIC ${SOURCES})
 target_link_libraries(mac_configuration_helpers srsran_support srsran_ran)
 set(SOURCES mac_factory.cpp
         mac_ctrl/mac_controller.cpp
-        mac_ctrl/ue_creation_procedure.cpp
         mac_ctrl/mac_metrics_aggregator.cpp
         mac_dl/sib_pdu_assembler.cpp
         mac_dl/mac_cell_time_mapper_impl.cpp

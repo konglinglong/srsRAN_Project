@@ -26,7 +26,13 @@
 #include "radio_zmq_tx_channel.h"
 #include "srsran/gateways/baseband/baseband_gateway_timestamp.h"
 #include "srsran/gateways/baseband/baseband_gateway_transmitter.h"
+#include "srsran/srsvec/conversion.h"
+#include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include <memory>
+#include <string>
 
 namespace srsran {
 
@@ -71,19 +77,89 @@ public:
   radio_zmq_tx_stream(void*                     zmq_context,
                       const stream_description& config,
                       task_executor&            async_executor_,
-                      radio_event_notifier&     notification_handler);
+                      radio_event_notifier&     notification_handler_) :
+    notification_handler(notification_handler_), cf_buffer(config.buffer_size)
+  {
+    for (unsigned channel_id = 0, channel_id_end = config.address.size(); channel_id != channel_id_end; ++channel_id) {
+      radio_zmq_tx_channel::channel_description channel_description = {.socket_type    = config.socket_type,
+                                                                       .address        = config.address[channel_id],
+                                                                       .stream_id      = config.stream_id,
+                                                                       .channel_id     = channel_id,
+                                                                       .channel_id_str = config.stream_id_str + ":" +
+                                                                                         std::to_string(channel_id),
+                                                                       .log_level         = config.log_level,
+                                                                       .trx_timeout_ms    = config.trx_timeout_ms,
+                                                                       .linger_timeout_ms = config.linger_timeout_ms,
+                                                                       .buffer_size       = config.buffer_size};
+
+      auto& channel = channels.emplace_back(std::make_unique<radio_zmq_tx_channel>(
+          zmq_context, channel_description, notification_handler_, async_executor_));
+
+#ifdef SRSRAN_USE_ZIG_RAN
+      if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!channel->is_successful()) ? 1 : 0)) != 0) {
+#else
+      if (!channel->is_successful()) {
+#endif
+        return;
+      }
+    }
+
+    successful = true;
+  }
 
   bool is_successful() const { return successful; }
 
   // See interface for documentation.
-  bool align(baseband_gateway_timestamp timestamp, std::chrono::milliseconds timeout) override;
+  bool align(baseband_gateway_timestamp timestamp, std::chrono::milliseconds timeout) override
+  {
+    bool timestamp_passed = false;
+    for (auto& channel : channels) {
+      timestamp_passed = timestamp_passed || channel->align(timestamp, timeout);
+    }
+    return timestamp_passed;
+  }
 
   // See interface for documentation.
-  void transmit(const baseband_gateway_buffer_reader& data, const baseband_gateway_transmitter_metadata& md) override;
+  void transmit(const baseband_gateway_buffer_reader&        data,
+                const baseband_gateway_transmitter_metadata& md) override
+  {
+    report_fatal_error_if_not(data.get_nof_channels() == channels.size(),
+                              "Invalid number of channels ({}) expected {}.",
+                              data.get_nof_channels(),
+                              channels.size());
 
-  void start(baseband_gateway_timestamp init_time);
+    bool timestamp_passed = align(md.ts, TRANSMIT_TS_ALIGN_TIMEOUT);
 
-  void stop();
+    if (timestamp_passed) {
+      radio_event_notifier::event_description event_description = {.stream_id  = std::nullopt,
+                                                                   .channel_id = std::nullopt,
+                                                                   .source     = radio_event_source::TRANSMIT,
+                                                                   .type       = radio_event_type::LATE,
+                                                                   .timestamp  = std::nullopt};
+      notification_handler.on_radio_rt_event(event_description);
+      return;
+    }
+
+    for (unsigned channel_id = 0, channel_id_end = channels.size(); channel_id != channel_id_end; ++channel_id) {
+      span<cf_t> view = span<cf_t>(cf_buffer).first(data.get_channel_buffer(channel_id).size());
+      srsvec::convert(view, data.get_channel_buffer(channel_id), scaling_factor_ci16_to_cf);
+      channels[channel_id]->transmit(view);
+    }
+  }
+
+  void start(baseband_gateway_timestamp init_time)
+  {
+    for (auto& channel : channels) {
+      channel->start(init_time);
+    }
+  }
+
+  void stop()
+  {
+    for (auto& channel : channels) {
+      channel->stop();
+    }
+  }
 };
 
 } // namespace srsran
