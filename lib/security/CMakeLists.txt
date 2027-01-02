@@ -18,7 +18,6 @@
 # and at http://www.gnu.org/licenses/.
 #
 set(SOURCES
-  ciphering_engine_nea2.cpp
   integrity_engine_generic.cpp
   integrity_engine_nia2_cmac.cpp
   integrity_engine_nia2_non_cmac.cpp

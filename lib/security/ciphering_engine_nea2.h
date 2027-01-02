@@ -25,16 +25,59 @@
 #include "srsran/security/ciphering_engine.h"
 #include "srsran/security/security.h"
 #include "srsran/security/ssl.h"
+#include "srsran/security/ciphering.h"
+#include "srsran/srslog/srslog.h"
+#include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 namespace srsran::security {
 
 class ciphering_engine_nea2 final : public ciphering_engine
 {
 public:
-  ciphering_engine_nea2(sec_128_key k_128_enc_, uint8_t bearer_id_, security_direction direction_);
+  ciphering_engine_nea2(sec_128_key k_128_enc_, uint8_t bearer_id_, security_direction direction_) :
+    bearer_id(bearer_id_), direction(direction_), k_128_enc(k_128_enc_), logger(srslog::fetch_basic_logger("SEC"))
+  {
+    int ret = aes_setkey_enc(&ctx, k_128_enc.data(), 128);
+    if (ret != 0) {
+      srsran_assertion_failure("Failure in aes_setkey_enc");
+      return;
+    }
+  }
   ~ciphering_engine_nea2() override = default;
 
-  security_result apply_ciphering(byte_buffer buf, size_t offset, uint32_t count) override;
+  security_result apply_ciphering(byte_buffer buf, size_t offset, uint32_t count) override
+  {
+    security_result  result{.buf = std::move(buf), .count = count};
+    byte_buffer_view msg{result.buf.value().begin() + offset, result.buf.value().end()};
+    logger.debug("Applying ciphering. count={}", count);
+    logger.debug("K_enc: {}", k_128_enc);
+    logger.debug(msg.begin(), msg.end(), "Ciphering input:");
+    unsigned char stream_blk[16] = {0};
+    unsigned char nonce_cnt[16]  = {0};
+    size_t        nc_off         = 0;
+#ifdef SRSRAN_USE_ZIG_PROTO
+    srsran_proto_zig_security_nea2_nonce(nonce_cnt, count, bearer_id, to_number(direction));
+#else
+    nonce_cnt[0] = (count >> 24) & 0xff;
+    nonce_cnt[1] = (count >> 16) & 0xff;
+    nonce_cnt[2] = (count >> 8) & 0xff;
+    nonce_cnt[3] = count & 0xff;
+    nonce_cnt[4] = ((bearer_id & 0x1f) << 3) | ((to_number(direction) & 0x01) << 2);
+#endif
+    byte_buffer_segment_span_range segments = msg.modifiable_segments();
+    for (const auto& segment : segments) {
+      int ret = aes_crypt_ctr(&ctx, segment.size(), &nc_off, nonce_cnt, stream_blk, segment.data(), segment.data());
+      if (ret != 0) {
+        result.buf = make_unexpected(security_error::ciphering_failure);
+        return result;
+      }
+    }
+    logger.debug(msg.begin(), msg.end(), "Ciphering output:");
+    return result;
+  }
 
 private:
   uint8_t            bearer_id;

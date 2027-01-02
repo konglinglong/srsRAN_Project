@@ -17,5 +17,5 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-add_library(srsran_lower_phy_adaptors STATIC
-        processor_notifier_adaptor.cpp)
+add_library(srsran_lower_phy_adaptors INTERFACE)
+target_include_directories(srsran_lower_phy_adaptors INTERFACE ${CMAKE_SOURCE_DIR})

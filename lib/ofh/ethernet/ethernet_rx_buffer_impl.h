@@ -24,6 +24,11 @@
 
 #include "srsran/ofh/ethernet/ethernet_unique_buffer.h"
 #include "srsran/support/srsran_assert.h"
+#include "ethernet_rx_buffer_pool.h"
+#include <utility>
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 namespace srsran {
 namespace ether {
@@ -35,10 +40,22 @@ class ethernet_rx_buffer_impl : public rx_buffer
 {
 public:
   /// Constructor receives the reference to the pool, from which one buffer is requested.
-  ethernet_rx_buffer_impl(ethernet_rx_buffer_pool& pool_, unsigned id);
+  ethernet_rx_buffer_impl(ethernet_rx_buffer_pool& pool_, unsigned id_) : pool(pool_), id(id_)
+  {
+    size = pool.get_data(id).size();
+  }
 
   /// Destructor frees this buffer in the pool.
-  ~ethernet_rx_buffer_impl() override;
+  ~ethernet_rx_buffer_impl() override
+  {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((id >= 0) ? 1 : 0)) != 0) {
+#else
+    if (id >= 0) {
+#endif
+      pool.free(id);
+    }
+  }
 
   /// Copy constructor is deleted.
   ethernet_rx_buffer_impl(const ethernet_rx_buffer_impl& other) = delete;
@@ -47,19 +64,44 @@ public:
   ethernet_rx_buffer_impl& operator=(const ethernet_rx_buffer_impl& other) = delete;
 
   /// Move constructor.
-  ethernet_rx_buffer_impl(ethernet_rx_buffer_impl&& other) noexcept;
+  ethernet_rx_buffer_impl(ethernet_rx_buffer_impl&& other) noexcept :
+    pool(other.pool), id(std::exchange(other.id, -1)), size(std::exchange(other.size, 0))
+  {
+  }
 
   /// Move assignment operator.
-  ethernet_rx_buffer_impl& operator=(ethernet_rx_buffer_impl&& other) noexcept;
+  ethernet_rx_buffer_impl& operator=(ethernet_rx_buffer_impl&& other) noexcept
+  {
+    id         = other.id;
+    size       = other.size;
+    other.id   = -1;
+    other.size = 0;
+    return *this;
+  }
 
   // See interface for documentation.
-  span<const uint8_t> data() const override;
+  span<const uint8_t> data() const override
+  {
+    srsran_assert(id >= 0, "Invalid Ethernet rx buffer accessed");
+    return pool.get_data(id).first(size);
+  }
 
   /// Returns span of bytes for writing.
-  span<uint8_t> storage();
+  span<uint8_t> storage()
+  {
+    srsran_assert(id >= 0, "Invalid Ethernet rx buffer accessed");
+    return pool.get_data(id);
+  }
 
   /// Sets the actually used size.
-  void resize(unsigned used_size);
+  void resize(unsigned used_size)
+  {
+    srsran_assert(id >= 0, "Invalid Ethernet rx buffer accessed");
+    srsran_assert(used_size <= pool.get_data(id).size(),
+                  "The size of buffer can not be bigger than the allocated size of {} bytes",
+                  pool.get_data(id).size());
+    size = used_size;
+  }
 
 private:
   ethernet_rx_buffer_pool& pool;

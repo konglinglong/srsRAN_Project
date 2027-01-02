@@ -31,6 +31,8 @@
 #include "srsran/phy/lower/processors/uplink/prach/prach_processor_notifier.h"
 #include "srsran/phy/lower/processors/uplink/puxch/puxch_processor_notifier.h"
 #include "srsran/phy/lower/processors/uplink/uplink_processor_notifier.h"
+#include "srsran/phy/support/resource_grid_context.h"
+#include "srsran/phy/support/shared_resource_grid.h"
 
 namespace srsran {
 
@@ -78,10 +80,16 @@ private:
     }
 
     // See interface for documentation.
-    void on_tti_boundary(const lower_phy_timing_context& context) override;
+    void on_tti_boundary(const lower_phy_timing_context& context) override
+    {
+      timing_notifier.on_tti_boundary(context);
+    }
 
     // See interface for documentation.
-    void on_new_metrics(const lower_phy_baseband_metrics& metrics) override;
+    void on_new_metrics(const lower_phy_baseband_metrics& metrics) override
+    {
+      metric_notifier.on_new_transmit_metrics(metrics);
+    }
 
   private:
     /// Metrics notifier.
@@ -100,13 +108,22 @@ private:
     }
 
     // See interface for documentation.
-    void on_half_slot(const lower_phy_timing_context& context) override;
+    void on_half_slot(const lower_phy_timing_context& context) override
+    {
+      timing_notifier.on_ul_half_slot_boundary(context);
+    }
 
     // See interface for documentation.
-    void on_full_slot(const lower_phy_timing_context& context) override;
+    void on_full_slot(const lower_phy_timing_context& context) override
+    {
+      timing_notifier.on_ul_full_slot_boundary(context);
+    }
 
     // See interface for documentation.
-    void on_new_metrics(const lower_phy_baseband_metrics& metrics) override;
+    void on_new_metrics(const lower_phy_baseband_metrics& metrics) override
+    {
+      metric_notifier.on_new_receive_metrics(metrics);
+    }
 
   private:
     /// Metrics notifier.
@@ -122,7 +139,10 @@ private:
     explicit pdxch_adaptor(lower_phy_error_notifier& error_notifier_) : error_notifier(error_notifier_) {}
 
     // See interface for documentation.
-    void on_pdxch_request_late(const resource_grid_context& context) override;
+    void on_pdxch_request_late(const resource_grid_context& context) override
+    {
+      error_notifier.on_late_resource_grid(context);
+    }
 
   private:
     /// Error notifier.
@@ -139,13 +159,22 @@ private:
     }
 
     // See interface for documentation.
-    void on_prach_request_late(const prach_buffer_context& context) override;
+    void on_prach_request_late(const prach_buffer_context& context) override
+    {
+      error_notifier.on_prach_request_late(context);
+    }
 
     // See interface for documentation.
-    void on_prach_request_overflow(const prach_buffer_context& context) override;
+    void on_prach_request_overflow(const prach_buffer_context& context) override
+    {
+      error_notifier.on_prach_request_overflow(context);
+    }
 
     // See interface for documentation.
-    void on_rx_prach_window(shared_prach_buffer buffer, const prach_buffer_context& context) override;
+    void on_rx_prach_window(shared_prach_buffer buffer, const prach_buffer_context& context) override
+    {
+      rx_notifier.on_rx_prach_window(context, std::move(buffer));
+    }
 
   private:
     /// Receive notifier.
@@ -164,11 +193,18 @@ private:
     }
 
     // See interface for documentation.
-    void on_puxch_request_late(const resource_grid_context& context) override;
+    void on_puxch_request_late(const resource_grid_context& context) override
+    {
+      error_notifier.on_puxch_request_late(context);
+    }
 
     // See interface for documentation.
-    void
-    on_rx_symbol(const shared_resource_grid& grid, const lower_phy_rx_symbol_context& context, bool is_valid) override;
+    void on_rx_symbol(const shared_resource_grid&        grid,
+                      const lower_phy_rx_symbol_context& context,
+                      bool                               is_valid) override
+    {
+      rx_notifier.on_rx_symbol(context, grid, is_valid);
+    }
 
   private:
     /// Receive notifier.
