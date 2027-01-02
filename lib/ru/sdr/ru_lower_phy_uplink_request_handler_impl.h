@@ -23,6 +23,11 @@
 #pragma once
 
 #include "srsran/ru/ru_uplink_plane.h"
+#include "srsran/phy/lower/lower_phy_uplink_request_handler.h"
+#include "srsran/phy/support/prach_buffer_context.h"
+#include "srsran/phy/support/resource_grid_context.h"
+#include "srsran/phy/support/shared_resource_grid.h"
+#include "srsran/support/error_handling.h"
 #include <vector>
 
 namespace srsran {
@@ -40,10 +45,18 @@ public:
   }
 
   // See interface for documentation.
-  void handle_prach_occasion(const prach_buffer_context& context, shared_prach_buffer buffer) override;
+  void handle_prach_occasion(const prach_buffer_context& context, shared_prach_buffer buffer) override
+  {
+    srsran_assert(context.sector < handlers.size(), "Invalid sector {}", context.sector);
+    handlers[context.sector]->request_prach_window(context, std::move(buffer));
+  }
 
   // See interface for documentation.
-  void handle_new_uplink_slot(const resource_grid_context& context, const shared_resource_grid& grid) override;
+  void handle_new_uplink_slot(const resource_grid_context& context, const shared_resource_grid& grid) override
+  {
+    srsran_assert(context.sector < handlers.size(), "Invalid sector {}", context.sector);
+    handlers[context.sector]->request_uplink_slot(context, grid);
+  }
 
 private:
   std::vector<lower_phy_uplink_request_handler*> handlers;

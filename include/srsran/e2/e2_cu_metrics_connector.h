@@ -25,6 +25,9 @@
 #include "srsran/adt/span.h"
 #include "srsran/e2/e2_cu.h"
 #include "srsran/pdcp/pdcp_metrics.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include <deque>
 
 namespace srsran {
@@ -35,13 +38,25 @@ constexpr unsigned MAX_UE_METRICS = 10;
 class e2_cu_metrics_connector : public e2_cu_metrics_notifier, public e2_cu_metrics_interface
 {
 public:
-  e2_cu_metrics_connector();
+  e2_cu_metrics_connector() = default;
 
   ~e2_cu_metrics_connector() = default;
 
-  void report_metrics(const pdcp_metrics_container& metrics) override;
+  void report_metrics(const pdcp_metrics_container& metrics) override
+  {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((e2_meas_provider) ? 1 : 0)) != 0) {
+#else
+    if (e2_meas_provider) {
+#endif
+      e2_meas_provider->report_metrics(metrics);
+    }
+  }
 
-  void connect_e2_cu_meas_provider(std::unique_ptr<e2_cu_metrics_notifier> meas_provider) override;
+  void connect_e2_cu_meas_provider(std::unique_ptr<e2_cu_metrics_notifier> meas_provider) override
+  {
+    e2_meas_provider = std::move(meas_provider);
+  }
 
 private:
   std::unique_ptr<e2_cu_metrics_notifier> e2_meas_provider;

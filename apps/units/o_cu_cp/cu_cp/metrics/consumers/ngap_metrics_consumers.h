@@ -25,6 +25,10 @@
 #include "srsran/cu_cp/mobility_management_metrics.h"
 #include "srsran/ngap/ngap_metrics.h"
 #include "srsran/srslog/log_channel.h"
+#include "srsran/support/format/fmt_to_c_str.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include <optional>
 
 namespace srsran {
@@ -39,7 +43,20 @@ public:
   }
 
   /// Handle NGAP metrics.
-  void handle_metric(const std::vector<ngap_info>& report, const mobility_management_metrics& mobility_metrics);
+  void handle_metric(const std::vector<ngap_info>& report, const mobility_management_metrics& mobility_metrics)
+  {
+#ifdef SRSRAN_USE_ZIG_APPS
+    if (srsran_apps_zig_p5_bool_identity(static_cast<double>((report.empty()) ? 1 : 0)) != 0) {
+#else
+    if (report.empty()) {
+#endif
+      return;
+    }
+    fmt::memory_buffer buffer;
+    fmt::format_to(std::back_inserter(buffer), "CU-CP NGAP metrics: {}", format_ngap_metrics(report, mobility_metrics));
+    log_chan("{}", to_c_str(buffer));
+    buffer.clear();
+  }
 
 private:
   srslog::log_channel& log_chan;

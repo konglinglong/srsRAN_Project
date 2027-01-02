@@ -24,6 +24,10 @@
 
 #include "srsran/cu_cp/cu_cp_metrics_notifier.h"
 #include "srsran/srslog/log_channel.h"
+#include "srsran/support/format/fmt_to_c_str.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 
 namespace srsran {
 
@@ -38,7 +42,20 @@ public:
 
   /// Handle RRC metrics.
   void handle_metric(const std::vector<cu_cp_metrics_report::du_info>& report,
-                     const mobility_management_metrics&                mobility_metrics);
+                     const mobility_management_metrics&                mobility_metrics)
+  {
+#ifdef SRSRAN_USE_ZIG_APPS
+    if (srsran_apps_zig_p5_bool_identity(static_cast<double>((report.empty()) ? 1 : 0)) != 0) {
+#else
+    if (report.empty()) {
+#endif
+      return;
+    }
+    fmt::memory_buffer buffer;
+    fmt::format_to(std::back_inserter(buffer), "CU-CP RRC metrics: {}", format_rrc_metrics(report, mobility_metrics));
+    log_chan("{}", to_c_str(buffer));
+    buffer.clear();
+  }
 
 private:
   srslog::log_channel& log_chan;

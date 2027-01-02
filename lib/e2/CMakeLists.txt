@@ -17,7 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         procedures/e2_setup_procedure.cpp
         procedures/e2_subscription_setup_procedure.cpp
@@ -32,8 +31,6 @@ set(SOURCES
         common/e2_impl.cpp
         common/e2_entity.cpp
         common/e2_subscription_manager_impl.cpp
-        common/e2_du_metrics_connector.cpp
-        common/e2_cu_metrics_connector.cpp
         e2sm/e2sm_ccc/e2sm_ccc_asn1_packer.cpp
         e2sm/e2sm_ccc/e2sm_ccc_impl.cpp
         e2sm/e2sm_ccc/e2sm_ccc_control_service_impl.cpp
@@ -52,12 +49,9 @@ set(SOURCES
         e2sm/e2sm_kpm/e2sm_kpm_cu_meas_provider_impl.cpp
         gateways/e2_network_client_factory.cpp
 )
-
 add_library(srsran_e2 STATIC ${SOURCES})
 target_link_libraries(srsran_e2 e2ap_asn1 srsran_support)
-
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
-
 if (ENABLE_ZIG_PROTO)
     target_compile_definitions(srsran_e2 PRIVATE SRSRAN_USE_ZIG_PROTO SRSRAN_ASN1_ZIG_BRIDGE)
     target_link_libraries(srsran_e2 srsran_proto_zig)

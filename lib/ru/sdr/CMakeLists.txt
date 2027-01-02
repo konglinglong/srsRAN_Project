@@ -25,7 +25,6 @@ set(SOURCES
         lower_phy/lower_phy_sector.cpp
         ru_controller_sdr_impl.cpp
         ru_factory_sdr_impl.cpp
-        ru_lower_phy_uplink_request_handler_impl.cpp
         ru_metrics_collector_sdr_impl.cpp
         ru_radio_metrics_collector.cpp
         ru_sdr_executor_mapper.cpp

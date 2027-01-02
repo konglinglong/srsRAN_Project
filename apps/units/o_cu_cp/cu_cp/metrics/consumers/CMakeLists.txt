@@ -17,11 +17,5 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
-set(SOURCES
-        ngap_metrics_consumers.cpp
-        rrc_metrics_consumers.cpp
-)
-
-add_library(srsran_cu_cp_unit_metrics_consumers STATIC ${SOURCES})
-target_include_directories(srsran_cu_cp_unit_metrics_consumers PRIVATE ${CMAKE_SOURCE_DIR})
+add_library(srsran_cu_cp_unit_metrics_consumers INTERFACE)
+target_include_directories(srsran_cu_cp_unit_metrics_consumers INTERFACE ${CMAKE_SOURCE_DIR})
