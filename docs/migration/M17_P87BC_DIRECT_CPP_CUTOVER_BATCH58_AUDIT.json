@@ -1,0 +1,95 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "cu_test_mode_f1_removal_release_mac_dl_and_cucp_controller_inline_in_headers": true,
+    "direct_cpp_objects_reduced_by_6_to_754": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87bc_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 165,
+    "combos": 65,
+    "removed_cpp": [
+      "lib/cu_up/routines/cu_up_test_mode_routines.cpp",
+      "lib/f1ap/cu_cp/procedures/f1_removal_procedure.cpp",
+      "lib/f1ap/cu_cp/procedures/ue_context_release_procedure.cpp",
+      "lib/mac/mac_dl/mac_dl_processor.cpp",
+      "lib/mac/mac_dl/mac_dl_ue_repository.cpp",
+      "lib/cu_cp/cu_cp_controller/cu_cp_controller.cpp"
+    ],
+    "target_sources": 760,
+    "unique_direct_cpp_objects": 754
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "31d1df70f596abb28d875f1d5ad8b36cb0af7ec61a188629aa3f9f8ce979b21c",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 53.3 Mbps; crc=OK 12255 / KO 0"
+  },
+  "files": {
+    "lib/cu_cp/CMakeLists.txt": {
+      "lines": 79,
+      "sha256": "624fbc67eb1e2fcd3d3622e1be8a4509980806e44f20adfe4671ac54c12830ba"
+    },
+    "lib/cu_cp/cu_cp_controller/cu_cp_controller.h": {
+      "lines": 146,
+      "sha256": "7b658311428585a6b62c9bfcc37834824d52fcde7266e10b0e63e5066b26bc3f"
+    },
+    "lib/cu_up/CMakeLists.txt": {
+      "lines": 53,
+      "sha256": "f8d19fbfc5c4edca74d04afa8b24b6bd7974a2cb22c49cb59808c7b542c659fb"
+    },
+    "lib/cu_up/routines/cu_up_test_mode_routines.h": {
+      "lines": 158,
+      "sha256": "2dc8c76f9deac1686847af201f4c75f714e23ff02fe614999f43ede156b2d880"
+    },
+    "lib/f1ap/cu_cp/CMakeLists.txt": {
+      "lines": 33,
+      "sha256": "120ecc2de549426f8e0c8f7729e548b85ef30dbfc2c1ae46a594777f00c0b6bf"
+    },
+    "lib/f1ap/cu_cp/procedures/f1_removal_procedure.h": {
+      "lines": 126,
+      "sha256": "3516a5d0306e201d70a920451d4c76d8201d9c1fc996ab3485023e035dd84d00"
+    },
+    "lib/f1ap/cu_cp/procedures/ue_context_release_procedure.h": {
+      "lines": 147,
+      "sha256": "c505522bb3afe97ed363483b8b03ddde4ce7d3e0323624711e8d16f134c09cfc"
+    },
+    "lib/mac/CMakeLists.txt": {
+      "lines": 60,
+      "sha256": "ddb5a7e0b3bc2c45de0fd5aaf1c6f2a983da25599f86079fa878b47199062a0f"
+    },
+    "lib/mac/mac_dl/mac_dl_processor.h": {
+      "lines": 156,
+      "sha256": "90b0173ca0efe74a5c2b3f7518b757744799da292cf589448b70777acd1f02c4"
+    },
+    "lib/mac/mac_dl/mac_dl_ue_repository.h": {
+      "lines": 218,
+      "sha256": "a46176d06f2db33ef0b0f1593fc94c4b8a73830626581c807ea93dde284b46d9"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 991,
+      "sha256": "82317091126ae88e0bd4436205933d3dc05d857aa52bb8d3422670253879efd3"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87BC",
+  "schema_version": 1,
+  "scope": "M17 P87BC direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

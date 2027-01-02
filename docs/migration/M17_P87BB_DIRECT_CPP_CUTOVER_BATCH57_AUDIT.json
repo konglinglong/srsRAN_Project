@@ -22,8 +22,8 @@
       "lib/cu_cp/routines/ue_context_release_routine.cpp",
       "lib/du/du_high/du_manager/procedures/ue_deletion_procedure.cpp"
     ],
-    "target_sources": 766,
-    "unique_direct_cpp_objects": 760
+    "target_sources": 760,
+    "unique_direct_cpp_objects": 754
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -40,16 +40,16 @@
   },
   "files": {
     "lib/cu_cp/CMakeLists.txt": {
-      "lines": 80,
-      "sha256": "490b4e01c93a264ddc74d4c328f82040bee890542074fcb4dc652cc03e54b495"
+      "lines": 79,
+      "sha256": "624fbc67eb1e2fcd3d3622e1be8a4509980806e44f20adfe4671ac54c12830ba"
     },
     "lib/cu_cp/routines/ue_context_release_routine.h": {
       "lines": 135,
       "sha256": "0e57600406cda72e6c70a019189024641b606cac6725618ca3c5ea0846396d58"
     },
     "lib/cu_up/CMakeLists.txt": {
-      "lines": 54,
-      "sha256": "bf74478c7b5477fe20d5469bcca5dcde405ffef443a2e9247ece0cca053a078f"
+      "lines": 53,
+      "sha256": "f8d19fbfc5c4edca74d04afa8b24b6bd7974a2cb22c49cb59808c7b542c659fb"
     },
     "lib/cu_up/routines/cu_up_setup_routine.h": {
       "lines": 116,
@@ -72,8 +72,8 @@
       "sha256": "d634e526e76ef36672ca2ff17a7e35e22aaf0fe80448b929b1168fd1fc0b6c57"
     },
     "lib/mac/CMakeLists.txt": {
-      "lines": 62,
-      "sha256": "d41a04e82374438f0ee71f2ee43e45dd7565956194e7c2f08efa13a44bfd38d9"
+      "lines": 60,
+      "sha256": "ddb5a7e0b3bc2c45de0fd5aaf1c6f2a983da25599f86079fa878b47199062a0f"
     },
     "lib/mac/mac_dl/paging_pdu_assembler.h": {
       "lines": 137,
@@ -88,8 +88,8 @@
       "sha256": "e1b0153f03eedb332f07d7ae1ee55f3ec472d12661cd853d1c0df227794f15b2"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 997,
-      "sha256": "d0ee657a2691fbb3f6160d5b813fd2b9ef38bfe092e52438d5b317532c19f97f"
+      "lines": 991,
+      "sha256": "82317091126ae88e0bd4436205933d3dc05d857aa52bb8d3422670253879efd3"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

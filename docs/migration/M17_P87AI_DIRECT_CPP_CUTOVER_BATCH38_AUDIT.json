@@ -22,8 +22,8 @@
       "lib/ngap/procedures/ngap_dl_nas_message_transfer_procedure.cpp",
       "lib/e2/procedures/e2_connection_update_procedure.cpp"
     ],
-    "target_sources": 766,
-    "unique_direct_cpp_objects": 760
+    "target_sources": 760,
+    "unique_direct_cpp_objects": 754
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -40,8 +40,8 @@
   },
   "files": {
     "lib/cu_cp/CMakeLists.txt": {
-      "lines": 80,
-      "sha256": "490b4e01c93a264ddc74d4c328f82040bee890542074fcb4dc652cc03e54b495"
+      "lines": 79,
+      "sha256": "624fbc67eb1e2fcd3d3622e1be8a4509980806e44f20adfe4671ac54c12830ba"
     },
     "lib/cu_cp/routines/amf_connection_loss_routine.h": {
       "lines": 88,
@@ -72,8 +72,8 @@
       "sha256": "548d2543b25bcff6445574c702472877dfcfc06bf327a5391ff1cf0238b068d2"
     },
     "lib/f1ap/cu_cp/CMakeLists.txt": {
-      "lines": 35,
-      "sha256": "37c05f57b9f3fc800992d235326b5fd20803274d015d4c1eb4c5e6a39bdf2a05"
+      "lines": 33,
+      "sha256": "120ecc2de549426f8e0c8f7729e548b85ef30dbfc2c1ae46a594777f00c0b6bf"
     },
     "lib/f1ap/cu_cp/procedures/f1ap_stop_procedure.h": {
       "lines": 90,
@@ -88,8 +88,8 @@
       "sha256": "adb4ef9b5b178844bb9892eef3d2c2b8328ef4fc3a58d6635871396d0a03b100"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 997,
-      "sha256": "d0ee657a2691fbb3f6160d5b813fd2b9ef38bfe092e52438d5b317532c19f97f"
+      "lines": 991,
+      "sha256": "82317091126ae88e0bd4436205933d3dc05d857aa52bb8d3422670253879efd3"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

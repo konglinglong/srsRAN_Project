@@ -22,8 +22,8 @@
       "lib/scheduler/support/pusch/pusch_dmrs_symbol_mask.cpp",
       "lib/scheduler/cell/scheduler_prb.cpp"
     ],
-    "target_sources": 766,
-    "unique_direct_cpp_objects": 760
+    "target_sources": 760,
+    "unique_direct_cpp_objects": 754
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -48,8 +48,8 @@
       "sha256": "5a55cdebcf3512df9872c05fa224f8f3fff8a881fa7127aae8aa9e4f828cb4ed"
     },
     "lib/mac/CMakeLists.txt": {
-      "lines": 62,
-      "sha256": "d41a04e82374438f0ee71f2ee43e45dd7565956194e7c2f08efa13a44bfd38d9"
+      "lines": 60,
+      "sha256": "ddb5a7e0b3bc2c45de0fd5aaf1c6f2a983da25599f86079fa878b47199062a0f"
     },
     "lib/mac/mac_sched/positioning_handler.h": {
       "lines": 93,
@@ -84,8 +84,8 @@
       "sha256": "3768d0ce11131a37ec84eb1e05debb888eac8d19c42f83da4d2bc330b52a7184"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 997,
-      "sha256": "d0ee657a2691fbb3f6160d5b813fd2b9ef38bfe092e52438d5b317532c19f97f"
+      "lines": 991,
+      "sha256": "82317091126ae88e0bd4436205933d3dc05d857aa52bb8d3422670253879efd3"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

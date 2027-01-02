@@ -23,8 +23,8 @@
       "lib/phy/upper/metrics/upper_phy_ldpc_metrics_collector.cpp",
       "lib/ru/sdr/lower_phy/lower_phy_sector_timing_handler.cpp"
     ],
-    "target_sources": 766,
-    "unique_direct_cpp_objects": 760
+    "target_sources": 760,
+    "unique_direct_cpp_objects": 754
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -85,8 +85,8 @@
       "sha256": "7a84bf7a9087e4629a9d08d919a3b8d3bb86ab104e21a54b24ea51189c4de15c"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 997,
-      "sha256": "d0ee657a2691fbb3f6160d5b813fd2b9ef38bfe092e52438d5b317532c19f97f"
+      "lines": 991,
+      "sha256": "82317091126ae88e0bd4436205933d3dc05d857aa52bb8d3422670253879efd3"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

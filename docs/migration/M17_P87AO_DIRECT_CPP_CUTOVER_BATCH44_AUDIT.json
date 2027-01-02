@@ -22,8 +22,8 @@
       "lib/cu_cp/mobility_manager/metrics/mobility_manager_metrics_aggregator.cpp",
       "lib/mac/mac_dl/ssb_assembler.cpp"
     ],
-    "target_sources": 766,
-    "unique_direct_cpp_objects": 760
+    "target_sources": 760,
+    "unique_direct_cpp_objects": 754
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -40,8 +40,8 @@
   },
   "files": {
     "lib/cu_cp/CMakeLists.txt": {
-      "lines": 80,
-      "sha256": "490b4e01c93a264ddc74d4c328f82040bee890542074fcb4dc652cc03e54b495"
+      "lines": 79,
+      "sha256": "624fbc67eb1e2fcd3d3622e1be8a4509980806e44f20adfe4671ac54c12830ba"
     },
     "lib/cu_cp/cu_up_processor/cu_up_processor_factory.h": {
       "lines": 46,
@@ -60,16 +60,16 @@
       "sha256": "fe2d5801ed893cf59fb24df8a8b21b9430cc1827598ec2c9056a2675018e83b5"
     },
     "lib/cu_up/CMakeLists.txt": {
-      "lines": 54,
-      "sha256": "bf74478c7b5477fe20d5469bcca5dcde405ffef443a2e9247ece0cca053a078f"
+      "lines": 53,
+      "sha256": "f8d19fbfc5c4edca74d04afa8b24b6bd7974a2cb22c49cb59808c7b542c659fb"
     },
     "lib/cu_up/o_cu_up_impl.h": {
       "lines": 88,
       "sha256": "3fc6905981130d888b9545156531765770e4ddb6d25c42d72005449cb1e54508"
     },
     "lib/mac/CMakeLists.txt": {
-      "lines": 62,
-      "sha256": "d41a04e82374438f0ee71f2ee43e45dd7565956194e7c2f08efa13a44bfd38d9"
+      "lines": 60,
+      "sha256": "ddb5a7e0b3bc2c45de0fd5aaf1c6f2a983da25599f86079fa878b47199062a0f"
     },
     "lib/mac/mac_dl/ssb_assembler.h": {
       "lines": 99,
@@ -84,8 +84,8 @@
       "sha256": "bebb7ef0c0855dc98cd11e981528803c08e23cb80504502fcaca4005c5d7f1c9"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 997,
-      "sha256": "d0ee657a2691fbb3f6160d5b813fd2b9ef38bfe092e52438d5b317532c19f97f"
+      "lines": 991,
+      "sha256": "82317091126ae88e0bd4436205933d3dc05d857aa52bb8d3422670253879efd3"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

@@ -97,23 +97,23 @@
     },
     "docs/migration/M17_P73_NON_CAUSE_SCHEMA_PILOT_AUDIT.json": {
       "lines": 103,
-      "sha256": "36d37c76dd9c9233f5d18b25dac13735a9eb51a108fea429cfee233414554a5d"
+      "sha256": "bb22554b146170026ca5dd08091124a9665779d342128497ab57d9c9c9cb2965"
     },
     "docs/migration/M17_P74_FIXED_OCTET_BITSTRING_PILOT_AUDIT.json": {
       "lines": 105,
-      "sha256": "516ed65efa9d6056606d80fd433fd04056e0f40fae1000c79d61564734c8f6d8"
+      "sha256": "058ca00c3ae20c9c495703f376d150ddeec6bd3ad58a7a0a993a298bda99f772"
     },
     "docs/migration/M17_P75_NESTED_SCHEMA_COVERAGE_AUDIT.json": {
       "lines": 111,
-      "sha256": "0b36a28ba33eeb8716ac5cc9553d1ce780c45e466d40b7520e3497402c63691e"
+      "sha256": "4fe441901794164233a4c47161182e1ef71cb237971f99fc087f8093bd6c123c"
     },
     "docs/migration/M17_P76_GENERATED_CPP_ADAPTER_AUDIT.json": {
       "lines": 130,
-      "sha256": "cc5756f3206599fdbf5ddd6fd79b4134d0c36c1f7314257979e878eb2eda8aef"
+      "sha256": "835132721ab389ff4dd5dab9bfa54279daddb1d39a1dd07db55336b6f778e663"
     },
     "docs/migration/M17_P77_SCHEMA_CODEC_PERF_ABI_AUDIT.json": {
       "lines": 245,
-      "sha256": "b2392b414815d6fd7d8fb4f45736c64c1e9d0ff7089c760429cbd3c6955dc0c9"
+      "sha256": "6e919cd8d0367c685e4398d28af5f9ba21faa077125e677e19c29dc8aa754202"
     },
     "docs/migration/M18_SCHEMA_CODEC_COVERAGE.md": {
       "lines": 14,
@@ -148,8 +148,8 @@
       "sha256": "5dc6be0f174052e4246c765dd9107d47eff51a6fc769ecef77cb633586370fc7"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 997,
-      "sha256": "d0ee657a2691fbb3f6160d5b813fd2b9ef38bfe092e52438d5b317532c19f97f"
+      "lines": 991,
+      "sha256": "82317091126ae88e0bd4436205933d3dc05d857aa52bb8d3422670253879efd3"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
