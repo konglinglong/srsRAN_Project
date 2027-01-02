@@ -610,8 +610,10 @@ def main() -> int:
     except ValueError:
         label = str(args.spec)
     content = generate(spec, label)
+    is_default_spec = args.spec.resolve() == DEFAULT_SPEC.resolve()
+    emit_cpp = args.cpp_output is not None or is_default_spec or args.cpp_check
     cpp_output = args.cpp_output if args.cpp_output is not None else DEFAULT_CPP_OUTPUT
-    cpp_content = generate_cpp_adapters(spec, label)
+    cpp_content = generate_cpp_adapters(spec, label) if emit_cpp else ""
 
     if args.check or args.cpp_check:
         drift = False
@@ -621,7 +623,7 @@ def main() -> int:
             else:
                 print(f"schema codec generated file drift: {args.output}", file=sys.stderr)
                 drift = True
-        if args.check or args.cpp_check:
+        if emit_cpp:
             if cpp_output.exists() and cpp_output.read_text() == cpp_content:
                 print(f"schema cpp adapters up to date: {cpp_output}")
             else:
@@ -632,9 +634,10 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(content)
     print(f"wrote {args.output}: {len(spec.get('schemas', []))} schema(s)")
-    cpp_output.parent.mkdir(parents=True, exist_ok=True)
-    cpp_output.write_text(cpp_content)
-    print(f"wrote {cpp_output}: {len(spec.get('schemas', []))} schema(s)")
+    if emit_cpp:
+        cpp_output.parent.mkdir(parents=True, exist_ok=True)
+        cpp_output.write_text(cpp_content)
+        print(f"wrote {cpp_output}: {len(spec.get('schemas', []))} schema(s)")
     return 0
 
 
