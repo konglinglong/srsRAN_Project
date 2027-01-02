@@ -10,6 +10,8 @@
 #include "srsran/asn1/asn1_utils.h"
 #include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/zig/proto.h"
+#include <cmath>
+#include <cstring>
 #include <limits>
 #include <string>
 #include <type_traits>
@@ -453,6 +455,161 @@ struct zig_codec_bridge {
       }
       c = static_cast<char>(v);
     }
+    return SRSASN_SUCCESS;
+  }
+
+  static uint32_t trailing_zeros32(uint32_t v)
+  {
+    uint32_t c = 0;
+    while (c < 32U and (v & 1U) == 0U) {
+      v >>= 1;
+      ++c;
+    }
+    return c;
+  }
+
+  static uint32_t leading_zeros32(uint32_t v)
+  {
+    uint32_t c = 0;
+    while (c < 32U and (v & 0x80000000U) == 0U) {
+      v <<= 1;
+      ++c;
+    }
+    return c;
+  }
+
+  static SRSASN_CODE pack_real(bit_ref& self, float n, bool aligned)
+  {
+    if (aligned) {
+      self.offset = 0;
+    }
+    if (std::isinf(n)) {
+      auto rc = pack_length(self, 1, aligned);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+      return pack_bits(self, n > 0 ? 0x40U : 0x41U, 8);
+    }
+    if (std::isnan(n)) {
+      auto rc = pack_length(self, 1, aligned);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+      return pack_bits(self, 0x42U, 8);
+    }
+    if (n == 0.0f) {
+      return pack_length(self, 0, aligned);
+    }
+    uint32_t bits = 0;
+    std::memcpy(&bits, &n, sizeof(bits));
+    const bool     sign     = ((bits >> 31U) & 1U) != 0;
+    const int      exponent = static_cast<int>((bits >> 23U) & 0xffU);
+    uint32_t       mantissa = (bits & 0x7fffffU) | 0x800000U;
+    uint8_t        info     = 0x80;
+    if (sign) {
+      info |= 0x40;
+    }
+    const uint32_t tz          = trailing_zeros32(mantissa);
+    mantissa >>= tz;
+    const uint8_t inv_tz      = static_cast<uint8_t>(23U - tz);
+    const int     asn_exp_s   = exponent - (127 + static_cast<int>(inv_tz));
+    const uint8_t asn1_exp    = static_cast<uint8_t>(asn_exp_s & 0xff);
+    const uint8_t mant_bitlen = static_cast<uint8_t>(24U - tz);
+    const uint8_t mant_octlen = static_cast<uint8_t>((mant_bitlen + 7U) / 8U);
+    const uint32_t len        = static_cast<uint32_t>(mant_octlen) + 2U;
+    auto           rc         = pack_length(self, len, aligned);
+    if (rc != SRSASN_SUCCESS) {
+      return rc;
+    }
+    rc = pack_bits(self, info, 8);
+    if (rc != SRSASN_SUCCESS) {
+      return rc;
+    }
+    rc = pack_bits(self, asn1_exp, 8);
+    if (rc != SRSASN_SUCCESS) {
+      return rc;
+    }
+    for (int i = static_cast<int>(mant_octlen) - 1; i >= 0; --i) {
+      rc = pack_bits(self, (mantissa >> (i * 8)) & 0xffU, 8);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+    }
+    return SRSASN_SUCCESS;
+  }
+
+  static SRSASN_CODE unpack_real(float& n, cbit_ref& self, bool aligned)
+  {
+    if (aligned) {
+      auto rc = self.align_bytes();
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+    }
+    uint32_t len = 0;
+    auto     rc  = unpack_length(len, self, aligned);
+    if (rc != SRSASN_SUCCESS) {
+      return rc;
+    }
+    if (len == 0) {
+      n = 0.0f;
+      return SRSASN_SUCCESS;
+    }
+    if (len == 2U) {
+      return SRSASN_ERROR_DECODE_FAIL;
+    }
+    uint8_t buf[16] = {};
+    if (len > sizeof(buf)) {
+      return SRSASN_ERROR_DECODE_FAIL;
+    }
+    for (uint32_t i = 0; i < len; ++i) {
+      uint64_t v = 0;
+      rc         = unpack_bits(self, v, 8);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+      buf[i] = static_cast<uint8_t>(v);
+    }
+    const uint8_t info = buf[0];
+    if (info == 0x40) {
+      n = std::numeric_limits<float>::infinity();
+      return SRSASN_SUCCESS;
+    }
+    if (info == 0x41) {
+      n = -std::numeric_limits<float>::infinity();
+      return SRSASN_SUCCESS;
+    }
+    if (info == 0x42) {
+      n = std::numeric_limits<float>::quiet_NaN();
+      return SRSASN_SUCCESS;
+    }
+    const uint8_t exponent_length = static_cast<uint8_t>((info & 0x3U) + 1U);
+    if (exponent_length != 1U) {
+      return SRSASN_ERROR_DECODE_FAIL;
+    }
+    if (len < 2U + exponent_length) {
+      return SRSASN_ERROR_DECODE_FAIL;
+    }
+    const uint8_t mantissa_length = static_cast<uint8_t>(len - exponent_length - 1U);
+    if (mantissa_length > 3U) {
+      return SRSASN_ERROR_DECODE_FAIL;
+    }
+    const bool     sign      = ((info >> 6U) & 1U) != 0;
+    const int8_t   asn1_exp  = static_cast<int8_t>(buf[1]);
+    uint32_t       mantissa  = 0;
+    for (uint32_t i = 2; i < len; ++i) {
+      mantissa = (mantissa << 8U) | buf[i];
+    }
+    const uint32_t lz          = leading_zeros32(mantissa);
+    const uint8_t  leading     = static_cast<uint8_t>(lz - 8U);
+    mantissa <<= leading;
+    int32_t  ieee_exponent = static_cast<int32_t>(asn1_exp) + 127;
+    uint32_t ieee_mantissa = mantissa & 0x7fffffU;
+    if (ieee_mantissa != 0) {
+      ieee_exponent += (23 - static_cast<int32_t>(leading));
+    }
+    const uint32_t ieee_bits = (sign ? 0x80000000U : 0U) | (static_cast<uint32_t>(ieee_exponent) << 23U) | ieee_mantissa;
+    std::memcpy(&n, &ieee_bits, sizeof(n));
     return SRSASN_SUCCESS;
   }
 };
@@ -947,6 +1104,30 @@ extern "C" asn1::SRSASN_CODE wrap_string_unpack(std::string& s, asn1::cbit_ref* 
     return real_string_unpack(s, self, lb, ub, alb, aub, ext, aligned);
   }
   return asn1::zig_codec_bridge::unpack_string(s, *self, lb, ub, alb, aub, ext, aligned);
+}
+
+extern "C" asn1::SRSASN_CODE real_unconstrained_real_pack(asn1::bit_ref*, float, bool)
+    asm("__real__ZN4asn123pack_unconstrained_realERNS_7bit_refEfb");
+extern "C" asn1::SRSASN_CODE wrap_unconstrained_real_pack(asn1::bit_ref* self, float n, bool aligned)
+    asm("__wrap__ZN4asn123pack_unconstrained_realERNS_7bit_refEfb");
+extern "C" asn1::SRSASN_CODE wrap_unconstrained_real_pack(asn1::bit_ref* self, float n, bool aligned)
+{
+  if (not asn1::zig_codec_bridge::active()) {
+    return real_unconstrained_real_pack(self, n, aligned);
+  }
+  return asn1::zig_codec_bridge::pack_real(*self, n, aligned);
+}
+
+extern "C" asn1::SRSASN_CODE real_unconstrained_real_unpack(float&, asn1::cbit_ref*, bool)
+    asm("__real__ZN4asn125unpack_unconstrained_realERfRNS_8cbit_refEb");
+extern "C" asn1::SRSASN_CODE wrap_unconstrained_real_unpack(float& n, asn1::cbit_ref* self, bool aligned)
+    asm("__wrap__ZN4asn125unpack_unconstrained_realERfRNS_8cbit_refEb");
+extern "C" asn1::SRSASN_CODE wrap_unconstrained_real_unpack(float& n, asn1::cbit_ref* self, bool aligned)
+{
+  if (not asn1::zig_codec_bridge::active()) {
+    return real_unconstrained_real_unpack(n, self, aligned);
+  }
+  return asn1::zig_codec_bridge::unpack_real(n, *self, aligned);
 }
 
 #undef SRSRAN_DEFINE_WRAP_PACK

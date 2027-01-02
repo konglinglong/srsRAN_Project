@@ -12,6 +12,9 @@
 #include "srsran/asn1/e1ap/e1ap.h"
 #include "srsran/asn1/rrc_nr/rrc_nr.h"
 #include <array>
+#include <cmath>
+#include <cstring>
+#include <limits>
 #include <optional>
 #include <vector>
 #include <gtest/gtest.h>
@@ -672,6 +675,62 @@ TEST(asn1_zig_codec_conformance_test, string_utils_wrapped_backend_matches_fallb
   check("hello", 32, 126, 1, 16, false, false);
   check("XYZ", 32, 126, 3, 3, false, false, 3);
   check("abcdef", 0, 255, 1, 8, true, false);
+}
+
+TEST(asn1_zig_codec_conformance_test, real_primitive_wrapped_backend_matches_fallback)
+{
+  auto vec = [](const srsran::byte_buffer& b) { return std::vector<uint8_t>(b.begin(), b.end()); };
+  auto check = [&](float v, bool aligned) {
+    auto encode = [&](bool use_zig) {
+      std::optional<zig_codec_scope> scope;
+      if (use_zig) {
+        scope.emplace();
+      }
+      srsran::byte_buffer buf;
+      bit_ref             bref(buf);
+      EXPECT_EQ(pack_unconstrained_real(bref, v, aligned), SRSASN_SUCCESS);
+      return vec(buf);
+    };
+    const auto cpp_bytes    = encode(false);
+    const auto calls_before = zig_codec_backend_calls();
+    const auto zig_bytes    = encode(true);
+    EXPECT_GT(zig_codec_backend_calls(), calls_before);
+    EXPECT_EQ(cpp_bytes, zig_bytes);
+
+    auto decode = [&](const std::vector<uint8_t>& bytes, bool use_zig) {
+      std::optional<zig_codec_scope> scope;
+      if (use_zig) {
+        scope.emplace();
+      }
+      auto     buf = srsran::byte_buffer::create(bytes).value();
+      cbit_ref bref{buf};
+      float    out = 0.0f;
+      EXPECT_EQ(unpack_unconstrained_real(out, bref, aligned), SRSASN_SUCCESS);
+      return out;
+    };
+    const float cpp_out = decode(cpp_bytes, false);
+    const float zig_out = decode(cpp_bytes, true);
+    if (std::isnan(v)) {
+      EXPECT_TRUE(std::isnan(cpp_out));
+      EXPECT_TRUE(std::isnan(zig_out));
+    } else {
+      uint32_t b1 = 0, b2 = 0, b3 = 0;
+      std::memcpy(&b1, &v, 4);
+      std::memcpy(&b2, &cpp_out, 4);
+      std::memcpy(&b3, &zig_out, 4);
+      EXPECT_EQ(b1, b2);
+      EXPECT_EQ(b1, b3);
+    }
+  };
+  check(0.0f, false);
+  check(0.0f, true);
+  check(1.0f, false);
+  check(-1.0f, true);
+  check(3.1415927f, false);
+  check(123.456f, true);
+  check(std::numeric_limits<float>::infinity(), false);
+  check(-std::numeric_limits<float>::infinity(), true);
+  check(std::numeric_limits<float>::quiet_NaN(), false);
 }
 
 TEST(asn1_zig_codec_conformance_test, length_determinant_matches_existing)
