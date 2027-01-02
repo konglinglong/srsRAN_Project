@@ -195,3 +195,41 @@ pub export fn srsran_proto_zig_asn1_schema_f1ap_cause_unpack(
     out_value.* = value;
     return 0;
 }
+
+pub export fn srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack(
+    out_opt: ?[*]u8,
+    cap: u32,
+    ext: u32,
+    value_0: i64,
+    out_len_opt: ?*u32,
+) callconv(.c) c_int {
+    const out = out_opt orelse return -1;
+    const out_len = out_len_opt orelse return -1;
+    var state = BitWriter{ .data = out, .cap = cap, .len = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, if (ext != 0) 1 else 0, 1) != 0) return -1;
+    if (value_0 < (0) or value_0 > (63)) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, @intCast(value_0 - (0)), 0, 63, 1) != 0) return -1;
+    out_len.* = state.len;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_unpack(
+    in_opt: ?[*]const u8,
+    len: u32,
+    ext_opt: ?*u32,
+    value_0_opt: ?*i64,
+) callconv(.c) c_int {
+    const in = in_opt orelse return -1;
+    var state = BitReader{ .data = in, .len = len, .pos = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    var ext: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &ext, 1) != 0) return -1;
+    const ext_out = ext_opt orelse return -1;
+    ext_out.* = @intCast(ext);
+    const value_0_out = value_0_opt orelse return -1;
+    var delta_0: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, 63, 1, &delta_0) != 0) return -1;
+    value_0_out.* = (0) + @as(i64, @intCast(delta_0));
+    return 0;
+}

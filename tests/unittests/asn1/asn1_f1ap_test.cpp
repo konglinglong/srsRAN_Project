@@ -24,6 +24,7 @@
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/asn1/f1ap/f1ap.h"
 #include "srsran/asn1/f1ap/f1ap_cause_schema_bridge.h"
+#include "srsran/asn1/f1ap/f1ap_pos_srs_info_schema_bridge.h"
 #include "srsran/asn1/f1ap/f1ap_pdu_contents.h"
 #include "srsran/pcap/dlt_pcap.h"
 #include "srsran/support/test_utils.h"
@@ -450,5 +451,45 @@ TEST(asn1_f1ap_schema_codec_pilot_test, f1ap_cause_wrapper_preserves_choice_exte
     EXPECT_EQ(cause.pack(swref), fallback_rc);
   }
   EXPECT_EQ(asn1::f1ap::f1ap_cause_schema_backend_calls(), before);
+}
+#endif
+
+#if defined(SRSRAN_USE_ZIG_PROTO)
+TEST(asn1_f1ap_schema_codec_pilot_test, f1ap_pos_srs_info_wrapper_uses_generated_zig_sequence_codec)
+{
+  const std::vector<std::pair<bool, uint32_t>> cases = {
+      {false, 0}, {false, 1}, {false, 31}, {false, 63}, {true, 0}, {true, 42},
+  };
+  for (const auto& [ext, value] : cases) {
+    asn1::f1ap::pos_srs_info_s src;
+    src.ext            = ext;
+    src.pos_srs_res_id = static_cast<uint8_t>(value);
+    srsran::byte_buffer fallback_bytes;
+    {
+      asn1::bit_ref wref(fallback_bytes);
+      ASSERT_EQ(src.pack(wref), asn1::SRSASN_SUCCESS);
+    }
+    srsran::byte_buffer schema_bytes;
+    const auto before_pack = asn1::f1ap::f1ap_pos_srs_info_schema_backend_calls();
+    {
+      asn1::zig_codec_scope scope;
+      asn1::bit_ref          wref(schema_bytes);
+      ASSERT_EQ(src.pack(wref), asn1::SRSASN_SUCCESS);
+    }
+    EXPECT_GT(asn1::f1ap::f1ap_pos_srs_info_schema_backend_calls(), before_pack);
+    EXPECT_EQ(f1ap_bytes(schema_bytes), f1ap_bytes(fallback_bytes));
+
+    asn1::f1ap::pos_srs_info_s decoded;
+    const auto before_unpack = asn1::f1ap::f1ap_pos_srs_info_schema_backend_calls();
+    {
+      asn1::zig_codec_scope   scope;
+      srsran::byte_buffer_view view = schema_bytes;
+      asn1::cbit_ref           rref(view);
+      ASSERT_EQ(decoded.unpack(rref), asn1::SRSASN_SUCCESS);
+    }
+    EXPECT_GT(asn1::f1ap::f1ap_pos_srs_info_schema_backend_calls(), before_unpack);
+    EXPECT_EQ(decoded.ext, ext);
+    EXPECT_EQ(decoded.pos_srs_res_id, value);
+  }
 }
 #endif

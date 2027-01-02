@@ -994,6 +994,8 @@ int  srsran_proto_zig_asn1_schema_e1ap_cause_pack(uint8_t* out, uint32_t cap, ui
 int  srsran_proto_zig_asn1_schema_e1ap_cause_unpack(const uint8_t* in, uint32_t len, uint32_t* choice, uint32_t* value);
 int  srsran_proto_zig_asn1_schema_f1ap_cause_pack(uint8_t* out, uint32_t cap, uint32_t choice, uint32_t value, uint32_t* out_len);
 int  srsran_proto_zig_asn1_schema_f1ap_cause_unpack(const uint8_t* in, uint32_t len, uint32_t* choice, uint32_t* value);
+int  srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack(uint8_t* out, uint32_t cap, uint32_t ext, int64_t pos_srs_res_id, uint32_t* out_len);
+int  srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_unpack(const uint8_t* in, uint32_t len, uint32_t* ext, int64_t* pos_srs_res_id);
 
 #ifdef __cplusplus
 }

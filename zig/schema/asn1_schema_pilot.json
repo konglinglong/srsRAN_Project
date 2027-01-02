@@ -52,6 +52,19 @@
           "nof_exts": 0
         }
       ]
+    },
+    {
+      "name": "f1ap_pos_srs_info",
+      "kind": "sequence",
+      "extension_bit": true,
+      "fields": [
+        {
+          "name": "pos_srs_res_id",
+          "lb": 0,
+          "ub": 63,
+          "aligned": true
+        }
+      ]
     }
   ]
 }

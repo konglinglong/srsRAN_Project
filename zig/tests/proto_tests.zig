@@ -1362,3 +1362,26 @@ test "M17 P70 generated F1AP Cause schema codec" {
     try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_f1ap_cause_pack(&buf, buf.len, 4, 0, &len));
     try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_f1ap_cause_pack(&buf, buf.len, 0, 41, &len));
 }
+
+test "M17 P73 generated F1AP PosSRSInfo sequence codec" {
+    const cases = [_]struct { ext: u32, value: i64 }{
+        .{ .ext = 0, .value = 0 },
+        .{ .ext = 0, .value = 1 },
+        .{ .ext = 0, .value = 63 },
+        .{ .ext = 1, .value = 31 },
+    };
+    for (cases) |c| {
+        var buf: [16]u8 = @splat(0);
+        var len: u32 = 0;
+        try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack(&buf, buf.len, c.ext, c.value, &len));
+        var ext: u32 = 0;
+        var value: i64 = 0;
+        try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_unpack(&buf, len, &ext, &value));
+        try std.testing.expectEqual(c.ext, ext);
+        try std.testing.expectEqual(c.value, value);
+    }
+    var buf: [16]u8 = @splat(0);
+    var len: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack(&buf, buf.len, 0, 64, &len));
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack(&buf, buf.len, 0, -1, &len));
+}
