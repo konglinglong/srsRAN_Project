@@ -1,0 +1,70 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "canonical_wrap_symbols_include_24_unconstrained_symbols": true,
+    "p61_m17_closure_completed": true,
+    "p62_gate_evidence_complete": true,
+    "unconstrained_bridge_forwards_to_zig_bit_and_length_primitives": true,
+    "unconstrained_conformance_tests_present": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 41",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 58",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "ac17de4ecd356c90ad23446f7f08ec3ce0741b228fd6cedd13f0d5bfba28b0c5",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "340/340",
+    "zmq": "three-way ping 0% loss; TCP 49.8 Mbps; crc=OK 11860 / KO 0"
+  },
+  "files": {
+    "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
+      "lines": 841,
+      "sha256": "12d8ae1c81b586f7429fa79905e1e5138cb074f91a60244128a7d7cb9ebc788f"
+    },
+    "zig/asn1/asn1_codec_bridge.cpp": {
+      "lines": 1264,
+      "sha256": "0df9a6df82ec13901f9dfb32217fc1f8a92877e12360cb72e6f356c2beb3c642"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 71,
+      "sha256": "a6d4071673c9b043c84e4681ec881009797c24e74d8b9587748a4c13f2aa14e5"
+    }
+  },
+  "new_symbols": [
+    "_ZN4asn131pack_unconstrained_whole_numberIaEENS_11SRSASN_CODEERNS_7bit_refET_b",
+    "_ZN4asn131pack_unconstrained_whole_numberIhEENS_11SRSASN_CODEERNS_7bit_refET_b",
+    "_ZN4asn131pack_unconstrained_whole_numberIsEENS_11SRSASN_CODEERNS_7bit_refET_b",
+    "_ZN4asn131pack_unconstrained_whole_numberItEENS_11SRSASN_CODEERNS_7bit_refET_b",
+    "_ZN4asn131pack_unconstrained_whole_numberIiEENS_11SRSASN_CODEERNS_7bit_refET_b",
+    "_ZN4asn131pack_unconstrained_whole_numberIjEENS_11SRSASN_CODEERNS_7bit_refET_b",
+    "_ZN4asn131pack_unconstrained_whole_numberIlEENS_11SRSASN_CODEERNS_7bit_refET_b",
+    "_ZN4asn131pack_unconstrained_whole_numberImEENS_11SRSASN_CODEERNS_7bit_refET_b",
+    "_ZN4asn133unpack_unconstrained_whole_numberIaEENS_11SRSASN_CODEERT_RNS_8cbit_refEjb",
+    "_ZN4asn133unpack_unconstrained_whole_numberIhEENS_11SRSASN_CODEERT_RNS_8cbit_refEjb",
+    "_ZN4asn133unpack_unconstrained_whole_numberIsEENS_11SRSASN_CODEERT_RNS_8cbit_refEjb",
+    "_ZN4asn133unpack_unconstrained_whole_numberItEENS_11SRSASN_CODEERT_RNS_8cbit_refEjb",
+    "_ZN4asn133unpack_unconstrained_whole_numberIiEENS_11SRSASN_CODEERT_RNS_8cbit_refEjb",
+    "_ZN4asn133unpack_unconstrained_whole_numberIjEENS_11SRSASN_CODEERT_RNS_8cbit_refEjb",
+    "_ZN4asn133unpack_unconstrained_whole_numberIlEENS_11SRSASN_CODEERT_RNS_8cbit_refEjb",
+    "_ZN4asn133unpack_unconstrained_whole_numberImEENS_11SRSASN_CODEERT_RNS_8cbit_refEjb",
+    "_ZN4asn126pack_unconstrained_integerIaEENS_11SRSASN_CODEERNS_7bit_refET_bb",
+    "_ZN4asn126pack_unconstrained_integerIsEENS_11SRSASN_CODEERNS_7bit_refET_bb",
+    "_ZN4asn126pack_unconstrained_integerIiEENS_11SRSASN_CODEERNS_7bit_refET_bb",
+    "_ZN4asn126pack_unconstrained_integerIlEENS_11SRSASN_CODEERNS_7bit_refET_bb",
+    "_ZN4asn128unpack_unconstrained_integerIaEENS_11SRSASN_CODEERT_RNS_8cbit_refEbb",
+    "_ZN4asn128unpack_unconstrained_integerIsEENS_11SRSASN_CODEERT_RNS_8cbit_refEbb",
+    "_ZN4asn128unpack_unconstrained_integerIiEENS_11SRSASN_CODEERT_RNS_8cbit_refEbb",
+    "_ZN4asn128unpack_unconstrained_integerIlEENS_11SRSASN_CODEERT_RNS_8cbit_refEbb"
+  ],
+  "phase": "P62",
+  "schema_version": 1,
+  "scope": "M17 P62 unconstrained whole-number and integer Zig bridge wrappers and conformance",
+  "status": "completed",
+  "symbol_count": 71
+}

@@ -2129,3 +2129,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 7c0278ea1b8919e1cffa2165bb0d76b7d30dd3bebf7ff91c880a971032273c1b
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 50.3 Mbps; crc=OK 11841 crc=KO 0
+
+149. Slice bf92511 (M17 P62 Unconstrained 原语 Zig bridge 接入)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 340/340; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p62_unconstrained_bridge_audit.py --verify: OK checks=7
+   Direct gnb: 1060 objects/192 archives; sha256 ac17de4ecd356c90ad23446f7f08ec3ce0741b228fd6cedd13f0d5bfba28b0c5
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 49.8 Mbps; crc=OK 11860 crc=KO 0

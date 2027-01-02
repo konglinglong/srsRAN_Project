@@ -470,3 +470,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.75 M17 P61 最终闭包与双 B210 3 分钟长稳回归（`a3264c3`）
 
 - M17 最终闭包 6/6：M15/M16 闭包保持 + P48–P60 codec/primitive 47 wrap 单一来源 + P61 双 B210 180s/rf0/双向 180/180 0% loss，48 白名单保持不变；`M17_CLOSURE_AUDIT.json` 6 checks。
+
+### 4.76 M17 P62 Unconstrained 原语 Zig bridge 接入（`bf92511`）
+
+- 新增 24 wrap（总 71），unconstrained whole-number/integer 经 Zig bit/length 原语执行，ASN.1 oracle 58/58，48 白名单不变；`M17_P62_UNCONSTRAINED_BRIDGE_AUDIT.json` 7 checks。

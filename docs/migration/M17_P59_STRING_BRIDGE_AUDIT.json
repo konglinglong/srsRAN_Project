@@ -24,16 +24,16 @@
   },
   "files": {
     "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
-      "lines": 768,
-      "sha256": "828944c8d1dc910a3130572adb9f860d4269592707b1f4d754d166390f5c3a19"
+      "lines": 841,
+      "sha256": "12d8ae1c81b586f7429fa79905e1e5138cb074f91a60244128a7d7cb9ebc788f"
     },
     "zig/asn1/asn1_codec_bridge.cpp": {
-      "lines": 1136,
-      "sha256": "0f59deba433296c69f95cc5deed11d8a53229bcbed947bd21cafb7f9bd250be1"
+      "lines": 1264,
+      "sha256": "0df9a6df82ec13901f9dfb32217fc1f8a92877e12360cb72e6f356c2beb3c642"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
-      "lines": 47,
-      "sha256": "db33667fb7b38f8e7155e24e51805adcef54d501e57843535c8390178784f8bb"
+      "lines": 71,
+      "sha256": "a6d4071673c9b043c84e4681ec881009797c24e74d8b9587748a4c13f2aa14e5"
     }
   },
   "new_symbols": [
@@ -44,5 +44,5 @@
   "schema_version": 1,
   "scope": "M17 P59 restricted-string utility Zig bridge wrappers and conformance",
   "status": "completed",
-  "symbol_count": 47
+  "symbol_count": 71
 }

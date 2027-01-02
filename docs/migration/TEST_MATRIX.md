@@ -131,3 +131,4 @@
 - M17 P59 Restricted-string 工具 Zig bridge 接入（`967e908`），`M17_P59_STRING_BRIDGE_AUDIT.json` 7 checks、Zig 340/340、直接 gNB `0a24d0d2...`、ZeroMQ 48.8 Mbps/crc=OK 11692；证据 `results_zmq/m11_p59/`。
 - M17 P60 REAL 原语 Zig bridge 接入（`fdfca16`），`M17_P60_REAL_BRIDGE_AUDIT.json` 7 checks、Zig 340/340、直接 gNB `ee56a509...`、ZeroMQ 27.2 Mbps/crc=OK 8458；证据 `results_zmq/m11_p60/`。
 - M17 P61 最终闭包与双 B210 3 分钟长稳回归（`a3264c3`），`M17_CLOSURE_AUDIT.json` 6 checks、Zig 340/340、直接 gNB `7c0278ea...`、ZeroMQ 50.3 Mbps/crc=OK 11841；证据 `results_zmq/m11_p61/`。
+- M17 P62 Unconstrained 原语 Zig bridge 接入（`bf92511`），`M17_P62_UNCONSTRAINED_BRIDGE_AUDIT.json` 7 checks、Zig 340/340、直接 gNB `ac17de4e...`、ZeroMQ 49.8 Mbps/crc=OK 11860；证据 `results_zmq/m11_p62/`。
