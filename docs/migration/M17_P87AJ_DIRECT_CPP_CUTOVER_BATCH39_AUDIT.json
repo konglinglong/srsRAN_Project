@@ -22,8 +22,8 @@
       "lib/f1ap/cu_cp/ue_context/ue_ul_bearer_manager.cpp",
       "lib/e1ap/common/e1ap_common_messages.cpp"
     ],
-    "target_sources": 778,
-    "unique_direct_cpp_objects": 772
+    "target_sources": 772,
+    "unique_direct_cpp_objects": 766
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -40,8 +40,8 @@
   },
   "files": {
     "lib/cu_cp/CMakeLists.txt": {
-      "lines": 82,
-      "sha256": "4613aaf0a4b30592af2149949fa28e799e94d41569b7579a0a8fc2eeb15f35bf"
+      "lines": 81,
+      "sha256": "58007212dfd0957d202e7bd60e87760524676e845d8d976484d0f45a553fa06f"
     },
     "lib/cu_cp/routines/amf_reconnection_routine.h": {
       "lines": 110,
@@ -60,8 +60,8 @@
       "sha256": "38eb24d88c0fa420e19964878ee0260d0330afd848092e9b9060f2e79501a1d6"
     },
     "lib/e2/CMakeLists.txt": {
-      "lines": 54,
-      "sha256": "9aad13e518d886cff162a080a8dac3bb4a65cf6e732e45d7e8abe008061e3c78"
+      "lines": 53,
+      "sha256": "155a345cda1dbc4efeee09e41a9d7f56f90002472543b0416f725b8c6bfb721b"
     },
     "lib/e2/procedures/e2_subscription_delete_procedure.h": {
       "lines": 108,
@@ -80,8 +80,8 @@
       "sha256": "9d127aadfbc21ffe9d8d031591a81d604dfc9539c0c45c126f4d912586b044c8"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1011,
-      "sha256": "5e54d4efaf5d0276d3017a93f44c9935a78d008be11de73e2f195de11bb90140"
+      "lines": 1005,
+      "sha256": "3b39a2b9f9ee12d6ce024bc01f1f2bfe8e023c193397b27cbfcec59aaddf3f79"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

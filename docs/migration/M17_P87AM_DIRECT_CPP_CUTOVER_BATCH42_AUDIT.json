@@ -22,8 +22,8 @@
       "apps/units/flexible_o_du/o_du_high/du_high/metrics/du_high_rlc_metrics_consumers.cpp",
       "apps/units/flexible_o_du/split_helpers/metrics/flexible_o_du_metrics_builder.cpp"
     ],
-    "target_sources": 778,
-    "unique_direct_cpp_objects": 772
+    "target_sources": 772,
+    "unique_direct_cpp_objects": 766
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -84,8 +84,8 @@
       "sha256": "79cdf1ab135d635f0fcce92f990dd8dd1886150258782b05bdbe5e15d6bcbb6e"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1011,
-      "sha256": "5e54d4efaf5d0276d3017a93f44c9935a78d008be11de73e2f195de11bb90140"
+      "lines": 1005,
+      "sha256": "3b39a2b9f9ee12d6ce024bc01f1f2bfe8e023c193397b27cbfcec59aaddf3f79"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

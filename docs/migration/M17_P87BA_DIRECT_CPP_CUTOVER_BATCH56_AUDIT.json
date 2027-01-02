@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_766": true,
+    "e2_subscription_amf_setup_pusch_empty_pbch_modulator_ue_csi_and_srs_generator_inline_in_headers": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87ba_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 166,
+    "combos": 66,
+    "removed_cpp": [
+      "lib/e2/procedures/e2_subscription_setup_procedure.cpp",
+      "lib/cu_cp/routines/amf_connection_setup_routine.cpp",
+      "lib/phy/upper/channel_processors/pusch/pusch_decoder_empty_impl.cpp",
+      "lib/phy/upper/channel_processors/ssb/pbch_modulator_impl.cpp",
+      "lib/scheduler/ue_context/ue_channel_state_manager.cpp",
+      "lib/du/du_high/du_manager/ran_resource_management/srs_resource_generator.cpp"
+    ],
+    "target_sources": 772,
+    "unique_direct_cpp_objects": 766
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "4d5ad69f5073ba1c22b4f132a37b800c4c70e4a226bf4ae090e75f2963cb72c1",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 60.1 Mbps; crc=OK 13233 / KO 0"
+  },
+  "files": {
+    "lib/cu_cp/CMakeLists.txt": {
+      "lines": 81,
+      "sha256": "58007212dfd0957d202e7bd60e87760524676e845d8d976484d0f45a553fa06f"
+    },
+    "lib/cu_cp/routines/amf_connection_setup_routine.h": {
+      "lines": 118,
+      "sha256": "d8be00762624ef05f8053dba399969a0b8143c073d2fb04c05210c861a04c21d"
+    },
+    "lib/du/du_high/du_manager/ran_resource_management/CMakeLists.txt": {
+      "lines": 42,
+      "sha256": "f6dadb594959e9f7b75148b40864f85b499c010553c471893793858d0fd559f8"
+    },
+    "lib/du/du_high/du_manager/ran_resource_management/srs_resource_generator.h": {
+      "lines": 128,
+      "sha256": "829973a114f74bdc04724b3f9d6fdc02854e86875bfea2de20193712ed52c7f7"
+    },
+    "lib/e2/CMakeLists.txt": {
+      "lines": 53,
+      "sha256": "155a345cda1dbc4efeee09e41a9d7f56f90002472543b0416f725b8c6bfb721b"
+    },
+    "lib/e2/procedures/e2_subscription_setup_procedure.h": {
+      "lines": 126,
+      "sha256": "5443047933ef4bab66676bd7f332382eb459bfcf2656d31f19578553cd768de4"
+    },
+    "lib/phy/upper/channel_processors/pusch/CMakeLists.txt": {
+      "lines": 33,
+      "sha256": "a8ba65fe47ece4ffa1e0f363154098f5c222290c98282820aac46c12e0f2daa6"
+    },
+    "lib/phy/upper/channel_processors/pusch/pusch_decoder_empty_impl.h": {
+      "lines": 172,
+      "sha256": "9f4e3cd85b321c1a1f57b7b5b5693a07a464a868168854576bc8c1461e764f1c"
+    },
+    "lib/phy/upper/channel_processors/ssb/CMakeLists.txt": {
+      "lines": 26,
+      "sha256": "c036f95a02a667730f04699cc41e86d52ec85963c1e4349bea49061fa246abf9"
+    },
+    "lib/phy/upper/channel_processors/ssb/pbch_modulator_impl.h": {
+      "lines": 137,
+      "sha256": "9e4cf6ba79333cdc84e30176f2df6e1bc8be8562b0c662e8b6010007004c6ee8"
+    },
+    "lib/scheduler/ue_context/CMakeLists.txt": {
+      "lines": 32,
+      "sha256": "ef0270c7a238c3c865f59cc98e7c3f0e0f7a5a8c4c13a99c1441593db3158fd7"
+    },
+    "lib/scheduler/ue_context/ue_channel_state_manager.h": {
+      "lines": 208,
+      "sha256": "c45256cd430907dfa6c60ac9e2cd782bfbd1f75458a072aa621753340631a5fb"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1005,
+      "sha256": "3b39a2b9f9ee12d6ce024bc01f1f2bfe8e023c193397b27cbfcec59aaddf3f79"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87BA",
+  "schema_version": 1,
+  "scope": "M17 P87BA direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

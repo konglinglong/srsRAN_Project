@@ -22,8 +22,8 @@
       "lib/du/du_high/du_manager/procedures/du_stop_procedure.cpp",
       "lib/f1ap/du/procedures/f1ap_du_positioning_procedures.cpp"
     ],
-    "target_sources": 778,
-    "unique_direct_cpp_objects": 772
+    "target_sources": 772,
+    "unique_direct_cpp_objects": 766
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -40,8 +40,8 @@
   },
   "files": {
     "lib/cu_cp/CMakeLists.txt": {
-      "lines": 82,
-      "sha256": "4613aaf0a4b30592af2149949fa28e799e94d41569b7579a0a8fc2eeb15f35bf"
+      "lines": 81,
+      "sha256": "58007212dfd0957d202e7bd60e87760524676e845d8d976484d0f45a553fa06f"
     },
     "lib/cu_cp/routines/amf_connection_removal_routine.h": {
       "lines": 82,
@@ -76,8 +76,8 @@
       "sha256": "5eae65414c0cd1376f329b11f152ebb5095a6f680aadc5b61a53801bba73e147"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1011,
-      "sha256": "5e54d4efaf5d0276d3017a93f44c9935a78d008be11de73e2f195de11bb90140"
+      "lines": 1005,
+      "sha256": "3b39a2b9f9ee12d6ce024bc01f1f2bfe8e023c193397b27cbfcec59aaddf3f79"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

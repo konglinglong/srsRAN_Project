@@ -778,3 +778,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.152 M17 P87AZ Direct C++ Cutover 第五十五批：FAPI Dispatcher、DU Metrics Aggregator、E1 Release、F1AP Converters/Log Helpers 与 Demodulation Mapper 内联化（`a99bf75e`）
 
 - FAPI dispatcher + DU metrics aggregator + E1 release + F1AP converters/log helpers + demod mapper 6 C++ objects 退役且 archive 减 1，manifest 778 sources/166 archives/772 objects/66 combos；9/9 audit；`M17_P87AZ_DIRECT_CPP_CUTOVER_BATCH55_AUDIT.json` 9 checks。
+
+### 4.153 M17 P87BA Direct C++ Cutover 第五十六批：E2 Subscription Setup、AMF Connection Setup、PUSCH Empty Decoder、PBCH Modulator、UE Channel State 与 SRS Resource Generator 内联化（`37b79211`）
+
+- E2 subscription setup + AMF connection setup + PUSCH empty decoder + PBCH modulator + UE channel state + SRS resource generator 6 C++ objects 退役，manifest 772 sources/166 archives/766 objects；9/9 audit；`M17_P87BA_DIRECT_CPP_CUTOVER_BATCH56_AUDIT.json` 9 checks。

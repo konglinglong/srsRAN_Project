@@ -376,3 +376,5 @@
 - P87AY（`bfe7dbf7`）：PHY PRACH converter + O-CU app units + CU configuration procedure + DMRS PDCCH processor + PDCCH encoder 6 C++ objects 退役，manifest 784 sources/167 archives/778 objects；9/9 audit；`M17_P87AY_DIRECT_CPP_CUTOVER_BATCH54_AUDIT.json` 9 checks。
 
 - P87AZ（`a99bf75e`）：FAPI dispatcher + DU metrics aggregator + E1 release + F1AP converters/log helpers + demod mapper 6 C++ objects 退役且 archive 减 1，manifest 778 sources/166 archives/772 objects/66 combos；9/9 audit；`M17_P87AZ_DIRECT_CPP_CUTOVER_BATCH55_AUDIT.json` 9 checks。
+
+- P87BA（`37b79211`）：E2 subscription setup + AMF connection setup + PUSCH empty decoder + PBCH modulator + UE channel state + SRS resource generator 6 C++ objects 退役，manifest 772 sources/166 archives/766 objects；9/9 audit；`M17_P87BA_DIRECT_CPP_CUTOVER_BATCH56_AUDIT.json` 9 checks。
