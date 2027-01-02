@@ -24,6 +24,10 @@
 
 #include "srsran/adt/span.h"
 #include "srsran/ran/uci/uci_part2_size_description.h"
+#include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 namespace srsran {
 namespace fapi_adaptor {
@@ -47,7 +51,18 @@ public:
   /// \brief Returns a list of Part2 sizes related to Part1 parameters associated to the given index.
   ///
   /// \note Index value must be valid.
-  span<const uint16_t> get_uci_part2_correspondence(unsigned index) const;
+  span<const uint16_t> get_uci_part2_correspondence(unsigned index) const
+  {
+#ifdef SRSRAN_USE_ZIG_FAPI
+    srsran_assert(srsran_fapi_zig_p4_index_exceeds(index, static_cast<uint32_t>(repo_map.size())) == 0,
+#else
+    srsran_assert(index < repo_map.size(),
+#endif
+                  "Invalid UCI Part2 correspondence index, index value is '{}' while repository size has '{}' entries",
+                  index,
+                  repo_map.size());
+    return repo_map[index];
+  }
 };
 
 } // namespace fapi_adaptor

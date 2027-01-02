@@ -23,6 +23,10 @@
 #pragma once
 
 #include "srsran/ran/precoding/precoding_weight_matrix.h"
+#include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 namespace srsran {
 namespace fapi_adaptor {
@@ -45,7 +49,19 @@ public:
   /// \brief Returns the precoding matrix associated to the given index.
   ///
   /// Index value must be valid, i.e. a precoding configuration must exist in the repository for that index.
-  const precoding_weight_matrix& get_precoding_matrix(unsigned index) const;
+  const precoding_weight_matrix& get_precoding_matrix(unsigned index) const
+  {
+#ifdef SRSRAN_USE_ZIG_FAPI
+    srsran_assert(srsran_fapi_zig_p4_index_exceeds(index, static_cast<uint32_t>(repo.size())) == 0,
+                  "Invalid precoding matrix index={}, repository size={}",
+                  index,
+                  repo.size());
+#else
+    srsran_assert(index < repo.size(), "Invalid precoding matrix index={}, repository size={}", index, repo.size());
+#endif
+    srsran_assert(repo[index].get_nof_layers() != 0, "Invalid precoding matrix index={}", index);
+    return repo[index];
+  }
 
   /// Returns the number of precoding matrix stored in the repository.
   unsigned size() const { return repo.size(); }
