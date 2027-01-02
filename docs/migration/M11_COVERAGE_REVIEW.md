@@ -618,3 +618,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.112 M17 P87L Direct C++ Cutover 第十五批：OFH C-Plane Static Compression / RU OFH Proxy / Receiver Controller 内联化（`e06e7a7`）
 
 - OFH cplane static compression + RU OFH proxy + receiver controller 3 C++ objects 退役，manifest 1023 sources/189 archives/1016 objects；9/9 audit；`M17_P87L_DIRECT_CPP_CUTOVER_BATCH15_AUDIT.json` 9 checks。
+
+### 4.113 M17 P87M Direct C++ Cutover 第十六批：OFH 压缩编解码与 NEA1/NEA3 加密引擎内联化（`a8ef450`）
+
+- OFH compression codecs + NEA1/NEA3 ciphering engines 4 C++ objects 退役，manifest 1019 sources/189 archives/1012 objects；9/9 audit；`M17_P87M_DIRECT_CPP_CUTOVER_BATCH16_AUDIT.json` 9 checks。

@@ -2425,3 +2425,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 eb393d05f52ebe818c8d9f732cea963d83199b88d821f537e09ca27dbd56c952
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 54.4 Mbps; crc=OK 12488 crc=KO 0
+
+186. Slice a8ef450 (M17 P87M Direct C++ Cutover 第十六批：OFH 压缩编解码与 NEA1/NEA3 加密引擎内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch16_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 77036af4ae400e72a79d8c207769eef11e787a580d998ba4ecf066d17002549a
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 52.4 Mbps; crc=OK 12125 crc=KO 0

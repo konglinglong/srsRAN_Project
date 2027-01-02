@@ -1,0 +1,77 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_4_to_1012": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "ofh_compression_and_ciphering_inline_in_headers": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87m_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 189,
+    "combos": 65,
+    "removed_cpp": [
+      "lib/ofh/serdes/ofh_uplane_message_decoder_static_compression_impl.cpp",
+      "lib/ofh/serdes/ofh_cplane_message_builder_dynamic_compression_impl.cpp",
+      "lib/security/ciphering_engine_nea1.cpp",
+      "lib/security/ciphering_engine_nea3.cpp"
+    ],
+    "target_sources": 1019,
+    "unique_direct_cpp_objects": 1012
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "77036af4ae400e72a79d8c207769eef11e787a580d998ba4ecf066d17002549a",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 52.4 Mbps; crc=OK 12125 / KO 0"
+  },
+  "files": {
+    "lib/ofh/serdes/CMakeLists.txt": {
+      "lines": 34,
+      "sha256": "ef64764f88749fe41cad21ede1957147eecb749a8cbb9aab5f5359933738e23d"
+    },
+    "lib/ofh/serdes/ofh_cplane_message_builder_dynamic_compression_impl.h": {
+      "lines": 64,
+      "sha256": "7a6f2a54f1d2e32ac81c4ab86957a2fe06d44b8db4578f4586aa4b5033ed49a0"
+    },
+    "lib/ofh/serdes/ofh_uplane_message_decoder_static_compression_impl.h": {
+      "lines": 64,
+      "sha256": "a5f8aff17242e3f68fc43d92735a78064e8d13593f9066c767b816444991867c"
+    },
+    "lib/security/CMakeLists.txt": {
+      "lines": 36,
+      "sha256": "7107fb72a84ed41c523386085ccaaba4bf2f5d4eb353329f9571cc211d478c28"
+    },
+    "lib/security/ciphering_engine_nea1.h": {
+      "lines": 61,
+      "sha256": "f45158c0c63162ccbe1d95d123e5f464ea1d107a508eee52d4bd43a1934f9206"
+    },
+    "lib/security/ciphering_engine_nea3.h": {
+      "lines": 63,
+      "sha256": "6dd2fc3da94693f76c83063f332d9294ba2db36cc9fcf04c13e0b6f3982e838e"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1274,
+      "sha256": "3e853ee9566c74bc5782ef12cc673fb43000b62f6ac1095d21c156bba8f80757"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87M",
+  "schema_version": 1,
+  "scope": "M17 P87M direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

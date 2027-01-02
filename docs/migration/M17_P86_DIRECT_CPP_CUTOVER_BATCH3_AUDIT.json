@@ -21,8 +21,8 @@
       "apps/units/o_cu_up/cu_up/metrics/cu_up_pdcp_metrics_producer.cpp",
       "apps/units/flexible_o_du/split_helpers/metrics/flexible_o_du_metrics_producer.cpp"
     ],
-    "target_sources": 1023,
-    "unique_direct_cpp_objects": 1016
+    "target_sources": 1019,
+    "unique_direct_cpp_objects": 1012
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -75,8 +75,8 @@
       "sha256": "c8dd113ba6e9ec9dbd31c2998287cc24bec2aa59a875650c0d2374d617dd9265"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1278,
-      "sha256": "bcb946ab625a3f23768e51d8514f93c0835680214f4eba60a4aa0e044c5464a1"
+      "lines": 1274,
+      "sha256": "3e853ee9566c74bc5782ef12cc673fb43000b62f6ac1095d21c156bba8f80757"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

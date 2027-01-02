@@ -168,3 +168,4 @@
 - M17 P87J Direct C++ Cutover 第十三批：RU Downlink Handler 与 OFH Timing Manager 内联化（`387fcbd`），`M17_P87J_DIRECT_CPP_CUTOVER_BATCH13_AUDIT.json` 9 checks、Zig 353/353、直接 gNB `2144418f...`、ZeroMQ 52.4 Mbps/crc=OK 12144；证据 `results_zmq/m11_p87j/`。
 - M17 P87K Direct C++ Cutover 第十四批：NG-U Session Manager 内联化（`901d324`），`M17_P87K_DIRECT_CPP_CUTOVER_BATCH14_AUDIT.json` 9 checks、Zig 353/353、直接 gNB `96867453...`、ZeroMQ 53.6 Mbps/crc=OK 12322；证据 `results_zmq/m11_p87k/`。
 - M17 P87L Direct C++ Cutover 第十五批：OFH C-Plane Static Compression / RU OFH Proxy / Receiver Controller 内联化（`e06e7a7`），`M17_P87L_DIRECT_CPP_CUTOVER_BATCH15_AUDIT.json` 9 checks、Zig 353/353、直接 gNB `eb393d05...`、ZeroMQ 54.4 Mbps/crc=OK 12488；证据 `results_zmq/m11_p87l/`。
+- M17 P87M Direct C++ Cutover 第十六批：OFH 压缩编解码与 NEA1/NEA3 加密引擎内联化（`a8ef450`），`M17_P87M_DIRECT_CPP_CUTOVER_BATCH16_AUDIT.json` 9 checks、Zig 353/353、直接 gNB `77036af4...`、ZeroMQ 52.4 Mbps/crc=OK 12125；证据 `results_zmq/m11_p87m/`。

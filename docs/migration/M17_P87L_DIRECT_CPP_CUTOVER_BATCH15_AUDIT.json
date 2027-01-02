@@ -19,8 +19,8 @@
       "lib/ru/ofh/ru_ofh_downlink_plane_handler_proxy.cpp",
       "lib/ofh/receiver/ofh_receiver_controller.cpp"
     ],
-    "target_sources": 1023,
-    "unique_direct_cpp_objects": 1016
+    "target_sources": 1019,
+    "unique_direct_cpp_objects": 1012
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -45,8 +45,8 @@
       "sha256": "54d5d24d63f722648825f9566faec7266cc06da164e361b43c940fe768000dc7"
     },
     "lib/ofh/serdes/CMakeLists.txt": {
-      "lines": 35,
-      "sha256": "5ee9604b521d10af2a2930b1c6bb1885735e4bdaa555f22180c27e0be17184ac"
+      "lines": 34,
+      "sha256": "ef64764f88749fe41cad21ede1957147eecb749a8cbb9aab5f5359933738e23d"
     },
     "lib/ofh/serdes/ofh_cplane_message_builder_static_compression_impl.h": {
       "lines": 47,
@@ -61,8 +61,8 @@
       "sha256": "1ef872f567d043ae108ee8e2086e9c31edba4fd17a771efd41066f7af1021e00"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1278,
-      "sha256": "bcb946ab625a3f23768e51d8514f93c0835680214f4eba60a4aa0e044c5464a1"
+      "lines": 1274,
+      "sha256": "3e853ee9566c74bc5782ef12cc673fb43000b62f6ac1095d21c156bba8f80757"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
