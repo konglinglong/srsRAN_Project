@@ -81,6 +81,7 @@ def main() -> int:
     p44 = json.loads(P44.read_text())
     baseline = p43.get("asn1_future_replacement", [])
     asn1_cmake = text("lib/asn1/CMakeLists.txt")
+    wrap_file = text("zig/asn1/asn1_wrap_symbols.txt")
     conf_test = text("tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp")
     tests_cmake = text("tests/unittests/asn1/CMakeLists.txt")
     all_cpp = sorted(list((ROOT / "lib").rglob("*.cpp")) + list((ROOT / "apps").rglob("*.cpp")))
@@ -117,7 +118,7 @@ def main() -> int:
         "all_protocol_fixtures_and_conformance_vectors_present": all(fixtures.values())
         and all(t in conf_test for t in CONFORMANCE_TESTS)
         and "asn1_zig_codec_conformance_test" in tests_cmake,
-        "zig_bridge_wrap_symbols_and_whitelist_48_unchanged": asn1_cmake.count("--wrap=") >= WRAP_COUNT
+        "zig_bridge_wrap_symbols_and_whitelist_48_unchanged": len([l for l in wrap_file.splitlines() if l.strip()]) >= WRAP_COUNT and "asn1_wrap_symbols.txt" in asn1_cmake
         and whitelist_unchanged(p8a),
         "upstream_p48_p52_codec_audits_completed": all(
             json.loads((ROOT / p).read_text()).get("status") == "completed" for p in STAGE_AUDITS

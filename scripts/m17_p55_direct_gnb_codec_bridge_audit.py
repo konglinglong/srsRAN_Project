@@ -162,7 +162,8 @@ def main() -> int:
     p54 = json.loads(P54.read_text()) if P54.exists() else {}
     build_script = text(BUILD_SCRIPT)
     manifest_ok, manifest_meta = check_manifest()
-    wrap_ok = all(f"-Wl,--wrap={s}" in build_script for s in WRAP_SYMBOLS)
+    wrap_file = text(ROOT / "zig/asn1/asn1_wrap_symbols.txt")
+    wrap_ok = all(s in wrap_file for s in WRAP_SYMBOLS) and "load_wrap_symbols()" in build_script
     binary = ROOT / "zig-out/bin/gnb"
     binary = binary if binary.exists() else ROOT / "build/apps/gnb/gnb"
     binary_ok = binary_has_bridge(binary)

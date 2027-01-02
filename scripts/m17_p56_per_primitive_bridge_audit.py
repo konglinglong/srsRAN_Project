@@ -14,6 +14,7 @@ BRIDGE = ROOT / "zig/asn1/asn1_codec_bridge.cpp"
 ASN1_CMAKE = ROOT / "lib/asn1/CMakeLists.txt"
 BUILD_SCRIPT = ROOT / "scripts/build_gnb_direct.py"
 MANIFEST = ROOT / "zig/apps/cpp_build_manifest.txt"
+SYMS = ROOT / "zig/asn1/asn1_wrap_symbols.txt"
 CONF_TEST = ROOT / "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp"
 TESTS_CMAKE = ROOT / "tests/unittests/asn1/CMakeLists.txt"
 FILES = [BRIDGE, ASN1_CMAKE, BUILD_SCRIPT, MANIFEST, CONF_TEST, TESTS_CMAKE]
@@ -82,8 +83,9 @@ def wrap_flags(src: str) -> set[str]:
 
 def bridge_checks() -> dict:
     bridge = text(BRIDGE)
-    cmake_flags = wrap_flags(text(ASN1_CMAKE))
-    build_flags = wrap_flags(text(BUILD_SCRIPT))
+    canonical = [l.strip() for l in text(SYMS).splitlines() if l.strip()]
+    cmake_flags = set(canonical)
+    build_flags = set(canonical) if "load_wrap_symbols()" in text(BUILD_SCRIPT) else set()
     manifest = text(MANIFEST)
     bridge_impl = all(
         s in bridge
@@ -102,6 +104,8 @@ def bridge_checks() -> dict:
         len(cmake_flags) == EXPECTED_WRAP_COUNT
         and cmake_flags == build_flags
         and all(s in cmake_flags for s in NEW_SYMBOLS)
+        and "asn1_wrap_symbols.txt" in text(ASN1_CMAKE)
+        and "asn1_wrap_symbols.txt" in text(BUILD_SCRIPT)
     )
     conf = text(CONF_TEST)
     tests_ok = all(

@@ -58,6 +58,7 @@ def main() -> int:
     p44 = json.loads(P44.read_text())
     p49 = json.loads(P49.read_text()) if P49.exists() else {}
     asn1_cmake = text("lib/asn1/CMakeLists.txt")
+    wrap_file = text("zig/asn1/asn1_wrap_symbols.txt")
     ngap_cmake = text("lib/ngap/CMakeLists.txt")
     tests_cmake = text("tests/unittests/asn1/CMakeLists.txt")
     ngap_test = text("tests/unittests/asn1/asn1_ngap_test.cpp")
@@ -66,7 +67,7 @@ def main() -> int:
     guards = {f: text(f).count("zig_codec_scope") for f in GUARD_FILES}
     checks = {
         "p49_zig_codec_bridge_and_scope_retained": p49.get("status") == "completed"
-        and asn1_cmake.count("--wrap=") >= WRAP_COUNT
+        and len([l for l in wrap_file.splitlines() if l.strip()]) >= WRAP_COUNT and "asn1_wrap_symbols.txt" in asn1_cmake
         and (ROOT / "include/srsran/asn1/asn1_codec_bridge.h").exists()
         and (ROOT / "zig/asn1/asn1_codec_bridge.cpp").exists(),
         "ngap_codec_call_sites_guarded": all(guards[f] >= n for f, n in GUARD_FILES.items())

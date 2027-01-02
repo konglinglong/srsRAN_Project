@@ -84,6 +84,7 @@ def main() -> int:
     header = text("include/srsran/asn1/asn1_codec_bridge.h")
     utils_hdr = text("include/srsran/asn1/asn1_utils.h")
     asn1_cmake = text("lib/asn1/CMakeLists.txt")
+    wrap_file  = text("zig/asn1/asn1_wrap_symbols.txt")
     tests_cmake = text("tests/unittests/asn1/CMakeLists.txt")
     conf_test = text("tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp")
     e2ap_test = text("tests/unittests/asn1/asn1_e2ap_test.cpp")
@@ -91,7 +92,8 @@ def main() -> int:
     guards = {f: text(f).count("zig_codec_scope") for f in GUARD_FILES}
     checks = {
         "zig_bridge_wraps_required_symbols": all((f"__wrap_{s}" in bridge) or (f"\"__wrap_{s}\"" in bridge) or (f"\"{s}\"" in bridge) for s in WRAP_SYMBOLS)
-        and all(f'--wrap={s}' in asn1_cmake for s in WRAP_SYMBOLS)
+        and all(s in wrap_file for s in WRAP_SYMBOLS)
+        and "asn1_wrap_symbols.txt" in asn1_cmake
         and "__real_" in bridge,
         "bridge_only_built_with_zig_proto_and_links_proto_zig": "if (ENABLE_ZIG_PROTO)" in asn1_cmake
         and "zig/asn1/asn1_codec_bridge.cpp" in asn1_cmake

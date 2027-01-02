@@ -96,6 +96,7 @@ def main() -> int:
     p44 = json.loads(P44.read_text())
     p51 = json.loads(P51.read_text()) if P51.exists() else {}
     asn1_cmake = text("lib/asn1/CMakeLists.txt")
+    wrap_file = text("zig/asn1/asn1_wrap_symbols.txt")
     tests_cmake = text("tests/unittests/asn1/CMakeLists.txt")
     rrc_test = text("tests/unittests/asn1/asn1_rrc_nr_test.cpp")
     conf_test = text("tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp")
@@ -126,7 +127,7 @@ def main() -> int:
     cmake_ok = all("SRSRAN_ASN1_ZIG_BRIDGE" in text(f) and "srsran_proto_zig" in text(f) for f in CMAKE_FILES)
     checks = {
         "p51_zig_codec_bridge_and_scope_retained": p51.get("status") == "completed"
-        and asn1_cmake.count("--wrap=") >= WRAP_COUNT
+        and len([l for l in wrap_file.splitlines() if l.strip()]) >= WRAP_COUNT and "asn1_wrap_symbols.txt" in asn1_cmake
         and (ROOT / "include/srsran/asn1/asn1_codec_bridge.h").exists()
         and (ROOT / "zig/asn1/asn1_codec_bridge.cpp").exists(),
         "all_remaining_rrc_other_codec_call_sites_guarded": all(guards[f] >= n for f, n in GUARD_FILES.items())
