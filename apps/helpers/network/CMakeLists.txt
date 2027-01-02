@@ -19,7 +19,6 @@
 #
 
 set(SOURCES udp_cli11_schema.cpp
-	udp_config_yaml_writer.cpp
 )
 
 add_library(srsran_network_app_helpers STATIC ${SOURCES})

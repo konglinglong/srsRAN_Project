@@ -23,12 +23,18 @@
 #pragma once
 
 #include <yaml-cpp/yaml.h>
+#include "fapi_config.h"
 
 namespace srsran {
 
 struct fapi_unit_config;
 
 /// Fills the given node with the FAPI configuration values.
-void fill_fapi_config_in_yaml_schema(YAML::Node& node, const fapi_unit_config& config);
+inline void fill_fapi_config_in_yaml_schema(YAML::Node& node, const fapi_unit_config& config)
+{
+  node["log"]["fapi_level"]         = srslog::basic_level_to_string(config.fapi_level);
+  YAML::Node fapi_node              = node["fapi"];
+  fapi_node["l2_nof_slots_ahead"]   = config.l2_nof_slots_ahead;
+}
 
 } // namespace srsran

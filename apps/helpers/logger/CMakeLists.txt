@@ -20,7 +20,7 @@
 
 set(SOURCES
         logger_appconfig_cli11_schema.cpp
-        logger_appconfig_yaml_writer.cpp)
+)
 
 add_library(srsran_logger_app_helpers STATIC ${SOURCES})
 target_include_directories(srsran_logger_app_helpers PRIVATE ${CMAKE_SOURCE_DIR})

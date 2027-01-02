@@ -23,12 +23,21 @@
 #pragma once
 
 #include <yaml-cpp/yaml.h>
+#include "logger_appconfig.h"
 
 namespace srsran {
 
 struct logger_appconfig;
 
 /// Fills the given node with the logger application configuration values.
-void fill_logger_appconfig_in_yaml_schema(YAML::Node& node, const logger_appconfig& config);
+inline void fill_logger_appconfig_in_yaml_schema(YAML::Node& node, const logger_appconfig& config)
+{
+  YAML::Node log_node      = node["log"];
+  log_node["filename"]     = config.filename;
+  log_node["lib_level"]    = srslog::basic_level_to_string(config.lib_level);
+  log_node["e2ap_level"]   = srslog::basic_level_to_string(config.e2ap_level);
+  log_node["config_level"] = srslog::basic_level_to_string(config.config_level);
+  log_node["hex_max_size"] = config.hex_max_size;
+}
 
 } // namespace srsran

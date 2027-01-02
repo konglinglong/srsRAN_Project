@@ -23,6 +23,7 @@
 #pragma once
 
 #include <yaml-cpp/yaml.h>
+#include "app_resource_usage_config.h"
 
 namespace srsran {
 namespace app_services {
@@ -30,7 +31,13 @@ namespace app_services {
 struct app_resource_usage_config;
 
 /// Fills the given node with the application resource usage configuration values.
-void fill_app_resource_usage_config_in_yaml_schema(YAML::Node& node, const app_resource_usage_config& config);
+inline void fill_app_resource_usage_config_in_yaml_schema(YAML::Node& node,
+                                                             const app_resource_usage_config& config)
+{
+  app_helpers::fill_metrics_appconfig_in_yaml_schema(node, config.metrics_consumers_cfg);
+  auto layers_node                = node["metrics"]["layers"];
+  layers_node["enable_app_usage"] = config.enable_app_usage;
+}
 
 } // namespace app_services
 } // namespace srsran

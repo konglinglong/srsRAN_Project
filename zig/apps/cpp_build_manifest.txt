@@ -1,4 +1,4 @@
-# generated direct-build manifest: 65 combos, 1049 target-sources, 189 archives (P64 auto bridge=1, scoped-sources=30)
+# generated direct-build manifest: 65 combos, 1045 target-sources, 189 archives (P64 auto bridge=1, scoped-sources=30)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -145,7 +145,6 @@ SRC external/uWebSockets/uSockets/libuSockets.a external/uWebSockets/uSockets/so
 SRC external/uWebSockets/uSockets/libuSockets.a external/uWebSockets/uSockets/udp.c 13
 SRC apps/services/app_resource_usage/libsrsran_resource_usage_app_service.a apps/services/app_resource_usage/app_resource_usage.cpp 7
 SRC apps/services/app_resource_usage/libsrsran_resource_usage_app_service.a apps/services/app_resource_usage/app_resource_usage_config_cli11_schema.cpp 7
-SRC apps/services/app_resource_usage/libsrsran_resource_usage_app_service.a apps/services/app_resource_usage/app_resource_usage_config_yaml_writer.cpp 7
 SRC apps/services/app_resource_usage/libsrsran_resource_usage_app_service.a apps/services/app_resource_usage/metrics/app_resource_usage_metrics_consumer.cpp 7
 SRC apps/services/worker_manager/libsrsran_worker_manager_app_service.a apps/services/worker_manager/worker_manager.cpp 1
 SRC apps/services/worker_manager/libsrsran_worker_manager_app_service.a apps/services/worker_manager/worker_manager_cli11_schema.cpp 1
@@ -830,9 +829,7 @@ SRC apps/helpers/f1u/libsrsran_f1u_app_helpers.a apps/helpers/f1u/f1u_appconfig_
 SRC apps/helpers/f1u/libsrsran_f1u_app_helpers.a apps/helpers/f1u/f1u_config_yaml_writer.cpp 8
 SRC apps/helpers/hal/libsrsran_hal_app_helpers.a apps/helpers/hal/hal_cli11_schema.cpp 7
 SRC apps/helpers/logger/libsrsran_logger_app_helpers.a apps/helpers/logger/logger_appconfig_cli11_schema.cpp 8
-SRC apps/helpers/logger/libsrsran_logger_app_helpers.a apps/helpers/logger/logger_appconfig_yaml_writer.cpp 8
 SRC apps/helpers/network/libsrsran_network_app_helpers.a apps/helpers/network/udp_cli11_schema.cpp 7
-SRC apps/helpers/network/libsrsran_network_app_helpers.a apps/helpers/network/udp_config_yaml_writer.cpp 7
 SRC apps/helpers/tracing/libsrsran_tracing_app_helpers.a apps/helpers/tracing/tracer_appconfig_cli11_schema.cpp 7
 SRC apps/services/worker_manager/libsrsran_cpu_affinities_helper.a apps/services/worker_manager/cli11_cpu_affinities_parser_helper.cpp 11
 SRC lib/du/libsrsran_du_config_validators.a lib/du/du_cell_config_validation.cpp 25
@@ -1019,7 +1016,6 @@ SRC lib/phy/upper/channel_processors/pusch/libsrsran_pusch_processor.a lib/phy/u
 SRC lib/phy/upper/libsrsran_upper_phy_support.a lib/phy/upper/rx_buffer_pool_impl.cpp 11
 SRC apps/units/flexible_o_du/o_du_high/fapi/libsrsran_fapi_app_unit.a apps/units/flexible_o_du/o_du_high/fapi/fapi_config_cli11_schema.cpp 7
 SRC apps/units/flexible_o_du/o_du_high/fapi/libsrsran_fapi_app_unit.a apps/units/flexible_o_du/o_du_high/fapi/fapi_config_translator.cpp 7
-SRC apps/units/flexible_o_du/o_du_high/fapi/libsrsran_fapi_app_unit.a apps/units/flexible_o_du/o_du_high/fapi/fapi_config_yaml_writer.cpp 7
 SRC apps/units/flexible_o_du/o_du_high/e2/libsrsran_o_du_high_app_unit_e2.a apps/units/flexible_o_du/o_du_high/e2/o_du_high_e2_config_cli11_schema.cpp 7
 SRC apps/units/flexible_o_du/o_du_high/e2/libsrsran_o_du_high_app_unit_e2.a apps/units/flexible_o_du/o_du_high/e2/o_du_high_e2_config_translators.cpp 7
 SRC apps/units/flexible_o_du/o_du_high/e2/libsrsran_o_du_high_app_unit_e2.a apps/units/flexible_o_du/o_du_high/e2/o_du_high_e2_config_yaml_writer.cpp 7

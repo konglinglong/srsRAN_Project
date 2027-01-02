@@ -23,12 +23,24 @@
 #pragma once
 
 #include <yaml-cpp/yaml.h>
+#include "udp_appconfig.h"
 
 namespace srsran {
 
 struct udp_appconfig;
 
 /// Fills the UDP configuration in the given YAML node.
-void fill_udp_config_in_yaml_schema(YAML::Node node, const udp_appconfig& config);
+inline void fill_udp_config_in_yaml_schema(YAML::Node node, const udp_appconfig& config)
+{
+  node["max_rx_msgs"]     = config.rx_max_msgs;
+  node["tx_qsize"]        = config.tx_qsize;
+  node["max_tx_msgs"]     = config.tx_max_msgs;
+  node["max_tx_segments"] = config.tx_max_segments;
+  node["pool_threshold"]  = config.pool_threshold;
+  node["reuse_addr"]      = config.reuse_addr;
+  if (config.dscp.has_value()) {
+    node["dscp"] = *config.dscp;
+  }
+}
 
 } // namespace srsran
