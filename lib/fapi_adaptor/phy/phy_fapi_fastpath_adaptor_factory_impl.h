@@ -24,6 +24,12 @@
 
 #include "srsran/fapi_adaptor/phy/phy_fapi_fastpath_adaptor.h"
 #include "srsran/fapi_adaptor/phy/phy_fapi_fastpath_adaptor_factory.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
+#include "p7/phy_fapi_p7_sector_fastpath_adaptor_impl.h"
+#include "phy_fapi_fastpath_adaptor_impl.h"
+#include "phy_fapi_sector_fastpath_adaptor_impl.h"
 #include <memory>
 
 namespace srsran {
@@ -36,8 +42,30 @@ class phy_fapi_fastpath_adaptor_factory_impl : public phy_fapi_fastpath_adaptor_
 public:
   // See interface for documentation.
   std::unique_ptr<phy_fapi_fastpath_adaptor> create(const phy_fapi_fastpath_adaptor_config& config,
-                                                    phy_fapi_fastpath_adaptor_dependencies  dependencies) override;
+                                                    phy_fapi_fastpath_adaptor_dependencies  dependencies) override
+  {
+    std::vector<std::unique_ptr<phy_fapi_sector_fastpath_adaptor>> sectors;
+    for (unsigned i = 0, e = config.sectors.size(); i != e; ++i) {
+      const auto& p7_sector_cfg          = config.sectors[i].p7_config;
+      auto&       p7_sector_dependencies = dependencies.sectors[i].p7_dependencies;
+      sectors.push_back(std::make_unique<phy_fapi_sector_fastpath_adaptor_impl>(
+          std::make_unique<phy_fapi_p7_sector_fastpath_adaptor_impl>(p7_sector_cfg, std::move(p7_sector_dependencies))));
+    }
+#ifdef SRSRAN_USE_ZIG_FAPI
+    if (srsran_fapi_zig_p4_factory_enabled() != 0) {
+      return std::make_unique<phy_fapi_fastpath_adaptor_impl>(std::move(sectors));
+    }
+    return nullptr;
+#else
+    return std::make_unique<phy_fapi_fastpath_adaptor_impl>(std::move(sectors));
+#endif
+  }
 };
+
+inline std::unique_ptr<phy_fapi_fastpath_adaptor_factory> create_phy_fapi_fastpath_adaptor_factory()
+{
+  return std::make_unique<phy_fapi_fastpath_adaptor_factory_impl>();
+}
 
 } // namespace fapi_adaptor
 } // namespace srsran

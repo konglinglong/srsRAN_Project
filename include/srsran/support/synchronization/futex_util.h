@@ -22,6 +22,10 @@
 
 #pragma once
 
+#include <linux/futex.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+
 #include <atomic>
 #include <cstdint>
 
@@ -31,11 +35,19 @@ namespace futex_util {
 /// \brief Suspends running thread if state == expected. Otherwise, it returns immediately.
 /// \return 0 on success (state != expected or spurious wake-up), -1 on error (errno is set accordingly).
 /// \remark Spurious wakeups or EINTR can happen. So callers need to re-check the condition in a loop.
-long wait(std::atomic<uint32_t>& state, uint32_t expected);
+inline long wait(std::atomic<uint32_t>& state, uint32_t expected)
+{
+  auto* addr = reinterpret_cast<int*>(&state);
+  return ::syscall(SYS_futex, addr, FUTEX_WAIT_PRIVATE, expected, nullptr, nullptr, 0);
+}
 
 /// \brief Wakes all threads waiting on the state variable.
 /// \return number of awoken threads or -1 on error (errno is set accordingly).
-long wake_all(std::atomic<uint32_t>& state);
+inline long wake_all(std::atomic<uint32_t>& state)
+{
+  auto* addr = reinterpret_cast<int*>(&state);
+  return ::syscall(SYS_futex, addr, FUTEX_WAKE_PRIVATE, INT32_MAX, nullptr, nullptr, 0);
+}
 
 } // namespace futex_util
 } // namespace srsran

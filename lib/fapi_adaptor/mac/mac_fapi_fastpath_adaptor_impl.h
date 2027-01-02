@@ -24,6 +24,11 @@
 
 #include "srsran/fapi_adaptor/mac/mac_fapi_fastpath_adaptor.h"
 #include "srsran/fapi_adaptor/mac/mac_fapi_sector_fastpath_adaptor.h"
+#include "srsran/fapi_adaptor/mac/operation_controller.h"
+#include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 #include <memory>
 #include <vector>
 
@@ -35,13 +40,33 @@ class mac_fapi_fastpath_adaptor_impl : public mac_fapi_fastpath_adaptor
 {
 public:
   explicit mac_fapi_fastpath_adaptor_impl(
-      std::vector<std::unique_ptr<mac_fapi_sector_fastpath_adaptor>> sector_adaptors_);
+      std::vector<std::unique_ptr<mac_fapi_sector_fastpath_adaptor>> sector_adaptors_) :
+    sector_adaptors(std::move(sector_adaptors_))
+  {
+    srsran_assert(!sector_adaptors.empty(), "Cannot create a MAC FAPI adaptor with zero cells");
+  }
 
   // See interface for documentation.
-  mac_fapi_sector_fastpath_adaptor& get_sector_adaptor(unsigned cell_id) override;
+  mac_fapi_sector_fastpath_adaptor& get_sector_adaptor(unsigned cell_id) override
+  {
+#ifdef SRSRAN_USE_ZIG_FAPI
+    srsran_assert(srsran_fapi_zig_p4_index_exceeds(cell_id, static_cast<uint32_t>(sector_adaptors.size())) == 0,
+#else
+    srsran_assert(cell_id < sector_adaptors.size(),
+#endif
+                  "Invalid cell identifier '{}'. Valid cell id range '[0-{})'",
+                  cell_id,
+                  sector_adaptors.size());
+    return *sector_adaptors[cell_id];
+  }
 
   // See interface for documentation.
-  void stop() override;
+  void stop() override
+  {
+    for (auto& sector : sector_adaptors) {
+      sector->get_operation_controller().stop();
+    }
+  }
 
 private:
   std::vector<std::unique_ptr<mac_fapi_sector_fastpath_adaptor>> sector_adaptors;

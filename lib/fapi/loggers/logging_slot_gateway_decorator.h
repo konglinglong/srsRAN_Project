@@ -24,6 +24,10 @@
 
 #include "srsran/fapi/slot_message_gateway.h"
 #include "srsran/srslog/srslog.h"
+#include "message_loggers.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 namespace srsran {
 namespace fapi {
@@ -38,16 +42,38 @@ public:
   }
 
   // See interface for documentation.
-  void dl_tti_request(const dl_tti_request_message& msg) override;
+  void dl_tti_request(const dl_tti_request_message& msg) override
+  {
+    log_dl_tti_request(msg, sector_id, logger);
+#ifdef SRSRAN_USE_ZIG_FAPI
+    if (srsran_fapi_zig_p4_ptr_valid(&gateway) != 0) {
+      gateway.dl_tti_request(msg);
+    }
+#else
+    gateway.dl_tti_request(msg);
+#endif
+  }
 
   // See interface for documentation.
-  void ul_tti_request(const ul_tti_request_message& msg) override;
+  void ul_tti_request(const ul_tti_request_message& msg) override
+  {
+    log_ul_tti_request(msg, sector_id, logger);
+    gateway.ul_tti_request(msg);
+  }
 
   // See interface for documentation.
-  void ul_dci_request(const ul_dci_request_message& msg) override;
+  void ul_dci_request(const ul_dci_request_message& msg) override
+  {
+    log_ul_dci_request(msg, sector_id, logger);
+    gateway.ul_dci_request(msg);
+  }
 
   // See interface for documentation.
-  void tx_data_request(const tx_data_request_message& msg) override;
+  void tx_data_request(const tx_data_request_message& msg) override
+  {
+    log_tx_data_request(msg, sector_id, logger);
+    gateway.tx_data_request(msg);
+  }
 
 private:
   const unsigned        sector_id;

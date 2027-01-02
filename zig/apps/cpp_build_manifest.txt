@@ -1,4 +1,4 @@
-# generated direct-build manifest: 67 combos, 956 target-sources, 177 archives (P64 auto bridge=1, scoped-sources=30)
+# generated direct-build manifest: 67 combos, 949 target-sources, 175 archives (P64 auto bridge=1, scoped-sources=30)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -318,14 +318,12 @@ SRC lib/ofh/transmitter/libsrsran_ofh_transmitter.a lib/ofh/transmitter/ofh_tran
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_cplane_message_builder_impl.cpp 43
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_serdes_factories.cpp 43
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_message_builder_impl.cpp 43
-SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_message_builder_dynamic_compression_impl.cpp 43
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_message_decoder_impl.cpp 43
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_message_decoder_dynamic_compression_impl.cpp 43
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/packing_utils_generic.cpp 43
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/compression_factory.cpp 43
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compression_none_impl.cpp 43
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compression_bfp_impl.cpp 43
-SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compressor_selector.cpp 43
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compression_bfp_avx2.cpp 44
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compression_bfp_avx512.cpp 45
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compression_none_avx512.cpp 46
@@ -394,7 +392,6 @@ SRC lib/du/du_low/libsrsran_o_du_low.a lib/du/du_low/du_low_factory.cpp 5
 SRC lib/du/du_low/libsrsran_o_du_low.a lib/du/du_low/du_low_impl.cpp 5
 SRC lib/du/du_low/libsrsran_o_du_low.a lib/du/du_low/o_du_low_factory.cpp 5
 SRC lib/du/du_low/libsrsran_o_du_low.a lib/du/du_low/o_du_low_impl.cpp 5
-SRC lib/fapi_adaptor/phy/libsrsran_phy_fapi_fastpath_adaptor.a lib/fapi_adaptor/phy/phy_fapi_fastpath_adaptor_factory_impl.cpp 9
 SRC lib/fapi_adaptor/phy/p7/libsrsran_phy_to_fapi_p7_sector_fastpath_adaptor.a lib/fapi_adaptor/phy/p7/phy_fapi_p7_sector_fastpath_adaptor_impl.cpp 5
 SRC lib/fapi_adaptor/phy/p7/libsrsran_phy_to_fapi_p7_fastpath_translator.a lib/fapi_adaptor/phy/p7/phy_to_fapi_error_event_fastpath_translator.cpp 5
 SRC lib/fapi_adaptor/phy/p7/libsrsran_phy_to_fapi_p7_fastpath_translator.a lib/fapi_adaptor/phy/p7/phy_to_fapi_results_event_fastpath_translator.cpp 5
@@ -710,8 +707,6 @@ SRC lib/asn1/libf1ap_asn1.a zig/asn1/f1ap_cause_schema_bridge.cpp 18
 SRC lib/asn1/libf1ap_asn1.a zig/asn1/f1ap_pos_srs_info_schema_bridge.cpp 18
 SRC lib/asn1/libf1ap_asn1.a zig/asn1/f1ap_nr_cgi_schema_bridge.cpp 18
 SRC lib/asn1/libf1ap_asn1.a zig/asn1/f1ap_successful_ho_report_info_item_schema_bridge.cpp 18
-SRC lib/fapi_adaptor/mac/libsrsran_mac_fapi_fastpath_adaptor.a lib/fapi_adaptor/mac/mac_fapi_fastpath_adaptor_factory_impl.cpp 9
-SRC lib/fapi_adaptor/mac/libsrsran_mac_fapi_fastpath_adaptor.a lib/fapi_adaptor/mac/mac_fapi_fastpath_adaptor_impl.cpp 9
 SRC lib/fapi_adaptor/mac/p7/libsrsran_mac_to_fapi_p7_sector_fastpath_adaptor.a lib/fapi_adaptor/mac/p7/mac_fapi_p7_sector_fastpath_adaptor_impl.cpp 9
 SRC lib/fapi_adaptor/mac/p7/libsrsran_mac_to_fapi_p7_sector_fastpath_adaptor.a lib/fapi_adaptor/mac/p7/mac_fapi_p7_sector_fastpath_adaptor_factory_impl.cpp 9
 SRC lib/fapi_adaptor/mac/p7/libsrsran_mac_to_fapi_p7_fastpath_translator.a lib/fapi_adaptor/mac/p7/mac_to_fapi_fastpath_translator.cpp 5
@@ -736,7 +731,6 @@ SRC lib/fapi/message_buffering/libsrsran_fapi_message_buffering.a lib/fapi/messa
 SRC lib/fapi/message_buffering/libsrsran_fapi_message_buffering.a lib/fapi/message_buffering/message_bufferer_slot_time_notifier_decorator.cpp 40
 SRC lib/fapi/loggers/libsrsran_fapi_loggers.a lib/fapi/loggers/logging_decorator_impl.cpp 39
 SRC lib/fapi/loggers/libsrsran_fapi_loggers.a lib/fapi/loggers/logging_slot_data_notifier_decorator.cpp 39
-SRC lib/fapi/loggers/libsrsran_fapi_loggers.a lib/fapi/loggers/logging_slot_gateway_decorator.cpp 39
 SRC lib/fapi/loggers/libsrsran_fapi_loggers.a lib/fapi/loggers/message_loggers.cpp 39
 SRC lib/fapi/validators/libsrsran_fapi_validators.a lib/fapi/validators/dl_csi_pdu.cpp 5
 SRC lib/fapi/validators/libsrsran_fapi_validators.a lib/fapi/validators/dl_pdcch_pdu.cpp 5
@@ -874,7 +868,6 @@ SRC lib/support/libsrsran_support.a lib/support/network/io_timer_source.cpp 64
 SRC lib/support/libsrsran_support.a lib/support/network/sctp_socket.cpp 64
 SRC lib/support/libsrsran_support.a lib/support/network/sockets.cpp 64
 SRC lib/support/libsrsran_support.a lib/support/network/transport_layer_address.cpp 64
-SRC lib/support/libsrsran_support.a lib/support/synchronization/futex_util.cpp 64
 SRC lib/support/libsrsran_support.a lib/support/tracing/event_tracing.cpp 64
 SRC lib/support/libsrsran_support.a lib/support/backtrace.cpp 65
 SRC lib/support/libsrsran_support.a lib/support/bit_encoding.cpp 64
@@ -1091,7 +1084,6 @@ ARCHIVE lib/sdap/libsrsran_sdap.a
 ARCHIVE lib/du/libsrsran_o_du.a
 ARCHIVE apps/units/flexible_o_du/o_du_low/libsrsran_o_du_low_unit_helpers.a
 ARCHIVE lib/du/du_low/libsrsran_o_du_low.a
-ARCHIVE lib/fapi_adaptor/phy/libsrsran_phy_fapi_fastpath_adaptor.a
 ARCHIVE lib/fapi_adaptor/phy/p7/libsrsran_phy_to_fapi_p7_sector_fastpath_adaptor.a
 ARCHIVE lib/fapi_adaptor/phy/p7/libsrsran_phy_to_fapi_p7_fastpath_translator.a
 ARCHIVE lib/fapi_adaptor/phy/p7/libsrsran_fapi_to_phy_p7_fastpath_translator.a
@@ -1156,7 +1148,6 @@ ARCHIVE lib/f1ap/du/procedures/libsrsran_f1ap_du_procedures.a
 ARCHIVE lib/f1ap/libsrsran_f1ap_common.a
 ARCHIVE lib/f1ap/du/libsrsran_f1ap_du_helpers.a
 ARCHIVE lib/asn1/libf1ap_asn1.a
-ARCHIVE lib/fapi_adaptor/mac/libsrsran_mac_fapi_fastpath_adaptor.a
 ARCHIVE lib/fapi_adaptor/mac/p7/libsrsran_mac_to_fapi_p7_sector_fastpath_adaptor.a
 ARCHIVE lib/fapi_adaptor/mac/p7/libsrsran_mac_to_fapi_p7_fastpath_translator.a
 ARCHIVE lib/fapi_adaptor/mac/p7/messages/libsrsran_mac_fapi_adaptors.a

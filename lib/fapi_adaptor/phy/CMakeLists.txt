@@ -17,12 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_subdirectory(p7)
-
-
-add_library(srsran_phy_fapi_fastpath_adaptor STATIC phy_fapi_fastpath_adaptor_factory_impl.cpp
-                                                    
-                                                    )
-
-target_link_libraries(srsran_phy_fapi_fastpath_adaptor PRIVATE srsran_phy_to_fapi_p7_sector_fastpath_adaptor)
+add_library(srsran_phy_fapi_fastpath_adaptor INTERFACE)
+target_link_libraries(srsran_phy_fapi_fastpath_adaptor INTERFACE srsran_phy_to_fapi_p7_sector_fastpath_adaptor)
