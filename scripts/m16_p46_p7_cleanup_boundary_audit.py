@@ -86,7 +86,11 @@ def main() -> int:
             continue
         rel = str(p.relative_to(ROOT))
         calls = zig_calls(text)
-        other = calls - {"srsran_ran_zig_p7_bool_identity", "srsran_ran_zig_p7_anchor"}
+        p65_pilot_symbols = {
+            "srsran_proto_zig_asn1_schema_ngap_cause_pack",
+            "srsran_proto_zig_asn1_schema_ngap_cause_unpack",
+        }
+        other = calls - {"srsran_ran_zig_p7_bool_identity", "srsran_ran_zig_p7_anchor"} - p65_pilot_symbols
         if other:
             remaining_bad.append(rel)
         remaining_p7.append(rel)

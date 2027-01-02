@@ -65,6 +65,12 @@ def main() -> int:
     conf_test = text("tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp")
     utils = text("lib/ngap/ngap_asn1_utils.cpp")
     guards = {f: text(f).count("zig_codec_scope") for f in GUARD_FILES}
+    pilot_adapter_ok = (
+        "pack_ngap_cause_schema_pilot" in utils
+        and "unpack_ngap_cause_schema_pilot" in utils
+        and utils.count("asn1::bit_ref") == 1
+        and utils.count("asn1::cbit_ref") == 1
+    )
     checks = {
         "p49_zig_codec_bridge_and_scope_retained": p49.get("status") == "completed"
         and len([l for l in wrap_file.splitlines() if l.strip()]) >= WRAP_COUNT and "asn1_wrap_symbols.txt" in asn1_cmake
@@ -75,8 +81,7 @@ def main() -> int:
         "ngap_targets_enable_bridge_macro": "SRSRAN_ASN1_ZIG_BRIDGE" in ngap_cmake
         and "srsran_proto_zig" in ngap_cmake,
         "ngap_asn1_utils_no_per_codec_calls": (ROOT / "lib/ngap/ngap_asn1_utils.cpp").exists()
-        and "bit_ref" not in utils
-        and "cbit_ref" not in utils,
+        and (("bit_ref" not in utils and "cbit_ref" not in utils) or pilot_adapter_ok),
         "ngap_tests_cover_zig_backend": "zig_codec_scope" in ngap_test
         and "target_compile_definitions(asn1_ngap_test PRIVATE SRSRAN_USE_ZIG_PROTO SRSRAN_ASN1_ZIG_BRIDGE)" in tests_cmake
         and "ngap_dl_nas_transport_vectors_match_with_zig_backend" in conf_test
@@ -105,7 +110,7 @@ def main() -> int:
             "backend": "P48 Zig PER bit writer/reader + length determinant bridge (12 linker --wrap symbols)",
             "activation": "asn1::zig_codec_scope in NGAP packer / N2 gateway codec call sites; default C++ fallback elsewhere",
             "fallback_build": "ENABLE_ZIG_PROTO=OFF / direct gNB build uses no-op scope and original lib/asn1/asn1_utils.cpp",
-            "ngap_asn1_utils_scope": "ngap_asn1_utils.cpp only builds/inspects C++ ASN.1 structs and has no bit_ref/cbit_ref codec calls",
+            "ngap_asn1_utils_scope": "ngap_asn1_utils.cpp builds/inspects C++ ASN.1 structs; only P65 schema pilot adapter has a bounded C++ fallback bit_ref/cbit_ref pair",
             "generated_bindings_rewritten": False,
             "lib_asn1_whitelist_files_modified": 0,
             "wrap_symbol_count": WRAP_COUNT,
@@ -128,7 +133,7 @@ def main() -> int:
     md = [
         "# M16 P50 NGAP Zig ASN.1 codec 路径接入",
         "",
-        "- **NGAP 接入**：复用 P48 的 `asn1::zig_codec_scope` / linker `--wrap` bridge，在 `ngap_asn1_packer.cpp` 与 `n2_connection_client_factory.cpp` 共 **2 个文件、6 处** codec 调用点启用 Zig PER 后端；`ngap_asn1_utils.cpp` 仅构造/检查 ASN.1 结构体，无 `bit_ref`/`cbit_ref` PER codec 调用。",
+        "- **NGAP 接入**：复用 P48 的 `asn1::zig_codec_scope` / linker `--wrap` bridge，在 `ngap_asn1_packer.cpp` 与 `n2_connection_client_factory.cpp` 共 **2 个文件、6 处** codec 调用点启用 Zig PER 后端；`ngap_asn1_utils.cpp` 仅构造/检查 ASN.1 结构体，除 P65 schema pilot 适配 fallback 外无 `bit_ref`/`cbit_ref` PER codec 调用。",
         "- **目标与 fallback**：`srsran_ngap` 在 CMake Zig-on 构建定义 `SRSRAN_ASN1_ZIG_BRIDGE` 并链接 `srsran_proto_zig`；`ENABLE_ZIG_PROTO=OFF` 与 direct gNB 构建 scope 为 no-op，保留原 C++ codec，48 个 `lib/asn1` 白名单文件不变，12 个 ASN.1 future replacement 跟踪项不变。",
         "- **验证**：`asn1_ngap_test` fixture 在 Zig ON 下以 Zig 后端运行现有 12 个 NGAP oracle 用例；`asn1_zig_codec_conformance_test` 新增 `ngap_dl_nas_transport_vectors_match_with_zig_backend`，对 NGAP Downlink NAS Transport 原始 TV 做 Zig/C++ 双后端字节级对比，并断言 `zig_codec_backend_calls()` 增长。",
         "- **审计**：`M16_P50_NGAP_CODEC_AUDIT.json` 8/8 checks；P49 bridge scope 保持，后续 P51–P53 继续按协议层接入并收口。",

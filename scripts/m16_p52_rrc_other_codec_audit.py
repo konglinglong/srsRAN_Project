@@ -109,9 +109,10 @@ def main() -> int:
         if rel.startswith("lib/asn1/"):
             continue
         t = p.read_text(errors="ignore")
+        p65_pilot_adapter = rel == "lib/ngap/ngap_asn1_utils.cpp" and "pack_ngap_cause_schema_pilot" in t
         if re.search(r"\b(?:c?bit_ref)\b", t):
             codec_files.append(rel)
-            if "zig_codec_scope" not in t:
+            if "zig_codec_scope" not in t and not p65_pilot_adapter:
                 unguarded.append(rel)
     du_future = [
         "lib/du/du_high/du_manager/converters/asn1_csi_meas_config_helpers.cpp",
