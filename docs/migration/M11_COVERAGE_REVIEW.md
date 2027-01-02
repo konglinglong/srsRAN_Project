@@ -586,3 +586,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.104 M17 P87D Direct C++ Cutover 第七批：E2/Buffer/Executor YAML Writer 内联化（`f2bf56b`）
 
 - e2/buffer/executor 6 YAML writer C++ 对象退役，manifest 1039 sources/189 archives/1032 objects；9/9 audit；`M17_P87D_DIRECT_CPP_CUTOVER_BATCH7_AUDIT.json` 9 checks。
+
+### 4.105 M17 P87E Direct C++ Cutover 第八批：F1-U YAML Writer 内联化（`292085f`）
+
+- f1u YAML writer C++ 对象退役，manifest 1038 sources/189 archives/1031 objects；9/9 audit；`M17_P87E_DIRECT_CPP_CUTOVER_BATCH8_AUDIT.json` 9 checks。

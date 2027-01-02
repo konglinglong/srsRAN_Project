@@ -1,0 +1,58 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_1_to_1031": true,
+    "f1u_yaml_writer_inline_in_header": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87e_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 189,
+    "combos": 65,
+    "removed_cpp": [
+      "apps/helpers/f1u/f1u_config_yaml_writer.cpp"
+    ],
+    "target_sources": 1038,
+    "unique_direct_cpp_objects": 1031
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "dbb9c2ea23e59c6dfec098ff56a99c140f58cfd70c5a32f7fe60ae712f2d90d1",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 55.5 Mbps; crc=OK 12621 / KO 0"
+  },
+  "files": {
+    "apps/helpers/f1u/CMakeLists.txt": {
+      "lines": 28,
+      "sha256": "2957ab31e2f6d7574bf2273c949b8696e3d2456391a8c638d8d098a696f26940"
+    },
+    "apps/helpers/f1u/f1u_config_yaml_writer.h": {
+      "lines": 69,
+      "sha256": "7af022a74bbe33412c9efa18f17f614d0aba2fc358f367de02a0102e3ec4bbb5"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1293,
+      "sha256": "f49794e771ece4c09fddbc460fbb8e809559bae1921b2df65b985aedc48e4823"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87E",
+  "schema_version": 1,
+  "scope": "M17 P87E direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

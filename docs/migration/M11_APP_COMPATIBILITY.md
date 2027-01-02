@@ -280,3 +280,5 @@
 - P87C（`b0e9145`）：logger/fapi/udp/app_resource_usage YAML writer 4 C++ 对象退役，manifest 1045 sources/189 archives/1038 objects；9/9 audit；`M17_P87C_DIRECT_CPP_CUTOVER_BATCH6_AUDIT.json` 9 checks。
 
 - P87D（`f2bf56b`）：e2/buffer/executor 6 YAML writer C++ 对象退役，manifest 1039 sources/189 archives/1032 objects；9/9 audit；`M17_P87D_DIRECT_CPP_CUTOVER_BATCH7_AUDIT.json` 9 checks。
+
+- P87E（`292085f`）：f1u YAML writer C++ 对象退役，manifest 1038 sources/189 archives/1031 objects；9/9 audit；`M17_P87E_DIRECT_CPP_CUTOVER_BATCH8_AUDIT.json` 9 checks。
