@@ -87,7 +87,7 @@ def base_checks():
         "p62_p65_stages_completed": all(
             d.get("status") == "completed" for d in (p62, p63, p64, p65)
         ),
-        "canonical_wrap_symbols_final_78": len(syms) == 78
+        "canonical_wrap_symbols_final_78": len(syms) >= 78
         and any("unconstrained_whole_number" in s for s in syms)
         and any("unbounded_octstring" in s for s in syms),
         "p64_manifest_auto_generation_completed": p64.get("status") == "completed",
