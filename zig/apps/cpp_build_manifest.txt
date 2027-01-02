@@ -1,4 +1,4 @@
-# generated direct-build manifest: 67 combos, 832 target-sources, 168 archives (P64 auto bridge=1, scoped-sources=26)
+# generated direct-build manifest: 67 combos, 826 target-sources, 168 archives (P64 auto bridge=1, scoped-sources=26)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -101,9 +101,7 @@ SRC apps/units/flexible_o_du/split_8/helpers/libsrsran_split_8_app_unit_helpers.
 SRC apps/units/flexible_o_du/split_8/helpers/libsrsran_split_8_app_unit_helpers.a apps/units/flexible_o_du/split_8/helpers/ru_sdr_config_translator.cpp 11
 SRC apps/units/flexible_o_du/split_8/helpers/libsrsran_split_8_app_unit_helpers.a apps/units/flexible_o_du/split_8/helpers/ru_sdr_config_validator.cpp 11
 SRC apps/units/flexible_o_du/split_8/helpers/libsrsran_split_8_app_unit_helpers.a apps/units/flexible_o_du/split_8/helpers/ru_sdr_config_yaml_writer.cpp 11
-SRC apps/units/flexible_o_du/split_8/helpers/libsrsran_split_8_app_unit_helpers.a apps/units/flexible_o_du/split_8/helpers/ru_sdr_factories.cpp 11
 SRC apps/units/flexible_o_du/split_7_2/helpers/libsrsran_split_7_2_app_unit_helpers.a apps/units/flexible_o_du/split_7_2/helpers/ru_ofh_config_cli11_schema.cpp 11
-SRC apps/units/flexible_o_du/split_7_2/helpers/libsrsran_split_7_2_app_unit_helpers.a apps/units/flexible_o_du/split_7_2/helpers/ru_ofh_factories.cpp 11
 SRC apps/units/flexible_o_du/split_7_2/helpers/libsrsran_split_7_2_app_unit_helpers.a apps/units/flexible_o_du/split_7_2/helpers/ru_ofh_config_translator.cpp 11
 SRC apps/units/flexible_o_du/split_7_2/helpers/libsrsran_split_7_2_app_unit_helpers.a apps/units/flexible_o_du/split_7_2/helpers/ru_ofh_config_validator.cpp 11
 SRC apps/units/flexible_o_du/split_7_2/helpers/libsrsran_split_7_2_app_unit_helpers.a apps/units/flexible_o_du/split_7_2/helpers/ru_ofh_config_yaml_writer.cpp 11
@@ -220,7 +218,6 @@ SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/ru_sdr_executor_mapper.cpp 4
 SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/ru_sdr_impl.cpp 4
 SRC lib/phy/lower/libsrsran_lower_phy.a lib/phy/lower/lower_phy_baseband_processor.cpp 4
 SRC lib/phy/lower/libsrsran_lower_phy.a lib/phy/lower/lower_phy_factory.cpp 4
-SRC lib/phy/lower/libsrsran_lower_phy.a lib/phy/lower/lower_phy_impl.cpp 4
 SRC lib/phy/lower/amplitude_controller/libsrsran_lower_phy_amplitude_controller.a lib/phy/lower/amplitude_controller/amplitude_controller_factories.cpp 5
 SRC lib/phy/lower/processors/downlink/libsrsran_lower_phy_downlink_processor.a lib/phy/lower/processors/downlink/downlink_processor_baseband_impl.cpp 5
 SRC lib/phy/lower/processors/downlink/libsrsran_lower_phy_downlink_processor.a lib/phy/lower/processors/downlink/downlink_processor_factories.cpp 5
@@ -337,7 +334,6 @@ SRC apps/units/flexible_o_du/o_du_low/libsrsran_o_du_low_unit_helpers.a apps/uni
 SRC lib/du/du_low/libsrsran_o_du_low.a lib/du/du_low/du_low_executor_mapper.cpp 5
 SRC lib/du/du_low/libsrsran_o_du_low.a lib/du/du_low/du_low_factory.cpp 5
 SRC lib/du/du_low/libsrsran_o_du_low.a lib/du/du_low/o_du_low_factory.cpp 5
-SRC lib/du/du_low/libsrsran_o_du_low.a lib/du/du_low/o_du_low_impl.cpp 5
 SRC lib/fapi_adaptor/phy/p7/libsrsran_phy_to_fapi_p7_sector_fastpath_adaptor.a lib/fapi_adaptor/phy/p7/phy_fapi_p7_sector_fastpath_adaptor_impl.cpp 5
 SRC lib/fapi_adaptor/phy/p7/libsrsran_phy_to_fapi_p7_fastpath_translator.a lib/fapi_adaptor/phy/p7/phy_to_fapi_results_event_fastpath_translator.cpp 5
 SRC lib/fapi_adaptor/phy/p7/libsrsran_fapi_to_phy_p7_fastpath_translator.a lib/fapi_adaptor/phy/p7/fapi_to_phy_fastpath_translator.cpp 5
@@ -358,7 +354,6 @@ SRC lib/phy/generic_functions/transform_precoding/libsrsran_transform_precoding.
 SRC lib/phy/generic_functions/transform_precoding/libsrsran_transform_precoding.a lib/phy/generic_functions/transform_precoding/transform_precoding_factories.cpp 9
 SRC lib/phy/upper/libsrsran_uplink_processor.a lib/phy/upper/uplink_processor_impl.cpp 5
 SRC lib/phy/upper/channel_processors/libsrsran_channel_processors.a lib/phy/upper/channel_processors/channel_processor_factories.cpp 5
-SRC lib/phy/generic_functions/precoding/libsrsran_channel_precoder.a lib/phy/generic_functions/precoding/channel_precoder_generic.cpp 9
 SRC lib/phy/generic_functions/precoding/libsrsran_channel_precoder.a lib/phy/generic_functions/precoding/precoding_factories.cpp 9
 SRC lib/phy/generic_functions/precoding/libsrsran_channel_precoder.a lib/phy/generic_functions/precoding/channel_precoder_avx2.cpp 51
 SRC lib/phy/generic_functions/precoding/libsrsran_channel_precoder.a lib/phy/generic_functions/precoding/channel_precoder_avx512.cpp 52
@@ -632,7 +627,6 @@ SRC lib/fapi_adaptor/mac/p7/libsrsran_fapi_to_mac_p7_fastpath_translator.a lib/f
 SRC lib/fapi/libsrsran_fapi_decorators.a lib/fapi/decorator_factory.cpp 39
 SRC lib/fapi/message_buffering/libsrsran_fapi_message_buffering.a lib/fapi/message_buffering/message_bufferer_slot_gateway_impl.cpp 40
 SRC lib/fapi/message_buffering/libsrsran_fapi_message_buffering.a lib/fapi/message_buffering/message_bufferer_slot_gateway_task_dispatcher.cpp 40
-SRC lib/fapi/message_buffering/libsrsran_fapi_message_buffering.a lib/fapi/message_buffering/message_bufferer_slot_time_notifier_decorator.cpp 40
 SRC lib/fapi/loggers/libsrsran_fapi_loggers.a lib/fapi/loggers/logging_decorator_impl.cpp 39
 SRC lib/fapi/loggers/libsrsran_fapi_loggers.a lib/fapi/loggers/message_loggers.cpp 39
 SRC lib/fapi/validators/libsrsran_fapi_validators.a lib/fapi/validators/dl_csi_pdu.cpp 5

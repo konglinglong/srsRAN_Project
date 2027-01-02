@@ -21,7 +21,6 @@ set(SOURCES
         du_low_executor_mapper.cpp
         du_low_factory.cpp
         o_du_low_factory.cpp
-        o_du_low_impl.cpp
 )
 add_library(srsran_o_du_low STATIC ${SOURCES})
 set(DU_LOW_LIBRARIES srsran_phy_fapi_fastpath_adaptor srsran_upper_phy)

@@ -17,18 +17,14 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 if (DPDK_FOUND)
     add_definitions(-DDPDK_FOUND)
 endif (DPDK_FOUND)
-
 set(SOURCES
         ru_ofh_config_cli11_schema.cpp
-        ru_ofh_factories.cpp
         ru_ofh_config_translator.cpp
         ru_ofh_config_validator.cpp
         ru_ofh_config_yaml_writer.cpp)
-
 add_library(srsran_split_7_2_app_unit_helpers STATIC ${SOURCES})
 target_link_libraries(srsran_split_7_2_app_unit_helpers PRIVATE srsran_ru_ofh srsran_cpu_affinities_helper srsran_app_helpers)
 target_include_directories(srsran_split_7_2_app_unit_helpers PRIVATE ${CMAKE_SOURCE_DIR})

@@ -18,7 +18,6 @@
 # and at http://www.gnu.org/licenses/.
 #
 set(channel_precoder_sources
-        channel_precoder_generic.cpp
         precoding_factories.cpp)
 if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
     list(APPEND channel_precoder_sources

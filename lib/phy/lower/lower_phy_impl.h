@@ -42,6 +42,7 @@
 #include "srsran/phy/lower/processors/uplink/uplink_processor.h"
 #include "srsran/phy/support/resource_grid_pool.h"
 #include "srsran/support/math/stats.h"
+#include "srsran/support/srsran_assert.h"
 
 namespace srsran {
 
@@ -68,7 +69,25 @@ public:
   };
 
   /// Constructs a generic lower physical layer.
-  explicit lower_phy_impl(dependencies deps);
+  explicit lower_phy_impl(dependencies deps) :
+    notification_adaptor(deps.error_notifier, deps.metrics_notifier, deps.rx_symbol_notifier, deps.timing_notifier),
+    downlink_proc(std::move(deps.downlink_proc)),
+    uplink_proc(std::move(deps.uplink_proc)),
+    handler_adaptor(downlink_proc->get_downlink_request_handler(),
+                    uplink_proc->get_prach_request_handler(),
+                    uplink_proc->get_puxch_request_handler()),
+    controller(std::move(deps.controller))
+  {
+    srsran_assert(downlink_proc != nullptr, "Invalid downlink processor.");
+    srsran_assert(uplink_proc != nullptr, "Invalid uplink processor.");
+    srsran_assert(controller != nullptr, "Invalid controller.");
+
+    // Connect internal adaptors.
+    downlink_proc->connect(notification_adaptor.get_downlink_notifier(), notification_adaptor.get_pdxch_notifier());
+    uplink_proc->connect(notification_adaptor.get_uplink_notifier(),
+                         notification_adaptor.get_prach_notifier(),
+                         notification_adaptor.get_puxch_notifier());
+  }
 
   // See interface for documentation.
   lower_phy_controller& get_controller() override { return *this; }
@@ -83,19 +102,28 @@ public:
   lower_phy_downlink_handler& get_downlink_handler() override { return handler_adaptor.get_downlink_handler(); }
 
   // See interface for documentation.
-  lower_phy_cfo_controller& get_tx_cfo_control() override;
+  lower_phy_cfo_controller& get_tx_cfo_control() override { return downlink_proc->get_cfo_control(); }
 
   // See interface for documentation.
-  lower_phy_cfo_controller& get_rx_cfo_control() override;
+  lower_phy_cfo_controller& get_rx_cfo_control() override { return uplink_proc->get_cfo_control(); }
 
   // See interface for documentation.
-  lower_phy_center_freq_controller& get_tx_center_freq_control() override;
+  lower_phy_center_freq_controller& get_tx_center_freq_control() override
+  {
+    return downlink_proc->get_carrier_center_frequency_control();
+  }
 
   // See interface for documentation.
-  lower_phy_center_freq_controller& get_rx_center_freq_control() override;
+  lower_phy_center_freq_controller& get_rx_center_freq_control() override
+  {
+    return uplink_proc->get_carrier_center_frequency_control();
+  }
 
   // See interface for documentation.
-  lower_phy_tx_time_offset_controller& get_tx_time_offset_control() override;
+  lower_phy_tx_time_offset_controller& get_tx_time_offset_control() override
+  {
+    return downlink_proc->get_tx_time_offset_control();
+  }
 
   // See lower_phy_controller interface for documentation.
   void start(baseband_gateway_timestamp init_time, baseband_gateway_timestamp sfn0_ref_time) override
