@@ -93,7 +93,8 @@ def base_checks() -> tuple[dict, dict]:
         verify_runs[script] = proc.returncode == 0
     p8d = load(P8D)
     syms = [l.strip() for l in text(SYMS).splitlines() if l.strip()]
-    expected_schema_exports = 2 * (len(spec.get("schemas", [])) + len(spec.get("external_schema_adapters", [])))
+    expected_generated_exports = 2 * len(spec.get("schemas", []))
+    expected_total_schema_exports = 2 * (len(spec.get("schemas", [])) + len(spec.get("external_schema_adapters", [])))
     zig_exports = len(__import__("re").findall(r"pub export fn srsran_proto_zig_asn1_schema_[a-z0-9_]+_(?:pack|unpack)\s*\(", generated))
     checks = {
         "generator_supports_variable_octstring_bitstring_and_seqof": all(
@@ -117,7 +118,7 @@ def base_checks() -> tuple[dict, dict]:
         "generated_selftest_exports_and_adapter_contract_present": all(
             f"pub export fn {n}(" in generated for n in SELFTEST_EXPORTS
         )
-        and all(f"inline int {n.split('schema_')[1]}(" in header for n in SELFTEST_EXPORTS)
+        and all(f"inline int pack_{n}(" in header and f"inline int unpack_{n}(" in header for n in SELFTEST_SCHEMAS)
         and "packE1apCauseInto(st, choice_1_ptr[j], value_1_ptr[j])" in generated
         and "unpackE1apCauseFrom(st, &c, &v)" in generated,
         "root_and_proto_header_reexport_selftest_schemas": all(
@@ -144,7 +145,7 @@ def base_checks() -> tuple[dict, dict]:
         and p8d.get("totals", {}).get("missing_in_zig") == 0
         and p8d.get("totals", {}).get("missing_in_header") == 0
         and len(syms) >= 90
-        and zig_exports == expected_schema_exports,
+        and zig_exports == expected_generated_exports,
         "generator_and_manifest_deterministic_checks_pass": gen_ok.returncode == 0
         and cpp_ok.returncode == 0
         and manifest_ok.returncode == 0,
@@ -153,7 +154,8 @@ def base_checks() -> tuple[dict, dict]:
     meta = {
         "historical_verify": verify_runs,
         "schema_export_count": zig_exports,
-        "expected_schema_exports": expected_schema_exports,
+        "expected_schema_exports": expected_generated_exports,
+        "total_schema_export_count": expected_total_schema_exports,
     }
     return checks, meta
 
@@ -206,7 +208,7 @@ def render_md(checks: dict, meta: dict, ev: dict) -> str:
         "- **生成器扩展**：支持 `variable_octstring`（有界/无界 + aligned）、`variable_bitstring`（有界/无界、aligned、`has_ext`）、`seq_of`（整数项与嵌套 schema 项，含长度前缀/长度约束），并同步生成 C++ flat adapter 签名。",
         "- **自检 schema**：新增 `selftest_var_octs`（有界/无界 OCTET STRING）、`selftest_var_bits`（unaligned/aligned+extensible BIT STRING）、`selftest_seqof`（整数列表 + 嵌套 `e1ap_cause` 列表），共 6 个新 C ABI 导出（P8D 当前 **1174 + 6 = 1180 exports / 1179 header decls**；canonical wrap 保持 **90**）。",
         "- **验证**：新增 3 个 Zig 单测（范围/容量/非法输入/roundtrip）与 C++ 差分测试 `selftest_variable_and_seqof_adapters_match_cpp_bitstream`，对同一输入逐字节对比生成 Zig codec 与 C++ `bounded_octstring` / `unbounded_octstring` / `bounded_bitstring` / `pack_length`+`pack_integer`+`pack_dyn_seq_of` 位流，并双向解析验证。",
-        f"- **schema 导出校验**：当前 schema C ABI 导出 **{meta['schema_export_count']}**（期望 {meta['expected_schema_exports']}）；P76/P77/P78/P79 历史审计已更新为对后续 schema 增长动态容忍并全部 verify 通过。",
+        f"- **schema 导出校验**：生成文件 schema C ABI 导出 **{meta['schema_export_count']}**（期望 {meta['expected_schema_exports']}，另含 NGAP 手写 Cause 2 个，总计 {meta['total_schema_export_count']}）；P76/P77/P78/P79 历史审计已更新为对后续 schema 增长动态容忍并全部 verify 通过。",
         f"- **P80 门禁**：Zig **{ev['zig_test_declarations']}**、`zig build test` **{ev['zig_build_test']}**、M11 **{ev['m11_ctest']}**、fallback **{ev['fallback_ctest']}**、ASN.1 oracle Zig ON **{ev['asn1_oracle_zig_on']}**、fallback **{ev['asn1_oracle_fallback']}**、32/32 配置矩阵、aarch64/native rc 0、ZeroMQ three-way ping 0% loss / TCP **{ev['zmq'].split('TCP ')[-1].split(' Mbps')[0]} Mbps** / crc=OK {ev['zmq'].split('crc=OK ')[-1].split(' / KO')[0]} KO 0、直接 gNB `{ev['direct_gnb_sha256']}`；证据 `results_zmq/m11_p80/`。",
         f"- **审计**：`M17_P80_VARIABLE_LENGTH_SEQOF_AUDIT.json` **{len(checks)}/{len(checks)} checks**；48 个 `lib/asn1` 白名单生成文件保持不变。",
     ]
