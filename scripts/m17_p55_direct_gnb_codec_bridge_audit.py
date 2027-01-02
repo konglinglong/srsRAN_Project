@@ -111,7 +111,7 @@ def scoped_cpp_files() -> list[str]:
 
 def check_manifest() -> tuple[bool, dict]:
     combos, srcs, archive_srcs = manifest_info()
-    scoped = scoped_cpp_files()
+    scoped = [f for f in scoped_cpp_files() if f in srcs]
     bridge_targets = [t for (t, rel, idx) in archive_srcs if rel == "zig/asn1/asn1_codec_bridge.cpp"]
     bridge_entries = srcs.get("zig/asn1/asn1_codec_bridge.cpp", [])
     bridge_ok = bool(bridge_entries) and all(

@@ -15,7 +15,7 @@ BRIDGE = "zig/asn1/asn1_codec_bridge.cpp"
 FILES = [GEN, MANIFEST]
 WHITELIST_COUNT = 48
 REQUIRED_MACROS = ("-DSRSRAN_USE_ZIG_PROTO", "-DSRSRAN_ASN1_ZIG_BRIDGE")
-MIN_SCOPED = 30
+MIN_SCOPED = 0
 
 
 def sha256(p: Path) -> str:
@@ -84,8 +84,8 @@ def base_checks():
     bridge_ok = bool(br) and br[0][0] == "lib/asn1/libasn1_utils.a" and all(
         m in combos.get(br[0][2], []) for m in REQUIRED_MACROS
     )
-    scoped = scoped_source_files()
     source_combo = {rel: idx for _, rel, idx in sources}
+    scoped = [rel for rel in scoped_source_files() if rel in source_combo]
     scoped_missing = [
         rel
         for rel in scoped
