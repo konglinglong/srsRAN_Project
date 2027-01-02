@@ -1,4 +1,4 @@
-# generated direct-build manifest: 65 combos, 1023 target-sources, 189 archives (P64 auto bridge=1, scoped-sources=30)
+# generated direct-build manifest: 65 combos, 1019 target-sources, 189 archives (P64 auto bridge=1, scoped-sources=30)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -345,7 +345,6 @@ SRC lib/ofh/transmitter/libsrsran_ofh_transmitter.a lib/ofh/transmitter/ofh_upli
 SRC lib/ofh/transmitter/libsrsran_ofh_transmitter.a lib/ofh/transmitter/ofh_uplink_request_handler_task_dispatcher.cpp 41
 SRC lib/ofh/transmitter/libsrsran_ofh_transmitter.a lib/ofh/transmitter/ofh_transmitter_factories.cpp 41
 SRC lib/ofh/transmitter/libsrsran_ofh_transmitter.a lib/ofh/transmitter/ofh_transmitter_impl.cpp 41
-SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_cplane_message_builder_dynamic_compression_impl.cpp 41
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_cplane_message_builder_impl.cpp 41
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_serdes_factories.cpp 41
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_message_builder_impl.cpp 41
@@ -353,7 +352,6 @@ SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_mess
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_message_builder_static_compression_impl.cpp 41
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_message_decoder_impl.cpp 41
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_message_decoder_dynamic_compression_impl.cpp 41
-SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_message_decoder_static_compression_impl.cpp 41
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/packing_utils_generic.cpp 41
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/compression_factory.cpp 41
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compression_none_impl.cpp 41
@@ -408,9 +406,7 @@ SRC lib/pdcp/libsrsran_pdcp.a lib/pdcp/pdcp_entity_tx.cpp 36
 SRC lib/pdcp/libsrsran_pdcp.a lib/pdcp/pdcp_entity_rx.cpp 36
 SRC lib/pdcp/libsrsran_pdcp.a lib/pdcp/pdcp_tx_window.cpp 36
 SRC lib/pdcp/libsrsran_pdcp.a lib/pdcp/pdcp_metrics_aggregator.cpp 36
-SRC lib/security/libsrsran_security.a lib/security/ciphering_engine_nea1.cpp 59
 SRC lib/security/libsrsran_security.a lib/security/ciphering_engine_nea2.cpp 59
-SRC lib/security/libsrsran_security.a lib/security/ciphering_engine_nea3.cpp 59
 SRC lib/security/libsrsran_security.a lib/security/integrity_engine_generic.cpp 59
 SRC lib/security/libsrsran_security.a lib/security/integrity_engine_nia2_cmac.cpp 59
 SRC lib/security/libsrsran_security.a lib/security/integrity_engine_nia2_non_cmac.cpp 59

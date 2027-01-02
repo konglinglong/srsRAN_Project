@@ -23,6 +23,7 @@
 #pragma once
 
 #include "ofh_uplane_message_decoder_impl.h"
+#include "../support/network_order_binary_deserializer.h"
 
 namespace srsran {
 namespace ofh {
@@ -40,12 +41,20 @@ public:
                                                  unsigned                         ru_nof_prbs_,
                                                  unsigned                         sector_id_,
                                                  std::unique_ptr<iq_decompressor> decompressor_,
-                                                 const ru_compression_params&     compression_params_);
+                                                 const ru_compression_params&     compression_params_) :
+    uplane_message_decoder_impl(logger_, scs_, nof_symbols_, ru_nof_prbs_, sector_id_, std::move(decompressor_)),
+    compression_params(compression_params_)
+  {
+  }
 
 private:
   // See parent for documentation.
   decoded_section_status decode_compression_header(decoder_uplane_section_params&     results,
-                                                   network_order_binary_deserializer& deserializer) override;
+                                                   network_order_binary_deserializer& deserializer) override
+  {
+    results.ud_comp_hdr = compression_params;
+    return uplane_message_decoder_impl::decoded_section_status::ok;
+  }
 
 private:
   const ru_compression_params compression_params;

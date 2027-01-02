@@ -23,6 +23,10 @@
 #pragma once
 
 #include "ofh_cplane_message_builder_impl.h"
+#include "../support/network_order_binary_serializer.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 
 namespace srsran {
 namespace ofh {
@@ -34,7 +38,26 @@ private:
   // See interface for documentation
   void serialize_compression_header(network_order_binary_serializer& serializer,
                                     const ru_compression_params&     compr,
-                                    data_direction                   direction) const override;
+                                    data_direction                   direction) const override
+  {
+#ifdef SRSRAN_USE_ZIG_OFH
+    const int32_t value = srsran_ofh_zig_cplane_dynamic_compr_header(
+        direction == data_direction::downlink ? 1 : 0,
+        compr.data_width,
+        static_cast<uint32_t>(to_value(compr.type)));
+    serializer.write(static_cast<uint8_t>(value));
+#else
+    if (direction == data_direction::downlink) {
+      static constexpr uint8_t reserved = 0;
+      serializer.write(reserved);
+      return;
+    }
+    uint8_t value = 0;
+    value |= uint8_t(compr.data_width == 16 ? 0 : compr.data_width) << 4;
+    value |= uint8_t(to_value(compr.type));
+    serializer.write(value);
+#endif
+  }
 };
 
 } // namespace ofh
