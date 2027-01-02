@@ -21,6 +21,10 @@
  */
 
 #pragma once
+#include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 #include "srsran/fapi_adaptor/phy/phy_fapi_fastpath_adaptor.h"
 #include "srsran/fapi_adaptor/phy/phy_fapi_sector_fastpath_adaptor.h"
@@ -35,10 +39,25 @@ class phy_fapi_fastpath_adaptor_impl : public phy_fapi_fastpath_adaptor
 {
 public:
   explicit phy_fapi_fastpath_adaptor_impl(
-      std::vector<std::unique_ptr<phy_fapi_sector_fastpath_adaptor>> sector_adaptors_);
+      std::vector<std::unique_ptr<phy_fapi_sector_fastpath_adaptor>> sector_adaptors_) :
+    sector_adaptors(std::move(sector_adaptors_))
+  {
+    srsran_assert(!sector_adaptors.empty(), "Cannot create a PHY-FAPI adaptor with zero cells");
+  }
 
   // See interface for documentation.
-  phy_fapi_sector_fastpath_adaptor& get_sector_adaptor(unsigned cell_id) override;
+  phy_fapi_sector_fastpath_adaptor& get_sector_adaptor(unsigned cell_id) override
+  {
+#ifdef SRSRAN_USE_ZIG_FAPI
+    srsran_assert(srsran_fapi_zig_p4_index_exceeds(cell_id, static_cast<uint32_t>(sector_adaptors.size())) == 0,
+#else
+    srsran_assert(cell_id < sector_adaptors.size(),
+#endif
+                  "Invalid cell identifier '{}'. Valid cell id range '[0-{})'",
+                  cell_id,
+                  sector_adaptors.size());
+    return *sector_adaptors[cell_id];
+  }
 
 private:
   std::vector<std::unique_ptr<phy_fapi_sector_fastpath_adaptor>> sector_adaptors;

@@ -21,6 +21,10 @@
  */
 
 #pragma once
+#include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 #include "srsran/fapi_adaptor/phy/p7/phy_fapi_p7_sector_fastpath_adaptor.h"
 #include "srsran/fapi_adaptor/phy/phy_fapi_sector_fastpath_adaptor.h"
@@ -35,10 +39,18 @@ namespace fapi_adaptor {
 class phy_fapi_sector_fastpath_adaptor_impl : public phy_fapi_sector_fastpath_adaptor
 {
 public:
-  explicit phy_fapi_sector_fastpath_adaptor_impl(std::unique_ptr<phy_fapi_p7_sector_fastpath_adaptor> p7_adaptor_);
+  explicit phy_fapi_sector_fastpath_adaptor_impl(std::unique_ptr<phy_fapi_p7_sector_fastpath_adaptor> p7_adaptor_) :
+    p7_adaptor(std::move(p7_adaptor_))
+  {
+#ifdef SRSRAN_USE_ZIG_FAPI
+    srsran_assert(srsran_fapi_zig_p4_ptr_valid(p7_adaptor.get()) != 0, "Invalid PHY-FAPI P7 sector adaptor");
+#else
+    srsran_assert(p7_adaptor, "Invalid PHY-FAPI P7 sector adaptor");
+#endif
+  }
 
   // See interface for documentation.
-  phy_fapi_p7_sector_fastpath_adaptor& get_p7_sector_adaptor() override;
+  phy_fapi_p7_sector_fastpath_adaptor& get_p7_sector_adaptor() override { return *p7_adaptor; }
 
 private:
   std::unique_ptr<phy_fapi_p7_sector_fastpath_adaptor> p7_adaptor;
