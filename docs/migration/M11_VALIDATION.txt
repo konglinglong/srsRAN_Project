@@ -2321,3 +2321,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 78a052b21ac443d91f53709c50e93f4db6c4d8770a344bef087bca571f9d66bc
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 51.5 Mbps; crc=OK 12017 crc=KO 0
+
+173. Slice a696df6 (M17 P86 Direct C++ Cutover 第三批：Metrics Producer 头文件内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p86_direct_cpp_cutover_batch3_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 421291230758aa265124ea1236cbedcbb7c1e6f2083311bbb2c8c86493b431a4
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 52.1 Mbps; crc=OK 12083 crc=KO 0

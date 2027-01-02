@@ -270,3 +270,5 @@
 - P84（`be96cb8`）：ROHC/trace 7 C++ 对象退役、manifest 1068 sources/190 archives/1061 objects；10/10 audit；`M17_P84_DIRECT_CPP_CUTOVER_PILOT_AUDIT.json` 10 checks。
 
 - P85（`ad68d01`）：logger/pdcp/fapi dummy 6 C++ 对象退役，manifest 1062 sources/190 archives/1055 objects；10/10 audit；`M17_P85_DIRECT_CPP_CUTOVER_BATCH2_AUDIT.json` 10 checks。
+
+- P86（`a696df6`）：metrics producer 5 C++ 对象退役，manifest 1057 sources/190 archives/1050 objects；9/9 audit；`M17_P86_DIRECT_CPP_CUTOVER_BATCH3_AUDIT.json` 9 checks。

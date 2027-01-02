@@ -1,0 +1,90 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_5_to_1050": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "metrics_producer_methods_inline_in_headers": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p86_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 190,
+    "combos": 65,
+    "removed_cpp": [
+      "apps/units/flexible_o_du/o_du_high/du_high/metrics/du_high_rlc_metrics_producer.cpp",
+      "apps/units/flexible_o_du/o_du_high/du_high/metrics/du_metrics_producer.cpp",
+      "apps/units/o_cu_cp/cu_cp/metrics/cu_cp_metrics_producer.cpp",
+      "apps/units/o_cu_up/cu_up/metrics/cu_up_pdcp_metrics_producer.cpp",
+      "apps/units/flexible_o_du/split_helpers/metrics/flexible_o_du_metrics_producer.cpp"
+    ],
+    "target_sources": 1057,
+    "unique_direct_cpp_objects": 1050
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "421291230758aa265124ea1236cbedcbb7c1e6f2083311bbb2c8c86493b431a4",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 52.1 Mbps; crc=OK 12083 / KO 0"
+  },
+  "files": {
+    "apps/units/flexible_o_du/o_du_high/du_high/metrics/CMakeLists.txt": {
+      "lines": 30,
+      "sha256": "ef975f24cd55e285b599fedeae96829547c3ad343c5dc4fee0f79c1d1e535ae5"
+    },
+    "apps/units/flexible_o_du/o_du_high/du_high/metrics/du_high_rlc_metrics_producer.h": {
+      "lines": 51,
+      "sha256": "aa67492679ec1b28a66e386a2b50e541f9d9ae5d807d930970346458f55e0c33"
+    },
+    "apps/units/flexible_o_du/o_du_high/du_high/metrics/du_metrics_producer.h": {
+      "lines": 51,
+      "sha256": "9bfcce3618500d80fa8d18784c3f30f45820d4a3d0e358052660c67254e3c257"
+    },
+    "apps/units/flexible_o_du/split_helpers/metrics/CMakeLists.txt": {
+      "lines": 30,
+      "sha256": "a6d05b0889a0ac6ebcd1d6e0b2decdd7bb409e4aa58f80d2a82255d2bd54623a"
+    },
+    "apps/units/flexible_o_du/split_helpers/metrics/flexible_o_du_metrics_producer.h": {
+      "lines": 52,
+      "sha256": "f646e79ce026a51df0f9ec4902ed3f10dc348073fff250db28245f243dc31d33"
+    },
+    "apps/units/o_cu_cp/cu_cp/metrics/CMakeLists.txt": {
+      "lines": 28,
+      "sha256": "0f8ce9a53aafd357be3807f6567386036562dbeccf65eb390a0bb4ac56bad1d5"
+    },
+    "apps/units/o_cu_cp/cu_cp/metrics/cu_cp_metrics_producer.h": {
+      "lines": 51,
+      "sha256": "89495d9c23a7aac397b2c88a2d5cd7c7a1693d500183f27c8024290e8b811af2"
+    },
+    "apps/units/o_cu_up/cu_up/metrics/CMakeLists.txt": {
+      "lines": 26,
+      "sha256": "ba0e798e56254f9a755f1c8e3c53489a263f1eb7c7e70d646b59bdb13ccf5c2e"
+    },
+    "apps/units/o_cu_up/cu_up/metrics/cu_up_pdcp_metrics_producer.h": {
+      "lines": 51,
+      "sha256": "c8dd113ba6e9ec9dbd31c2998287cc24bec2aa59a875650c0d2374d617dd9265"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1313,
+      "sha256": "74b787deb324296a5877d7f94162653fa889124ae90724f9fb972eb5aacd1e17"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P86",
+  "schema_version": 1,
+  "scope": "M17 P86 direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}
