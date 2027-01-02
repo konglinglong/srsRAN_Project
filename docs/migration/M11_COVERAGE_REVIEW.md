@@ -562,3 +562,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.98 M17 P84 Direct C++ Cutover 首轮试点（`be96cb8`）
 
 - ROHC/trace 7 C++ 对象退役、manifest 1068 sources/190 archives/1061 objects；10/10 audit；`M17_P84_DIRECT_CPP_CUTOVER_PILOT_AUDIT.json` 10 checks。
+
+### 4.99 M17 P85 Direct C++ Cutover 第二批：Logger/PDCP/FAPI Dummy 头文件内联化（`ad68d01`）
+
+- logger/pdcp/fapi dummy 6 C++ 对象退役，manifest 1062 sources/190 archives/1055 objects；10/10 audit；`M17_P85_DIRECT_CPP_CUTOVER_BATCH2_AUDIT.json` 10 checks。

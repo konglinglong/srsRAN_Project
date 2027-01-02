@@ -1,0 +1,88 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch2_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_1055": true,
+    "fapi_dummy_notifiers_inline_in_headers": true,
+    "logger_validator_inline_in_header": true,
+    "manifest_excludes_batch2_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_audits_completed": true,
+    "p85_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 190,
+    "combos": 65,
+    "removed_cpp": [
+      "lib/pdcp/pdcp_pdu.cpp",
+      "apps/helpers/logger/logger_appconfig_validator.cpp",
+      "lib/fapi/decorator_helpers/error_notifier_dummy.cpp",
+      "lib/fapi/decorator_helpers/slot_data_message_notifier_dummy.cpp",
+      "lib/fapi/decorator_helpers/slot_last_message_notifier_dummy.cpp",
+      "lib/fapi/decorator_helpers/slot_time_notifier_dummy.cpp"
+    ],
+    "target_sources": 1062,
+    "unique_direct_cpp_objects": 1055
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "78a052b21ac443d91f53709c50e93f4db6c4d8770a344bef087bca571f9d66bc",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 51.5 Mbps; crc=OK 12017 / KO 0"
+  },
+  "files": {
+    "apps/helpers/logger/CMakeLists.txt": {
+      "lines": 31,
+      "sha256": "8058b0b3af8402124ba8cca58d2e6cef559bb389c52e531e1ceedeecce79fb40"
+    },
+    "apps/helpers/logger/logger_appconfig_validator.h": {
+      "lines": 44,
+      "sha256": "97a131c62c52db6fb23bf02ba1c5d197ccda9e618766d5b484db99cdf43aed8f"
+    },
+    "lib/fapi/decorator_helpers/CMakeLists.txt": {
+      "lines": 27,
+      "sha256": "7a9ddda746958e1dafa17cccc98bc2c86ade6dd000b7797227a7dfbe610a27b4"
+    },
+    "lib/fapi/decorator_helpers/error_notifier_dummy.h": {
+      "lines": 53,
+      "sha256": "340923f6d04a951bdbbc2a811ddbc46497ba7dbd4ecc7371a4c10dd0409aa321"
+    },
+    "lib/fapi/decorator_helpers/slot_data_message_notifier_dummy.h": {
+      "lines": 77,
+      "sha256": "2342b2b0f08a3beeb65fcdb43e04a0d10cc04128b9646b2cf4a68e76fcd369b1"
+    },
+    "lib/fapi/decorator_helpers/slot_last_message_notifier_dummy.h": {
+      "lines": 53,
+      "sha256": "1d7855b82637ee61ac9f1c3d311bf984c3823c87b7ef08d1162a05d27f5647b3"
+    },
+    "lib/fapi/decorator_helpers/slot_time_notifier_dummy.h": {
+      "lines": 53,
+      "sha256": "d741c0e18b53139a7b4802a741b2ed3f77b1d711a062ca419f4ab32be5574e28"
+    },
+    "lib/pdcp/CMakeLists.txt": {
+      "lines": 29,
+      "sha256": "4d6d4efbe5461d8aedc87845af9e84b96a8b80e52d8c197d9f129912265d1c72"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1318,
+      "sha256": "272fd3d6a94184b544632850d43d3643ad12b65a5b8de2e76f5005e795b59801"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P85",
+  "schema_version": 1,
+  "scope": "M17 P85 direct C++ object cutover batch 2: logger/pdcp/fapi dummy header-inline retirement",
+  "status": "completed"
+}

@@ -154,3 +154,4 @@
 - M17 P82 多层嵌套 SEQUENCE 与顶层 IE Container 组合试点（`ca998cb`），`M17_P82_NESTED_SEQUENCE_PDU_CONTAINER_AUDIT.json` 13 checks、Zig 352/352、直接 gNB `722eda53...`、ZeroMQ 52.3 Mbps/crc=OK 12191；证据 `results_zmq/m11_p82/`。
 - M17 P83 真实 F1AP Protocol IE Container 生成与 C++ 位流差分（`959d755`），`M17_P83_PROTOCOL_IE_CONTAINER_AUDIT.json` 12 checks、Zig 353/353、直接 gNB `0f7efd7d...`、ZeroMQ 51.4 Mbps/crc=OK 12071；证据 `results_zmq/m11_p83/`。
 - M17 P84 Direct C++ Cutover 首轮试点（`be96cb8`），`M17_P84_DIRECT_CPP_CUTOVER_PILOT_AUDIT.json` 10 checks、Zig 353/353、直接 gNB `43632fa0...`、ZeroMQ 54.6 Mbps/crc=OK 12445；证据 `results_zmq/m11_p84/`。
+- M17 P85 Direct C++ Cutover 第二批：Logger/PDCP/FAPI Dummy 头文件内联化（`ad68d01`），`M17_P85_DIRECT_CPP_CUTOVER_BATCH2_AUDIT.json` 10 checks、Zig 353/353、直接 gNB `78a052b2...`、ZeroMQ 51.5 Mbps/crc=OK 12017；证据 `results_zmq/m11_p85/`。

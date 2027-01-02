@@ -268,3 +268,5 @@
 - P83（`959d755`）：ie_container 生成支持 + 真实 F1AP protocol IE container + Zig/C++ 差分（1192/1191 ABI、92 wrap、353/353 Zig）；`M17_P83_PROTOCOL_IE_CONTAINER_AUDIT.json` 12 checks。
 
 - P84（`be96cb8`）：ROHC/trace 7 C++ 对象退役、manifest 1068 sources/190 archives/1061 objects；10/10 audit；`M17_P84_DIRECT_CPP_CUTOVER_PILOT_AUDIT.json` 10 checks。
+
+- P85（`ad68d01`）：logger/pdcp/fapi dummy 6 C++ 对象退役，manifest 1062 sources/190 archives/1055 objects；10/10 audit；`M17_P85_DIRECT_CPP_CUTOVER_BATCH2_AUDIT.json` 10 checks。
