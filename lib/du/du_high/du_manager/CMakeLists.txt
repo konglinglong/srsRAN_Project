@@ -26,7 +26,6 @@ set(SOURCES
         du_cell_manager.cpp
         du_manager_factory.cpp
         du_manager_impl.cpp
-        du_metrics_aggregator_impl.cpp
 )
 add_library(srsran_du_manager STATIC ${SOURCES})
 target_link_libraries(srsran_du_manager

@@ -19,7 +19,6 @@
 #
 set(SOURCES
         channel_modulation_factories.cpp
-        demodulation_mapper_impl.cpp
         demodulation_mapper_qam16.cpp
         demodulation_mapper_qam64.cpp
         demodulation_mapper_qam256.cpp

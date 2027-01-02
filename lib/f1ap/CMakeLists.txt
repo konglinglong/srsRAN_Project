@@ -20,7 +20,7 @@
 add_subdirectory(cu_cp)
 add_subdirectory(du)
 add_subdirectory(gateways)
-add_library(srsran_f1ap_common asn1_helpers.cpp log_helpers.cpp)
+add_library(srsran_f1ap_common asn1_helpers.cpp )
 target_link_libraries(srsran_f1ap_common f1ap_asn1 srsran_ran)
 if (ENABLE_ZIG_PROTO)
     target_compile_definitions(srsran_f1ap_common PRIVATE SRSRAN_USE_ZIG_PROTO SRSRAN_ASN1_ZIG_BRIDGE)
