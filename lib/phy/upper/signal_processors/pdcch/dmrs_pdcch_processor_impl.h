@@ -26,6 +26,14 @@
 #include "srsran/phy/upper/sequence_generators/pseudo_random_generator.h"
 #include "srsran/phy/upper/signal_processors/pdcch/dmrs_pdcch_processor.h"
 #include "srsran/ran/pdcch/pdcch_constants.h"
+#include "../dmrs_helper.h"
+#include "srsran/phy/support/mask_types.h"
+#include "srsran/phy/support/re_pattern.h"
+#include "srsran/phy/support/resource_grid_mapper.h"
+#include "srsran/support/math/math_utils.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 #include <memory>
 
 namespace srsran {
@@ -59,7 +67,13 @@ private:
   /// \param[in] symbol    Symbol index within the slot.
   /// \param[in] config    Required parameters.
   /// \return The initial pseudo-random state.
-  static unsigned c_init(unsigned symbol, const config_t& config);
+  static unsigned c_init(unsigned symbol, const config_t& config)
+  {
+    unsigned n_slot = config.slot.slot_index();
+    unsigned n_id   = config.n_id;
+
+    return ((get_nsymb_per_slot(config.cp) * n_slot + symbol + 1) * (2 * n_id + 1) * pow2(17) + 2 * n_id) % pow2(31);
+  }
 
   /// \brief Sequence generation as per TS38.211 Section 7.4.1.3.1.
   ///
@@ -69,7 +83,15 @@ private:
   /// \param[out] sequence Sequence destination.
   /// \param[in] symbol    Symbol index within the slot.
   /// \param[in] config    Required parameters to calculate the sequences.
-  void sequence_generation(span<cf_t> sequence, unsigned symbol, const config_t& config) const;
+  void sequence_generation(span<cf_t> sequence, unsigned symbol, const config_t& config) const
+  {
+    // Initialize pseudo-random generator.
+    prg->init(c_init(symbol, config));
+
+    // Generate sequence.
+    dmrs_sequence_generate(
+        sequence, *prg, M_SQRT1_2 * config.amplitude, config.reference_point_k_rb, NOF_DMRS_PER_RB, config.rb_mask);
+  }
 
   /// \brief Mapping to physical resources as per TS38.211 Section 7.4.1.3.2.
   ///
@@ -78,7 +100,20 @@ private:
   /// \param[out] grid   Resource grid writer interface.
   /// \param[in] d_pdcch PDCCH resource elements to map in the resource grid.
   /// \param[in] config  PDCCH modulator parameters.
-  void mapping(resource_grid_writer& grid, const re_buffer_reader<>& d_pdcch, const config_t& config);
+  void mapping(resource_grid_writer& grid, const re_buffer_reader<>& d_pdcch, const config_t& config)
+  {
+    // Resource element allocation within a resource block for PDCCH.
+    static const re_prb_mask re_mask = {false, true, false, false, false, true, false, false, false, true, false, false};
+
+    // Create PDCCH mapping pattern.
+    re_pattern pattern;
+    pattern.crb_mask = config.rb_mask;
+    pattern.symbols.fill(config.start_symbol_index, config.start_symbol_index + config.duration);
+    pattern.re_mask = re_mask;
+
+    // Actual mapping.
+    mapper->map(grid, d_pdcch, pattern, config.precoding);
+  }
 
 public:
   explicit dmrs_pdcch_processor_impl(std::unique_ptr<pseudo_random_generator> prg_,
@@ -90,7 +125,40 @@ public:
   }
 
   // See interface for documentation.
-  void map(resource_grid_writer& grid, const config_t& config) override;
+  void map(resource_grid_writer& grid, const config_t& config) override
+  {
+    srsran_assert(config.precoding.get_nof_layers() == 1,
+                  "Number of layers (i.e., {}) must be one.",
+                  config.precoding.get_nof_layers());
+    srsran_assert(config.precoding.get_nof_ports() >= 1,
+                  "Number of ports (i.e., {}) must be equal to or greater than one.",
+                  config.precoding.get_nof_ports());
+    srsran_assert(config.precoding.get_nof_prg() >= 1,
+                  "Number of PRG (i.e., {}) must be equal to or greater than one.",
+                  config.precoding.get_nof_prg());
+
+    // Number of DM-RS per symbol.
+    unsigned nof_dmrs_symbol = config.rb_mask.count() * NOF_DMRS_PER_RB;
+
+    // Storage of modulated PDCCH data.
+    static_re_buffer<1, MAX_NOF_DMRS> d_pdcch(1, config.duration * nof_dmrs_symbol);
+
+    // Generate and map for each symbol of the PDCCH transmission.
+    for (unsigned i_symbol     = config.start_symbol_index,
+                  i_symbol_end = config.start_symbol_index + config.duration,
+                  i_re         = 0;
+         i_symbol != i_symbol_end;
+         ++i_symbol, i_re += nof_dmrs_symbol) {
+      // Get view for the current symbol.
+      span<cf_t> sequence = d_pdcch.get_slice(0).subspan(i_re, nof_dmrs_symbol);
+
+      // Generate sequence.
+      sequence_generation(sequence, i_symbol, config);
+    }
+
+    // Map sequence.
+    mapping(grid, d_pdcch, config);
+  }
 };
 
 } // namespace srsran

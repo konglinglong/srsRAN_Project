@@ -31,7 +31,6 @@ add_library(srsran_nzp_csi_rs_generator STATIC
 target_link_libraries(srsran_nzp_csi_rs_generator srsran_ran)
 add_library(srsran_dmrs_pdcch STATIC
     pdcch/factories.cpp
-    pdcch/dmrs_pdcch_processor_impl.cpp
 )
 target_link_libraries(srsran_dmrs_pdcch srsran_dmrs_helper)
 add_library(srsran_dmrs_pdsch STATIC

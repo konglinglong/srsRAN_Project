@@ -52,3 +52,5 @@ public:
 std::unique_ptr<o_cu_up_application_unit> create_o_cu_up_application_unit(std::string_view app_name);
 
 } // namespace srsran
+
+#include "o_cu_up_application_unit_impl.h"

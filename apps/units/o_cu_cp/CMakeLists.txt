@@ -20,7 +20,6 @@
 add_subdirectory(cu_cp)
 add_subdirectory(e2)
 set(SOURCES
-        o_cu_cp_application_unit_impl.cpp
         o_cu_cp_builder.cpp
 )
 add_library(srsran_o_cu_cp_app_unit STATIC ${SOURCES})

@@ -24,6 +24,16 @@
 
 #include "apps/units/o_cu_up/o_cu_up_application_unit.h"
 #include "apps/units/o_cu_up/o_cu_up_unit_config.h"
+#include "cu_up/cu_up_logger_registrator.h"
+#include "cu_up/cu_up_unit_config_cli11_schema.h"
+#include "cu_up/cu_up_unit_config_translators.h"
+#include "cu_up/cu_up_unit_config_validator.h"
+#include "cu_up/cu_up_unit_config_yaml_writer.h"
+#include "e2/o_cu_up_e2_config_cli11_schema.h"
+#include "e2/o_cu_up_e2_config_translators.h"
+#include "e2/o_cu_up_e2_config_yaml_writer.h"
+#include "o_cu_up_builder.h"
+#include "o_cu_up_unit_config.h"
 
 namespace srsran {
 
@@ -31,38 +41,69 @@ namespace srsran {
 class o_cu_up_application_unit_impl : public o_cu_up_application_unit
 {
 public:
-  explicit o_cu_up_application_unit_impl(std::string_view app_name);
+  explicit o_cu_up_application_unit_impl(std::string_view app_name)
+  {
+    unit_cfg.cu_up_cfg.pcap_cfg.n3.filename   = fmt::format("/tmp/{}_n3.pcap", app_name);
+    unit_cfg.cu_up_cfg.pcap_cfg.f1u.filename  = fmt::format("/tmp/{}_f1u.pcap", app_name);
+    unit_cfg.cu_up_cfg.pcap_cfg.e1ap.filename = fmt::format("/tmp/{}_e1ap.pcap", app_name);
+  }
 
   // See interface for documentation.
-  void on_parsing_configuration_registration(CLI::App& app) override;
+  void on_parsing_configuration_registration(CLI::App& app) override
+  {
+    configure_cli11_with_cu_up_unit_config_schema(app, unit_cfg.cu_up_cfg);
+    configure_cli11_with_o_cu_up_e2_config_schema(app, unit_cfg.e2_cfg);
+  }
 
   // See interface for documentation.
-  void on_configuration_parameters_autoderivation(CLI::App& app) override;
+  void on_configuration_parameters_autoderivation(CLI::App& app) override
+  {
+    autoderive_o_cu_up_e2_parameters_after_parsing(unit_cfg.e2_cfg);
+  }
 
   // See interface for documentation.
-  bool on_configuration_validation(bool tracing_enabled) const override;
+  bool on_configuration_validation(bool tracing_enabled) const override
+  {
+    return validate_cu_up_unit_config(unit_cfg.cu_up_cfg, tracing_enabled);
+  }
 
   // See interface for documentation.
-  void on_loggers_registration() override;
+  void on_loggers_registration() override { register_cu_up_loggers(unit_cfg.cu_up_cfg.loggers); }
 
   // See interface for documentation.
-  bool are_metrics_enabled() const override;
+  bool are_metrics_enabled() const override { return unit_cfg.cu_up_cfg.metrics.layers_cfg.are_metrics_enabled(); }
 
   // See interface for documentation.
-  o_cu_up_unit create_o_cu_up_unit(const o_cu_up_unit_dependencies& dependencies) override;
+  o_cu_up_unit create_o_cu_up_unit(const o_cu_up_unit_dependencies& dependencies) override
+  {
+    return build_o_cu_up(unit_cfg, dependencies);
+  }
 
   // See interface for documentation.
   o_cu_up_unit_config&       get_o_cu_up_unit_config() override { return unit_cfg; }
   const o_cu_up_unit_config& get_o_cu_up_unit_config() const override { return unit_cfg; }
 
   // See interface for documentation.
-  void dump_config(YAML::Node& node) const override;
+  void dump_config(YAML::Node& node) const override
+  {
+    fill_cu_up_config_in_yaml_schema(node, unit_cfg.cu_up_cfg);
+    fill_o_cu_up_e2_config_in_yaml_schema(node, unit_cfg.e2_cfg);
+  }
 
   // See interface for documentation.
-  void fill_worker_manager_config(worker_manager_config& config) override;
+  void fill_worker_manager_config(worker_manager_config& config) override
+  {
+    fill_cu_up_worker_manager_config(config, unit_cfg.cu_up_cfg);
+    fill_o_cu_up_e2_worker_manager_config(config, unit_cfg.e2_cfg);
+  }
 
 private:
   o_cu_up_unit_config unit_cfg;
 };
+
+inline std::unique_ptr<o_cu_up_application_unit> create_o_cu_up_application_unit(std::string_view app_name)
+{
+  return std::make_unique<o_cu_up_application_unit_impl>(app_name);
+}
 
 } // namespace srsran
