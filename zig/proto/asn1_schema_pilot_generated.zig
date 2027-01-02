@@ -71,6 +71,25 @@ fn unpackE1apCauseEnum(state: ?*anyopaque, spec: E1apCauseBranch, out: *u32) c_i
     return 0;
 }
 
+fn packE1apCauseInto(state: ?*anyopaque, choice: u32, value: u32) c_int {
+    const spec = e1apCauseBranch(choice) orelse return -1;
+    if (value >= spec.nof_types) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(state, choice, 3) != 0) return -1;
+    return packE1apCauseEnum(state, value, spec);
+}
+
+fn unpackE1apCauseFrom(state: ?*anyopaque, choice_out: *u32, value_out: *u32) c_int {
+    var choice: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(state, &choice, 3) != 0) return -1;
+    if (choice >= 4) return -1;
+    const spec = e1apCauseBranch(@intCast(choice)) orelse return -1;
+    var value: u32 = 0;
+    if (unpackE1apCauseEnum(state, spec, &value) != 0) return -1;
+    choice_out.* = @intCast(choice);
+    value_out.* = value;
+    return 0;
+}
+
 pub export fn srsran_proto_zig_asn1_schema_e1ap_cause_pack(
     out_opt: ?[*]u8,
     cap: u32,
@@ -152,6 +171,25 @@ fn unpackF1apCauseEnum(state: ?*anyopaque, spec: F1apCauseBranch, out: *u32) c_i
         if (value >= spec.nof_types) return -1;
     }
     out.* = @intCast(value);
+    return 0;
+}
+
+fn packF1apCauseInto(state: ?*anyopaque, choice: u32, value: u32) c_int {
+    const spec = f1apCauseBranch(choice) orelse return -1;
+    if (value >= spec.nof_types) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(state, choice, 3) != 0) return -1;
+    return packF1apCauseEnum(state, value, spec);
+}
+
+fn unpackF1apCauseFrom(state: ?*anyopaque, choice_out: *u32, value_out: *u32) c_int {
+    var choice: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(state, &choice, 3) != 0) return -1;
+    if (choice >= 4) return -1;
+    const spec = f1apCauseBranch(@intCast(choice)) orelse return -1;
+    var value: u32 = 0;
+    if (unpackF1apCauseEnum(state, spec, &value) != 0) return -1;
+    choice_out.* = @intCast(choice);
+    value_out.* = value;
     return 0;
 }
 
@@ -302,5 +340,68 @@ pub export fn srsran_proto_zig_asn1_schema_f1ap_nr_cgi_unpack(
         if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &v, 8) != 0) return -1;
         data_2_out[4 - j] = @intCast(v);
     }
+    return 0;
+}
+
+pub export fn srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_pack(
+    out_opt: ?[*]u8,
+    cap: u32,
+    ext: u32,
+    present_0: u32,
+    value_1: i64,
+    choice_2: u32,
+    value_2: u32,
+    out_len_opt: ?*u32,
+) callconv(.c) c_int {
+    const out = out_opt orelse return -1;
+    const out_len = out_len_opt orelse return -1;
+    var state = BitWriter{ .data = out, .cap = cap, .len = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, if (ext != 0) 1 else 0, 1) != 0) return -1;
+    if (present_0 != 0) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, 0, 1) != 0) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, 0, 1) != 0) return -1;
+    if (value_1 < (1) or value_1 > (32)) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, @intCast(value_1 - (1)), 0, 31, 1) != 0) return -1;
+    if (packE1apCauseInto(st, choice_2, value_2) != 0) return -1;
+    out_len.* = state.len;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_unpack(
+    in_opt: ?[*]const u8,
+    len: u32,
+    ext_opt: ?*u32,
+    present_0_opt: ?*u32,
+    value_1_opt: ?*i64,
+    choice_2_opt: ?*u32,
+    value_2_opt: ?*u32,
+) callconv(.c) c_int {
+    const in = in_opt orelse return -1;
+    var state = BitReader{ .data = in, .len = len, .pos = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    var ext: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &ext, 1) != 0) return -1;
+    const ext_out = ext_opt orelse return -1;
+    ext_out.* = @intCast(ext);
+    const present_0_out = present_0_opt orelse return -1;
+    var present_0: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &present_0, 1) != 0) return -1;
+    if (present_0 != 0) return -1;
+    present_0_out.* = 0;
+    const value_1_out = value_1_opt orelse return -1;
+    var ext_flag: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &ext_flag, 1) != 0) return -1;
+    if (ext_flag != 0) return -1;
+    var delta_1: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, 31, 1, &delta_1) != 0) return -1;
+    value_1_out.* = (1) + @as(i64, @intCast(delta_1));
+    const choice_2_out = choice_2_opt orelse return -1;
+    const value_2_out = value_2_opt orelse return -1;
+    var nested_choice_2: u32 = 0;
+    var nested_value_2: u32 = 0;
+    if (unpackE1apCauseFrom(st, &nested_choice_2, &nested_value_2) != 0) return -1;
+    choice_2_out.* = nested_choice_2;
+    value_2_out.* = nested_value_2;
     return 0;
 }

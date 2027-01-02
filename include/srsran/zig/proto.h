@@ -998,6 +998,8 @@ int  srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack(uint8_t* out, uint32_t 
 int  srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_unpack(const uint8_t* in, uint32_t len, uint32_t* ext, int64_t* pos_srs_res_id);
 int  srsran_proto_zig_asn1_schema_f1ap_nr_cgi_pack(uint8_t* out, uint32_t cap, uint32_t ext, uint32_t ie_exts_present, const uint8_t* plmn_id, const uint8_t* nr_cell_id, uint32_t* out_len);
 int  srsran_proto_zig_asn1_schema_f1ap_nr_cgi_unpack(const uint8_t* in, uint32_t len, uint32_t* ext, uint32_t* ie_exts_present, uint8_t* plmn_id, uint8_t* nr_cell_id);
+int  srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_pack(uint8_t* out, uint32_t cap, uint32_t ext, uint32_t ie_exts_present, int64_t drb_id, uint32_t cause_choice, uint32_t cause_value, uint32_t* out_len);
+int  srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_unpack(const uint8_t* in, uint32_t len, uint32_t* ext, uint32_t* ie_exts_present, int64_t* drb_id, uint32_t* cause_choice, uint32_t* cause_value);
 
 #ifdef __cplusplus
 }

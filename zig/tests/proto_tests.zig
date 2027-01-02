@@ -1403,3 +1403,33 @@ test "M17 P74 generated F1AP NR-CGI fixed octet and bitstring sequence codec" {
     try std.testing.expectEqualSlices(u8, &cell, &cell_out);
     try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_f1ap_nr_cgi_pack(&buf, buf.len, 0, 1, &plmn, &cell, &len));
 }
+
+test "M17 P75 nested E1AP DRB-Failed-Item schema composition codec" {
+    const cases = [_]struct { ext: u32, drb_id: i64, choice: u32, value: u32 }{
+        .{ .ext = 0, .drb_id = 1, .choice = 0, .value = 0 },
+        .{ .ext = 0, .drb_id = 32, .choice = 0, .value = 24 },
+        .{ .ext = 1, .drb_id = 15, .choice = 0, .value = 39 },
+        .{ .ext = 0, .drb_id = 7, .choice = 1, .value = 2 },
+        .{ .ext = 0, .drb_id = 8, .choice = 2, .value = 6 },
+        .{ .ext = 1, .drb_id = 9, .choice = 3, .value = 4 },
+    };
+    for (cases) |c| {
+        var buf: [16]u8 = @splat(0);
+        var len: u32 = 0;
+        try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_pack(&buf, buf.len, c.ext, 0, c.drb_id, c.choice, c.value, &len));
+        var ext: u32 = 0;
+        var present: u32 = 0;
+        var drb_id: i64 = 0;
+        var choice: u32 = 0;
+        var value: u32 = 0;
+        try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_unpack(&buf, len, &ext, &present, &drb_id, &choice, &value));
+        try std.testing.expectEqual(c.ext, ext);
+        try std.testing.expectEqual(@as(u32, 0), present);
+        try std.testing.expectEqual(c.drb_id, drb_id);
+        try std.testing.expectEqual(c.choice, choice);
+        try std.testing.expectEqual(c.value, value);
+    }
+    var buf: [16]u8 = @splat(0);
+    var len: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_pack(&buf, buf.len, 0, 1, 1, 0, 0, &len));
+}

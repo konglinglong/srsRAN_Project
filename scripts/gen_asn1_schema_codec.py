@@ -90,6 +90,25 @@ def emit_choice_schema(schema: dict) -> list[str]:
         "    return 0;",
         "}",
         "",
+        f"fn pack{tname}Into(state: ?*anyopaque, choice: u32, value: u32) c_int {{",
+        f"    const spec = {fname}Branch(choice) orelse return -1;",
+        "    if (value >= spec.nof_types) return -1;",
+        f"    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(state, choice, {choice_bits}) != 0) return -1;",
+        f"    return pack{tname}Enum(state, value, spec);",
+        "}",
+        "",
+        f"fn unpack{tname}From(state: ?*anyopaque, choice_out: *u32, value_out: *u32) c_int {{",
+        "    var choice: u64 = 0;",
+        f"    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(state, &choice, {choice_bits}) != 0) return -1;",
+        f"    if (choice >= {len(branches)}) return -1;",
+        f"    const spec = {fname}Branch(@intCast(choice)) orelse return -1;",
+        "    var value: u32 = 0;",
+        f"    if (unpack{tname}Enum(state, spec, &value) != 0) return -1;",
+        "    choice_out.* = @intCast(choice);",
+        "    value_out.* = value;",
+        "    return 0;",
+        "}",
+        "",
         f"pub export fn {prefix}_pack(",
         "    out_opt: ?[*]u8,",
         "    cap: u32,",
@@ -143,7 +162,7 @@ def validate_sequence_schema(schema: dict) -> None:
         raise SystemExit(f"{schema['name']}: sequence requires at least one field")
     for i, fld in enumerate(fields):
         ftype = fld.get("type", "integer")
-        if ftype not in ("integer", "fixed_octstring", "fixed_bitstring", "presence_guard"):
+        if ftype not in ("integer", "fixed_octstring", "fixed_bitstring", "presence_guard", "schema"):
             raise SystemExit(f"{schema['name']} field {i}: unsupported sequence field type {ftype}")
         if ftype == "integer":
             lb = int(fld["lb"])
@@ -155,6 +174,9 @@ def validate_sequence_schema(schema: dict) -> None:
                 raise SystemExit(f"{schema['name']} field {i}: size must be > 0")
             if fld.get("optional", False):
                 raise SystemExit(f"{schema['name']} field {i}: optional fixed data is unsupported")
+        elif ftype == "schema":
+            if not fld.get("schema"):
+                raise SystemExit(f"{schema['name']} field {i}: nested schema name missing")
 
 
 def emit_sequence_schema(schema: dict) -> list[str]:
@@ -181,6 +203,9 @@ def emit_sequence_schema(schema: dict) -> list[str]:
                 args.append(f"value_{i}: i64")
             elif ft in ("fixed_octstring", "fixed_bitstring"):
                 args.append(f"data_{i}: ?[*]const u8")
+            elif ft == "schema":
+                args.append(f"choice_{i}: u32")
+                args.append(f"value_{i}: u32")
             else:
                 args.append(f"present_{i}: u32")
         return args
@@ -197,6 +222,9 @@ def emit_sequence_schema(schema: dict) -> list[str]:
                 args.append(f"value_{i}_opt: ?*i64")
             elif ft in ("fixed_octstring", "fixed_bitstring"):
                 args.append(f"data_{i}_opt: ?[*]u8")
+            elif ft == "schema":
+                args.append(f"choice_{i}_opt: ?*u32")
+                args.append(f"value_{i}_opt: ?*u32")
             else:
                 args.append(f"present_{i}_opt: ?*u32")
         return args
@@ -227,11 +255,14 @@ def emit_sequence_schema(schema: dict) -> list[str]:
             aligned = 1 if fld.get("aligned", False) else 0
             ripple = ub - lb
             optional = bool(fld.get("optional", False))
+            has_ext = bool(fld.get("has_ext", False))
             indent = "    "
             if optional:
                 lines.append(f"    if (present_{i} != 0) {{")
                 indent = "        "
                 lines.append(f"{indent}if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, 1, 1) != 0) return -1;")
+            if has_ext:
+                lines.append(f"{indent}if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, 0, 1) != 0) return -1;")
             lines += [
                 f"{indent}if (value_{i} < ({lb}) or value_{i} > ({ub})) return -1;",
                 f"{indent}if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, @intCast(value_{i} - ({lb})), 0, {ripple}, {aligned}) != 0) return -1;",
@@ -268,6 +299,11 @@ def emit_sequence_schema(schema: dict) -> list[str]:
                     f"        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, data_{i}_ptr[{n_octs - 1} - j], 8) != 0) return -1;",
                     "    }",
                 ]
+        elif ft == "schema":
+            nested = camel(fld["schema"])
+            lines += [
+                f"    if (pack{nested}Into(st, choice_{i}, value_{i}) != 0) return -1;",
+            ]
         else:  # presence_guard
             lines += [
                 f"    if (present_{i} != 0) return -1;",
@@ -307,6 +343,7 @@ def emit_sequence_schema(schema: dict) -> list[str]:
             aligned = 1 if fld.get("aligned", False) else 0
             ripple = ub - lb
             optional = bool(fld.get("optional", False))
+            has_ext = bool(fld.get("has_ext", False))
             lines.append(f"    const value_{i}_out = value_{i}_opt orelse return -1;")
             if optional:
                 lines += [
@@ -315,6 +352,14 @@ def emit_sequence_schema(schema: dict) -> list[str]:
                     f"    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &present_{i}, 1) != 0) return -1;",
                     f"    present_{i}_out.* = @intCast(present_{i});",
                     f"    if (present_{i} != 0) {{",
+                ]
+                if has_ext:
+                    lines += [
+                        "        var ext_flag: u64 = 0;",
+                        "        if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &ext_flag, 1) != 0) return -1;",
+                        "        if (ext_flag != 0) return -1;",
+                    ]
+                lines += [
                     f"        var delta_{i}: u64 = 0;",
                     f"        if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, {ripple}, {aligned}, &delta_{i}) != 0) return -1;",
                     f"        value_{i}_out.* = ({lb}) + @as(i64, @intCast(delta_{i}));",
@@ -323,6 +368,12 @@ def emit_sequence_schema(schema: dict) -> list[str]:
                     "    }",
                 ]
             else:
+                if has_ext:
+                    lines += [
+                        "    var ext_flag: u64 = 0;",
+                        "    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &ext_flag, 1) != 0) return -1;",
+                        "    if (ext_flag != 0) return -1;",
+                    ]
                 lines += [
                     f"    var delta_{i}: u64 = 0;",
                     f"    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, {ripple}, {aligned}, &delta_{i}) != 0) return -1;",
@@ -362,6 +413,17 @@ def emit_sequence_schema(schema: dict) -> list[str]:
                     f"        data_{i}_out[{n_octs - 1} - j] = @intCast(v);",
                     "    }",
                 ]
+        elif ft == "schema":
+            nested = camel(fld["schema"])
+            lines += [
+                f"    const choice_{i}_out = choice_{i}_opt orelse return -1;",
+                f"    const value_{i}_out = value_{i}_opt orelse return -1;",
+                f"    var nested_choice_{i}: u32 = 0;",
+                f"    var nested_value_{i}: u32 = 0;",
+                f"    if (unpack{nested}From(st, &nested_choice_{i}, &nested_value_{i}) != 0) return -1;",
+                f"    choice_{i}_out.* = nested_choice_{i};",
+                f"    value_{i}_out.* = nested_value_{i};",
+            ]
         else:  # presence_guard
             lines += [
                 f"    const present_{i}_out = present_{i}_opt orelse return -1;",

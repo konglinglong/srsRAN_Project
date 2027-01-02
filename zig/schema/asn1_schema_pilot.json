@@ -88,6 +88,29 @@
           "aligned": true
         }
       ]
+    },
+    {
+      "name": "e1ap_drb_failed_item_ng_ran",
+      "kind": "sequence",
+      "extension_bit": true,
+      "fields": [
+        {
+          "name": "ie_exts_present",
+          "type": "presence_guard"
+        },
+        {
+          "name": "drb_id",
+          "lb": 1,
+          "ub": 32,
+          "aligned": true,
+          "has_ext": true
+        },
+        {
+          "name": "cause",
+          "type": "schema",
+          "schema": "e1ap_cause"
+        }
+      ]
     }
   ]
 }
