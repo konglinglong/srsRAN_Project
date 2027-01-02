@@ -29,20 +29,47 @@
 
 namespace srsran {
 
+class upper_phy_error_notifier_dummy : public upper_phy_error_notifier
+{
+public:
+  void on_late_downlink_message(slot_point dl_msg_slot) override {}
+  void on_late_uplink_message(slot_point ul_msg_slot) override {}
+  void on_late_prach_message(slot_point prach_msg_slot) override {}
+};
+
+inline upper_phy_error_notifier_dummy& get_upper_phy_error_notifier_dummy()
+{
+  static upper_phy_error_notifier_dummy dummy_notifier;
+  return dummy_notifier;
+}
+
 /// Upper physical layer error handler implementation.
 class upper_phy_error_handler_impl : public upper_phy_error_handler
 {
 public:
-  upper_phy_error_handler_impl(uplink_slot_processor_pool& ul_proc_pool_);
+  upper_phy_error_handler_impl(uplink_slot_processor_pool& ul_proc_pool_) :
+    ul_proc_pool(ul_proc_pool_), error_notifier(get_upper_phy_error_notifier_dummy())
+  {
+  }
 
   // See interface for documentation.
-  void handle_late_downlink_message(slot_point slot) override;
+  void handle_late_downlink_message(slot_point slot) override
+  {
+    error_notifier.get().on_late_downlink_message(slot);
+  }
 
   // See interface for documentation.
-  void handle_late_uplink_message(slot_point slot) override;
+  void handle_late_uplink_message(slot_point slot) override
+  {
+    error_notifier.get().on_late_uplink_message(slot);
+    ul_proc_pool.get_slot_processor(slot).discard_slot();
+  }
 
   // See interface for documentation.
-  void handle_late_prach_message(slot_point slot) override;
+  void handle_late_prach_message(slot_point slot) override
+  {
+    error_notifier.get().on_late_prach_message(slot);
+  }
 
   /// Sets the given notifier as the error notifier of this handler.
   void set_error_notifier(upper_phy_error_notifier& notifier) { error_notifier = std::ref(notifier); }

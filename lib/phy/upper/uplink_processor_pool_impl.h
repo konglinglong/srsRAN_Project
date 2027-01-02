@@ -22,6 +22,12 @@
 
 #pragma once
 
+#include "srsran/ran/slot_point.h"
+#include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
+
 #include "processor_pool_helpers.h"
 #include "srsran/adt/circular_array.h"
 #include "srsran/phy/upper/uplink_pdu_slot_repository.h"
@@ -53,7 +59,15 @@ class uplink_processor_pool_impl : public uplink_processor_pool,
 {
 public:
   /// \brief Constructs an uplink processor pool with the given configuration.
-  explicit uplink_processor_pool_impl(uplink_processor_pool_impl_config dl_processors);
+  explicit uplink_processor_pool_impl(uplink_processor_pool_impl_config ul_processors) :
+    default_processor(std::move(ul_processors.default_processor))
+  {
+    srsran_assert(default_processor, "Invalid default processor");
+    for (auto& proc : ul_processors.procs) {
+      srsran_assert(!proc.procs.empty(), "Cannot store an empty processor pool");
+      processors.insert(proc.scs, std::move(proc.procs));
+    }
+  }
 
   // See uplink_processor_pool interface for documentation.
   uplink_slot_processor_pool& get_slot_processor_pool() override { return *this; }
@@ -62,17 +76,35 @@ public:
   uplink_pdu_slot_repository_pool& get_slot_pdu_repository_pool() override { return *this; }
 
   // See uplink_pdu_slot_repository_pool interface for documentation.
-  void stop() override;
+  void stop() override { processors.stop(); }
 
 private:
   /// Maximum number of simultaneous assigned processors.
   static constexpr unsigned nof_assigned_processors = 16;
 
   // See uplink_slot_processor_pool interface for documentation.
-  uplink_slot_processor& get_slot_processor(slot_point slot) override;
+  uplink_slot_processor& get_slot_processor(slot_point slot) override
+  {
+    srsran_assert(slot.valid(), "Invalid slot ({}) when requesting an uplink processor", slot);
+    uplink_processor* processor = assigned_processors[slot.system_slot()].load(std::memory_order_acquire);
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(static_cast<double>((processor) ? 1 : 0)) != 0) {
+#else
+    if (processor) {
+#endif
+      return processor->get_slot_processor(slot);
+    }
+    return default_processor->get_slot_processor(slot);
+  }
 
   // See uplink_pdu_slot_repository_pool interface for documentation.
-  unique_uplink_pdu_slot_repository get_pdu_slot_repository(slot_point slot) override;
+  unique_uplink_pdu_slot_repository get_pdu_slot_repository(slot_point slot) override
+  {
+    srsran_assert(slot.valid(), "Invalid slot ({}) when requesting an uplink processor", slot);
+    uplink_processor& processor = processors.get_processor(slot);
+    assigned_processors[slot.system_slot()].store(&processor, std::memory_order_release);
+    return processor.get_pdu_slot_repository(slot);
+  }
 
   /// Repository of uplink processors.
   processor_pool_repository<uplink_processor> processors;

@@ -20,7 +20,6 @@
 set(SOURCES
         lower_phy/lower_phy_sector.cpp
         lower_phy/lower_phy_sector_metrics_collector.cpp
-        lower_phy/lower_phy_sector_timing_handler.cpp
         lower_phy/lower_phy_factory.cpp
         lower_phy/lower_phy_sector.cpp
         ru_controller_sdr_impl.cpp

@@ -25,6 +25,8 @@
 #include "srsran/phy/support/shared_resource_grid.h"
 #include "srsran/phy/upper/uplink_slot_processor.h"
 #include "srsran/phy/upper/upper_phy_rx_symbol_handler.h"
+#include "srsran/phy/support/prach_buffer_context.h"
+#include "srsran/phy/support/shared_prach_buffer.h"
 
 namespace srsran {
 
@@ -37,15 +39,26 @@ namespace srsran {
 class upper_phy_rx_symbol_handler_impl : public upper_phy_rx_symbol_handler
 {
 public:
-  upper_phy_rx_symbol_handler_impl(uplink_slot_processor_pool& ul_processor_pool_);
+  upper_phy_rx_symbol_handler_impl(uplink_slot_processor_pool& ul_processor_pool_) :
+    ul_processor_pool(ul_processor_pool_)
+  {
+  }
 
   // See interface for documentation.
   void handle_rx_symbol(const upper_phy_rx_symbol_context& context,
                         const shared_resource_grid&        grid,
-                        bool                               is_valid) override;
+                        bool                               is_valid) override
+  {
+    uplink_slot_processor& ul_proc = ul_processor_pool.get_slot_processor(context.slot);
+    ul_proc.handle_rx_symbol(context.symbol, is_valid);
+  }
 
   // See interface for documentation.
-  void handle_rx_prach_window(const prach_buffer_context& context, shared_prach_buffer buffer) override;
+  void handle_rx_prach_window(const prach_buffer_context& context, shared_prach_buffer buffer) override
+  {
+    uplink_slot_processor& ul_proc = ul_processor_pool.get_slot_processor(context.slot);
+    ul_proc.process_prach(std::move(buffer), context);
+  }
 
 private:
   /// Uplink processor pool.

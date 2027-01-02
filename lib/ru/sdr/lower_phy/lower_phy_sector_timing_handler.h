@@ -26,21 +26,47 @@
 
 namespace srsran {
 
+class lower_phy_sector_timing_notifier_dummy : public lower_phy_timing_notifier
+{
+public:
+  void on_tti_boundary(const lower_phy_timing_context& context) override {}
+  void on_ul_half_slot_boundary(const lower_phy_timing_context& context) override {}
+  void on_ul_full_slot_boundary(const lower_phy_timing_context& context) override {}
+};
+
+inline lower_phy_sector_timing_notifier_dummy& get_lower_phy_sector_timing_dummy()
+{
+  static lower_phy_sector_timing_notifier_dummy dummy_notifier;
+  return dummy_notifier;
+}
+
 class lower_phy_sector_timing_handler : public lower_phy_timing_notifier
 {
   lower_phy_timing_notifier* notifier = nullptr;
 
 public:
-  explicit lower_phy_sector_timing_handler(lower_phy_timing_notifier* notifier_);
+  explicit lower_phy_sector_timing_handler(lower_phy_timing_notifier* notifier_) :
+    notifier(notifier_ ? notifier_ : &get_lower_phy_sector_timing_dummy())
+  {
+  }
 
   // See interface for documentation.
-  void on_tti_boundary(const lower_phy_timing_context& context) override;
+  void on_tti_boundary(const lower_phy_timing_context& context) override
+  {
+    notifier->on_tti_boundary(context);
+  }
 
   // See interface for documentation.
-  void on_ul_half_slot_boundary(const lower_phy_timing_context& context) override;
+  void on_ul_half_slot_boundary(const lower_phy_timing_context& context) override
+  {
+    notifier->on_ul_half_slot_boundary(context);
+  }
 
   // See interface for documentation.
-  void on_ul_full_slot_boundary(const lower_phy_timing_context& context) override;
+  void on_ul_full_slot_boundary(const lower_phy_timing_context& context) override
+  {
+    notifier->on_ul_full_slot_boundary(context);
+  }
 };
 
 } // namespace srsran

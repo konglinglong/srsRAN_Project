@@ -18,7 +18,6 @@
 # and at http://www.gnu.org/licenses/.
 #
 set(SOURCES
-        upper_phy_ldpc_metrics_collector.cpp
         upper_phy_pdsch_metrics_collector.cpp
         upper_phy_pusch_metrics_collector.cpp
 )
