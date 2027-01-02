@@ -2489,3 +2489,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 49199d8b6cb8887bbabd6907ea2c0ce43e94e4c4dc10cb86024dc080fe5d1883
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 55.0 Mbps; crc=OK 12605 crc=KO 0
+
+194. Slice 69e3f07 (M17 P87U Direct C++ Cutover 第二十四批：UDP/E2/F1U/App Metrics CLI11 Schema 与 F1U Validator 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch24_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 0e46d8bcbca8d13e2be9bdbf9abadc61830368c4ee117494f5c5c7d10dfc970c
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 53.2 Mbps; crc=OK 12297 crc=KO 0

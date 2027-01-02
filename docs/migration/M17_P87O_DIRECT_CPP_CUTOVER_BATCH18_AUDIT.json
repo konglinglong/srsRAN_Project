@@ -12,8 +12,8 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 184,
-    "combos": 65,
+    "archives": 181,
+    "combos": 67,
     "removed_cpp": [
       "lib/ofh/receiver/ofh_uplane_prach_data_flow_notifier.cpp",
       "lib/ofh/receiver/ofh_uplane_rx_symbol_data_flow_notifier.cpp",
@@ -22,8 +22,8 @@
       "lib/ofh/serdes/ofh_uplane_message_builder_static_compression_impl.cpp",
       "lib/scheduler/support/csi_report_helpers.cpp"
     ],
-    "target_sources": 976,
-    "unique_direct_cpp_objects": 969
+    "target_sources": 968,
+    "unique_direct_cpp_objects": 961
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -84,8 +84,8 @@
       "sha256": "4b798f37f70074080982ab9f5023d6ffc831d9cad8dc214213f01d57f41f31b6"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1226,
-      "sha256": "6086d89790378da90e3d2d956a401fb6358f9a23b1cf33d815d5120504ebe068"
+      "lines": 1217,
+      "sha256": "91c8cc36c38e6fca0518b6e8d00020ec5be0deda87c959dd63a6c732282d6b75"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

@@ -650,3 +650,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.120 M17 P87T Direct C++ Cutover 第二十三批：App CLI11 Schema、FAPI Config/Translator 与 Worker Validator 内联化（`deaea70`）
 
 - App CLI11 schemas + FAPI config/translator + worker validator 10 C++ objects 退役且 archive 减 4，manifest 976 sources/184 archives/969 objects；9/9 audit；`M17_P87T_DIRECT_CPP_CUTOVER_BATCH23_AUDIT.json` 9 checks。
+
+### 4.121 M17 P87U Direct C++ Cutover 第二十四批：UDP/E2/F1U/App Metrics CLI11 Schema 与 F1U Validator 内联化（`69e3f07`）
+
+- UDP/E2/F1U/app metrics CLI11 schemas + F1U validator 8 C++ objects 退役且 archive 减 3，manifest 968 sources/181 archives/961 objects；9/9 audit；`M17_P87U_DIRECT_CPP_CUTOVER_BATCH24_AUDIT.json` 9 checks。

@@ -12,13 +12,13 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 184,
-    "combos": 65,
+    "archives": 181,
+    "combos": 67,
     "removed_cpp": [
       "apps/helpers/f1u/f1u_config_yaml_writer.cpp"
     ],
-    "target_sources": 976,
-    "unique_direct_cpp_objects": 969
+    "target_sources": 968,
+    "unique_direct_cpp_objects": 961
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -35,16 +35,16 @@
   },
   "files": {
     "apps/helpers/f1u/CMakeLists.txt": {
-      "lines": 28,
-      "sha256": "2957ab31e2f6d7574bf2273c949b8696e3d2456391a8c638d8d098a696f26940"
+      "lines": 26,
+      "sha256": "6b03f00ce96bed4cfb8a845f1dc7fefca2a208423c15f36d1fea915895f1b95a"
     },
     "apps/helpers/f1u/f1u_config_yaml_writer.h": {
       "lines": 69,
       "sha256": "7af022a74bbe33412c9efa18f17f614d0aba2fc358f367de02a0102e3ec4bbb5"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1226,
-      "sha256": "6086d89790378da90e3d2d956a401fb6358f9a23b1cf33d815d5120504ebe068"
+      "lines": 1217,
+      "sha256": "91c8cc36c38e6fca0518b6e8d00020ec5be0deda87c959dd63a6c732282d6b75"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
