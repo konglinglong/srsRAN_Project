@@ -17,13 +17,11 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         upper_phy_ldpc_metrics_collector.cpp
         upper_phy_pdsch_metrics_collector.cpp
         upper_phy_pusch_metrics_collector.cpp
-        upper_phy_metrics_collector_impl.cpp)
-
+)
 add_library(srsran_upper_phy_metrics STATIC ${SOURCES})
 target_link_libraries(srsran_upper_phy_metrics srsran_support)
 target_include_directories(srsran_upper_phy_metrics PRIVATE ${CMAKE_SOURCE_DIR})

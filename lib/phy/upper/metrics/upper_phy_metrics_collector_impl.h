@@ -30,6 +30,9 @@
 #include "srsran/phy/metrics/phy_metrics_notifiers.h"
 #include "srsran/phy/upper/upper_phy_metrics.h"
 #include "srsran/phy/upper/upper_phy_metrics_collector.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 namespace srsran {
 
@@ -38,7 +41,26 @@ class upper_phy_metrics_collector_impl : public upper_phy_metrics_collector, pub
 {
 public:
   // See interface for documentation.
-  void collect_metrics(upper_phy_metrics& metrics) override;
+  void collect_metrics(upper_phy_metrics& metrics) override
+  {
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(
+            static_cast<double>((last_timestamp == std::chrono::time_point<std::chrono::high_resolution_clock>()) ? 1 : 0)) != 0) {
+#else
+    if (last_timestamp == std::chrono::time_point<std::chrono::high_resolution_clock>()) {
+#endif
+      last_timestamp         = std::chrono::high_resolution_clock::now();
+      metrics.metrics_period = {};
+      return;
+    }
+    ldpc_collector.collect_metrics(metrics.ldpc_metrics);
+    pusch_collector.collect_metrics(metrics.pusch_metrics);
+    pdsch_collector.collect_metrics(metrics.pdsch_metrics);
+    dl_processor_collector.collect_metrics(metrics.dl_processor_metrics);
+    auto tp_now            = std::chrono::high_resolution_clock::now();
+    metrics.metrics_period = std::chrono::duration_cast<std::chrono::microseconds>(tp_now - last_timestamp);
+    last_timestamp         = tp_now;
+  }
 
 private:
   // See interface for documentation.

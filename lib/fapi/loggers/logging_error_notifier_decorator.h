@@ -24,21 +24,44 @@
 
 #include "srsran/fapi/error_message_notifier.h"
 #include "srsran/srslog/srslog.h"
+#include "../decorator_helpers/error_notifier_dummy.h"
+#include "message_loggers.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 namespace srsran {
 namespace fapi {
+
+static error_message_notifier_dummy dummy_notifier;
 
 /// Adds logging information over the implemented interface.
 class logging_error_notifier_decorator : public error_message_notifier
 {
 public:
-  logging_error_notifier_decorator(unsigned sector_id_, srslog::basic_logger& logger_);
+  logging_error_notifier_decorator(unsigned sector_id_, srslog::basic_logger& logger_) :
+    sector_id(sector_id_), logger(logger_), notifier(&dummy_notifier)
+  {
+  }
 
   // See interface for documentation.
-  void on_error_indication(const error_indication_message& msg) override;
+  void on_error_indication(const error_indication_message& msg) override
+  {
+    log_error_indication(msg, sector_id, logger);
+#ifdef SRSRAN_USE_ZIG_FAPI
+    if (srsran_fapi_zig_p4_ptr_valid(notifier) != 0) {
+      notifier->on_error_indication(msg);
+    }
+#else
+    notifier->on_error_indication(msg);
+#endif
+  }
 
   /// Sets the error message notifier to the given one.
-  void set_error_message_notifier(error_message_notifier& error_notifier);
+  void set_error_message_notifier(error_message_notifier& error_notifier)
+  {
+    notifier = &error_notifier;
+  }
 
 private:
   /// Sector identifier.

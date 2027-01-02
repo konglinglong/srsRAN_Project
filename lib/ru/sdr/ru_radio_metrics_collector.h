@@ -33,10 +33,33 @@ class ru_radio_metrics_collector : public radio_event_notifier
 {
 public:
   // See interface for documentation.
-  void on_radio_rt_event(const event_description& description) override;
+  void on_radio_rt_event(const event_description& description) override
+  {
+    switch (description.type) {
+      case radio_event_type::LATE:
+        late_count.fetch_add(1, std::memory_order_relaxed);
+        break;
+      case radio_event_type::UNDERFLOW:
+        underflow_count.fetch_add(1, std::memory_order_relaxed);
+        break;
+      case radio_event_type::OVERFLOW:
+        overflow_count.fetch_add(1, std::memory_order_relaxed);
+        break;
+      case radio_event_type::UNDEFINED:
+      case radio_event_type::START_OF_BURST:
+      case radio_event_type::END_OF_BURST:
+      case radio_event_type::OTHER:
+        break;
+    }
+  }
 
   /// Collect radio metrics.
-  void collect_metrics(radio_metrics& metrics);
+  void collect_metrics(radio_metrics& metrics)
+  {
+    metrics.late_count      = late_count.exchange(0, std::memory_order_relaxed);
+    metrics.underflow_count = underflow_count.exchange(0, std::memory_order_relaxed);
+    metrics.overflow_count  = overflow_count.exchange(0, std::memory_order_relaxed);
+  }
 
 private:
   std::atomic<unsigned> late_count      = {};

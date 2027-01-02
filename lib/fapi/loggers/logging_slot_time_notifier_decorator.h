@@ -24,21 +24,44 @@
 
 #include "srsran/fapi/slot_time_message_notifier.h"
 #include "srsran/srslog/srslog.h"
+#include "../decorator_helpers/slot_time_notifier_dummy.h"
+#include "message_loggers.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 namespace srsran {
 namespace fapi {
+
+static slot_time_message_notifier_dummy dummy_notifier;
 
 /// Adds logging information over the implemented interface.
 class logging_slot_time_notifier_decorator : public slot_time_message_notifier
 {
 public:
-  explicit logging_slot_time_notifier_decorator(unsigned sector_id_, srslog::basic_logger& logger_);
+  explicit logging_slot_time_notifier_decorator(unsigned sector_id_, srslog::basic_logger& logger_) :
+    sector_id(sector_id_), logger(logger_), notifier(&dummy_notifier)
+  {
+  }
 
   // See interface for documentation.
-  void on_slot_indication(const slot_indication_message& msg) override;
+  void on_slot_indication(const slot_indication_message& msg) override
+  {
+    log_slot_indication(msg, sector_id, logger);
+#ifdef SRSRAN_USE_ZIG_FAPI
+    if (srsran_fapi_zig_p4_ptr_valid(notifier) != 0) {
+      notifier->on_slot_indication(msg);
+    }
+#else
+    notifier->on_slot_indication(msg);
+#endif
+  }
 
   /// Sets the slot time message notifier to the given one.
-  void set_slot_time_message_notifier(slot_time_message_notifier& time_notifier);
+  void set_slot_time_message_notifier(slot_time_message_notifier& time_notifier)
+  {
+    notifier = &time_notifier;
+  }
 
 private:
   const unsigned              sector_id;

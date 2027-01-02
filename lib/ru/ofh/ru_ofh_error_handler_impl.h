@@ -34,13 +34,31 @@ public:
   explicit ru_ofh_error_handler_impl(ru_error_notifier& notifier_) : error_notifier(notifier_) {}
 
   // See interface for documentation.
-  void on_late_downlink_message(const ofh::error_context& context) override;
+  void on_late_downlink_message(const ofh::error_context& context) override
+  {
+    ru_error_context ru_err_context;
+    ru_err_context.slot   = context.slot;
+    ru_err_context.sector = context.sector;
+    error_notifier.on_late_downlink_message(ru_err_context);
+  }
 
   // See interface for documentation.
-  void on_late_uplink_message(const ofh::error_context& context) override;
+  void on_late_uplink_message(const ofh::error_context& context) override
+  {
+    ru_error_context ru_err_context;
+    ru_err_context.slot   = context.slot;
+    ru_err_context.sector = context.sector;
+    error_notifier.on_late_uplink_message(ru_err_context);
+  }
 
   // See interface for documentation.
-  void on_late_prach_message(const ofh::error_context& context) override;
+  void on_late_prach_message(const ofh::error_context& context) override
+  {
+    ru_error_context ru_err_context;
+    ru_err_context.slot   = context.slot;
+    ru_err_context.sector = context.sector;
+    error_notifier.on_late_prach_message(ru_err_context);
+  }
 
 private:
   ru_error_notifier& error_notifier;

@@ -1,4 +1,4 @@
-# generated direct-build manifest: 65 combos, 997 target-sources, 188 archives (P64 auto bridge=1, scoped-sources=30)
+# generated direct-build manifest: 65 combos, 990 target-sources, 188 archives (P64 auto bridge=1, scoped-sources=30)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -141,7 +141,6 @@ SRC apps/services/app_resource_usage/libsrsran_resource_usage_app_service.a apps
 SRC apps/services/worker_manager/libsrsran_worker_manager_app_service.a apps/services/worker_manager/worker_manager.cpp 1
 SRC apps/services/worker_manager/libsrsran_worker_manager_app_service.a apps/services/worker_manager/worker_manager_cli11_schema.cpp 1
 SRC apps/services/worker_manager/libsrsran_worker_manager_app_service.a apps/services/worker_manager/worker_manager_appconfig_validator.cpp 1
-SRC lib/ru/dummy/libsrsran_ru_dummy.a lib/ru/dummy/ru_dummy_executor_mapper.cpp 6
 SRC lib/ru/dummy/libsrsran_ru_dummy.a lib/ru/dummy/ru_dummy_factory.cpp 6
 SRC lib/ru/dummy/libsrsran_ru_dummy.a lib/ru/dummy/ru_dummy_impl.cpp 6
 SRC lib/ngap/libsrsran_ngap.a lib/ngap/ngap_asn1_packer.cpp 39
@@ -264,7 +263,6 @@ SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/lower_phy/lower_phy_sector_timing_h
 SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/lower_phy/lower_phy_factory.cpp 6
 SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/ru_controller_sdr_impl.cpp 6
 SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/ru_factory_sdr_impl.cpp 6
-SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/ru_radio_metrics_collector.cpp 6
 SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/ru_sdr_executor_mapper.cpp 6
 SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/ru_sdr_impl.cpp 6
 SRC lib/phy/lower/libsrsran_lower_phy.a lib/phy/lower/lower_phy_baseband_processor.cpp 6
@@ -303,12 +301,10 @@ SRC lib/radio/zmq/libsrsran_radio_zmq.a lib/radio/zmq/radio_zmq_tx_channel.cpp 5
 SRC lib/radio/zmq/libsrsran_radio_zmq.a lib/radio/zmq/radio_zmq_tx_stream.cpp 56
 SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_config_validator.cpp 41
 SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_controller_impl.cpp 41
-SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_error_handler_impl.cpp 41
 SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_executor_mapper.cpp 41
 SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_factory.cpp 41
 SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_impl.cpp 41
 SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_timing_notifier_impl.cpp 41
-SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_uplink_plane_handler_proxy.cpp 41
 SRC lib/ofh/libsrsran_ofh.a lib/ofh/ofh_factories.cpp 41
 SRC lib/ofh/libsrsran_ofh.a lib/ofh/ofh_metrics_collector_impl.cpp 41
 SRC lib/ofh/receiver/libsrsran_ofh_receiver.a lib/ofh/receiver/ofh_closed_rx_window_handler.cpp 45
@@ -566,7 +562,6 @@ SRC lib/phy/upper/liblog_likelihood_ratio.a lib/phy/upper/log_likelihood_ratio.c
 SRC lib/phy/upper/metrics/libsrsran_upper_phy_metrics.a lib/phy/upper/metrics/upper_phy_ldpc_metrics_collector.cpp 7
 SRC lib/phy/upper/metrics/libsrsran_upper_phy_metrics.a lib/phy/upper/metrics/upper_phy_pdsch_metrics_collector.cpp 7
 SRC lib/phy/upper/metrics/libsrsran_upper_phy_metrics.a lib/phy/upper/metrics/upper_phy_pusch_metrics_collector.cpp 7
-SRC lib/phy/upper/metrics/libsrsran_upper_phy_metrics.a lib/phy/upper/metrics/upper_phy_metrics_collector_impl.cpp 7
 SRC apps/units/flexible_o_du/o_du_high/libsrsran_o_du_high_unit_helpers.a apps/units/flexible_o_du/o_du_high/o_du_high_unit_factory.cpp 12
 SRC lib/du/du_high/libsrsran_o_du_high.a lib/du/du_high/o_du_high_factory.cpp 25
 SRC lib/du/du_high/libsrsran_o_du_high.a lib/du/du_high/o_du_high_impl.cpp 25
@@ -757,10 +752,8 @@ SRC lib/fapi/message_buffering/libsrsran_fapi_message_buffering.a lib/fapi/messa
 SRC lib/fapi/message_buffering/libsrsran_fapi_message_buffering.a lib/fapi/message_buffering/message_bufferer_slot_gateway_task_dispatcher.cpp 38
 SRC lib/fapi/message_buffering/libsrsran_fapi_message_buffering.a lib/fapi/message_buffering/message_bufferer_slot_time_notifier_decorator.cpp 38
 SRC lib/fapi/loggers/libsrsran_fapi_loggers.a lib/fapi/loggers/logging_decorator_impl.cpp 37
-SRC lib/fapi/loggers/libsrsran_fapi_loggers.a lib/fapi/loggers/logging_error_notifier_decorator.cpp 37
 SRC lib/fapi/loggers/libsrsran_fapi_loggers.a lib/fapi/loggers/logging_slot_data_notifier_decorator.cpp 37
 SRC lib/fapi/loggers/libsrsran_fapi_loggers.a lib/fapi/loggers/logging_slot_gateway_decorator.cpp 37
-SRC lib/fapi/loggers/libsrsran_fapi_loggers.a lib/fapi/loggers/logging_slot_time_notifier_decorator.cpp 37
 SRC lib/fapi/loggers/libsrsran_fapi_loggers.a lib/fapi/loggers/message_loggers.cpp 37
 SRC lib/fapi/validators/libsrsran_fapi_validators.a lib/fapi/validators/dl_csi_pdu.cpp 6
 SRC lib/fapi/validators/libsrsran_fapi_validators.a lib/fapi/validators/dl_pdcch_pdu.cpp 6
