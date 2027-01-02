@@ -320,3 +320,5 @@
 - P87W（`ae52a04`）：OFH helpers + srsvec circ_shift/mean + resource usage 7 C++ objects 退役，manifest 956 sources/177 archives/949 objects；9/9 audit；`M17_P87W_DIRECT_CPP_CUTOVER_BATCH26_AUDIT.json` 9 checks。
 
 - P87X（`71a5295`）：FAPI adaptor factories/impls + logging gateway + OFH selector/builder + futex util 7 C++ objects 退役且 archive 减 2，manifest 949 sources/175 archives/942 objects；9/9 audit；`M17_P87X_DIRECT_CPP_CUTOVER_BATCH27_AUDIT.json` 9 checks。
+
+- P87Y（`2ac29ad`）：uplink request processor + polar interleaver + CSI allocation + FAPI time translator + LDPC graph 5 C++ objects 退役，manifest 944 sources/175 archives/937 objects；9/9 audit；`M17_P87Y_DIRECT_CPP_CUTOVER_BATCH28_AUDIT.json` 9 checks。

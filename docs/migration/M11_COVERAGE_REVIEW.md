@@ -666,3 +666,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.124 M17 P87X Direct C++ Cutover 第二十七批：FAPI Adaptor Factory/Impl、Logging Gateway、OFH Selector/Builder 与 Futex Util 内联化（`71a5295`）
 
 - FAPI adaptor factories/impls + logging gateway + OFH selector/builder + futex util 7 C++ objects 退役且 archive 减 2，manifest 949 sources/175 archives/942 objects；9/9 audit；`M17_P87X_DIRECT_CPP_CUTOVER_BATCH27_AUDIT.json` 9 checks。
+
+### 4.125 M17 P87Y Direct C++ Cutover 第二十八批：Uplink Request Processor、Polar Interleaver、CSI Allocation、FAPI Time Translator 与 LDPC Graph 内联化（`2ac29ad`）
+
+- uplink request processor + polar interleaver + CSI allocation + FAPI time translator + LDPC graph 5 C++ objects 退役，manifest 944 sources/175 archives/937 objects；9/9 audit；`M17_P87Y_DIRECT_CPP_CUTOVER_BATCH28_AUDIT.json` 9 checks。
