@@ -43,7 +43,7 @@ inline void configure_cli11_with_o_cu_up_e2_config_schema(CLI::App& app, o_cu_up
 /// Auto derive O-RAN CU-UP E2 parameters after the parsing.
 inline void autoderive_o_cu_up_e2_parameters_after_parsing(o_cu_up_e2_config& unit_cfg)
 {
-  unit_cfg.pcaps.enabled = unit_cfg.base_cfg.enable_unit_e2 && unit_cfg.pcaps.enabled;
+  unit_cfg.pcaps.enabled = unit_cfg.base_config.enable_unit_e2 && unit_cfg.pcaps.enabled;
 }
 
 } // namespace srsran
