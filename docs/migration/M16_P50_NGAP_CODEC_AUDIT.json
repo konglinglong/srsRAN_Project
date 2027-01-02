@@ -57,8 +57,8 @@
       "sha256": "e02bad3506027010dd477e6ff4cc4f37c9ac95ff8073774666e63cae7517ab5c"
     },
     "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
-      "lines": 709,
-      "sha256": "a8b8ffe85a26dea6ce3c3ec1e0101bb74f6bbf39d48871e1cde861a1e970eb74"
+      "lines": 768,
+      "sha256": "828944c8d1dc910a3130572adb9f860d4269592707b1f4d754d166390f5c3a19"
     }
   },
   "guard_call_sites": {

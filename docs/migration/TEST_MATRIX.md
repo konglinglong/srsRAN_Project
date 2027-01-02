@@ -129,3 +129,4 @@
 - M17 P57 Wrap 配置单一来源与一致性审计（`2317c1f`），`M17_P57_WRAP_CONFIG_SINGLE_SOURCE_AUDIT.json` 7 checks、Zig 340/340、直接 gNB `d94b9103...`、ZeroMQ 55.6 Mbps/crc=OK 12631；证据 `results_zmq/m11_p57/`。
 - M17 P58 Bitstring 工具 Zig bridge 接入（`ba6107d`），`M17_P58_BITSTRING_BRIDGE_AUDIT.json` 7 checks、Zig 340/340、直接 gNB `7398f9a3...`、ZeroMQ 36.8 Mbps/crc=OK 10027；证据 `results_zmq/m11_p58/`。
 - M17 P59 Restricted-string 工具 Zig bridge 接入（`967e908`），`M17_P59_STRING_BRIDGE_AUDIT.json` 7 checks、Zig 340/340、直接 gNB `0a24d0d2...`、ZeroMQ 48.8 Mbps/crc=OK 11692；证据 `results_zmq/m11_p59/`。
+- M17 P60 REAL 原语 Zig bridge 接入（`fdfca16`），`M17_P60_REAL_BRIDGE_AUDIT.json` 7 checks、Zig 340/340、直接 gNB `ee56a509...`、ZeroMQ 27.2 Mbps/crc=OK 8458；证据 `results_zmq/m11_p60/`。

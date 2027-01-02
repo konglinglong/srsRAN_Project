@@ -462,3 +462,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.73 M17 P59 Restricted-string 工具 Zig bridge 接入（`967e908`）
 
 - P59 新增 asn_string_utils pack/unpack 2 个 wrap 符号，Zig/fallback 字符串差分测试，oracle 55/55 双边，45 wrap 单一来源，48 白名单不变；`M17_P59_STRING_BRIDGE_AUDIT.json` 7 checks。
+
+### 4.74 M17 P60 REAL 原语 Zig bridge 接入（`fdfca16`）
+
+- P60 新增 pack/unpack_unconstrained_real 2 个 wrap 符号，Zig/fallback REAL 差分测试，oracle 56/56 双边，47 wrap 单一来源，48 白名单不变；`M17_P60_REAL_BRIDGE_AUDIT.json` 7 checks。

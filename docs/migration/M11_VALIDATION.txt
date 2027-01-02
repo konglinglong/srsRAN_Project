@@ -2113,3 +2113,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 0a24d0d2548d9864e7c2a6febe73943e7db6115eb89950d83e4b34c3a6308473
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 48.8 Mbps; crc=OK 11692 crc=KO 0
+
+147. Slice fdfca16 (M17 P60 REAL 原语 Zig bridge 接入)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 340/340; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p60_real_bridge_audit.py --verify: OK checks=7
+   Direct gnb: 1060 objects/192 archives; sha256 ee56a5094d147b57c4ea2f81d435ecb82b8b3911bfc2bf1538e93ea2ad7c3a8f
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 27.2 Mbps; crc=OK 8458 crc=KO 0
