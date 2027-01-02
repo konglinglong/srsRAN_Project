@@ -9,6 +9,7 @@
 #include "srsran/asn1/f1ap/f1ap_ies.h"
 #include "srsran/asn1/f1ap/f1ap_pos_srs_info_schema_bridge.h"
 #include "srsran/asn1/generated_schema_adapters.h"
+#include "srsran/asn1/schema_codec_bit_io.h"
 #include <cstdint>
 
 namespace {
@@ -42,14 +43,7 @@ extern "C" asn1::SRSASN_CODE wrap_pos_srs_info_pack(const asn1::f1ap::pos_srs_in
     return real_pos_srs_info_pack(self, bref);
   }
   ++f1ap_pos_srs_info_schema_calls;
-  for (uint32_t i = 0; i != pos_srs_info_bits; ++i) {
-    const uint64_t bit = (buf[i / 8U] >> (7U - (i % 8U))) & 1U;
-    const auto     rc  = bref->pack(bit, 1);
-    if (rc != asn1::SRSASN_SUCCESS) {
-      return rc;
-    }
-  }
-  return asn1::SRSASN_SUCCESS;
+  return asn1::schema_codec_io::pack_bits(*bref, buf, pos_srs_info_bits);
 }
 
 extern "C" asn1::SRSASN_CODE real_pos_srs_info_unpack(asn1::f1ap::pos_srs_info_s* self, asn1::cbit_ref* bref)

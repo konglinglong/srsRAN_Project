@@ -22,6 +22,7 @@
 
 #include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/asn1/generated_schema_adapters.h"
+#include "srsran/asn1/schema_codec_bit_io.h"
 #include "srsran/asn1/e1ap/common.h"
 #include "srsran/asn1/e1ap/e1ap.h"
 #include "srsran/asn1/e1ap/e1ap_cause_schema_bridge.h"
@@ -449,5 +450,39 @@ TEST(asn1_e1ap_schema_codec_pilot_test, e1ap_generated_cpp_adapter_flat_abi_roun
   EXPECT_EQ(drb_id, 7);
   EXPECT_EQ(choice, 1U);
   EXPECT_EQ(value, 2U);
+}
+
+TEST(asn1_e1ap_schema_codec_pilot_test, chunked_schema_bit_io_matches_msb_boundaries)
+{
+  const std::vector<uint8_t> src = {0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc, 0xde, 0xf0, 0x5a, 0xa5, 0x3c, 0xc3};
+  for (uint32_t prefix : {0U, 1U, 3U, 7U}) {
+    for (uint32_t src_off : {0U, 1U, 5U, 7U}) {
+      for (uint32_t nbits : {1U, 7U, 13U, 32U, 33U, 60U, 70U}) {
+        srsran::byte_buffer buf;
+        asn1::bit_ref        wref(buf);
+        if (prefix != 0) {
+          ASSERT_EQ(wref.pack(0x5, prefix), asn1::SRSASN_SUCCESS);
+        }
+        ASSERT_EQ(asn1::schema_codec_io::pack_bits(wref, src.data(), nbits, src_off), asn1::SRSASN_SUCCESS);
+        auto bytes = e1ap_bytes(buf);
+        auto view_buf = srsran::byte_buffer::create(bytes).value();
+        asn1::cbit_ref rref(view_buf);
+        if (prefix != 0) {
+          uint64_t got_prefix = 0;
+          ASSERT_EQ(rref.unpack(got_prefix, prefix), asn1::SRSASN_SUCCESS);
+          ASSERT_EQ(got_prefix, 0x5U & ((1U << prefix) - 1U));
+        }
+        std::vector<uint8_t> out(16, 0xa5);
+        ASSERT_EQ(asn1::schema_codec_io::unpack_bits(rref, out.data(), nbits, 4U), asn1::SRSASN_SUCCESS);
+        for (uint32_t i = 0; i != nbits;) {
+          const uint32_t chunk = (nbits - i) > 32U ? 32U : (nbits - i);
+          EXPECT_EQ(asn1::schema_codec_io::read_bits_msb(src.data(), src_off + i, chunk),
+                    asn1::schema_codec_io::read_bits_msb(out.data(), 4U + i, chunk));
+          i += chunk;
+        }
+        ASSERT_EQ(asn1::schema_codec_io::read_bits_msb(out.data(), 0U, 4U), 0xaU);
+      }
+    }
+  }
 }
 #endif

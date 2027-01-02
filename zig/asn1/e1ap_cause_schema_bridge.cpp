@@ -12,6 +12,7 @@
 #include "srsran/asn1/e1ap/e1ap_cause_schema_bridge.h"
 #include "srsran/asn1/e1ap/e1ap_ies.h"
 #include "srsran/asn1/generated_schema_adapters.h"
+#include "srsran/asn1/schema_codec_bit_io.h"
 #include <cstdint>
 
 namespace {
@@ -137,14 +138,7 @@ extern "C" asn1::SRSASN_CODE wrap_cause_pack(const asn1::e1ap::cause_c* self, as
     return real_cause_pack(self, bref);
   }
   ++e1ap_cause_schema_calls;
-  for (uint32_t i = 0; i != bits; ++i) {
-    const uint64_t bit = (buf[i / 8U] >> (7U - (i % 8U))) & 1U;
-    const auto     rc  = bref->pack(bit, 1);
-    if (rc != asn1::SRSASN_SUCCESS) {
-      return rc;
-    }
-  }
-  return asn1::SRSASN_SUCCESS;
+  return asn1::schema_codec_io::pack_bits(*bref, buf, bits);
 }
 
 extern "C" asn1::SRSASN_CODE real_cause_unpack(asn1::e1ap::cause_c* self, asn1::cbit_ref* bref)

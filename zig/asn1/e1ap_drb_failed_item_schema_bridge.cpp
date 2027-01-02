@@ -10,6 +10,7 @@
 #include "srsran/asn1/e1ap/e1ap_drb_failed_item_schema_bridge.h"
 #include "srsran/asn1/e1ap/e1ap_ies.h"
 #include "srsran/asn1/generated_schema_adapters.h"
+#include "srsran/asn1/schema_codec_bit_io.h"
 #include <cstdint>
 
 namespace {
@@ -105,11 +106,6 @@ uint32_t drb_item_bits(uint32_t choice, uint32_t value)
   return 3U + 5U + cause_encoded_bits(choice, value);
 }
 
-uint64_t get_bit(const uint8_t* buf, uint32_t idx)
-{
-  return (buf[idx / 8U] >> (7U - (idx % 8U))) & 1U;
-}
-
 } // namespace
 
 namespace asn1::e1ap {
@@ -150,13 +146,7 @@ extern "C" asn1::SRSASN_CODE wrap_drb_failed_item_pack(const asn1::e1ap::drb_fai
     return real_drb_failed_item_pack(self, bref);
   }
   ++e1ap_drb_failed_item_schema_calls;
-  for (uint32_t i = 0; i != bits; ++i) {
-    const auto rc = bref->pack(get_bit(buf, i), 1);
-    if (rc != asn1::SRSASN_SUCCESS) {
-      return rc;
-    }
-  }
-  return asn1::SRSASN_SUCCESS;
+  return asn1::schema_codec_io::pack_bits(*bref, buf, bits);
 }
 
 extern "C" asn1::SRSASN_CODE real_drb_failed_item_unpack(asn1::e1ap::drb_failed_item_ng_ran_s* self,

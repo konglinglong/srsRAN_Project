@@ -10,6 +10,7 @@
 #include "srsran/asn1/f1ap/f1ap_ies.h"
 #include "srsran/asn1/f1ap/f1ap_nr_cgi_schema_bridge.h"
 #include "srsran/asn1/generated_schema_adapters.h"
+#include "srsran/asn1/schema_codec_bit_io.h"
 #include <cstdint>
 
 namespace {
@@ -17,18 +18,6 @@ unsigned long f1ap_nr_cgi_schema_calls = 0;
 constexpr uint32_t nr_cgi_prefix_bits = 2; // ext + iE-Extensions presence
 constexpr uint32_t nr_cgi_tail_bits   = 60; // 3 octets PLMN + 36 bits NR-CGI
 constexpr uint32_t nr_cgi_total_bits  = 8 + nr_cgi_tail_bits;
-
-void put_bit(uint8_t* buf, uint32_t idx, uint64_t bit)
-{
-  if ((bit & 1U) != 0U) {
-    buf[idx / 8U] |= static_cast<uint8_t>(1U << (7U - (idx % 8U)));
-  }
-}
-
-uint64_t get_bit(const uint8_t* buf, uint32_t idx)
-{
-  return (buf[idx / 8U] >> (7U - (idx % 8U))) & 1U;
-}
 } // namespace
 
 namespace asn1::f1ap {
@@ -65,22 +54,14 @@ extern "C" asn1::SRSASN_CODE wrap_nr_cgi_pack(const asn1::f1ap::nr_cgi_s* self, 
     return real_nr_cgi_pack(self, bref);
   }
   ++f1ap_nr_cgi_schema_calls;
-  for (uint32_t i = 0; i != nr_cgi_prefix_bits; ++i) {
-    const auto rc = bref->pack(get_bit(buf, i), 1);
-    if (rc != asn1::SRSASN_SUCCESS) {
-      return rc;
-    }
+  auto rc = asn1::schema_codec_io::pack_bits(*bref, buf, nr_cgi_prefix_bits);
+  if (rc != asn1::SRSASN_SUCCESS) {
+    return rc;
   }
   if (bref->align_bytes_zero() != asn1::SRSASN_SUCCESS) {
     return asn1::SRSASN_ERROR_ENCODE_FAIL;
   }
-  for (uint32_t i = 0; i != nr_cgi_tail_bits; ++i) {
-    const auto rc = bref->pack(get_bit(buf, 8U + i), 1);
-    if (rc != asn1::SRSASN_SUCCESS) {
-      return rc;
-    }
-  }
-  return asn1::SRSASN_SUCCESS;
+  return asn1::schema_codec_io::pack_bits(*bref, buf, nr_cgi_tail_bits, 8U);
 }
 
 extern "C" asn1::SRSASN_CODE real_nr_cgi_unpack(asn1::f1ap::nr_cgi_s* self, asn1::cbit_ref* bref)
@@ -94,22 +75,14 @@ extern "C" asn1::SRSASN_CODE wrap_nr_cgi_unpack(asn1::f1ap::nr_cgi_s* self, asn1
   }
   uint8_t        buf[12] = {};
   asn1::cbit_ref probe   = *bref;
-  for (uint32_t i = 0; i != nr_cgi_prefix_bits; ++i) {
-    uint64_t bit = 0;
-    if (probe.unpack(bit, 1) != asn1::SRSASN_SUCCESS) {
-      return real_nr_cgi_unpack(self, bref);
-    }
-    put_bit(buf, i, bit);
+  if (asn1::schema_codec_io::unpack_bits(probe, buf, nr_cgi_prefix_bits) != asn1::SRSASN_SUCCESS) {
+    return real_nr_cgi_unpack(self, bref);
   }
   if (probe.align_bytes() != asn1::SRSASN_SUCCESS) {
     return real_nr_cgi_unpack(self, bref);
   }
-  for (uint32_t i = 0; i != nr_cgi_tail_bits; ++i) {
-    uint64_t bit = 0;
-    if (probe.unpack(bit, 1) != asn1::SRSASN_SUCCESS) {
-      return real_nr_cgi_unpack(self, bref);
-    }
-    put_bit(buf, 8U + i, bit);
+  if (asn1::schema_codec_io::unpack_bits(probe, buf, nr_cgi_tail_bits, 8U) != asn1::SRSASN_SUCCESS) {
+    return real_nr_cgi_unpack(self, bref);
   }
   uint32_t ext     = 0;
   uint32_t present = 0;
