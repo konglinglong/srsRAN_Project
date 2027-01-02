@@ -23,6 +23,9 @@
 #pragma once
 
 #include "srsran/asn1/f1ap/f1ap.h"
+#include "srsran/f1ap/du/f1ap_du_ue_context_update.h"
+#include "srsran/support/async/async_task.h"
+#include "srsran/support/async/coroutine.h"
 
 namespace srsran {
 namespace srs_du {
