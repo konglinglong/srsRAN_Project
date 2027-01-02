@@ -2657,3 +2657,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 f7c4fd7c1493a1bccf58b8874cc91376580f87e93efadfe506fe4ae697be4309
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 60.7 Mbps; crc=OK 13349 crc=KO 0
+
+215. Slice 5f0b9d4d (M17 P87AP Direct C++ Cutover 第四十五批：DU-Low Impl、Positioning Handler、PUSCH Codeblock Decoder、PDCCH Type0、DMRS Mask 与 Scheduler PRB 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch45_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 a8bddb19f0cb01bcd10eecee236fdd58fff418f55d52172a1b83c0a44f22f859
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 59.7 Mbps; crc=OK 13211 crc=KO 0

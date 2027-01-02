@@ -354,3 +354,5 @@
 - P87AN（`ed4c1b15`）：E2 translators + DU metrics consumers + flexible O-DU metrics helpers 6 C++ objects 退役且 archive 减 5，manifest 851 sources/168 archives/844 objects；9/9 audit；`M17_P87AN_DIRECT_CPP_CUTOVER_BATCH43_AUDIT.json` 9 checks。
 
 - P87AO（`0c9d66a5`）：CU-CP processor factories + O-CU-UP impl + ZMQ radio factory + mobility metrics + SSB assembler 6 C++ objects 退役，manifest 845 sources/168 archives/838 objects；9/9 audit；`M17_P87AO_DIRECT_CPP_CUTOVER_BATCH44_AUDIT.json` 9 checks。
+
+- P87AP（`5f0b9d4d`）：DU-low impl + positioning handler + PUSCH codeblock decoder + PDCCH type0 + DMRS mask + scheduler PRB 6 C++ objects 退役，manifest 838 sources/168 archives/832 objects；9/9 audit；`M17_P87AP_DIRECT_CPP_CUTOVER_BATCH45_AUDIT.json` 9 checks。

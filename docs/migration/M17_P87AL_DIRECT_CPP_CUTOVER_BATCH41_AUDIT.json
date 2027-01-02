@@ -22,8 +22,8 @@
       "lib/rrc/ue/rrc_ue_context.cpp",
       "lib/mac/mac_ctrl/mac_ue_removal_procedure.cpp"
     ],
-    "target_sources": 845,
-    "unique_direct_cpp_objects": 838
+    "target_sources": 838,
+    "unique_direct_cpp_objects": 832
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -56,8 +56,8 @@
       "sha256": "8978cf5c95b881bd0635b303dc386eb283c2f42c856a65eeb5f2bd42634c8e32"
     },
     "lib/mac/CMakeLists.txt": {
-      "lines": 65,
-      "sha256": "7425f85e73721a2c5ca79c010b469f0bcd115afd3f8a9378ab6401b318112612"
+      "lines": 64,
+      "sha256": "58a9611feaf72e49ce6f385ae1582ad5b6a1aee76d44623ec1a5ab517840229c"
     },
     "lib/mac/mac_ctrl/mac_ue_removal_procedure.h": {
       "lines": 77,
@@ -88,8 +88,8 @@
       "sha256": "42a9223e138318a9663bbedf73e352700ad383a8b7b717e70b031bd843605720"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1081,
-      "sha256": "8800a2c7806c6dddd0f4bb3e9f440a3fb5c8f57afa8a6f977ac60e6837b98f04"
+      "lines": 1074,
+      "sha256": "e70f0628aa0d6ce325e40885e7bb6594e1eeea98d063ca258ccedbc064de6e3a"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

@@ -1,0 +1,99 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_838": true,
+    "dulow_positioning_pusch_decoder_pdcch_dmrs_and_scheduler_prb_inline_in_headers": false,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87ap_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 168,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/du/du_low/du_low_impl.cpp",
+      "lib/mac/mac_sched/positioning_handler.cpp",
+      "lib/phy/upper/channel_processors/pusch/pusch_codeblock_decoder.cpp",
+      "lib/scheduler/support/pdcch/pdcch_type0_helpers.cpp",
+      "lib/scheduler/support/pusch/pusch_dmrs_symbol_mask.cpp",
+      "lib/scheduler/cell/scheduler_prb.cpp"
+    ],
+    "target_sources": 838,
+    "unique_direct_cpp_objects": 832
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "a8bddb19f0cb01bcd10eecee236fdd58fff418f55d52172a1b83c0a44f22f859",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 59.7 Mbps; crc=OK 13211 / KO 0"
+  },
+  "files": {
+    "lib/du/du_low/CMakeLists.txt": {
+      "lines": 35,
+      "sha256": "d63054563a2a178538e990325a4faaafed31f90741057e73ad1d42cf4879d6bc"
+    },
+    "lib/du/du_low/du_low_impl.h": {
+      "lines": 84,
+      "sha256": "5a55cdebcf3512df9872c05fa224f8f3fff8a881fa7127aae8aa9e4f828cb4ed"
+    },
+    "lib/mac/CMakeLists.txt": {
+      "lines": 64,
+      "sha256": "58a9611feaf72e49ce6f385ae1582ad5b6a1aee76d44623ec1a5ab517840229c"
+    },
+    "lib/mac/mac_sched/positioning_handler.h": {
+      "lines": 93,
+      "sha256": "deafbf1af74016953c3f0aca402a0c804a6758c25d00ce91f0074b7622aa68c0"
+    },
+    "lib/phy/upper/channel_processors/pusch/CMakeLists.txt": {
+      "lines": 34,
+      "sha256": "f18ba480f86fb6592c93fb4cabe90072ffccda4cc53ed4f5245a27717e1cfd1d"
+    },
+    "lib/phy/upper/channel_processors/pusch/pusch_codeblock_decoder.h": {
+      "lines": 182,
+      "sha256": "aea1541fc8374c575794928623686003ff3b1058a0efce8ea386933e4edd6882"
+    },
+    "lib/scheduler/cell/CMakeLists.txt": {
+      "lines": 28,
+      "sha256": "ea3c7ae4b4b9c5e81d05187081ae5a00dc7f45ae008f9fdb8f4406742b2b9420"
+    },
+    "lib/scheduler/cell/scheduler_prb.h": {
+      "lines": 180,
+      "sha256": "08e5237cc4b910da03d069866cd64c78bd31c9a08a4e588987a3d0d90f909605"
+    },
+    "lib/scheduler/support/CMakeLists.txt": {
+      "lines": 39,
+      "sha256": "7c94520852696d3ee4b39617ec6d1c410c02154e14889074af6a3843dca28a51"
+    },
+    "lib/scheduler/support/pdcch/pdcch_type0_helpers.h": {
+      "lines": 108,
+      "sha256": "6f397d9db2a6e3253899d9b6aeee13d78c7dd7e5804a1e81bd6c157074293856"
+    },
+    "lib/scheduler/support/pusch/pusch_dmrs_symbol_mask.h": {
+      "lines": 108,
+      "sha256": "3768d0ce11131a37ec84eb1e05debb888eac8d19c42f83da4d2bc330b52a7184"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1074,
+      "sha256": "e70f0628aa0d6ce325e40885e7bb6594e1eeea98d063ca258ccedbc064de6e3a"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AP",
+  "schema_version": 1,
+  "scope": "M17 P87AP direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "incomplete"
+}

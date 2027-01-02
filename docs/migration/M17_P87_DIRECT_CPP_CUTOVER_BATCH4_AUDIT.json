@@ -21,8 +21,8 @@
       "apps/services/metrics/metrics_config_yaml_writer.cpp",
       "apps/helpers/tracing/tracer_appconfig_yaml_writer.cpp"
     ],
-    "target_sources": 845,
-    "unique_direct_cpp_objects": 838
+    "target_sources": 838,
+    "unique_direct_cpp_objects": 832
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -63,8 +63,8 @@
       "sha256": "e728ef918aa23f32a5d8bd97e82e792117199d7b39f181f20a9a3322a66d95a4"
     },
     "lib/du/du_low/CMakeLists.txt": {
-      "lines": 36,
-      "sha256": "28f182136668e1c64f2daa3cfb0531be6270d92bed7d6050ae6d1d4cdebbfb79"
+      "lines": 35,
+      "sha256": "d63054563a2a178538e990325a4faaafed31f90741057e73ad1d42cf4879d6bc"
     },
     "lib/du/du_low/du_low_metrics_collector_impl.h": {
       "lines": 68,
@@ -75,8 +75,8 @@
       "sha256": "1b06c22788b638c568c628259cf93d39d1c0a2d5c248852a22eadf88f7c74aaa"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1081,
-      "sha256": "8800a2c7806c6dddd0f4bb3e9f440a3fb5c8f57afa8a6f977ac60e6837b98f04"
+      "lines": 1074,
+      "sha256": "e70f0628aa0d6ce325e40885e7bb6594e1eeea98d063ca258ccedbc064de6e3a"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

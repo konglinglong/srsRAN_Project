@@ -22,8 +22,8 @@
       "lib/nrppa/nrppa_dummy_impl.cpp",
       "lib/scheduler/support/sr_helper.cpp"
     ],
-    "target_sources": 845,
-    "unique_direct_cpp_objects": 838
+    "target_sources": 838,
+    "unique_direct_cpp_objects": 832
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -80,16 +80,16 @@
       "sha256": "b226bcd533f6b27a666b91d3f1594470dd94a92fb9b00a7cd67adc8fb21ff92c"
     },
     "lib/scheduler/support/CMakeLists.txt": {
-      "lines": 41,
-      "sha256": "4c9f40903c1bd2188604efc207316cbb85d8c36f642dba5d19285c73967c08bd"
+      "lines": 39,
+      "sha256": "7c94520852696d3ee4b39617ec6d1c410c02154e14889074af6a3843dca28a51"
     },
     "lib/scheduler/support/sr_helper.h": {
       "lines": 53,
       "sha256": "f95ab6230368b1bbd971f9f2fc92d295dc98cbe988210e45af771ac64a89b7d5"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1081,
-      "sha256": "8800a2c7806c6dddd0f4bb3e9f440a3fb5c8f57afa8a6f977ac60e6837b98f04"
+      "lines": 1074,
+      "sha256": "e70f0628aa0d6ce325e40885e7bb6594e1eeea98d063ca258ccedbc064de6e3a"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

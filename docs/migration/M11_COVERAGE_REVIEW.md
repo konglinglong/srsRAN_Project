@@ -734,3 +734,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.141 M17 P87AO Direct C++ Cutover 第四十四批：CU-CP Processor Factories、O-CU-UP Impl、ZMQ Radio Factory、Mobility Metrics 与 SSB Assembler 内联化（`0c9d66a5`）
 
 - CU-CP processor factories + O-CU-UP impl + ZMQ radio factory + mobility metrics + SSB assembler 6 C++ objects 退役，manifest 845 sources/168 archives/838 objects；9/9 audit；`M17_P87AO_DIRECT_CPP_CUTOVER_BATCH44_AUDIT.json` 9 checks。
+
+### 4.142 M17 P87AP Direct C++ Cutover 第四十五批：DU-Low Impl、Positioning Handler、PUSCH Codeblock Decoder、PDCCH Type0、DMRS Mask 与 Scheduler PRB 内联化（`5f0b9d4d`）
+
+- DU-low impl + positioning handler + PUSCH codeblock decoder + PDCCH type0 + DMRS mask + scheduler PRB 6 C++ objects 退役，manifest 838 sources/168 archives/832 objects；9/9 audit；`M17_P87AP_DIRECT_CPP_CUTOVER_BATCH45_AUDIT.json` 9 checks。
