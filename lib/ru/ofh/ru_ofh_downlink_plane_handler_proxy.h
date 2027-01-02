@@ -23,6 +23,10 @@
 #pragma once
 
 #include "srsran/ru/ru_downlink_plane.h"
+#include "srsran/ofh/transmitter/ofh_downlink_handler.h"
+#include "srsran/phy/support/resource_grid_context.h"
+#include "srsran/phy/support/shared_resource_grid.h"
+#include "srsran/support/error_handling.h"
 #include <algorithm>
 #include <vector>
 
@@ -48,7 +52,12 @@ public:
   }
 
   // See interface for documentation.
-  void handle_dl_data(const resource_grid_context& context, const shared_resource_grid& grid) override;
+  void handle_dl_data(const resource_grid_context& context, const shared_resource_grid& grid) override
+  {
+    srsran_assert(context.sector < sectors.size(), "Invalid sector id '{}'", context.sector);
+    auto& sector = sectors[context.sector];
+    sector->handle_dl_data(context, grid);
+  }
 
 private:
   std::vector<ofh::downlink_handler*> sectors;

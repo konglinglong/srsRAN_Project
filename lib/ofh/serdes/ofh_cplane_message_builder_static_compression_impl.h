@@ -23,6 +23,7 @@
 #pragma once
 
 #include "ofh_cplane_message_builder_impl.h"
+#include "../support/network_order_binary_serializer.h"
 
 namespace srsran {
 namespace ofh {
@@ -34,7 +35,12 @@ private:
   // See interface for documentation
   void serialize_compression_header(network_order_binary_serializer& serializer,
                                     const ru_compression_params&     compr,
-                                    data_direction                   direction) const override;
+                                    data_direction                   direction) const override
+  {
+    // Static compression always encodes a 0.
+    static constexpr uint8_t reserved = 0;
+    serializer.write(reserved);
+  }
 };
 
 } // namespace ofh

@@ -42,10 +42,18 @@ public:
   }
 
   // See interface for documentation.
-  void start() override;
+  void start() override
+  {
+    msg_receiver.get_operation_controller().start();
+    window_handler.start();
+  }
 
   // See interface for documentation.
-  void stop() override;
+  void stop() override
+  {
+    window_handler.stop();
+    msg_receiver.get_operation_controller().stop();
+  }
 };
 
 } // namespace ofh
