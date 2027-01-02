@@ -75,7 +75,7 @@ private:
     msg.pdu.unsuccessful_outcome().value.e2conn_upd_fail()->transaction_id = request->transaction_id;
     msg.pdu.unsuccessful_outcome().value.e2conn_upd_fail()->cause_present  = true;
     msg.pdu.unsuccessful_outcome().value.e2conn_upd_fail()->cause.set_transport() =
-        cause_transport_e::transport_res_unavailable;
+        asn1::e2ap::cause_transport_e::transport_res_unavailable;
     ric_notif.on_new_message(msg);
   }
 
