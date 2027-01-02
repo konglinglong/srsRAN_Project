@@ -224,3 +224,5 @@
 - P61（`a3264c3`）：M17 最终闭包 6/6：M15/M16 闭包保持 + P48–P60 codec/primitive 47 wrap 单一来源 + P61 双 B210 180s/rf0/双向 180/180 0% loss，48 白名单保持不变；`M17_CLOSURE_AUDIT.json` 6 checks。
 
 - P62（`bf92511`）：新增 24 wrap（总 71），unconstrained whole-number/integer 经 Zig bit/length 原语执行，ASN.1 oracle 58/58，48 白名单不变；`M17_P62_UNCONSTRAINED_BRIDGE_AUDIT.json` 7 checks。
+
+- P63（`94eca7e`）：新增 7 wrap（总 78），octet string/bytes IO 经 Zig bit/length 原语执行，ASN.1 oracle 60/60，生成覆盖报告，48 白名单不变；`M17_P63_OCTET_BRIDGE_AUDIT.json` 8 checks。

@@ -1,9 +1,9 @@
 {
   "audit_date": "2027-01-02",
   "bridge": {
-    "cmake_wrap_count": 71,
+    "cmake_wrap_count": 78,
     "direct_binary_bridge_symbols": true,
-    "direct_build_wrap_count": 71,
+    "direct_build_wrap_count": 78,
     "new_wrap_symbols": 28
   },
   "checks": {
@@ -43,16 +43,16 @@
       "sha256": "49dd4107c9c579d644800cfb49de37e36a7243e666a8725b5eea7ef2956157a8"
     },
     "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
-      "lines": 841,
-      "sha256": "12d8ae1c81b586f7429fa79905e1e5138cb074f91a60244128a7d7cb9ebc788f"
+      "lines": 966,
+      "sha256": "db51ba6a1836255fff308cc29dfaf867539a75a436354a01f76968cbaa657fa2"
     },
     "zig/apps/cpp_build_manifest.txt": {
       "lines": 1325,
       "sha256": "4cc18fc71f4c40e4bafcc6bab43b13d520d352975e3a3b2f5bd785c844c824f2"
     },
     "zig/asn1/asn1_codec_bridge.cpp": {
-      "lines": 1264,
-      "sha256": "0df9a6df82ec13901f9dfb32217fc1f8a92877e12360cb72e6f356c2beb3c642"
+      "lines": 1435,
+      "sha256": "a791eab5fea6d2edc24097227a0f43dae1a1c274467b6b4d2f4fc78e81b99f5d"
     }
   },
   "new_wrap_symbols": [

@@ -1,0 +1,74 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "canonical_wrap_symbols_include_7_octet_symbols": true,
+    "coverage_report_lists_covered_and_remaining": true,
+    "octet_and_bytes_conformance_tests_present": true,
+    "octet_bridge_forwards_pack_unpack_to_zig_primitives": true,
+    "p62_unconstrained_bridge_audit_completed": true,
+    "p63_gate_evidence_complete": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "coverage": {
+    "covered_by_p63": [
+      "bit_ref::pack_bytes(span<const uint8_t>)",
+      "bit_ref::pack_bytes(byte_buffer_view)",
+      "cbit_ref::unpack_bytes(span<uint8_t>)",
+      "unbounded_octstring<false>::pack/unpack",
+      "unbounded_octstring<true>::pack/unpack"
+    ],
+    "remaining_unwrapped": [
+      "bit_ref::align_bytes_zero / cbit_ref::align_bytes / advance_bits / advance_bytes: state-only operations, exercised through wrapped bit/length primitives",
+      "pack_integer / unpack_integer / pack_length / unpack_length templates: C++ dispatch layer over already wrapped constrained/unconstrained/whole-number primitives",
+      "fixed_octstring / bounded_octstring / bitstring templates: header-inline loops over wrapped bit_ref/cbit_ref pack/unpack primitives",
+      "octet_string_helper conversions (to_uint, to_octet_string, hex helpers): non-PER utility helpers, not wire codec primitives",
+      "protocol schema bindings in lib/asn1 generated files: intentionally frozen on the 48-file whitelist; P65 schema pilot explores Zig schema codegen"
+    ]
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 41",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 60",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "694e60def7c872e3b5efe6c4e7f42c34a5ba61d6cb520a879b66b5c4a66137ab",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "340/340",
+    "zmq": "three-way ping 0% loss; TCP 51.8 Mbps; crc=OK 12097 / KO 0"
+  },
+  "files": {
+    "docs/migration/M17_P63_BRIDGE_COVERAGE.md": {
+      "lines": 20,
+      "sha256": "aa574cc5a27ef29723df77fb27f512d5cf7579d87f8249666a6967f868cbfa04"
+    },
+    "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
+      "lines": 966,
+      "sha256": "db51ba6a1836255fff308cc29dfaf867539a75a436354a01f76968cbaa657fa2"
+    },
+    "zig/asn1/asn1_codec_bridge.cpp": {
+      "lines": 1435,
+      "sha256": "a791eab5fea6d2edc24097227a0f43dae1a1c274467b6b4d2f4fc78e81b99f5d"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 78,
+      "sha256": "025ab142b8f86547c9078832e4b18e4daa8607966b0891169cf124742d313511"
+    }
+  },
+  "new_symbols": [
+    "_ZN4asn17bit_ref10pack_bytesEN6srsran4spanIKhEE",
+    "_ZN4asn17bit_ref10pack_bytesEN6srsran16byte_buffer_viewE",
+    "_ZN4asn18cbit_ref12unpack_bytesEN6srsran4spanIhEE",
+    "_ZNK4asn119unbounded_octstringILb0EE4packERNS_7bit_refE",
+    "_ZN4asn119unbounded_octstringILb0EE6unpackERNS_8cbit_refE",
+    "_ZNK4asn119unbounded_octstringILb1EE4packERNS_7bit_refE",
+    "_ZN4asn119unbounded_octstringILb1EE6unpackERNS_8cbit_refE"
+  ],
+  "phase": "P63",
+  "schema_version": 1,
+  "scope": "M17 P63 octet-string and bytes IO Zig bridge wrappers, conformance and bridge coverage report",
+  "status": "completed",
+  "symbol_count": 78
+}

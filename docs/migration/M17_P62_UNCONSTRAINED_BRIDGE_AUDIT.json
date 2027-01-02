@@ -24,16 +24,16 @@
   },
   "files": {
     "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
-      "lines": 841,
-      "sha256": "12d8ae1c81b586f7429fa79905e1e5138cb074f91a60244128a7d7cb9ebc788f"
+      "lines": 966,
+      "sha256": "db51ba6a1836255fff308cc29dfaf867539a75a436354a01f76968cbaa657fa2"
     },
     "zig/asn1/asn1_codec_bridge.cpp": {
-      "lines": 1264,
-      "sha256": "0df9a6df82ec13901f9dfb32217fc1f8a92877e12360cb72e6f356c2beb3c642"
+      "lines": 1435,
+      "sha256": "a791eab5fea6d2edc24097227a0f43dae1a1c274467b6b4d2f4fc78e81b99f5d"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
-      "lines": 71,
-      "sha256": "a6d4071673c9b043c84e4681ec881009797c24e74d8b9587748a4c13f2aa14e5"
+      "lines": 78,
+      "sha256": "025ab142b8f86547c9078832e4b18e4daa8607966b0891169cf124742d313511"
     }
   },
   "new_symbols": [
@@ -66,5 +66,5 @@
   "schema_version": 1,
   "scope": "M17 P62 unconstrained whole-number and integer Zig bridge wrappers and conformance",
   "status": "completed",
-  "symbol_count": 71
+  "symbol_count": 78
 }

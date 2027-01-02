@@ -32,15 +32,15 @@
       "sha256": "120d805dedb02cd3d114c1b6fe7de12b33aa7aa98bc66d00e70c40452291e408"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
-      "lines": 71,
-      "sha256": "a6d4071673c9b043c84e4681ec881009797c24e74d8b9587748a4c13f2aa14e5"
+      "lines": 78,
+      "sha256": "025ab142b8f86547c9078832e4b18e4daa8607966b0891169cf124742d313511"
     }
   },
   "phase": "P57",
   "schema_version": 1,
   "scope": "M17 P57 single-source canonical wrap symbol configuration shared by CMake and direct gNB build",
   "status": "completed",
-  "symbol_count": 71,
+  "symbol_count": 78,
   "symbol_file": "zig/asn1/asn1_wrap_symbols.txt",
   "symbols": [
     "_ZN4asn17bit_ref4packEmj",
@@ -113,6 +113,13 @@
     "_ZN4asn128unpack_unconstrained_integerIaEENS_11SRSASN_CODEERT_RNS_8cbit_refEbb",
     "_ZN4asn128unpack_unconstrained_integerIsEENS_11SRSASN_CODEERT_RNS_8cbit_refEbb",
     "_ZN4asn128unpack_unconstrained_integerIiEENS_11SRSASN_CODEERT_RNS_8cbit_refEbb",
-    "_ZN4asn128unpack_unconstrained_integerIlEENS_11SRSASN_CODEERT_RNS_8cbit_refEbb"
+    "_ZN4asn128unpack_unconstrained_integerIlEENS_11SRSASN_CODEERT_RNS_8cbit_refEbb",
+    "_ZN4asn17bit_ref10pack_bytesEN6srsran4spanIKhEE",
+    "_ZN4asn17bit_ref10pack_bytesEN6srsran16byte_buffer_viewE",
+    "_ZN4asn18cbit_ref12unpack_bytesEN6srsran4spanIhEE",
+    "_ZNK4asn119unbounded_octstringILb0EE4packERNS_7bit_refE",
+    "_ZN4asn119unbounded_octstringILb0EE6unpackERNS_8cbit_refE",
+    "_ZNK4asn119unbounded_octstringILb1EE4packERNS_7bit_refE",
+    "_ZN4asn119unbounded_octstringILb1EE6unpackERNS_8cbit_refE"
   ]
 }
