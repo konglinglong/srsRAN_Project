@@ -17,7 +17,7 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-add_library(srsran_dmrs_helper STATIC dmrs_helper.cpp)
+add_library(srsran_dmrs_helper INTERFACE)
 add_library(srsran_channel_estimator STATIC
     channel_estimator/factories.cpp
     channel_estimator/port_channel_estimator_average_impl.cpp

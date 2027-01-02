@@ -25,7 +25,6 @@ set(SOURCES
         ssb_scheduler.cpp
         prach_scheduler.cpp
         paging_scheduler.cpp
-        csi_rs_scheduler.cpp
         si_message_scheduler.cpp)
 
 add_library(common_sched OBJECT ${SOURCES})

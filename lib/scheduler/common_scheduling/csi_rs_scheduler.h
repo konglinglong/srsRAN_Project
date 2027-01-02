@@ -24,15 +24,114 @@
 
 #include "../cell/resource_grid.h"
 #include "../config/cell_configuration.h"
+#include "srsran/ran/csi_rs/csi_rs_config_helpers.h"
+#include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 namespace srsran {
+
+inline void fill_csi_rs_scheduler_info_res_map(csi_rs_info& csi_rs, const csi_rs_resource_mapping& res_map)
+{
+  csi_rs.crbs        = res_map.freq_band_rbs;
+  csi_rs.freq_domain = res_map.fd_alloc;
+  csi_rs.row         = csi_rs::get_csi_rs_resource_mapping_row_number(
+      res_map.nof_ports, res_map.freq_density, res_map.cdm, res_map.fd_alloc);
+  srsran_assert(csi_rs.row > 0, "The CSI-RS configuration resulted in an invalid row of Table 7.4.1.5.3-1, TS 38.211");
+
+  csi_rs.symbol0      = res_map.first_ofdm_symbol_in_td;
+  csi_rs.symbol1      = res_map.first_ofdm_symbol_in_td2.has_value() ? *res_map.first_ofdm_symbol_in_td2 : 2;
+  csi_rs.cdm_type     = res_map.cdm;
+  csi_rs.freq_density = res_map.freq_density;
+}
+
+inline csi_rs_info build_csi_rs_scheduler_info(const bwp_configuration&   bwp_cfg,
+                                               const zp_csi_rs_resource& zp_csi_rs_res)
+{
+  csi_rs_info csi_rs;
+
+  csi_rs.bwp_cfg = &bwp_cfg;
+  csi_rs.type    = csi_rs_type::CSI_RS_ZP;
+  fill_csi_rs_scheduler_info_res_map(csi_rs, zp_csi_rs_res.res_mapping);
+
+  csi_rs.scrambling_id        = 0;
+  csi_rs.power_ctrl_offset    = 0;
+  csi_rs.power_ctrl_offset_ss = 0;
+
+  return csi_rs;
+}
+
+inline csi_rs_info build_csi_rs_scheduler_info(const bwp_configuration&    bwp_cfg,
+                                               const nzp_csi_rs_resource& nzp_csi_rs_res)
+{
+  csi_rs_info csi_rs;
+
+  csi_rs.bwp_cfg = &bwp_cfg;
+  csi_rs.type    = csi_rs_type::CSI_RS_NZP;
+
+  fill_csi_rs_scheduler_info_res_map(csi_rs, nzp_csi_rs_res.res_mapping);
+
+  csi_rs.scrambling_id     = nzp_csi_rs_res.scrambling_id;
+  csi_rs.power_ctrl_offset = nzp_csi_rs_res.pwr_ctrl_offset;
+  csi_rs.power_ctrl_offset_ss =
+      nzp_csi_rs_res.pwr_ctrl_offset_ss_db.has_value() ? *nzp_csi_rs_res.pwr_ctrl_offset_ss_db : 0;
+
+  return csi_rs;
+}
 
 class csi_rs_scheduler
 {
 public:
-  explicit csi_rs_scheduler(const cell_configuration& cell_cfg);
+  explicit csi_rs_scheduler(const cell_configuration& cell_cfg_) : cell_cfg(cell_cfg_)
+  {
+    for (const auto& res : cell_cfg.zp_csi_rs_list) {
+      cached_csi_rs.push_back(
+          build_csi_rs_scheduler_info(cell_cfg.dl_cfg_common.init_dl_bwp.generic_params, res));
+    }
 
-  void run_slot(cell_slot_resource_allocator& res_grid);
+    for (const auto& nzp_csi : cell_cfg.nzp_csi_rs_list) {
+      cached_csi_rs.push_back(
+          build_csi_rs_scheduler_info(cell_cfg.dl_cfg_common.init_dl_bwp.generic_params, nzp_csi));
+    }
+  }
+
+  void run_slot(cell_slot_resource_allocator& res_grid)
+  {
+    if (cached_csi_rs.empty()) {
+      return;
+    }
+    if (not cell_cfg.is_dl_enabled(res_grid.slot)) {
+      return;
+    }
+
+    // Schedule zp-CSI-RS PDUs.
+    for (unsigned i = 0; i != cell_cfg.zp_csi_rs_list.size(); ++i) {
+      const zp_csi_rs_resource& zp_csi = cell_cfg.zp_csi_rs_list[i];
+#ifdef SRSRAN_USE_ZIG_MAC
+      if (srsran_mac_zig_p4_csi_period_matches((res_grid.slot - *zp_csi.offset).to_uint(),
+                                               static_cast<uint32_t>(*zp_csi.period)) != 0) {
+#else
+      if ((res_grid.slot - *zp_csi.offset).to_uint() % (unsigned)*zp_csi.period == 0) {
+#endif
+        res_grid.result.dl.csi_rs.push_back(cached_csi_rs[i]);
+      }
+    }
+
+    // Schedule nzp-CSI-RS PDUs.
+    for (unsigned i = 0; i != cell_cfg.nzp_csi_rs_list.size(); ++i) {
+      const nzp_csi_rs_resource& nzp_csi    = cell_cfg.nzp_csi_rs_list[i];
+      const auto&                csi_rs_pdu = cached_csi_rs[cell_cfg.zp_csi_rs_list.size() + i];
+#ifdef SRSRAN_USE_ZIG_MAC
+      if (srsran_mac_zig_p4_csi_period_matches((res_grid.slot - *nzp_csi.csi_res_offset).to_uint(),
+                                               static_cast<uint32_t>(*nzp_csi.csi_res_period)) != 0) {
+#else
+      if ((res_grid.slot - *nzp_csi.csi_res_offset).to_uint() % (unsigned)*nzp_csi.csi_res_period == 0) {
+#endif
+        res_grid.result.dl.csi_rs.push_back(csi_rs_pdu);
+      }
+    }
+  }
 
 private:
   const cell_configuration& cell_cfg;

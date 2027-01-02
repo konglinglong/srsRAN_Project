@@ -19,7 +19,6 @@
 #
 set(SOURCES
         ethernet_factories.cpp
-        ethernet_transmitter_impl.cpp
         ethernet_receiver_impl.cpp
 )
 add_library(srsran_ofh_ethernet STATIC ${SOURCES})

@@ -26,7 +26,6 @@ set(SOURCES
         common/e2_cu_up_factory.cpp
         common/e2_du_factory.cpp
         common/e2_impl.cpp
-        common/e2_entity.cpp
         common/e2_subscription_manager_impl.cpp
         e2sm/e2sm_ccc/e2sm_ccc_asn1_packer.cpp
         e2sm/e2sm_ccc/e2sm_ccc_control_service_impl.cpp

@@ -1,4 +1,4 @@
-# generated direct-build manifest: 64 combos, 730 target-sources, 164 archives (P64 auto bridge=1, scoped-sources=25)
+# generated direct-build manifest: 64 combos, 724 target-sources, 163 archives (P64 auto bridge=1, scoped-sources=25)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_ASN1_ZIG_BRIDGE -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_PROTO -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_ASN1_ZIG_BRIDGE -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_PROTO -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -66,8 +66,6 @@ COMBO 63 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_
 SRC apps/gnb/libgnb_base.a apps/gnb/gnb_appconfig_cli11_schema.cpp 1
 SRC apps/gnb/libgnb_base.a apps/gnb/gnb_appconfig_validators.cpp 1
 SRC apps/units/flexible_o_du/split_dynamic/libsrsran_flexible_o_du_split_dynamic.a apps/units/flexible_o_du/split_dynamic/dynamic_o_du_application_unit_impl.cpp 1
-SRC apps/units/flexible_o_du/split_dynamic/libsrsran_flexible_o_du_split_dynamic.a apps/units/flexible_o_du/split_dynamic/dynamic_o_du_factory.cpp 1
-SRC apps/units/flexible_o_du/split_dynamic/libsrsran_flexible_o_du_split_dynamic.a apps/units/flexible_o_du/split_dynamic/dynamic_o_du_translators.cpp 1
 SRC apps/units/flexible_o_du/split_dynamic/libsrsran_flexible_o_du_split_dynamic.a apps/units/flexible_o_du/split_dynamic/dynamic_o_du_unit_cli11_schema.cpp 1
 SRC apps/units/flexible_o_du/split_dynamic/libsrsran_flexible_o_du_split_dynamic.a apps/units/flexible_o_du/split_dynamic/dynamic_o_du_unit_config_validator.cpp 1
 SRC lib/f1u/libsrsran_f1u_connector.a lib/f1u/local_connector/f1u_local_connector.cpp 9
@@ -249,7 +247,6 @@ SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compr
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compression_none_avx512.cpp 43
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compression_none_avx2.cpp 41
 SRC lib/ofh/ethernet/libsrsran_ofh_ethernet.a lib/ofh/ethernet/ethernet_factories.cpp 40
-SRC lib/ofh/ethernet/libsrsran_ofh_ethernet.a lib/ofh/ethernet/ethernet_transmitter_impl.cpp 40
 SRC lib/ofh/ethernet/libsrsran_ofh_ethernet.a lib/ofh/ethernet/ethernet_receiver_impl.cpp 40
 SRC lib/ofh/ecpri/libsrsran_ofh_ecpri.a lib/ofh/ecpri/ecpri_factories.cpp 40
 SRC lib/ofh/ecpri/libsrsran_ofh_ecpri.a lib/ofh/ecpri/ecpri_packet_decoder_impl.cpp 40
@@ -366,7 +363,6 @@ SRC lib/phy/upper/signal_processors/libsrsran_dmrs_pucch.a lib/phy/upper/signal_
 SRC lib/phy/upper/signal_processors/libsrsran_dmrs_pucch.a lib/phy/upper/signal_processors/pucch/dmrs_pucch_estimator_formats3_4.cpp 9
 SRC lib/phy/upper/signal_processors/libsrsran_dmrs_pusch.a lib/phy/upper/signal_processors/pusch/factories.cpp 9
 SRC lib/phy/upper/signal_processors/libsrsran_dmrs_pusch.a lib/phy/upper/signal_processors/pusch/dmrs_pusch_estimator_impl.cpp 9
-SRC lib/phy/upper/signal_processors/libsrsran_dmrs_helper.a lib/phy/upper/signal_processors/dmrs_helper.cpp 9
 SRC lib/phy/upper/signal_processors/libsrsran_prs_generator.a lib/phy/upper/signal_processors/prs/factories.cpp 9
 SRC lib/phy/upper/signal_processors/libsrsran_prs_generator.a lib/phy/upper/signal_processors/prs/prs_generator_impl.cpp 9
 SRC lib/phy/upper/signal_processors/libsrsran_ptrs_generator.a lib/phy/upper/signal_processors/ptrs/ptrs_pdsch_generator_factory.cpp 9
@@ -417,7 +413,6 @@ SRC lib/e2/libsrsran_e2.a lib/e2/common/e2_cu_cp_factory.cpp 29
 SRC lib/e2/libsrsran_e2.a lib/e2/common/e2_cu_up_factory.cpp 29
 SRC lib/e2/libsrsran_e2.a lib/e2/common/e2_du_factory.cpp 29
 SRC lib/e2/libsrsran_e2.a lib/e2/common/e2_impl.cpp 29
-SRC lib/e2/libsrsran_e2.a lib/e2/common/e2_entity.cpp 29
 SRC lib/e2/libsrsran_e2.a lib/e2/common/e2_subscription_manager_impl.cpp 29
 SRC lib/e2/libsrsran_e2.a lib/e2/e2sm/e2sm_ccc/e2sm_ccc_asn1_packer.cpp 29
 SRC lib/e2/libsrsran_e2.a lib/e2/e2sm/e2sm_ccc/e2sm_ccc_control_service_impl.cpp 29
@@ -617,7 +612,6 @@ SRC lib/scheduler/libsrsran_sched.a lib/scheduler/common_scheduling/sib1_schedul
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/common_scheduling/ssb_scheduler.cpp 57
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/common_scheduling/prach_scheduler.cpp 57
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/common_scheduling/paging_scheduler.cpp 57
-SRC lib/scheduler/libsrsran_sched.a lib/scheduler/common_scheduling/csi_rs_scheduler.cpp 57
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/common_scheduling/si_message_scheduler.cpp 57
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/ue_scheduling/ue_cell_grid_allocator.cpp 57
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/ue_scheduling/ue_event_manager.cpp 57
@@ -883,7 +877,6 @@ ARCHIVE lib/phy/upper/signal_processors/libsrsran_dmrs_pdcch.a
 ARCHIVE lib/phy/upper/signal_processors/libsrsran_dmrs_pdsch.a
 ARCHIVE lib/phy/upper/signal_processors/libsrsran_dmrs_pucch.a
 ARCHIVE lib/phy/upper/signal_processors/libsrsran_dmrs_pusch.a
-ARCHIVE lib/phy/upper/signal_processors/libsrsran_dmrs_helper.a
 ARCHIVE lib/phy/upper/signal_processors/libsrsran_prs_generator.a
 ARCHIVE lib/phy/upper/signal_processors/libsrsran_ptrs_generator.a
 ARCHIVE lib/phy/upper/signal_processors/libsrsran_srs_estimator.a
