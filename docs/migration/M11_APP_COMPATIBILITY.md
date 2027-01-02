@@ -284,3 +284,5 @@
 - P87E（`292085f`）：f1u YAML writer C++ 对象退役，manifest 1038 sources/189 archives/1031 objects；9/9 audit；`M17_P87E_DIRECT_CPP_CUTOVER_BATCH8_AUDIT.json` 9 checks。
 
 - P87F（`3a0fb59`）：gnb/dynamic yaml writer 2 C++ 对象退役，manifest 1036 sources/189 archives/1029 objects；9/9 audit；`M17_P87F_DIRECT_CPP_CUTOVER_BATCH9_AUDIT.json` 9 checks。
+
+- P87G（`55e1d37`）：FAPI repository getter 2 C++ objects 退役，manifest 1034 sources/189 archives/1027 objects；9/9 audit；`M17_P87G_DIRECT_CPP_CUTOVER_BATCH10_AUDIT.json` 9 checks。

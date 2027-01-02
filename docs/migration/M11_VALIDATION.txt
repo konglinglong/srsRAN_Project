@@ -2377,3 +2377,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 d7a71e72465169122216edd0e0202fb792a77e0e96f4b80652c0ee40810fe227
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 52.4 Mbps; crc=OK 12151 crc=KO 0
+
+180. Slice 55e1d37 (M17 P87G Direct C++ Cutover 第十批：FAPI Repository Getter 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch10_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 3435220332365e57c43d6228ea87d4f812305ab484ffa0d32002fc449295948f
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 53.6 Mbps; crc=OK 12326 crc=KO 0

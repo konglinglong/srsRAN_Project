@@ -21,8 +21,8 @@
       "apps/services/metrics/metrics_config_yaml_writer.cpp",
       "apps/helpers/tracing/tracer_appconfig_yaml_writer.cpp"
     ],
-    "target_sources": 1036,
-    "unique_direct_cpp_objects": 1029
+    "target_sources": 1034,
+    "unique_direct_cpp_objects": 1027
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -75,8 +75,8 @@
       "sha256": "1b06c22788b638c568c628259cf93d39d1c0a2d5c248852a22eadf88f7c74aaa"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1291,
-      "sha256": "4ee57e89925928fc5ee04ab518c6e5673aff4286306c2c59ac228d0a432dec21"
+      "lines": 1289,
+      "sha256": "1f12dc5ceea8d8822c8526c581858193d6afd3d1a5a64fc17c2da84748003c50"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
