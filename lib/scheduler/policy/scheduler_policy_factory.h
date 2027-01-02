@@ -23,6 +23,11 @@
 #pragma once
 
 #include "scheduler_policy.h"
+#include "scheduler_time_qos.h"
+#include "scheduler_time_rr.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 #include <memory>
 
 namespace srsran {
@@ -30,7 +35,29 @@ namespace srsran {
 struct scheduler_ue_expert_config;
 
 /// Creatre intra-cell, intra-slice scheduler policy.
-std::unique_ptr<scheduler_policy> create_scheduler_strategy(const scheduler_ue_expert_config& expert_cfg_,
-                                                            du_cell_index_t                   cell_index);
+inline std::unique_ptr<scheduler_policy> create_scheduler_strategy(const scheduler_ue_expert_config& expert_cfg_,
+                                                                   du_cell_index_t                   cell_index)
+{
+#ifdef SRSRAN_USE_ZIG_MAC
+  switch (srsran_mac_zig_p4_policy_select(
+      std::holds_alternative<time_rr_scheduler_config>(expert_cfg_.policy_cfg) ? 1 : 0,
+      std::holds_alternative<time_qos_scheduler_config>(expert_cfg_.policy_cfg) ? 1 : 0)) {
+    case 0:
+      return std::make_unique<scheduler_time_rr>(expert_cfg_);
+    case 1:
+      return std::make_unique<scheduler_time_qos>(expert_cfg_, cell_index);
+    default:
+      return nullptr;
+  }
+#else
+  if (std::holds_alternative<time_rr_scheduler_config>(expert_cfg_.policy_cfg)) {
+    return std::make_unique<scheduler_time_rr>(expert_cfg_);
+  }
+  if (std::holds_alternative<time_qos_scheduler_config>(expert_cfg_.policy_cfg)) {
+    return std::make_unique<scheduler_time_qos>(expert_cfg_, cell_index);
+  }
+  return nullptr;
+#endif
+}
 
 } // namespace srsran

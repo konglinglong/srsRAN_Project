@@ -26,6 +26,7 @@
 #include "srsran/cu_cp/o_cu_cp.h"
 #include "srsran/e2/e2_cu_metrics_connector.h"
 #include "srsran/ngap/gateways/n2_connection_client.h"
+#include "srsran/support/error_handling.h"
 
 namespace srsran {
 
@@ -40,13 +41,17 @@ class o_cu_cp_unit_impl : public srs_cu_cp::o_cu_cp
 public:
   o_cu_cp_unit_impl(std::vector<std::unique_ptr<srs_cu_cp::n2_connection_client>> n2_clients_,
                     std::unique_ptr<e2_cu_metrics_connector_manager>              e2_metric_connector_,
-                    std::unique_ptr<srs_cu_cp::o_cu_cp>                           cu_cp_);
+                    std::unique_ptr<srs_cu_cp::o_cu_cp>                           cu_cp_) :
+    n2_clients(std::move(n2_clients_)), e2_metric_connector(std::move(e2_metric_connector_)), o_cu(std::move(cu_cp_))
+  {
+    srsran_assert(o_cu, "Invalid O-CU-CP object");
+  }
 
   // See interface for documentation.
-  srs_cu_cp::cu_cp& get_cu_cp() override;
+  srs_cu_cp::cu_cp& get_cu_cp() override { return o_cu->get_cu_cp(); }
 
   // See interface for documentation.
-  srs_cu_cp::cu_cp_operation_controller& get_operation_controller() override;
+  srs_cu_cp::cu_cp_operation_controller& get_operation_controller() override { return o_cu->get_operation_controller(); }
 
 private:
   std::vector<std::unique_ptr<srs_cu_cp::n2_connection_client>> n2_clients;

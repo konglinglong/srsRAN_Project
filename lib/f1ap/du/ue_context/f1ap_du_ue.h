@@ -29,6 +29,9 @@
 #include "srsran/f1ap/du/f1ap_du.h"
 #include "srsran/f1ap/f1ap_ue_id_types.h"
 #include "srsran/ran/du_types.h"
+#include "../procedures/f1ap_du_ue_context_modification_procedure.h"
+#include "srsran/f1ap/du/f1ap_du_ue_config.h"
+#include "srsran/support/async/coroutine.h"
 
 namespace srsran {
 namespace srs_du {
@@ -59,7 +62,11 @@ public:
 
   /// \brief Handles UE CONTEXT MODIFICATION REQUEST as per TS38.473, Section 8.3.2.
   void handle_ue_context_modification_request(const asn1::f1ap::ue_context_mod_request_s& msg,
-                                              const f1ap_du_context&                      ctxt_);
+                                              const f1ap_du_context&                      ctxt_)
+  {
+    du_handler.get_ue_handler(context.ue_index)
+        .schedule_async_task(launch_async<f1ap_du_ue_context_modification_procedure>(msg, *this, ctxt_));
+  }
 };
 
 } // namespace srs_du

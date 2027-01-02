@@ -17,13 +17,11 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         du_stop_procedure.cpp
         du_cell_stop_procedure.cpp
         du_ue_ric_configuration_procedure.cpp
         du_param_config_procedure.cpp
-        du_mac_si_pdu_update_procedure.cpp
         du_setup_procedure.cpp
         ue_configuration_procedure.cpp
         ue_creation_procedure.cpp
@@ -38,4 +36,3 @@ if (ENABLE_ZIG_PROTO)
     target_compile_definitions(srsran_du_manager_procedures PRIVATE SRSRAN_USE_ZIG_PROTO SRSRAN_ASN1_ZIG_BRIDGE)
     target_link_libraries(srsran_du_manager_procedures srsran_proto_zig)
 endif()
-

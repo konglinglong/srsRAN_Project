@@ -24,15 +24,28 @@
 
 #include "srsran/du/du_high/du_manager/du_configurator.h"
 #include "srsran/du/du_high/du_manager/du_manager_params.h"
+#include "srsran/support/async/async_task.h"
+#include "srsran/support/async/coroutine.h"
 
 namespace srsran {
 namespace srs_du {
 
 class du_cell_manager;
 
-async_task<du_si_pdu_update_response> start_du_mac_si_pdu_update(const du_si_pdu_update_request& req,
-                                                                 const du_manager_params&        params,
-                                                                 du_cell_manager&                cell_mng);
+inline async_task<du_si_pdu_update_response> start_du_mac_si_pdu_update(const du_si_pdu_update_request& req,
+                                                                        const du_manager_params&        params,
+                                                                        du_cell_manager&                cell_mng)
+{
+#ifndef SRSRAN_HAS_ENTERPRISE_NTN
+  auto err_function = [](coro_context<async_task<du_si_pdu_update_response>>& ctx) {
+    CORO_BEGIN(ctx);
+    CORO_RETURN(du_si_pdu_update_response{false});
+  };
+  return launch_async(std::move(err_function));
+#else
+  return async_task<du_si_pdu_update_response>();
+#endif
+}
 
 } // namespace srs_du
 } // namespace srsran

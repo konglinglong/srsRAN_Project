@@ -24,12 +24,26 @@
 
 #include "../../ue_manager/ue_manager_impl.h"
 #include "srsran/ngap/ngap_handover.h"
+#include "srsran/support/async/async_task.h"
+#include "srsran/support/async/coroutine.h"
 
 namespace srsran::srs_cu_cp {
 
-async_task<void> start_inter_cu_handover_execution_target_routine(cu_cp_ue*                    ue,
-                                                                  e1ap_bearer_context_manager& e1ap,
-                                                                  ngap_interface&              ngap,
-                                                                  srslog::basic_logger&        logger);
+inline async_task<void> start_inter_cu_handover_execution_target_routine(cu_cp_ue*                    ue,
+                                                                         e1ap_bearer_context_manager& e1ap,
+                                                                         ngap_interface&              ngap,
+                                                                         srslog::basic_logger&        logger)
+{
+#ifndef SRSRAN_HAS_ENTERPRISE
+  logger.error("Inter-CU handover execution target routine failed. Cause: Inter-CU handover not supported");
+  auto err_function = [](coro_context<async_task<void>>& ctx) {
+    CORO_BEGIN(ctx);
+    CORO_RETURN();
+  };
+  return launch_async(std::move(err_function));
+#else
+  return async_task<void>();
+#endif
+}
 
 } // namespace srsran::srs_cu_cp

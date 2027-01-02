@@ -28,10 +28,11 @@
 #include "srsran/ngap/ngap.h"
 #include "srsran/ngap/ngap_handover.h"
 #include "srsran/support/async/async_task.h"
+#include "srsran/support/async/coroutine.h"
 
 namespace srsran::srs_cu_cp {
 
-async_task<ngap_handover_preparation_response>
+inline async_task<ngap_handover_preparation_response>
 start_ngap_handover_preparation(const ngap_handover_preparation_request& req,
                                 const plmn_identity&                     serving_plmn,
                                 const ngap_ue_ids&                       ue_ids,
@@ -40,6 +41,18 @@ start_ngap_handover_preparation(const ngap_handover_preparation_request& req,
                                 ngap_cu_cp_notifier&                     cu_cp_notifier,
                                 ngap_ue_transaction_manager&             ev_mng,
                                 timer_factory                            timers,
-                                ngap_ue_logger&                          logger);
+                                ngap_ue_logger&                          logger)
+{
+#ifndef SRSRAN_HAS_ENTERPRISE
+  logger.log_info("NG Handover failed. Cause: NG handover not supported.");
+  auto err_function = [](coro_context<async_task<ngap_handover_preparation_response>>& ctx) {
+    CORO_BEGIN(ctx);
+    CORO_RETURN(ngap_handover_preparation_response{false});
+  };
+  return launch_async(std::move(err_function));
+#else
+  return async_task<ngap_handover_preparation_response>();
+#endif
+}
 
 } // namespace srsran::srs_cu_cp
