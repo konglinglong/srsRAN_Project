@@ -384,3 +384,5 @@
 - P87BC（`a18093bd`）：CU-UP test mode + F1 removal/release + MAC DL processor/repository + CU-CP controller 6 C++ objects 退役，manifest 760 sources/165 archives/754 objects；9/9 audit；`M17_P87BC_DIRECT_CPP_CUTOVER_BATCH58_AUDIT.json` 9 checks。
 
 - P87BD（`55341fef`）：DLT PCAP + PUCCH default resource/guardbands + LDPC segmenter RX + polar rate matcher + PDSCH modulator 6 C++ objects 退役，manifest 754 sources/165 archives/748 objects；9/9 audit；`M17_P87BD_DIRECT_CPP_CUTOVER_BATCH59_AUDIT.json` 9 checks。
+
+- P87BE（`eec5acf2`）：E1AP bearer context mod + MAC UE reconfig + RRC reconfig + ZMQ RX stream + OFH U-plane writer + UE security manager 6 C++ objects 退役且 archive 减 1，manifest 748 sources/164 archives/742 objects；9/9 audit；`M17_P87BE_DIRECT_CPP_CUTOVER_BATCH60_AUDIT.json` 9 checks。

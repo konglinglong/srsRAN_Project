@@ -12,14 +12,14 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 165,
-    "combos": 65,
+    "archives": 164,
+    "combos": 64,
     "removed_cpp": [
       "apps/gnb/gnb_appconfig_yaml_writer.cpp",
       "apps/units/flexible_o_du/split_dynamic/dynamic_o_du_unit_config_yaml_writer.cpp"
     ],
-    "target_sources": 754,
-    "unique_direct_cpp_objects": 748
+    "target_sources": 748,
+    "unique_direct_cpp_objects": 742
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -52,8 +52,8 @@
       "sha256": "329004d62e25045c65e8397ea3232b07120f7a44cda4349dec0e004cfd045963"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 985,
-      "sha256": "fc6a8df423a5e1208557a067a679e73c21a7077009e58b92cb2a73dc00172d73"
+      "lines": 977,
+      "sha256": "e2174b28acdcd782e0168000cd7d51bb769619bb183e4faa90dd5d1f5556b91c"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

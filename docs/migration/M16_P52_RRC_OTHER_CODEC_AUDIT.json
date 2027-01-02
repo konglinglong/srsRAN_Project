@@ -83,16 +83,16 @@
       "sha256": "598eca7701862da3589d478511ba177ece1c9cd40dec98cc3dabf2c2a900a1eb"
     },
     "lib/mac/CMakeLists.txt": {
-      "lines": 60,
-      "sha256": "ddb5a7e0b3bc2c45de0fd5aaf1c6f2a983da25599f86079fa878b47199062a0f"
+      "lines": 59,
+      "sha256": "e5ac81725debaae25fb24803bf28e7856788f5b66c710607b4f2140840053302"
     },
     "lib/mac/mac_dl/paging_pdu_assembler.cpp": {
       "lines": 121,
       "sha256": "afc9948a5c0eaa03d76d45be476175256274937980886ff2f9b44e284592ccfc"
     },
     "lib/rrc/CMakeLists.txt": {
-      "lines": 40,
-      "sha256": "1e77047582473e1f42350841b2e6c4a07636cce964e1663336cc6b418217c696"
+      "lines": 39,
+      "sha256": "c15d04d0268e7ce304ea423d737ac2b8b6cb7cd103c4f5df100ad22ed448b363"
     },
     "lib/rrc/rrc_du_impl.cpp": {
       "lines": 295,

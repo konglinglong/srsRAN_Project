@@ -12,8 +12,8 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 165,
-    "combos": 65,
+    "archives": 164,
+    "combos": 64,
     "removed_cpp": [
       "apps/helpers/metrics/json_generators/o_du_high.cpp",
       "apps/helpers/metrics/json_generators/resource_usage.cpp",
@@ -22,8 +22,8 @@
       "apps/services/app_resource_usage/metrics/app_resource_usage_metrics_consumer.cpp",
       "apps/units/o_cu_cp/cu_cp/metrics/cu_cp_metrics_consumers.cpp"
     ],
-    "target_sources": 754,
-    "unique_direct_cpp_objects": 748
+    "target_sources": 748,
+    "unique_direct_cpp_objects": 742
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -80,8 +80,8 @@
       "sha256": "a5f211555e40d98fdfcfde850c9f97c1b5eed81bf99c93ed48ede6e57fcd881e"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 985,
-      "sha256": "fc6a8df423a5e1208557a067a679e73c21a7077009e58b92cb2a73dc00172d73"
+      "lines": 977,
+      "sha256": "e2174b28acdcd782e0168000cd7d51bb769619bb183e4faa90dd5d1f5556b91c"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

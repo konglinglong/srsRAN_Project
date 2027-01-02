@@ -73,7 +73,7 @@
     },
     "docs/migration/M16_P52_RRC_OTHER_CODEC_AUDIT.json": {
       "lines": 155,
-      "sha256": "84ad1daea24d01de36d9cbb93fc1572c2352e30c3ab11504a285d49e52cec1d5"
+      "sha256": "6db86bd7271ff8168122444f168e4a161b45b6fb388c55f82f8a73295060f2ca"
     },
     "docs/migration/M16_P53_ASN1_FUTURE_REPLACEMENT_CLOSURE_AUDIT.json": {
       "lines": 194,
@@ -81,11 +81,11 @@
     },
     "docs/migration/M17_P55_DIRECT_GNB_CODEC_BRIDGE_AUDIT.json": {
       "lines": 112,
-      "sha256": "f0bdd48948c6a42fc4643085eaa41855c901f386c920f9c1026d0220e9374bcc"
+      "sha256": "1fda9cb5cea3612ec6437df20e62b9ced03abf8813513d8caafa85e355c3ec0f"
     },
     "docs/migration/M17_P56_PER_PRIMITIVE_BRIDGE_AUDIT.json": {
       "lines": 92,
-      "sha256": "ca20278fa3169161006390a441ac94b8c95012d79628440ecce9b1b31502e685"
+      "sha256": "4d48311d89fd1cf0bd000c49662d266a64bfa0265afc288aff3680dc8646f664"
     },
     "docs/migration/M17_P57_WRAP_CONFIG_SINGLE_SOURCE_AUDIT.json": {
       "lines": 139,

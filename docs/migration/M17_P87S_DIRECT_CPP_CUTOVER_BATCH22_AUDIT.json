@@ -12,16 +12,16 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 165,
-    "combos": 65,
+    "archives": 164,
+    "combos": 64,
     "removed_cpp": [
       "lib/phy/upper/signal_processors/ssb/pss_processor_impl.cpp",
       "lib/phy/upper/signal_processors/ssb/sss_processor_impl.cpp",
       "lib/fapi_adaptor/phy/p7/messages/prs.cpp",
       "lib/rrc/ue/meas_types_validators.cpp"
     ],
-    "target_sources": 754,
-    "unique_direct_cpp_objects": 748
+    "target_sources": 748,
+    "unique_direct_cpp_objects": 742
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -62,12 +62,12 @@
       "sha256": "6a875e1e1f09f666a8cac4b0e8ea9a608733b287ae5c2dfff43c61c1eb212115"
     },
     "lib/rrc/CMakeLists.txt": {
-      "lines": 40,
-      "sha256": "1e77047582473e1f42350841b2e6c4a07636cce964e1663336cc6b418217c696"
+      "lines": 39,
+      "sha256": "c15d04d0268e7ce304ea423d737ac2b8b6cb7cd103c4f5df100ad22ed448b363"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 985,
-      "sha256": "fc6a8df423a5e1208557a067a679e73c21a7077009e58b92cb2a73dc00172d73"
+      "lines": 977,
+      "sha256": "e2174b28acdcd782e0168000cd7d51bb769619bb183e4faa90dd5d1f5556b91c"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

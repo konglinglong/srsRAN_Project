@@ -12,8 +12,8 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 165,
-    "combos": 65,
+    "archives": 164,
+    "combos": 64,
     "removed_cpp": [
       "lib/e1ap/common/e1ap_asn1_packer.cpp",
       "lib/f1ap/f1ap_asn1_packer.cpp",
@@ -22,8 +22,8 @@
       "lib/rrc/ue/rrc_ue_context.cpp",
       "lib/mac/mac_ctrl/mac_ue_removal_procedure.cpp"
     ],
-    "target_sources": 754,
-    "unique_direct_cpp_objects": 748
+    "target_sources": 748,
+    "unique_direct_cpp_objects": 742
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -56,8 +56,8 @@
       "sha256": "8978cf5c95b881bd0635b303dc386eb283c2f42c856a65eeb5f2bd42634c8e32"
     },
     "lib/mac/CMakeLists.txt": {
-      "lines": 60,
-      "sha256": "ddb5a7e0b3bc2c45de0fd5aaf1c6f2a983da25599f86079fa878b47199062a0f"
+      "lines": 59,
+      "sha256": "e5ac81725debaae25fb24803bf28e7856788f5b66c710607b4f2140840053302"
     },
     "lib/mac/mac_ctrl/mac_ue_removal_procedure.h": {
       "lines": 77,
@@ -80,16 +80,16 @@
       "sha256": "bc100f16d353df9d56a531f1cba829207ce3a0bf1261615db815c9ecc75e0b45"
     },
     "lib/rrc/CMakeLists.txt": {
-      "lines": 40,
-      "sha256": "1e77047582473e1f42350841b2e6c4a07636cce964e1663336cc6b418217c696"
+      "lines": 39,
+      "sha256": "c15d04d0268e7ce304ea423d737ac2b8b6cb7cd103c4f5df100ad22ed448b363"
     },
     "lib/rrc/ue/rrc_ue_context.h": {
       "lines": 97,
       "sha256": "42a9223e138318a9663bbedf73e352700ad383a8b7b717e70b031bd843605720"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 985,
-      "sha256": "fc6a8df423a5e1208557a067a679e73c21a7077009e58b92cb2a73dc00172d73"
+      "lines": 977,
+      "sha256": "e2174b28acdcd782e0168000cd7d51bb769619bb183e4faa90dd5d1f5556b91c"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

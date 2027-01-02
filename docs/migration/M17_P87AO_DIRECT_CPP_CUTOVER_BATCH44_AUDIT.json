@@ -12,8 +12,8 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 165,
-    "combos": 65,
+    "archives": 164,
+    "combos": 64,
     "removed_cpp": [
       "lib/cu_cp/cu_up_processor/cu_up_processor_factory.cpp",
       "lib/cu_cp/du_processor/du_processor_factory.cpp",
@@ -22,8 +22,8 @@
       "lib/cu_cp/mobility_manager/metrics/mobility_manager_metrics_aggregator.cpp",
       "lib/mac/mac_dl/ssb_assembler.cpp"
     ],
-    "target_sources": 754,
-    "unique_direct_cpp_objects": 748
+    "target_sources": 748,
+    "unique_direct_cpp_objects": 742
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -68,24 +68,24 @@
       "sha256": "3fc6905981130d888b9545156531765770e4ddb6d25c42d72005449cb1e54508"
     },
     "lib/mac/CMakeLists.txt": {
-      "lines": 60,
-      "sha256": "ddb5a7e0b3bc2c45de0fd5aaf1c6f2a983da25599f86079fa878b47199062a0f"
+      "lines": 59,
+      "sha256": "e5ac81725debaae25fb24803bf28e7856788f5b66c710607b4f2140840053302"
     },
     "lib/mac/mac_dl/ssb_assembler.h": {
       "lines": 99,
       "sha256": "aeefc5b9d939186e864294d245b0dd66c11101f4176726270c06e03259471344"
     },
     "lib/radio/zmq/CMakeLists.txt": {
-      "lines": 33,
-      "sha256": "c4c2f46750f9a096967bca7df5e370fcc1dc267e404a1a45cff3b78847d21851"
+      "lines": 32,
+      "sha256": "86c9f2e098a8b6bb679c0f93affd5818505a6898c9f34e444f73c40138e36709"
     },
     "lib/radio/zmq/radio_factory_zmq_impl.h": {
       "lines": 63,
       "sha256": "bebb7ef0c0855dc98cd11e981528803c08e23cb80504502fcaca4005c5d7f1c9"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 985,
-      "sha256": "fc6a8df423a5e1208557a067a679e73c21a7077009e58b92cb2a73dc00172d73"
+      "lines": 977,
+      "sha256": "e2174b28acdcd782e0168000cd7d51bb769619bb183e4faa90dd5d1f5556b91c"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

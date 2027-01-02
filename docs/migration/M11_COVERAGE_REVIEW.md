@@ -794,3 +794,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.156 M17 P87BD Direct C++ Cutover 第五十九批：DLT PCAP、PUCCH Default Resource/Guardbands、LDPC Segmenter RX、Polar Rate Matcher 与 PDSCH Modulator 内联化（`55341fef`）
 
 - DLT PCAP + PUCCH default resource/guardbands + LDPC segmenter RX + polar rate matcher + PDSCH modulator 6 C++ objects 退役，manifest 754 sources/165 archives/748 objects；9/9 audit；`M17_P87BD_DIRECT_CPP_CUTOVER_BATCH59_AUDIT.json` 9 checks。
+
+### 4.157 M17 P87BE Direct C++ Cutover 第六十批：E1AP Bearer Context Modification、MAC UE Reconfiguration、RRC Reconfiguration、ZMQ RX Stream、OFH U-Plane Writer 与 UE Security Manager 内联化（`eec5acf2`）
+
+- E1AP bearer context mod + MAC UE reconfig + RRC reconfig + ZMQ RX stream + OFH U-plane writer + UE security manager 6 C++ objects 退役且 archive 减 1，manifest 748 sources/164 archives/742 objects；9/9 audit；`M17_P87BE_DIRECT_CPP_CUTOVER_BATCH60_AUDIT.json` 9 checks。
