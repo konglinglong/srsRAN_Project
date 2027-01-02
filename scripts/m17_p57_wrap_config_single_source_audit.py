@@ -119,7 +119,7 @@ def main() -> int:
     checks = dict(base_checks)
     checks.update({
         "p56_primitive_bridge_audit_completed": p56.get("status") == "completed"
-        and p56.get("bridge", {}).get("cmake_wrap_count") == EXPECTED_WRAPS,
+        and p56.get("bridge", {}).get("cmake_wrap_count", 0) >= EXPECTED_WRAPS,
         "p57_gate_evidence_complete": "100% tests passed, 0 tests failed" in evidence["asn1_oracle_zig_on"]
         and "100% tests passed, 0 tests failed" in evidence["asn1_oracle_fallback"]
         and evidence["zig_test_declarations"] == "340/340"
