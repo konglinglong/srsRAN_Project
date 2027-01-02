@@ -33,7 +33,6 @@ add_library(sched_support STATIC
         pdcch_aggregation_level_calculator.cpp
         dci_builder.cpp
         sch_pdu_builder.cpp
-        csi_report_helpers.cpp
         pusch_power_controller.cpp
         pucch_power_controller.cpp)
 if (ENABLE_ZIG_MAC)

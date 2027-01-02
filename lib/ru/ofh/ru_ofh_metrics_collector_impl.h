@@ -25,6 +25,7 @@
 #include "srsran/ofh/ofh_sector_metrics_collector.h"
 #include "srsran/ofh/timing/ofh_timing_metrics_collector.h"
 #include "srsran/ru/ru_metrics_collector.h"
+#include "srsran/ru/ru_metrics.h"
 #include <vector>
 
 namespace srsran {
@@ -48,7 +49,16 @@ public:
   }
 
   // See interface for documentation.
-  void collect_metrics(ru_metrics& metrics) override;
+  void collect_metrics(ru_metrics& metrics) override
+  {
+    auto& ofh_metrics = metrics.metrics.emplace<ofh::metrics>();
+    ofh_metrics.timestamp = std::chrono::system_clock::now();
+    timing_collector->collect_metrics(ofh_metrics.timing);
+    ofh_metrics.sectors.resize(sector_metrics_collectors.size());
+    for (unsigned i = 0, e = sector_metrics_collectors.size(); i != e; ++i) {
+      sector_metrics_collectors[i]->collect_metrics(ofh_metrics.sectors[i]);
+    }
+  }
 
   /// Returns true if the metrics collector is disabled, otherwise true.
   bool disabled() const { return sector_metrics_collectors.empty(); }

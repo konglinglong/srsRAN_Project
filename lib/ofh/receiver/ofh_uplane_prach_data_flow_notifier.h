@@ -25,6 +25,10 @@
 #include "../support/prach_context_repository.h"
 #include "srsran/ofh/ofh_uplane_rx_symbol_notifier.h"
 #include "srsran/srslog/logger.h"
+#include "srsran/support/compiler.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 namespace srsran {
 namespace ofh {
@@ -43,7 +47,23 @@ public:
   }
 
   /// Notifies the prach for the given slot.
-  void notify_prach(slot_point slot);
+  void notify_prach(slot_point slot)
+  {
+    expected<prach_context::prach_context_information> context =
+        prach_context_repo->try_popping_complete_prach_buffer(slot);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!context) ? 1 : 0)) != 0) {
+#else
+    if (!context) {
+#endif
+      return;
+    }
+    const auto& ctx_value = context->context;
+    notifier->on_new_prach_window_data(ctx_value, std::move(context->buffer));
+    if (SRSRAN_UNLIKELY(logger.debug.enabled())) {
+      logger.debug("Notifying PRACH in slot '{}' for sector#{}", ctx_value.slot, ctx_value.sector);
+    }
+  }
 
 private:
   srslog::basic_logger&                      logger;

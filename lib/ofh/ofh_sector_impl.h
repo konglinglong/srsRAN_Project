@@ -72,16 +72,19 @@ public:
   }
 
   // See interface for documentation.
-  receiver& get_receiver() override;
+  receiver& get_receiver() override { return *ofh_receiver; }
 
   // See interface for documentation.
-  transmitter& get_transmitter() override;
+  transmitter& get_transmitter() override { return *ofh_transmitter; }
 
   // See interface for documentation.
-  operation_controller& get_operation_controller() override;
+  operation_controller& get_operation_controller() override { return ofh_sector_controller; }
 
   // See interface for documentation.
-  metrics_collector* get_metrics_collector() override;
+  metrics_collector* get_metrics_collector() override
+  {
+    return ofh_metrics_collector.disabled() ? nullptr : &ofh_metrics_collector;
+  }
 
 private:
   std::unique_ptr<receiver>    ofh_receiver;

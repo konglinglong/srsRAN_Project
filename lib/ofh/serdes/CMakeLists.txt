@@ -22,7 +22,6 @@ set(SOURCES
         ofh_serdes_factories.cpp
         ofh_uplane_message_builder_impl.cpp
         ofh_uplane_message_builder_dynamic_compression_impl.cpp
-        ofh_uplane_message_builder_static_compression_impl.cpp
         ofh_uplane_message_decoder_impl.cpp
         ofh_uplane_message_decoder_dynamic_compression_impl.cpp
 )

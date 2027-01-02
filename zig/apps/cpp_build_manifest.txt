@@ -1,4 +1,4 @@
-# generated direct-build manifest: 65 combos, 1013 target-sources, 189 archives (P64 auto bridge=1, scoped-sources=30)
+# generated direct-build manifest: 65 combos, 1007 target-sources, 189 archives (P64 auto bridge=1, scoped-sources=30)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -313,12 +313,10 @@ SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_error_handler_impl.cpp 41
 SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_executor_mapper.cpp 41
 SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_factory.cpp 41
 SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_impl.cpp 41
-SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_metrics_collector_impl.cpp 41
 SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_timing_notifier_impl.cpp 41
 SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_uplink_plane_handler_proxy.cpp 41
 SRC lib/ofh/libsrsran_ofh.a lib/ofh/ofh_factories.cpp 41
 SRC lib/ofh/libsrsran_ofh.a lib/ofh/ofh_metrics_collector_impl.cpp 41
-SRC lib/ofh/libsrsran_ofh.a lib/ofh/ofh_sector_impl.cpp 41
 SRC lib/ofh/receiver/libsrsran_ofh_receiver.a lib/ofh/receiver/ofh_closed_rx_window_handler.cpp 45
 SRC lib/ofh/receiver/libsrsran_ofh_receiver.a lib/ofh/receiver/ofh_data_flow_uplane_uplink_data_impl.cpp 45
 SRC lib/ofh/receiver/libsrsran_ofh_receiver.a lib/ofh/receiver/ofh_data_flow_uplane_uplink_prach_impl.cpp 45
@@ -326,9 +324,7 @@ SRC lib/ofh/receiver/libsrsran_ofh_receiver.a lib/ofh/receiver/ofh_message_recei
 SRC lib/ofh/receiver/libsrsran_ofh_receiver.a lib/ofh/receiver/ofh_receiver_factories.cpp 45
 SRC lib/ofh/receiver/libsrsran_ofh_receiver.a lib/ofh/receiver/ofh_receiver_impl.cpp 45
 SRC lib/ofh/receiver/libsrsran_ofh_receiver.a lib/ofh/receiver/ofh_rx_window_checker.cpp 45
-SRC lib/ofh/receiver/libsrsran_ofh_receiver.a lib/ofh/receiver/ofh_uplane_rx_symbol_data_flow_notifier.cpp 45
 SRC lib/ofh/receiver/libsrsran_ofh_receiver.a lib/ofh/receiver/ofh_uplane_rx_symbol_data_flow_writer.cpp 45
-SRC lib/ofh/receiver/libsrsran_ofh_receiver.a lib/ofh/receiver/ofh_uplane_prach_data_flow_notifier.cpp 45
 SRC lib/ofh/receiver/libsrsran_ofh_receiver.a lib/ofh/receiver/ofh_uplane_prach_symbol_data_flow_writer.cpp 45
 SRC lib/ofh/timing/libsrsran_ofh_timing.a lib/ofh/timing/ofh_timing_metrics_collector_impl.cpp 6
 SRC lib/ofh/timing/libsrsran_ofh_timing.a lib/ofh/timing/realtime_timing_worker.cpp 6
@@ -345,7 +341,6 @@ SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_cplane_mess
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_serdes_factories.cpp 41
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_message_builder_impl.cpp 41
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_message_builder_dynamic_compression_impl.cpp 41
-SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_message_builder_static_compression_impl.cpp 41
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_message_decoder_impl.cpp 41
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_message_decoder_dynamic_compression_impl.cpp 41
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/packing_utils_generic.cpp 41
@@ -967,7 +962,6 @@ SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/mcs_calculato
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pdcch_aggregation_level_calculator.cpp 58
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/dci_builder.cpp 58
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/sch_pdu_builder.cpp 58
-SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/csi_report_helpers.cpp 58
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pusch_power_controller.cpp 58
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pucch_power_controller.cpp 58
 SRC apps/units/flexible_o_du/o_du_high/du_high/metrics/libsrsran_du_high_unit_metrics_helpers.a apps/units/flexible_o_du/o_du_high/du_high/metrics/du_high_rlc_metrics_consumers.cpp 7
