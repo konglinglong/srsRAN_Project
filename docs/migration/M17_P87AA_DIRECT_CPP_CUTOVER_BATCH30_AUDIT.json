@@ -23,8 +23,8 @@
       "lib/srsvec/copy.cpp",
       "lib/srsvec/division.cpp"
     ],
-    "target_sources": 814,
-    "unique_direct_cpp_objects": 808
+    "target_sources": 808,
+    "unique_direct_cpp_objects": 802
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -81,8 +81,8 @@
       "sha256": "fb27599a059a0390814a0977a2b759a6d0581dc3b19109b1fb946b50e1c15e84"
     },
     "lib/phy/upper/signal_processors/CMakeLists.txt": {
-      "lines": 97,
-      "sha256": "003a5e561916a7e5da11ed5548b7698e55d72315dea2174157458f0a75507ccf"
+      "lines": 96,
+      "sha256": "2e77fed443604d6f454ea18ee2db0e72c4f56fc5d948499d224e0e84f44bf4ec"
     },
     "lib/phy/upper/signal_processors/srs/srs_validator_generic_impl.h": {
       "lines": 77,
@@ -97,8 +97,8 @@
       "sha256": "22b54e45c43ac554c3c998c170258dd24a194259f0d1d18407ead6a21411fdc1"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1050,
-      "sha256": "01781104a42f68c11b4cceacd26266018cb0874739c4ed2902e9e0379a0aa388"
+      "lines": 1044,
+      "sha256": "7d9f1182d2eab53a12629153b295c5c5797170188a4d8ae621e9190294d82d19"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

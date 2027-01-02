@@ -754,3 +754,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.146 M17 P87AT Direct C++ Cutover 第四十九批：NGAP Metrics、DFT Precoder、OFH Packing、PDSCH Metrics/DMRS 与 DU Bearer Manager 内联化（`3d06fde3`）
 
 - NGAP metrics + DFT precoder + OFH packing + PDSCH metrics/DMRS + DU bearer manager 6 C++ objects 退役，manifest 814 sources/168 archives/808 objects；9/9 audit；`M17_P87AT_DIRECT_CPP_CUTOVER_BATCH49_AUDIT.json` 9 checks。
+
+### 4.147 M17 P87AU Direct C++ Cutover 第五十批：Powercap Reader、SSB FAPI Converter、DMRS PBCH Processor、RLC Config Helpers、Time-RR Policy 与 Cell Configuration 内联化（`67ed3cfb`）
+
+- Powercap reader + SSB FAPI converter + DMRS PBCH processor + RLC config helpers + time-RR policy + cell configuration 6 C++ objects 退役，manifest 808 sources/168 archives/802 objects；9/9 audit；`M17_P87AU_DIRECT_CPP_CUTOVER_BATCH50_AUDIT.json` 9 checks。

@@ -21,8 +21,8 @@
       "lib/e2/common/e2_du_metrics_connector.cpp",
       "lib/ru/sdr/ru_lower_phy_uplink_request_handler_impl.cpp"
     ],
-    "target_sources": 814,
-    "unique_direct_cpp_objects": 808
+    "target_sources": 808,
+    "unique_direct_cpp_objects": 802
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -71,8 +71,8 @@
       "sha256": "9653471f3388c843e3f7d234524ed44d32f213762c9166d91173f97f5bf1e8d8"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1050,
-      "sha256": "01781104a42f68c11b4cceacd26266018cb0874739c4ed2902e9e0379a0aa388"
+      "lines": 1044,
+      "sha256": "7d9f1182d2eab53a12629153b295c5c5797170188a4d8ae621e9190294d82d19"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

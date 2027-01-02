@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_802": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87au_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "powercap_ssb_fapi_dmrs_pbch_rlc_helpers_time_rr_and_cell_config_inline_in_headers": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 168,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/support/resource_usage/powercap_energy_reader_impl.cpp",
+      "lib/fapi_adaptor/mac/p7/messages/ssb.cpp",
+      "lib/phy/upper/signal_processors/ssb/dmrs_pbch_processor_impl.cpp",
+      "lib/du/du_high/du_manager/converters/rlc_config_helpers.cpp",
+      "lib/scheduler/policy/scheduler_time_rr.cpp",
+      "lib/scheduler/config/cell_configuration.cpp"
+    ],
+    "target_sources": 808,
+    "unique_direct_cpp_objects": 802
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "172cfca82bd014b2e027d352495266ed8f41def9015d5ab335f84d41ee0581a4",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 59.8 Mbps; crc=OK 13249 / KO 0"
+  },
+  "files": {
+    "lib/du/du_high/du_manager/converters/CMakeLists.txt": {
+      "lines": 32,
+      "sha256": "e972fcb454a36d57ce540eb5d70321e263a48c5571c072a2f8a9f90b4a7ad119"
+    },
+    "lib/du/du_high/du_manager/converters/rlc_config_helpers.h": {
+      "lines": 108,
+      "sha256": "9268af74be153bbdb3af1b866d0f564c64ef5aea5cf16d2f4283975e99dd861c"
+    },
+    "lib/fapi_adaptor/mac/p7/messages/CMakeLists.txt": {
+      "lines": 32,
+      "sha256": "f46a1c1645ea9cf6ee0c8861a543a4750d165ca646f2b833091e93517394dceb"
+    },
+    "lib/fapi_adaptor/mac/p7/messages/ssb.h": {
+      "lines": 106,
+      "sha256": "3bab03e9b204040f5f28e3cce2a21fd18796e1c25d492d6c559818b5ceb9a980"
+    },
+    "lib/phy/upper/signal_processors/CMakeLists.txt": {
+      "lines": 96,
+      "sha256": "2e77fed443604d6f454ea18ee2db0e72c4f56fc5d948499d224e0e84f44bf4ec"
+    },
+    "lib/phy/upper/signal_processors/ssb/dmrs_pbch_processor_impl.h": {
+      "lines": 142,
+      "sha256": "91b50ba607618afd8186c19af74f18f2d14971a95bca7605ad2c7c1584c92806"
+    },
+    "lib/scheduler/CMakeLists.txt": {
+      "lines": 55,
+      "sha256": "cb02b7ea9f43bde41b5694c10ee70dc471ff04386ed1126012b6cb039a3231dc"
+    },
+    "lib/scheduler/config/CMakeLists.txt": {
+      "lines": 43,
+      "sha256": "bcf0d845dc7fe22af2eaab8d93d9dd1a4493e6a9bd553ac0803e8b0d56b88b2a"
+    },
+    "lib/scheduler/config/cell_configuration.h": {
+      "lines": 291,
+      "sha256": "ff3e810f4e419a8168db7561b23ffa45e985947de5e79d41764d7b0395cf829d"
+    },
+    "lib/scheduler/policy/scheduler_time_rr.h": {
+      "lines": 109,
+      "sha256": "a2e3b3a676c546ff49f10ab7fd97fbc933896e5ce371f9b26868ffbd33121058"
+    },
+    "lib/support/CMakeLists.txt": {
+      "lines": 77,
+      "sha256": "dc0fec574ad5b60417db4407aecd59b0004b0dc42b961e4d21152b63097345dc"
+    },
+    "lib/support/resource_usage/powercap_energy_reader_impl.h": {
+      "lines": 102,
+      "sha256": "978ab5a6e2ac51d20711ca4053e9bb2148916ba33d65f6b5ae3558f21466fb59"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1044,
+      "sha256": "7d9f1182d2eab53a12629153b295c5c5797170188a4d8ae621e9190294d82d19"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AU",
+  "schema_version": 1,
+  "scope": "M17 P87AU direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

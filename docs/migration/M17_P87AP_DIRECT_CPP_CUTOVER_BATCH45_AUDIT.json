@@ -22,8 +22,8 @@
       "lib/scheduler/support/pusch/pusch_dmrs_symbol_mask.cpp",
       "lib/scheduler/cell/scheduler_prb.cpp"
     ],
-    "target_sources": 814,
-    "unique_direct_cpp_objects": 808
+    "target_sources": 808,
+    "unique_direct_cpp_objects": 802
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -84,8 +84,8 @@
       "sha256": "3768d0ce11131a37ec84eb1e05debb888eac8d19c42f83da4d2bc330b52a7184"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1050,
-      "sha256": "01781104a42f68c11b4cceacd26266018cb0874739c4ed2902e9e0379a0aa388"
+      "lines": 1044,
+      "sha256": "7d9f1182d2eab53a12629153b295c5c5797170188a4d8ae621e9190294d82d19"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

@@ -47,8 +47,8 @@
       "sha256": "b566c64a159306378f885a99cf66f9d7dfbe6172af28d4e513af1efe9ee59cfd"
     },
     "lib/du/du_high/du_manager/converters/CMakeLists.txt": {
-      "lines": 36,
-      "sha256": "8e20d5fbe8078d97dafdcbecf2b3d61ad223cd8d02d8977925930b71eff259fa"
+      "lines": 32,
+      "sha256": "e972fcb454a36d57ce540eb5d70321e263a48c5571c072a2f8a9f90b4a7ad119"
     },
     "lib/du/du_high/du_manager/converters/asn1_sys_info_packer.cpp": {
       "lines": 912,

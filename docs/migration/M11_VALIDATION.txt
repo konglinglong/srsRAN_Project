@@ -2697,3 +2697,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 9f25e4cee56bf80a7d6ddbbd59cfb8ad0afd586129770252e1386f277916d6db
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 50.8 Mbps; crc=OK 11954 crc=KO 0
+
+220. Slice 67ed3cfb (M17 P87AU Direct C++ Cutover 第五十批：Powercap Reader、SSB FAPI Converter、DMRS PBCH Processor、RLC Config Helpers、Time-RR Policy 与 Cell Configuration 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch50_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 172cfca82bd014b2e027d352495266ed8f41def9015d5ab335f84d41ee0581a4
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 59.8 Mbps; crc=OK 13249 crc=KO 0
