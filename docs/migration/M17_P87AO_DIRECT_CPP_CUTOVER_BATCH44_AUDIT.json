@@ -22,8 +22,8 @@
       "lib/cu_cp/mobility_manager/metrics/mobility_manager_metrics_aggregator.cpp",
       "lib/mac/mac_dl/ssb_assembler.cpp"
     ],
-    "target_sources": 760,
-    "unique_direct_cpp_objects": 754
+    "target_sources": 754,
+    "unique_direct_cpp_objects": 748
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -84,8 +84,8 @@
       "sha256": "bebb7ef0c0855dc98cd11e981528803c08e23cb80504502fcaca4005c5d7f1c9"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 991,
-      "sha256": "82317091126ae88e0bd4436205933d3dc05d857aa52bb8d3422670253879efd3"
+      "lines": 985,
+      "sha256": "fc6a8df423a5e1208557a067a679e73c21a7077009e58b92cb2a73dc00172d73"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

@@ -22,8 +22,8 @@
       "lib/scheduler/ue_context/ue_channel_state_manager.cpp",
       "lib/du/du_high/du_manager/ran_resource_management/srs_resource_generator.cpp"
     ],
-    "target_sources": 760,
-    "unique_direct_cpp_objects": 754
+    "target_sources": 754,
+    "unique_direct_cpp_objects": 748
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -88,8 +88,8 @@
       "sha256": "c45256cd430907dfa6c60ac9e2cd782bfbd1f75458a072aa621753340631a5fb"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 991,
-      "sha256": "82317091126ae88e0bd4436205933d3dc05d857aa52bb8d3422670253879efd3"
+      "lines": 985,
+      "sha256": "fc6a8df423a5e1208557a067a679e73c21a7077009e58b92cb2a73dc00172d73"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

@@ -2769,3 +2769,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 31d1df70f596abb28d875f1d5ad8b36cb0af7ec61a188629aa3f9f8ce979b21c
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 53.3 Mbps; crc=OK 12255 crc=KO 0
+
+229. Slice 55341fef (M17 P87BD Direct C++ Cutover 第五十九批：DLT PCAP、PUCCH Default Resource/Guardbands、LDPC Segmenter RX、Polar Rate Matcher 与 PDSCH Modulator 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch59_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 80e9b06c70aaa4c32490bd722c4f222d86a38d255ab3ef1fc4e8e54eab4abc70
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 54.6 Mbps; crc=OK 12486 crc=KO 0

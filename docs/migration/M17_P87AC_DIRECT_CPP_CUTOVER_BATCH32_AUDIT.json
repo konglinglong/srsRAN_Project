@@ -23,8 +23,8 @@
       "lib/fapi_adaptor/phy/p7/messages/srs.cpp",
       "lib/phy/support/resource_grid_impl.cpp"
     ],
-    "target_sources": 760,
-    "unique_direct_cpp_objects": 754
+    "target_sources": 754,
+    "unique_direct_cpp_objects": 748
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -85,16 +85,16 @@
       "sha256": "5152f08d6a54b100de9e68c91dd0c566dfc78793803def5f2f6f18d9dd27b52f"
     },
     "lib/phy/upper/channel_coding/polar/CMakeLists.txt": {
-      "lines": 30,
-      "sha256": "2a2ce7bf9b2327884e9aca5624824c793621eefbfec1f99d3e62915917e58bac"
+      "lines": 29,
+      "sha256": "a549931f745cf1286dd629ef125ef3a368d8fa69bdb9569ec70ba25dc606cb9d"
     },
     "lib/phy/upper/channel_coding/polar/polar_allocator_impl.h": {
       "lines": 82,
       "sha256": "5056a90f31197fd6b93f16c87bad263a3d1f53b33580d06c933c712271f34d38"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 991,
-      "sha256": "82317091126ae88e0bd4436205933d3dc05d857aa52bb8d3422670253879efd3"
+      "lines": 985,
+      "sha256": "fc6a8df423a5e1208557a067a679e73c21a7077009e58b92cb2a73dc00172d73"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

@@ -790,3 +790,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.155 M17 P87BC Direct C++ Cutover 第五十八批：CU-UP Test Mode Routines、F1 Removal/Release Procedures、MAC DL Processor/Repository 与 CU-CP Controller 内联化（`a18093bd`）
 
 - CU-UP test mode + F1 removal/release + MAC DL processor/repository + CU-CP controller 6 C++ objects 退役，manifest 760 sources/165 archives/754 objects；9/9 audit；`M17_P87BC_DIRECT_CPP_CUTOVER_BATCH58_AUDIT.json` 9 checks。
+
+### 4.156 M17 P87BD Direct C++ Cutover 第五十九批：DLT PCAP、PUCCH Default Resource/Guardbands、LDPC Segmenter RX、Polar Rate Matcher 与 PDSCH Modulator 内联化（`55341fef`）
+
+- DLT PCAP + PUCCH default resource/guardbands + LDPC segmenter RX + polar rate matcher + PDSCH modulator 6 C++ objects 退役，manifest 754 sources/165 archives/748 objects；9/9 audit；`M17_P87BD_DIRECT_CPP_CUTOVER_BATCH59_AUDIT.json` 9 checks。

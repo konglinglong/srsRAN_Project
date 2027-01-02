@@ -1,0 +1,99 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_748": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87bd_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "pcap_pucch_ldpc_segmenter_polar_matcher_and_pdsch_modulator_inline_in_headers": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 165,
+    "combos": 65,
+    "removed_cpp": [
+      "lib/pcap/dlt_pcap_impl.cpp",
+      "lib/scheduler/support/pucch/pucch_default_resource.cpp",
+      "lib/scheduler/support/pucch/pucch_guardbands.cpp",
+      "lib/phy/upper/channel_coding/ldpc/ldpc_segmenter_rx_impl.cpp",
+      "lib/phy/upper/channel_coding/polar/polar_rate_matcher_impl.cpp",
+      "lib/phy/upper/channel_processors/pdsch/pdsch_modulator_impl.cpp"
+    ],
+    "target_sources": 754,
+    "unique_direct_cpp_objects": 748
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "80e9b06c70aaa4c32490bd722c4f222d86a38d255ab3ef1fc4e8e54eab4abc70",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 54.6 Mbps; crc=OK 12486 / KO 0"
+  },
+  "files": {
+    "lib/pcap/CMakeLists.txt": {
+      "lines": 39,
+      "sha256": "ec1a75c261e7166cd3fe22082f8bfd2b443ee9dcc16ecfc80105f3eac2916e83"
+    },
+    "lib/pcap/dlt_pcap_impl.h": {
+      "lines": 129,
+      "sha256": "7d251c4d1bbae1a2141d3c6fd21c538a7e461614ecda5165ac2ca34dd10467d6"
+    },
+    "lib/phy/upper/channel_coding/ldpc/CMakeLists.txt": {
+      "lines": 48,
+      "sha256": "883930511765b5ca4a24dfda958ef60044cc2a21ac1926f7fb6929e104378d11"
+    },
+    "lib/phy/upper/channel_coding/ldpc/ldpc_segmenter_rx_impl.h": {
+      "lines": 126,
+      "sha256": "16bd57290f947e258bafe25cafd85dda897d2f992b8fa9741ce6580ec28bb3c3"
+    },
+    "lib/phy/upper/channel_coding/polar/CMakeLists.txt": {
+      "lines": 29,
+      "sha256": "a549931f745cf1286dd629ef125ef3a368d8fa69bdb9569ec70ba25dc606cb9d"
+    },
+    "lib/phy/upper/channel_coding/polar/polar_rate_matcher_impl.h": {
+      "lines": 132,
+      "sha256": "6f392e65bec789ea457d6e8134e5e134769a9b5663b41ec2e232de68bcc437cf"
+    },
+    "lib/phy/upper/channel_processors/pdsch/CMakeLists.txt": {
+      "lines": 36,
+      "sha256": "f1459c98a9a2e61e3550c9e696ac03a94faf610f0e3f9cc35e14b1a82676cb03"
+    },
+    "lib/phy/upper/channel_processors/pdsch/pdsch_modulator_impl.h": {
+      "lines": 157,
+      "sha256": "d19983b907fd461fce894d9b476d76d43147b48498a3b1104b3daefefd1f94d5"
+    },
+    "lib/scheduler/support/CMakeLists.txt": {
+      "lines": 36,
+      "sha256": "4a66bf51a931ae6bc018a03156251dd6d0b075aa68d31b020c2a6b6388ac5f0c"
+    },
+    "lib/scheduler/support/pucch/pucch_default_resource.h": {
+      "lines": 180,
+      "sha256": "59ed2545890cb8c054da20e742ffd26d2e0d4e56acec494476341c86b77fb3b0"
+    },
+    "lib/scheduler/support/pucch/pucch_guardbands.h": {
+      "lines": 111,
+      "sha256": "26262eb6c4fba3105cd081a6baf6519acd10033babacda188b083f0d19baf1a5"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 985,
+      "sha256": "fc6a8df423a5e1208557a067a679e73c21a7077009e58b92cb2a73dc00172d73"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87BD",
+  "schema_version": 1,
+  "scope": "M17 P87BD direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}
