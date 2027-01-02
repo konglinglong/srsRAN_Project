@@ -1,0 +1,126 @@
+{
+  "asn1_future_replacement_remaining": 0,
+  "audit_date": "2027-01-02",
+  "b210": {
+    "gnb_sha256": "7c0278ea1b8919e1cffa2165bb0d76b7d30dd3bebf7ff91c880a971032273c1b",
+    "ping_summary": {
+      "host_to_ue_extended": "10 packets transmitted, 10 received, 0% packet loss, time 9042ms",
+      "host_to_ue_final": "5 packets transmitted, 5 received, 0% packet loss, time 4020ms",
+      "host_to_ue_initial": "5 packets transmitted, 5 received, 0% packet loss, time 4020ms",
+      "host_to_ue_stability": "180 packets transmitted, 180 received, 0% packet loss, time 179864ms",
+      "ue_to_gw_extended": "10 packets transmitted, 10 received, 0% packet loss, time 9040ms",
+      "ue_to_gw_final": "5 packets transmitted, 5 received, 0% packet loss, time 4019ms",
+      "ue_to_gw_initial": "5 packets transmitted, 5 received, 0% packet loss, time 4020ms",
+      "ue_to_gw_stability": "180 packets transmitted, 180 received, 0% packet loss, time 179881ms"
+    },
+    "rf_failures": 0,
+    "stability_seconds": 180
+  },
+  "b210_evidence_dir": "/data/workspace/srs/results_b210_m17_p61_final",
+  "checks": {
+    "audit_document_present": true,
+    "m15_and_m16_closures_preserved": true,
+    "p48_p60_protocol_and_primitive_stages_completed": true,
+    "p61_b210_3min_rf0_bidirectional_zero_loss": true,
+    "p61_gate_evidence_complete": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 41",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 56",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "7c0278ea1b8919e1cffa2165bb0d76b7d30dd3bebf7ff91c880a971032273c1b",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "340/340",
+    "zmq": "three-way ping 0% loss; TCP 50.3 Mbps; crc=OK 11841 / KO 0"
+  },
+  "files": {
+    "docs/migration/M15_CLOSURE_AUDIT.json": {
+      "lines": 113,
+      "sha256": "23a7a3080f134b439e794cce274264bbc9d1011b65046e03515d1b69c2d8bb8a"
+    },
+    "docs/migration/M16_CLOSURE_AUDIT.json": {
+      "lines": 89,
+      "sha256": "1e9a8d80acb7b2fdb932cecf6bcd44f78d0cad8894e2f38ee28359dbe2812e96"
+    },
+    "docs/migration/M16_P46_P7_CLEANUP_BOUNDARY_AUDIT.json": {
+      "lines": 415,
+      "sha256": "30dd6bb99b071325c2f6e47532bc194c34b936ae2558b7ec9cac4d8aa48431d9"
+    },
+    "docs/migration/M16_P47_ASN1_CODEC_CONFORMANCE_AUDIT.json": {
+      "lines": 85,
+      "sha256": "8c11e3db65d00468964c38464797ed01868ac32f8a60744be5b32df1eeee8539"
+    },
+    "docs/migration/M16_P48_E2AP_E2SM_CODEC_AUDIT.json": {
+      "lines": 102,
+      "sha256": "04b9fe22abfd6ab0b72605932785c56dc4e911418b5c2e1bd293ed9725f5737a"
+    },
+    "docs/migration/M16_P49_F1AP_CODEC_AUDIT.json": {
+      "lines": 86,
+      "sha256": "becac8d77cde8ede3c57a71eb80b97f2d6bfbb7b314cb30411cae6795463e410"
+    },
+    "docs/migration/M16_P50_NGAP_CODEC_AUDIT.json": {
+      "lines": 72,
+      "sha256": "62a7b7cf156d2e9aa55723062dbb45242966608a66e49d983453f5041f0ccd41"
+    },
+    "docs/migration/M16_P51_E1AP_CODEC_AUDIT.json": {
+      "lines": 80,
+      "sha256": "cec0a52e3467e0137d258b4e54085fb09cedc5f669d7b769c9fa03c266fb164f"
+    },
+    "docs/migration/M16_P52_RRC_OTHER_CODEC_AUDIT.json": {
+      "lines": 155,
+      "sha256": "53f82fd3739a813343348d75306abccf94a6b40a4e4b71a1a62f7064db130c08"
+    },
+    "docs/migration/M16_P53_ASN1_FUTURE_REPLACEMENT_CLOSURE_AUDIT.json": {
+      "lines": 193,
+      "sha256": "5bd378d1370419c3833f0a98356333217d9a76d969a38395f2223023eb6b5116"
+    },
+    "docs/migration/M17_P55_DIRECT_GNB_CODEC_BRIDGE_AUDIT.json": {
+      "lines": 104,
+      "sha256": "4e5ab469a4761c1420705b90e4041f6283053644186caad68d558ee8010eaf63"
+    },
+    "docs/migration/M17_P56_PER_PRIMITIVE_BRIDGE_AUDIT.json": {
+      "lines": 92,
+      "sha256": "71fa10b15b87ed62eb26223931b494c958ed4e9362b4736c444b7ae258821e3a"
+    },
+    "docs/migration/M17_P57_WRAP_CONFIG_SINGLE_SOURCE_AUDIT.json": {
+      "lines": 94,
+      "sha256": "0ccf78d0bb73822772b7dda2ee7edd802e5676a13bbc0b7d16bfff82817622b1"
+    },
+    "docs/migration/M17_P58_BITSTRING_BRIDGE_AUDIT.json": {
+      "lines": 49,
+      "sha256": "60011e5779b32a6f9fd46eda37b36e49811905c261e8a34fc60093621eebe3ac"
+    },
+    "docs/migration/M17_P59_STRING_BRIDGE_AUDIT.json": {
+      "lines": 48,
+      "sha256": "ae187437efd09e25005d3a1a6e7389303e8fd53d7ada0b7c1bffe5ffc3e86ad5"
+    },
+    "docs/migration/M17_P60_REAL_BRIDGE_AUDIT.json": {
+      "lines": 48,
+      "sha256": "f33c7fed4f6d90ffd1446ecb1fc2fc36cbc5053e622034cbe242fd59b16f20c9"
+    }
+  },
+  "full_repo_manual_migration_closed": true,
+  "p61_gate_direct_gnb_sha256": "7c0278ea1b8919e1cffa2165bb0d76b7d30dd3bebf7ff91c880a971032273c1b",
+  "phase": "P61",
+  "schema_version": 1,
+  "scope": "M17 P61 final closure: M15/M16 closure + M17 P55-P60 Zig codec bridge primitive expansion + P61 final B210 regression",
+  "stage_audits": {
+    "M16_P48_E2AP_E2SM_CODEC_AUDIT": "completed",
+    "M16_P49_F1AP_CODEC_AUDIT": "completed",
+    "M16_P50_NGAP_CODEC_AUDIT": "completed",
+    "M16_P51_E1AP_CODEC_AUDIT": "completed",
+    "M16_P52_RRC_OTHER_CODEC_AUDIT": "completed",
+    "M17_P55_DIRECT_GNB_CODEC_BRIDGE_AUDIT": "completed",
+    "M17_P56_PER_PRIMITIVE_BRIDGE_AUDIT": "completed",
+    "M17_P57_WRAP_CONFIG_SINGLE_SOURCE_AUDIT": "completed",
+    "M17_P58_BITSTRING_BRIDGE_AUDIT": "completed",
+    "M17_P59_STRING_BRIDGE_AUDIT": "completed",
+    "M17_P60_REAL_BRIDGE_AUDIT": "completed"
+  },
+  "status": "completed"
+}

@@ -220,3 +220,5 @@
 - P59（`967e908`）：P59 新增 asn_string_utils pack/unpack 2 个 wrap 符号，Zig/fallback 字符串差分测试，oracle 55/55 双边，45 wrap 单一来源，48 白名单不变；`M17_P59_STRING_BRIDGE_AUDIT.json` 7 checks。
 
 - P60（`fdfca16`）：P60 新增 pack/unpack_unconstrained_real 2 个 wrap 符号，Zig/fallback REAL 差分测试，oracle 56/56 双边，47 wrap 单一来源，48 白名单不变；`M17_P60_REAL_BRIDGE_AUDIT.json` 7 checks。
+
+- P61（`a3264c3`）：M17 最终闭包 6/6：M15/M16 闭包保持 + P48–P60 codec/primitive 47 wrap 单一来源 + P61 双 B210 180s/rf0/双向 180/180 0% loss，48 白名单保持不变；`M17_CLOSURE_AUDIT.json` 6 checks。

@@ -466,3 +466,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.74 M17 P60 REAL 原语 Zig bridge 接入（`fdfca16`）
 
 - P60 新增 pack/unpack_unconstrained_real 2 个 wrap 符号，Zig/fallback REAL 差分测试，oracle 56/56 双边，47 wrap 单一来源，48 白名单不变；`M17_P60_REAL_BRIDGE_AUDIT.json` 7 checks。
+
+### 4.75 M17 P61 最终闭包与双 B210 3 分钟长稳回归（`a3264c3`）
+
+- M17 最终闭包 6/6：M15/M16 闭包保持 + P48–P60 codec/primitive 47 wrap 单一来源 + P61 双 B210 180s/rf0/双向 180/180 0% loss，48 白名单保持不变；`M17_CLOSURE_AUDIT.json` 6 checks。
