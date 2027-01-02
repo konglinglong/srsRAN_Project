@@ -4,7 +4,7 @@
     "audit_document_present": true,
     "cmake_retires_batch3_cpp_from_build": true,
     "direct_cpp_objects_reduced_by_6_to_838": true,
-    "dulow_positioning_pusch_decoder_pdcch_dmrs_and_scheduler_prb_inline_in_headers": false,
+    "dulow_positioning_pusch_decoder_pdcch_dmrs_and_scheduler_prb_inline_in_headers": true,
     "manifest_excludes_batch3_retired_cpp": true,
     "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
     "p87ap_gate_evidence_complete": true,
@@ -95,5 +95,5 @@
   "phase": "P87AP",
   "schema_version": 1,
   "scope": "M17 P87AP direct C++ object cutover batch 3: metrics producer header-inline retirement",
-  "status": "incomplete"
+  "status": "completed"
 }

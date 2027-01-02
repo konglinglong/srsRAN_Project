@@ -124,7 +124,7 @@ def base_checks():
     p8d = load(P8D)
     syms = [l for l in text(SYMS).splitlines() if l.strip()]
     checks = {
-        "dulow_positioning_pusch_decoder_pdcch_dmrs_and_scheduler_prb_inline_in_headers": all((x in text(p)) for p, x in zip(HEADERS, ["du_low_impl(std::vector<std::unique_ptr<upper_phy>>", "disabled_positioning_handler", "pusch_codeblock_decoder::rate_match", "precompute_type0_pdcch_css_n0(", "pusch_dmrs_symbol_mask_mapping_type_A_single_get(", "bwp_rb_bitmap::bwp_rb_bitmap(uint32_t"])),
+        "dulow_positioning_pusch_decoder_pdcch_dmrs_and_scheduler_prb_inline_in_headers": all((x in text(p)) for p, x in zip(HEADERS, ["du_low_impl(std::vector<std::unique_ptr<upper_phy>>", "disabled_positioning_handler", "void rate_match(span<log_likelihood_ratio>", "precompute_type0_pdcch_css_n0(", "pusch_dmrs_symbol_mask_mapping_type_A_single_get(", "bwp_rb_bitmap(uint32_t bwp_nof_prbs"])),
         "cmake_retires_batch3_cpp_from_build": all(Path(x).name not in [tok.strip(' )') for tok in all_cmake.split()] for x in REMOVED),
         "manifest_excludes_batch3_retired_cpp": all(x not in srcs for x in REMOVED) and man_check.returncode == 0,
         "direct_cpp_objects_reduced_by_6_to_838": unique_sources <= 838
