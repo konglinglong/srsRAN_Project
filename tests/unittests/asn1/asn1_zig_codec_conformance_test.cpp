@@ -806,6 +806,131 @@ TEST(asn1_zig_codec_conformance_test, unconstrained_integer_wrapped_backend_matc
   check(int64_t{1000000000}, true, true);
 }
 
+TEST(asn1_zig_codec_conformance_test, unbounded_octstring_wrapped_backend_matches_fallback)
+{
+  auto vec = [](const srsran::byte_buffer& b) { return std::vector<uint8_t>(b.begin(), b.end()); };
+  const std::vector<uint8_t> payload = {0x00, 0x7f, 0x80, 0xff, 0x55, 0xaa};
+  auto encode = [&](auto& os, bool use_zig) {
+    std::optional<zig_codec_scope> scope;
+    if (use_zig) {
+      scope.emplace();
+    }
+    srsran::byte_buffer buf;
+    bit_ref             bref(buf);
+    EXPECT_EQ(os.pack(bref), SRSASN_SUCCESS);
+    return vec(buf);
+  };
+  auto decode = [&](auto& os, const std::vector<uint8_t>& bytes, bool use_zig) {
+    std::optional<zig_codec_scope> scope;
+    if (use_zig) {
+      scope.emplace();
+    }
+    auto     buf = srsran::byte_buffer::create(bytes).value();
+    cbit_ref bref{buf};
+    EXPECT_EQ(os.unpack(bref), SRSASN_SUCCESS);
+    EXPECT_EQ(std::vector<uint8_t>(os.begin(), os.end()), payload);
+  };
+
+  dyn_octstring os_u;
+  os_u.from_bytes(srsran::span<const uint8_t>(payload.data(), payload.size()));
+  unbounded_octstring<true> os_a;
+  os_a.from_bytes(srsran::span<const uint8_t>(payload.data(), payload.size()));
+
+  const auto cpp_u = encode(os_u, false);
+  const auto cpp_a = encode(os_a, false);
+  const auto calls_before = zig_codec_backend_calls();
+  const auto zig_u = encode(os_u, true);
+  const auto zig_a = encode(os_a, true);
+  EXPECT_GT(zig_codec_backend_calls(), calls_before);
+  EXPECT_EQ(cpp_u, zig_u);
+  EXPECT_EQ(cpp_a, zig_a);
+
+  dyn_octstring zig_u_out;
+  unbounded_octstring<true> zig_a_out;
+  decode(zig_u_out, cpp_u, false);
+  decode(zig_a_out, cpp_a, false);
+  const auto decode_calls_before = zig_codec_backend_calls();
+  decode(zig_u_out, zig_u, true);
+  decode(zig_a_out, zig_a, true);
+  EXPECT_GT(zig_codec_backend_calls(), decode_calls_before);
+}
+
+TEST(asn1_zig_codec_conformance_test, bytes_io_wrapped_backend_matches_fallback)
+{
+  auto vec = [](const srsran::byte_buffer& b) { return std::vector<uint8_t>(b.begin(), b.end()); };
+  const std::vector<uint8_t> payload = {0x12, 0x34, 0x56, 0x78, 0x9a};
+  auto encode_span = [&](bool use_zig, bool aligned) {
+    std::optional<zig_codec_scope> scope;
+    if (use_zig) {
+      scope.emplace();
+    }
+    srsran::byte_buffer buf;
+    bit_ref             bref(buf);
+    if (not aligned) {
+      EXPECT_EQ(bref.pack(0x5, 3), SRSASN_SUCCESS);
+    }
+    EXPECT_EQ(bref.pack_bytes(srsran::span<const uint8_t>(payload.data(), payload.size())), SRSASN_SUCCESS);
+    if (not aligned) {
+      EXPECT_EQ(bref.pack(0x3, 4), SRSASN_SUCCESS);
+    }
+    return vec(buf);
+  };
+  auto encode_view = [&](bool use_zig) {
+    std::optional<zig_codec_scope> scope;
+    if (use_zig) {
+      scope.emplace();
+    }
+    srsran::byte_buffer buf;
+    bit_ref             bref(buf);
+    EXPECT_EQ(bref.pack(0x5, 3), SRSASN_SUCCESS);
+    srsran::byte_buffer payload_buf = srsran::byte_buffer::create(payload).value();
+    srsran::byte_buffer_view view(payload_buf);
+    EXPECT_EQ(bref.pack_bytes(view), SRSASN_SUCCESS);
+    return vec(buf);
+  };
+  for (bool aligned : {true, false}) {
+    const auto cpp_bytes = encode_span(false, aligned);
+    const auto calls_before = zig_codec_backend_calls();
+    const auto zig_bytes = encode_span(true, aligned);
+    if (not aligned) {
+      EXPECT_GT(zig_codec_backend_calls(), calls_before);
+    }
+    EXPECT_EQ(cpp_bytes, zig_bytes);
+
+    auto decode = [&](const std::vector<uint8_t>& bytes, bool use_zig) {
+      std::optional<zig_codec_scope> scope;
+      if (use_zig) {
+        scope.emplace();
+      }
+      auto     buf = srsran::byte_buffer::create(bytes).value();
+      cbit_ref bref{buf};
+      uint64_t bits = 0;
+      if (not aligned) {
+        EXPECT_EQ(bref.unpack(bits, 3), SRSASN_SUCCESS);
+        EXPECT_EQ(bits, 0x5u);
+      }
+      std::array<uint8_t, 5> out = {};
+      EXPECT_EQ(bref.unpack_bytes(srsran::span<uint8_t>(out.data(), out.size())), SRSASN_SUCCESS);
+      EXPECT_EQ(std::vector<uint8_t>(out.begin(), out.end()), payload);
+      if (not aligned) {
+        EXPECT_EQ(bref.unpack(bits, 4), SRSASN_SUCCESS);
+        EXPECT_EQ(bits, 0x3u);
+      }
+    };
+    decode(cpp_bytes, false);
+    const auto decode_calls_before = zig_codec_backend_calls();
+    decode(cpp_bytes, true);
+    if (not aligned) {
+      EXPECT_GT(zig_codec_backend_calls(), decode_calls_before);
+    }
+  }
+  const auto cpp_view = encode_view(false);
+  const auto view_calls_before = zig_codec_backend_calls();
+  const auto zig_view = encode_view(true);
+  EXPECT_GT(zig_codec_backend_calls(), view_calls_before);
+  EXPECT_EQ(cpp_view, zig_view);
+}
+
 TEST(asn1_zig_codec_conformance_test, length_determinant_matches_existing)
 {
   const uint32_t values[] = {0, 1, 5, 127, 128, 1000, 16383};

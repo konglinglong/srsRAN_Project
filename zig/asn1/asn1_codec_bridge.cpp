@@ -681,6 +681,111 @@ struct zig_codec_bridge {
     }
     return unpack_unconstrained_whole_typed<T>(out, self, len, aligned);
   }
+
+  static SRSASN_CODE pack_byte_range(bit_ref& self, const uint8_t* data, uint32_t len)
+  {
+    if (len == 0) {
+      return SRSASN_SUCCESS;
+    }
+    if (self.offset == 0) {
+      return append_new_bytes(self, data, len, false) ? SRSASN_SUCCESS : SRSASN_ERROR_ENCODE_FAIL;
+    }
+    for (uint32_t i = 0; i != len; ++i) {
+      auto rc = pack_bits(self, data[i], 8);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+    }
+    return SRSASN_SUCCESS;
+  }
+
+  template <typename Range>
+  static SRSASN_CODE pack_byte_view(bit_ref& self, const Range& bytes)
+  {
+    if (bytes.empty()) {
+      return SRSASN_SUCCESS;
+    }
+    if (self.offset == 0) {
+      for (uint8_t b : bytes) {
+        if (not self.writer.append(b)) {
+          return SRSASN_ERROR_ENCODE_FAIL;
+        }
+      }
+      return SRSASN_SUCCESS;
+    }
+    for (uint8_t b : bytes) {
+      auto rc = pack_bits(self, b, 8);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+    }
+    return SRSASN_SUCCESS;
+  }
+
+  static SRSASN_CODE unpack_byte_range(cbit_ref& self, uint8_t* data, uint32_t len)
+  {
+    if (len == 0) {
+      return SRSASN_SUCCESS;
+    }
+    if (static_cast<decltype(self.buffer.end() - self.it)>(len) > self.buffer.end() - self.it) {
+      return SRSASN_ERROR_DECODE_FAIL;
+    }
+    if (self.offset == 0) {
+      // Preserve the existing C++ aligned-path semantics exactly for byte-for-byte fallback parity.
+      for (uint32_t i = 0; i != len; ++i) {
+        data[i] = *(self.buffer.begin() + i);
+      }
+      self.it += len;
+      return SRSASN_SUCCESS;
+    }
+    for (uint32_t i = 0; i != len; ++i) {
+      uint64_t v  = 0;
+      auto     rc = unpack_bits(self, v, 8);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+      data[i] = static_cast<uint8_t>(v);
+    }
+    return SRSASN_SUCCESS;
+  }
+
+  template <bool Al, typename OctString>
+  static SRSASN_CODE pack_unbounded_octstring(const OctString& os, bit_ref& self)
+  {
+    auto rc = pack_length(self, static_cast<uint32_t>(os.length()), Al);
+    if (rc != SRSASN_SUCCESS) {
+      return rc;
+    }
+    for (uint8_t b : os) {
+      rc = pack_bits(self, b, 8);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+    }
+    return SRSASN_SUCCESS;
+  }
+
+  template <bool Al, typename OctString>
+  static SRSASN_CODE unpack_unbounded_octstring(OctString& os, cbit_ref& self)
+  {
+    uint32_t len = 0;
+    auto     rc  = unpack_length(len, self, Al);
+    if (rc != SRSASN_SUCCESS) {
+      return rc;
+    }
+    os.clear();
+    for (uint32_t i = 0; i != len; ++i) {
+      uint64_t v = 0;
+      rc = unpack_bits(self, v, 8);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+      if (not os.append(static_cast<uint8_t>(v))) {
+        return SRSASN_ERROR_DECODE_FAIL;
+      }
+    }
+    return SRSASN_SUCCESS;
+  }
 };
 
 zig_codec_scope::zig_codec_scope()
@@ -1256,6 +1361,72 @@ SRSRAN_DEFINE_WRAP_UNCONSTRAINED_INT(i16, int16_t, "_ZN4asn126pack_unconstrained
 SRSRAN_DEFINE_WRAP_UNCONSTRAINED_INT(i32, int32_t, "_ZN4asn126pack_unconstrained_integerIiEENS_11SRSASN_CODEERNS_7bit_refET_bb", "_ZN4asn128unpack_unconstrained_integerIiEENS_11SRSASN_CODEERT_RNS_8cbit_refEbb")
 SRSRAN_DEFINE_WRAP_UNCONSTRAINED_INT(i64, int64_t, "_ZN4asn126pack_unconstrained_integerIlEENS_11SRSASN_CODEERNS_7bit_refET_bb", "_ZN4asn128unpack_unconstrained_integerIlEENS_11SRSASN_CODEERT_RNS_8cbit_refEbb")
 
+extern "C" asn1::SRSASN_CODE real_bit_ref_pack_bytes_span(asn1::bit_ref*, srsran::span<const uint8_t>)
+    asm("__real__ZN4asn17bit_ref10pack_bytesEN6srsran4spanIKhEE");
+extern "C" asn1::SRSASN_CODE wrap_bit_ref_pack_bytes_span(asn1::bit_ref* self, srsran::span<const uint8_t> bytes)
+    asm("__wrap__ZN4asn17bit_ref10pack_bytesEN6srsran4spanIKhEE");
+extern "C" asn1::SRSASN_CODE wrap_bit_ref_pack_bytes_span(asn1::bit_ref* self, srsran::span<const uint8_t> bytes)
+{
+  if (not asn1::zig_codec_bridge::active()) {
+    return real_bit_ref_pack_bytes_span(self, bytes);
+  }
+  return asn1::zig_codec_bridge::pack_byte_range(*self, bytes.data(), static_cast<uint32_t>(bytes.size()));
+}
+
+extern "C" asn1::SRSASN_CODE real_bit_ref_pack_bytes_view(asn1::bit_ref*, srsran::byte_buffer_view)
+    asm("__real__ZN4asn17bit_ref10pack_bytesEN6srsran16byte_buffer_viewE");
+extern "C" asn1::SRSASN_CODE wrap_bit_ref_pack_bytes_view(asn1::bit_ref* self, srsran::byte_buffer_view bytes)
+    asm("__wrap__ZN4asn17bit_ref10pack_bytesEN6srsran16byte_buffer_viewE");
+extern "C" asn1::SRSASN_CODE wrap_bit_ref_pack_bytes_view(asn1::bit_ref* self, srsran::byte_buffer_view bytes)
+{
+  if (not asn1::zig_codec_bridge::active()) {
+    return real_bit_ref_pack_bytes_view(self, bytes);
+  }
+  return asn1::zig_codec_bridge::pack_byte_view(*self, bytes);
+}
+
+extern "C" asn1::SRSASN_CODE real_cbit_ref_unpack_bytes(asn1::cbit_ref*, srsran::span<uint8_t>)
+    asm("__real__ZN4asn18cbit_ref12unpack_bytesEN6srsran4spanIhEE");
+extern "C" asn1::SRSASN_CODE wrap_cbit_ref_unpack_bytes(asn1::cbit_ref* self, srsran::span<uint8_t> bytes)
+    asm("__wrap__ZN4asn18cbit_ref12unpack_bytesEN6srsran4spanIhEE");
+extern "C" asn1::SRSASN_CODE wrap_cbit_ref_unpack_bytes(asn1::cbit_ref* self, srsran::span<uint8_t> bytes)
+{
+  if (not asn1::zig_codec_bridge::active()) {
+    return real_cbit_ref_unpack_bytes(self, bytes);
+  }
+  return asn1::zig_codec_bridge::unpack_byte_range(*self, bytes.data(), static_cast<uint32_t>(bytes.size()));
+}
+
+#define SRSRAN_DEFINE_WRAP_OCTSTRING(SUFFIX, AL, TEMPLATE_ARG, MPACK, MUNPACK)                                         \
+  extern "C" asn1::SRSASN_CODE real_oct_pack_##SUFFIX(                                                               \
+      const asn1::unbounded_octstring<TEMPLATE_ARG>* self, asn1::bit_ref* bref) asm("__real_" MPACK);                \
+  extern "C" asn1::SRSASN_CODE wrap_oct_pack_##SUFFIX(                                                               \
+      const asn1::unbounded_octstring<TEMPLATE_ARG>* self, asn1::bit_ref* bref) asm("__wrap_" MPACK);                \
+  extern "C" asn1::SRSASN_CODE wrap_oct_pack_##SUFFIX(                                                               \
+      const asn1::unbounded_octstring<TEMPLATE_ARG>* self, asn1::bit_ref* bref)                                      \
+  {                                                                                                                  \
+    if (not asn1::zig_codec_bridge::active()) {                                                                      \
+      return real_oct_pack_##SUFFIX(self, bref);                                                                     \
+    }                                                                                                                \
+    return asn1::zig_codec_bridge::pack_unbounded_octstring<AL>(*self, *bref);                                       \
+  }                                                                                                                  \
+  extern "C" asn1::SRSASN_CODE real_oct_unpack_##SUFFIX(                                                             \
+      asn1::unbounded_octstring<TEMPLATE_ARG>* self, asn1::cbit_ref* bref) asm("__real_" MUNPACK);                   \
+  extern "C" asn1::SRSASN_CODE wrap_oct_unpack_##SUFFIX(                                                             \
+      asn1::unbounded_octstring<TEMPLATE_ARG>* self, asn1::cbit_ref* bref) asm("__wrap_" MUNPACK);                   \
+  extern "C" asn1::SRSASN_CODE wrap_oct_unpack_##SUFFIX(                                                             \
+      asn1::unbounded_octstring<TEMPLATE_ARG>* self, asn1::cbit_ref* bref)                                           \
+  {                                                                                                                  \
+    if (not asn1::zig_codec_bridge::active()) {                                                                      \
+      return real_oct_unpack_##SUFFIX(self, bref);                                                                   \
+    }                                                                                                                \
+    return asn1::zig_codec_bridge::unpack_unbounded_octstring<AL>(*self, *bref);                                     \
+  }
+
+SRSRAN_DEFINE_WRAP_OCTSTRING(u, false, false, "_ZNK4asn119unbounded_octstringILb0EE4packERNS_7bit_refE", "_ZN4asn119unbounded_octstringILb0EE6unpackERNS_8cbit_refE")
+SRSRAN_DEFINE_WRAP_OCTSTRING(a, true, true, "_ZNK4asn119unbounded_octstringILb1EE4packERNS_7bit_refE", "_ZN4asn119unbounded_octstringILb1EE6unpackERNS_8cbit_refE")
+
+#undef SRSRAN_DEFINE_WRAP_OCTSTRING
 #undef SRSRAN_DEFINE_WRAP_PACK
 #undef SRSRAN_DEFINE_WRAP_UNPACK
 #undef SRSRAN_DEFINE_WRAP_CONSTRAINED
