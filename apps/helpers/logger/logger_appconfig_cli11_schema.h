@@ -62,7 +62,7 @@ inline void configure_cli11_with_logger_appconfig_schema(CLI::App& app, logger_a
              "Maximum number of bytes to print in hex (zero for no hex dumps, -1 for unlimited bytes)")
       ->capture_default_str()
       ->check(CLI::Range(-1, 1024));
-  log_subcmd->callback([&]() {
+  log_subcmd->callback([&, log_subcmd]() {
 #ifdef SRSRAN_USE_ZIG_APPS
     if (srsran_apps_zig_p5_bool_identity(static_cast<double>((log_subcmd->count("--all_level") == 0 || log_params.all_level == srslog::basic_levels::warning) ? 1 : 0)) != 0) {
 #else
