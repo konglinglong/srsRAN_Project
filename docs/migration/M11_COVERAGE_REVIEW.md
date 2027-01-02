@@ -478,3 +478,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.77 M17 P63 Octet String / Bytes IO Zig bridge 接入与覆盖审计（`94eca7e`）
 
 - 新增 7 wrap（总 78），octet string/bytes IO 经 Zig bit/length 原语执行，ASN.1 oracle 60/60，生成覆盖报告，48 白名单不变；`M17_P63_OCTET_BRIDGE_AUDIT.json` 8 checks。
+
+### 4.78 M17 P64 Direct gNB Manifest 自动生成与漂移校验（`34a48cc`）
+
+- manifest 自动生成（63 combos/scoped 30/bridge 自动挂接），再生成逐字节一致，ASN.1 oracle 60/60，48 白名单不变；`M17_P64_MANIFEST_GENERATION_AUDIT.json` 8 checks。

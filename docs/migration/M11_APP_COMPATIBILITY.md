@@ -226,3 +226,5 @@
 - P62（`bf92511`）：新增 24 wrap（总 71），unconstrained whole-number/integer 经 Zig bit/length 原语执行，ASN.1 oracle 58/58，48 白名单不变；`M17_P62_UNCONSTRAINED_BRIDGE_AUDIT.json` 7 checks。
 
 - P63（`94eca7e`）：新增 7 wrap（总 78），octet string/bytes IO 经 Zig bit/length 原语执行，ASN.1 oracle 60/60，生成覆盖报告，48 白名单不变；`M17_P63_OCTET_BRIDGE_AUDIT.json` 8 checks。
+
+- P64（`34a48cc`）：manifest 自动生成（63 combos/scoped 30/bridge 自动挂接），再生成逐字节一致，ASN.1 oracle 60/60，48 白名单不变；`M17_P64_MANIFEST_GENERATION_AUDIT.json` 8 checks。

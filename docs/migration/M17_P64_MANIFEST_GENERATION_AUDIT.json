@@ -1,0 +1,49 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "all_scoped_sources_have_proto_and_bridge_macros": true,
+    "audit_document_present": true,
+    "committed_manifest_contains_auto_bridge_marker": true,
+    "generator_auto_attaches_bridge_and_scoped_macros": true,
+    "manifest_regenerates_byte_identically_from_cmake_tree": true,
+    "p63_octet_bridge_audit_completed": true,
+    "p64_gate_evidence_complete": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 41",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 60",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "de6e58971710a180c8e876e44bfceaf21c94383931c95967e850e8b3afd7873e",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "340/340",
+    "zmq": "three-way ping 0% loss; TCP 52.1 Mbps; crc=OK 12153 / KO 0"
+  },
+  "files": {
+    "scripts/gen_cpp_build_manifest.py": {
+      "lines": 225,
+      "sha256": "7aed6d6068573648bc00273f3b3e145770be0f735b7b9e788f6f609c1dbb4705"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1324,
+      "sha256": "b0e09395cec58593ff617c348d52eb66fb393d2503bda320f1ce290f6bcf19c8"
+    }
+  },
+  "manifest": {
+    "archives": 192,
+    "bridge_in_libasn1_utils": true,
+    "combos": 63,
+    "regen_error": "",
+    "scoped_missing_macros": [],
+    "scoped_source_count": 30,
+    "sources": 1068
+  },
+  "phase": "P64",
+  "schema_version": 1,
+  "scope": "M17 P64 reproducible direct-gNB manifest generation for ASN.1 bridge source and scoped codec macros",
+  "status": "completed"
+}

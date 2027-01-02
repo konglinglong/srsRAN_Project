@@ -85,7 +85,7 @@
     },
     "docs/migration/M17_P56_PER_PRIMITIVE_BRIDGE_AUDIT.json": {
       "lines": 92,
-      "sha256": "355fd66366fd0511aa912338629a26bf6a27c49afd01acf2437e29321afdd219"
+      "sha256": "3e53c63e6b72b1ce46813a054e9b91e1076842d012bdd7dfea3f53993435fd2d"
     },
     "docs/migration/M17_P57_WRAP_CONFIG_SINGLE_SOURCE_AUDIT.json": {
       "lines": 125,

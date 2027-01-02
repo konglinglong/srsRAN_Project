@@ -133,3 +133,4 @@
 - M17 P61 最终闭包与双 B210 3 分钟长稳回归（`a3264c3`），`M17_CLOSURE_AUDIT.json` 6 checks、Zig 340/340、直接 gNB `7c0278ea...`、ZeroMQ 50.3 Mbps/crc=OK 11841；证据 `results_zmq/m11_p61/`。
 - M17 P62 Unconstrained 原语 Zig bridge 接入（`bf92511`），`M17_P62_UNCONSTRAINED_BRIDGE_AUDIT.json` 7 checks、Zig 340/340、直接 gNB `ac17de4e...`、ZeroMQ 49.8 Mbps/crc=OK 11860；证据 `results_zmq/m11_p62/`。
 - M17 P63 Octet String / Bytes IO Zig bridge 接入与覆盖审计（`94eca7e`），`M17_P63_OCTET_BRIDGE_AUDIT.json` 8 checks、Zig 340/340、直接 gNB `694e60de...`、ZeroMQ 51.8 Mbps/crc=OK 12097；证据 `results_zmq/m11_p63/`。
+- M17 P64 Direct gNB Manifest 自动生成与漂移校验（`34a48cc`），`M17_P64_MANIFEST_GENERATION_AUDIT.json` 8 checks、Zig 340/340、直接 gNB `de6e5897...`、ZeroMQ 52.1 Mbps/crc=OK 12153；证据 `results_zmq/m11_p64/`。
