@@ -29,8 +29,8 @@
       "sha256": "1c9f9c3268f53afbc350822d1cf9b5b2072eeefecbe02a0ba5d28cf1ca5ab832"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1328,
-      "sha256": "de1b1fa84550deeed380a80de698ffd1dc8e7e3f61e5e6fc9e0272bfa1db46e9"
+      "lines": 1329,
+      "sha256": "bb6aa719ca8df6596a0c5708500183864e14112a9cdcb01b784a7f13f8f363e8"
     }
   },
   "manifest": {
@@ -40,7 +40,7 @@
     "regen_error": "",
     "scoped_missing_macros": [],
     "scoped_source_count": 30,
-    "sources": 1070
+    "sources": 1071
   },
   "phase": "P64",
   "schema_version": 1,

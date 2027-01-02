@@ -54,8 +54,8 @@
   ],
   "files": {
     "include/srsran/zig/proto.h": {
-      "lines": 998,
-      "sha256": "dce6ab0b2280b628a2d8e2e8839ed5c827a4f7c48928aaf89f88f1e54e3e7fd6"
+      "lines": 1000,
+      "sha256": "89440fbde2cfa75562b7d4abd8d65140e9452a38021a799a63641a739378feae"
     },
     "tests/unittests/asn1/CMakeLists.txt": {
       "lines": 78,
@@ -70,12 +70,12 @@
       "sha256": "2bdd2d811765aa7c654206d6142263b3799f7a06753daac7af8891e8c928c426"
     },
     "zig/proto/root.zig": {
-      "lines": 2785,
-      "sha256": "24cc68af4f7b4830f81944d9d2545369a944ccb506294160f0f2722adf30c93d"
+      "lines": 2787,
+      "sha256": "76217801f07b92823336a90d4e8bcdb6f8762131010761b459747b5cf8bf86e9"
     },
     "zig/tests/proto_tests.zig": {
-      "lines": 1336,
-      "sha256": "b31b5ef6e634d1b4c536a2cbd57e9b79150d3ad5b9a29ecd5ebd42fae05fb917"
+      "lines": 1364,
+      "sha256": "e937ec2f822c350b69f746c376280927cbb6a1041462b66bfc57bdd35fabb5a2"
     }
   },
   "phase": "P47",

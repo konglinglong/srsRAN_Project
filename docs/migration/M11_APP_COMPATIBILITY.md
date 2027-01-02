@@ -99,7 +99,7 @@
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
 
-- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1166 个 Zig C ABI 导出与 1165 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1168 个 Zig C ABI 导出与 1167 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
 
 
 ## P7/P8a 最终边界与第三方白名单冻结
@@ -238,3 +238,5 @@
 - P68（`3ec7baf`）：gate 14 Zig 库路径固化（含 PROTO）、manifest --check 门禁、B210 工具自检脚本，8/8 checks，48 白名单不变；`M17_P68_GATE_HARDENING_AUDIT.json` 8 checks。
 
 - P69（`8cabb2d`）：schema codec 生成器（--check 可复现）+ E1AP Cause 生成/生产 wrap 接入（总 82 wrap），342/342 Zig、64/64 oracle、1166/1165 ABI，48 白名单不变；`M17_P69_SCHEMA_CODEC_GENERATOR_AUDIT.json` 12 checks。
+
+- P70（`946142c`）：生成器同时生成 E1AP/F1AP Cause（总 84 wrap）、F1AP link-wrap 生产接入（343/343 Zig、64/64 oracle、1168/1167 ABI），三协议评估报告，48 白名单不变；`M17_P70_PROTOCOL_SCHEMA_PILOT_AUDIT.json` 13 checks。

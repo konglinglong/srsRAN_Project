@@ -53,7 +53,7 @@
     },
     "docs/migration/M16_P47_ASN1_CODEC_CONFORMANCE_AUDIT.json": {
       "lines": 85,
-      "sha256": "18537a8fd1b19704efce14e64036d03413f11d77c4c13b550a1a9d85baad29f9"
+      "sha256": "956567387b74f29e676b7a3f791def57b18e1c38d94519bab0e28d2984c43dfa"
     },
     "docs/migration/M16_P48_E2AP_E2SM_CODEC_AUDIT.json": {
       "lines": 102,
@@ -85,23 +85,23 @@
     },
     "docs/migration/M17_P56_PER_PRIMITIVE_BRIDGE_AUDIT.json": {
       "lines": 92,
-      "sha256": "b705b7255b6026c07ca2356e87dd0ad76729cb5518ba0ca87bf00f1f6d0add7a"
+      "sha256": "b62372e637ed785c836a40b849ce8ffaca218027e3b3349bdde30399991fcdbe"
     },
     "docs/migration/M17_P57_WRAP_CONFIG_SINGLE_SOURCE_AUDIT.json": {
-      "lines": 129,
-      "sha256": "21435077d87c5df12e7c18fb02007f45ed2c6294fdded889339dcb4faa1ae56c"
+      "lines": 131,
+      "sha256": "314e488dcd3ce2153c739b82352dfe9ee82a8ae57ef49d4c39e278d30e1197b6"
     },
     "docs/migration/M17_P58_BITSTRING_BRIDGE_AUDIT.json": {
       "lines": 49,
-      "sha256": "4b97d7ff00dc9a9c9c0329081a8562a23449879accf1a779ebc00ac21ba6e905"
+      "sha256": "241ca2ecde7c24124b917941b222bc5b9572f895fd56321845843e74d48b4c96"
     },
     "docs/migration/M17_P59_STRING_BRIDGE_AUDIT.json": {
       "lines": 48,
-      "sha256": "bc80fd5930db77b0ecada9c67aeadad2c1f983a0bf9dabbd9a064357ca56f210"
+      "sha256": "c08b39f760d5c32ca867e4d8a5a7c80b0ee2c3e8acebfc7ce7bde26ed0416132"
     },
     "docs/migration/M17_P60_REAL_BRIDGE_AUDIT.json": {
       "lines": 48,
-      "sha256": "70ff83bd92ab7098619338612e112dd643395a2fdc18a05d316d16bd78a096aa"
+      "sha256": "70b80126015b647233dfc708205b37c8894c041cd056e045d4301ae03e2eb66b"
     }
   },
   "full_repo_manual_migration_closed": true,
