@@ -126,3 +126,4 @@
 - M16 P54 最终闭包与最终双 B210 32 分钟长稳（`abc5abd`），`M16_CLOSURE_AUDIT.json` 8 checks、Zig 340/340、直接 gNB `b94051d8...`、ZeroMQ 46.9 Mbps/crc=OK 11416；证据 `results_zmq/m11_p54/`。
 - M17 P55 Direct gNB Zig ASN.1 codec bridge 接入与双 B210 回归（`d62b2fd`），`M17_P55_DIRECT_GNB_CODEC_BRIDGE_AUDIT.json` 8 checks、Zig 340/340、直接 gNB `026b96bd...`、ZeroMQ 52.8 Mbps/crc=OK 12179；证据 `results_zmq/m11_p55/`。
 - M17 P56 Zig PER 原语 bridge 扩展（constrained/norm-small/enum）（`5f65756`），`M17_P56_PER_PRIMITIVE_BRIDGE_AUDIT.json` 8 checks、Zig 340/340、直接 gNB `baf2ccf7...`、ZeroMQ 52.0 Mbps/crc=OK 12127；证据 `results_zmq/m11_p56/`。
+- M17 P57 Wrap 配置单一来源与一致性审计（`2317c1f`），`M17_P57_WRAP_CONFIG_SINGLE_SOURCE_AUDIT.json` 7 checks、Zig 340/340、直接 gNB `d94b9103...`、ZeroMQ 55.6 Mbps/crc=OK 12631；证据 `results_zmq/m11_p57/`。

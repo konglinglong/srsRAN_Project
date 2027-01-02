@@ -1,0 +1,87 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "canonical_wrap_symbol_file_has_40_unique_symbols": true,
+    "cmake_reads_canonical_symbol_file_without_hardcoded_wrap_list": true,
+    "direct_build_reads_canonical_symbol_file_without_hardcoded_wrap_list": true,
+    "p56_primitive_bridge_audit_completed": true,
+    "p57_gate_evidence_complete": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 41",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 53",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "d94b91037df89ee10cd41916aa457ec04416fcd006c32c1386f69ea482a8b568",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "340/340",
+    "zmq": "three-way ping 0% loss; TCP 55.6 Mbps; crc=OK 12631 / KO 0"
+  },
+  "files": {
+    "lib/asn1/CMakeLists.txt": {
+      "lines": 65,
+      "sha256": "1717c5941b1520ad961932481110b2adcda20263d3780a29291911522be11870"
+    },
+    "scripts/build_gnb_direct.py": {
+      "lines": 251,
+      "sha256": "120d805dedb02cd3d114c1b6fe7de12b33aa7aa98bc66d00e70c40452291e408"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 40,
+      "sha256": "931701300fade09a5a1d1c45a117041f6ea8ea6dc2e5df043e3a7bf2f7088cb0"
+    }
+  },
+  "phase": "P57",
+  "schema_version": 1,
+  "scope": "M17 P57 single-source canonical wrap symbol configuration shared by CMake and direct gNB build",
+  "status": "completed",
+  "symbol_count": 40,
+  "symbol_file": "zig/asn1/asn1_wrap_symbols.txt",
+  "symbols": [
+    "_ZN4asn17bit_ref4packEmj",
+    "_ZN4asn111pack_lengthERNS_7bit_refEjb",
+    "_ZN4asn113unpack_lengthERjRNS_8cbit_refEb",
+    "_ZN4asn18cbit_ref6unpackIbEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn18cbit_ref6unpackIhEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn18cbit_ref6unpackItEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn18cbit_ref6unpackIjEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn18cbit_ref6unpackImEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn18cbit_ref6unpackIaEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn18cbit_ref6unpackIsEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn18cbit_ref6unpackIiEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn18cbit_ref6unpackIlEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn129pack_constrained_whole_numberIaEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
+    "_ZN4asn129pack_constrained_whole_numberIhEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
+    "_ZN4asn129pack_constrained_whole_numberIsEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
+    "_ZN4asn129pack_constrained_whole_numberItEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
+    "_ZN4asn129pack_constrained_whole_numberIiEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
+    "_ZN4asn129pack_constrained_whole_numberIjEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
+    "_ZN4asn129pack_constrained_whole_numberIlEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
+    "_ZN4asn129pack_constrained_whole_numberImEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
+    "_ZN4asn131unpack_constrained_whole_numberIaEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
+    "_ZN4asn131unpack_constrained_whole_numberIhEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
+    "_ZN4asn131unpack_constrained_whole_numberIsEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
+    "_ZN4asn131unpack_constrained_whole_numberItEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
+    "_ZN4asn131unpack_constrained_whole_numberIiEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
+    "_ZN4asn131unpack_constrained_whole_numberIjEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
+    "_ZN4asn131unpack_constrained_whole_numberIlEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
+    "_ZN4asn131unpack_constrained_whole_numberImEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
+    "_ZN4asn136pack_norm_small_non_neg_whole_numberIhEENS_11SRSASN_CODEERNS_7bit_refET_",
+    "_ZN4asn136pack_norm_small_non_neg_whole_numberItEENS_11SRSASN_CODEERNS_7bit_refET_",
+    "_ZN4asn136pack_norm_small_non_neg_whole_numberIjEENS_11SRSASN_CODEERNS_7bit_refET_",
+    "_ZN4asn136pack_norm_small_non_neg_whole_numberImEENS_11SRSASN_CODEERNS_7bit_refET_",
+    "_ZN4asn138unpack_norm_small_non_neg_whole_numberIhEENS_11SRSASN_CODEERT_RNS_8cbit_refE",
+    "_ZN4asn138unpack_norm_small_non_neg_whole_numberItEENS_11SRSASN_CODEERT_RNS_8cbit_refE",
+    "_ZN4asn138unpack_norm_small_non_neg_whole_numberIjEENS_11SRSASN_CODEERT_RNS_8cbit_refE",
+    "_ZN4asn138unpack_norm_small_non_neg_whole_numberImEENS_11SRSASN_CODEERT_RNS_8cbit_refE",
+    "_ZN4asn19pack_enumERNS_7bit_refEjj",
+    "_ZN4asn19pack_enumERNS_7bit_refEjjj",
+    "_ZN4asn19pack_enumERNS_7bit_refEjjjb",
+    "_ZN4asn111unpack_enumEjjbRNS_8cbit_refE"
+  ]
+}

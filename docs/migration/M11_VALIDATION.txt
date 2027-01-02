@@ -2089,3 +2089,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 baf2ccf758aa373759b5e6f3f747bcb736b546d2f589b005a623ae52da7d4267
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 52.0 Mbps; crc=OK 12127 crc=KO 0
+
+144. Slice 2317c1f (M17 P57 Wrap 配置单一来源与一致性审计)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 340/340; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p57_wrap_config_single_source_audit.py --verify: OK checks=7
+   Direct gnb: 1060 objects/192 archives; sha256 d94b91037df89ee10cd41916aa457ec04416fcd006c32c1386f69ea482a8b568
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 55.6 Mbps; crc=OK 12631 crc=KO 0

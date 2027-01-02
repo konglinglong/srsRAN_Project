@@ -39,7 +39,7 @@
     },
     "docs/migration/M16_P48_E2AP_E2SM_CODEC_AUDIT.json": {
       "lines": 102,
-      "sha256": "7baea519328301d534121e81cbd298f8834402b06f661b6e6a6cd5e08949a055"
+      "sha256": "fbf39860bea62add1625e8c1841721eae1f4f38a7166df68e94adbe4bcabf4e0"
     },
     "docs/migration/M16_P49_F1AP_CODEC_AUDIT.json": {
       "lines": 86,
@@ -59,7 +59,7 @@
     },
     "docs/migration/M16_P53_ASN1_FUTURE_REPLACEMENT_CLOSURE_AUDIT.json": {
       "lines": 193,
-      "sha256": "40584d9cf27aed988f56d6b582b88c7fbbf3a11cdbc86e05938231cb442dde4a"
+      "sha256": "686d403d726a9f0dacffc51a89f56e186e1f8896bd96903915d52d2a27a45a73"
     },
     "docs/migration/M16_P54_B210_FINAL_AUDIT.json": {
       "lines": 107,

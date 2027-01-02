@@ -212,3 +212,5 @@
 - P55（`d62b2fd`）：direct gNB manifest/build/wrap 接入 Zig ASN.1 codec bridge，直接 gNB 含 bridge 符号，B210 1920s/rf0/双向 1919/1919 0% loss，48 白名单与历史审计保持不变；`M17_P55_DIRECT_GNB_CODEC_BRIDGE_AUDIT.json` 8 checks。
 
 - P56（`5f65756`）：P56 新增 constrained whole number 16、norm-small 8、enum 4 个 wrap 符号，Zig/fallback 字节级差分测试 53/53 oracle，40 wrap 同步 CMake/direct gNB，48 白名单不变；`M17_P56_PER_PRIMITIVE_BRIDGE_AUDIT.json` 8 checks。
+
+- P57（`2317c1f`）：canonical asn1_wrap_symbols.txt 单一来源驱动 CMake/direct gNB 40 wrap 符号，P48–P56 历史审计适配并 verify，全门禁通过；`M17_P57_WRAP_CONFIG_SINGLE_SOURCE_AUDIT.json` 7 checks。

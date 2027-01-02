@@ -57,8 +57,8 @@
       "sha256": "1d3c8f0a6c743863c37bbd04bde39b6da45080405ff8243ef0636390fd926dab"
     },
     "scripts/build_gnb_direct.py": {
-      "lines": 285,
-      "sha256": "46d68a109359ce79bedb4286db93567599655663c23e1d3c50c8e7c17fc26104"
+      "lines": 251,
+      "sha256": "120d805dedb02cd3d114c1b6fe7de12b33aa7aa98bc66d00e70c40452291e408"
     },
     "zig/apps/cpp_build_manifest.txt": {
       "lines": 1325,

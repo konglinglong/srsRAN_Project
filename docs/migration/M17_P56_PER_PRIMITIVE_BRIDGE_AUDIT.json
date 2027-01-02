@@ -31,12 +31,12 @@
   },
   "files": {
     "lib/asn1/CMakeLists.txt": {
-      "lines": 100,
-      "sha256": "05af382eb621a165cd9fe261f0ed73f0572dce51c9f8bddf145c8d889bc13744"
+      "lines": 65,
+      "sha256": "1717c5941b1520ad961932481110b2adcda20263d3780a29291911522be11870"
     },
     "scripts/build_gnb_direct.py": {
-      "lines": 285,
-      "sha256": "46d68a109359ce79bedb4286db93567599655663c23e1d3c50c8e7c17fc26104"
+      "lines": 251,
+      "sha256": "120d805dedb02cd3d114c1b6fe7de12b33aa7aa98bc66d00e70c40452291e408"
     },
     "tests/unittests/asn1/CMakeLists.txt": {
       "lines": 78,
