@@ -22,6 +22,11 @@
 
 #pragma once
 
+#include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
+
 #include "srsran/fapi/slot_last_message_notifier.h"
 
 namespace srsran {
@@ -32,7 +37,16 @@ class slot_last_message_notifier_dummy : public slot_last_message_notifier
 {
 public:
   // See interface for documentation.
-  void on_last_message(slot_point slot) override;
+  inline void on_last_message(slot_point slot) override
+  {
+#ifdef SRSRAN_USE_ZIG_FAPI
+    if (srsran_fapi_zig_p4_ptr_valid(this) != 0) {
+      report_error("Dummy FAPI slot last message notifier cannot handle given last message notification");
+    }
+#else
+    report_error("Dummy FAPI slot last message notifier cannot handle given last message notification");
+#endif
+  }
 };
 
 } // namespace fapi

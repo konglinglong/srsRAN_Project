@@ -1,4 +1,4 @@
-# generated direct-build manifest: 65 combos, 1068 target-sources, 190 archives (P64 auto bridge=1, scoped-sources=30)
+# generated direct-build manifest: 65 combos, 1062 target-sources, 190 archives (P64 auto bridge=1, scoped-sources=30)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -424,7 +424,6 @@ SRC lib/pdcp/libsrsran_pdcp.a lib/pdcp/pdcp_factory.cpp 36
 SRC lib/pdcp/libsrsran_pdcp.a lib/pdcp/pdcp_entity_tx.cpp 36
 SRC lib/pdcp/libsrsran_pdcp.a lib/pdcp/pdcp_entity_rx.cpp 36
 SRC lib/pdcp/libsrsran_pdcp.a lib/pdcp/pdcp_tx_window.cpp 36
-SRC lib/pdcp/libsrsran_pdcp.a lib/pdcp/pdcp_pdu.cpp 36
 SRC lib/pdcp/libsrsran_pdcp.a lib/pdcp/pdcp_metrics_aggregator.cpp 36
 SRC lib/security/libsrsran_security.a lib/security/ciphering_engine_nea1.cpp 59
 SRC lib/security/libsrsran_security.a lib/security/ciphering_engine_nea2.cpp 59
@@ -812,12 +811,8 @@ SRC lib/fapi/loggers/libsrsran_fapi_loggers.a lib/fapi/loggers/logging_slot_gate
 SRC lib/fapi/loggers/libsrsran_fapi_loggers.a lib/fapi/loggers/logging_slot_time_notifier_decorator.cpp 37
 SRC lib/fapi/loggers/libsrsran_fapi_loggers.a lib/fapi/loggers/message_loggers.cpp 37
 SRC lib/fapi/decorator_helpers/libsrsran_fapi_decorator_helpers.a lib/fapi/decorator_helpers/error_notifier_dispatcher.cpp 11
-SRC lib/fapi/decorator_helpers/libsrsran_fapi_decorator_helpers.a lib/fapi/decorator_helpers/error_notifier_dummy.cpp 11
 SRC lib/fapi/decorator_helpers/libsrsran_fapi_decorator_helpers.a lib/fapi/decorator_helpers/slot_data_message_notifier_dispatcher.cpp 11
-SRC lib/fapi/decorator_helpers/libsrsran_fapi_decorator_helpers.a lib/fapi/decorator_helpers/slot_data_message_notifier_dummy.cpp 11
 SRC lib/fapi/decorator_helpers/libsrsran_fapi_decorator_helpers.a lib/fapi/decorator_helpers/slot_last_message_notifier_dispatcher.cpp 11
-SRC lib/fapi/decorator_helpers/libsrsran_fapi_decorator_helpers.a lib/fapi/decorator_helpers/slot_last_message_notifier_dummy.cpp 11
-SRC lib/fapi/decorator_helpers/libsrsran_fapi_decorator_helpers.a lib/fapi/decorator_helpers/slot_time_notifier_dummy.cpp 11
 SRC lib/fapi/validators/libsrsran_fapi_validators.a lib/fapi/validators/dl_csi_pdu.cpp 6
 SRC lib/fapi/validators/libsrsran_fapi_validators.a lib/fapi/validators/dl_pdcch_pdu.cpp 6
 SRC lib/fapi/validators/libsrsran_fapi_validators.a lib/fapi/validators/dl_pdsch_pdu.cpp 6
@@ -844,7 +839,6 @@ SRC apps/helpers/f1u/libsrsran_f1u_app_helpers.a apps/helpers/f1u/f1u_appconfig_
 SRC apps/helpers/f1u/libsrsran_f1u_app_helpers.a apps/helpers/f1u/f1u_config_yaml_writer.cpp 8
 SRC apps/helpers/hal/libsrsran_hal_app_helpers.a apps/helpers/hal/hal_cli11_schema.cpp 7
 SRC apps/helpers/logger/libsrsran_logger_app_helpers.a apps/helpers/logger/logger_appconfig_cli11_schema.cpp 8
-SRC apps/helpers/logger/libsrsran_logger_app_helpers.a apps/helpers/logger/logger_appconfig_validator.cpp 8
 SRC apps/helpers/logger/libsrsran_logger_app_helpers.a apps/helpers/logger/logger_appconfig_yaml_writer.cpp 8
 SRC apps/helpers/network/libsrsran_network_app_helpers.a apps/helpers/network/udp_cli11_schema.cpp 7
 SRC apps/helpers/network/libsrsran_network_app_helpers.a apps/helpers/network/udp_config_yaml_writer.cpp 7

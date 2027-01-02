@@ -22,6 +22,11 @@
 
 #pragma once
 
+#include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
+
 #include "srsran/fapi/slot_data_message_notifier.h"
 
 namespace srsran {
@@ -32,19 +37,40 @@ class slot_data_message_notifier_dummy : public slot_data_message_notifier
 {
 public:
   // See interface for documentation.
-  void on_rx_data_indication(const rx_data_indication_message& msg) override;
+  inline void on_rx_data_indication(const rx_data_indication_message& msg) override
+  {
+#ifdef SRSRAN_USE_ZIG_FAPI
+    if (srsran_fapi_zig_p4_ptr_valid(this) != 0) {
+      report_error("Dummy FAPI slot data message notifier cannot handle given rx data indication");
+    }
+#else
+    report_error("Dummy FAPI slot data message notifier cannot handle given rx data indication");
+#endif
+  }
 
   // See interface for documentation.
-  void on_crc_indication(const crc_indication_message& msg) override;
+  inline void on_crc_indication(const crc_indication_message& msg) override
+  {
+    report_error("Dummy FAPI slot data message notifier cannot handle given CRC indication");
+  }
 
   // See interface for documentation.
-  void on_uci_indication(const uci_indication_message& msg) override;
+  inline void on_uci_indication(const uci_indication_message& msg) override
+  {
+    report_error("Dummy FAPI slot data message notifier cannot handle given UCI indication");
+  }
 
   // See interface for documentation.
-  void on_srs_indication(const srs_indication_message& msg) override;
+  inline void on_srs_indication(const srs_indication_message& msg) override
+  {
+    report_error("Dummy FAPI slot data message notifier cannot handle given SRS indication");
+  }
 
   // See interface for documentation.
-  void on_rach_indication(const rach_indication_message& msg) override;
+  inline void on_rach_indication(const rach_indication_message& msg) override
+  {
+    report_error("Dummy FAPI slot data message notifier cannot handle given RACH indication");
+  }
 };
 
 } // namespace fapi

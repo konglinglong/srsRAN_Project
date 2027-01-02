@@ -22,6 +22,11 @@
 
 #pragma once
 
+#include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
+
 #include "srsran/fapi/error_message_notifier.h"
 
 namespace srsran {
@@ -32,7 +37,16 @@ class error_message_notifier_dummy : public error_message_notifier
 {
 public:
   // See interface for documentation.
-  void on_error_indication(const error_indication_message& msg) override;
+  inline void on_error_indication(const error_indication_message& msg) override
+  {
+#ifdef SRSRAN_USE_ZIG_FAPI
+    if (srsran_fapi_zig_p4_ptr_valid(this) != 0) {
+      report_error("Dummy FAPI slot error message notifier cannot handle given error indication");
+    }
+#else
+    report_error("Dummy FAPI slot error message notifier cannot handle given error indication");
+#endif
+  }
 };
 
 } // namespace fapi

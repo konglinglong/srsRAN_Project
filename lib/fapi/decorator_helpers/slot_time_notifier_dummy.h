@@ -22,6 +22,11 @@
 
 #pragma once
 
+#include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
+
 #include "srsran/fapi/slot_time_message_notifier.h"
 
 namespace srsran {
@@ -32,7 +37,16 @@ class slot_time_message_notifier_dummy : public slot_time_message_notifier
 {
 public:
   // See interface for documentation.
-  void on_slot_indication(const slot_indication_message& msg) override;
+  inline void on_slot_indication(const slot_indication_message& msg) override
+  {
+#ifdef SRSRAN_USE_ZIG_FAPI
+    if (srsran_fapi_zig_p4_ptr_valid(this) != 0) {
+      report_error("Dummy FAPI slot time message notifier cannot handle given slot indication");
+    }
+#else
+    report_error("Dummy FAPI slot time message notifier cannot handle given slot indication");
+#endif
+  }
 };
 
 } // namespace fapi

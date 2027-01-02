@@ -22,11 +22,23 @@
 
 #pragma once
 
+#include "logger_appconfig.h"
+#ifdef SRSRAN_USE_ZIG_CONFIG
+#include "srsran/zig/config.h"
+#endif
+
 namespace srsran {
 
 struct logger_appconfig;
 
 /// Validates the given logger application configuration. Returns true on success, false otherwise.
-bool validate_logger_appconfig(const logger_appconfig& config);
+inline bool validate_logger_appconfig(const logger_appconfig& config)
+{
+#ifdef SRSRAN_USE_ZIG_CONFIG
+  return srsran_config_zig_non_empty(config.filename.data(), config.filename.size()) != 0;
+#else
+  return !config.filename.empty();
+#endif
+}
 
 } // namespace srsran
