@@ -21,8 +21,8 @@
       "apps/units/o_cu_up/cu_up/metrics/cu_up_pdcp_metrics_producer.cpp",
       "apps/units/flexible_o_du/split_helpers/metrics/flexible_o_du_metrics_producer.cpp"
     ],
-    "target_sources": 863,
-    "unique_direct_cpp_objects": 856
+    "target_sources": 857,
+    "unique_direct_cpp_objects": 850
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -39,8 +39,8 @@
   },
   "files": {
     "apps/units/flexible_o_du/o_du_high/du_high/metrics/CMakeLists.txt": {
-      "lines": 30,
-      "sha256": "ef975f24cd55e285b599fedeae96829547c3ad343c5dc4fee0f79c1d1e535ae5"
+      "lines": 26,
+      "sha256": "1ab4e44b30d48b378e05a2585296caa7ee8949f989016f710fb8575637d2bfdd"
     },
     "apps/units/flexible_o_du/o_du_high/du_high/metrics/du_high_rlc_metrics_producer.h": {
       "lines": 51,
@@ -51,8 +51,8 @@
       "sha256": "9bfcce3618500d80fa8d18784c3f30f45820d4a3d0e358052660c67254e3c257"
     },
     "apps/units/flexible_o_du/split_helpers/metrics/CMakeLists.txt": {
-      "lines": 30,
-      "sha256": "a6d05b0889a0ac6ebcd1d6e0b2decdd7bb409e4aa58f80d2a82255d2bd54623a"
+      "lines": 26,
+      "sha256": "710f9c29c3855df0e255d829d08990694b82c0363ba3faa753b857662d4caf49"
     },
     "apps/units/flexible_o_du/split_helpers/metrics/flexible_o_du_metrics_producer.h": {
       "lines": 52,
@@ -75,8 +75,8 @@
       "sha256": "c8dd113ba6e9ec9dbd31c2998287cc24bec2aa59a875650c0d2374d617dd9265"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1104,
-      "sha256": "38218d444f9463cb3345ddf8c3c25561eb7efc0d935cc190cb9ff579bc4879f7"
+      "lines": 1098,
+      "sha256": "2fb9e8502d094bdab72d1c7cc72a55489cc9456e77329a4fcd417dcf2fdc9e74"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

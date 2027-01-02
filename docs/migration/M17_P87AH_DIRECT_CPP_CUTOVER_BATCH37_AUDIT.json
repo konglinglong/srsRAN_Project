@@ -22,8 +22,8 @@
       "lib/du/du_high/du_manager/procedures/du_stop_procedure.cpp",
       "lib/f1ap/du/procedures/f1ap_du_positioning_procedures.cpp"
     ],
-    "target_sources": 863,
-    "unique_direct_cpp_objects": 856
+    "target_sources": 857,
+    "unique_direct_cpp_objects": 850
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -76,8 +76,8 @@
       "sha256": "5eae65414c0cd1376f329b11f152ebb5095a6f680aadc5b61a53801bba73e147"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1104,
-      "sha256": "38218d444f9463cb3345ddf8c3c25561eb7efc0d935cc190cb9ff579bc4879f7"
+      "lines": 1098,
+      "sha256": "2fb9e8502d094bdab72d1c7cc72a55489cc9456e77329a4fcd417dcf2fdc9e74"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

@@ -81,11 +81,11 @@
     },
     "docs/migration/M17_P55_DIRECT_GNB_CODEC_BRIDGE_AUDIT.json": {
       "lines": 112,
-      "sha256": "e6dfb96b383f87f4c806e85663a7f7938b5b150c8a2239c1acdff4a492bbc205"
+      "sha256": "268f9e72342c6034a315847f7bee670305f8f08f02bf08018e048e3055957bd8"
     },
     "docs/migration/M17_P56_PER_PRIMITIVE_BRIDGE_AUDIT.json": {
       "lines": 92,
-      "sha256": "50876d24ecb00d20cca6894e12e8f593568ed67f0a3eac9083dccc6604aae6e3"
+      "sha256": "0669856385d49c3fcec035d7627a1316021bb76216a008b99b4671e1735dcede"
     },
     "docs/migration/M17_P57_WRAP_CONFIG_SINGLE_SOURCE_AUDIT.json": {
       "lines": 139,

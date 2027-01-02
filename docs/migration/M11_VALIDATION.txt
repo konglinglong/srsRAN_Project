@@ -2633,3 +2633,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 641d73003c7d7cfca2a5ab3a502c8d5c56c59994f0a722263098f718b05db23c
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 61.1 Mbps; crc=OK 13319 crc=KO 0
+
+212. Slice 5ad2f51e (M17 P87AM Direct C++ Cutover 第四十二批：NTN Stubs、O-CU-UP Unit Impl、gNB Appconfig Translator 与 App Metrics Helpers 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch42_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 3e49983723432730ed1b2e84d29734806c1338ed1bd3e60598b64f8141728b68
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 60.1 Mbps; crc=OK 13237 crc=KO 0
