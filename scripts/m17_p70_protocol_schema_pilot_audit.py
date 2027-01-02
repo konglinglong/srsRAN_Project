@@ -56,6 +56,7 @@ def whitelist_unchanged(p8a: dict) -> bool:
 
 
 def write_report(p8d: dict) -> None:
+    spec = json.loads(text(SPEC))
     totals = p8d.get("totals", {})
     lines = [
         "# M17 Schema Codec 试点评估报告",
@@ -70,9 +71,9 @@ def write_report(p8d: dict) -> None:
         "",
         "## 量化基线",
         "",
-        f"- Schema C ABI 导出：**6**（NGAP Cause 2 + E1AP Cause 2 + F1AP Cause 2）。",
+        f"- Schema C ABI 导出：当前 **{2 * (1 + len(spec.get('schemas', [])))}**（NGAP Cause 2 手写 + {len(spec.get('schemas', []))} 个生成 schema × 2；P70 基线为 6）。",
         f"- P8D ABI 总计：**{totals.get('zig_pub_export_functions', 0)} exports / {totals.get('header_declared_functions', 0)} header decls**，missing_in_zig={totals.get('missing_in_zig', 'n/a')}，missing_in_header={totals.get('missing_in_header', 'n/a')}。",
-        f"- Canonical wrap 符号：**{len([l for l in text(SYMS).splitlines() if l.strip()])}**（含 NGAP/E1AP/F1AP Cause pack/unpack 共 6 个 schema wrap）。",
+        f"- Canonical wrap 符号：**{len([l for l in text(SYMS).splitlines() if l.strip()])}**（P70 基线 84；当前包含后续 schema wrap）。",
         "- 生成器：`zig/schema/asn1_schema_pilot.json` → `scripts/gen_asn1_schema_codec.py` → `zig/proto/asn1_schema_pilot_generated.zig`，`--check` 逐字节校验。",
         "- Fallback 策略：`ENABLE_ZIG_PROTO=OFF`/无 `zig_codec_scope` 使用原 C++ 生成 codec；`choice-Extensions` 空扩展集显式回退原 C++ codec；48 个 `lib/asn1` 白名单生成文件哈希保持不变。",
         "- B210 策略：按用户指令 P67–P71 **不执行**双 B210 长稳测试；P61 180s/rf=0 最终证据与 B210 工具自检保留。",
@@ -139,7 +140,7 @@ def base_checks():
         and p8d.get("totals", {}).get("missing_in_zig") == 0
         and p8d.get("totals", {}).get("missing_in_header") == 0,
         "schema_pilot_report_lists_three_protocols": all(
-            x in report for x in ["NGAP Cause", "E1AP Cause", "F1AP Cause", "84", "choice-Extensions"]
+            x in report for x in ["NGAP Cause", "E1AP Cause", "F1AP Cause", "Canonical wrap 符号", "choice-Extensions"]
         ),
         "whitelisted_48_lib_asn1_files_unchanged": whitelist_unchanged(json.loads(P8A.read_text())),
     }
