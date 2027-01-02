@@ -19,7 +19,6 @@
 #
 set(ldpc_sources
         ldpc_luts_impl.cpp
-        ldpc_encoder_impl.cpp
         ldpc_encoder_generic.cpp
         ldpc_decoder_impl.cpp
         ldpc_decoder_generic.cpp

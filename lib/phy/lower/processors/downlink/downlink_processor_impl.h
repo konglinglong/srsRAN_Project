@@ -26,6 +26,13 @@
 #include "srsran/adt/blocking_queue.h"
 #include "srsran/phy/lower/processors/downlink/downlink_processor.h"
 #include "srsran/phy/lower/processors/downlink/pdxch/pdxch_processor.h"
+#include "srsran/phy/lower/lower_phy_timing_context.h"
+#include "srsran/phy/lower/processors/downlink/pdxch/pdxch_processor_baseband.h"
+#include "srsran/phy/support/resource_grid_context.h"
+#include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 namespace srsran {
 
@@ -36,29 +43,43 @@ public:
   /// \brief Constructs a software generic lower PHY downlink processor that can process downlink resource grids.
   /// \param[in] pdxch_proc PDxCH processor.
   /// \param[in] config     Downlink processor configuration.
-  downlink_processor_impl(std::unique_ptr<pdxch_processor>                 pdxch_proc,
-                          const downlink_processor_baseband_configuration& config);
+  downlink_processor_impl(std::unique_ptr<pdxch_processor>                 pdxch_proc_,
+                          const downlink_processor_baseband_configuration& config) :
+    pdxch_proc(std::move(pdxch_proc_)), downlink_proc_baseband(pdxch_proc->get_baseband(), config)
+  {
+    srsran_assert(pdxch_proc, "Invalid PDxCH processor.");
+  }
 
   // See interface for documentation.
-  void connect(downlink_processor_notifier& notifier, pdxch_processor_notifier& pdxch_notifier) override;
+  void connect(downlink_processor_notifier& notifier, pdxch_processor_notifier& pdxch_notifier) override
+  {
+    downlink_proc_baseband.connect(notifier);
+    pdxch_proc->connect(pdxch_notifier);
+  }
 
   // See interface for documentation.
   void stop() override { pdxch_proc->stop(); }
 
   // See interface for documentation.
-  baseband_cfo_processor& get_cfo_control() override;
+  baseband_cfo_processor& get_cfo_control() override { return downlink_proc_baseband.get_cfo_control(); }
 
   // See interface for documentation.
-  lower_phy_center_freq_controller& get_carrier_center_frequency_control() override;
+  lower_phy_center_freq_controller& get_carrier_center_frequency_control() override
+  {
+    return pdxch_proc->get_center_freq_control();
+  }
 
   // See interface for documentation.
-  lower_phy_tx_time_offset_controller& get_tx_time_offset_control() override;
+  lower_phy_tx_time_offset_controller& get_tx_time_offset_control() override { return downlink_proc_baseband; }
 
   // See interface for documentation.
-  pdxch_processor_request_handler& get_downlink_request_handler() override;
+  pdxch_processor_request_handler& get_downlink_request_handler() override
+  {
+    return pdxch_proc->get_request_handler();
+  }
 
   // See interface for documentation.
-  downlink_processor_baseband& get_baseband() override;
+  downlink_processor_baseband& get_baseband() override { return downlink_proc_baseband; }
 
 private:
   /// PDxCH processor.

@@ -27,6 +27,11 @@
 #include "ldpc_graph_impl.h"
 #include "srsran/phy/upper/channel_coding/ldpc/ldpc_encoder.h"
 #include "srsran/phy/upper/channel_coding/ldpc/ldpc_encoder_buffer.h"
+#include "ldpc_luts_impl.h"
+#include "srsran/support/error_handling.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 namespace srsran {
 
@@ -38,11 +43,45 @@ class ldpc_encoder_impl : public ldpc_encoder, private ldpc_encoder_buffer
 {
 public:
   // See interface for the documentation.
-  ldpc_encoder_buffer& encode(const bit_buffer& input, const configuration& cfg) override;
+  ldpc_encoder_buffer& encode(const bit_buffer& input, const configuration& cfg) override
+  {
+    init(cfg);
+    uint16_t message_length = bg_K * lifting_size;
+    uint16_t cb_length      = bg_N_short * lifting_size;
+    srsran_assert(input.size() == message_length,
+                  "Input size ({}) and message length ({}) must be equal",
+                  input.size(),
+                  message_length);
+    uint16_t min_codeblock_length = message_length + 4 * lifting_size;
+    codeblock_length = std::max(cb_length + 2UL * lifting_size, static_cast<size_t>(min_codeblock_length));
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_ne_f64(static_cast<double>(codeblock_length % lifting_size), static_cast<double>(0)) != 0) {
+#else
+    if (codeblock_length % lifting_size != 0) {
+#endif
+      codeblock_length = (codeblock_length / lifting_size + 1) * lifting_size;
+    }
+    load_input(input);
+    preprocess_systematic_bits();
+    encode_high_rate();
+    return *this;
+  }
 
 private:
   /// Initializes the encoder inner variables.
-  void init(const configuration& cfg);
+  void init(const configuration& cfg)
+  {
+    uint8_t  pos  = ldpc::get_lifting_size_position(cfg.lifting_size);
+    unsigned skip = (cfg.base_graph == ldpc_base_graph_type::BG2) ? ldpc::NOF_LIFTING_SIZES : 0;
+    current_graph = &ldpc::graph_array[skip + pos];
+    bg_N_full     = current_graph->get_nof_BG_var_nodes_full();
+    bg_N_short    = current_graph->get_nof_BG_var_nodes_short();
+    bg_M          = current_graph->get_nof_BG_check_nodes();
+    bg_K          = current_graph->get_nof_BG_info_nodes();
+    srsran_assert(bg_K == bg_N_full - bg_M, "Invalid value for bg_K");
+    lifting_size = static_cast<uint16_t>(cfg.lifting_size);
+    select_strategy();
+  }
   /// Selects the appropriate encoding strategy.
   virtual void select_strategy() {}
   /// Loads the input bits into the inner register.
@@ -55,7 +94,7 @@ private:
   // See ldpc_encoder_buffer interface for documentation.
   virtual void write_codeblock(span<uint8_t> data, unsigned offset) const override = 0;
   // See ldpc_encoder_buffer interface for documentation.
-  unsigned get_codeblock_length() const override;
+  unsigned get_codeblock_length() const override { return bg_N_short * lifting_size; }
 
 protected:
   /// Number of base graph parity nodes in the high-rate region.

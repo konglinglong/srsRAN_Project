@@ -17,12 +17,9 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_subdirectory(pdxch)
-
 add_library(srsran_lower_phy_downlink_processor STATIC
         downlink_processor_baseband_impl.cpp
         downlink_processor_factories.cpp
-        downlink_processor_impl.cpp)
-
+)
 target_link_libraries(srsran_lower_phy_downlink_processor srsvec srsran_instrumentation)

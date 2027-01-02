@@ -17,7 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         ofh_data_flow_cplane_scheduling_commands_impl.cpp
         ofh_data_flow_uplane_downlink_data_impl.cpp
@@ -25,10 +24,8 @@ set(SOURCES
         ofh_message_transmitter_impl.cpp
         ofh_uplane_fragment_size_calculator.cpp
         ofh_uplink_request_handler_impl.cpp
-        ofh_uplink_request_handler_task_dispatcher.cpp
         ofh_transmitter_factories.cpp
         ofh_transmitter_impl.cpp)
-
 add_library(srsran_ofh_transmitter STATIC ${SOURCES})
 target_link_libraries(srsran_ofh_transmitter
         srsran_ofh_ecpri

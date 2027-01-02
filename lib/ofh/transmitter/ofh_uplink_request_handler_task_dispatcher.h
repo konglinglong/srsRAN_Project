@@ -26,6 +26,11 @@
 #include "srsran/ofh/ofh_controller.h"
 #include "srsran/support/executors/task_executor.h"
 #include "srsran/support/synchronization/stop_event.h"
+#include "srsran/support/rtsan.h"
+#include "srsran/support/compiler.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 namespace srsran {
 namespace ofh {
@@ -49,16 +54,47 @@ public:
   }
 
   // See interface for documentation.
-  void start() override;
+  void start() override { stop_manager.reset(); }
 
   // See interface for documentation.
-  void stop() override;
+  void stop() override { stop_manager.stop(); }
 
   // See interface for documentation.
-  void handle_prach_occasion(const prach_buffer_context& context, shared_prach_buffer buffer) override;
+  void handle_prach_occasion(const prach_buffer_context& context, shared_prach_buffer buffer) override
+  {
+    auto token = stop_manager.get_token();
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((SRSRAN_UNLIKELY(token.is_stop_requested())) ? 1 : 0)) != 0) {
+#else
+    if (SRSRAN_UNLIKELY(token.is_stop_requested())) {
+#endif
+      return;
+    }
+    if (!executor.defer([context,
+                         prach_buff = std::move(buffer),
+                         this,
+                         tk = std::move(token)]() mutable noexcept SRSRAN_RTSAN_NONBLOCKING {
+          uplink_handler.handle_prach_occasion(context, std::move(prach_buff));
+        })) {
+      logger.warning(
+          "Sector#{}: failed to handle PRACH in the uplink request handler for slot '{}'", sector_id, context.slot);
+    }
+  }
 
   // See interface for documentation.
-  void handle_new_uplink_slot(const resource_grid_context& context, const shared_resource_grid& grid) override;
+  void handle_new_uplink_slot(const resource_grid_context& context, const shared_resource_grid& grid) override
+  {
+    auto token = stop_manager.get_token();
+    if (SRSRAN_UNLIKELY(token.is_stop_requested())) {
+      return;
+    }
+    if (!executor.defer([context, rg = grid.copy(), this, tk = std::move(token)]() noexcept SRSRAN_RTSAN_NONBLOCKING {
+          uplink_handler.handle_new_uplink_slot(context, rg);
+        })) {
+      logger.warning(
+          "Sector#{}: failed to handle uplink slot in the uplink request handler for slot '{}'", sector_id, context.slot);
+    }
+  }
 };
 
 } // namespace ofh
