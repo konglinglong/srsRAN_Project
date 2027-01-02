@@ -810,3 +810,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.160 M17 P87BH Direct C++ Cutover 第六十三批：MAC FAPI Adaptor、CU-UP Processor、CU Configurator、MAC/PHY PDCCH Converter 与 SSB Processor 内联化（`41b96a13`）
 
 - MAC FAPI adaptor + CU-UP processor + CU configurator + MAC/PHY PDCCH converters + SSB processor 6 C++ objects 退役，manifest 730 sources/164 archives/724 objects；9/9 audit；`M17_P87BH_DIRECT_CPP_CUTOVER_BATCH63_AUDIT.json` 9 checks。
+
+### 4.161 M17 P87BI Direct C++ Cutover 第六十四批：Dynamic O-DU Factory/Translators、E2 Entity、DMRS Helper、CSI-RS Scheduler 与 Ethernet Transmitter 内联化（`5dd60d3b`）
+
+- Dynamic O-DU factory/translators + E2 entity + DMRS helper + CSI-RS scheduler + Ethernet transmitter 6 C++ objects 退役，manifest 724 sources/163 archives/718 objects；9/9 audit；`M17_P87BI_DIRECT_CPP_CUTOVER_BATCH64_AUDIT.json` 9 checks。
