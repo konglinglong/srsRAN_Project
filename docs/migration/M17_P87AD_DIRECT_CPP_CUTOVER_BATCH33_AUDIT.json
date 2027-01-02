@@ -12,7 +12,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 168,
+    "archives": 167,
     "combos": 67,
     "removed_cpp": [
       "apps/helpers/metrics/json_generators/o_du_high.cpp",
@@ -22,8 +22,8 @@
       "apps/services/app_resource_usage/metrics/app_resource_usage_metrics_consumer.cpp",
       "apps/units/o_cu_cp/cu_cp/metrics/cu_cp_metrics_consumers.cpp"
     ],
-    "target_sources": 796,
-    "unique_direct_cpp_objects": 790
+    "target_sources": 790,
+    "unique_direct_cpp_objects": 784
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -44,8 +44,8 @@
       "sha256": "ea8914525a07819223ccaa67cf1dbdf150199dfed247bdc5203f97e21ef6cb70"
     },
     "apps/helpers/metrics/json_generators/du_high/CMakeLists.txt": {
-      "lines": 24,
-      "sha256": "7d046069b733cbd237b5563ede89f046772a07188839d99285b1124bd63e624a"
+      "lines": 23,
+      "sha256": "6dcb335890d6de63a85abdf5f2744e5a3fae12f2f395000bfdb78399b1d2ed93"
     },
     "apps/helpers/metrics/json_generators/du_high/mac.h": {
       "lines": 70,
@@ -80,8 +80,8 @@
       "sha256": "a5f211555e40d98fdfcfde850c9f97c1b5eed81bf99c93ed48ede6e57fcd881e"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1032,
-      "sha256": "ececa4ee9115aa71f78c9c0ec8d2b87fc48f9791e85b581324b76cd0d8d2b81a"
+      "lines": 1025,
+      "sha256": "27b1e36bbc40689d60334c9587ff9a7deb12b19a52716f0b4323689d902e30b9"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

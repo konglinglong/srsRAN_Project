@@ -370,3 +370,5 @@
 - P87AV（`6302ed77`）：TX precoding validator + RAN slice + flexible O-DU impl + lower PHY metrics + E2SM RC + PRACH FAPI converter 6 C++ objects 退役，manifest 802 sources/168 archives/796 objects；9/9 audit；`M17_P87AV_DIRECT_CPP_CUTOVER_BATCH51_AUDIT.json` 9 checks。
 
 - P87AW（`73ee8c47`）：PDCCH modulator + RLC metrics collector + PHY SSB converter + FAPI logging decorator + O-DU-low factory + NGAP log helpers 6 C++ objects 退役，manifest 796 sources/168 archives/790 objects；9/9 audit；`M17_P87AW_DIRECT_CPP_CUTOVER_BATCH52_AUDIT.json` 9 checks。
+
+- P87AX（`e7dbdfc8`）：PDCP TX window + FAPI error translator + JSON generators + O-DU impl + RU-SDR impl 6 C++ objects 退役且 archive 减 1，manifest 790 sources/167 archives/784 objects；9/9 audit；`M17_P87AX_DIRECT_CPP_CUTOVER_BATCH53_AUDIT.json` 9 checks。

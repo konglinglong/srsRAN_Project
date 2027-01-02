@@ -766,3 +766,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.149 M17 P87AW Direct C++ Cutover 第五十二批：PDCCH Modulator、RLC Metrics Collector、PHY SSB Converter、FAPI Logging Decorator、O-DU-Low Factory 与 NGAP Log Helpers 内联化（`73ee8c47`）
 
 - PDCCH modulator + RLC metrics collector + PHY SSB converter + FAPI logging decorator + O-DU-low factory + NGAP log helpers 6 C++ objects 退役，manifest 796 sources/168 archives/790 objects；9/9 audit；`M17_P87AW_DIRECT_CPP_CUTOVER_BATCH52_AUDIT.json` 9 checks。
+
+### 4.150 M17 P87AX Direct C++ Cutover 第五十三批：PDCP TX Window、FAPI Error Translator、JSON Generators、O-DU Impl 与 RU-SDR Impl 内联化（`e7dbdfc8`）
+
+- PDCP TX window + FAPI error translator + JSON generators + O-DU impl + RU-SDR impl 6 C++ objects 退役且 archive 减 1，manifest 790 sources/167 archives/784 objects；9/9 audit；`M17_P87AX_DIRECT_CPP_CUTOVER_BATCH53_AUDIT.json` 9 checks。

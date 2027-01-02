@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_784_and_archives_167": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87ax_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "pdcp_tx_window_fapi_error_json_generators_odu_and_ru_sdr_inline_in_headers": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 167,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/pdcp/pdcp_tx_window.cpp",
+      "lib/fapi_adaptor/mac/p7/fapi_to_mac_error_msg_fastpath_translator.cpp",
+      "apps/helpers/metrics/json_generators/du_high/rlc.cpp",
+      "apps/helpers/metrics/json_generators/cu_up/pdcp.cpp",
+      "lib/du/o_du_impl.cpp",
+      "lib/ru/sdr/ru_sdr_impl.cpp"
+    ],
+    "target_sources": 790,
+    "unique_direct_cpp_objects": 784
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "a2f8913db45a0fe6c623575772d71c593913f3e2b585c9355bbafeefc6f3fc21",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 59.1 Mbps; crc=OK 13079 / KO 0"
+  },
+  "files": {
+    "apps/helpers/metrics/json_generators/cu_up/CMakeLists.txt": {
+      "lines": 21,
+      "sha256": "4fb15bd5bfc4f1c1af6b3cac83b3a5088d98bba9db4ffb5a70f1f2d9d930bd0c"
+    },
+    "apps/helpers/metrics/json_generators/cu_up/pdcp.h": {
+      "lines": 130,
+      "sha256": "14fe51c424781745cf3b43c3e7e94d547b21f658b6e794a53b48e60e6b9dfce7"
+    },
+    "apps/helpers/metrics/json_generators/du_high/CMakeLists.txt": {
+      "lines": 23,
+      "sha256": "6dcb335890d6de63a85abdf5f2744e5a3fae12f2f395000bfdb78399b1d2ed93"
+    },
+    "apps/helpers/metrics/json_generators/du_high/rlc.h": {
+      "lines": 103,
+      "sha256": "3148f14cc07b11f12877d704b2ccbd6bacd1be9428690fbd41acb8cd979266eb"
+    },
+    "lib/du/CMakeLists.txt": {
+      "lines": 38,
+      "sha256": "02e859035d3f89023f66144649ad8c30229868ba403eb1012d0ee7f31ad1bccf"
+    },
+    "lib/du/o_du_impl.h": {
+      "lines": 127,
+      "sha256": "3fca8c417612e2e8e94f6da4e2f0974cb93e7a32d1e3a6818e682a9da197d0c1"
+    },
+    "lib/fapi_adaptor/mac/p7/CMakeLists.txt": {
+      "lines": 33,
+      "sha256": "bdd920d78e232f837a0e837f8282a8c6627618ea79c5fe3ac79ea5838e43e51e"
+    },
+    "lib/fapi_adaptor/mac/p7/fapi_to_mac_error_msg_fastpath_translator.h": {
+      "lines": 122,
+      "sha256": "30ae6ac9252bfb617f6de34b2ed438bb8763942be8613502e074908be6d3413c"
+    },
+    "lib/pdcp/CMakeLists.txt": {
+      "lines": 26,
+      "sha256": "00d5f92666e8caaf8365e75306e90a3f61841311a29fcf7bcaab8d057c6e2169"
+    },
+    "lib/pdcp/pdcp_tx_window.h": {
+      "lines": 160,
+      "sha256": "3a322df7ddc78db427c41fb2fd15930052ead620a6fa4ed7258d670a3db6f491"
+    },
+    "lib/ru/sdr/CMakeLists.txt": {
+      "lines": 27,
+      "sha256": "8b300707260b79ecd8291885c410fc9840015d7b66b3a83fe1c95b232535720b"
+    },
+    "lib/ru/sdr/ru_sdr_impl.h": {
+      "lines": 179,
+      "sha256": "b9bf1f0a9fa9df1d9fc406219e087d9bbc3dd7f595f237c86ef0cecee7bae156"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1025,
+      "sha256": "27b1e36bbc40689d60334c9587ff9a7deb12b19a52716f0b4323689d902e30b9"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AX",
+  "schema_version": 1,
+  "scope": "M17 P87AX direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}
