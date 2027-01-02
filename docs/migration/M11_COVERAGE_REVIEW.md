@@ -614,3 +614,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.111 M17 P87K Direct C++ Cutover 第十四批：NG-U Session Manager 内联化（`901d324`）
 
 - NG-U session manager C++ 对象退役，manifest 1026 sources/189 archives/1019 objects；9/9 audit；`M17_P87K_DIRECT_CPP_CUTOVER_BATCH14_AUDIT.json` 9 checks。
+
+### 4.112 M17 P87L Direct C++ Cutover 第十五批：OFH C-Plane Static Compression / RU OFH Proxy / Receiver Controller 内联化（`e06e7a7`）
+
+- OFH cplane static compression + RU OFH proxy + receiver controller 3 C++ objects 退役，manifest 1023 sources/189 archives/1016 objects；9/9 audit；`M17_P87L_DIRECT_CPP_CUTOVER_BATCH15_AUDIT.json` 9 checks。

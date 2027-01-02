@@ -294,3 +294,5 @@
 - P87J（`387fcbd`）：RU downlink handler + OFH timing manager 2 C++ objects 退役，manifest 1027 sources/189 archives/1020 objects；9/9 audit；`M17_P87J_DIRECT_CPP_CUTOVER_BATCH13_AUDIT.json` 9 checks。
 
 - P87K（`901d324`）：NG-U session manager C++ 对象退役，manifest 1026 sources/189 archives/1019 objects；9/9 audit；`M17_P87K_DIRECT_CPP_CUTOVER_BATCH14_AUDIT.json` 9 checks。
+
+- P87L（`e06e7a7`）：OFH cplane static compression + RU OFH proxy + receiver controller 3 C++ objects 退役，manifest 1023 sources/189 archives/1016 objects；9/9 audit；`M17_P87L_DIRECT_CPP_CUTOVER_BATCH15_AUDIT.json` 9 checks。

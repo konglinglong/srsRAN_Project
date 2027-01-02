@@ -17,8 +17,8 @@
     "removed_cpp": [
       "apps/helpers/f1u/f1u_config_yaml_writer.cpp"
     ],
-    "target_sources": 1026,
-    "unique_direct_cpp_objects": 1019
+    "target_sources": 1023,
+    "unique_direct_cpp_objects": 1016
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -43,8 +43,8 @@
       "sha256": "7af022a74bbe33412c9efa18f17f614d0aba2fc358f367de02a0102e3ec4bbb5"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1281,
-      "sha256": "b66361ce4fbe8d3fe505a64ee825344622ebab161f50a1cb83e52540a7c1e406"
+      "lines": 1278,
+      "sha256": "bcb946ab625a3f23768e51d8514f93c0835680214f4eba60a4aa0e044c5464a1"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

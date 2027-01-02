@@ -1,0 +1,76 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_3_to_1016": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "ofh_cplane_proxy_receiver_inline_in_headers": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87l_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 189,
+    "combos": 65,
+    "removed_cpp": [
+      "lib/ofh/serdes/ofh_cplane_message_builder_static_compression_impl.cpp",
+      "lib/ru/ofh/ru_ofh_downlink_plane_handler_proxy.cpp",
+      "lib/ofh/receiver/ofh_receiver_controller.cpp"
+    ],
+    "target_sources": 1023,
+    "unique_direct_cpp_objects": 1016
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "eb393d05f52ebe818c8d9f732cea963d83199b88d821f537e09ca27dbd56c952",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 54.4 Mbps; crc=OK 12488 / KO 0"
+  },
+  "files": {
+    "lib/ofh/receiver/CMakeLists.txt": {
+      "lines": 40,
+      "sha256": "28ab7fa52ef28ad01cff9a04f75798cbfd72cc7cac98f4ac062723022e94df4c"
+    },
+    "lib/ofh/receiver/ofh_receiver_controller.h": {
+      "lines": 60,
+      "sha256": "54d5d24d63f722648825f9566faec7266cc06da164e361b43c940fe768000dc7"
+    },
+    "lib/ofh/serdes/CMakeLists.txt": {
+      "lines": 35,
+      "sha256": "5ee9604b521d10af2a2930b1c6bb1885735e4bdaa555f22180c27e0be17184ac"
+    },
+    "lib/ofh/serdes/ofh_cplane_message_builder_static_compression_impl.h": {
+      "lines": 47,
+      "sha256": "aa9e66924712e81be393b61a819570bc585694fe30bfc3a3ae6ec3c1080a210e"
+    },
+    "lib/ru/ofh/CMakeLists.txt": {
+      "lines": 36,
+      "sha256": "f151274a5053d23b16a8671e362383a6814ce80065d3a6835ce5c38431e1f64a"
+    },
+    "lib/ru/ofh/ru_ofh_downlink_plane_handler_proxy.h": {
+      "lines": 66,
+      "sha256": "1ef872f567d043ae108ee8e2086e9c31edba4fd17a771efd41066f7af1021e00"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1278,
+      "sha256": "bcb946ab625a3f23768e51d8514f93c0835680214f4eba60a4aa0e044c5464a1"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87L",
+  "schema_version": 1,
+  "scope": "M17 P87L direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}
