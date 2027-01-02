@@ -2409,3 +2409,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 2144418f0c3f5cd515f5c2117e83fcf00a9884a5f4114436e9ffbc3859747cff
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 52.4 Mbps; crc=OK 12144 crc=KO 0
+
+184. Slice 901d324 (M17 P87K Direct C++ Cutover 第十四批：NG-U Session Manager 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch14_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 96867453899cab3908ee226a12e7c63c2b1eee2d0b2b0a58b99c7554cbb5bbd5
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 53.6 Mbps; crc=OK 12322 crc=KO 0
