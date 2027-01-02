@@ -51,7 +51,7 @@ inline void configure_cli11_with_executor_metrics_appconfig_schema(CLI::App& app
              "Executors metrics report period in milliseconds")
       ->capture_default_str()
       ->check(CLI::Range(0U, static_cast<unsigned>(NOF_SUBFRAMES_PER_FRAME * NOF_SFNS * NOF_HYPER_SFNS)));
-  app_helpers::configure_cli11_with_metrics_appconfig_schema(metrics_subcmd, config.common_metrics_cfg);
+  app_helpers::configure_cli11_with_metrics_appconfig_schema(app, config.common_metrics_cfg);
 }
 
 } // namespace app_services

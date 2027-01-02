@@ -44,7 +44,7 @@ inline void configure_cli11_with_buffer_pool_appconfig_schema(CLI::App& app, buf
   auto* layers_subcmd = add_subcommand(*metrics_subcmd, "layers", "Layer basis metrics configuration")->configurable();
   add_option(*layers_subcmd, "--enable_app_usage", config.metrics_config.enable_metrics, "Enable application usage metrics")
       ->capture_default_str();
-  app_helpers::configure_cli11_with_metrics_appconfig_schema(metrics_subcmd, config.metrics_config.common_metrics_cfg);
+  app_helpers::configure_cli11_with_metrics_appconfig_schema(app, config.metrics_config.common_metrics_cfg);
 }
 
 } // namespace app_services
