@@ -23,6 +23,7 @@
 #include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/asn1/f1ap/f1ap.h"
+#include "srsran/asn1/f1ap/f1ap_cause_schema_bridge.h"
 #include "srsran/asn1/f1ap/f1ap_pdu_contents.h"
 #include "srsran/pcap/dlt_pcap.h"
 #include "srsran/support/test_utils.h"
@@ -350,3 +351,104 @@ TEST_F(asn1_f1ap_test, when_initial_ul_rrc_message_transfer_packing_correct_then
   ASSERT_EQ(tx_buffer.length(), sizeof(rx_msg));
   ASSERT_EQ(rx_pdu, tx_buffer);
 }
+
+#if defined(SRSRAN_USE_ZIG_PROTO)
+namespace {
+
+std::vector<uint8_t> f1ap_bytes(const srsran::byte_buffer& buf)
+{
+  return std::vector<uint8_t>(buf.begin(), buf.end());
+}
+
+void set_f1ap_cause(asn1::f1ap::cause_c& cause, uint32_t choice, uint32_t value)
+{
+  switch (choice) {
+    case 0:
+      cause.set_radio_network() = static_cast<asn1::f1ap::cause_radio_network_opts::options>(value);
+      break;
+    case 1:
+      cause.set_transport() = static_cast<asn1::f1ap::cause_transport_opts::options>(value);
+      break;
+    case 2:
+      cause.set_protocol() = static_cast<asn1::f1ap::cause_protocol_opts::options>(value);
+      break;
+    case 3:
+      cause.set_misc() = static_cast<asn1::f1ap::cause_misc_opts::options>(value);
+      break;
+    default:
+      FAIL() << "unsupported choice " << choice;
+  }
+}
+
+uint32_t f1ap_cause_value(const asn1::f1ap::cause_c& cause)
+{
+  switch (cause.type()) {
+    case asn1::f1ap::cause_c::types_opts::radio_network:
+      return static_cast<uint32_t>(cause.radio_network().value);
+    case asn1::f1ap::cause_c::types_opts::transport:
+      return static_cast<uint32_t>(cause.transport().value);
+    case asn1::f1ap::cause_c::types_opts::protocol:
+      return static_cast<uint32_t>(cause.protocol().value);
+    case asn1::f1ap::cause_c::types_opts::misc:
+      return static_cast<uint32_t>(cause.misc().value);
+    default:
+      return 0xffffffffU;
+  }
+}
+
+} // namespace
+
+TEST(asn1_f1ap_schema_codec_pilot_test, f1ap_cause_wrapper_uses_generated_zig_schema_codec)
+{
+  const std::vector<std::pair<uint32_t, uint32_t>> cases = {
+      {0, 0}, {0, 10}, {0, 11}, {0, 40}, {1, 0}, {1, 1}, {1, 3}, {2, 0}, {2, 6}, {3, 0}, {3, 4},
+  };
+  for (const auto& [choice, value] : cases) {
+    asn1::f1ap::cause_c cause;
+    set_f1ap_cause(cause, choice, value);
+    srsran::byte_buffer fallback_bytes;
+    {
+      asn1::bit_ref wref(fallback_bytes);
+      ASSERT_EQ(cause.pack(wref), asn1::SRSASN_SUCCESS);
+    }
+    srsran::byte_buffer schema_bytes;
+    const auto before_pack = asn1::f1ap::f1ap_cause_schema_backend_calls();
+    {
+      asn1::zig_codec_scope scope;
+      asn1::bit_ref          wref(schema_bytes);
+      ASSERT_EQ(cause.pack(wref), asn1::SRSASN_SUCCESS);
+    }
+    EXPECT_GT(asn1::f1ap::f1ap_cause_schema_backend_calls(), before_pack);
+    EXPECT_EQ(f1ap_bytes(schema_bytes), f1ap_bytes(fallback_bytes));
+
+    asn1::f1ap::cause_c decoded;
+    const auto before_unpack = asn1::f1ap::f1ap_cause_schema_backend_calls();
+    {
+      asn1::zig_codec_scope   scope;
+      srsran::byte_buffer_view view = schema_bytes;
+      asn1::cbit_ref           rref(view);
+      ASSERT_EQ(decoded.unpack(rref), asn1::SRSASN_SUCCESS);
+    }
+    EXPECT_GT(asn1::f1ap::f1ap_cause_schema_backend_calls(), before_unpack);
+    EXPECT_EQ(static_cast<uint32_t>(decoded.type()), choice);
+    EXPECT_EQ(f1ap_cause_value(decoded), value);
+  }
+}
+
+TEST(asn1_f1ap_schema_codec_pilot_test, f1ap_cause_wrapper_preserves_choice_extension_fallback)
+{
+  asn1::f1ap::cause_c cause;
+  cause.set_choice_ext();
+  srsran::byte_buffer fallback_bytes;
+  asn1::bit_ref        wref(fallback_bytes);
+  const auto           fallback_rc = cause.pack(wref);
+  srsran::byte_buffer  schema_bytes;
+  const auto before = asn1::f1ap::f1ap_cause_schema_backend_calls();
+  {
+    asn1::zig_codec_scope scope;
+    asn1::bit_ref         swref(schema_bytes);
+    EXPECT_EQ(cause.pack(swref), fallback_rc);
+  }
+  EXPECT_EQ(asn1::f1ap::f1ap_cause_schema_backend_calls(), before);
+}
+#endif

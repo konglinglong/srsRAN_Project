@@ -1,4 +1,4 @@
-# generated direct-build manifest: 65 combos, 1070 target-sources, 192 archives (P64 auto bridge=1, scoped-sources=30)
+# generated direct-build manifest: 65 combos, 1071 target-sources, 192 archives (P64 auto bridge=1, scoped-sources=30)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -14,9 +14,9 @@ COMBO 11 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_
 COMBO 12 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 13 -DASSERTS_ENABLED -DLIBUS_NO_SSL -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/external/uWebSockets/uSockets -O3 -DNDEBUG
 COMBO 14 -DASSERTS_ENABLED -DSRSRAN_ASN1_ZIG_BRIDGE -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_PROTO -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17 -fno-exceptions
-COMBO 15 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17 -Os -fno-exceptions
-COMBO 16 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17 -Os -fno-exceptions
-COMBO 17 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_ASN1_ZIG_BRIDGE -DSRSRAN_USE_ZIG_PROTO -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17 -Os -fno-exceptions
+COMBO 15 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17 -Os -fno-exceptions
+COMBO 16 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_ASN1_ZIG_BRIDGE -DSRSRAN_USE_ZIG_PROTO -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17 -Os -fno-exceptions
+COMBO 17 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17 -Os -fno-exceptions
 COMBO 18 -DASSERTS_ENABLED -DSRSRAN_ASN1_ZIG_BRIDGE -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_PROTO -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 19 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 20 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_PROTO -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/lib/cu_cp/cell_meas_manager -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -233,11 +233,11 @@ SRC lib/e1ap/cu_cp/libsrsran_e1ap_cu_cp.a lib/e1ap/cu_cp/procedures/e1ap_stop_pr
 SRC lib/e1ap/cu_cp/libsrsran_e1ap_cu_cp.a lib/e1ap/cu_cp/ue_context/e1ap_cu_cp_ue_context.cpp 28
 SRC lib/nrppa/libsrsran_nrppa.a lib/nrppa/nrppa_dummy_factory.cpp 40
 SRC lib/nrppa/libsrsran_nrppa.a lib/nrppa/nrppa_dummy_impl.cpp 40
-SRC lib/asn1/libngap_asn1.a lib/asn1/ngap/common.cpp 16
-SRC lib/asn1/libngap_asn1.a lib/asn1/ngap/ngap_ies.cpp 16
-SRC lib/asn1/libngap_asn1.a lib/asn1/ngap/ngap_pdu_contents.cpp 16
-SRC lib/asn1/libngap_asn1.a lib/asn1/ngap/ngap.cpp 16
-SRC lib/asn1/libngap_asn1.a zig/asn1/ngap_cause_schema_bridge.cpp 17
+SRC lib/asn1/libngap_asn1.a lib/asn1/ngap/common.cpp 15
+SRC lib/asn1/libngap_asn1.a lib/asn1/ngap/ngap_ies.cpp 15
+SRC lib/asn1/libngap_asn1.a lib/asn1/ngap/ngap_pdu_contents.cpp 15
+SRC lib/asn1/libngap_asn1.a lib/asn1/ngap/ngap.cpp 15
+SRC lib/asn1/libngap_asn1.a zig/asn1/ngap_cause_schema_bridge.cpp 16
 SRC lib/cu_cp/cell_meas_manager/libsrsran_cu_cp_cell_meas_manager.a lib/cu_cp/cell_meas_manager/cell_meas_manager_impl.cpp 20
 SRC lib/cu_cp/cell_meas_manager/libsrsran_cu_cp_cell_meas_manager.a lib/cu_cp/cell_meas_manager/cell_meas_manager_helpers.cpp 20
 SRC lib/cu_cp/mobility_manager/libsrsran_cu_cp_mobility_manager.a lib/cu_cp/mobility_manager/mobility_manager_impl.cpp 21
@@ -415,10 +415,10 @@ SRC lib/e1ap/cu_up/libsrsran_e1ap_cu_up.a lib/e1ap/cu_up/procedures/e1ap_cu_up_r
 SRC lib/e1ap/common/libsrsran_e1ap_common.a lib/e1ap/common/e1ap_asn1_packer.cpp 26
 SRC lib/e1ap/common/libsrsran_e1ap_common.a lib/e1ap/common/e1ap_common_messages.cpp 26
 SRC lib/e1ap/common/libsrsran_e1ap_common.a lib/e1ap/common/log_helpers.cpp 26
-SRC lib/asn1/libe1ap_asn1.a lib/asn1/e1ap/e1ap.cpp 16
-SRC lib/asn1/libe1ap_asn1.a lib/asn1/e1ap/e1ap_ies.cpp 16
-SRC lib/asn1/libe1ap_asn1.a lib/asn1/e1ap/e1ap_pdu_contents.cpp 16
-SRC lib/asn1/libe1ap_asn1.a zig/asn1/e1ap_cause_schema_bridge.cpp 17
+SRC lib/asn1/libe1ap_asn1.a lib/asn1/e1ap/e1ap.cpp 15
+SRC lib/asn1/libe1ap_asn1.a lib/asn1/e1ap/e1ap_ies.cpp 15
+SRC lib/asn1/libe1ap_asn1.a lib/asn1/e1ap/e1ap_pdu_contents.cpp 15
+SRC lib/asn1/libe1ap_asn1.a zig/asn1/e1ap_cause_schema_bridge.cpp 16
 SRC lib/pdcp/libsrsran_pdcp.a lib/pdcp/pdcp_factory.cpp 36
 SRC lib/pdcp/libsrsran_pdcp.a lib/pdcp/pdcp_entity_tx.cpp 36
 SRC lib/pdcp/libsrsran_pdcp.a lib/pdcp/pdcp_entity_rx.cpp 36
@@ -648,11 +648,11 @@ SRC lib/e2/libsrsran_e2.a lib/e2/e2sm/e2sm_kpm/e2sm_kpm_report_service_impl.cpp 
 SRC lib/e2/libsrsran_e2.a lib/e2/e2sm/e2sm_kpm/e2sm_kpm_du_meas_provider_impl.cpp 30
 SRC lib/e2/libsrsran_e2.a lib/e2/e2sm/e2sm_kpm/e2sm_kpm_cu_meas_provider_impl.cpp 30
 SRC lib/e2/libsrsran_e2.a lib/e2/gateways/e2_network_client_factory.cpp 30
-SRC lib/asn1/libe2ap_asn1.a lib/asn1/e2ap/e2ap.cpp 15
-SRC lib/asn1/libe2ap_asn1.a lib/asn1/e2sm/e2sm_common_ies.cpp 15
-SRC lib/asn1/libe2ap_asn1.a lib/asn1/e2sm/e2sm_kpm_ies.cpp 15
-SRC lib/asn1/libe2ap_asn1.a lib/asn1/e2sm/e2sm_rc_ies.cpp 15
-SRC lib/asn1/libe2ap_asn1.a lib/asn1/e2sm/e2sm_ccc.cpp 15
+SRC lib/asn1/libe2ap_asn1.a lib/asn1/e2ap/e2ap.cpp 17
+SRC lib/asn1/libe2ap_asn1.a lib/asn1/e2sm/e2sm_common_ies.cpp 17
+SRC lib/asn1/libe2ap_asn1.a lib/asn1/e2sm/e2sm_kpm_ies.cpp 17
+SRC lib/asn1/libe2ap_asn1.a lib/asn1/e2sm/e2sm_rc_ies.cpp 17
+SRC lib/asn1/libe2ap_asn1.a lib/asn1/e2sm/e2sm_ccc.cpp 17
 SRC lib/du/du_high/libsrsran_du_high.a lib/du/du_high/du_high_impl.cpp 25
 SRC lib/du/du_high/libsrsran_du_high.a lib/du/du_high/du_high_factory.cpp 25
 SRC lib/du/du_high/libsrsran_du_high.a lib/du/du_high/du_high_clock_controller_factory.cpp 25
@@ -780,6 +780,7 @@ SRC lib/asn1/libf1ap_asn1.a lib/asn1/f1ap/f1ap_pdu_items.cpp 15
 SRC lib/asn1/libf1ap_asn1.a lib/asn1/f1ap/f1ap_pdu_contents_ue.cpp 15
 SRC lib/asn1/libf1ap_asn1.a lib/asn1/f1ap/f1ap_pdu_contents.cpp 15
 SRC lib/asn1/libf1ap_asn1.a lib/asn1/f1ap/f1ap.cpp 15
+SRC lib/asn1/libf1ap_asn1.a zig/asn1/f1ap_cause_schema_bridge.cpp 16
 SRC lib/fapi_adaptor/mac/libsrsran_mac_fapi_fastpath_adaptor.a lib/fapi_adaptor/mac/mac_fapi_fastpath_adaptor_factory_impl.cpp 11
 SRC lib/fapi_adaptor/mac/libsrsran_mac_fapi_fastpath_adaptor.a lib/fapi_adaptor/mac/mac_fapi_fastpath_adaptor_impl.cpp 11
 SRC lib/fapi_adaptor/mac/libsrsran_mac_fapi_fastpath_adaptor.a lib/fapi_adaptor/mac/mac_fapi_sector_fastpath_adaptor_impl.cpp 11
@@ -928,30 +929,30 @@ SRC lib/scheduler/logging/libscheduler_logger.a lib/scheduler/logging/scheduler_
 SRC lib/scheduler/logging/libscheduler_logger.a lib/scheduler/logging/scheduler_event_logger.cpp 25
 SRC lib/mac/libmac_configuration_helpers.a lib/mac/config/mac_cell_group_config_factory.cpp 6
 SRC lib/mac/libmac_configuration_helpers.a lib/mac/config/mac_config_helpers.cpp 6
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/common.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/serving_cell.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/ue_cap.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/bwp_cfg.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/sys_info.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/radio_bearer_cfg.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/dl_ccch_msg_ies.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/dl_dcch_msg_ies.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/ul_ccch_msg_ies.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/ul_dcch_msg_ies.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/pcch_msg_ies.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/dl_dcch_msg.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/ul_dcch_msg.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/nr_ue_variables.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/pc5_rrc_definitions.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/nr_sidelink_preconf.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/cell_group_config.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/bcch_bch_msg.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/bcch_dl_sch_msg.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/pcch_msg.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/ul_ccch_msg.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/ul_ccch1_msg.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/dl_ccch_msg.cpp 15
-SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/rrc_nr.cpp 15
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/common.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/serving_cell.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/ue_cap.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/bwp_cfg.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/sys_info.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/radio_bearer_cfg.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/dl_ccch_msg_ies.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/dl_dcch_msg_ies.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/ul_ccch_msg_ies.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/ul_dcch_msg_ies.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/pcch_msg_ies.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/dl_dcch_msg.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/ul_dcch_msg.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/nr_ue_variables.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/pc5_rrc_definitions.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/nr_sidelink_preconf.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/cell_group_config.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/bcch_bch_msg.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/bcch_dl_sch_msg.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/pcch_msg.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/ul_ccch_msg.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/ul_ccch1_msg.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/dl_ccch_msg.cpp 17
+SRC lib/asn1/rrc_nr/librrc_nr_asn1.a lib/asn1/rrc_nr/rrc_nr.cpp 17
 SRC lib/asn1/libasn1_utils.a lib/asn1/asn1_utils.cpp 14
 SRC lib/asn1/libasn1_utils.a zig/asn1/asn1_codec_bridge.cpp 14
 SRC lib/support/libsrsran_support.a lib/support/executors/metrics/executor_metrics_backend.cpp 62
