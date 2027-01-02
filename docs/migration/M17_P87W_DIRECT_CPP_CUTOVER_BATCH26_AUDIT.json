@@ -23,8 +23,8 @@
       "lib/srsvec/circ_shift.cpp",
       "lib/srsvec/mean.cpp"
     ],
-    "target_sources": 937,
-    "unique_direct_cpp_objects": 930
+    "target_sources": 930,
+    "unique_direct_cpp_objects": 923
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -85,16 +85,16 @@
       "sha256": "17d0050c3f7f17c56ba82648e2a35348daa4cbe891ae9ec66ac75317f7cab9f1"
     },
     "lib/srsvec/CMakeLists.txt": {
-      "lines": 52,
-      "sha256": "e56c51851450af8e62c3b799fa29bec6158aeabed1da2941856f2516c2c8cc8c"
+      "lines": 50,
+      "sha256": "22b54e45c43ac554c3c998c170258dd24a194259f0d1d18407ead6a21411fdc1"
     },
     "lib/support/CMakeLists.txt": {
       "lines": 79,
       "sha256": "f1b73124ac61b3c71621291cffec10e94adbd3949f52e83caa0530365cd71297"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1180,
-      "sha256": "0fce6496366584feffd14ba63f83a89c585c669aa62dc1aee2646674d15e6398"
+      "lines": 1173,
+      "sha256": "98289973d7d423186ee482daa392bbd3ec39a209ddbf645070979fec5f75a94d"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

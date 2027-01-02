@@ -1,0 +1,112 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_7_to_923": true,
+    "fapi_translators_bufferer_srs_pusch_and_srsvec_inline_in_headers": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87aa_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 175,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/fapi/message_buffering/message_bufferer_decorator_impl.cpp",
+      "lib/fapi_adaptor/phy/p7/phy_to_fapi_time_event_fastpath_translator.cpp",
+      "lib/fapi_adaptor/phy/p7/phy_to_fapi_error_event_fastpath_translator.cpp",
+      "lib/phy/upper/signal_processors/srs/srs_validator_generic_impl.cpp",
+      "lib/ran/pusch/pusch_antenna_port_mapping.cpp",
+      "lib/srsvec/copy.cpp",
+      "lib/srsvec/division.cpp"
+    ],
+    "target_sources": 930,
+    "unique_direct_cpp_objects": 923
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "9ed0bb7a27325189f7ff20cd42114468ea51e92dd142bfdc5b5c4b661198570d",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 60.9 Mbps; crc=OK 13372 / KO 0"
+  },
+  "files": {
+    "include/srsran/ran/pusch/pusch_antenna_ports_mapping.h": {
+      "lines": 86,
+      "sha256": "60b5abb9ba55cd25066a7f0a528127630d970cf953be028d2fe842dbcb493544"
+    },
+    "include/srsran/srsvec/copy.h": {
+      "lines": 81,
+      "sha256": "268a499cdbec958d5372a9848b3d3a42d8c7168ec6b2300aba0777647c39e020"
+    },
+    "include/srsran/srsvec/division.h": {
+      "lines": 80,
+      "sha256": "21c242d4ff0bdb2117a8f120383d40538b2f7a62f3738364c06a76d72dcebc36"
+    },
+    "include/srsran/srsvec/fill.h": {
+      "lines": 77,
+      "sha256": "4631b178832472503d844566620748839ea7b70e257aab5fc05e11d287383e38"
+    },
+    "include/srsran/srsvec/zero.h": {
+      "lines": 70,
+      "sha256": "f160a14644ea1d9f036c9628d0daa5d7b84201b4c1b611ce156a7730e5368354"
+    },
+    "lib/fapi/message_buffering/CMakeLists.txt": {
+      "lines": 26,
+      "sha256": "ae0ed280edf0c9adce09410212ec23d74dd30cee75941f194bf8d0683b3e6537"
+    },
+    "lib/fapi/message_buffering/message_bufferer_decorator_impl.h": {
+      "lines": 118,
+      "sha256": "c477cd622c288b1f4b12a44e72e17e059a31fe93528957f973ac659259baaf53"
+    },
+    "lib/fapi_adaptor/phy/p7/CMakeLists.txt": {
+      "lines": 33,
+      "sha256": "ee2be7027e2291fabbdc2cad678165c34e52deda8e5121be7430ba2aa0809c9b"
+    },
+    "lib/fapi_adaptor/phy/p7/phy_to_fapi_error_event_fastpath_translator.h": {
+      "lines": 92,
+      "sha256": "0c25695258a1ca09d3871016b79f52789db502b97ed9b31ee8be457210d09dd4"
+    },
+    "lib/fapi_adaptor/phy/p7/phy_to_fapi_time_event_fastpath_translator.h": {
+      "lines": 96,
+      "sha256": "fb27599a059a0390814a0977a2b759a6d0581dc3b19109b1fb946b50e1c15e84"
+    },
+    "lib/phy/upper/signal_processors/CMakeLists.txt": {
+      "lines": 97,
+      "sha256": "003a5e561916a7e5da11ed5548b7698e55d72315dea2174157458f0a75507ccf"
+    },
+    "lib/phy/upper/signal_processors/srs/srs_validator_generic_impl.h": {
+      "lines": 77,
+      "sha256": "dbd9d1b1c90bf31219b1e94435778f4e26859994d7cd8e1ac9f5cf7ac1d21e39"
+    },
+    "lib/ran/CMakeLists.txt": {
+      "lines": 71,
+      "sha256": "8a1af95604908748ec0afd0d6c7bc8a82851dc6257f6d2873df8446b2bdf421f"
+    },
+    "lib/srsvec/CMakeLists.txt": {
+      "lines": 50,
+      "sha256": "22b54e45c43ac554c3c998c170258dd24a194259f0d1d18407ead6a21411fdc1"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1173,
+      "sha256": "98289973d7d423186ee482daa392bbd3ec39a209ddbf645070979fec5f75a94d"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AA",
+  "schema_version": 1,
+  "scope": "M17 P87AA direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

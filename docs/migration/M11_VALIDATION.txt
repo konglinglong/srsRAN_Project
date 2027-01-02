@@ -2537,3 +2537,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 d6c2cc59834de17e255cbb5882b2df5a9e97a3c4a4d6c0a0008ead05f8006ecb
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 55.7 Mbps; crc=OK 12626 crc=KO 0
+
+200. Slice ea946b7 (M17 P87AA Direct C++ Cutover 第三十批：FAPI Bufferer/Translator、SRS Validator、PUSCH Mapping 与 SRSVec Helpers 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch30_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 9ed0bb7a27325189f7ff20cd42114468ea51e92dd142bfdc5b5c4b661198570d
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 60.9 Mbps; crc=OK 13372 crc=KO 0

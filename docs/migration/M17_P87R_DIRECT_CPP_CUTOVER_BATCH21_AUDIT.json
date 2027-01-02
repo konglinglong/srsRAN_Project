@@ -23,8 +23,8 @@
       "lib/fapi/loggers/logging_error_notifier_decorator.cpp",
       "lib/fapi/loggers/logging_slot_time_notifier_decorator.cpp"
     ],
-    "target_sources": 937,
-    "unique_direct_cpp_objects": 930
+    "target_sources": 930,
+    "unique_direct_cpp_objects": 923
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -89,8 +89,8 @@
       "sha256": "969df03d8618a198f273ad8350f1026709612eb8aa8dadf75c630d48bb2625bb"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1180,
-      "sha256": "0fce6496366584feffd14ba63f83a89c585c669aa62dc1aee2646674d15e6398"
+      "lines": 1173,
+      "sha256": "98289973d7d423186ee482daa392bbd3ec39a209ddbf645070979fec5f75a94d"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
