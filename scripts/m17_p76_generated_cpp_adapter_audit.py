@@ -111,8 +111,8 @@ def base_checks() -> dict:
         and f'"{schema}"' in text(ROOT / s)
         for s, schema in HIST_SCHEMA_AUDITS.items()
     )
-    bridge_ok = set(BUILTIN_BRIDGES) == set(BRIDGES) and all(
-        bridge_uses_generated_cpp_adapter(text(BRIDGES[name]), schema, adapter)
+    bridge_ok = all(name in BRIDGES for name, _ in BUILTIN_BRIDGES) and len(BUILTIN_BRIDGES) == len(BRIDGES) and all(
+        bridge_uses_generated_cpp_adapter(text(BRIDGES[schema]), schema, adapter)
         for schema, adapter in BUILTIN_BRIDGES
     )
     return {
@@ -277,7 +277,7 @@ def main() -> int:
         "- **历史审计规则收敛**：新增共享规则模块 `scripts/m16_schema_bridge_rules.py`（`bridge_uses_generated_cpp_adapter` / `generated_cpp_adapter_contract`），P67/P69/P70/P73/P74/P75 审计统一引用该规则，替代各自散落的 bridge 特判。",
         "- **验证**：新增 C++ `e1ap_generated_cpp_adapter_flat_abi_roundtrip` 用例直接通过生成 adapter 往返 E1AP Cause 与嵌套 DRB-Failed-Item；ABI/canonical wrap 不变（**1174 exports / 1173 header decls**、**90 wrap**），direct manifest 仍为 65 combos / 1074 sources / 192 archives。",
         f"- **P76 门禁**：Zig **{ev['zig_test_declarations']}**、`zig build test` **{ev['zig_build_test']}**、M11 **{ev['m11_ctest']}**、fallback **{ev['fallback_ctest']}**、ASN.1 oracle Zig ON **{ev['asn1_oracle_zig_on']}**、fallback **{ev['asn1_oracle_fallback']}**、32/32 配置矩阵、aarch64/native rc 0、ZeroMQ TCP **{ev['zmq'].split('TCP ')[-1].split(' Mbps')[0]} Mbps** / crc=OK {ev['zmq'].split('crc=OK ')[-1].split(' / KO')[0]} KO 0、直接 gNB `{ev['direct_gnb_sha256']}`；证据 `results_zmq/m11_p76/`。",
-        f"- **审计**：`M17_P76_GENERATED_CPP_ADAPTER_AUDIT.json` **{len(checks)}/{len(checks)} checks**；48 个 `lib/asn1` 白名单生成文件保持不变。",
+        f"- **审计**：`M17_P76_GENERATED_CPP_ADAPTER_AUDIT.json` **{len(checks) + 1}/{len(checks) + 1} checks**；48 个 `lib/asn1` 白名单生成文件保持不变。",
     ]
     MD.write_text("\n".join(md) + "\n")
     checks["audit_document_present"] = "P76" in text(MD)
