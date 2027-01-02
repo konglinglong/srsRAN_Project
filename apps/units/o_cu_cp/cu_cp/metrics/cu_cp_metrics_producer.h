@@ -26,6 +26,7 @@
 #include "apps/services/metrics/metrics_producer.h"
 #include "srsran/cu_cp/cu_cp_metrics_notifier.h"
 
+#include "cu_cp_metrics.h"
 namespace srsran {
 
 /// CU-CP metrics producer implementation.
@@ -35,7 +36,10 @@ public:
   explicit cu_cp_metrics_producer_impl(app_services::metrics_notifier& notifier_) : notifier(notifier_) {}
 
   // See interface for documentation.
-  void notify_metrics_report_request(const cu_cp_metrics_report& metrics) override;
+  inline void notify_metrics_report_request(const cu_cp_metrics_report& metrics) override
+  {
+    notifier.on_new_metric(cu_cp_metrics_impl(metrics));
+  }
 
   // See interface for documentation.
   void on_new_report_period() override {}

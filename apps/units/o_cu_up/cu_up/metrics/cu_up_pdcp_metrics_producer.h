@@ -26,6 +26,7 @@
 #include "apps/services/metrics/metrics_producer.h"
 #include "srsran/pdcp/pdcp_metrics.h"
 
+#include "cu_up_pdcp_metrics.h"
 namespace srsran {
 
 /// CU-UP PDCP metrics producer implementation.
@@ -35,7 +36,10 @@ public:
   explicit cu_up_pdcp_metrics_producer_impl(app_services::metrics_notifier& notifier_) : notifier(notifier_) {}
 
   // See interface for documentation.
-  void report_metrics(const pdcp_metrics_container& metrics) override;
+  inline void report_metrics(const pdcp_metrics_container& metrics) override
+  {
+    notifier.on_new_metric(cu_up_pdcp_metrics_impl(metrics));
+  }
 
   // See interface for documentation.
   void on_new_report_period() override {}

@@ -26,6 +26,7 @@
 #include "apps/services/metrics/metrics_producer.h"
 #include "srsran/rlc/rlc_metrics.h"
 
+#include "du_high_rlc_metrics.h"
 namespace srsran {
 
 /// RLC metrics producer implementation.
@@ -35,7 +36,10 @@ public:
   explicit rlc_metrics_producer_impl(app_services::metrics_notifier& notifier_) : notifier(notifier_) {}
 
   // See interface for documentation.
-  void report_metrics(const rlc_metrics& metrics) override;
+  inline void report_metrics(const rlc_metrics& metrics) override
+  {
+    notifier.on_new_metric(rlc_metrics_impl(metrics));
+  }
 
   // See interface for documentation.
   void on_new_report_period() override {}

@@ -26,6 +26,7 @@
 #include "apps/services/metrics/metrics_producer.h"
 #include "srsran/du/du_high/du_metrics_notifier.h"
 
+#include "du_metrics.h"
 namespace srsran {
 
 /// DU metrics producer implementation.
@@ -35,7 +36,10 @@ public:
   explicit du_metrics_producer_impl(app_services::metrics_notifier& notifier_) : notifier(notifier_) {}
 
   // See interface for documentation.
-  void on_new_metric_report(const srs_du::du_metrics_report& metrics) override;
+  inline void on_new_metric_report(const srs_du::du_metrics_report& metrics) override
+  {
+    notifier.on_new_metric(du_metrics_impl(metrics));
+  }
 
   // See interface for documentation.
   void on_new_report_period() override {}

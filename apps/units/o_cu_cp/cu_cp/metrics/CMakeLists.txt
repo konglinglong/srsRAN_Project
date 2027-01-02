@@ -21,7 +21,6 @@
 add_subdirectory(consumers)
 
 set(SOURCES
-        cu_cp_metrics_producer.cpp
         cu_cp_metrics_consumers.cpp)
 
 add_library(srsran_cu_cp_unit_metrics_helpers STATIC ${SOURCES})

@@ -19,7 +19,6 @@
 #
 
 set(SOURCES
-        cu_up_pdcp_metrics_producer.cpp
         cu_up_pdcp_metrics_consumers.cpp)
 
 add_library(srsran_cu_up_unit_metrics_helpers STATIC ${SOURCES})
