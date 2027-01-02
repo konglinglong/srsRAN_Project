@@ -738,3 +738,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.142 M17 P87AP Direct C++ Cutover 第四十五批：DU-Low Impl、Positioning Handler、PUSCH Codeblock Decoder、PDCCH Type0、DMRS Mask 与 Scheduler PRB 内联化（`5f0b9d4d`）
 
 - DU-low impl + positioning handler + PUSCH codeblock decoder + PDCCH type0 + DMRS mask + scheduler PRB 6 C++ objects 退役，manifest 838 sources/168 archives/832 objects；9/9 audit；`M17_P87AP_DIRECT_CPP_CUTOVER_BATCH45_AUDIT.json` 9 checks。
+
+### 4.143 M17 P87AQ Direct C++ Cutover 第四十六批：O-CU-CP/MAC Impl、Lower PHY Sector、Channel Precoder、Positioning Factory 与 F1AP Metrics 内联化（`637b6dd5`）
+
+- O-CU-CP/MAC impls + lower PHY sector + channel precoder + positioning factory + F1AP metrics 6 C++ objects 退役，manifest 832 sources/168 archives/826 objects；9/9 audit；`M17_P87AQ_DIRECT_CPP_CUTOVER_BATCH46_AUDIT.json` 9 checks。

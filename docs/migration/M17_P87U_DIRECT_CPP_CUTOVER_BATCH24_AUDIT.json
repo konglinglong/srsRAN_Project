@@ -24,8 +24,8 @@
       "apps/units/flexible_o_du/o_du_high/e2/o_du_high_e2_config_cli11_schema.cpp",
       "apps/units/o_cu_up/e2/o_cu_up_e2_config_cli11_schema.cpp"
     ],
-    "target_sources": 838,
-    "unique_direct_cpp_objects": 832
+    "target_sources": 832,
+    "unique_direct_cpp_objects": 826
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -102,8 +102,8 @@
       "sha256": "05a255ff9008ecab1dc4c3cf312823ecdbd3f154562c46affa97a5225880178f"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1074,
-      "sha256": "e70f0628aa0d6ce325e40885e7bb6594e1eeea98d063ca258ccedbc064de6e3a"
+      "lines": 1068,
+      "sha256": "aadc668cbfe658c0dab7d22774c9155790b9085f5153c869fb54bb646f115dde"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

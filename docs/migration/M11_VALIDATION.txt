@@ -2665,3 +2665,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 a8bddb19f0cb01bcd10eecee236fdd58fff418f55d52172a1b83c0a44f22f859
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 59.7 Mbps; crc=OK 13211 crc=KO 0
+
+216. Slice 637b6dd5 (M17 P87AQ Direct C++ Cutover 第四十六批：O-CU-CP/MAC Impl、Lower PHY Sector、Channel Precoder、Positioning Factory 与 F1AP Metrics 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch46_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 07401aebe6fe622599396f54fd2f9b56cbb4fd1243a77ab33f984ea5c5aad57d
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 61.5 Mbps; crc=OK 13431 crc=KO 0

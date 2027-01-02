@@ -22,8 +22,8 @@
       "lib/ngap/procedures/ngap_handover_resource_allocation_procedure.cpp",
       "lib/fapi/loggers/logging_slot_data_notifier_decorator.cpp"
     ],
-    "target_sources": 838,
-    "unique_direct_cpp_objects": 832
+    "target_sources": 832,
+    "unique_direct_cpp_objects": 826
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -45,15 +45,15 @@
     },
     "lib/cu_cp/CMakeLists.txt": {
       "lines": 82,
-      "sha256": "35ae9cf75c16d90920c1188bb0048b38ebef2699b234a110dbd127f072c77a3e"
+      "sha256": "4613aaf0a4b30592af2149949fa28e799e94d41569b7579a0a8fc2eeb15f35bf"
     },
     "lib/cu_cp/task_schedulers/ngap_task_scheduler.h": {
       "lines": 73,
       "sha256": "4829bcb1f764c2cdba3577f2b39c0d411b32ec14eaed998211918d82f832d31e"
     },
     "lib/f1ap/du/CMakeLists.txt": {
-      "lines": 36,
-      "sha256": "8ce70299781e5b403aaf7f0117c9c48a832cadb0e186a730519ab9332bc5d435"
+      "lines": 35,
+      "sha256": "0734f5ae6a7c7743ccd94932e126f3a1a705f5013403c2e9e41d55d1854664a4"
     },
     "lib/f1ap/du/ue_context/ue_bearer_manager.h": {
       "lines": 111,
@@ -84,8 +84,8 @@
       "sha256": "190dcee942b72b934dba167f7079dd57f24407791bde0f82a489e23d2b732a3a"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1074,
-      "sha256": "e70f0628aa0d6ce325e40885e7bb6594e1eeea98d063ca258ccedbc064de6e3a"
+      "lines": 1068,
+      "sha256": "aadc668cbfe658c0dab7d22774c9155790b9085f5153c869fb54bb646f115dde"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

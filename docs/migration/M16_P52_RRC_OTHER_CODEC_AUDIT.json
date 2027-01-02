@@ -36,7 +36,7 @@
   "files": {
     "lib/cu_cp/CMakeLists.txt": {
       "lines": 82,
-      "sha256": "35ae9cf75c16d90920c1188bb0048b38ebef2699b234a110dbd127f072c77a3e"
+      "sha256": "4613aaf0a4b30592af2149949fa28e799e94d41569b7579a0a8fc2eeb15f35bf"
     },
     "lib/cu_cp/routines/mobility/handover_reconfiguration_routine.cpp": {
       "lines": 159,
@@ -83,8 +83,8 @@
       "sha256": "598eca7701862da3589d478511ba177ece1c9cd40dec98cc3dabf2c2a900a1eb"
     },
     "lib/mac/CMakeLists.txt": {
-      "lines": 64,
-      "sha256": "58a9611feaf72e49ce6f385ae1582ad5b6a1aee76d44623ec1a5ab517840229c"
+      "lines": 63,
+      "sha256": "c8f10d82ce3f807de9496d25b7762f50c4a71b94a3f886c69d1c31014a32804c"
     },
     "lib/mac/mac_dl/paging_pdu_assembler.cpp": {
       "lines": 121,

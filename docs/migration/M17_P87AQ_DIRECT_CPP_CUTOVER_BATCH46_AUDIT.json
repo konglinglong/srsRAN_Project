@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_826": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "ocucp_mac_impls_lower_phy_sector_precoder_positioning_and_f1ap_metrics_inline_in_headers": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87aq_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 168,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/cu_cp/o_cu_cp_impl.cpp",
+      "lib/mac/mac_impl.cpp",
+      "lib/ru/sdr/lower_phy/lower_phy_sector.cpp",
+      "lib/phy/generic_functions/precoding/channel_precoder_impl.cpp",
+      "lib/du/du_high/du_manager/du_positioning_handler_factory.cpp",
+      "lib/f1ap/du/f1ap_du_metrics_collector_impl.cpp"
+    ],
+    "target_sources": 832,
+    "unique_direct_cpp_objects": 826
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "07401aebe6fe622599396f54fd2f9b56cbb4fd1243a77ab33f984ea5c5aad57d",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 61.5 Mbps; crc=OK 13431 / KO 0"
+  },
+  "files": {
+    "lib/cu_cp/CMakeLists.txt": {
+      "lines": 82,
+      "sha256": "4613aaf0a4b30592af2149949fa28e799e94d41569b7579a0a8fc2eeb15f35bf"
+    },
+    "lib/cu_cp/o_cu_cp_impl.h": {
+      "lines": 89,
+      "sha256": "217f443e98e63cb069110fb5e4ce6ff56afbe4ad9110dffcbf6cbdc8b6f34556"
+    },
+    "lib/du/du_high/du_manager/CMakeLists.txt": {
+      "lines": 40,
+      "sha256": "ecc9fa3bb19e63a738c663d41596ab8a98879185940f463a8fe7b99806b3e0cd"
+    },
+    "lib/du/du_high/du_manager/du_positioning_handler_factory.h": {
+      "lines": 79,
+      "sha256": "038eb6110a1e401aee31121cb00f842ea62407e6934ba11f4e201c0218eb0742"
+    },
+    "lib/f1ap/du/CMakeLists.txt": {
+      "lines": 35,
+      "sha256": "0734f5ae6a7c7743ccd94932e126f3a1a705f5013403c2e9e41d55d1854664a4"
+    },
+    "lib/f1ap/du/f1ap_du_metrics_collector_impl.h": {
+      "lines": 106,
+      "sha256": "6be00cf7fe96c5b2a86aee689615553c2d11a612a08ec8a29b6e5ce284d4d93e"
+    },
+    "lib/mac/CMakeLists.txt": {
+      "lines": 63,
+      "sha256": "c8f10d82ce3f807de9496d25b7762f50c4a71b94a3f886c69d1c31014a32804c"
+    },
+    "lib/mac/mac_impl.h": {
+      "lines": 120,
+      "sha256": "fdf0c5c48202a44277a21ad6835c186d9e4475b3b6e4baf9d2ab6dc172cf3c2d"
+    },
+    "lib/phy/generic_functions/precoding/CMakeLists.txt": {
+      "lines": 34,
+      "sha256": "6f558aa430696137ab928145889e0c19a2552ae2774aa7229415fbd741571837"
+    },
+    "lib/phy/generic_functions/precoding/channel_precoder_impl.h": {
+      "lines": 97,
+      "sha256": "a387e16feb41dec22b74a4599b630ef1421240fb84a7bc5272e7cd0adf7046d2"
+    },
+    "lib/ru/sdr/CMakeLists.txt": {
+      "lines": 28,
+      "sha256": "3e1eb4f419ae38b2f90026071f3445682b33528578c7ec837dceedb73e3b008c"
+    },
+    "lib/ru/sdr/lower_phy/lower_phy_sector.h": {
+      "lines": 104,
+      "sha256": "c7783433334a6cbbc064ebceaec6264a83819171cbf2e1eb9206b80582fa217a"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1068,
+      "sha256": "aadc668cbfe658c0dab7d22774c9155790b9085f5153c869fb54bb646f115dde"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AQ",
+  "schema_version": 1,
+  "scope": "M17 P87AQ direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}
