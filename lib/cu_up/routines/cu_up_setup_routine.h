@@ -25,6 +25,12 @@
 #include "srsran/cu_up/cu_up_config.h"
 #include "srsran/e1ap/common/e1_setup_messages.h"
 #include "srsran/support/async/async_task.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
+#include "srsran/srslog/srslog.h"
+#include "srsran/support/error_handling.h"
+#include <utility>
 
 namespace srsran {
 namespace srs_cu_up {
@@ -35,15 +41,66 @@ public:
   cu_up_setup_routine(gnb_cu_up_id_t           cu_up_id_,
                       std::string              cu_up_name_,
                       std::string              plmn_,
-                      e1ap_connection_manager& e1ap_conn_mng_);
+                      e1ap_connection_manager& e1ap_conn_mng_) :
+    cu_up_id(cu_up_id_),
+    cu_up_name(std::move(cu_up_name_)),
+    plmn(std::move(plmn_)),
+    e1ap_conn_mng(e1ap_conn_mng_),
+    logger(srslog::fetch_basic_logger("CU-UP"))
+  {
+  }
 
-  void operator()(coro_context<async_task<bool>>& ctx);
+  void operator()(coro_context<async_task<bool>>& ctx)
+  {
+    CORO_BEGIN(ctx);
+
+    logger.debug("cu-up={}: \"{}\" initialized.", cu_up_id, name());
+
+    if (not e1ap_conn_mng.connect_to_cu_cp()) {
+      CORO_EARLY_RETURN(false);
+    }
+
+    CORO_AWAIT_VALUE(response_msg, start_cu_up_e1_setup_request());
+
+    handle_cu_up_e1_setup_response(response_msg);
+
+    CORO_RETURN(true);
+  }
 
   static const char* name() { return "CU-UP setup routine"; }
 
 private:
-  async_task<cu_up_e1_setup_response> start_cu_up_e1_setup_request();
-  void                                handle_cu_up_e1_setup_response(const cu_up_e1_setup_response& resp);
+  async_task<cu_up_e1_setup_response> start_cu_up_e1_setup_request()
+  {
+    cu_up_e1_setup_request request_msg = {};
+
+    request_msg.gnb_cu_up_id   = gnb_cu_up_id_to_uint(cu_up_id);
+    request_msg.gnb_cu_up_name = cu_up_name;
+
+    request_msg.cn_support = cu_up_cn_support_t::c_5gc;
+
+    supported_plmns_item_t plmn_item;
+
+    plmn_item.plmn_id = plmn;
+
+    request_msg.supported_plmns.push_back(plmn_item);
+
+    return e1ap_conn_mng.handle_cu_up_e1_setup_request(request_msg);
+  }
+  void handle_cu_up_e1_setup_response(const cu_up_e1_setup_response& resp)
+  {
+    if (
+#ifdef SRSRAN_USE_ZIG_UP
+        srsran_up_zig_cu_up_setup_result_action(resp.success ? 1 : 0) == 0
+#else
+        not resp.success
+#endif
+    ) {
+      report_fatal_error("CU-UP E1 Setup failed");
+    }
+
+    logger.debug("cu-up={}: \"{}\" finalized.", cu_up_id, name());
+  }
 
   gnb_cu_up_id_t           cu_up_id;
   std::string              cu_up_name;

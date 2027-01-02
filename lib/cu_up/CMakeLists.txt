@@ -24,7 +24,6 @@ set(SOURCES
         cu_up_manager_impl.cpp
         ue_manager.cpp
         pdu_session_manager_impl.cpp
-        routines/cu_up_setup_routine.cpp
         routines/cu_up_bearer_context_modification_routine.cpp
         routines/cu_up_test_mode_routines.cpp
 )

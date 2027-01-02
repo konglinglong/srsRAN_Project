@@ -27,6 +27,14 @@
 #include "srsran/asn1/asn1_utils.h"
 #include "srsran/cu_cp/cu_cp_types.h"
 #include "srsran/srslog/srslog.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
+#include "srsran/asn1/rrc_nr/dl_ccch_msg.h"
+#include "srsran/asn1/rrc_nr/dl_dcch_msg.h"
+#include "srsran/asn1/rrc_nr/ul_ccch_msg.h"
+#include "srsran/asn1/rrc_nr/ul_dcch_msg.h"
+#include <vector>
 
 namespace srsran {
 namespace srs_cu_cp {
@@ -48,12 +56,34 @@ byte_buffer pack_into_pdu(const T& msg, const char* context_name = nullptr)
 typedef enum { Rx = 0, Tx } direction_t;
 
 template <class T>
-void log_rrc_message(rrc_ue_logger&    logger,
-                     const direction_t dir,
-                     byte_buffer_view  pdu,
-                     const T&          msg,
-                     srb_id_t          srb_id,
-                     const char*       msg_type);
+inline void log_rrc_message(rrc_ue_logger&    logger,
+                            const direction_t dir,
+                            byte_buffer_view  pdu,
+                            const T&          msg,
+                            srb_id_t          srb_id,
+                            const char*       msg_type)
+{
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_proto_debug_enabled(logger.get_basic_logger().debug.enabled() ? 1 : 0) != 0) {
+#else
+  if (logger.get_basic_logger().debug.enabled()) {
+#endif
+    asn1::json_writer js;
+    msg.to_json(js);
+    logger.log_debug(pdu.begin(),
+                     pdu.end(),
+                     "{} {} {} {} ({} B)",
+                     (dir == Rx) ? "Rx" : "Tx",
+                     srb_id,
+                     msg_type,
+                     msg.msg.c1().type().to_string(),
+                     pdu.length());
+    logger.log_debug("Containerized {}: {}", msg.msg.c1().type().to_string(), js.to_string());
+  } else if (logger.get_basic_logger().info.enabled()) {
+    std::vector<uint8_t> bytes{pdu.begin(), pdu.end()};
+    logger.log_info(pdu.begin(), pdu.end(), "{} {}", msg_type, msg.msg.c1().type().to_string());
+  }
+}
 
 } // namespace srs_cu_cp
 } // namespace srsran
