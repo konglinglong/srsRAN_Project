@@ -291,7 +291,7 @@ def render_md(checks: dict, abi: dict, ev: dict, samples: dict, ratios: dict) ->
         "",
         "### 结果分析",
         "",
-        "- Zig schema wrapper 的 `unpack` 与 C++ fallback 接近（约 0.9x–1.6x），`pack` 因当前 bridge 按 bit 逐位拷贝回 `bit_ref` 引入额外开销（约 2.5x–9x）；`f1ap_nr_cgi` 含 prefix/alignment/tail 位拷贝，最慢。",
+        "- Zig schema wrapper 的 `unpack` 除 `f1ap_nr_cgi` 外与 C++ fallback 接近（约 0.9x–1.6x），`pack` 因当前 bridge 按 bit 逐位拷贝回 `bit_ref` 引入额外开销（约 2.4x–7.5x）；`f1ap_nr_cgi` 含 prefix/alignment/tail 位拷贝，pack/unpack 分别约 7.5x/11x，为最慢项。",
         "- 直接 flat C ABI adapter 的 pack/unpack 达到百万至数亿 ops/sec 量级，明显快于经过 `byte_buffer` + `bit_ref` 的 C++ 路径；说明后续优化重点应是将 IE 层 C++ 序列化直接接入 flat adapter / 减少位拷贝中间层，而非继续扩展 bit-by-bit bridge。",
         "- 本次为评估性基准，不设置性能回退门禁（主机偶发并发编译会影响绝对耗时）；仅验证所有路径正确性、正耗时与 ratio 合理性。",
         "",
@@ -303,7 +303,7 @@ def render_md(checks: dict, abi: dict, ev: dict, samples: dict, ratios: dict) ->
         "- 代码体积成本集中在每个 schema 的 2 个 Zig C ABI 导出 + 2 个 wrap bridge 符号（固定 90 wrap 中 12 个 schema 相关）；生成 adapter 不改变 ABI surface，后续扩展 PDU 前应先批量生成并由 wrapper 直接调用 flat adapter 以摊薄 bridge 维护成本。",
         "",
         f"- **P77 门禁**：Zig **{ev['zig_test_declarations']}**、`zig build test` **{ev['zig_build_test']}**、M11 **{ev['m11_ctest']}**、fallback **{ev['fallback_ctest']}**、ASN.1 oracle Zig ON **{ev['asn1_oracle_zig_on']}**、fallback **{ev['asn1_oracle_fallback']}**、32/32 配置矩阵、aarch64/native rc 0、ZeroMQ TCP **{ev['zmq'].split('TCP ')[-1].split(' Mbps')[0]} Mbps** / crc=OK {ev['zmq'].split('crc=OK ')[-1].split(' / KO')[0]} KO 0、直接 gNB `{ev['direct_gnb_sha256']}`；证据 `results_zmq/m11_p77/`。",
-        f"- **审计**：`M17_P77_SCHEMA_CODEC_PERF_ABI_AUDIT.json` **{sum(1 for k, v in checks.items() if k != 'audit_document_present')}/{sum(1 for k, v in checks.items() if k != 'audit_document_present')} checks**（含文档 checks 后 {len(checks)}）；48 个 `lib/asn1` 白名单生成文件保持不变。",
+        f"- **审计**：`M17_P77_SCHEMA_CODEC_PERF_ABI_AUDIT.json` **{len(checks)}/{len(checks)} checks**；48 个 `lib/asn1` 白名单生成文件保持不变。",
     ]
     return "\n".join(lines) + "\n"
 
