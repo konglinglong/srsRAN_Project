@@ -1,0 +1,81 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cpp_flat_abi_adapter_and_fallback_present": true,
+    "cpp_ngap_cause_differential_test_wired": true,
+    "p64_manifest_generation_audit_completed": true,
+    "p65_gate_evidence_complete": true,
+    "p8d_abi_exports_and_headers_in_sync": true,
+    "root_and_proto_header_reexport_schema_codec": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true,
+    "zig_schema_codec_exports_complete": true,
+    "zig_schema_codec_test_present": true
+  },
+  "covered_choices": [
+    "radioNetwork(57, ext=12)",
+    "transport(2, ext=0)",
+    "nas(5, ext=1)",
+    "protocol(7, ext=0)",
+    "misc(6, ext=0)"
+  ],
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 62",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "b9ab23a5b8e9cd5f01013dd037a4297c3ac434440bda18843122bff588980fe8",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "341/341",
+    "zmq": "three-way ping 0% loss; TCP 54.2 Mbps; crc=OK 12465 / KO 0"
+  },
+  "files": {
+    "include/srsran/zig/proto.h": {
+      "lines": 996,
+      "sha256": "805dc7369a81a77bb20468fe4ddf16a5ea6c5c0af37c07dc671cda286cc3dcc6"
+    },
+    "lib/ngap/ngap_asn1_utils.cpp": {
+      "lines": 458,
+      "sha256": "b6f187fd21416fb3c09d4fd06f629a6a09d3e232a16eaeb1bbd7fa45573d7ede"
+    },
+    "lib/ngap/ngap_asn1_utils.h": {
+      "lines": 89,
+      "sha256": "bc6c2200d93eb6c2e0a5762b03946f793240d33b0f7c6afe76822232b5fb4fbf"
+    },
+    "tests/unittests/ngap/CMakeLists.txt": {
+      "lines": 52,
+      "sha256": "1ce435bcac5ef84a08d9ebcc6736a626b4df0b297e0b0cc6d36bdb6b207eb669"
+    },
+    "tests/unittests/ngap/ngap_schema_codec_pilot_test.cpp": {
+      "lines": 106,
+      "sha256": "c358a52ff05f413c9d4abafc4507216df44e4f299e1247cc5c6deabd2c33da5f"
+    },
+    "zig/proto/asn1_codec.zig": {
+      "lines": 510,
+      "sha256": "2bdd2d811765aa7c654206d6142263b3799f7a06753daac7af8891e8c928c426"
+    },
+    "zig/proto/root.zig": {
+      "lines": 2782,
+      "sha256": "c59c44800c5ad3739c078684965bbd73979caf070bbf4a332ff904d6e1b32d21"
+    },
+    "zig/tests/proto_tests.zig": {
+      "lines": 1308,
+      "sha256": "7ad33c664306f1fc617686b035699325046f3daa8733c1fe155d114526c187a0"
+    }
+  },
+  "phase": "P65",
+  "pilot_schema": "NGAP Cause ::= CHOICE { radioNetwork CauseRadioNetwork, transport CauseTransport, nas CauseNas, protocol CauseProtocol, misc CauseMisc, choice-Extensions ... }",
+  "schema_exports": [
+    "srsran_proto_zig_asn1_schema_ngap_cause_pack",
+    "srsran_proto_zig_asn1_schema_ngap_cause_unpack"
+  ],
+  "schema_version": 1,
+  "scope": "M17 P65 NGAP Cause schema-level Zig codec pilot with flat C ABI adapter, C++ fallback and differential tests",
+  "status": "completed",
+  "unsupported_in_pilot": [
+    "choice-Extensions container (explicit failure)"
+  ]
+}

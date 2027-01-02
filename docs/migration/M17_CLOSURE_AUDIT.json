@@ -53,7 +53,7 @@
     },
     "docs/migration/M16_P47_ASN1_CODEC_CONFORMANCE_AUDIT.json": {
       "lines": 85,
-      "sha256": "70e40499baf1ba4a337efba65e8d05fd4156a0769256dbc0a67d01548397d373"
+      "sha256": "8076d762ba6f67efd342bcca3f1f4297915a60236c9a755282d55b94fe860889"
     },
     "docs/migration/M16_P48_E2AP_E2SM_CODEC_AUDIT.json": {
       "lines": 102,

@@ -99,7 +99,7 @@
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
 
-- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1162 个 Zig C ABI 导出与 1161 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1164 个 Zig C ABI 导出与 1163 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
 
 
 ## P7/P8a 最终边界与第三方白名单冻结
@@ -228,3 +228,5 @@
 - P63（`94eca7e`）：新增 7 wrap（总 78），octet string/bytes IO 经 Zig bit/length 原语执行，ASN.1 oracle 60/60，生成覆盖报告，48 白名单不变；`M17_P63_OCTET_BRIDGE_AUDIT.json` 8 checks。
 
 - P64（`34a48cc`）：manifest 自动生成（63 combos/scoped 30/bridge 自动挂接），再生成逐字节一致，ASN.1 oracle 60/60，48 白名单不变；`M17_P64_MANIFEST_GENERATION_AUDIT.json` 8 checks。
+
+- P65（`1c9df72`）：NGAP Cause schema 级 Zig codec 试点（2 C ABI 导出、扁平 ABI 适配、C++ fallback、差分测试通过），P8D 1164/1163，48 白名单不变；`M17_P65_SCHEMA_CODEC_PILOT_AUDIT.json` 10 checks。
