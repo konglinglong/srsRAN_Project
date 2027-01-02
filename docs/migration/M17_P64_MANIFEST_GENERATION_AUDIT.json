@@ -29,18 +29,18 @@
       "sha256": "1c9f9c3268f53afbc350822d1cf9b5b2072eeefecbe02a0ba5d28cf1ca5ab832"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1333,
-      "sha256": "16d80cb330245008fd8b54b8a19f4591828180445952b470b86db2f52e6f0fd6"
+      "lines": 1324,
+      "sha256": "872727bf53032e4d60ba6086fd6554199e572cdef0db493334105496e9b2970a"
     }
   },
   "manifest": {
-    "archives": 192,
+    "archives": 190,
     "bridge_in_libasn1_utils": true,
     "combos": 65,
     "regen_error": "",
     "scoped_missing_macros": [],
     "scoped_source_count": 30,
-    "sources": 1075
+    "sources": 1068
   },
   "phase": "P64",
   "schema_version": 1,

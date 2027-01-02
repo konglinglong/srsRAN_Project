@@ -558,3 +558,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.97 M17 P83 真实 F1AP Protocol IE Container 生成与 C++ 位流差分（`959d755`）
 
 - ie_container 生成支持 + 真实 F1AP protocol IE container + Zig/C++ 差分（1192/1191 ABI、92 wrap、353/353 Zig）；`M17_P83_PROTOCOL_IE_CONTAINER_AUDIT.json` 12 checks。
+
+### 4.98 M17 P84 Direct C++ Cutover 首轮试点（`be96cb8`）
+
+- ROHC/trace 7 C++ 对象退役、manifest 1068 sources/190 archives/1061 objects；10/10 audit；`M17_P84_DIRECT_CPP_CUTOVER_PILOT_AUDIT.json` 10 checks。

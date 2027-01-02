@@ -1,0 +1,93 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_pilot_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_7": true,
+    "instrumentation_trace_globals_inline_in_headers": true,
+    "manifest_excludes_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_audits_completed": true,
+    "p84_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "rohc_identities_inline_in_headers": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 190,
+    "combos": 65,
+    "removed_cpp": [
+      "lib/rohc/rohc_factory.cpp",
+      "lib/rohc/rohc_support.cpp",
+      "lib/instrumentation/traces/critical_traces.cpp",
+      "lib/instrumentation/traces/du_traces.cpp",
+      "lib/instrumentation/traces/ofh_traces.cpp",
+      "lib/instrumentation/traces/ru_traces.cpp",
+      "lib/instrumentation/traces/up_traces.cpp"
+    ],
+    "target_sources": 1068,
+    "unique_direct_cpp_objects": 1061
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "43632fa0cdeb688f979d6ef428ee6da879e1b7210dfd0eebb89597bc1f8bfd9a",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 54.6 Mbps; crc=OK 12445 / KO 0"
+  },
+  "files": {
+    "include/srsran/instrumentation/traces/critical_traces.h": {
+      "lines": 33,
+      "sha256": "7e3b612692efc4bf11e679f1702425d30ab31207a710f260eef7c8818ef64314"
+    },
+    "include/srsran/instrumentation/traces/du_traces.h": {
+      "lines": 63,
+      "sha256": "84e20003ef6ea7898d4cd8a6586d96f58b4829e6fe4807a96a8dd7471cd2825d"
+    },
+    "include/srsran/instrumentation/traces/ofh_traces.h": {
+      "lines": 39,
+      "sha256": "f2fec55c1e92dfa3b803a600a7097a17ff986e5829291c5380c2e6b8af02debb"
+    },
+    "include/srsran/instrumentation/traces/ru_traces.h": {
+      "lines": 39,
+      "sha256": "bc7308443a6a0d91b1d5ddcee00831bf0d7e715b93d60aae9673296f412de9a6"
+    },
+    "include/srsran/instrumentation/traces/up_traces.h": {
+      "lines": 40,
+      "sha256": "32422306af6849cf76d8b5850f2198deb7588eae707720374adc0d64cc817da7"
+    },
+    "include/srsran/rohc/rohc_factory.h": {
+      "lines": 39,
+      "sha256": "e1412ebc2112b5ba8893a1c5dea76cdf574ca928edfcccd434ca0f706f3cfa5a"
+    },
+    "include/srsran/rohc/rohc_support.h": {
+      "lines": 36,
+      "sha256": "2fe6adae6c9cc481692dda7183cdb653452bacb0963d4ac2f7e664e9e48d32b7"
+    },
+    "lib/instrumentation/CMakeLists.txt": {
+      "lines": 31,
+      "sha256": "11546077acacd652bb4c44e7e6bcbd92faf5d8ecf77fa9987fcbea0bc518f5cc"
+    },
+    "lib/rohc/CMakeLists.txt": {
+      "lines": 34,
+      "sha256": "2ee6bead84e85f0fd46ed4b572d10b48f11581f7c09d7688f12af9521b94f5ec"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1324,
+      "sha256": "872727bf53032e4d60ba6086fd6554199e572cdef0db493334105496e9b2970a"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P84",
+  "schema_version": 1,
+  "scope": "M17 P84 direct C++ object cutover pilot: ROHC/trace header-inline retirement and manifest object reduction",
+  "status": "completed"
+}

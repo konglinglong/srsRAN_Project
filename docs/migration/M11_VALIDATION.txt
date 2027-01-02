@@ -2305,3 +2305,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 0f7efd7d2ea379090c9ae2e135e2a833d434351eef42dbbdc7b9399cb421187e
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 51.4 Mbps; crc=OK 12071 crc=KO 0
+
+171. Slice be96cb8 (M17 P84 Direct C++ Cutover 首轮试点)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p84_direct_cpp_cutover_pilot_audit.py --verify: OK checks=10
+   Direct gnb: 1060 objects/192 archives; sha256 43632fa0cdeb688f979d6ef428ee6da879e1b7210dfd0eebb89597bc1f8bfd9a
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 54.6 Mbps; crc=OK 12445 crc=KO 0
