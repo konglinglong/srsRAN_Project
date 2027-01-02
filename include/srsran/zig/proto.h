@@ -1006,6 +1006,8 @@ int  srsran_proto_zig_asn1_schema_selftest_var_bits_pack(uint8_t* out, uint32_t 
 int  srsran_proto_zig_asn1_schema_selftest_var_bits_unpack(const uint8_t* in, uint32_t len, uint32_t* ext, uint8_t* data_0, uint32_t cap_0, uint32_t* len_0, uint8_t* data_1, uint32_t cap_1, uint32_t* len_1);
 int  srsran_proto_zig_asn1_schema_selftest_seqof_pack(uint8_t* out, uint32_t cap, uint32_t ext, const int64_t* items_0, uint32_t count_0, const uint32_t* choice_1, const uint32_t* value_1, uint32_t count_1, uint32_t* out_len);
 int  srsran_proto_zig_asn1_schema_selftest_seqof_unpack(const uint8_t* in, uint32_t len, uint32_t* ext, int64_t* items_0, uint32_t cap_0, uint32_t* count_0, uint32_t* choice_1, uint32_t* value_1, uint32_t cap_1, uint32_t* count_1);
+int  srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_pack(uint8_t* out, uint32_t cap, uint32_t ie_exts_present, const uint8_t* data_1, uint32_t len_1, uint32_t* out_len);
+int  srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_unpack(const uint8_t* in, uint32_t len, uint32_t* ie_exts_present, uint8_t* data_1, uint32_t cap_1, uint32_t* len_1);
 
 #ifdef __cplusplus
 }

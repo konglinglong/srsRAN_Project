@@ -26,6 +26,7 @@
 #include "srsran/asn1/f1ap/f1ap_cause_schema_bridge.h"
 #include "srsran/asn1/f1ap/f1ap_nr_cgi_schema_bridge.h"
 #include "srsran/asn1/f1ap/f1ap_pos_srs_info_schema_bridge.h"
+#include "srsran/asn1/f1ap/f1ap_successful_ho_report_info_item_schema_bridge.h"
 #include "srsran/asn1/f1ap/f1ap_pdu_contents.h"
 #include "srsran/pcap/dlt_pcap.h"
 #include "srsran/support/test_utils.h"
@@ -582,5 +583,84 @@ TEST(asn1_f1ap_schema_codec_pilot_test, f1ap_nr_cgi_wrapper_preserves_extension_
   const auto before = asn1::f1ap::f1ap_nr_cgi_schema_backend_calls();
   EXPECT_EQ(encode(true), encode(false));
   EXPECT_EQ(asn1::f1ap::f1ap_nr_cgi_schema_backend_calls(), before);
+}
+
+TEST(asn1_f1ap_schema_codec_pilot_test, f1ap_successful_ho_report_info_item_wrapper_uses_zig_codec)
+{
+  struct case_t {
+    const char* container;
+    uint32_t    prefix_bits;
+  };
+  const std::vector<case_t> cases = {
+      {"0011223344", 0},
+      {"", 3},
+      {"ab", 5},
+      {"00112233445566778899aabbccddeeff", 0},
+  };
+  for (const auto& c : cases) {
+    asn1::f1ap::successful_ho_report_info_item_s src;
+    src.ie_exts_present = false;
+    src.successful_ho_report_container.from_string(c.container);
+    auto encode = [&](bool use_zig) {
+      srsran::byte_buffer buf;
+      asn1::bit_ref        wref(buf);
+      if (c.prefix_bits != 0) {
+        EXPECT_EQ(wref.pack(0x5, c.prefix_bits), asn1::SRSASN_SUCCESS);
+      }
+      std::optional<asn1::zig_codec_scope> scope;
+      if (use_zig) {
+        scope.emplace();
+      }
+      EXPECT_EQ(src.pack(wref), asn1::SRSASN_SUCCESS);
+      return f1ap_bytes(buf);
+    };
+    const auto fallback_bytes = encode(false);
+    const auto before_pack = asn1::f1ap::f1ap_successful_ho_report_info_item_schema_backend_calls();
+    const auto schema_bytes = encode(true);
+    EXPECT_GT(asn1::f1ap::f1ap_successful_ho_report_info_item_schema_backend_calls(), before_pack);
+    EXPECT_EQ(schema_bytes, fallback_bytes);
+
+    auto decode = [&](bool use_zig) {
+      auto buf = srsran::byte_buffer::create(fallback_bytes).value();
+      asn1::cbit_ref rref(buf);
+      if (c.prefix_bits != 0) {
+        uint64_t prefix = 0;
+        EXPECT_EQ(rref.unpack(prefix, c.prefix_bits), asn1::SRSASN_SUCCESS);
+        EXPECT_EQ(prefix, 0x5U & ((1U << c.prefix_bits) - 1U));
+      }
+      asn1::f1ap::successful_ho_report_info_item_s out;
+      std::optional<asn1::zig_codec_scope> scope;
+      if (use_zig) {
+        scope.emplace();
+      }
+      EXPECT_EQ(out.unpack(rref), asn1::SRSASN_SUCCESS);
+      EXPECT_EQ(out.ie_exts_present, false);
+      EXPECT_EQ(out.successful_ho_report_container.to_string(), c.container);
+    };
+    decode(false);
+    const auto before_unpack = asn1::f1ap::f1ap_successful_ho_report_info_item_schema_backend_calls();
+    decode(true);
+    EXPECT_GT(asn1::f1ap::f1ap_successful_ho_report_info_item_schema_backend_calls(), before_unpack);
+  }
+}
+
+TEST(asn1_f1ap_schema_codec_pilot_test, f1ap_successful_ho_report_info_item_preserves_extension_container_fallback)
+{
+  asn1::f1ap::successful_ho_report_info_item_s src;
+  src.ie_exts_present = true;
+  src.successful_ho_report_container.from_string("0102");
+  auto encode = [&](bool use_zig) {
+    srsran::byte_buffer buf;
+    asn1::bit_ref        wref(buf);
+    std::optional<asn1::zig_codec_scope> scope;
+    if (use_zig) {
+      scope.emplace();
+    }
+    EXPECT_EQ(src.pack(wref), asn1::SRSASN_SUCCESS);
+    return f1ap_bytes(buf);
+  };
+  const auto before = asn1::f1ap::f1ap_successful_ho_report_info_item_schema_backend_calls();
+  EXPECT_EQ(encode(true), encode(false));
+  EXPECT_EQ(asn1::f1ap::f1ap_successful_ho_report_info_item_schema_backend_calls(), before);
 }
 #endif

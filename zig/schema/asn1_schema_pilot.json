@@ -184,6 +184,23 @@
           }
         }
       ]
+    },
+    {
+      "name": "f1ap_successful_ho_report_info_item",
+      "kind": "sequence",
+      "extension_bit": false,
+      "fields": [
+        {
+          "name": "ie_exts_present",
+          "type": "presence_guard"
+        },
+        {
+          "name": "successful_ho_report_container",
+          "type": "variable_octstring",
+          "unbounded": true,
+          "aligned": true
+        }
+      ]
     }
   ],
   "external_schema_adapters": [

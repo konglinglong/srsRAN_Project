@@ -697,3 +697,63 @@ pub export fn srsran_proto_zig_asn1_schema_selftest_seqof_unpack(
     count_1_out.* = count_1_actual;
     return 0;
 }
+
+pub export fn srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_pack(
+    out_opt: ?[*]u8,
+    cap: u32,
+    present_0: u32,
+    data_1: ?[*]const u8,
+    len_1: u32,
+    out_len_opt: ?*u32,
+) callconv(.c) c_int {
+    const out = out_opt orelse return -1;
+    const out_len = out_len_opt orelse return -1;
+    var state = BitWriter{ .data = out, .cap = cap, .len = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    if (present_0 != 0) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, 0, 1) != 0) return -1;
+    const data_1_ptr = data_1 orelse return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_length_determinant(st, len_1, 1) != 0) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_align(st) != 0) return -1;
+    for (0..len_1) |j| {
+        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, data_1_ptr[j], 8) != 0) return -1;
+    }
+    out_len.* = state.len;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_unpack(
+    in_opt: ?[*]const u8,
+    len: u32,
+    present_0_opt: ?*u32,
+    data_1_opt: ?[*]u8,
+    cap_1: u32,
+    len_1_opt: ?*u32,
+) callconv(.c) c_int {
+    const in = in_opt orelse return -1;
+    var state = BitReader{ .data = in, .len = len, .pos = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    const present_0_out = present_0_opt orelse return -1;
+    var present_0: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &present_0, 1) != 0) return -1;
+    if (present_0 != 0) return -1;
+    present_0_out.* = 0;
+    const data_1_out = data_1_opt orelse return -1;
+    const len_1_out = len_1_opt orelse return -1;
+    var len_1_val: u64 = 0;
+    {
+        var len_1_det: u32 = 0;
+        if (asn1_codec.srsran_proto_zig_asn1_unpack_length_determinant(st, 1, &len_1_det) != 0) return -1;
+        len_1_val = len_1_det;
+    }
+    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_align(st) != 0) return -1;
+    if (len_1_val > cap_1) return -1;
+    const len_1_actual: u32 = @intCast(len_1_val);
+    for (0..len_1_actual) |j| {
+        var v: u64 = 0;
+        if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &v, 8) != 0) return -1;
+        data_1_out[j] = @intCast(v);
+    }
+    len_1_out.* = len_1_actual;
+    return 0;
+}

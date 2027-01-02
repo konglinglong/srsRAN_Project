@@ -1513,3 +1513,20 @@ test "M17 P80 generated sequence-of schema codec" {
     try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_selftest_seqof_pack(&buf, buf.len, 0, &bad_ids, 1, &choices, &values, 0, &len));
     try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_selftest_seqof_unpack(&good_buf, good_len, &ext, &ids_out, 2, &ids_count, &choices_out, &values_out, values_out.len, &causes_count));
 }
+
+test "M17 P81 generated F1AP SuccessfulHOReportInformation-Item schema codec" {
+    const container = [_]u8{ 0x00, 0x11, 0x22, 0x33 };
+    var buf: [64]u8 = @splat(0);
+    var len: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_pack(&buf, buf.len, 0, &container, 0, &len));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_pack(&buf, buf.len, 0, &container, container.len, &len));
+    var present: u32 = 9;
+    var out: [16]u8 = @splat(0);
+    var out_len: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_unpack(&buf, len, &present, &out, out.len, &out_len));
+    try std.testing.expectEqual(@as(u32, 0), present);
+    try std.testing.expectEqual(@as(u32, 4), out_len);
+    try std.testing.expectEqualSlices(u8, &container, out[0..4]);
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_pack(&buf, buf.len, 1, &container, 4, &len));
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_unpack(&buf, len, &present, &out, 3, &out_len));
+}
