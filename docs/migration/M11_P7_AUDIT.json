@@ -11305,7 +11305,7 @@
       "file": "apps/units/flexible_o_du/split_helpers/flexible_o_du_factory.cpp",
       "lines": 377,
       "reason": "contains SRSRAN_USE_ZIG_* branch and #else fallback; decisions/helpers listed in zig_calls dispatch to Zig C ABI",
-      "sha256": "97813c285d9bb4e3527104f5aca931071790c14103922e7e2e4fc055a59a75a3",
+      "sha256": "504e7be01e328573d8897c0f8fb8a4a971afc01ba5c1500508d538e7caf35bc3",
       "zig_calls": [
         "srsran_apps_zig_p5_bool_identity"
       ]

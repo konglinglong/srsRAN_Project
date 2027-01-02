@@ -21,8 +21,8 @@
       "lib/fapi_adaptor/mac/p7/fapi_to_mac_time_msg_fastpath_translator.cpp",
       "lib/phy/upper/channel_coding/ldpc/ldpc_graph_impl.cpp"
     ],
-    "target_sources": 802,
-    "unique_direct_cpp_objects": 796
+    "target_sources": 796,
+    "unique_direct_cpp_objects": 790
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -79,8 +79,8 @@
       "sha256": "8a1af95604908748ec0afd0d6c7bc8a82851dc6257f6d2873df8446b2bdf421f"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1038,
-      "sha256": "68e482a0803bdd5ab8b688840c3ad3b12b8c9e198b14485d2977eda57ba93a8a"
+      "lines": 1032,
+      "sha256": "ececa4ee9115aa71f78c9c0ec8d2b87fc48f9791e85b581324b76cd0d8d2b81a"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

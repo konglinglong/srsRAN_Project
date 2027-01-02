@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_790": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87aw_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "pdcch_rlc_phy_ssb_logging_decorator_odu_factory_and_ngap_log_inline_in_headers": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 168,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/phy/upper/channel_processors/pdcch/pdcch_modulator_impl.cpp",
+      "lib/rlc/rlc_bearer_metrics_collector.cpp",
+      "lib/fapi_adaptor/phy/p7/messages/ssb.cpp",
+      "lib/fapi/loggers/logging_decorator_impl.cpp",
+      "apps/units/flexible_o_du/o_du_low/o_du_low_unit_factory.cpp",
+      "lib/ngap/log_helpers.cpp"
+    ],
+    "target_sources": 796,
+    "unique_direct_cpp_objects": 790
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "a7884443a0e5cb4d9f17942c1589fd7a81b8829066bbd420a814bb01e466cbd4",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 60.9 Mbps; crc=OK 13336 / KO 0"
+  },
+  "files": {
+    "apps/units/flexible_o_du/o_du_low/CMakeLists.txt": {
+      "lines": 44,
+      "sha256": "5f7225a157c4126ffdb45f0032c331cd4440db7319972101bcf2f48c199f6e74"
+    },
+    "apps/units/flexible_o_du/o_du_low/o_du_low_unit_factory.h": {
+      "lines": 116,
+      "sha256": "0e296b4c62062cbed02523ce4714167b57519becf9d07b61498817cb812b7bed"
+    },
+    "lib/fapi/loggers/CMakeLists.txt": {
+      "lines": 24,
+      "sha256": "c6d53d3cd466587fe99512425aacdb535eae4e907e9b39d3b0c2525f42300451"
+    },
+    "lib/fapi/loggers/logging_decorator_impl.h": {
+      "lines": 125,
+      "sha256": "29b5248179a9b2da7492b8661c3c369cbbd1ab5a9cb7e95c4665883653053be7"
+    },
+    "lib/fapi_adaptor/phy/p7/messages/CMakeLists.txt": {
+      "lines": 33,
+      "sha256": "6d86df1bd5d1ae7ca648e8c99d5f3ae330971ce76e121319257a4e4e4b18918f"
+    },
+    "lib/fapi_adaptor/phy/p7/messages/ssb.h": {
+      "lines": 115,
+      "sha256": "09d8b8c661b25dabae62ecf9c5aff8d26f8e310ada180e32e655674c71db48a5"
+    },
+    "lib/ngap/CMakeLists.txt": {
+      "lines": 44,
+      "sha256": "48ae9231448c2155e1f6b40d966828c950ba0a38f428bae048787d254fd916fb"
+    },
+    "lib/ngap/log_helpers.h": {
+      "lines": 94,
+      "sha256": "caba01e48a775c0180b70c66bf326263b42235734f477f8b8fda2c50c1cdc6f3"
+    },
+    "lib/phy/upper/channel_processors/pdcch/CMakeLists.txt": {
+      "lines": 29,
+      "sha256": "030d57a21f04825bd74f490cc04d14f289ac284fc5fb8c7e068f4b795ceb88ae"
+    },
+    "lib/phy/upper/channel_processors/pdcch/pdcch_modulator_impl.h": {
+      "lines": 161,
+      "sha256": "5f19862a85d3fe0f1f767d788c16cd406fe9a1c1a2e3723a2203d54e10202acd"
+    },
+    "lib/rlc/CMakeLists.txt": {
+      "lines": 34,
+      "sha256": "b9f60e99bb34a1572ef400ce6867b64cb2c6b3bec3ec9bbfe33d8021bfd6f497"
+    },
+    "lib/rlc/rlc_bearer_metrics_collector.h": {
+      "lines": 148,
+      "sha256": "39f329161baea59ff246fc4e70788d9d4d588638b0be54984e12ffe94211eb5f"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1032,
+      "sha256": "ececa4ee9115aa71f78c9c0ec8d2b87fc48f9791e85b581324b76cd0d8d2b81a"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AW",
+  "schema_version": 1,
+  "scope": "M17 P87AW direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

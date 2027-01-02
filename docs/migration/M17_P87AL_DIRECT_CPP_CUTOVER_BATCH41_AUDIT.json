@@ -22,8 +22,8 @@
       "lib/rrc/ue/rrc_ue_context.cpp",
       "lib/mac/mac_ctrl/mac_ue_removal_procedure.cpp"
     ],
-    "target_sources": 802,
-    "unique_direct_cpp_objects": 796
+    "target_sources": 796,
+    "unique_direct_cpp_objects": 790
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -64,16 +64,16 @@
       "sha256": "731fac4ae92af0a124916d2c58cf94d746c169ce001afd821bed5efcc9c3d7fe"
     },
     "lib/ngap/CMakeLists.txt": {
-      "lines": 45,
-      "sha256": "6d8b9d84df2255fa9155ca6bb59d2c5b72cf779a692ee8e6a187ac6d1d780e58"
+      "lines": 44,
+      "sha256": "48ae9231448c2155e1f6b40d966828c950ba0a38f428bae048787d254fd916fb"
     },
     "lib/ngap/ngap_asn1_packer.h": {
       "lines": 98,
       "sha256": "e76bcd0a22240e32fcd9416ec41035a635ec9ea7b9e8964c6a58c726d92e06eb"
     },
     "lib/rlc/CMakeLists.txt": {
-      "lines": 35,
-      "sha256": "ca71b179e9618628760562134237282e8b78830b4f2ce44b4acdb4fc12d9a90f"
+      "lines": 34,
+      "sha256": "b9f60e99bb34a1572ef400ce6867b64cb2c6b3bec3ec9bbfe33d8021bfd6f497"
     },
     "lib/rlc/rlc_rx_tm_entity.h": {
       "lines": 87,
@@ -88,8 +88,8 @@
       "sha256": "42a9223e138318a9663bbedf73e352700ad383a8b7b717e70b031bd843605720"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1038,
-      "sha256": "68e482a0803bdd5ab8b688840c3ad3b12b8c9e198b14485d2977eda57ba93a8a"
+      "lines": 1032,
+      "sha256": "ececa4ee9115aa71f78c9c0ec8d2b87fc48f9791e85b581324b76cd0d8d2b81a"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

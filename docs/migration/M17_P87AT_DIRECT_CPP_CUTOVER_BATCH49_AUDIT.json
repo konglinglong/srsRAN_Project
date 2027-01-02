@@ -22,8 +22,8 @@
       "lib/scheduler/support/pdsch/pdsch_dmrs_symbol_mask.cpp",
       "lib/du/du_high/du_manager/du_ue/du_ue_bearer_manager.cpp"
     ],
-    "target_sources": 802,
-    "unique_direct_cpp_objects": 796
+    "target_sources": 796,
+    "unique_direct_cpp_objects": 790
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -48,8 +48,8 @@
       "sha256": "38be9891b548f31ae8a7990126203442ab3c48d31939ecfde42797dc54780310"
     },
     "lib/ngap/CMakeLists.txt": {
-      "lines": 45,
-      "sha256": "6d8b9d84df2255fa9155ca6bb59d2c5b72cf779a692ee8e6a187ac6d1d780e58"
+      "lines": 44,
+      "sha256": "48ae9231448c2155e1f6b40d966828c950ba0a38f428bae048787d254fd916fb"
     },
     "lib/ngap/metrics/ngap_metrics_aggregator.h": {
       "lines": 99,
@@ -88,8 +88,8 @@
       "sha256": "3c2830cdc98cee73b28c164509da48790c9b0a3f152b3f3f37084242ed03df29"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1038,
-      "sha256": "68e482a0803bdd5ab8b688840c3ad3b12b8c9e198b14485d2977eda57ba93a8a"
+      "lines": 1032,
+      "sha256": "ececa4ee9115aa71f78c9c0ec8d2b87fc48f9791e85b581324b76cd0d8d2b81a"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
