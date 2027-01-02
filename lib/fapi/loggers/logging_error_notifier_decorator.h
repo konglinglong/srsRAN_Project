@@ -33,14 +33,14 @@
 namespace srsran {
 namespace fapi {
 
-static error_message_notifier_dummy dummy_notifier;
+static error_message_notifier_dummy error_dummy_notifier;
 
 /// Adds logging information over the implemented interface.
 class logging_error_notifier_decorator : public error_message_notifier
 {
 public:
   logging_error_notifier_decorator(unsigned sector_id_, srslog::basic_logger& logger_) :
-    sector_id(sector_id_), logger(logger_), notifier(&dummy_notifier)
+    sector_id(sector_id_), logger(logger_), notifier(&error_dummy_notifier)
   {
   }
 

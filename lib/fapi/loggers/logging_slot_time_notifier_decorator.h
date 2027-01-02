@@ -33,14 +33,14 @@
 namespace srsran {
 namespace fapi {
 
-static slot_time_message_notifier_dummy dummy_notifier;
+static slot_time_message_notifier_dummy slot_time_dummy_notifier;
 
 /// Adds logging information over the implemented interface.
 class logging_slot_time_notifier_decorator : public slot_time_message_notifier
 {
 public:
   explicit logging_slot_time_notifier_decorator(unsigned sector_id_, srslog::basic_logger& logger_) :
-    sector_id(sector_id_), logger(logger_), notifier(&dummy_notifier)
+    sector_id(sector_id_), logger(logger_), notifier(&slot_time_dummy_notifier)
   {
   }
 
