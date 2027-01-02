@@ -23,8 +23,8 @@
       "lib/srsvec/circ_shift.cpp",
       "lib/srsvec/mean.cpp"
     ],
-    "target_sources": 881,
-    "unique_direct_cpp_objects": 874
+    "target_sources": 875,
+    "unique_direct_cpp_objects": 868
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -93,8 +93,8 @@
       "sha256": "190dcee942b72b934dba167f7079dd57f24407791bde0f82a489e23d2b732a3a"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1122,
-      "sha256": "61bee2cc1eea9bddd187997dc86d71be7783176aaf13ebae9f7fcc4351ce7b97"
+      "lines": 1116,
+      "sha256": "40ae6566cae62279d35338bcff8375cedf10e2248e502bcaab3e2611dec94c68"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

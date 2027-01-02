@@ -17,8 +17,8 @@
     "removed_cpp": [
       "lib/cu_up/ngu_session_manager_impl.cpp"
     ],
-    "target_sources": 881,
-    "unique_direct_cpp_objects": 874
+    "target_sources": 875,
+    "unique_direct_cpp_objects": 868
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -43,8 +43,8 @@
       "sha256": "18efc1023044e2ddb1b6742a03a67fa938531bae327220b6e61ca77a2dad2c7b"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1122,
-      "sha256": "61bee2cc1eea9bddd187997dc86d71be7783176aaf13ebae9f7fcc4351ce7b97"
+      "lines": 1116,
+      "sha256": "40ae6566cae62279d35338bcff8375cedf10e2248e502bcaab3e2611dec94c68"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

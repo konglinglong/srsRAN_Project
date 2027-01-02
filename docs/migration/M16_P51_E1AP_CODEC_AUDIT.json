@@ -31,8 +31,8 @@
   },
   "files": {
     "lib/e1ap/common/CMakeLists.txt": {
-      "lines": 31,
-      "sha256": "43a7cc4a8a43f3c90c4c8c472ea4c5088cffcb5513eaa9d00411c6eeeade7d2e"
+      "lines": 28,
+      "sha256": "0a3cef683e69dbf05a4893dc6a486abf0c0d2a6d702d98a9b7bdb29aaa0ff398"
     },
     "lib/e1ap/common/e1ap_asn1_packer.cpp": {
       "lines": 71,
