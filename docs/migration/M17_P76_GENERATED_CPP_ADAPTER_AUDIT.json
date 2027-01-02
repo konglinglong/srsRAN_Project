@@ -39,16 +39,16 @@
   },
   "files": {
     "include/srsran/asn1/generated_schema_adapters.h": {
-      "lines": 156,
-      "sha256": "f333283c494c3e64a6c9c71ef31a38b5f19050ae576b8a6d25d31579a94a2148"
+      "lines": 166,
+      "sha256": "df47eecfa16c8f8399e937b6da5dba513df07e55bcf8a1ad9648df916ee7df49"
     },
     "include/srsran/zig/proto.h": {
-      "lines": 1022,
-      "sha256": "17d8e012890ca335cb6b42ebbb7a170fd0973f33c41e6cef557b45d442089846"
+      "lines": 1024,
+      "sha256": "5692c23e15b0b671a924c791238f2fc65209537e6839c971fe4f235e8391fe80"
     },
     "scripts/gen_asn1_schema_codec.py": {
-      "lines": 1176,
-      "sha256": "0470e55ee43b560dbf26286b061c9fc9d3f99112a86342e08caa61498f0fe7bf"
+      "lines": 1356,
+      "sha256": "49bed533fb1bc6c9290c7efedfef1b71b2bcf41f18165a5ed0325737c21a2193"
     },
     "scripts/m16_schema_bridge_rules.py": {
       "lines": 46,
@@ -91,16 +91,16 @@
       "sha256": "8d44c587d306d204e7ce6ea1096964b4e1419218e799392f0c075f096c78d319"
     },
     "zig/proto/asn1_schema_pilot_generated.zig": {
-      "lines": 995,
-      "sha256": "4b885390c90edfb8ed415397c86a37dd9b7f152aefe1e5a6dfc6da2aff0917a8"
+      "lines": 1149,
+      "sha256": "1498c2bd6038aff06aff223981671fd4ff1fb789c0a38386768a271b0c5ecdac"
     },
     "zig/proto/root.zig": {
-      "lines": 2809,
-      "sha256": "e250bc4fa596f078d3de6e74a8598408fbabdd54173fcbf455a0d062c0089354"
+      "lines": 2811,
+      "sha256": "b14b1d7b08c94e3fb36cd5f9145a2eb6a800855cb8592aa86d3ad8cac1f37200"
     },
     "zig/schema/asn1_schema_pilot.json": {
-      "lines": 281,
-      "sha256": "4aa8ec7f1e9f8ee803709abaaaf8f2d9485bac881d1b7839e9849bc006b46872"
+      "lines": 323,
+      "sha256": "c792b4ec6c3f6fad5d9fd1a76baf1fe46d9953ba1a2037fd3d209df0d83c3e04"
     }
   },
   "generated_adapter_header": "include/srsran/asn1/generated_schema_adapters.h",

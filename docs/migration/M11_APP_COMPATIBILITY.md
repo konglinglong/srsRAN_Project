@@ -99,7 +99,7 @@
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
 
-- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1190 个 Zig C ABI 导出与 1189 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1192 个 Zig C ABI 导出与 1191 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
 
 
 ## P7/P8a 最终边界与第三方白名单冻结
@@ -264,3 +264,5 @@
 - P81（`21f2729`）：真实 F1AP IE 生产 schema wrap + extension-container fallback 差分；manifest 1075 sources/92 wrap/1182 ABI；`M17_P81_EXTENSION_FALLBACK_IE_PILOT_AUDIT.json` 14 checks。
 
 - P82（`ca998cb`）：递归嵌套 SEQUENCE 扁平化 + 顶层容器组合模型 + Zig/C++ 差分（1190/1189 ABI、92 wrap、352/352 Zig）；`M17_P82_NESTED_SEQUENCE_PDU_CONTAINER_AUDIT.json` 13 checks。
+
+- P83（`959d755`）：ie_container 生成支持 + 真实 F1AP protocol IE container + Zig/C++ 差分（1192/1191 ABI、92 wrap、353/353 Zig）；`M17_P83_PROTOCOL_IE_CONTAINER_AUDIT.json` 12 checks。

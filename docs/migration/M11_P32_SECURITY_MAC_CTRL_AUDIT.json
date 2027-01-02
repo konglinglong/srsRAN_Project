@@ -25,8 +25,8 @@
       "sha256": "92c0aaf49b9ba87bc87e9bca934bacd19b7dfa9eee509444673eb1ff57b21d1a"
     },
     "include/srsran/zig/proto.h": {
-      "lines": 1022,
-      "sha256": "17d8e012890ca335cb6b42ebbb7a170fd0973f33c41e6cef557b45d442089846"
+      "lines": 1024,
+      "sha256": "5692c23e15b0b671a924c791238f2fc65209537e6839c971fe4f235e8391fe80"
     },
     "lib/mac/mac_ctrl/mac_controller.cpp": {
       "lines": 179,
@@ -61,8 +61,8 @@
       "sha256": "a61be5404f827e9a1b4b3e5421ce96dd9f8ff202dea8b559c2d76e5d37cc0fd2"
     },
     "zig/proto/root.zig": {
-      "lines": 2809,
-      "sha256": "e250bc4fa596f078d3de6e74a8598408fbabdd54173fcbf455a0d062c0089354"
+      "lines": 2811,
+      "sha256": "b14b1d7b08c94e3fb36cd5f9145a2eb6a800855cb8592aa86d3ad8cac1f37200"
     },
     "zig/proto/security_zuc.zig": {
       "lines": 243,
@@ -73,8 +73,8 @@
       "sha256": "38cdd270ac6995f2f8861041e16a42481f049a5e7a81570526c19179f3217302"
     },
     "zig/tests/proto_tests.zig": {
-      "lines": 1585,
-      "sha256": "77b8afdf6318a7fba609110646389bbc0fb87ba0dc206d2eb031ee3032162645"
+      "lines": 1601,
+      "sha256": "1c5e3c7b9cd175e787452abb7efe4fe1661f37b1833e409f3feaad76758a4aaa"
     }
   },
   "mac_helper_count": 6,

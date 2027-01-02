@@ -52,6 +52,8 @@
       "srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_unpack",
       "srsran_proto_zig_asn1_schema_f1ap_cause_pack",
       "srsran_proto_zig_asn1_schema_f1ap_cause_unpack",
+      "srsran_proto_zig_asn1_schema_f1ap_deactiv_trace_ies_container_pack",
+      "srsran_proto_zig_asn1_schema_f1ap_deactiv_trace_ies_container_unpack",
       "srsran_proto_zig_asn1_schema_f1ap_nr_cgi_pack",
       "srsran_proto_zig_asn1_schema_f1ap_nr_cgi_unpack",
       "srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack",
@@ -91,43 +93,43 @@
   "files": {
     "docs/migration/M17_P72_SCHEMA_GENERATOR_TYPES_AUDIT.json": {
       "lines": 50,
-      "sha256": "2d25d94b6062a18d9d2ad7199d2b5ae96a2ed7c945e1b916d149bf83b980418a"
+      "sha256": "ba6a0b4df30ab7b75bee9e91c790bed192bab566542dbe1d15ab6a6640a125a8"
     },
     "docs/migration/M17_P73_NON_CAUSE_SCHEMA_PILOT_AUDIT.json": {
       "lines": 103,
-      "sha256": "56d4d98b6e18f2569192f3cd7497ae7a378be3fd6ade25c5735ac919422b16f6"
+      "sha256": "9e513bdfd7d916eca7e35929b5aa06071b5321b32791ca485560184a9ed65441"
     },
     "docs/migration/M17_P74_FIXED_OCTET_BITSTRING_PILOT_AUDIT.json": {
       "lines": 105,
-      "sha256": "6708430afd83c375acc4956aee36a78a6945ac3a0f39182b43c67098e14fc83c"
+      "sha256": "4336ef17e1bf2687fcb8127c50e9b0b08cc9cb10d4d37874ea6d5e862911bb02"
     },
     "docs/migration/M17_P75_NESTED_SCHEMA_COVERAGE_AUDIT.json": {
       "lines": 111,
-      "sha256": "593714785f18627690552b8d06565b4880c69139118867d0c72c82a9fca461f2"
+      "sha256": "d1938d7635c9a7997a3478bbbfda19545cdf1cdf24ad8177f180bf6bac985fa1"
     },
     "docs/migration/M17_P76_GENERATED_CPP_ADAPTER_AUDIT.json": {
       "lines": 130,
-      "sha256": "986f9020466799a8c7f7b27f1d097d3db3b3d80a841009ebc84cc9b57a944d2f"
+      "sha256": "6e29a2ff2a4453e8f25b08662793400cafeb207f00c2250a56e8d29762f57b83"
     },
     "docs/migration/M17_P77_SCHEMA_CODEC_PERF_ABI_AUDIT.json": {
-      "lines": 243,
-      "sha256": "87d48f6fe135d189f971b5fc0ca22011b6a6c092f5b04e12bdb117888863125e"
+      "lines": 245,
+      "sha256": "6973d69ec52964ca09f1cfc11a32dda4e5dea16b0e3b183967c619b02e88c86d"
     },
     "docs/migration/M18_SCHEMA_CODEC_COVERAGE.md": {
       "lines": 14,
-      "sha256": "67336cbf95a48290e9c99a5215072b0d9359cc5edd38919d0595c45296fdc4c1"
+      "sha256": "1809586f7b5ad383a3c8699fc3bfaf905235a34fb434ba9a050a11db15396e9f"
     },
     "include/srsran/asn1/generated_schema_adapters.h": {
-      "lines": 156,
-      "sha256": "f333283c494c3e64a6c9c71ef31a38b5f19050ae576b8a6d25d31579a94a2148"
+      "lines": 166,
+      "sha256": "df47eecfa16c8f8399e937b6da5dba513df07e55bcf8a1ad9648df916ee7df49"
     },
     "include/srsran/zig/proto.h": {
-      "lines": 1022,
-      "sha256": "17d8e012890ca335cb6b42ebbb7a170fd0973f33c41e6cef557b45d442089846"
+      "lines": 1024,
+      "sha256": "5692c23e15b0b671a924c791238f2fc65209537e6839c971fe4f235e8391fe80"
     },
     "scripts/gen_asn1_schema_codec.py": {
-      "lines": 1176,
-      "sha256": "0470e55ee43b560dbf26286b061c9fc9d3f99112a86342e08caa61498f0fe7bf"
+      "lines": 1356,
+      "sha256": "49bed533fb1bc6c9290c7efedfef1b71b2bcf41f18165a5ed0325737c21a2193"
     },
     "scripts/gen_cpp_build_manifest.py": {
       "lines": 233,
@@ -154,16 +156,16 @@
       "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
     },
     "zig/proto/asn1_schema_pilot_generated.zig": {
-      "lines": 995,
-      "sha256": "4b885390c90edfb8ed415397c86a37dd9b7f152aefe1e5a6dfc6da2aff0917a8"
+      "lines": 1149,
+      "sha256": "1498c2bd6038aff06aff223981671fd4ff1fb789c0a38386768a271b0c5ecdac"
     },
     "zig/proto/root.zig": {
-      "lines": 2809,
-      "sha256": "e250bc4fa596f078d3de6e74a8598408fbabdd54173fcbf455a0d062c0089354"
+      "lines": 2811,
+      "sha256": "b14b1d7b08c94e3fb36cd5f9145a2eb6a800855cb8592aa86d3ad8cac1f37200"
     },
     "zig/schema/asn1_schema_pilot.json": {
-      "lines": 281,
-      "sha256": "4aa8ec7f1e9f8ee803709abaaaf8f2d9485bac881d1b7839e9849bc006b46872"
+      "lines": 323,
+      "sha256": "c792b4ec6c3f6fad5d9fd1a76baf1fe46d9953ba1a2037fd3d209df0d83c3e04"
     }
   },
   "historical_audit_count": 44,
@@ -180,11 +182,11 @@
     "expected_runtime_export_without_header": [
       "main"
     ],
-    "header_declared_functions": 1189,
+    "header_declared_functions": 1191,
     "headers": 14,
     "missing_in_header": 0,
     "missing_in_zig": 0,
-    "zig_pub_export_functions": 1190
+    "zig_pub_export_functions": 1192
   },
   "phase": "P78",
   "schema_c_abi_exports": [
@@ -194,6 +196,8 @@
     "srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_unpack",
     "srsran_proto_zig_asn1_schema_f1ap_cause_pack",
     "srsran_proto_zig_asn1_schema_f1ap_cause_unpack",
+    "srsran_proto_zig_asn1_schema_f1ap_deactiv_trace_ies_container_pack",
+    "srsran_proto_zig_asn1_schema_f1ap_deactiv_trace_ies_container_unpack",
     "srsran_proto_zig_asn1_schema_f1ap_nr_cgi_pack",
     "srsran_proto_zig_asn1_schema_f1ap_nr_cgi_unpack",
     "srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack",
