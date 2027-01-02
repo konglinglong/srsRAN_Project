@@ -41,7 +41,7 @@ private:
   static const unsigned sequence_len = sss_sequence_generator::sequence_length;
 
   /// Internal SSS sequence generator.
-  static const sss_sequence_generator sequence_generator;
+  inline static const sss_sequence_generator sequence_generator;
 
   /// \brief Implements TS38.211 Section 7.4.2.3.2 Mapping to physical resources
   /// \param [in] sequence provides the source of the sequence

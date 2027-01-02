@@ -41,7 +41,7 @@ private:
   static constexpr unsigned SEQUENCE_LEN = pss_sequence_generator::sequence_length;
 
   /// Internal PSS sequence generator.
-  static const pss_sequence_generator sequence_generator;
+  inline static const pss_sequence_generator sequence_generator;
 
   /// \brief Implements TS38.211 Section 7.4.2.2.2 Mapping to physical resources
   /// \param [in] sequence provides the source of the sequence
