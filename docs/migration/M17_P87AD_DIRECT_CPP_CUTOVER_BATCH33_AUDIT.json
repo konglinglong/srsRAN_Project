@@ -22,8 +22,8 @@
       "apps/services/app_resource_usage/metrics/app_resource_usage_metrics_consumer.cpp",
       "apps/units/o_cu_cp/cu_cp/metrics/cu_cp_metrics_consumers.cpp"
     ],
-    "target_sources": 869,
-    "unique_direct_cpp_objects": 862
+    "target_sources": 863,
+    "unique_direct_cpp_objects": 856
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -80,8 +80,8 @@
       "sha256": "a5f211555e40d98fdfcfde850c9f97c1b5eed81bf99c93ed48ede6e57fcd881e"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1110,
-      "sha256": "06bfd42e5aa440efd19a5f98cf16a99cd4769291f534cb53d0a92697fc13fbec"
+      "lines": 1104,
+      "sha256": "38218d444f9463cb3345ddf8c3c25561eb7efc0d935cc190cb9ff579bc4879f7"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

@@ -718,3 +718,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.137 M17 P87AK Direct C++ Cutover 第四十批：E1AP Bearer Release、CU-UP E1 Loss、DU F1-C Disconnection/Reset、F1AP UE Config 与 F1AP Error Indication 内联化（`778ff6e`）
 
 - E1AP bearer release + CU-UP E1 loss + DU F1-C disconnection/reset + F1AP UE config + F1AP error indication 6 C++ objects 退役，manifest 869 sources/173 archives/862 objects；9/9 audit；`M17_P87AK_DIRECT_CPP_CUTOVER_BATCH40_AUDIT.json` 9 checks。
+
+### 4.138 M17 P87AL Direct C++ Cutover 第四十一批：E1AP/F1AP/NGAP ASN.1 Packers、RLC RX TM、RRC UE Context 与 MAC UE Removal 内联化（`bd4946a`）
+
+- E1AP/F1AP/NGAP ASN.1 packers + RLC RX TM + RRC UE context + MAC UE removal 6 C++ objects 退役，manifest 863 sources/173 archives/856 objects；9/9 audit；`M17_P87AL_DIRECT_CPP_CUTOVER_BATCH41_AUDIT.json` 9 checks。

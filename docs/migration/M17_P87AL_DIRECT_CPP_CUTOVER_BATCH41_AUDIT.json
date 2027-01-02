@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "asn1_packers_rlc_tm_rrc_ue_and_mac_ue_removal_inline_in_headers": true,
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_856": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87al_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 173,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/e1ap/common/e1ap_asn1_packer.cpp",
+      "lib/f1ap/f1ap_asn1_packer.cpp",
+      "lib/ngap/ngap_asn1_packer.cpp",
+      "lib/rlc/rlc_rx_tm_entity.cpp",
+      "lib/rrc/ue/rrc_ue_context.cpp",
+      "lib/mac/mac_ctrl/mac_ue_removal_procedure.cpp"
+    ],
+    "target_sources": 863,
+    "unique_direct_cpp_objects": 856
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "641d73003c7d7cfca2a5ab3a502c8d5c56c59994f0a722263098f718b05db23c",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 61.1 Mbps; crc=OK 13319 / KO 0"
+  },
+  "files": {
+    "lib/e1ap/common/CMakeLists.txt": {
+      "lines": 27,
+      "sha256": "88003f4cddeb431350a3f7d1f240d246d9023ad72aa1b1d6964ecb412af696e4"
+    },
+    "lib/e1ap/common/e1ap_asn1_packer.h": {
+      "lines": 81,
+      "sha256": "c7f8db710b57c694554bb199163ee47f05e805a52ece435232defefee7611aae"
+    },
+    "lib/f1ap/CMakeLists.txt": {
+      "lines": 28,
+      "sha256": "69e15c26df2b32b864c3cd392c75f983683b3214c462818bcbf2b1a6483c2889"
+    },
+    "lib/f1ap/f1ap_asn1_packer.h": {
+      "lines": 81,
+      "sha256": "8978cf5c95b881bd0635b303dc386eb283c2f42c856a65eeb5f2bd42634c8e32"
+    },
+    "lib/mac/CMakeLists.txt": {
+      "lines": 66,
+      "sha256": "7997d0ee0bfc40a133fd63c2e8ae057bb3ef11eba8c51a22c11a44a4d5269a67"
+    },
+    "lib/mac/mac_ctrl/mac_ue_removal_procedure.h": {
+      "lines": 77,
+      "sha256": "731fac4ae92af0a124916d2c58cf94d746c169ce001afd821bed5efcc9c3d7fe"
+    },
+    "lib/ngap/CMakeLists.txt": {
+      "lines": 46,
+      "sha256": "fca88759803b19b4291a8868bdf4defaceef332bbe62080b811a74f3ea4d3e1e"
+    },
+    "lib/ngap/ngap_asn1_packer.h": {
+      "lines": 98,
+      "sha256": "e76bcd0a22240e32fcd9416ec41035a635ec9ea7b9e8964c6a58c726d92e06eb"
+    },
+    "lib/rlc/CMakeLists.txt": {
+      "lines": 35,
+      "sha256": "ca71b179e9618628760562134237282e8b78830b4f2ce44b4acdb4fc12d9a90f"
+    },
+    "lib/rlc/rlc_rx_tm_entity.h": {
+      "lines": 87,
+      "sha256": "bc100f16d353df9d56a531f1cba829207ce3a0bf1261615db815c9ecc75e0b45"
+    },
+    "lib/rrc/CMakeLists.txt": {
+      "lines": 42,
+      "sha256": "88f017148f9f29dfc0a03027ae8ede2021b52812509c69e20871cfd9154cb6b8"
+    },
+    "lib/rrc/ue/rrc_ue_context.h": {
+      "lines": 97,
+      "sha256": "42a9223e138318a9663bbedf73e352700ad383a8b7b717e70b031bd843605720"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1104,
+      "sha256": "38218d444f9463cb3345ddf8c3c25561eb7efc0d935cc190cb9ff579bc4879f7"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AL",
+  "schema_version": 1,
+  "scope": "M17 P87AL direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

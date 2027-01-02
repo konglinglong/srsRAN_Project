@@ -2,7 +2,15 @@
   "audit_date": "2027-01-02",
   "b210": {
     "attempts_archived": [
-      "/data/workspace/srs/results_b210_m17_final"
+      "/data/workspace/srs/results_b210_m17_final",
+      "/data/workspace/srs/results_b210_m17_p61_attempt1_busy_noattach",
+      "/data/workspace/srs/results_b210_m17_p61_attempt2_rf_underflow",
+      "/data/workspace/srs/results_b210_m17_p61_attempt3_aborted_after_630s_rf0",
+      "/data/workspace/srs/results_b210_m17_p61_attempt4_aborted_after_210s_rf0",
+      "/data/workspace/srs/results_b210_m17_p61_attempt5_noattach",
+      "/data/workspace/srs/results_b210_m17_p61_attempt6_noattach",
+      "/data/workspace/srs/results_b210_m17_p61_attempt7_noattach",
+      "/data/workspace/srs/results_b210_m17_p61_final"
     ],
     "gnb_sha256": "026b96bd9229d7a925d45be1faa43f7245bc4f779d74e751e4a12061b598617c",
     "ping_summary": {
@@ -53,33 +61,33 @@
   },
   "files": {
     "include/srsran/asn1/asn1_codec_bridge.h": {
-      "lines": 38,
-      "sha256": "1d3c8f0a6c743863c37bbd04bde39b6da45080405ff8243ef0636390fd926dab"
+      "lines": 41,
+      "sha256": "a7f0c5cbe2e45bc5bfb35c60947304fa400cd8ea338af317f9cf16d0c20c4cfd"
     },
     "scripts/build_gnb_direct.py": {
       "lines": 251,
       "sha256": "120d805dedb02cd3d114c1b6fe7de12b33aa7aa98bc66d00e70c40452291e408"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1325,
-      "sha256": "4cc18fc71f4c40e4bafcc6bab43b13d520d352975e3a3b2f5bd785c844c824f2"
+      "lines": 1104,
+      "sha256": "38218d444f9463cb3345ddf8c3c25561eb7efc0d935cc190cb9ff579bc4879f7"
     },
     "zig/asn1/asn1_codec_bridge.cpp": {
-      "lines": 1136,
-      "sha256": "0f59deba433296c69f95cc5deed11d8a53229bcbed947bd21cafb7f9bd250be1"
+      "lines": 1440,
+      "sha256": "d5aa4d9b0d0c71516a495b57404bf22e4461c2dd635a6dec82e11afb00050db8"
     }
   },
   "manifest": {
     "bridge_manifest_entries": [
       [
         "lib/asn1/libasn1_utils.a",
-        63
+        16
       ]
     ],
     "bridge_targets": [
       "lib/asn1/libasn1_utils.a"
     ],
-    "scoped_cpp_files": 30,
+    "scoped_cpp_files": 26,
     "scoped_missing": []
   },
   "p55_gate_direct_gnb_sha256": "026b96bd9229d7a925d45be1faa43f7245bc4f779d74e751e4a12061b598617c",

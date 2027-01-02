@@ -20,8 +20,8 @@
       "lib/fapi_adaptor/phy/p7/messages/prs.cpp",
       "lib/rrc/ue/meas_types_validators.cpp"
     ],
-    "target_sources": 869,
-    "unique_direct_cpp_objects": 862
+    "target_sources": 863,
+    "unique_direct_cpp_objects": 856
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -62,12 +62,12 @@
       "sha256": "6a875e1e1f09f666a8cac4b0e8ea9a608733b287ae5c2dfff43c61c1eb212115"
     },
     "lib/rrc/CMakeLists.txt": {
-      "lines": 43,
-      "sha256": "71ad5b24bb43eb5d031100fd39a10c632b69368ef20677ec2bedc8b7e74fe575"
+      "lines": 42,
+      "sha256": "88f017148f9f29dfc0a03027ae8ede2021b52812509c69e20871cfd9154cb6b8"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1110,
-      "sha256": "06bfd42e5aa440efd19a5f98cf16a99cd4769291f534cb53d0a92697fc13fbec"
+      "lines": 1104,
+      "sha256": "38218d444f9463cb3345ddf8c3c25561eb7efc0d935cc190cb9ff579bc4879f7"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

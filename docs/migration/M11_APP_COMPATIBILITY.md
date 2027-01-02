@@ -346,3 +346,5 @@
 - P87AJ（`6eb4477`）：E2 delete + UE removal + AMF reconnection + F1AP CU UE context/bearer + E1AP error indication 6 C++ objects 退役，manifest 875 sources/173 archives/868 objects；9/9 audit；`M17_P87AJ_DIRECT_CPP_CUTOVER_BATCH39_AUDIT.json` 9 checks。
 
 - P87AK（`778ff6e`）：E1AP bearer release + CU-UP E1 loss + DU F1-C disconnection/reset + F1AP UE config + F1AP error indication 6 C++ objects 退役，manifest 869 sources/173 archives/862 objects；9/9 audit；`M17_P87AK_DIRECT_CPP_CUTOVER_BATCH40_AUDIT.json` 9 checks。
+
+- P87AL（`bd4946a`）：E1AP/F1AP/NGAP ASN.1 packers + RLC RX TM + RRC UE context + MAC UE removal 6 C++ objects 退役，manifest 863 sources/173 archives/856 objects；9/9 audit；`M17_P87AL_DIRECT_CPP_CUTOVER_BATCH41_AUDIT.json` 9 checks。
