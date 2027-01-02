@@ -34,6 +34,17 @@ namespace srs_cu_cp {
 class f1ap_ul_ccch_notifier;
 class f1ap_ul_dcch_notifier;
 
+
+/// Handles the reception of an UL RRC PDU initiated by an UL RRC message transfer procedure.
+class f1c_ul_bearer_handler
+{
+public:
+  virtual ~f1c_ul_bearer_handler() = default;
+
+  /// Handle the reception of an UL RRC PDU.
+  virtual void handle_ul_rrc_message(byte_buffer pdu) = 0;
+};
+
 class f1c_srb0_ul_handler : public f1c_ul_bearer_handler
 {
 public:
@@ -52,16 +63,6 @@ public:
 
 private:
   f1ap_ul_dcch_notifier& ul_dcch_notifier;
-};
-
-/// Handles the reception of an UL RRC PDU initiated by an UL RRC message transfer procedure.
-class f1c_ul_bearer_handler
-{
-public:
-  virtual ~f1c_ul_bearer_handler() = default;
-
-  /// Handle the reception of an UL RRC PDU.
-  virtual void handle_ul_rrc_message(byte_buffer pdu) = 0;
 };
 
 /// Manages the state of the uplink path for the Signaling Radio Bearers (SRBs) of an individual UE.
