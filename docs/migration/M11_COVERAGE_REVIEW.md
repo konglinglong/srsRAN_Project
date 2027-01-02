@@ -578,3 +578,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.102 M17 P87B Direct C++ Cutover 第五批：FAPI Notifier Dispatcher 内联化（`0656a75`）
 
 - FAPI notifier dispatcher 3 C++ objects 退役 + INTERFACE target，manifest 1049 sources/189 archives/1042 objects；9/9 audit；`M17_P87B_DIRECT_CPP_CUTOVER_BATCH5_AUDIT.json` 9 checks。
+
+### 4.103 M17 P87C Direct C++ Cutover 第六批：YAML Writer 内联化（`b0e9145`）
+
+- logger/fapi/udp/app_resource_usage YAML writer 4 C++ 对象退役，manifest 1045 sources/189 archives/1038 objects；9/9 audit；`M17_P87C_DIRECT_CPP_CUTOVER_BATCH6_AUDIT.json` 9 checks。

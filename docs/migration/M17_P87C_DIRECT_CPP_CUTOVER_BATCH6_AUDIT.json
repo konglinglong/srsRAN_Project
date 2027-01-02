@@ -1,0 +1,85 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_4_to_1038": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87c_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true,
+    "yaml_writers_inline_in_headers": true
+  },
+  "cutover_metrics": {
+    "archives": 189,
+    "combos": 65,
+    "removed_cpp": [
+      "apps/helpers/logger/logger_appconfig_yaml_writer.cpp",
+      "apps/units/flexible_o_du/o_du_high/fapi/fapi_config_yaml_writer.cpp",
+      "apps/helpers/network/udp_config_yaml_writer.cpp",
+      "apps/services/app_resource_usage/app_resource_usage_config_yaml_writer.cpp"
+    ],
+    "target_sources": 1045,
+    "unique_direct_cpp_objects": 1038
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "1ad876d9134eac42c1443a2d0c9d15e44da084ce550671d1b06fd884fde6f9d8",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 51.8 Mbps; crc=OK 12113 / KO 0"
+  },
+  "files": {
+    "apps/helpers/logger/CMakeLists.txt": {
+      "lines": 31,
+      "sha256": "5a5e219733e2529faa09a96fac2d8b8d6a324b2bf6dddd8c4020fce6aa2fa225"
+    },
+    "apps/helpers/logger/logger_appconfig_yaml_writer.h": {
+      "lines": 43,
+      "sha256": "d9fe788b92f27b632ebae55655c38da51d1f4b7e4c976cb8ce47f0f5a4b53732"
+    },
+    "apps/helpers/network/CMakeLists.txt": {
+      "lines": 25,
+      "sha256": "40d8022c0a392094c3318e28862ca00bfe979734c6528592a0056c495d4bcdc7"
+    },
+    "apps/helpers/network/udp_config_yaml_writer.h": {
+      "lines": 46,
+      "sha256": "0a7802304bf8860594e9b477d295b60ceebb296b3ce88506399e5ca733de4ecc"
+    },
+    "apps/services/app_resource_usage/CMakeLists.txt": {
+      "lines": 32,
+      "sha256": "579ebcf0bf4779c18ec8fd8d2acc27e161c8430174b4ef37a14fbe44142f4888"
+    },
+    "apps/services/app_resource_usage/app_resource_usage_config_yaml_writer.h": {
+      "lines": 44,
+      "sha256": "44501081adb246e2d5da3bcb204e476cdeb031946ebba90331079fe205b92758"
+    },
+    "apps/units/flexible_o_du/o_du_high/fapi/CMakeLists.txt": {
+      "lines": 32,
+      "sha256": "638b8b4c75f83369f086b662c93fb6232024afbb6fa54639256547794c9a1bda"
+    },
+    "apps/units/flexible_o_du/o_du_high/fapi/fapi_config_yaml_writer.h": {
+      "lines": 40,
+      "sha256": "30ed8fd865e932f307f0250a4599ce9db1d5b8e2fec7f5453c2ba41f987e0631"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1300,
+      "sha256": "355347cdad6fa6a5cda51c5321f1cede350125411461e51f3d6c31a844ca3628"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87C",
+  "schema_version": 1,
+  "scope": "M17 P87C direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}
