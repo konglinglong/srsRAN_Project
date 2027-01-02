@@ -24,13 +24,19 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include "metrics_appconfig.h"
 namespace srsran {
 namespace app_services {
 
 struct metrics_appconfig;
 
 /// Fills the given node with the metrics application configuration helper values.
-void fill_metrics_appconfig_in_yaml_schema(YAML::Node& node, const metrics_appconfig& config);
+inline void fill_metrics_appconfig_in_yaml_schema(YAML::Node& node, const metrics_appconfig& config)
+{
+  YAML::Node metrics_node                     = node["metrics"];
+  YAML::Node periodicity_node                 = metrics_node["periodicity"];
+  periodicity_node["app_usage_report_period"] = config.app_usage_report_period;
+}
 
 } // namespace app_services
 } // namespace srsran

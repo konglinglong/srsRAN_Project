@@ -17,10 +17,8 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         tracer_appconfig_cli11_schema.cpp
-        tracer_appconfig_yaml_writer.cpp)
-
+)
 add_library(srsran_tracing_app_helpers STATIC ${SOURCES})
 target_include_directories(srsran_tracing_app_helpers PRIVATE ${CMAKE_SOURCE_DIR})

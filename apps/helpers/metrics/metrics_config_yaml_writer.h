@@ -24,13 +24,20 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include "metrics_config.h"
 namespace srsran {
 namespace app_helpers {
 
 struct metrics_config;
 
 /// Fills the given node with the metrics application configuration helper values.
-void fill_metrics_appconfig_in_yaml_schema(YAML::Node& node, const metrics_config& config);
+inline void fill_metrics_appconfig_in_yaml_schema(YAML::Node& node, const metrics_config& config)
+{
+  YAML::Node log_node        = node["metrics"];
+  log_node["enable_log"]     = config.enable_log_metrics;
+  log_node["enable_json"]    = config.enable_json_metrics;
+  log_node["enable_verbose"] = config.enable_verbose;
+}
 
 } // namespace app_helpers
 } // namespace srsran

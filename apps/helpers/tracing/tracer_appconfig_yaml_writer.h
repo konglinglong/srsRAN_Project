@@ -24,11 +24,18 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include "tracer_appconfig.h"
 namespace srsran {
 
 struct tracer_appconfig;
 
 /// Fills the given node with the tracer application configuration values.
-void fill_tracer_appconfig_in_yaml_schema(YAML::Node& node, const tracer_appconfig& config);
+inline void fill_tracer_appconfig_in_yaml_schema(YAML::Node& node, const tracer_appconfig& config)
+{
+  YAML::Node log_node                         = node["trace"];
+  log_node["filename"]                        = config.filename;
+  log_node["max_tracing_events_per_file"]     = config.max_tracing_events_per_file;
+  log_node["nof_tracing_events_after_severe"] = config.nof_tracing_events_after_severe;
+}
 
 } // namespace srsran

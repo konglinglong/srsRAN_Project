@@ -22,7 +22,12 @@
 
 #pragma once
 
+#include "srsran/du/du_low/du_low_metrics_collector.h"
+#include "srsran/du/du_low/o_du_low_metrics.h"
 #include "srsran/du/du_low/o_du_low_metrics_collector.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 namespace srsran {
 namespace srs_du {
@@ -38,7 +43,17 @@ public:
   explicit o_du_low_metrics_collector_impl(du_low_metrics_collector* collector_) : collector(collector_) {}
 
   // See interface for documentation.
-  void collect_metrics(o_du_low_metrics& metrics) override;
+  void collect_metrics(o_du_low_metrics& metrics) override
+  {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((collector == nullptr) ? 1 : 0)) != 0) {
+#else
+    if (collector == nullptr) {
+#endif
+      return;
+    }
+    collector->collect_metrics(metrics.du_lo_metrics);
+  }
 
   /// Returns true if the metrics are enabled, otherwise false.
   bool enabled() const { return collector != nullptr; }
