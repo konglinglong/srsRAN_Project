@@ -15,6 +15,9 @@ def bridge_uses_generated_cpp_adapter(bridge: str, schema: str, adapter: str | N
         and f"srsran_proto_zig_asn1_schema_{schema}_pack(" not in bridge
         and f"srsran_proto_zig_asn1_schema_{schema}_unpack(" not in bridge
         and '#include "srsran/zig/proto.h"' not in bridge
+        and '#include "srsran/asn1/schema_codec_bit_io.h"' in bridge
+        and "schema_codec_io::pack_bits(" in bridge
+        and "bref->pack(bit, 1)" not in bridge
     )
 
 

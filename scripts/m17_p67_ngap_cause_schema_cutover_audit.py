@@ -62,7 +62,7 @@ def base_checks():
                 "zig_codec_bridge_active",
                 "__real__ZNK4asn14ngap7cause_c4packERNS_7bit_refE",
                 "__real__ZN4asn14ngap7cause_c6unpackERNS_8cbit_refE",
-                "bref->pack(bit, 1)",
+                "schema_codec_io::pack_bits",
                 "advance_bits(bits)",
                 "real_cause_pack(self, bref)",
                 "real_cause_unpack(self, bref)",

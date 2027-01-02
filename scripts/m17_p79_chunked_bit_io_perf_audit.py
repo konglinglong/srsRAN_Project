@@ -327,6 +327,7 @@ def main() -> int:
         "status": "completed" if all(checks.values()) else "incomplete",
         "checks": checks,
         "historical_verify": meta["historical_verify"],
+        "evidence": ev,
         "files": {
             str(p.relative_to(ROOT)): {"sha256": sha256(p), "lines": len(text(p).splitlines())}
             for p in FILES
