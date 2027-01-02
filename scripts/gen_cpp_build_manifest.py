@@ -147,6 +147,50 @@ def main() -> int:
     for key, path in archives:
         archive_sources_map[key] = archive_sources(path, object_info)
 
+    # P64: make Zig bridge linking and scoped codec macros reproducible from a fresh CMake build tree.
+    combo_to_idx = {tuple(flags): idx for idx, flags in combos.items()}
+
+    def ensure_combo(flags):
+        key = tuple(flags)
+        idx = combo_to_idx.get(key)
+        if idx is None:
+            idx = (max(combos) + 1) if combos else 0
+            combos[idx] = list(flags)
+            combo_to_idx[key] = idx
+        return idx
+
+    def add_bridge_macros(flags):
+        out = list(flags)
+        for macro in ("-DSRSRAN_USE_ZIG_PROTO", "-DSRSRAN_ASN1_ZIG_BRIDGE"):
+            if macro not in out:
+                out.append(macro)
+        return out
+
+    bridge_source = "zig/asn1/asn1_codec_bridge.cpp"
+    asn1_utils_source = "lib/asn1/asn1_utils.cpp"
+    scoped_sources = []
+    for rel, idx in list(source_combos.items()):
+        if rel == bridge_source:
+            continue
+        path = ROOT / rel
+        if path.suffix not in (".cpp", ".cc", ".c") or not path.exists():
+            continue
+        if "zig_codec_scope" in path.read_text(errors="ignore"):
+            source_combos[rel] = ensure_combo(add_bridge_macros(combos[idx]))
+            scoped_sources.append(rel)
+    if asn1_utils_source not in source_combos:
+        raise SystemExit(f"missing {asn1_utils_source} in compile_commands.json")
+    bridge_flags = add_bridge_macros(combos[source_combos[asn1_utils_source]])
+    bridge_idx = ensure_combo(bridge_flags)
+    source_combos[bridge_source] = bridge_idx
+    for key, entries in list(archive_sources_map.items()):
+        updated = [(rel, source_combos.get(rel, idx)) for rel, idx in entries]
+        if key == "lib/asn1/libasn1_utils.a" and not any(rel == bridge_source for rel, _ in updated):
+            updated.append((bridge_source, bridge_idx))
+        archive_sources_map[key] = updated
+    if not any(rel == bridge_source for entries in archive_sources_map.values() for rel, _ in entries):
+        raise SystemExit("libasn1_utils archive not present; cannot attach ASN.1 bridge")
+
     gnb_source = "apps/gnb/gnb.cpp"
     if gnb_source not in source_combos:
         raise SystemExit(f"missing gnb source in compile_commands.json: {gnb_source}")
@@ -155,7 +199,8 @@ def main() -> int:
     total_sources = sum(len(v) for v in archive_sources_map.values()) + 1
     lines.append(
         f"# generated direct-build manifest: {len(combos)} combos, "
-        f"{total_sources} target-sources, {len(archives) + 1} archives"
+        f"{total_sources} target-sources, {len(archives) + 1} archives "
+        f"(P64 auto bridge=1, scoped-sources={len(scoped_sources)})"
     )
     for idx in sorted(combos):
         lines.append(f"COMBO {idx} {shlex.join(combos[idx])}")
