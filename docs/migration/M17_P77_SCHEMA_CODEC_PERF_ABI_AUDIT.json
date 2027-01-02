@@ -1,0 +1,227 @@
+{
+  "abi_growth": {
+    "current": {
+      "exports": 1174,
+      "header_decls": 1173,
+      "wrap_symbols": 90
+    },
+    "delta_vs_p71": {
+      "exports": 6,
+      "header_decls": 6,
+      "wrap_symbols": 6
+    },
+    "generated_cpp_adapter_header_bytes": 3119,
+    "generated_cpp_adapter_header_lines": 76,
+    "historical_audit_verify": {
+      "scripts/m17_p72_schema_generator_types_audit.py": true,
+      "scripts/m17_p76_generated_cpp_adapter_audit.py": true
+    },
+    "p71_baseline": {
+      "exports": 1168,
+      "header_decls": 1167,
+      "wrap_symbols": 84
+    },
+    "p76_adapter_added_c_abi_exports": 0,
+    "p76_adapter_added_compiled_sources": 0,
+    "p76_adapter_added_wrap_symbols": 0,
+    "schema_c_abi_export_names": [
+      "srsran_proto_zig_asn1_schema_e1ap_cause_pack",
+      "srsran_proto_zig_asn1_schema_e1ap_cause_unpack",
+      "srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_pack",
+      "srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_unpack",
+      "srsran_proto_zig_asn1_schema_f1ap_cause_pack",
+      "srsran_proto_zig_asn1_schema_f1ap_cause_unpack",
+      "srsran_proto_zig_asn1_schema_f1ap_nr_cgi_pack",
+      "srsran_proto_zig_asn1_schema_f1ap_nr_cgi_unpack",
+      "srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack",
+      "srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_unpack",
+      "srsran_proto_zig_asn1_schema_ngap_cause_pack",
+      "srsran_proto_zig_asn1_schema_ngap_cause_unpack"
+    ],
+    "schema_c_abi_exports": 12
+  },
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "benchmark_cmake_target_wired_with_fallback_stub": true,
+    "benchmark_metrics_complete_and_sane": true,
+    "benchmark_source_tracks_six_schema_wrapper_and_adapter_paths": true,
+    "generator_and_manifest_deterministic_checks_pass": true,
+    "historical_schema_pilot_audits_verify_pass": true,
+    "p75_nested_composite_and_p72_audits_completed": true,
+    "p76_generated_adapter_audit_completed": true,
+    "p77_gate_evidence_complete": true,
+    "schema_abi_growth_accounted_against_p71": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "benchmark_meta": {
+      "binary": "build-zig/cmake-test/tests/benchmarks/asn1_schema_codec_bench",
+      "failure_markers": [],
+      "reps": 100000,
+      "runs": 3
+    },
+    "benchmark_run_ok": true,
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "05925ece56b1a2098833f67d472500669e35737aa7ab46c3d1459947d77ac3ec",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "perf_ns_per_op": {
+      "e1ap_cause": {
+        "adapter_pack": 8.114,
+        "adapter_unpack": 9.633,
+        "cpp_pack": 43.727,
+        "cpp_unpack": 32.987,
+        "zig_pack": 110.814,
+        "zig_unpack": 36.432
+      },
+      "e1ap_drb_failed_item_ng_ran": {
+        "adapter_pack": 15.245,
+        "adapter_unpack": 14.302,
+        "cpp_pack": 70.771,
+        "cpp_unpack": 57.473,
+        "zig_pack": 194.133,
+        "zig_unpack": 55.093
+      },
+      "f1ap_cause": {
+        "adapter_pack": 4.135,
+        "adapter_unpack": 4.774,
+        "cpp_pack": 42.501,
+        "cpp_unpack": 32.31,
+        "zig_pack": 102.77,
+        "zig_unpack": 31.518
+      },
+      "f1ap_nr_cgi": {
+        "adapter_pack": 10.136,
+        "adapter_unpack": 20.122,
+        "cpp_pack": 80.557,
+        "cpp_unpack": 67.139,
+        "zig_pack": 605.61,
+        "zig_unpack": 743.429
+      },
+      "f1ap_pos_srs_info": {
+        "adapter_pack": 6.947,
+        "adapter_unpack": 1.956,
+        "cpp_pack": 34.65,
+        "cpp_unpack": 17.154,
+        "zig_pack": 88.934,
+        "zig_unpack": 26.294
+      },
+      "ngap_cause": {
+        "adapter_pack": 5.791,
+        "adapter_unpack": 5.945,
+        "cpp_pack": 43.823,
+        "cpp_unpack": 32.683,
+        "zig_pack": 120.385,
+        "zig_unpack": 32.913
+      }
+    },
+    "perf_ratios": {
+      "e1ap_cause": {
+        "adapter_pack_ops_per_sec": 123243776.2,
+        "adapter_unpack_ops_per_sec": 103809820.4,
+        "pack_zig_over_cpp": 2.534,
+        "unpack_zig_over_cpp": 1.104
+      },
+      "e1ap_drb_failed_item_ng_ran": {
+        "adapter_pack_ops_per_sec": 65595277.1,
+        "adapter_unpack_ops_per_sec": 69920290.9,
+        "pack_zig_over_cpp": 2.743,
+        "unpack_zig_over_cpp": 0.959
+      },
+      "f1ap_cause": {
+        "adapter_pack_ops_per_sec": 241837968.6,
+        "adapter_unpack_ops_per_sec": 209467951.4,
+        "pack_zig_over_cpp": 2.418,
+        "unpack_zig_over_cpp": 0.975
+      },
+      "f1ap_nr_cgi": {
+        "adapter_pack_ops_per_sec": 98658247.8,
+        "adapter_unpack_ops_per_sec": 49696849.2,
+        "pack_zig_over_cpp": 7.518,
+        "unpack_zig_over_cpp": 11.073
+      },
+      "f1ap_pos_srs_info": {
+        "adapter_pack_ops_per_sec": 143947027.5,
+        "adapter_unpack_ops_per_sec": 511247443.8,
+        "pack_zig_over_cpp": 2.567,
+        "unpack_zig_over_cpp": 1.533
+      },
+      "ngap_cause": {
+        "adapter_pack_ops_per_sec": 172681747.5,
+        "adapter_unpack_ops_per_sec": 168208578.6,
+        "pack_zig_over_cpp": 2.747,
+        "unpack_zig_over_cpp": 1.007
+      }
+    },
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "346/346",
+    "zmq": "three-way ping 0% loss; TCP 45.2 Mbps; crc=OK 11148 / KO 0"
+  },
+  "files": {
+    "include/srsran/asn1/generated_schema_adapters.h": {
+      "lines": 76,
+      "sha256": "02e927baa2f9c0eabc27de2e0fa3d761a96834bbd508bb71703a0007bc955853"
+    },
+    "include/srsran/zig/proto.h": {
+      "lines": 1006,
+      "sha256": "6153527be038014e14b3333444d2e7605e8d602ba30a5da85f97f0503749ef9e"
+    },
+    "scripts/gen_asn1_schema_codec.py": {
+      "lines": 645,
+      "sha256": "f55608060ccfe85d815419da8cd5d538bb634904331aaec1b7f8db63dc3ed0b5"
+    },
+    "scripts/m16_schema_bridge_rules.py": {
+      "lines": 43,
+      "sha256": "c9cc788504a7af4025aad98742c2beee9fe62a482be76fbd5155d5ba03be4bd2"
+    },
+    "tests/benchmarks/CMakeLists.txt": {
+      "lines": 42,
+      "sha256": "0579d046f2461a8ad2185b2ffabf8d9418a77c5eb522721774e82e878ebe91ba"
+    },
+    "tests/benchmarks/schema_codec_bench.cpp": {
+      "lines": 288,
+      "sha256": "5dc6be0f174052e4246c765dd9107d47eff51a6fc769ecef77cb633586370fc7"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1332,
+      "sha256": "a1747433fc51b38a734f2985de3efca6016bf98a810cc012e7ba0a9fb0fa905f"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 90,
+      "sha256": "be740c345f83f944e435e54ebff9b10a96074c3c29335b2cd058d2f6baa4af81"
+    },
+    "zig/proto/asn1_schema_pilot_generated.zig": {
+      "lines": 407,
+      "sha256": "c3e17a25204ef6cb01a3f8e0716185acd8cd64e45d11f1f5e6047ad99a3f8524"
+    },
+    "zig/schema/asn1_schema_pilot.json": {
+      "lines": 119,
+      "sha256": "8c87576d47b3ca48f1e3a0493365a93747d971a454d66df65d8c452e67bed71a"
+    }
+  },
+  "modes": [
+    "cpp_pack",
+    "zig_pack",
+    "cpp_unpack",
+    "zig_unpack",
+    "adapter_pack",
+    "adapter_unpack"
+  ],
+  "phase": "P77",
+  "schema_version": 1,
+  "schemas": [
+    "ngap_cause",
+    "e1ap_cause",
+    "f1ap_cause",
+    "f1ap_pos_srs_info",
+    "f1ap_nr_cgi",
+    "e1ap_drb_failed_item_ng_ran"
+  ],
+  "scope": "M17 P77 schema codec Zig vs C++ performance and ABI/code-size growth evaluation",
+  "status": "completed"
+}

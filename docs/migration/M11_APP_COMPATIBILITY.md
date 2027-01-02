@@ -252,3 +252,5 @@
 - P75（`4139ca2`）：嵌套 schema 组合生成 + E1AP 组合 IE 生产 wrap（90 wrap、346/346 Zig、1174/1173 ABI），输出 M18 覆盖评估报告，48 白名单不变；`M17_P75_NESTED_SCHEMA_COVERAGE_AUDIT.json` 13 checks。
 
 - P76（`52be77e`）：生成式 C++ flat ABI adapter + 6 bridge 统一改为 adapter 调用 + 共享审计规则模块（ABI 1174/1173、90 wrap、14/14 audit）；`M17_P76_GENERATED_CPP_ADAPTER_AUDIT.json` 14 checks。
+
+- P77（`9be96a9`）：schema codec 性能基准 + flat adapter 对比 + ABI 增长评估（6 schema、11/11 audit、45.2 Mbps ZMQ）；`M17_P77_SCHEMA_CODEC_PERF_ABI_AUDIT.json` 11 checks。

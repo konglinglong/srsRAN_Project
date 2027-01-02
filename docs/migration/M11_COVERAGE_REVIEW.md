@@ -530,3 +530,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.90 M17 P76 生成式 C++ Flat ABI Adapter 与历史审计规则收敛（`52be77e`）
 
 - 生成式 C++ flat ABI adapter + 6 bridge 统一改为 adapter 调用 + 共享审计规则模块（ABI 1174/1173、90 wrap、14/14 audit）；`M17_P76_GENERATED_CPP_ADAPTER_AUDIT.json` 14 checks。
+
+### 4.91 M17 P77 Schema Codec 性能与 ABI 增长评估（`9be96a9`）
+
+- schema codec 性能基准 + flat adapter 对比 + ABI 增长评估（6 schema、11/11 audit、45.2 Mbps ZMQ）；`M17_P77_SCHEMA_CODEC_PERF_ABI_AUDIT.json` 11 checks。
