@@ -38,6 +38,22 @@ ZIG_LIBS = [
     "libsrsvec_zig.a",
 ]
 
+# Linker wrap flags for the Zig PER codec bridge (must match lib/asn1/CMakeLists.txt).
+ZIG_ASN1_WRAP_FLAGS = [
+    "-Wl,--wrap=_ZN4asn17bit_ref4packEmj",
+    "-Wl,--wrap=_ZN4asn111pack_lengthERNS_7bit_refEjb",
+    "-Wl,--wrap=_ZN4asn113unpack_lengthERjRNS_8cbit_refEb",
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIbEENS_11SRSASN_CODEERT_j",
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIhEENS_11SRSASN_CODEERT_j",
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackItEENS_11SRSASN_CODEERT_j",
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIjEENS_11SRSASN_CODEERT_j",
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackImEENS_11SRSASN_CODEERT_j",
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIaEENS_11SRSASN_CODEERT_j",
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIsEENS_11SRSASN_CODEERT_j",
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIiEENS_11SRSASN_CODEERT_j",
+    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIlEENS_11SRSASN_CODEERT_j",
+]
+
 SYSTEM_LIBS = [
     "/usr/lib/x86_64-linux-gnu/libdw.so",
     "-ldl",
@@ -214,7 +230,9 @@ def main() -> int:
 
     BIN.parent.mkdir(parents=True, exist_ok=True)
     link_cmd = (
-        ["/usr/bin/c++", "-o", str(BIN), str(main_obj), "-Wl,--start-group"]
+        ["/usr/bin/c++", "-o", str(BIN), str(main_obj)]
+        + ZIG_ASN1_WRAP_FLAGS
+        + ["-Wl,--start-group"]
         + archive_paths
         + zig_libs
         + ["-Wl,--end-group"]
