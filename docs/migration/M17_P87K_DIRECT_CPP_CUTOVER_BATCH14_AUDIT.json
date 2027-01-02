@@ -17,8 +17,8 @@
     "removed_cpp": [
       "lib/cu_up/ngu_session_manager_impl.cpp"
     ],
-    "target_sources": 851,
-    "unique_direct_cpp_objects": 844
+    "target_sources": 845,
+    "unique_direct_cpp_objects": 838
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -36,15 +36,15 @@
   "files": {
     "lib/cu_up/CMakeLists.txt": {
       "lines": 55,
-      "sha256": "f66f29047d15170cb2dd2385a467e7689e4653df7442f37179e15920b1096acd"
+      "sha256": "2a33a052a41504294e8c7b205471ed0df1d17e5eae85a7fdc24b1119f687381f"
     },
     "lib/cu_up/ngu_session_manager_impl.h": {
       "lines": 59,
       "sha256": "18efc1023044e2ddb1b6742a03a67fa938531bae327220b6e61ca77a2dad2c7b"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1087,
-      "sha256": "a2989b641410a8580d4b61589f4b2129636aabcaa9dfac169c8a2420814cf2b1"
+      "lines": 1081,
+      "sha256": "8800a2c7806c6dddd0f4bb3e9f440a3fb5c8f57afa8a6f977ac60e6837b98f04"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

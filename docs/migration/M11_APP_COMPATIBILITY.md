@@ -352,3 +352,5 @@
 - P87AM（`5ad2f51e`）：NTN stubs + O-CU-UP unit impl + gNB appconfig translator + app metrics helpers 6 C++ objects 退役，manifest 857 sources/173 archives/850 objects；9/9 audit；`M17_P87AM_DIRECT_CPP_CUTOVER_BATCH42_AUDIT.json` 9 checks。
 
 - P87AN（`ed4c1b15`）：E2 translators + DU metrics consumers + flexible O-DU metrics helpers 6 C++ objects 退役且 archive 减 5，manifest 851 sources/168 archives/844 objects；9/9 audit；`M17_P87AN_DIRECT_CPP_CUTOVER_BATCH43_AUDIT.json` 9 checks。
+
+- P87AO（`0c9d66a5`）：CU-CP processor factories + O-CU-UP impl + ZMQ radio factory + mobility metrics + SSB assembler 6 C++ objects 退役，manifest 845 sources/168 archives/838 objects；9/9 audit；`M17_P87AO_DIRECT_CPP_CUTOVER_BATCH44_AUDIT.json` 9 checks。

@@ -2649,3 +2649,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 d95a2b45407d14a70aa2474c947374fc07118bd2de0c75667350a405f707d5a6
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 61.1 Mbps; crc=OK 13405 crc=KO 0
+
+214. Slice 0c9d66a5 (M17 P87AO Direct C++ Cutover 第四十四批：CU-CP Processor Factories、O-CU-UP Impl、ZMQ Radio Factory、Mobility Metrics 与 SSB Assembler 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch44_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 f7c4fd7c1493a1bccf58b8874cc91376580f87e93efadfe506fe4ae697be4309
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 60.7 Mbps; crc=OK 13349 crc=KO 0

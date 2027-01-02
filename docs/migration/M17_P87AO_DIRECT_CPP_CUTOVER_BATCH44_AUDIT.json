@@ -1,0 +1,99 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "cucp_factories_ocuvup_zmq_mobility_metrics_and_ssb_assembler_inline_in_headers": true,
+    "direct_cpp_objects_reduced_by_6_to_838": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87ao_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 168,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/cu_cp/cu_up_processor/cu_up_processor_factory.cpp",
+      "lib/cu_cp/du_processor/du_processor_factory.cpp",
+      "lib/cu_up/o_cu_up_impl.cpp",
+      "lib/radio/zmq/radio_factory_zmq_impl.cpp",
+      "lib/cu_cp/mobility_manager/metrics/mobility_manager_metrics_aggregator.cpp",
+      "lib/mac/mac_dl/ssb_assembler.cpp"
+    ],
+    "target_sources": 845,
+    "unique_direct_cpp_objects": 838
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "f7c4fd7c1493a1bccf58b8874cc91376580f87e93efadfe506fe4ae697be4309",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 60.7 Mbps; crc=OK 13349 / KO 0"
+  },
+  "files": {
+    "lib/cu_cp/CMakeLists.txt": {
+      "lines": 82,
+      "sha256": "35ae9cf75c16d90920c1188bb0048b38ebef2699b234a110dbd127f072c77a3e"
+    },
+    "lib/cu_cp/cu_up_processor/cu_up_processor_factory.h": {
+      "lines": 46,
+      "sha256": "beaabbc0afdf9915421f5c5a0177f12b1211c42977e347f75515a514675131d4"
+    },
+    "lib/cu_cp/du_processor/du_processor_factory.h": {
+      "lines": 51,
+      "sha256": "5b1ecafd4489e694040d6bc6f5feb3646de6e9ea4f5a74af275294958475e5bf"
+    },
+    "lib/cu_cp/mobility_manager/CMakeLists.txt": {
+      "lines": 25,
+      "sha256": "73939752797be24355584b82f0a8eee19b6060cefe16b8f764c416eddf5f59d3"
+    },
+    "lib/cu_cp/mobility_manager/metrics/mobility_manager_metrics_aggregator.h": {
+      "lines": 62,
+      "sha256": "fe2d5801ed893cf59fb24df8a8b21b9430cc1827598ec2c9056a2675018e83b5"
+    },
+    "lib/cu_up/CMakeLists.txt": {
+      "lines": 55,
+      "sha256": "2a33a052a41504294e8c7b205471ed0df1d17e5eae85a7fdc24b1119f687381f"
+    },
+    "lib/cu_up/o_cu_up_impl.h": {
+      "lines": 88,
+      "sha256": "3fc6905981130d888b9545156531765770e4ddb6d25c42d72005449cb1e54508"
+    },
+    "lib/mac/CMakeLists.txt": {
+      "lines": 65,
+      "sha256": "7425f85e73721a2c5ca79c010b469f0bcd115afd3f8a9378ab6401b318112612"
+    },
+    "lib/mac/mac_dl/ssb_assembler.h": {
+      "lines": 99,
+      "sha256": "aeefc5b9d939186e864294d245b0dd66c11101f4176726270c06e03259471344"
+    },
+    "lib/radio/zmq/CMakeLists.txt": {
+      "lines": 33,
+      "sha256": "c4c2f46750f9a096967bca7df5e370fcc1dc267e404a1a45cff3b78847d21851"
+    },
+    "lib/radio/zmq/radio_factory_zmq_impl.h": {
+      "lines": 63,
+      "sha256": "bebb7ef0c0855dc98cd11e981528803c08e23cb80504502fcaca4005c5d7f1c9"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1081,
+      "sha256": "8800a2c7806c6dddd0f4bb3e9f440a3fb5c8f57afa8a6f977ac60e6837b98f04"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AO",
+  "schema_version": 1,
+  "scope": "M17 P87AO direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

@@ -18,8 +18,8 @@
       "lib/ru/sdr/ru_lower_phy_downlink_handler_impl.cpp",
       "lib/ofh/timing/ofh_timing_manager_impl.cpp"
     ],
-    "target_sources": 851,
-    "unique_direct_cpp_objects": 844
+    "target_sources": 845,
+    "unique_direct_cpp_objects": 838
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -52,8 +52,8 @@
       "sha256": "b3abd0542f280e636087a60ffcea286003dd97ceb405ad7a22353d766c0302d0"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1087,
-      "sha256": "a2989b641410a8580d4b61589f4b2129636aabcaa9dfac169c8a2420814cf2b1"
+      "lines": 1081,
+      "sha256": "8800a2c7806c6dddd0f4bb3e9f440a3fb5c8f57afa8a6f977ac60e6837b98f04"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
