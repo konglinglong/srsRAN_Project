@@ -1,0 +1,130 @@
+{
+  "audit_date": "2027-01-02",
+  "bridges_using_generated_adapter": [
+    "e1ap_cause",
+    "e1ap_drb_failed_item_ng_ran",
+    "f1ap_cause",
+    "f1ap_nr_cgi",
+    "f1ap_pos_srs_info",
+    "ngap_cause"
+  ],
+  "checks": {
+    "all_schema_bridges_use_generated_cpp_adapter": true,
+    "audit_document_present": true,
+    "canonical_wrap_symbols_unchanged_at_90": true,
+    "direct_build_manifest_deterministic_check_passes": true,
+    "generated_cpp_adapter_direct_test_present": true,
+    "generated_cpp_adapters_cover_all_schema_exports": true,
+    "generator_emits_deterministic_cpp_flat_adapters": true,
+    "historical_schema_bridge_audits_verify_all_pass": true,
+    "p75_nested_schema_audit_completed": true,
+    "p76_gate_evidence_complete": true,
+    "p8d_abi_exports_and_headers_unchanged_in_sync": true,
+    "schema_spec_records_external_cpp_adapter": true,
+    "shared_audit_rule_module_and_historical_audits_converged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "6509c24bc699dfe325978fe02177c991191e38dcb8cc94b86976b8a479f7ddd5",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "346/346",
+    "zmq": "three-way ping 0% loss; TCP 48.0 Mbps; crc=OK 11565 / KO 0"
+  },
+  "files": {
+    "include/srsran/asn1/generated_schema_adapters.h": {
+      "lines": 76,
+      "sha256": "02e927baa2f9c0eabc27de2e0fa3d761a96834bbd508bb71703a0007bc955853"
+    },
+    "include/srsran/zig/proto.h": {
+      "lines": 1006,
+      "sha256": "6153527be038014e14b3333444d2e7605e8d602ba30a5da85f97f0503749ef9e"
+    },
+    "scripts/gen_asn1_schema_codec.py": {
+      "lines": 645,
+      "sha256": "f55608060ccfe85d815419da8cd5d538bb634904331aaec1b7f8db63dc3ed0b5"
+    },
+    "scripts/m16_schema_bridge_rules.py": {
+      "lines": 43,
+      "sha256": "c9cc788504a7af4025aad98742c2beee9fe62a482be76fbd5155d5ba03be4bd2"
+    },
+    "tests/unittests/asn1/asn1_e1ap_test.cpp": {
+      "lines": 453,
+      "sha256": "80afd809c0506232bde1b1d37187552ef296c27e940b3eed55fe53e8b720654e"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1332,
+      "sha256": "a1747433fc51b38a734f2985de3efca6016bf98a810cc012e7ba0a9fb0fa905f"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 90,
+      "sha256": "be740c345f83f944e435e54ebff9b10a96074c3c29335b2cd058d2f6baa4af81"
+    },
+    "zig/asn1/e1ap_cause_schema_bridge.cpp": {
+      "lines": 183,
+      "sha256": "4718e1df7b8c2794c105948522ca2c866d20c50082f286845e3eaefdf0b9acc9"
+    },
+    "zig/asn1/e1ap_drb_failed_item_schema_bridge.cpp": {
+      "lines": 207,
+      "sha256": "8bdc8d558d265792af0e1206223b4815c680303159bce92f202d976cff5338f6"
+    },
+    "zig/asn1/f1ap_cause_schema_bridge.cpp": {
+      "lines": 183,
+      "sha256": "32d1e46146ec2dcd59920e4b239869d6edf2a9f28561a684f9a94e678297b6ce"
+    },
+    "zig/asn1/f1ap_nr_cgi_schema_bridge.cpp": {
+      "lines": 138,
+      "sha256": "b5b2e6f1901f6ccce322a5019908591dcfaa4f3ceb0cfc24480bcdf16423a2fb"
+    },
+    "zig/asn1/f1ap_pos_srs_info_schema_bridge.cpp": {
+      "lines": 87,
+      "sha256": "925813d15a1cacc034f474ad740da46b40b7e9d4e087122466531909e61e58fa"
+    },
+    "zig/asn1/ngap_cause_schema_bridge.cpp": {
+      "lines": 191,
+      "sha256": "fa942dfa2a1f141bdbed9399dc0ce598c8c1152bb0a661ba06ba25d9da0f941c"
+    },
+    "zig/proto/asn1_schema_pilot_generated.zig": {
+      "lines": 407,
+      "sha256": "c3e17a25204ef6cb01a3f8e0716185acd8cd64e45d11f1f5e6047ad99a3f8524"
+    },
+    "zig/proto/root.zig": {
+      "lines": 2793,
+      "sha256": "1dd9d07e58b3224fcfce074fe1126abc6bf2d6039037536b3c72e580a724abb8"
+    },
+    "zig/schema/asn1_schema_pilot.json": {
+      "lines": 119,
+      "sha256": "8c87576d47b3ca48f1e3a0493365a93747d971a454d66df65d8c452e67bed71a"
+    }
+  },
+  "generated_adapter_header": "include/srsran/asn1/generated_schema_adapters.h",
+  "historical_schema_audits_verified": {
+    "scripts/m17_p67_ngap_cause_schema_cutover_audit.py": true,
+    "scripts/m17_p69_schema_codec_generator_audit.py": true,
+    "scripts/m17_p70_protocol_schema_pilot_audit.py": true,
+    "scripts/m17_p71_final_closure_audit.py": true,
+    "scripts/m17_p73_non_cause_schema_pilot_audit.py": true,
+    "scripts/m17_p74_fixed_octet_bitstring_pilot_audit.py": true,
+    "scripts/m17_p75_nested_schema_coverage_audit.py": true
+  },
+  "phase": "P76",
+  "schema_adapters": [
+    "e1ap_cause",
+    "f1ap_cause",
+    "f1ap_pos_srs_info",
+    "f1ap_nr_cgi",
+    "e1ap_drb_failed_item_ng_ran",
+    "ngap_cause"
+  ],
+  "schema_version": 1,
+  "scope": "M17 P76 generated C++ flat ABI schema adapters and converged historical schema-bridge audit rules",
+  "shared_audit_rule_module": "scripts/m16_schema_bridge_rules.py",
+  "status": "completed",
+  "symbol_count": 90
+}

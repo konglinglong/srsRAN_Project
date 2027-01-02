@@ -69,7 +69,7 @@
     },
     "docs/migration/M16_P51_E1AP_CODEC_AUDIT.json": {
       "lines": 80,
-      "sha256": "d30dbb5152333e567247186d0babe1f7cb200e39cfaf05c808b0a5ca6eb60efb"
+      "sha256": "58775188ae34bfbd67506605bedc1386e99f26cb6211b052633f29219b7d6415"
     },
     "docs/migration/M16_P52_RRC_OTHER_CODEC_AUDIT.json": {
       "lines": 155,

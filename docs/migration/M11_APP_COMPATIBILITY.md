@@ -250,3 +250,5 @@
 - P74（`7873961`）：生成器支持 fixed octet/bitstring 与 presence guard；F1AP NR-CGI 生成/生产 wrap 接入（88 wrap、345/345 Zig、1172/1171 ABI），48 白名单不变；`M17_P74_FIXED_OCTET_BITSTRING_PILOT_AUDIT.json` 12 checks。
 
 - P75（`4139ca2`）：嵌套 schema 组合生成 + E1AP 组合 IE 生产 wrap（90 wrap、346/346 Zig、1174/1173 ABI），输出 M18 覆盖评估报告，48 白名单不变；`M17_P75_NESTED_SCHEMA_COVERAGE_AUDIT.json` 13 checks。
+
+- P76（`52be77e`）：生成式 C++ flat ABI adapter + 6 bridge 统一改为 adapter 调用 + 共享审计规则模块（ABI 1174/1173、90 wrap、14/14 audit）；`M17_P76_GENERATED_CPP_ADAPTER_AUDIT.json` 14 checks。

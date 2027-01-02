@@ -46,8 +46,8 @@
       "sha256": "37b767000833b173204fe20deea7c91663342ce568beee136879799ec65c9f4e"
     },
     "scripts/gen_asn1_schema_codec.py": {
-      "lines": 513,
-      "sha256": "f1c35b6d5c135df39bac71a021d2870fe594214c18aad63abbb17f4bd9fd151b"
+      "lines": 645,
+      "sha256": "f55608060ccfe85d815419da8cd5d538bb634904331aaec1b7f8db63dc3ed0b5"
     },
     "tests/unittests/asn1/asn1_f1ap_test.cpp": {
       "lines": 586,
@@ -63,7 +63,7 @@
     },
     "zig/asn1/f1ap_cause_schema_bridge.cpp": {
       "lines": 183,
-      "sha256": "b16c8077fe353f27f37828cc8a4672ad8057ebd3feb90aba18c74b643db04238"
+      "sha256": "32d1e46146ec2dcd59920e4b239869d6edf2a9f28561a684f9a94e678297b6ce"
     },
     "zig/proto/asn1_schema_pilot_generated.zig": {
       "lines": 407,
@@ -74,8 +74,8 @@
       "sha256": "1dd9d07e58b3224fcfce074fe1126abc6bf2d6039037536b3c72e580a724abb8"
     },
     "zig/schema/asn1_schema_pilot.json": {
-      "lines": 116,
-      "sha256": "7143c211efec8a81e8a4ce8a875a769c5ae02e64c964898171aa500755ec387a"
+      "lines": 119,
+      "sha256": "8c87576d47b3ca48f1e3a0493365a93747d971a454d66df65d8c452e67bed71a"
     },
     "zig/tests/proto_tests.zig": {
       "lines": 1435,

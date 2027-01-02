@@ -145,3 +145,4 @@
 - M17 P73 非 Cause Schema 生产试点：F1AP PosSRSInfo（`75d0052`），`M17_P73_NON_CAUSE_SCHEMA_PILOT_AUDIT.json` 12 checks、Zig 344/344、直接 gNB `d525e8b6...`、ZeroMQ 47.9 Mbps/crc=OK 11524；证据 `results_zmq/m11_p73/`。
 - M17 P74 fixed OCTET STRING / BIT STRING 生成试点：F1AP NR-CGI（`7873961`），`M17_P74_FIXED_OCTET_BITSTRING_PILOT_AUDIT.json` 12 checks、Zig 345/345、直接 gNB `3c9dfb33...`、ZeroMQ 46.9 Mbps/crc=OK 11434；证据 `results_zmq/m11_p74/`。
 - M17 P75 嵌套 Schema 组合试点与协议级覆盖评估（`4139ca2`），`M17_P75_NESTED_SCHEMA_COVERAGE_AUDIT.json` 13 checks、Zig 346/346、直接 gNB `6374cbd5...`、ZeroMQ 49.8 Mbps/crc=OK 11551；证据 `results_zmq/m11_p75/`。
+- M17 P76 生成式 C++ Flat ABI Adapter 与历史审计规则收敛（`52be77e`），`M17_P76_GENERATED_CPP_ADAPTER_AUDIT.json` 14 checks、Zig 346/346、直接 gNB `6509c24b...`、ZeroMQ 48.0 Mbps/crc=OK 11565；证据 `results_zmq/m11_p76/`。

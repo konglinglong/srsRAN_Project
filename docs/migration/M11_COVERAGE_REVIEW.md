@@ -526,3 +526,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.89 M17 P75 嵌套 Schema 组合试点与协议级覆盖评估（`4139ca2`）
 
 - 嵌套 schema 组合生成 + E1AP 组合 IE 生产 wrap（90 wrap、346/346 Zig、1174/1173 ABI），输出 M18 覆盖评估报告，48 白名单不变；`M17_P75_NESTED_SCHEMA_COVERAGE_AUDIT.json` 13 checks。
+
+### 4.90 M17 P76 生成式 C++ Flat ABI Adapter 与历史审计规则收敛（`52be77e`）
+
+- 生成式 C++ flat ABI adapter + 6 bridge 统一改为 adapter 调用 + 共享审计规则模块（ABI 1174/1173、90 wrap、14/14 audit）；`M17_P76_GENERATED_CPP_ADAPTER_AUDIT.json` 14 checks。
