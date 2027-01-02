@@ -1,4 +1,4 @@
-# generated direct-build manifest: 67 combos, 820 target-sources, 168 archives (P64 auto bridge=1, scoped-sources=26)
+# generated direct-build manifest: 67 combos, 814 target-sources, 168 archives (P64 auto bridge=1, scoped-sources=26)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -127,7 +127,6 @@ SRC lib/ngap/libsrsran_ngap.a lib/ngap/ngap_impl.cpp 41
 SRC lib/ngap/libsrsran_ngap.a lib/ngap/ngap_connection_handler.cpp 41
 SRC lib/ngap/libsrsran_ngap.a lib/ngap/ngap_validators/ngap_validators.cpp 41
 SRC lib/ngap/libsrsran_ngap.a lib/ngap/gateways/n2_connection_client_factory.cpp 41
-SRC lib/ngap/libsrsran_ngap.a lib/ngap/metrics/ngap_metrics_aggregator.cpp 41
 SRC lib/ngap/libsrsran_ngap.a lib/ngap/procedures/ng_setup_procedure.cpp 41
 SRC lib/ngap/libsrsran_ngap.a lib/ngap/procedures/ng_reset_procedure.cpp 41
 SRC lib/ngap/libsrsran_ngap.a lib/ngap/procedures/ngap_initial_context_setup_procedure.cpp 41
@@ -271,7 +270,6 @@ SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_cplane_mess
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_serdes_factories.cpp 43
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_message_builder_impl.cpp 43
 SRC lib/ofh/serdes/libsrsran_ofh_message_serdes.a lib/ofh/serdes/ofh_uplane_message_decoder_impl.cpp 43
-SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/packing_utils_generic.cpp 43
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/compression_factory.cpp 43
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compression_none_impl.cpp 43
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compression_bfp_impl.cpp 43
@@ -348,7 +346,6 @@ SRC lib/phy/upper/equalization/libsrsran_channel_equalizer.a lib/phy/upper/equal
 SRC lib/phy/upper/equalization/libsrsran_channel_equalizer.a lib/phy/upper/equalization/equalization_factories.cpp 5
 SRC lib/phy/upper/libsrsran_downlink_processor.a lib/phy/upper/downlink_processor_multi_executor_impl.cpp 5
 SRC lib/phy/metrics/libsrsran_phy_metrics.a lib/phy/metrics/phy_metrics_factories.cpp 9
-SRC lib/phy/generic_functions/transform_precoding/libsrsran_transform_precoding.a lib/phy/generic_functions/transform_precoding/transform_precoder_dft_impl.cpp 9
 SRC lib/phy/generic_functions/transform_precoding/libsrsran_transform_precoding.a lib/phy/generic_functions/transform_precoding/transform_precoding_factories.cpp 9
 SRC lib/phy/upper/libsrsran_uplink_processor.a lib/phy/upper/uplink_processor_impl.cpp 5
 SRC lib/phy/upper/channel_processors/libsrsran_channel_processors.a lib/phy/upper/channel_processors/channel_processor_factories.cpp 5
@@ -459,7 +456,6 @@ SRC lib/phy/upper/channel_coding/ldpc/libsrsran_ldpc.a lib/phy/upper/channel_cod
 SRC lib/phy/upper/channel_coding/short/libsrsran_short_block.a lib/phy/upper/channel_coding/short/short_block_encoder_impl.cpp 5
 SRC lib/phy/upper/channel_coding/short/libsrsran_short_block.a lib/phy/upper/channel_coding/short/short_block_detector_impl.cpp 5
 SRC lib/phy/upper/liblog_likelihood_ratio.a lib/phy/upper/log_likelihood_ratio.cpp 5
-SRC lib/phy/upper/metrics/libsrsran_upper_phy_metrics.a lib/phy/upper/metrics/upper_phy_pdsch_metrics_collector.cpp 6
 SRC lib/phy/upper/metrics/libsrsran_upper_phy_metrics.a lib/phy/upper/metrics/upper_phy_pusch_metrics_collector.cpp 6
 SRC apps/units/flexible_o_du/o_du_high/libsrsran_o_du_high_unit_helpers.a apps/units/flexible_o_du/o_du_high/o_du_high_unit_factory.cpp 10
 SRC lib/du/du_high/libsrsran_o_du_high.a lib/du/du_high/o_du_high_factory.cpp 27
@@ -510,7 +506,6 @@ SRC lib/du/du_high/du_manager/libsrsran_du_manager.a lib/du/du_high/du_manager/d
 SRC lib/du/du_high/du_manager/libsrsran_du_manager.a lib/du/du_high/du_manager/du_metrics_aggregator_impl.cpp 5
 SRC lib/du/du_high/du_manager/du_ue/libdu_ue.a lib/du/du_high/du_manager/du_ue/du_bearer.cpp 27
 SRC lib/du/du_high/du_manager/du_ue/libdu_ue.a lib/du/du_high/du_manager/du_ue/du_ue_adapters.cpp 27
-SRC lib/du/du_high/du_manager/du_ue/libdu_ue.a lib/du/du_high/du_manager/du_ue/du_ue_bearer_manager.cpp 27
 SRC lib/du/du_high/du_manager/du_ue/libdu_ue.a lib/du/du_high/du_manager/du_ue/du_ue_controller_impl.cpp 27
 SRC lib/du/du_high/du_manager/du_ue/libdu_ue.a lib/du/du_high/du_manager/du_ue/du_ue_manager.cpp 27
 SRC lib/du/du_high/du_manager/procedures/libsrsran_du_manager_procedures.a lib/du/du_high/du_manager/procedures/du_cell_stop_procedure.cpp 28
@@ -786,7 +781,6 @@ SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/cell/resource_b
 SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/cell/resource_grid.cpp 60
 SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/cell/cell_harq_manager.cpp 60
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pdsch/pdsch_default_time_allocation.cpp 60
-SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pdsch/pdsch_dmrs_symbol_mask.cpp 60
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pdsch/pdsch_config_params.cpp 60
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pucch/pucch_default_resource.cpp 60
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pucch/pucch_guardbands.cpp 60
