@@ -18,8 +18,5 @@
 # and at http://www.gnu.org/licenses/.
 #
 
-set(SOURCES udp_cli11_schema.cpp
-)
-
-add_library(srsran_network_app_helpers STATIC ${SOURCES})
-target_include_directories(srsran_network_app_helpers PRIVATE ${CMAKE_SOURCE_DIR})
+add_library(srsran_network_app_helpers INTERFACE)
+target_include_directories(srsran_network_app_helpers INTERFACE ${CMAKE_SOURCE_DIR})

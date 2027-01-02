@@ -18,7 +18,6 @@
 # and at http://www.gnu.org/licenses/.
 #
 set(SOURCES
-        o_cu_up_e2_config_cli11_schema.cpp
         o_cu_up_e2_config_translators.cpp
 )
 add_library(srsran_o_cu_up_app_unit_e2 STATIC ${SOURCES})

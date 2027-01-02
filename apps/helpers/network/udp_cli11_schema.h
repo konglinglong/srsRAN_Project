@@ -23,6 +23,8 @@
 #pragma once
 
 #include "CLI/CLI11.hpp"
+#include "udp_appconfig.h"
+#include "srsran/support/cli11_utils.h"
 
 namespace srsran {
 
@@ -32,6 +34,25 @@ struct udp_appconfig;
 ///
 /// \param[out] app CLI11 application to configure.
 /// \param[out] config UDP configuration that stores the parameters.
-void configure_cli11_with_udp_config_schema(CLI::App& app, udp_appconfig& config);
+inline void configure_cli11_with_udp_config_schema(CLI::App& app, udp_appconfig& config)
+{
+  add_option(app, "--ext_addr", config.ext_addr, "External IP address that is advertised for receiving UDP packets.")
+      ->check(CLI::ValidIPV4 | CLI::IsMember({"auto"}));
+  CLI::App* udp_subcmd = add_subcommand(app, "udp", "UDP parameters")->configurable();
+  add_option(*udp_subcmd, "--max_rx_msgs", config.rx_max_msgs, "Maximum amount of messages RX in a single syscall")
+      ->capture_default_str();
+  add_option(*udp_subcmd, "--tx_qsize", config.tx_qsize, "Size of TX queue used for batching SDUs.")->capture_default_str();
+  add_option(*udp_subcmd, "--max_tx_msgs", config.tx_max_msgs, "Maximum amount of messages TX in a single syscall")
+      ->capture_default_str();
+  add_option(*udp_subcmd, "--max_tx_segments", config.tx_max_segments, "Maximum amount of segments TX in a single SDU")
+      ->capture_default_str();
+  add_option(*udp_subcmd, "--pool_threshold", config.pool_threshold, "Pool accupancy threshold after which packets are dropped")
+      ->capture_default_str();
+  add_option(*udp_subcmd, "--reuse_addr", config.reuse_addr, "Allow multiple sockets to bind to the same port.")
+      ->capture_default_str();
+  add_option(*udp_subcmd, "--dscp", config.dscp, "Differentiated Services Code Point value.")
+      ->capture_default_str()
+      ->check(CLI::Range(0, 63));
+}
 
 } // namespace srsran

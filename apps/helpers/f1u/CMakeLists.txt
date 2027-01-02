@@ -17,12 +17,10 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-set(SOURCES f1u_cli11_schema.cpp
-            f1u_appconfig_validator.cpp
-)
-add_library(srsran_f1u_app_helpers STATIC ${SOURCES})
-target_include_directories(srsran_f1u_app_helpers PRIVATE ${CMAKE_SOURCE_DIR})
+
+add_library(srsran_f1u_app_helpers INTERFACE)
+target_include_directories(srsran_f1u_app_helpers INTERFACE ${CMAKE_SOURCE_DIR})
 if (ENABLE_ZIG_CONFIG)
-    target_compile_definitions(srsran_f1u_app_helpers PRIVATE SRSRAN_USE_ZIG_CONFIG)
-    target_link_libraries(srsran_f1u_app_helpers PRIVATE srsran_config_zig)
+    target_compile_definitions(srsran_f1u_app_helpers INTERFACE SRSRAN_USE_ZIG_CONFIG)
+    target_link_libraries(srsran_f1u_app_helpers INTERFACE srsran_config_zig)
 endif()

@@ -23,6 +23,11 @@
 #pragma once
 
 #include "CLI/CLI11.hpp"
+#include "apps/helpers/metrics/metrics_config_cli11_schema.h"
+#include "executor_metrics_config.h"
+#include "srsran/ran/slot_point.h"
+#include "srsran/ran/slot_point_extended.h"
+#include "srsran/support/cli11_utils.h"
 
 namespace srsran {
 namespace app_services {
@@ -30,7 +35,24 @@ namespace app_services {
 struct executor_metrics_config;
 
 /// Configures the given CLI11 application with the metrics logger application configuration schema.
-void configure_cli11_with_executor_metrics_appconfig_schema(CLI::App& app, executor_metrics_config& config);
+inline void configure_cli11_with_executor_metrics_appconfig_schema(CLI::App& app, executor_metrics_config& config)
+{
+  CLI::App* metrics_subcmd = add_subcommand(app, "metrics", "Metrics configuration")->configurable();
+  auto* layers_subcmd = add_subcommand(*metrics_subcmd, "layers", "Layer basis metrics configuration")->configurable();
+  add_option(*layers_subcmd,
+             "--enable_executor",
+             config.enable_executor_metrics,
+             "Whether to log application executors metrics")
+      ->capture_default_str();
+  auto* periodicity_subcmd = add_subcommand(*metrics_subcmd, "periodicity", "Metrics periodicity configuration")->configurable();
+  add_option(*periodicity_subcmd,
+             "--executors_report_period",
+             config.report_period_ms,
+             "Executors metrics report period in milliseconds")
+      ->capture_default_str()
+      ->check(CLI::Range(0U, static_cast<unsigned>(NOF_SUBFRAMES_PER_FRAME * NOF_SFNS * NOF_HYPER_SFNS)));
+  app_helpers::configure_cli11_with_metrics_appconfig_schema(metrics_subcmd, config.common_metrics_cfg);
+}
 
 } // namespace app_services
 } // namespace srsran

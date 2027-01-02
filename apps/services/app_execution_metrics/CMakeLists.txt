@@ -18,7 +18,6 @@
 # and at http://www.gnu.org/licenses/.
 #
 set(SOURCES
-        executor_metrics_config_cli11_schema.cpp
         metrics/app_execution_metrics_builder.cpp)
 add_library(srsran_exec_metrics_app_service STATIC ${SOURCES})
 target_include_directories(srsran_exec_metrics_app_service PRIVATE ${CMAKE_SOURCE_DIR})

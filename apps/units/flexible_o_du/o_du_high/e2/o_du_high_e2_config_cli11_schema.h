@@ -23,15 +23,27 @@
 #pragma once
 
 #include "CLI/CLI11.hpp"
+#include "apps/helpers/e2/e2_cli11_schema.h"
+#include "o_du_high_e2_config.h"
+#include "srsran/support/cli11_utils.h"
 
 namespace srsran {
 
 struct o_du_high_e2_config;
 
 /// Configures the given CLI11 application with the O-RAN DU high E2 configuration schema.
-void configure_cli11_with_o_du_high_e2_config_schema(CLI::App& app, o_du_high_e2_config& config);
+inline void configure_cli11_with_o_du_high_e2_config_schema(CLI::App& app, o_du_high_e2_config& config)
+{
+  CLI::App* pcap_subcmd = add_subcommand(app, "pcap", "PCAP configuration")->configurable();
+  add_option(*pcap_subcmd, "--e2ap_du_filename", config.pcaps.filename, "E2AP PCAP file output path")->capture_default_str();
+  add_option(*pcap_subcmd, "--e2ap_enable", config.pcaps.enabled, "Enable E2AP packet capture")->always_capture_default();
+  configure_cli11_with_e2_config_schema(app, config.base_cfg, "--enable_du_e2", "Enable DU E2 agent");
+}
 
 /// Auto derive O-RAN DU high E2 parameters after the parsing.
-void autoderive_o_du_high_e2_parameters_after_parsing(o_du_high_e2_config& unit_cfg);
+inline void autoderive_o_du_high_e2_parameters_after_parsing(o_du_high_e2_config& unit_cfg)
+{
+  unit_cfg.pcaps.enabled = unit_cfg.base_cfg.enable_unit_e2 && unit_cfg.pcaps.enabled;
+}
 
 } // namespace srsran

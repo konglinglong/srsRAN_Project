@@ -17,8 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-set(SOURCES
-        e2_cli11_schema.cpp
-)
-add_library(srsran_e2_app_helpers STATIC ${SOURCES})
-target_include_directories(srsran_e2_app_helpers PRIVATE ${CMAKE_SOURCE_DIR})
+
+add_library(srsran_e2_app_helpers INTERFACE)
+target_include_directories(srsran_e2_app_helpers INTERFACE ${CMAKE_SOURCE_DIR})
