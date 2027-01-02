@@ -9,7 +9,7 @@
 #include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/asn1/f1ap/f1ap_ies.h"
 #include "srsran/asn1/f1ap/f1ap_nr_cgi_schema_bridge.h"
-#include "srsran/zig/proto.h"
+#include "srsran/asn1/generated_schema_adapters.h"
 #include <cstdint>
 
 namespace {
@@ -51,7 +51,7 @@ extern "C" asn1::SRSASN_CODE wrap_nr_cgi_pack(const asn1::f1ap::nr_cgi_s* self, 
   }
   uint8_t  buf[12] = {};
   uint32_t len     = 0;
-  if (srsran_proto_zig_asn1_schema_f1ap_nr_cgi_pack(buf,
+  if (srsran::asn1_schema_adapters::pack_f1ap_nr_cgi(buf,
                                                     sizeof(buf),
                                                     self->ext ? 1U : 0U,
                                                     self->ie_exts_present ? 1U : 0U,
@@ -115,7 +115,7 @@ extern "C" asn1::SRSASN_CODE wrap_nr_cgi_unpack(asn1::f1ap::nr_cgi_s* self, asn1
   uint32_t present = 0;
   uint8_t  plmn[3] = {};
   uint8_t  cell[5] = {};
-  if (srsran_proto_zig_asn1_schema_f1ap_nr_cgi_unpack(buf, 9, &ext, &present, plmn, cell) != 0) {
+  if (srsran::asn1_schema_adapters::unpack_f1ap_nr_cgi(buf, 9, &ext, &present, plmn, cell) != 0) {
     return real_nr_cgi_unpack(self, bref);
   }
   asn1::cbit_ref advanced = *bref;

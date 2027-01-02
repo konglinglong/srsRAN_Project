@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse, hashlib, json, subprocess, sys
 from pathlib import Path
+from m16_schema_bridge_rules import bridge_uses_generated_cpp_adapter
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/migration/M17_P74_FIXED_OCTET_BITSTRING_PILOT_AUDIT.json"
@@ -93,11 +94,10 @@ def base_checks():
         )
         and all(f"{n}(" in protoh for n in EXPORTS),
         "zig_nr_cgi_schema_test_present": "M17 P74 generated F1AP NR-CGI fixed octet and bitstring sequence codec" in zigtest,
-        "f1ap_nr_cgi_production_wrapper_wired": all(
+        "f1ap_nr_cgi_production_wrapper_wired": bridge_uses_generated_cpp_adapter(bridge, "f1ap_nr_cgi")
+        and all(
             x in bridge
             for x in [
-                "srsran_proto_zig_asn1_schema_f1ap_nr_cgi_pack",
-                "srsran_proto_zig_asn1_schema_f1ap_nr_cgi_unpack",
                 "__real__ZNK4asn14f1ap8nr_cgi_s4packERNS_7bit_refE",
                 "f1ap_nr_cgi_schema_backend_calls",
                 "align_bytes_zero",

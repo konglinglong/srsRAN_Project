@@ -112,5 +112,8 @@
         }
       ]
     }
+  ],
+  "external_schema_adapters": [
+    "ngap_cause"
   ]
 }

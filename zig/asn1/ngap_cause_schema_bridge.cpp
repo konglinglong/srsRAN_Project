@@ -11,7 +11,7 @@
 #include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/asn1/ngap/ngap_cause_schema_bridge.h"
 #include "srsran/asn1/ngap/ngap_ies.h"
-#include "srsran/zig/proto.h"
+#include "srsran/asn1/generated_schema_adapters.h"
 #include <cstdint>
 
 namespace {
@@ -137,7 +137,7 @@ extern "C" asn1::SRSASN_CODE wrap_cause_pack(const asn1::ngap::cause_c* self, as
   }
   uint8_t  buf[4] = {};
   uint32_t len    = 0;
-  if (srsran_proto_zig_asn1_schema_ngap_cause_pack(buf, sizeof(buf), choice, value, &len) != 0) {
+  if (srsran::asn1_schema_adapters::pack_ngap_cause(buf, sizeof(buf), choice, value, &len) != 0) {
     return real_cause_pack(self, bref);
   }
   const uint32_t bits = encoded_bits(choice, value);
@@ -176,7 +176,7 @@ extern "C" asn1::SRSASN_CODE wrap_cause_unpack(asn1::ngap::cause_c* self, asn1::
   }
   uint32_t choice = 0;
   uint32_t value  = 0;
-  if (nbytes == 0 or srsran_proto_zig_asn1_schema_ngap_cause_unpack(tmp, nbytes, &choice, &value) != 0) {
+  if (nbytes == 0 or srsran::asn1_schema_adapters::unpack_ngap_cause(tmp, nbytes, &choice, &value) != 0) {
     return real_cause_unpack(self, bref);
   }
   const uint32_t bits = encoded_bits(choice, value);

@@ -8,7 +8,7 @@
 #include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/asn1/f1ap/f1ap_ies.h"
 #include "srsran/asn1/f1ap/f1ap_pos_srs_info_schema_bridge.h"
-#include "srsran/zig/proto.h"
+#include "srsran/asn1/generated_schema_adapters.h"
 #include <cstdint>
 
 namespace {
@@ -37,7 +37,7 @@ extern "C" asn1::SRSASN_CODE wrap_pos_srs_info_pack(const asn1::f1ap::pos_srs_in
   }
   uint8_t  buf[4] = {};
   uint32_t len    = 0;
-  if (srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack(
+  if (srsran::asn1_schema_adapters::pack_f1ap_pos_srs_info(
           buf, sizeof(buf), self->ext ? 1U : 0U, self->pos_srs_res_id, &len) != 0) {
     return real_pos_srs_info_pack(self, bref);
   }
@@ -74,7 +74,7 @@ extern "C" asn1::SRSASN_CODE wrap_pos_srs_info_unpack(asn1::f1ap::pos_srs_info_s
   uint32_t ext   = 0;
   int64_t  value = 0;
   if (nbytes == 0
-      or srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_unpack(tmp, nbytes, &ext, &value) != 0) {
+      or srsran::asn1_schema_adapters::unpack_f1ap_pos_srs_info(tmp, nbytes, &ext, &value) != 0) {
     return real_pos_srs_info_unpack(self, bref);
   }
   if (bref->advance_bits(pos_srs_info_bits) != asn1::SRSASN_SUCCESS) {

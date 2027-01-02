@@ -9,7 +9,7 @@
 #include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/asn1/e1ap/e1ap_drb_failed_item_schema_bridge.h"
 #include "srsran/asn1/e1ap/e1ap_ies.h"
-#include "srsran/zig/proto.h"
+#include "srsran/asn1/generated_schema_adapters.h"
 #include <cstdint>
 
 namespace {
@@ -140,7 +140,7 @@ extern "C" asn1::SRSASN_CODE wrap_drb_failed_item_pack(const asn1::e1ap::drb_fai
   }
   uint8_t  buf[8] = {};
   uint32_t len    = 0;
-  if (srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_pack(
+  if (srsran::asn1_schema_adapters::pack_e1ap_drb_failed_item_ng_ran(
           buf, sizeof(buf), self->ext ? 1U : 0U, 0U, self->drb_id, choice, value, &len)
       != 0) {
     return real_drb_failed_item_pack(self, bref);
@@ -187,7 +187,7 @@ extern "C" asn1::SRSASN_CODE wrap_drb_failed_item_unpack(asn1::e1ap::drb_failed_
   uint32_t choice  = 0;
   uint32_t value   = 0;
   if (nbytes == 0
-      or srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_unpack(
+      or srsran::asn1_schema_adapters::unpack_e1ap_drb_failed_item_ng_ran(
              tmp, nbytes, &ext, &present, &drb_id, &choice, &value)
              != 0) {
     return real_drb_failed_item_unpack(self, bref);

@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse, hashlib, json, subprocess, sys
 from pathlib import Path
+from m16_schema_bridge_rules import bridge_uses_generated_cpp_adapter
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/migration/M17_P69_SCHEMA_CODEC_GENERATOR_AUDIT.json"
@@ -87,11 +88,10 @@ def base_checks():
         )
         and all(f"{n}(" in protoh for n in EXPORTS),
         "zig_generated_schema_test_present": "M17 P69 generated E1AP Cause schema codec" in zigtest,
-        "e1ap_cause_production_wrapper_wired": all(
+        "e1ap_cause_production_wrapper_wired": bridge_uses_generated_cpp_adapter(bridge, "e1ap_cause")
+        and all(
             x in bridge
             for x in [
-                "srsran_proto_zig_asn1_schema_e1ap_cause_pack",
-                "srsran_proto_zig_asn1_schema_e1ap_cause_unpack",
                 "__real__ZNK4asn14e1ap7cause_c4packERNS_7bit_refE",
                 "e1ap_cause_schema_backend_calls",
             ]

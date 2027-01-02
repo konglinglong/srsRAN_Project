@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse, hashlib, json, sys
 from pathlib import Path
+from m16_schema_bridge_rules import bridge_uses_generated_cpp_adapter
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/migration/M17_P67_NGAP_CAUSE_SCHEMA_CUTOVER_AUDIT.json"
@@ -54,11 +55,10 @@ def base_checks():
     test_cpp = text(TEST_CPP)
     test_cmake = text(TEST_CMake)
     return {
-        "zig_wrapper_uses_schema_codec_with_offset_safe_bit_io": all(
+        "zig_wrapper_uses_schema_codec_with_offset_safe_bit_io": bridge_uses_generated_cpp_adapter(wrapper, "ngap_cause")
+        and all(
             x in wrapper
             for x in [
-                "srsran_proto_zig_asn1_schema_ngap_cause_pack",
-                "srsran_proto_zig_asn1_schema_ngap_cause_unpack",
                 "zig_codec_bridge_active",
                 "__real__ZNK4asn14ngap7cause_c4packERNS_7bit_refE",
                 "__real__ZN4asn14ngap7cause_c6unpackERNS_8cbit_refE",

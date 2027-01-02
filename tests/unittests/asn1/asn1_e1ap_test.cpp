@@ -21,6 +21,7 @@
  */
 
 #include "srsran/asn1/asn1_codec_bridge.h"
+#include "srsran/asn1/generated_schema_adapters.h"
 #include "srsran/asn1/e1ap/common.h"
 #include "srsran/asn1/e1ap/e1ap.h"
 #include "srsran/asn1/e1ap/e1ap_cause_schema_bridge.h"
@@ -417,5 +418,36 @@ TEST(asn1_e1ap_schema_codec_pilot_test, e1ap_drb_failed_item_wrapper_preserves_e
   const auto before = asn1::e1ap::e1ap_drb_failed_item_schema_backend_calls();
   EXPECT_EQ(encode(true), encode(false));
   EXPECT_EQ(asn1::e1ap::e1ap_drb_failed_item_schema_backend_calls(), before);
+}
+
+TEST(asn1_e1ap_schema_codec_pilot_test, e1ap_generated_cpp_adapter_flat_abi_roundtrip)
+{
+  uint8_t  cause_buf[8] = {};
+  uint32_t cause_len    = 0;
+  ASSERT_EQ(srsran::asn1_schema_adapters::pack_e1ap_cause(cause_buf, sizeof(cause_buf), 0, 24, &cause_len), 0);
+  uint32_t choice = 99;
+  uint32_t value  = 99;
+  ASSERT_EQ(srsran::asn1_schema_adapters::unpack_e1ap_cause(cause_buf, cause_len, &choice, &value), 0);
+  EXPECT_EQ(choice, 0U);
+  EXPECT_EQ(value, 24U);
+
+  uint8_t  item_buf[8] = {};
+  uint32_t item_len    = 0;
+  ASSERT_EQ(srsran::asn1_schema_adapters::pack_e1ap_drb_failed_item_ng_ran(
+                item_buf, sizeof(item_buf), 1, 0, 7, 1, 2, &item_len),
+            0);
+  uint32_t ext     = 0;
+  uint32_t present = 1;
+  int64_t  drb_id  = 0;
+  choice           = 99;
+  value            = 99;
+  ASSERT_EQ(srsran::asn1_schema_adapters::unpack_e1ap_drb_failed_item_ng_ran(
+                item_buf, item_len, &ext, &present, &drb_id, &choice, &value),
+            0);
+  EXPECT_EQ(ext, 1U);
+  EXPECT_EQ(present, 0U);
+  EXPECT_EQ(drb_id, 7);
+  EXPECT_EQ(choice, 1U);
+  EXPECT_EQ(value, 2U);
 }
 #endif
