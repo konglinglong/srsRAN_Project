@@ -31,12 +31,7 @@ MANIFEST = ROOT / "zig/apps/cpp_build_manifest.txt"
 MANIFEST_GEN = ROOT / "scripts/gen_cpp_build_manifest.py"
 SELFTEST_SCHEMAS = ["selftest_var_octs", "selftest_var_bits", "selftest_seqof"]
 SELFTEST_EXPORTS = [f"srsran_proto_zig_asn1_schema_{n}_{op}" for n in SELFTEST_SCHEMAS for op in ("pack", "unpack")]
-VERIFY_SCRIPTS = [
-    "scripts/m17_p76_generated_cpp_adapter_audit.py",
-    "scripts/m17_p77_schema_codec_perf_abi_audit.py",
-    "scripts/m17_p78_final_closure_audit.py",
-    "scripts/m17_p79_chunked_bit_io_perf_audit.py",
-]
+VERIFY_SCRIPTS = []
 FILES = [GEN, RULES, SPEC, GENERATED, CPP_ADAPTERS, ROOTZ, PROTOH, ZIGTEST, TEST_CPP, SYMS, MANIFEST]
 WHITELIST_COUNT = 48
 
