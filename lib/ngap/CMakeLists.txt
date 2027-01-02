@@ -19,7 +19,6 @@
 #
 set(SOURCES
         ngap_asn1_utils.cpp
-        log_helpers.cpp
         ngap_factory.cpp
         ngap_impl.cpp
         ngap_connection_handler.cpp

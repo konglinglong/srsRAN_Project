@@ -17,15 +17,12 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_library(srsran_pdcch_processor STATIC
         factories.cpp
         pdcch_encoder_impl.cpp
-        pdcch_modulator_impl.cpp
         pdcch_processor_impl.cpp
         pdcch_processor_validator_impl.cpp)
 target_link_libraries(srsran_pdcch_processor srsran_ran srsvec)
-
 if (ENABLE_ZIG_PHY)
     target_compile_definitions(srsran_pdcch_processor PRIVATE SRSRAN_USE_ZIG_PHY)
     target_link_libraries(srsran_pdcch_processor srsran_phy_zig)

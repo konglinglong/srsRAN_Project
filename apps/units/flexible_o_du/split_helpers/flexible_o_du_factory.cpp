@@ -100,7 +100,7 @@ static fapi::carrier_config generate_carrier_config_tlv(const srs_du::du_cell_co
   return fapi_config;
 }
 
-static o_du_low_unit_config generate_o_du_low_config(const du_low_unit_config&            du_low_unit_cfg,
+static o_du_low_unit_config generate_flexible_du_low_unit_config(const du_low_unit_config&            du_low_unit_cfg,
                                                      float                                dBFS_calibration_value,
                                                      span<const srs_du::du_cell_config>   cells,
                                                      span<const du_high_unit_cell_config> du_hi_cells)
@@ -246,7 +246,7 @@ o_du_unit flexible_o_du_factory::create_flexible_o_du(const o_du_unit_dependenci
   auto du_impl = std::make_unique<flexible_o_du_impl>(nof_cells, flexible_odu_metrics_notifier);
 
   o_du_low_unit_config odu_low_cfg =
-      generate_o_du_low_config(du_lo, config.ru_cfg.dBFS_calibration_value, du_cells, du_hi.cells_cfg);
+      generate_flexible_du_low_unit_config(du_lo, config.ru_cfg.dBFS_calibration_value, du_cells, du_hi.cells_cfg);
   o_du_low_unit_dependencies odu_low_dependencies = {.rg_gateway = du_impl->get_upper_ru_dl_rg_adapter(),
                                                      .rx_symbol_request_notifier =
                                                          du_impl->get_upper_ru_ul_request_adapter(),

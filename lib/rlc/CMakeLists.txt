@@ -19,7 +19,6 @@
 #
 set(SOURCES
   rlc_am_pdu.cpp
-  rlc_bearer_metrics_collector.cpp
   rlc_factory.cpp
   rlc_tx_am_entity.cpp
   rlc_tx_tm_entity.cpp
