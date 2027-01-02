@@ -21,8 +21,8 @@
       "lib/fapi_adaptor/mac/p7/fapi_to_mac_time_msg_fastpath_translator.cpp",
       "lib/phy/upper/channel_coding/ldpc/ldpc_graph_impl.cpp"
     ],
-    "target_sources": 944,
-    "unique_direct_cpp_objects": 937
+    "target_sources": 937,
+    "unique_direct_cpp_objects": 930
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -51,8 +51,8 @@
       "sha256": "0c1df4a56ebdb24dfc1e45d8fd687bd05fe09ac1c76b32abed3ed0f82b03c472"
     },
     "lib/phy/upper/CMakeLists.txt": {
-      "lines": 67,
-      "sha256": "7b6ce9b09bc5f4e363c4c3e270f62120ddefd8ffd54cbab890142353e903740b"
+      "lines": 64,
+      "sha256": "179ff2d8aba1b151f00e9be528a17093b5f6afc3a183b53cd3b203004f1a0820"
     },
     "lib/phy/upper/channel_coding/ldpc/CMakeLists.txt": {
       "lines": 50,
@@ -79,8 +79,8 @@
       "sha256": "4345c763488367d6d64a9faa94132ee144740e39bdb19d0b8d51d2051f26c426"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1187,
-      "sha256": "77225712bad562581ac6263075a48f7a8cf4f490848da08285e25b680b9918fc"
+      "lines": 1180,
+      "sha256": "0fce6496366584feffd14ba63f83a89c585c669aa62dc1aee2646674d15e6398"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

@@ -670,3 +670,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.125 M17 P87Y Direct C++ Cutover 第二十八批：Uplink Request Processor、Polar Interleaver、CSI Allocation、FAPI Time Translator 与 LDPC Graph 内联化（`2ac29ad`）
 
 - uplink request processor + polar interleaver + CSI allocation + FAPI time translator + LDPC graph 5 C++ objects 退役，manifest 944 sources/175 archives/937 objects；9/9 audit；`M17_P87Y_DIRECT_CPP_CUTOVER_BATCH28_AUDIT.json` 9 checks。
+
+### 4.126 M17 P87Z Direct C++ Cutover 第二十九批：Upper PHY Handler/Metrics、OFH Timing Metrics 与 Lower PHY Timing Handler 内联化（`fd0da90`）
+
+- upper PHY handlers/metrics + OFH timing metrics + lower PHY timing handler 7 C++ objects 退役，manifest 937 sources/175 archives/930 objects；9/9 audit；`M17_P87Z_DIRECT_CPP_CUTOVER_BATCH29_AUDIT.json` 9 checks。

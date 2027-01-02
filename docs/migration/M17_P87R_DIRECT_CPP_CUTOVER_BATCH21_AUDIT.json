@@ -23,8 +23,8 @@
       "lib/fapi/loggers/logging_error_notifier_decorator.cpp",
       "lib/fapi/loggers/logging_slot_time_notifier_decorator.cpp"
     ],
-    "target_sources": 944,
-    "unique_direct_cpp_objects": 937
+    "target_sources": 937,
+    "unique_direct_cpp_objects": 930
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -57,8 +57,8 @@
       "sha256": "a290842be301a6fdb5560044e19d2be5ca3d10fdeeb43785064439fa7f1a6fdd"
     },
     "lib/phy/upper/metrics/CMakeLists.txt": {
-      "lines": 27,
-      "sha256": "99048a28294aeaed271db81ac2efcd1f397cccdc80635b5ed4bb9ecd65f87dc2"
+      "lines": 26,
+      "sha256": "d9ef10c1980f21d3094b25f25f17c0610d78dabfcf0a515342b0453a3923bb26"
     },
     "lib/phy/upper/metrics/upper_phy_metrics_collector_impl.h": {
       "lines": 215,
@@ -81,16 +81,16 @@
       "sha256": "c4a9e25302fd5c014f0916e7bb50bab3e162a1fc5511e6834879cc5be2aa6e90"
     },
     "lib/ru/sdr/CMakeLists.txt": {
-      "lines": 31,
-      "sha256": "6bf35773b4b60372476f3fee9ddfc97ac2cd77be2b9cfbada38d5edb95c85ab2"
+      "lines": 30,
+      "sha256": "312abad4264fc3abcbdca0f010078aa66e5cdfb4ab2f76ab34bd5036cfbaa400"
     },
     "lib/ru/sdr/ru_radio_metrics_collector.h": {
       "lines": 70,
       "sha256": "969df03d8618a198f273ad8350f1026709612eb8aa8dadf75c630d48bb2625bb"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1187,
-      "sha256": "77225712bad562581ac6263075a48f7a8cf4f490848da08285e25b680b9918fc"
+      "lines": 1180,
+      "sha256": "0fce6496366584feffd14ba63f83a89c585c669aa62dc1aee2646674d15e6398"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

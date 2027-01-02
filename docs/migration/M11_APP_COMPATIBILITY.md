@@ -322,3 +322,5 @@
 - P87X（`71a5295`）：FAPI adaptor factories/impls + logging gateway + OFH selector/builder + futex util 7 C++ objects 退役且 archive 减 2，manifest 949 sources/175 archives/942 objects；9/9 audit；`M17_P87X_DIRECT_CPP_CUTOVER_BATCH27_AUDIT.json` 9 checks。
 
 - P87Y（`2ac29ad`）：uplink request processor + polar interleaver + CSI allocation + FAPI time translator + LDPC graph 5 C++ objects 退役，manifest 944 sources/175 archives/937 objects；9/9 audit；`M17_P87Y_DIRECT_CPP_CUTOVER_BATCH28_AUDIT.json` 9 checks。
+
+- P87Z（`fd0da90`）：upper PHY handlers/metrics + OFH timing metrics + lower PHY timing handler 7 C++ objects 退役，manifest 937 sources/175 archives/930 objects；9/9 audit；`M17_P87Z_DIRECT_CPP_CUTOVER_BATCH29_AUDIT.json` 9 checks。
