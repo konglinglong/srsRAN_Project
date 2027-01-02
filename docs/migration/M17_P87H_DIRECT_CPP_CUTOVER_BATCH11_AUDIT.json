@@ -12,15 +12,15 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 177,
+    "archives": 175,
     "combos": 67,
     "removed_cpp": [
       "lib/fapi_adaptor/mac/mac_fapi_sector_fastpath_adaptor_impl.cpp",
       "lib/fapi_adaptor/phy/phy_fapi_sector_fastpath_adaptor_impl.cpp",
       "lib/fapi_adaptor/phy/phy_fapi_fastpath_adaptor_impl.cpp"
     ],
-    "target_sources": 956,
-    "unique_direct_cpp_objects": 949
+    "target_sources": 949,
+    "unique_direct_cpp_objects": 942
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -37,16 +37,16 @@
   },
   "files": {
     "lib/fapi_adaptor/mac/CMakeLists.txt": {
-      "lines": 26,
-      "sha256": "e748922848e32a302f75ac47d9290b32515ab22e96fa9dfd573badf6d962d71f"
+      "lines": 22,
+      "sha256": "13d4991d41e62c5d28c56c44d1ef323aa1bdde37d36f17171a7b9dcc96e709f4"
     },
     "lib/fapi_adaptor/mac/mac_fapi_sector_fastpath_adaptor_impl.h": {
       "lines": 69,
       "sha256": "3e362f5a85decd575f3ed5371695930bd8a071d82544bdccb335f3ace42fea55"
     },
     "lib/fapi_adaptor/phy/CMakeLists.txt": {
-      "lines": 28,
-      "sha256": "c7cb0100c83e8a9ab8401ff83d33a7fc73769c6cbe7ebbd0bb3a98c68a1b5d0f"
+      "lines": 22,
+      "sha256": "b3e06665512cea2f16598f66f7c2aa68cf95715b2ee885fa43b79657af39bc74"
     },
     "lib/fapi_adaptor/phy/phy_fapi_fastpath_adaptor_impl.h": {
       "lines": 67,
@@ -57,8 +57,8 @@
       "sha256": "ca17ba0bb2d5d3311a7ff810790fe212fd1d65cc157f2afe8bc07a602ee0c266"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1201,
-      "sha256": "9211ce7e918fdce7ec17a9b48cd8c1658d70cd6879106cae92432fa3aefa9a81"
+      "lines": 1192,
+      "sha256": "0de340d623ea6b471b67b2d3d49aab9097fcedb0cdd1fa0e0add3ecbfdb48710"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

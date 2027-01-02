@@ -12,7 +12,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 177,
+    "archives": 175,
     "combos": 67,
     "removed_cpp": [
       "lib/ofh/receiver/ofh_uplane_prach_data_flow_notifier.cpp",
@@ -22,8 +22,8 @@
       "lib/ofh/serdes/ofh_uplane_message_builder_static_compression_impl.cpp",
       "lib/scheduler/support/csi_report_helpers.cpp"
     ],
-    "target_sources": 956,
-    "unique_direct_cpp_objects": 949
+    "target_sources": 949,
+    "unique_direct_cpp_objects": 942
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -60,8 +60,8 @@
       "sha256": "f970fe982335dbbdaf80dc168246584a6d4395b0af903f81ca5d292b08b4b83b"
     },
     "lib/ofh/serdes/CMakeLists.txt": {
-      "lines": 33,
-      "sha256": "4e048b318c7ecca4736374afb9248bfc14ad474174c8bac5a7cc5224ae8f341b"
+      "lines": 32,
+      "sha256": "1e2dffd2422ea070cb05a9270078666eee1bdbe84caa572c3afa604ca0d1b503"
     },
     "lib/ofh/serdes/ofh_uplane_message_builder_static_compression_impl.h": {
       "lines": 70,
@@ -84,8 +84,8 @@
       "sha256": "4b798f37f70074080982ab9f5023d6ffc831d9cad8dc214213f01d57f41f31b6"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1201,
-      "sha256": "9211ce7e918fdce7ec17a9b48cd8c1658d70cd6879106cae92432fa3aefa9a81"
+      "lines": 1192,
+      "sha256": "0de340d623ea6b471b67b2d3d49aab9097fcedb0cdd1fa0e0add3ecbfdb48710"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

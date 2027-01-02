@@ -12,7 +12,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 177,
+    "archives": 175,
     "combos": 67,
     "removed_cpp": [
       "lib/ofh/ofh_sector_controller.cpp",
@@ -22,8 +22,8 @@
       "lib/nrppa/nrppa_dummy_impl.cpp",
       "lib/scheduler/support/sr_helper.cpp"
     ],
-    "target_sources": 956,
-    "unique_direct_cpp_objects": 949
+    "target_sources": 949,
+    "unique_direct_cpp_objects": 942
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -52,8 +52,8 @@
       "sha256": "5592b2186f7690a24e4cc7c651f3352d5d184e93507a31ea707fab9227d2f5d3"
     },
     "lib/ofh/compression/CMakeLists.txt": {
-      "lines": 49,
-      "sha256": "97cbb941ba4787bebade93768c472dd1d6d5ae8d2d58bd55579bf9d31d87b1ff"
+      "lines": 48,
+      "sha256": "a1ffc45f3f07071048c76a0a22b840d735a2bdb1f991ca94b91876cb8648dd13"
     },
     "lib/ofh/compression/iq_compression_death_impl.h": {
       "lines": 53,
@@ -88,8 +88,8 @@
       "sha256": "f95ab6230368b1bbd971f9f2fc92d295dc98cbe988210e45af771ac64a89b7d5"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1201,
-      "sha256": "9211ce7e918fdce7ec17a9b48cd8c1658d70cd6879106cae92432fa3aefa9a81"
+      "lines": 1192,
+      "sha256": "0de340d623ea6b471b67b2d3d49aab9097fcedb0cdd1fa0e0add3ecbfdb48710"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

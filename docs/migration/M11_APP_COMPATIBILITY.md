@@ -318,3 +318,5 @@
 - P87V（`5065b0d`）：Logger/worker CLI11 schemas + metrics helpers + app metrics builders 5 C++ objects 退役且 archive 减 4，manifest 963 sources/177 archives/956 objects；9/9 audit；`M17_P87V_DIRECT_CPP_CUTOVER_BATCH25_AUDIT.json` 9 checks。
 
 - P87W（`ae52a04`）：OFH helpers + srsvec circ_shift/mean + resource usage 7 C++ objects 退役，manifest 956 sources/177 archives/949 objects；9/9 audit；`M17_P87W_DIRECT_CPP_CUTOVER_BATCH26_AUDIT.json` 9 checks。
+
+- P87X（`71a5295`）：FAPI adaptor factories/impls + logging gateway + OFH selector/builder + futex util 7 C++ objects 退役且 archive 减 2，manifest 949 sources/175 archives/942 objects；9/9 audit；`M17_P87X_DIRECT_CPP_CUTOVER_BATCH27_AUDIT.json` 9 checks。

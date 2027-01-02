@@ -1,0 +1,108 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_7_to_942_and_archives_175": true,
+    "fapi_ofh_and_futex_helpers_inline_in_headers": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87x_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 175,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/fapi_adaptor/mac/mac_fapi_fastpath_adaptor_factory_impl.cpp",
+      "lib/fapi_adaptor/mac/mac_fapi_fastpath_adaptor_impl.cpp",
+      "lib/fapi_adaptor/phy/phy_fapi_fastpath_adaptor_factory_impl.cpp",
+      "lib/fapi/loggers/logging_slot_gateway_decorator.cpp",
+      "lib/ofh/compression/iq_compressor_selector.cpp",
+      "lib/ofh/serdes/ofh_uplane_message_builder_dynamic_compression_impl.cpp",
+      "lib/support/synchronization/futex_util.cpp"
+    ],
+    "target_sources": 949,
+    "unique_direct_cpp_objects": 942
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "deafefab711457dafd83427ac4c5f701f7962d06b840a810c01ef3a1098a134e",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 53.5 Mbps; crc=OK 12311 / KO 0"
+  },
+  "files": {
+    "include/srsran/support/synchronization/futex_util.h": {
+      "lines": 53,
+      "sha256": "320aa5e063e350c5a5fd84c542485473169993c8755dc738b6d95f8e4c531248"
+    },
+    "lib/fapi/loggers/CMakeLists.txt": {
+      "lines": 26,
+      "sha256": "5693b4b158b6a350eb2e6d1da76134c8e844c419ef9990d7f7ed19ec8f85fee7"
+    },
+    "lib/fapi/loggers/logging_slot_gateway_decorator.h": {
+      "lines": 85,
+      "sha256": "2cc4e28c400ae887c3cae46eec4a06533db7dd220e416a6f5960b80a94d8fb20"
+    },
+    "lib/fapi_adaptor/mac/CMakeLists.txt": {
+      "lines": 22,
+      "sha256": "13d4991d41e62c5d28c56c44d1ef323aa1bdde37d36f17171a7b9dcc96e709f4"
+    },
+    "lib/fapi_adaptor/mac/mac_fapi_fastpath_adaptor_factory_impl.h": {
+      "lines": 70,
+      "sha256": "01e1b88b8992b7dbf4aaf53aa7693718a3bec6795507230aad803041a2e0356d"
+    },
+    "lib/fapi_adaptor/mac/mac_fapi_fastpath_adaptor_impl.h": {
+      "lines": 76,
+      "sha256": "f423fde16982cec989cca5b9f9063a58b96f23c33a0ac03044ef04672ebba4e9"
+    },
+    "lib/fapi_adaptor/phy/CMakeLists.txt": {
+      "lines": 22,
+      "sha256": "b3e06665512cea2f16598f66f7c2aa68cf95715b2ee885fa43b79657af39bc74"
+    },
+    "lib/fapi_adaptor/phy/phy_fapi_fastpath_adaptor_factory_impl.h": {
+      "lines": 71,
+      "sha256": "6e3fc3a7d7051addfb5a8d635db9d7c3f5e6f2983491de1230ef4a5873eea0db"
+    },
+    "lib/ofh/compression/CMakeLists.txt": {
+      "lines": 48,
+      "sha256": "a1ffc45f3f07071048c76a0a22b840d735a2bdb1f991ca94b91876cb8648dd13"
+    },
+    "lib/ofh/compression/iq_compressor_selector.h": {
+      "lines": 69,
+      "sha256": "e6cfd4cd547a3f74c7c6e7b3f981ac26df1e9057b0264827c685bcc62e9becae"
+    },
+    "lib/ofh/serdes/CMakeLists.txt": {
+      "lines": 32,
+      "sha256": "1e2dffd2422ea070cb05a9270078666eee1bdbe84caa572c3afa604ca0d1b503"
+    },
+    "lib/ofh/serdes/ofh_uplane_message_builder_dynamic_compression_impl.h": {
+      "lines": 79,
+      "sha256": "bfcb8142e039e57c77a5bc6c9318269daf9af559ebf9866776aa8c089746cdbc"
+    },
+    "lib/support/CMakeLists.txt": {
+      "lines": 79,
+      "sha256": "f1b73124ac61b3c71621291cffec10e94adbd3949f52e83caa0530365cd71297"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1192,
+      "sha256": "0de340d623ea6b471b67b2d3d49aab9097fcedb0cdd1fa0e0add3ecbfdb48710"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87X",
+  "schema_version": 1,
+  "scope": "M17 P87X direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

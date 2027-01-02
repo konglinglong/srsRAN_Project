@@ -12,7 +12,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 177,
+    "archives": 175,
     "combos": 67,
     "removed_cpp": [
       "lib/ru/dummy/ru_dummy_executor_mapper.cpp",
@@ -23,8 +23,8 @@
       "lib/fapi/loggers/logging_error_notifier_decorator.cpp",
       "lib/fapi/loggers/logging_slot_time_notifier_decorator.cpp"
     ],
-    "target_sources": 956,
-    "unique_direct_cpp_objects": 949
+    "target_sources": 949,
+    "unique_direct_cpp_objects": 942
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -45,8 +45,8 @@
       "sha256": "718b582dbf1c1b52df4fed8cc7e6ef391335cc14315aa037fffc4636cd7d3c22"
     },
     "lib/fapi/loggers/CMakeLists.txt": {
-      "lines": 27,
-      "sha256": "f4c5cd6de29358239c37143828d4aa51a208adcb0363e68c28a4113f2d7574f2"
+      "lines": 26,
+      "sha256": "5693b4b158b6a350eb2e6d1da76134c8e844c419ef9990d7f7ed19ec8f85fee7"
     },
     "lib/fapi/loggers/logging_error_notifier_decorator.h": {
       "lines": 76,
@@ -89,8 +89,8 @@
       "sha256": "969df03d8618a198f273ad8350f1026709612eb8aa8dadf75c630d48bb2625bb"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1201,
-      "sha256": "9211ce7e918fdce7ec17a9b48cd8c1658d70cd6879106cae92432fa3aefa9a81"
+      "lines": 1192,
+      "sha256": "0de340d623ea6b471b67b2d3d49aab9097fcedb0cdd1fa0e0add3ecbfdb48710"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

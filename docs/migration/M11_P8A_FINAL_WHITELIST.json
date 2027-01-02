@@ -1728,9 +1728,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 1,
       "file": "lib/du/du_high/o_du_high_factory.cpp",
-      "lines": 125,
+      "lines": 126,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "844b48b80b9c0e6275fe3a8183a55ed9e9fb513d4461fcd36e0c7f81c8b0ec2a",
+      "sha256": "197dea5c31417e2e49e405dcaf07b9f0e459a46fca59a70f6282f4651395147b",
       "zig_calls": [
         "srsran_ran_zig_p7_bool_identity"
       ],
@@ -1884,9 +1884,9 @@
       "classification": "zig_migrated_with_fallback",
       "fallback_branches": 0,
       "file": "lib/du/du_low/o_du_low_factory.cpp",
-      "lines": 85,
+      "lines": 86,
       "reason": "self-developed .cpp with SRSRAN_USE_ZIG_* branch and #else OFF fallback",
-      "sha256": "c8237f08a9e4bb83b8e27ebea9e8886811860e52f28ed24243688a4115e2b4d7",
+      "sha256": "9a5f34f99540cd8ef6e5f48f9b17344758ebbc5feea6957621394f4f164f8762",
       "zig_calls": [
         "srsran_ran_zig_p7_anchor"
       ],
