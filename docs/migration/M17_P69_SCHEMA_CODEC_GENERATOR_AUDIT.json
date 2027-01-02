@@ -41,8 +41,8 @@
       "sha256": "06bff76a373f70ff8b6a3fcf8a674ab4d6059d463b649537b4178803899eb446"
     },
     "scripts/gen_asn1_schema_codec.py": {
-      "lines": 196,
-      "sha256": "40df7135d44c9f8ce33d52825d7ed32bb03f54118c98044bd7b5248a00153d67"
+      "lines": 351,
+      "sha256": "84c4968351430d6735638f407f474d3f9a34a157dbc82ab6656f46e330594682"
     },
     "tests/unittests/asn1/asn1_e1ap_test.cpp": {
       "lines": 330,

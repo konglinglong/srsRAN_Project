@@ -34,8 +34,8 @@
       "sha256": "e4481d888bd02c7105d5a6adda7e3fb3a7c547de2260acff17c87ab899f0dd6b"
     },
     "scripts/gen_asn1_schema_codec.py": {
-      "lines": 196,
-      "sha256": "40df7135d44c9f8ce33d52825d7ed32bb03f54118c98044bd7b5248a00153d67"
+      "lines": 351,
+      "sha256": "84c4968351430d6735638f407f474d3f9a34a157dbc82ab6656f46e330594682"
     },
     "scripts/gen_cpp_build_manifest.py": {
       "lines": 233,

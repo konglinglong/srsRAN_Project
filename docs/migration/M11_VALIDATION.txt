@@ -2209,3 +2209,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 5383e6e5f0998481d202dc11ad0f7a69b8091e3d07575d25b1c47b302aab0f7d
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 53.5 Mbps; crc=OK 12312 crc=KO 0
+
+159. Slice 3ef17ac (M17 P72 Schema 生成器 SEQUENCE/INTEGER/OPTIONAL 支持)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 343/343; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p72_schema_generator_types_audit.py --verify: OK checks=8
+   Direct gnb: 1060 objects/192 archives; sha256 1d989702d4daf923810797ab984288682bbbcbfb51db6cf17cff6af404a5b883
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 48.8 Mbps; crc=OK 11726 crc=KO 0

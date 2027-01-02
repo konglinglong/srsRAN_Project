@@ -510,3 +510,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.85 M17 P71 P67–P71 最终闭包审计（`be08259`）
 
 - P67–P71 闭环：NGAP/E1AP/F1AP Cause 生产 schema codec（84 wrap、1168/1167 ABI）、生成器 --check、gate/manifest 固化、B210 工具自检，11/11 checks，无新增长稳测试；`M17_P67_P71_FINAL_CLOSURE_AUDIT.json` 11 checks。
+
+### 4.86 M17 P72 Schema 生成器 SEQUENCE/INTEGER/OPTIONAL 支持（`3ef17ac`）
+
+- 生成器支持 SEQUENCE/INTEGER/OPTIONAL 与 selftest 夹具；既有 CHOICE 输出不变，343/343 Zig、64/64 oracle，48 白名单不变；`M17_P72_SCHEMA_GENERATOR_TYPES_AUDIT.json` 8 checks。
