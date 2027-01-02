@@ -33,48 +33,48 @@
       "sha256": "deeab77a3538cf878aee1d5de55ebd48b7c47207e1893ef3acd5ca1fc40bccef"
     },
     "include/srsran/zig/proto.h": {
-      "lines": 1004,
-      "sha256": "3463ed94b861a59a074685f1754d85907372aa63d9dc7141ed379a0b243724c5"
+      "lines": 1006,
+      "sha256": "6153527be038014e14b3333444d2e7605e8d602ba30a5da85f97f0503749ef9e"
     },
     "lib/asn1/CMakeLists.txt": {
-      "lines": 92,
-      "sha256": "c1f4dce3a41ef3e1fedc091e1a531c90d3a998c3f72194148417e4d2775f4586"
+      "lines": 96,
+      "sha256": "37b767000833b173204fe20deea7c91663342ce568beee136879799ec65c9f4e"
     },
     "scripts/gen_asn1_schema_codec.py": {
-      "lines": 451,
-      "sha256": "2f8c9f1b59125d4897c29f1758c955eb9dcf5948a5804d96a7d19cae46258af1"
+      "lines": 513,
+      "sha256": "f1c35b6d5c135df39bac71a021d2870fe594214c18aad63abbb17f4bd9fd151b"
     },
     "tests/unittests/asn1/asn1_f1ap_test.cpp": {
       "lines": 586,
       "sha256": "575737616771ffa80ef0d0663039a2eb4f6e07aa6ac32fecf436afe3b2870d19"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1331,
-      "sha256": "5c9fbdd87766394fb140487378545915e024bf920ac1fe4b980c191bf465326f"
+      "lines": 1332,
+      "sha256": "a1747433fc51b38a734f2985de3efca6016bf98a810cc012e7ba0a9fb0fa905f"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
-      "lines": 88,
-      "sha256": "c20121de54d40f0a73a522357da5ca859f1935cbc119483fda65b4af3f5c1576"
+      "lines": 90,
+      "sha256": "be740c345f83f944e435e54ebff9b10a96074c3c29335b2cd058d2f6baa4af81"
     },
     "zig/asn1/f1ap_pos_srs_info_schema_bridge.cpp": {
       "lines": 87,
       "sha256": "018d25a95b31a8b54362f166c4cfeb1ffab4d767887f356ee4e0a9af4f8f5385"
     },
     "zig/proto/asn1_schema_pilot_generated.zig": {
-      "lines": 306,
-      "sha256": "f5b809c976263d644efbc05ae3f4fcf11d6b9aaec9efff110befd7e390b795c8"
+      "lines": 407,
+      "sha256": "c3e17a25204ef6cb01a3f8e0716185acd8cd64e45d11f1f5e6047ad99a3f8524"
     },
     "zig/proto/root.zig": {
-      "lines": 2791,
-      "sha256": "af96bed75dd6ed514038387c3da899f34d8ae18434af6b43403db25a371d7a9c"
+      "lines": 2793,
+      "sha256": "1dd9d07e58b3224fcfce074fe1126abc6bf2d6039037536b3c72e580a724abb8"
     },
     "zig/schema/asn1_schema_pilot.json": {
-      "lines": 93,
-      "sha256": "3022033a57a6069d56a2e7d811563204191d55a8e9cae7472a9bf0021a8e6454"
+      "lines": 116,
+      "sha256": "7143c211efec8a81e8a4ce8a875a769c5ae02e64c964898171aa500755ec387a"
     },
     "zig/tests/proto_tests.zig": {
-      "lines": 1405,
-      "sha256": "f17dec3b7f377c53e466f97f42a4448d173064bdd087b69411e4522117316977"
+      "lines": 1435,
+      "sha256": "d7cc0306c3b878bed5d08d6a59240b3ed0e0468c72d23ca0429324a94436cc31"
     }
   },
   "new_exports": [
@@ -99,5 +99,5 @@
   "schema_version": 1,
   "scope": "M17 P73 non-Cause generated SEQUENCE schema production pilot (F1AP PosSRSInfo)",
   "status": "completed",
-  "symbol_count": 88
+  "symbol_count": 90
 }

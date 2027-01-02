@@ -25,12 +25,12 @@
   },
   "files": {
     "scripts/gen_asn1_schema_codec.py": {
-      "lines": 451,
-      "sha256": "2f8c9f1b59125d4897c29f1758c955eb9dcf5948a5804d96a7d19cae46258af1"
+      "lines": 513,
+      "sha256": "f1c35b6d5c135df39bac71a021d2870fe594214c18aad63abbb17f4bd9fd151b"
     },
     "zig/schema/asn1_schema_pilot.json": {
-      "lines": 93,
-      "sha256": "3022033a57a6069d56a2e7d811563204191d55a8e9cae7472a9bf0021a8e6454"
+      "lines": 116,
+      "sha256": "7143c211efec8a81e8a4ce8a875a769c5ae02e64c964898171aa500755ec387a"
     },
     "zig/schema/asn1_sequence_selftest.json": {
       "lines": 14,

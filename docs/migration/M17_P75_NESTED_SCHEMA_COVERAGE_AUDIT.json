@@ -1,0 +1,111 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "canonical_wrap_symbols_include_drb_item_total_90": true,
+    "coverage_report_lists_remaining_pdu_gaps": true,
+    "cpp_nested_wrapper_tests_present": true,
+    "e1ap_drb_failed_item_production_wrapper_wired": true,
+    "generated_nested_composite_exports_present": true,
+    "generator_nested_schema_composition_supported": true,
+    "p74_fixed_octet_bitstring_audit_completed": true,
+    "p75_gate_evidence_complete": true,
+    "p8d_abi_exports_and_headers_in_sync": true,
+    "root_and_proto_header_reexport_nested_item": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true,
+    "zig_nested_schema_test_present": true
+  },
+  "coverage_report": "docs/migration/M18_SCHEMA_CODEC_COVERAGE.md",
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "6374cbd54aaaad116639423f91be6f168d4daa1288b1ad9bff6ba0443fc8ab28",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "346/346",
+    "zmq": "three-way ping 0% loss; TCP 49.8 Mbps; crc=OK 11551 / KO 0"
+  },
+  "files": {
+    "docs/migration/M18_SCHEMA_CODEC_COVERAGE.md": {
+      "lines": 14,
+      "sha256": "1ba84205e3df790c526439e46a5b2b9a5f333ac2a10fbc8d79755544a1b60931"
+    },
+    "include/srsran/asn1/e1ap/e1ap_drb_failed_item_schema_bridge.h": {
+      "lines": 13,
+      "sha256": "f9d1a868a34e21eac737e8612ccb108e0d9df3c5bdb08faeabc7a3b89bc77b8f"
+    },
+    "include/srsran/zig/proto.h": {
+      "lines": 1006,
+      "sha256": "6153527be038014e14b3333444d2e7605e8d602ba30a5da85f97f0503749ef9e"
+    },
+    "lib/asn1/CMakeLists.txt": {
+      "lines": 96,
+      "sha256": "37b767000833b173204fe20deea7c91663342ce568beee136879799ec65c9f4e"
+    },
+    "scripts/gen_asn1_schema_codec.py": {
+      "lines": 513,
+      "sha256": "f1c35b6d5c135df39bac71a021d2870fe594214c18aad63abbb17f4bd9fd151b"
+    },
+    "tests/unittests/asn1/asn1_e1ap_test.cpp": {
+      "lines": 421,
+      "sha256": "d4ef1e58bb88a9d1e1ab375b253e108436120a56a8a0c3f1357d507d4e6dd948"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1332,
+      "sha256": "a1747433fc51b38a734f2985de3efca6016bf98a810cc012e7ba0a9fb0fa905f"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 90,
+      "sha256": "be740c345f83f944e435e54ebff9b10a96074c3c29335b2cd058d2f6baa4af81"
+    },
+    "zig/asn1/e1ap_drb_failed_item_schema_bridge.cpp": {
+      "lines": 207,
+      "sha256": "438d94dec9b4b0f758da21f37ab5ec973a3a61eb7dc47dd2b501cb5785846c91"
+    },
+    "zig/proto/asn1_schema_pilot_generated.zig": {
+      "lines": 407,
+      "sha256": "c3e17a25204ef6cb01a3f8e0716185acd8cd64e45d11f1f5e6047ad99a3f8524"
+    },
+    "zig/proto/root.zig": {
+      "lines": 2793,
+      "sha256": "1dd9d07e58b3224fcfce074fe1126abc6bf2d6039037536b3c72e580a724abb8"
+    },
+    "zig/schema/asn1_schema_pilot.json": {
+      "lines": 116,
+      "sha256": "7143c211efec8a81e8a4ce8a875a769c5ae02e64c964898171aa500755ec387a"
+    },
+    "zig/tests/proto_tests.zig": {
+      "lines": 1435,
+      "sha256": "d7cc0306c3b878bed5d08d6a59240b3ed0e0468c72d23ca0429324a94436cc31"
+    }
+  },
+  "new_exports": [
+    "srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_pack",
+    "srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_unpack"
+  ],
+  "new_symbols": [
+    "_ZNK4asn14e1ap24drb_failed_item_ng_ran_s4packERNS_7bit_refE",
+    "_ZN4asn14e1ap24drb_failed_item_ng_ran_s6unpackERNS_8cbit_refE"
+  ],
+  "phase": "P75",
+  "schema_pilot": {
+    "fields": [
+      "ext bit",
+      "extension presence guard",
+      "drb_id has_ext constrained 1..32",
+      "nested e1ap_cause"
+    ],
+    "kind": "SEQUENCE with nested e1ap_cause CHOICE",
+    "name": "e1ap_drb_failed_item_ng_ran",
+    "production_path": "e1ap_asn1 linker --wrap drb_failed_item_ng_ran_s::pack/unpack",
+    "protocol": "E1AP"
+  },
+  "schema_version": 1,
+  "scope": "M17 P75 nested schema composition generation and E1AP DRB-Failed-Item protocol-level pilot with PDU coverage evaluation",
+  "status": "completed",
+  "symbol_count": 90
+}
