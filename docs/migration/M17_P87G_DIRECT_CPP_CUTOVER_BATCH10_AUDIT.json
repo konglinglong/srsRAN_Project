@@ -18,8 +18,8 @@
       "lib/fapi_adaptor/precoding_matrix_repository.cpp",
       "lib/fapi_adaptor/uci_part2_correspondence_repository.cpp"
     ],
-    "target_sources": 832,
-    "unique_direct_cpp_objects": 826
+    "target_sources": 826,
+    "unique_direct_cpp_objects": 820
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -48,8 +48,8 @@
       "sha256": "824df7f2844d0f3ef068b79bf099af810b883160078284a790844d9e76175981"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1068,
-      "sha256": "aadc668cbfe658c0dab7d22774c9155790b9085f5153c869fb54bb646f115dde"
+      "lines": 1062,
+      "sha256": "ee485fac363247aceeb22739e82eb2e40ffde5759b62219be109155c866675da"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

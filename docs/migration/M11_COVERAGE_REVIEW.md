@@ -742,3 +742,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.143 M17 P87AQ Direct C++ Cutover 第四十六批：O-CU-CP/MAC Impl、Lower PHY Sector、Channel Precoder、Positioning Factory 与 F1AP Metrics 内联化（`637b6dd5`）
 
 - O-CU-CP/MAC impls + lower PHY sector + channel precoder + positioning factory + F1AP metrics 6 C++ objects 退役，manifest 832 sources/168 archives/826 objects；9/9 audit；`M17_P87AQ_DIRECT_CPP_CUTOVER_BATCH46_AUDIT.json` 9 checks。
+
+### 4.144 M17 P87AR Direct C++ Cutover 第四十七批：RU Factories、Channel Precoder Generic、Lower PHY Impl、FAPI Slot Decorator 与 O-DU-Low Impl 内联化（`a6df3013`）
+
+- RU factories + channel precoder generic + lower PHY impl + FAPI slot decorator + O-DU-low impl 6 C++ objects 退役，manifest 826 sources/168 archives/820 objects；9/9 audit；`M17_P87AR_DIRECT_CPP_CUTOVER_BATCH47_AUDIT.json` 9 checks。

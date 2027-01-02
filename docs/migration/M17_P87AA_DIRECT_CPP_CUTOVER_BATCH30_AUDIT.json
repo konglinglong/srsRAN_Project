@@ -23,8 +23,8 @@
       "lib/srsvec/copy.cpp",
       "lib/srsvec/division.cpp"
     ],
-    "target_sources": 832,
-    "unique_direct_cpp_objects": 826
+    "target_sources": 826,
+    "unique_direct_cpp_objects": 820
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -62,7 +62,7 @@
     },
     "lib/fapi/message_buffering/CMakeLists.txt": {
       "lines": 26,
-      "sha256": "ae0ed280edf0c9adce09410212ec23d74dd30cee75941f194bf8d0683b3e6537"
+      "sha256": "e18eb2c18629081117b4db165f2cf4da7a27da344ddf9e6850f52439389851be"
     },
     "lib/fapi/message_buffering/message_bufferer_decorator_impl.h": {
       "lines": 118,
@@ -97,8 +97,8 @@
       "sha256": "22b54e45c43ac554c3c998c170258dd24a194259f0d1d18407ead6a21411fdc1"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1068,
-      "sha256": "aadc668cbfe658c0dab7d22774c9155790b9085f5153c869fb54bb646f115dde"
+      "lines": 1062,
+      "sha256": "ee485fac363247aceeb22739e82eb2e40ffde5759b62219be109155c866675da"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

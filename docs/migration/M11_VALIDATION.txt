@@ -2673,3 +2673,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 07401aebe6fe622599396f54fd2f9b56cbb4fd1243a77ab33f984ea5c5aad57d
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 61.5 Mbps; crc=OK 13431 crc=KO 0
+
+217. Slice a6df3013 (M17 P87AR Direct C++ Cutover 第四十七批：RU Factories、Channel Precoder Generic、Lower PHY Impl、FAPI Slot Decorator 与 O-DU-Low Impl 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch47_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 55735fc4104318633069647f3f96a5a698709831172a3865675e5b37ba67e6d6
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 60.7 Mbps; crc=OK 13270 crc=KO 0
