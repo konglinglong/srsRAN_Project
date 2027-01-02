@@ -24,6 +24,7 @@
 
 #include "srsran/phy/support/shared_resource_grid.h"
 #include "srsran/ru/ru_downlink_plane.h"
+#include "srsran/support/error_handling.h"
 
 namespace srsran {
 
@@ -39,7 +40,11 @@ public:
   }
 
   // See interface for documentation.
-  void handle_dl_data(const resource_grid_context& context, const shared_resource_grid& grid) override;
+  void handle_dl_data(const resource_grid_context& context, const shared_resource_grid& grid) override
+  {
+    srsran_assert(context.sector < handlers.size(), "Invalid sector {}", context.sector);
+    handlers[context.sector]->handle_resource_grid(context, grid);
+  }
 
 private:
   std::vector<lower_phy_downlink_handler*> handlers;

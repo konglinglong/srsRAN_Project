@@ -39,13 +39,13 @@ public:
   }
 
   // See interface for documentation.
-  operation_controller& get_controller() override;
+  operation_controller& get_controller() override { return worker; }
 
   // See interface for documentation.
-  ota_symbol_boundary_notifier_manager& get_ota_symbol_boundary_notifier_manager() override;
+  ota_symbol_boundary_notifier_manager& get_ota_symbol_boundary_notifier_manager() override { return worker; }
 
   // See interface for documentation.
-  timing_metrics_collector& get_metrics_collector() override;
+  timing_metrics_collector& get_metrics_collector() override { return worker.get_metrics_collector(); }
 };
 
 } // namespace ofh
