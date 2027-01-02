@@ -602,3 +602,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.108 M17 P87H Direct C++ Cutover 第十一批：FAPI Sector/Fastpath Adaptor Impl 内联化（`d0cfc49`）
 
 - FAPI sector/fastpath adaptor impl 3 C++ objects 退役，manifest 1031 sources/189 archives/1024 objects；9/9 audit；`M17_P87H_DIRECT_CPP_CUTOVER_BATCH11_AUDIT.json` 9 checks。
+
+### 4.109 M17 P87I Direct C++ Cutover 第十二批：PHY Capability 与 Amplitude Controller 内联化（`b58468f`）
+
+- PHY capability + amplitude controller 2 C++ objects 退役，manifest 1029 sources/189 archives/1022 objects；9/9 audit；`M17_P87I_DIRECT_CPP_CUTOVER_BATCH12_AUDIT.json` 9 checks。

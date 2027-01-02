@@ -18,8 +18,8 @@
       "apps/gnb/gnb_appconfig_yaml_writer.cpp",
       "apps/units/flexible_o_du/split_dynamic/dynamic_o_du_unit_config_yaml_writer.cpp"
     ],
-    "target_sources": 1031,
-    "unique_direct_cpp_objects": 1024
+    "target_sources": 1029,
+    "unique_direct_cpp_objects": 1022
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -52,8 +52,8 @@
       "sha256": "329004d62e25045c65e8397ea3232b07120f7a44cda4349dec0e004cfd045963"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1286,
-      "sha256": "e20327ca797110628f55dd82c0f892c30d498f5e9ad3f0aacf250efb8b9446fe"
+      "lines": 1284,
+      "sha256": "28b6386ef39a2017ac5685806bc69730bb4994ae0b85996b7709a22ca565e2d8"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

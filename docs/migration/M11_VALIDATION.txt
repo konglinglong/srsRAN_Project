@@ -2393,3 +2393,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 bc4fd20cead91813930401f4cbc44fc681ee5364af44166a564accc481f039ab
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 56.4 Mbps; crc=OK 12812 crc=KO 0
+
+182. Slice b58468f (M17 P87I Direct C++ Cutover 第十二批：PHY Capability 与 Amplitude Controller 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch12_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 c7351e86a7c7a25bbdd950bd8e5ec363c99731d8189943f9806c4cea0e858fde
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 54.2 Mbps; crc=OK 12376 crc=KO 0
