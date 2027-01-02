@@ -1,4 +1,4 @@
-# generated direct-build manifest: 67 combos, 949 target-sources, 175 archives (P64 auto bridge=1, scoped-sources=30)
+# generated direct-build manifest: 67 combos, 944 target-sources, 175 archives (P64 auto bridge=1, scoped-sources=30)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -418,7 +418,6 @@ SRC lib/phy/generic_functions/transform_precoding/libsrsran_transform_precoding.
 SRC lib/phy/generic_functions/transform_precoding/libsrsran_transform_precoding.a lib/phy/generic_functions/transform_precoding/transform_precoding_factories.cpp 9
 SRC lib/phy/upper/libsrsran_uplink_processor.a lib/phy/upper/uplink_processor_impl.cpp 5
 SRC lib/phy/upper/libsrsran_uplink_processor.a lib/phy/upper/uplink_processor_pool_impl.cpp 5
-SRC lib/phy/upper/libsrsran_uplink_processor.a lib/phy/upper/uplink_request_processor_impl.cpp 5
 SRC lib/phy/upper/channel_processors/libsrsran_channel_processors.a lib/phy/upper/channel_processors/channel_processor_factories.cpp 5
 SRC lib/phy/generic_functions/precoding/libsrsran_channel_precoder.a lib/phy/generic_functions/precoding/channel_precoder_impl.cpp 9
 SRC lib/phy/generic_functions/precoding/libsrsran_channel_precoder.a lib/phy/generic_functions/precoding/channel_precoder_generic.cpp 9
@@ -518,10 +517,8 @@ SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_c
 SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_coding/polar/polar_code_impl.cpp 5
 SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_coding/polar/polar_decoder_impl.cpp 5
 SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_coding/polar/polar_encoder_impl.cpp 5
-SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_coding/polar/polar_interleaver_impl.cpp 5
 SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_coding/polar/polar_rate_dematcher_impl.cpp 5
 SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_coding/polar/polar_rate_matcher_impl.cpp 5
-SRC lib/phy/upper/channel_coding/ldpc/libsrsran_ldpc.a lib/phy/upper/channel_coding/ldpc/ldpc_graph_impl.cpp 5
 SRC lib/phy/upper/channel_coding/ldpc/libsrsran_ldpc.a lib/phy/upper/channel_coding/ldpc/ldpc_luts_impl.cpp 5
 SRC lib/phy/upper/channel_coding/ldpc/libsrsran_ldpc.a lib/phy/upper/channel_coding/ldpc/ldpc_encoder_impl.cpp 5
 SRC lib/phy/upper/channel_coding/ldpc/libsrsran_ldpc.a lib/phy/upper/channel_coding/ldpc/ldpc_encoder_generic.cpp 5
@@ -723,7 +720,6 @@ SRC lib/fapi_adaptor/libsrsran_fapi_uci_part2_tools.a lib/fapi_adaptor/uci_part2
 SRC lib/fapi_adaptor/libsrsran_fapi_uci_part2_tools.a lib/fapi_adaptor/uci_part2_correspondence_mapper.cpp 5
 SRC lib/fapi_adaptor/mac/p7/libsrsran_fapi_to_mac_p7_fastpath_translator.a lib/fapi_adaptor/mac/p7/fapi_to_mac_data_msg_fastpath_translator.cpp 5
 SRC lib/fapi_adaptor/mac/p7/libsrsran_fapi_to_mac_p7_fastpath_translator.a lib/fapi_adaptor/mac/p7/fapi_to_mac_error_msg_fastpath_translator.cpp 5
-SRC lib/fapi_adaptor/mac/p7/libsrsran_fapi_to_mac_p7_fastpath_translator.a lib/fapi_adaptor/mac/p7/fapi_to_mac_time_msg_fastpath_translator.cpp 5
 SRC lib/fapi/libsrsran_fapi_decorators.a lib/fapi/decorator_factory.cpp 39
 SRC lib/fapi/message_buffering/libsrsran_fapi_message_buffering.a lib/fapi/message_buffering/message_bufferer_decorator_impl.cpp 40
 SRC lib/fapi/message_buffering/libsrsran_fapi_message_buffering.a lib/fapi/message_buffering/message_bufferer_slot_gateway_impl.cpp 40
@@ -952,7 +948,6 @@ SRC lib/ran/libsrsran_ran.a lib/ran/csi_report/csi_report_on_pusch_helpers.cpp 5
 SRC lib/ran/libsrsran_ran.a lib/ran/csi_report/csi_report_on_puxch_helpers.cpp 5
 SRC lib/ran/libsrsran_ran.a lib/ran/csi_rs/csi_rs_pattern.cpp 5
 SRC lib/ran/libsrsran_ran.a lib/ran/csi_rs/csi_rs_config_helpers.cpp 5
-SRC lib/ran/libsrsran_ran.a lib/ran/csi_rs/frequency_allocation_type.cpp 5
 SRC lib/ran/libsrsran_ran.a lib/ran/pdcch/cce_to_prb_mapping.cpp 5
 SRC lib/ran/libsrsran_ran.a lib/ran/pdcch/dci_packing.cpp 5
 SRC lib/ran/libsrsran_ran.a lib/ran/pdcch/pdcch_candidates.cpp 5

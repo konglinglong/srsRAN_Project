@@ -22,7 +22,6 @@ add_library(srsran_polar STATIC
         polar_code_impl.cpp
         polar_decoder_impl.cpp
         polar_encoder_impl.cpp
-        polar_interleaver_impl.cpp
         polar_rate_dematcher_impl.cpp
         polar_rate_matcher_impl.cpp
         )

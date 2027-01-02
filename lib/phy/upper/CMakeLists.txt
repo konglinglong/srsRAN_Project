@@ -33,7 +33,7 @@ target_link_libraries(srsran_downlink_processor
 add_library(srsran_uplink_processor
         uplink_processor_impl.cpp
         uplink_processor_pool_impl.cpp
-        uplink_request_processor_impl.cpp)
+)
 target_link_libraries(srsran_uplink_processor srsran_channel_processors)
 add_library(srsran_upper_phy
         upper_phy_error_handler_impl.cpp

@@ -17,7 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_library(srsran_ran
         cause/ngap_cause_converters.cpp
         cause/f1ap_cause_converters.cpp
@@ -28,7 +27,6 @@ add_library(srsran_ran
         csi_report/csi_report_on_puxch_helpers.cpp
         csi_rs/csi_rs_pattern.cpp
         csi_rs/csi_rs_config_helpers.cpp
-        csi_rs/frequency_allocation_type.cpp
         pdcch/cce_to_prb_mapping.cpp
         pdcch/dci_packing.cpp
         pdcch/pdcch_candidates.cpp
@@ -67,9 +65,7 @@ add_library(srsran_ran
         tdd_ul_dl_config.cpp
         drx_config.cpp)
 target_link_libraries(srsran_ran srslog srsvec)
-
 add_to_exported_libs(srsran_ran)
-
 if (ENABLE_ZIG_RAN)
     target_compile_definitions(srsran_ran PRIVATE SRSRAN_USE_ZIG_RAN)
     target_link_libraries(srsran_ran srsran_ran_zig)

@@ -24,12 +24,32 @@
 
 #include "srsran/fapi/slot_time_message_notifier.h"
 #include "srsran/ran/subcarrier_spacing.h"
+#include "srsran/fapi/messages/slot_indication.h"
+#include "srsran/mac/mac_cell_slot_handler.h"
+#include "srsran/mac/mac_cell_timing_context.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 namespace srsran {
 
 class mac_cell_slot_handler;
 
 namespace fapi_adaptor {
+
+class mac_cell_slot_handler_dummy : public mac_cell_slot_handler
+{
+public:
+  void handle_slot_indication(const mac_cell_timing_context& context) override {}
+  void handle_error_indication(slot_point sl_tx, error_event event) override {}
+  void handle_stop_indication() override {}
+};
+
+inline mac_cell_slot_handler_dummy& get_fapi_to_mac_dummy_slot_handler()
+{
+  static mac_cell_slot_handler_dummy mac_dummy_handler;
+  return mac_dummy_handler;
+}
 
 /// \brief FAPI-to-MAC timing message fastpath translator.
 ///
@@ -38,10 +58,22 @@ namespace fapi_adaptor {
 class fapi_to_mac_time_msg_fastpath_translator : public fapi::slot_time_message_notifier
 {
 public:
-  explicit fapi_to_mac_time_msg_fastpath_translator(subcarrier_spacing scs_);
+  explicit fapi_to_mac_time_msg_fastpath_translator(subcarrier_spacing scs_) :
+    scs(scs_), mac_slot_handler(&get_fapi_to_mac_dummy_slot_handler())
+  {
+  }
 
   // See interface for documentation.
-  void on_slot_indication(const fapi::slot_indication_message& msg) override;
+  void on_slot_indication(const fapi::slot_indication_message& msg) override
+  {
+#ifdef SRSRAN_USE_ZIG_FAPI
+    if (srsran_fapi_zig_p4_ptr_valid(mac_slot_handler) != 0) {
+      mac_slot_handler->handle_slot_indication({slot_point(to_numerology_value(scs), msg.sfn, msg.slot), msg.time_point});
+    }
+#else
+    mac_slot_handler->handle_slot_indication({slot_point(to_numerology_value(scs), msg.sfn, msg.slot), msg.time_point});
+#endif
+  }
 
   /// Sets the given cell-specific slot handler. This handler will be used to receive new slot notifications.
   void set_cell_slot_handler(mac_cell_slot_handler& handler) { mac_slot_handler = &handler; }

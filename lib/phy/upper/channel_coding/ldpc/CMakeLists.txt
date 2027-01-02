@@ -17,9 +17,7 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(ldpc_sources
-        ldpc_graph_impl.cpp
         ldpc_luts_impl.cpp
         ldpc_encoder_impl.cpp
         ldpc_encoder_generic.cpp
@@ -30,7 +28,6 @@ set(ldpc_sources
         ldpc_segmenter_tx_impl.cpp
         ldpc_segmenter_rx_impl.cpp
         )
-
 if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
     list(APPEND ldpc_sources
             ldpc_encoder_avx2.cpp
@@ -44,13 +41,10 @@ if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
     set_source_files_properties(ldpc_decoder_avx2.cpp PROPERTIES COMPILE_OPTIONS "-mavx2;")
     set_source_files_properties(ldpc_decoder_avx512.cpp PROPERTIES COMPILE_OPTIONS "-mavx512f;-mavx512bw;")
 endif (${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
-
 if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "aarch64")
     list(APPEND ldpc_sources ldpc_encoder_neon.cpp)
     list(APPEND ldpc_sources ldpc_decoder_neon.cpp)
     list(APPEND ldpc_sources ldpc_rate_dematcher_neon_impl.cpp)
 endif (${CMAKE_SYSTEM_PROCESSOR} MATCHES "aarch64")
-
 add_library(srsran_ldpc STATIC ${ldpc_sources})
-
 target_link_libraries(srsran_ldpc log_likelihood_ratio)
