@@ -22,8 +22,8 @@
       "lib/phy/upper/signal_processors/pdcch/dmrs_pdcch_processor_impl.cpp",
       "lib/phy/upper/channel_processors/pdcch/pdcch_encoder_impl.cpp"
     ],
-    "target_sources": 736,
-    "unique_direct_cpp_objects": 730
+    "target_sources": 730,
+    "unique_direct_cpp_objects": 724
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -64,8 +64,8 @@
       "sha256": "8a601e80e5b39ba29f8ea8a3c849036ef4167a80ebfca8063631b91660ff333a"
     },
     "lib/fapi_adaptor/phy/p7/messages/CMakeLists.txt": {
-      "lines": 31,
-      "sha256": "0e36bf55b4bef473b73ecf268e0f1beb65b0c37fc05e166604ad17deb54efec9"
+      "lines": 30,
+      "sha256": "cdbdbea857fb4bdd7c880406ef690e21a458718776c62b56f1b389ca7d3c1fdb"
     },
     "lib/fapi_adaptor/phy/p7/messages/prach.h": {
       "lines": 125,
@@ -88,8 +88,8 @@
       "sha256": "ee98f5a604cd7b53ae2b4ffbd787b80132656003c0527fbd06c2eac0c3924f77"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 965,
-      "sha256": "b9cab3c007f6c729f78d1a929e0b420a3c996042445138e39bb5578aa90d9bf2"
+      "lines": 959,
+      "sha256": "e937828583fe19e3469f1cb592f2f5348f08d85b7baee2e5a197198056dca7ed"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

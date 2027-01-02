@@ -22,8 +22,8 @@
       "lib/ngap/procedures/ngap_ue_context_release_procedure.cpp",
       "lib/cu_cp/routines/cell_activation_routine.cpp"
     ],
-    "target_sources": 736,
-    "unique_direct_cpp_objects": 730
+    "target_sources": 730,
+    "unique_direct_cpp_objects": 724
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -40,8 +40,8 @@
   },
   "files": {
     "lib/cu_cp/CMakeLists.txt": {
-      "lines": 78,
-      "sha256": "8646fe63e60fa80263301fc496dac1adaf6f714fbdfc50a8dcdc1ef31f0abe6f"
+      "lines": 76,
+      "sha256": "70f0220c42df732605ae14e8645bbec57109ea918449ff166e9e575655dc10cd"
     },
     "lib/cu_cp/routines/cell_activation_routine.h": {
       "lines": 156,
@@ -64,8 +64,8 @@
       "sha256": "86036a49c144e4888e5da8b82505d362a680d4b6f8ace0acb9e1611d885c70d5"
     },
     "lib/fapi_adaptor/phy/p7/messages/CMakeLists.txt": {
-      "lines": 31,
-      "sha256": "0e36bf55b4bef473b73ecf268e0f1beb65b0c37fc05e166604ad17deb54efec9"
+      "lines": 30,
+      "sha256": "cdbdbea857fb4bdd7c880406ef690e21a458718776c62b56f1b389ca7d3c1fdb"
     },
     "lib/fapi_adaptor/phy/p7/messages/csi_rs.h": {
       "lines": 129,
@@ -88,8 +88,8 @@
       "sha256": "04ce7443262ef580034070ba02f2a101fea8609165dca2e707e4c866bbdfd7ee"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 965,
-      "sha256": "b9cab3c007f6c729f78d1a929e0b420a3c996042445138e39bb5578aa90d9bf2"
+      "lines": 959,
+      "sha256": "e937828583fe19e3469f1cb592f2f5348f08d85b7baee2e5a197198056dca7ed"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

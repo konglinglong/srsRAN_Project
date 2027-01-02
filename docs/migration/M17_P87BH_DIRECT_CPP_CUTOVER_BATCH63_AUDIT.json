@@ -1,0 +1,99 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_724": true,
+    "mac_fapi_adaptor_cu_up_processor_cu_configurator_mac_phy_pdcch_and_ssb_inline_in_headers": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87bh_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 164,
+    "combos": 64,
+    "removed_cpp": [
+      "lib/fapi_adaptor/mac/p7/mac_fapi_p7_sector_fastpath_adaptor_impl.cpp",
+      "lib/cu_cp/cu_up_processor/cu_up_processor_impl.cpp",
+      "lib/cu_cp/cu_configurator_impl.cpp",
+      "lib/fapi_adaptor/mac/p7/messages/pdcch.cpp",
+      "lib/fapi_adaptor/phy/p7/messages/pdcch.cpp",
+      "lib/phy/upper/channel_processors/ssb/ssb_processor_impl.cpp"
+    ],
+    "target_sources": 730,
+    "unique_direct_cpp_objects": 724
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "cbbcfb83b8e9e91a050b1dfa7b9447dfc2a66f9cdb4c57280d43a6c923221d14",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 61.0 Mbps; crc=OK 13377 / KO 0"
+  },
+  "files": {
+    "lib/cu_cp/CMakeLists.txt": {
+      "lines": 76,
+      "sha256": "70f0220c42df732605ae14e8645bbec57109ea918449ff166e9e575655dc10cd"
+    },
+    "lib/cu_cp/cu_configurator_impl.h": {
+      "lines": 144,
+      "sha256": "6a73af8ce422121882c485bdc09d8a66caf372d5adf068262b6ba9032381482d"
+    },
+    "lib/cu_cp/cu_up_processor/cu_up_processor_impl.h": {
+      "lines": 179,
+      "sha256": "a4f73c5d856d5648b8921fda08b8220d53a78243ed8032ac2bfcfef3c85e6667"
+    },
+    "lib/fapi_adaptor/mac/p7/CMakeLists.txt": {
+      "lines": 33,
+      "sha256": "5813acaf027869b4c7d6a5e8116272583d6838d05d24c8d34cce47d410b00d3f"
+    },
+    "lib/fapi_adaptor/mac/p7/mac_fapi_p7_sector_fastpath_adaptor_impl.h": {
+      "lines": 134,
+      "sha256": "e659789498b7405612912cee8ac03854491d786eb7733316172e429c40ec0ecb"
+    },
+    "lib/fapi_adaptor/mac/p7/messages/CMakeLists.txt": {
+      "lines": 30,
+      "sha256": "cecfe82d64a05c3901b707b4995ce7ae83b116de97e42a45cd07cc9af7d78210"
+    },
+    "lib/fapi_adaptor/mac/p7/messages/pdcch.h": {
+      "lines": 157,
+      "sha256": "b4df12dedd3fbdc2f0498828c3555c1d665565e6ae6269c976897dcb62e13660"
+    },
+    "lib/fapi_adaptor/phy/p7/messages/CMakeLists.txt": {
+      "lines": 30,
+      "sha256": "cdbdbea857fb4bdd7c880406ef690e21a458718776c62b56f1b389ca7d3c1fdb"
+    },
+    "lib/fapi_adaptor/phy/p7/messages/pdcch.h": {
+      "lines": 134,
+      "sha256": "6d0c4d67e4d6a555db228b053114bd02779b886afd3d7e1414500919a74c8565"
+    },
+    "lib/phy/upper/channel_processors/ssb/CMakeLists.txt": {
+      "lines": 26,
+      "sha256": "4a1195f41d222dc71aeb638af18cc3ba54fe5cf11eb80f5e6664804d5aaedf65"
+    },
+    "lib/phy/upper/channel_processors/ssb/ssb_processor_impl.h": {
+      "lines": 145,
+      "sha256": "c04fadcd10d8a033f7e624c3dd9ce4df87a0b98ec4a7bee0eeb11b524a50b71f"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 959,
+      "sha256": "e937828583fe19e3469f1cb592f2f5348f08d85b7baee2e5a197198056dca7ed"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87BH",
+  "schema_version": 1,
+  "scope": "M17 P87BH direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

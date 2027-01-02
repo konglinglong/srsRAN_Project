@@ -22,8 +22,8 @@
       "lib/du/o_du_impl.cpp",
       "lib/ru/sdr/ru_sdr_impl.cpp"
     ],
-    "target_sources": 736,
-    "unique_direct_cpp_objects": 730
+    "target_sources": 730,
+    "unique_direct_cpp_objects": 724
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -65,7 +65,7 @@
     },
     "lib/fapi_adaptor/mac/p7/CMakeLists.txt": {
       "lines": 33,
-      "sha256": "bdd920d78e232f837a0e837f8282a8c6627618ea79c5fe3ac79ea5838e43e51e"
+      "sha256": "5813acaf027869b4c7d6a5e8116272583d6838d05d24c8d34cce47d410b00d3f"
     },
     "lib/fapi_adaptor/mac/p7/fapi_to_mac_error_msg_fastpath_translator.h": {
       "lines": 122,
@@ -88,8 +88,8 @@
       "sha256": "b9bf1f0a9fa9df1d9fc406219e087d9bbc3dd7f595f237c86ef0cecee7bae156"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 965,
-      "sha256": "b9cab3c007f6c729f78d1a929e0b420a3c996042445138e39bb5578aa90d9bf2"
+      "lines": 959,
+      "sha256": "e937828583fe19e3469f1cb592f2f5348f08d85b7baee2e5a197198056dca7ed"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

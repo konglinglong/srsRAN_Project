@@ -35,8 +35,8 @@
   },
   "files": {
     "lib/cu_cp/CMakeLists.txt": {
-      "lines": 78,
-      "sha256": "8646fe63e60fa80263301fc496dac1adaf6f714fbdfc50a8dcdc1ef31f0abe6f"
+      "lines": 76,
+      "sha256": "70f0220c42df732605ae14e8645bbec57109ea918449ff166e9e575655dc10cd"
     },
     "lib/cu_cp/routines/mobility/handover_reconfiguration_routine.cpp": {
       "lines": 159,

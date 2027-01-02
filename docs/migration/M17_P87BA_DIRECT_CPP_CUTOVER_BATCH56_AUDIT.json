@@ -22,8 +22,8 @@
       "lib/scheduler/ue_context/ue_channel_state_manager.cpp",
       "lib/du/du_high/du_manager/ran_resource_management/srs_resource_generator.cpp"
     ],
-    "target_sources": 736,
-    "unique_direct_cpp_objects": 730
+    "target_sources": 730,
+    "unique_direct_cpp_objects": 724
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -40,8 +40,8 @@
   },
   "files": {
     "lib/cu_cp/CMakeLists.txt": {
-      "lines": 78,
-      "sha256": "8646fe63e60fa80263301fc496dac1adaf6f714fbdfc50a8dcdc1ef31f0abe6f"
+      "lines": 76,
+      "sha256": "70f0220c42df732605ae14e8645bbec57109ea918449ff166e9e575655dc10cd"
     },
     "lib/cu_cp/routines/amf_connection_setup_routine.h": {
       "lines": 118,
@@ -73,7 +73,7 @@
     },
     "lib/phy/upper/channel_processors/ssb/CMakeLists.txt": {
       "lines": 26,
-      "sha256": "c036f95a02a667730f04699cc41e86d52ec85963c1e4349bea49061fa246abf9"
+      "sha256": "4a1195f41d222dc71aeb638af18cc3ba54fe5cf11eb80f5e6664804d5aaedf65"
     },
     "lib/phy/upper/channel_processors/ssb/pbch_modulator_impl.h": {
       "lines": 137,
@@ -88,8 +88,8 @@
       "sha256": "c45256cd430907dfa6c60ac9e2cd782bfbd1f75458a072aa621753340631a5fb"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 965,
-      "sha256": "b9cab3c007f6c729f78d1a929e0b420a3c996042445138e39bb5578aa90d9bf2"
+      "lines": 959,
+      "sha256": "e937828583fe19e3469f1cb592f2f5348f08d85b7baee2e5a197198056dca7ed"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
