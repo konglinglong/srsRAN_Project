@@ -18,10 +18,4 @@
 # and at http://www.gnu.org/licenses/.
 #
 
-set(SOURCES
-        error_notifier_dispatcher.cpp
-        slot_data_message_notifier_dispatcher.cpp
-        slot_last_message_notifier_dispatcher.cpp
-)
-
-add_library(srsran_fapi_decorator_helpers STATIC ${SOURCES})
+add_library(srsran_fapi_decorator_helpers INTERFACE)
