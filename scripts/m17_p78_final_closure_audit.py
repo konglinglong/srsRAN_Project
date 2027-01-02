@@ -116,6 +116,7 @@ def base_checks() -> tuple[dict, dict]:
     verify_results, verify_outputs = run_verify()
     p8d = load(P8D)
     p77 = load(P77)
+    p71_data = load(P71)
     syms = [l.strip() for l in text(SYMS).splitlines() if l.strip()]
     protoh = text(PROTOH)
     schema_exports = sorted(set(
@@ -146,7 +147,8 @@ def base_checks() -> tuple[dict, dict]:
     checks = {
         "p72_to_p77_stage_audits_completed": audits_ok,
         "all_historical_and_schema_pilot_audits_verify_pass": all(verify_results.values())
-        and "verified=44/44" in verify_outputs.get("P71", ""),
+        and p71_data.get("status") == "completed"
+        and p71_data.get("verification", {}).get("historical_audit_verify") == "verified=44/44",
         "generator_cpp_adapter_and_manifest_deterministic_checks_pass": gen_check.returncode == 0
         and cpp_check.returncode == 0
         and manifest_check.returncode == 0
@@ -184,6 +186,7 @@ def base_checks() -> tuple[dict, dict]:
         "stage_audits": audits,
         "verify_results": verify_results,
         "verify_outputs": verify_outputs,
+        "p71_historical_audit_verify": p71_data.get("verification", {}).get("historical_audit_verify"),
         "schema_exports": schema_exports,
         "generator_check": gen_check.stdout.strip(),
         "cpp_adapter_check": cpp_check.stdout.strip(),
