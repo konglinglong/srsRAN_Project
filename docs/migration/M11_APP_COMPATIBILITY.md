@@ -334,3 +334,5 @@
 - P87AD（`8cc3b23`）：app metrics JSON generators + consumers 6 C++ objects 退役且 archive 减 1，manifest 911 sources/174 archives/904 objects；9/9 audit；`M17_P87AD_DIRECT_CPP_CUTOVER_BATCH33_AUDIT.json` 9 checks。
 
 - P87AE（`0d5f336`）：NGAP/DU/CU-CP procedures + scheduler policy factory + F1AP DU UE + O-CU-CP unit impl 6 C++ objects 退役，manifest 905 sources/174 archives/898 objects；9/9 audit；`M17_P87AE_DIRECT_CPP_CUTOVER_BATCH34_AUDIT.json` 9 checks。
+
+- P87AF（`0754525`）：NEA2 + OFH decoder/rx buffer/timing + EVM + lower PHY notifier + low-PAPR collection 7 C++ objects 退役且 archive 减 1，manifest 898 sources/173 archives/891 objects；9/9 audit；`M17_P87AF_DIRECT_CPP_CUTOVER_BATCH35_AUDIT.json` 9 checks。

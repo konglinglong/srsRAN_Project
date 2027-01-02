@@ -2577,3 +2577,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 2b897dfba8811a03aeb073a648563f1e0e2ae4a048030eced29ee6ebe3a2f87f
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 62.0 Mbps; crc=OK 13533 crc=KO 0
+
+205. Slice 0754525 (M17 P87AF Direct C++ Cutover 第三十五批：NEA2、OFH Decoder/RX Buffer/Timing、EVM、Lower PHY Notifier 与 Low-PAPR Collection 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch35_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 748d28bf3ca1c061fd8442a68147c0448677812de57857585298a10f7033a99c
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 59.1 Mbps; crc=OK 13095 crc=KO 0

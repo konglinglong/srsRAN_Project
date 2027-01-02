@@ -694,3 +694,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.131 M17 P87AE Direct C++ Cutover 第三十四批：NGAP/DU/CU-CP Procedures、Scheduler Policy Factory、F1AP DU UE 与 O-CU-CP Unit Impl 内联化（`0d5f336`）
 
 - NGAP/DU/CU-CP procedures + scheduler policy factory + F1AP DU UE + O-CU-CP unit impl 6 C++ objects 退役，manifest 905 sources/174 archives/898 objects；9/9 audit；`M17_P87AE_DIRECT_CPP_CUTOVER_BATCH34_AUDIT.json` 9 checks。
+
+### 4.132 M17 P87AF Direct C++ Cutover 第三十五批：NEA2、OFH Decoder/RX Buffer/Timing、EVM、Lower PHY Notifier 与 Low-PAPR Collection 内联化（`0754525`）
+
+- NEA2 + OFH decoder/rx buffer/timing + EVM + lower PHY notifier + low-PAPR collection 7 C++ objects 退役且 archive 减 1，manifest 898 sources/173 archives/891 objects；9/9 audit；`M17_P87AF_DIRECT_CPP_CUTOVER_BATCH35_AUDIT.json` 9 checks。

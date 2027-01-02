@@ -12,13 +12,13 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 174,
+    "archives": 173,
     "combos": 67,
     "removed_cpp": [
       "lib/cu_up/ngu_session_manager_impl.cpp"
     ],
-    "target_sources": 905,
-    "unique_direct_cpp_objects": 898
+    "target_sources": 898,
+    "unique_direct_cpp_objects": 891
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -43,8 +43,8 @@
       "sha256": "18efc1023044e2ddb1b6742a03a67fa938531bae327220b6e61ca77a2dad2c7b"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1147,
-      "sha256": "3aa83f91641f2ba691e0d5daaf0f2465f9a2df91038bb245e67de1c256170d5f"
+      "lines": 1139,
+      "sha256": "e743383ff7ad095bdb8118a0131871e10cd6e88dc994603a609a9fdead9215d1"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

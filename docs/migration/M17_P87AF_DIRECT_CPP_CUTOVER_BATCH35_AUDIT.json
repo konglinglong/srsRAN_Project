@@ -1,0 +1,116 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_7_to_891_and_archives_173": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "nea2_ofh_evm_notifier_and_low_papr_inline_in_headers": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87af_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 173,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/security/ciphering_engine_nea2.cpp",
+      "lib/ofh/serdes/ofh_uplane_message_decoder_dynamic_compression_impl.cpp",
+      "lib/ofh/ethernet/ethernet_rx_buffer_impl.cpp",
+      "lib/ru/ofh/ru_ofh_timing_notifier_impl.cpp",
+      "lib/phy/upper/channel_modulation/evm_calculator_generic_impl.cpp",
+      "lib/phy/lower/processors/adaptors/processor_notifier_adaptor.cpp",
+      "lib/phy/upper/sequence_generators/low_papr_sequence_collection_impl.cpp"
+    ],
+    "target_sources": 898,
+    "unique_direct_cpp_objects": 891
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "748d28bf3ca1c061fd8442a68147c0448677812de57857585298a10f7033a99c",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 59.1 Mbps; crc=OK 13095 / KO 0"
+  },
+  "files": {
+    "lib/ofh/ethernet/CMakeLists.txt": {
+      "lines": 34,
+      "sha256": "5047341a961016fc04312977ddc7dd7c2008291568d1b5c8b7cb7c44613f4c6c"
+    },
+    "lib/ofh/ethernet/ethernet_rx_buffer_impl.h": {
+      "lines": 130,
+      "sha256": "87f9ccebde87d713747c4863ec8dcb0127960e26a9423d67752fe3f3667ee548"
+    },
+    "lib/ofh/ethernet/ethernet_rx_buffer_pool.h": {
+      "lines": 89,
+      "sha256": "08ae103b0724af9e6872d611f5a97d14ba1281f1db02a560c0c3e708b5a40e1d"
+    },
+    "lib/ofh/serdes/CMakeLists.txt": {
+      "lines": 31,
+      "sha256": "627b227b0420b861dc5c92eb013040a4a4b15989b74600a3cb28641714d05c0d"
+    },
+    "lib/ofh/serdes/ofh_uplane_message_decoder_dynamic_compression_impl.h": {
+      "lines": 98,
+      "sha256": "876197ca3062768508a59ea6b4ddde50984ab315227264006e9faed7a9f90b9c"
+    },
+    "lib/phy/lower/processors/adaptors/CMakeLists.txt": {
+      "lines": 21,
+      "sha256": "e14e2b93a27d92a8d3a196f070c78b611fcede339800360e0507e0d11405dbf8"
+    },
+    "lib/phy/lower/processors/adaptors/processor_notifier_adaptor.h": {
+      "lines": 228,
+      "sha256": "02813e54385c48fa280dedc639816cd0f3681a1535d48ee679202f75f0a4676f"
+    },
+    "lib/phy/upper/channel_modulation/CMakeLists.txt": {
+      "lines": 42,
+      "sha256": "77f7271c87b6b94cc43fce56b07e418023c10ea63fe9b690181d5043c579499d"
+    },
+    "lib/phy/upper/channel_modulation/evm_calculator_generic_impl.h": {
+      "lines": 90,
+      "sha256": "3615adfb21c5b28b48709a97e16575559e57c3df43fa4409e7411bd7309bd426"
+    },
+    "lib/phy/upper/sequence_generators/CMakeLists.txt": {
+      "lines": 37,
+      "sha256": "2b30eb277521e9b4c3785f84ac2796866d13ffe1fcec638e002c63cf45b5084a"
+    },
+    "lib/phy/upper/sequence_generators/low_papr_sequence_collection_impl.h": {
+      "lines": 94,
+      "sha256": "b507867d776e748475de6e18fa9ccfb2f87c9a3b12205e6cf88689334de306d9"
+    },
+    "lib/ru/ofh/CMakeLists.txt": {
+      "lines": 31,
+      "sha256": "8fdc0589aa8245d6fdd3e0e689c44717999eeee11695ceea56c1ef3a5ebfd07b"
+    },
+    "lib/ru/ofh/ru_ofh_timing_notifier_impl.h": {
+      "lines": 96,
+      "sha256": "82be96b49eaea29f9fc0c2ba80a87bd3afda0eb82f3b819cd15c943ce30e0b22"
+    },
+    "lib/security/CMakeLists.txt": {
+      "lines": 35,
+      "sha256": "f8a0022597c726c85cdf6eaf893a41de46e0e0e2fec58cd944bc9ad80f51aa8d"
+    },
+    "lib/security/ciphering_engine_nea2.h": {
+      "lines": 92,
+      "sha256": "019b1cfb4983eaa82980b195221e87def93fb7ca1b531c4976f27b3a53fe2096"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1139,
+      "sha256": "e743383ff7ad095bdb8118a0131871e10cd6e88dc994603a609a9fdead9215d1"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AF",
+  "schema_version": 1,
+  "scope": "M17 P87AF direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

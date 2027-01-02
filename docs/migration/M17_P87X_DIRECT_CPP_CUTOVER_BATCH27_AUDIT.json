@@ -12,7 +12,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 174,
+    "archives": 173,
     "combos": 67,
     "removed_cpp": [
       "lib/fapi_adaptor/mac/mac_fapi_fastpath_adaptor_factory_impl.cpp",
@@ -23,8 +23,8 @@
       "lib/ofh/serdes/ofh_uplane_message_builder_dynamic_compression_impl.cpp",
       "lib/support/synchronization/futex_util.cpp"
     ],
-    "target_sources": 905,
-    "unique_direct_cpp_objects": 898
+    "target_sources": 898,
+    "unique_direct_cpp_objects": 891
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -81,8 +81,8 @@
       "sha256": "e6cfd4cd547a3f74c7c6e7b3f981ac26df1e9057b0264827c685bcc62e9becae"
     },
     "lib/ofh/serdes/CMakeLists.txt": {
-      "lines": 32,
-      "sha256": "1e2dffd2422ea070cb05a9270078666eee1bdbe84caa572c3afa604ca0d1b503"
+      "lines": 31,
+      "sha256": "627b227b0420b861dc5c92eb013040a4a4b15989b74600a3cb28641714d05c0d"
     },
     "lib/ofh/serdes/ofh_uplane_message_builder_dynamic_compression_impl.h": {
       "lines": 79,
@@ -93,8 +93,8 @@
       "sha256": "190dcee942b72b934dba167f7079dd57f24407791bde0f82a489e23d2b732a3a"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1147,
-      "sha256": "3aa83f91641f2ba691e0d5daaf0f2465f9a2df91038bb245e67de1c256170d5f"
+      "lines": 1139,
+      "sha256": "e743383ff7ad095bdb8118a0131871e10cd6e88dc994603a609a9fdead9215d1"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
