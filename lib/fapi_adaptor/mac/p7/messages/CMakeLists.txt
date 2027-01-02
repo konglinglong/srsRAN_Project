@@ -18,7 +18,6 @@
 # and at http://www.gnu.org/licenses/.
 #
 set(SOURCES
-        pdcch.cpp
         pdsch.cpp
         pucch.cpp
         pusch.cpp

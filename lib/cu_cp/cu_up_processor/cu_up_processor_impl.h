@@ -27,6 +27,10 @@
 #include "srsran/cu_cp/common_task_scheduler.h"
 #include "srsran/cu_cp/cu_cp_types.h"
 #include "srsran/e1ap/cu_cp/e1ap_cu_cp.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
+#include "srsran/e1ap/cu_cp/e1ap_cu_cp_factory.h"
 #include <string>
 
 namespace srsran {
@@ -84,6 +88,92 @@ private:
   // Components.
   std::unique_ptr<e1ap_cu_cp> e1ap;
 };
+
+class cu_up_processor_impl::e1ap_cu_up_processor_adapter : public e1ap_cu_up_processor_notifier
+{
+public:
+  e1ap_cu_up_processor_adapter(cu_up_processor_impl& parent_, common_task_scheduler& common_task_sched_) :
+    parent(parent_), common_task_sched(&common_task_sched_)
+  {
+  }
+
+  void on_cu_up_e1_setup_request_received(const cu_up_e1_setup_request& msg) override
+  {
+    parent.handle_cu_up_e1_setup_request(msg);
+  }
+
+  bool schedule_async_task(async_task<void> task) override
+  {
+    return common_task_sched->schedule_async_task(std::move(task));
+  }
+
+private:
+  cu_up_processor_impl&  parent;
+  common_task_scheduler* common_task_sched = nullptr;
+};
+
+inline cu_up_processor_impl::cu_up_processor_impl(const cu_up_processor_config_t cu_up_processor_config_,
+                                                  e1ap_message_notifier&         e1ap_notifier_,
+                                                  e1ap_cu_cp_notifier&           cu_cp_notifier_,
+                                                  common_task_scheduler&         common_task_sched_) :
+  cfg(cu_up_processor_config_),
+  e1ap_notifier(e1ap_notifier_),
+  cu_cp_notifier(cu_cp_notifier_),
+  e1ap_ev_notifier(std::make_unique<e1ap_cu_up_processor_adapter>(*this, common_task_sched_))
+{
+  context.cu_cp_name  = cfg.name;
+  context.cu_up_index = cfg.cu_up_index;
+
+  e1ap = create_e1ap(cfg.cu_cp_cfg.e1ap,
+                     context.cu_up_index,
+                     e1ap_notifier,
+                     *e1ap_ev_notifier,
+                     cu_cp_notifier,
+                     *cfg.cu_cp_cfg.services.timers,
+                     *cfg.cu_cp_cfg.services.cu_cp_executor,
+                     cfg.cu_cp_cfg.admission.max_nof_ues);
+}
+
+inline void cu_up_processor_impl::stop(ue_index_t ue_idx) { e1ap->cancel_ue_tasks(ue_idx); }
+
+inline void cu_up_processor_impl::handle_cu_up_e1_setup_request(const cu_up_e1_setup_request& msg)
+{
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_cu_cp_optional_present(msg.gnb_cu_up_name.has_value() ? 1 : 0) != 0) {
+#else
+  if (msg.gnb_cu_up_name.has_value()) {
+#endif
+    context.cu_up_name = msg.gnb_cu_up_name.value();
+  }
+  context.id = msg.gnb_cu_up_id;
+  send_cu_up_e1_setup_response();
+}
+
+inline void cu_up_processor_impl::send_cu_up_e1_setup_response()
+{
+  cu_up_e1_setup_response response;
+  response.success        = true;
+  response.gnb_cu_cp_name = context.cu_cp_name;
+  e1ap->handle_cu_up_e1_setup_response(response);
+}
+
+inline void cu_up_processor_impl::send_cu_up_e1_setup_failure(e1ap_cause_t cause)
+{
+  cu_up_e1_setup_response response;
+  response.success = false;
+  response.cause   = cause;
+  e1ap->handle_cu_up_e1_setup_response(response);
+}
+
+inline async_task<void> cu_up_processor_impl::handle_cu_cp_e1_reset_message(const cu_cp_reset& reset)
+{
+  return e1ap->handle_cu_cp_e1_reset_message(reset);
+}
+
+inline void cu_up_processor_impl::update_ue_index(ue_index_t ue_index, ue_index_t old_ue_index)
+{
+  e1ap->update_ue_context(ue_index, old_ue_index);
+}
 
 } // namespace srs_cu_cp
 } // namespace srsran

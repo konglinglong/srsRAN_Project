@@ -24,12 +24,10 @@ add_subdirectory(ue_security_manager)
 set(SOURCES
         cu_cp_factory.cpp
         cu_cp_impl.cpp
-        cu_configurator_impl.cpp
         cu_cp_executor_mapper.cpp
         cu_cp_controller/amf_connection_manager.cpp
         cu_cp_controller/du_connection_manager.cpp
         cu_cp_controller/cu_up_connection_manager.cpp
-        cu_up_processor/cu_up_processor_impl.cpp
         cu_up_processor/cu_up_processor_repository.cpp
         du_processor/du_configuration_manager.cpp
         du_processor/du_processor_impl.cpp

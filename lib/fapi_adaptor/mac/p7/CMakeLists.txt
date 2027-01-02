@@ -27,7 +27,7 @@ set(SOURCES
 )
 add_library(srsran_fapi_to_mac_p7_fastpath_translator STATIC ${SOURCES})
 target_link_libraries(srsran_fapi_to_mac_p7_fastpath_translator PRIVATE srsvec srsran_support)
-add_library(srsran_mac_to_fapi_p7_sector_fastpath_adaptor STATIC mac_fapi_p7_sector_fastpath_adaptor_impl.cpp
+add_library(srsran_mac_to_fapi_p7_sector_fastpath_adaptor STATIC
                                                                  mac_fapi_p7_sector_fastpath_adaptor_factory_impl.cpp)
 target_link_libraries(srsran_mac_to_fapi_p7_sector_fastpath_adaptor PRIVATE srsran_mac_to_fapi_p7_fastpath_translator
                                                                             srsran_fapi_to_mac_p7_fastpath_translator)

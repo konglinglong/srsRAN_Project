@@ -20,7 +20,7 @@
 add_library(srsran_ssb_tx_processor STATIC
         factories.cpp
         pbch_encoder_impl.cpp
-        ssb_processor_impl.cpp)
+)
 target_link_libraries(srsran_ssb_tx_processor
         srsran_sequence_generators
         srsran_signal_processors)
