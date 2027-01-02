@@ -21,6 +21,7 @@
  */
 
 #include "f1ap_du_ue_context_modification_procedure.h"
+#include "../ue_context/f1ap_du_ue.h"
 #include "../../asn1_helpers.h"
 #include "../f1ap_du_context.h"
 #include "proc_logger.h"

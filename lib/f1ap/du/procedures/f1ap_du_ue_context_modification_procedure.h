@@ -22,13 +22,13 @@
 
 #pragma once
 
-#include "../ue_context/f1ap_du_ue.h"
 #include "srsran/asn1/f1ap/f1ap.h"
 
 namespace srsran {
 namespace srs_du {
 
 struct f1ap_du_context;
+class f1ap_du_ue;
 
 class f1ap_du_ue_context_modification_procedure
 {
