@@ -30,6 +30,10 @@
 #include "node_connection_notifier.h"
 #include "srsran/cu_cp/common_task_scheduler.h"
 #include "srsran/cu_cp/cu_cp_configuration.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
+#include "srsran/ran/plmn_identity.h"
 
 namespace srsran {
 namespace srs_cu_cp {
@@ -54,19 +58,73 @@ public:
                    ngap_repository&                ngaps_,
                    cu_up_processor_repository&     cu_ups_,
                    du_processor_repository&        dus_,
-                   task_executor&                  ctrl_exec);
+                   task_executor&                  ctrl_exec_) :
+    cfg(config_),
+    ctrl_exec(ctrl_exec_),
+    logger(srslog::fetch_basic_logger("CU-CP")),
+    amf_mng(ngaps_, cu_cp_notifier, *cfg.services.timers, ctrl_exec_, common_task_sched_),
+    du_mng(cfg.admission.max_nof_dus, dus_, ctrl_exec, common_task_sched_),
+    cu_up_mng(cfg.admission.max_nof_cu_ups, cu_ups_, ctrl_exec, common_task_sched_)
+  {
+  }
 
-  void stop();
+  void stop()
+  {
+    {
+      std::lock_guard<std::mutex> lock(mutex);
+#ifdef SRSRAN_USE_ZIG_RAN
+      if (srsran_ran_zig_cu_cp_flag_false(running ? 1 : 0) != 0) {
+#else
+      if (not running) {
+#endif
+        return;
+      }
+    }
+
+    du_mng.stop();
+    cu_up_mng.stop();
+    amf_mng.stop();
+  }
 
   amf_connection_manager& amf_connection_handler() { return amf_mng; }
 
-  bool handle_du_setup_request(du_index_t du_idx, const std::set<plmn_identity>& plmn_ids);
+  bool handle_du_setup_request(du_index_t du_idx, const std::set<plmn_identity>& plmn_ids)
+  {
+    bool success = false;
+    for (const auto& plmn : plmn_ids) {
+      if (amf_mng.is_amf_connected(plmn)) {
+        success = true;
+      } else {
+        logger.debug("No AMF for PLMN={} is connected", plmn);
+      }
+    }
+    return success;
+  }
 
   /// \brief Determines whether the CU-CP should accept new UE connections.
-  bool request_ue_setup() const override;
+  bool request_ue_setup() const override
+  {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_list_empty(static_cast<uint32_t>(amf_mng.nof_amfs())) != 0) {
+#else
+    if (amf_mng.nof_amfs() == 0) {
+#endif
+      return false;
+    }
+
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_list_empty(static_cast<uint32_t>(cu_up_mng.nof_cu_ups())) != 0) {
+#else
+    if (cu_up_mng.nof_cu_ups() == 0) {
+#endif
+      return false;
+    }
+
+    return true;
+  }
 
   /// \brief Determines whether the CU-CP should accept a new UE connection based on its PLMN.
-  bool is_supported_plmn(const plmn_identity& plmn) const;
+  bool is_supported_plmn(const plmn_identity& plmn) const { return amf_mng.is_amf_connected(plmn); }
 
   cu_cp_f1c_handler& get_f1c_handler() { return du_mng; }
   cu_cp_e1_handler&  get_e1_handler() { return cu_up_mng; }

@@ -27,6 +27,12 @@
 #include "srsran/mac/mac_ue_configurator.h"
 #include "srsran/ran/du_types.h"
 #include "srsran/ran/du_ue_list.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
+#include "srsran/ran/pdsch/pdsch_constants.h"
+#include "srsran/support/timers.h"
+#include <algorithm>
 
 namespace srsran {
 
@@ -41,7 +47,24 @@ using du_rnti_table = rnti_value_table<du_ue_index_t, du_ue_index_t::INVALID_DU_
 class mac_dl_ue_context
 {
 public:
-  explicit mac_dl_ue_context(const mac_ue_create_request& req);
+  explicit mac_dl_ue_context(const mac_ue_create_request& req) : ue_index(req.ue_index)
+  {
+    addmod_logical_channels(req.bearers);
+
+    if (req.ul_ccch_msg != nullptr) {
+#ifdef SRSRAN_USE_ZIG_MAC
+      srsran_assert(srsran_mac_zig_conres_len_valid(static_cast<uint32_t>(req.ul_ccch_msg->length()), UE_CON_RES_ID_LEN) !=
+                        0,
+                    "Invalid UL-CCCH message length ({} < 6)",
+                    req.ul_ccch_msg->length());
+#else
+      srsran_assert(req.ul_ccch_msg->length() >= UE_CON_RES_ID_LEN,
+                    "Invalid UL-CCCH message length ({} < 6)",
+                    req.ul_ccch_msg->length());
+#endif
+      std::copy(req.ul_ccch_msg->begin(), req.ul_ccch_msg->begin() + UE_CON_RES_ID_LEN, msg3_subpdu.begin());
+    }
+  }
   // expensive copy due to HARQ buffers. Cheap move.
   mac_dl_ue_context(const mac_dl_ue_context&)                = delete;
   mac_dl_ue_context(mac_dl_ue_context&&) noexcept            = default;
@@ -52,8 +75,16 @@ public:
 
   // DL Logical Channel methods.
   const slotted_id_table<lcid_t, mac_sdu_tx_builder*, MAX_NOF_RB_LCIDS>& logical_channels() const { return dl_bearers; }
-  void addmod_logical_channels(span<const mac_logical_channel_config> dl_logical_channels);
-  void remove_logical_channels(const bounded_bitset<MAX_NOF_RB_LCIDS>& lcids_to_remove);
+  void addmod_logical_channels(span<const mac_logical_channel_config> dl_logical_channels)
+  {
+    for (const mac_logical_channel_config& lc : dl_logical_channels) {
+      dl_bearers.insert(lc.lcid, lc.dl_bearer);
+    }
+  }
+  void remove_logical_channels(const bounded_bitset<MAX_NOF_RB_LCIDS>& lcids_to_remove)
+  {
+    lcids_to_remove.for_each(0, lcids_to_remove.size(), [this](size_t pos) { dl_bearers.erase(uint_to_lcid(pos)); });
+  }
 
   const ue_con_res_id_t& get_con_res_id() const { return msg3_subpdu; }
 
@@ -67,7 +98,7 @@ private:
 class mac_dl_ue_repository
 {
 public:
-  explicit mac_dl_ue_repository(du_rnti_table& rnti_table_);
+  explicit mac_dl_ue_repository(du_rnti_table& rnti_table_) : rnti_table(rnti_table_) {}
 
   /// Lookup UE index based on RNTI.
   du_ue_index_t get_ue_index(rnti_t rnti) const
@@ -99,27 +130,58 @@ public:
   /// \brief Add a new UE context to the mapper.
   /// \param[in] ue_to_add UE context to add.
   /// \return true if successfully added. False, otherwise.
-  bool add_ue(mac_dl_ue_context ue_to_add);
+  bool add_ue(mac_dl_ue_context ue_to_add)
+  {
+    const du_ue_index_t ue_index = ue_to_add.get_ue_index();
+    if (ue_db.contains(ue_index)) {
+      return false;
+    }
+    ue_db.emplace(ue_index, std::move(ue_to_add));
+    return true;
+  }
 
   /// \brief Remove a UE context from the mapper and its associated bearers.
   /// \param[in] ue_index UE index to remove.
   /// \return true if successfully removed. False, if UE did not exist.
-  bool remove_ue(du_ue_index_t ue_index);
+  bool remove_ue(du_ue_index_t ue_index) { return ue_db.erase(ue_index); }
 
   /// \brief Add/Modify bearers for an existing UE.
   /// \param[in] ue_index UE index for which to add/modify bearers.
   /// \param[in] dl_logical_channels New config of the logical channels to add/modify.
   /// \return true if successfully modified. False, if the UE does not exist.
-  bool addmod_bearers(du_ue_index_t ue_index, span<const mac_logical_channel_config> dl_logical_channels);
+  bool addmod_bearers(du_ue_index_t ue_index, span<const mac_logical_channel_config> dl_logical_channels)
+  {
+    if (not ue_db.contains(ue_index)) {
+      return false;
+    }
+    auto& u = ue_db[ue_index];
+    u.addmod_logical_channels(dl_logical_channels);
+    return true;
+  }
 
   /// \brief Remove specified bearers for an existing UE.
   /// \param[in] ue_index UE index for which to remove bearers.
   /// \param[in] lcids LCIDs of the bearers to remove.
   /// \return true if successfully removed. False, if the UE or bearers do not exist.
-  bool remove_bearers(du_ue_index_t ue_index, const bounded_bitset<MAX_NOF_RB_LCIDS>& lcids_to_rem);
+  bool remove_bearers(du_ue_index_t ue_index, const bounded_bitset<MAX_NOF_RB_LCIDS>& lcids_to_rem)
+  {
+    if (not ue_db.contains(ue_index)) {
+      return false;
+    }
+    auto& u = ue_db[ue_index];
+    u.remove_logical_channels(lcids_to_rem);
+    return true;
+  }
 
   /// \brief Returns UE Contention Resolution Id, which is derived from Msg3 bytes.
-  ue_con_res_id_t get_con_res_id(rnti_t rnti);
+  ue_con_res_id_t get_con_res_id(rnti_t rnti)
+  {
+    const du_ue_index_t ue_index = rnti_table[rnti];
+    if (not ue_db.contains(ue_index)) {
+      return {};
+    }
+    return ue_db[ue_index].get_con_res_id();
+  }
 
   /// Check if UE with provided C-RNTI exists.
   /// \param rnti C-RNTI of the UE.
@@ -144,7 +206,7 @@ public:
   }
 
   /// Remove all UEs.
-  void clear();
+  void clear() { ue_db.clear(); }
 
 private:
   du_rnti_table& rnti_table;

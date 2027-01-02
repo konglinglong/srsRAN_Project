@@ -21,11 +21,9 @@ add_library(srsran_f1ap_cu
         f1ap_cu_impl.cpp
         f1ap_cu_factory.cpp
         procedures/f1_setup_procedure.cpp
-        procedures/f1_removal_procedure.cpp
         procedures/gnb_cu_configuration_update_procedure.cpp
         procedures/ue_context_setup_procedure.cpp
         procedures/ue_context_modification_procedure.cpp
-        procedures/ue_context_release_procedure.cpp
 )
 target_include_directories(srsran_f1ap_cu PRIVATE ..)
 target_link_libraries(srsran_f1ap_cu srsran_support srsran_ran srsran_f1ap_common f1ap_asn1)
