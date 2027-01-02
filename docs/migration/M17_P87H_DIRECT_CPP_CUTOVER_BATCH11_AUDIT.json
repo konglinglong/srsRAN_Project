@@ -19,8 +19,8 @@
       "lib/fapi_adaptor/phy/phy_fapi_sector_fastpath_adaptor_impl.cpp",
       "lib/fapi_adaptor/phy/phy_fapi_fastpath_adaptor_impl.cpp"
     ],
-    "target_sources": 963,
-    "unique_direct_cpp_objects": 956
+    "target_sources": 956,
+    "unique_direct_cpp_objects": 949
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -57,8 +57,8 @@
       "sha256": "ca17ba0bb2d5d3311a7ff810790fe212fd1d65cc157f2afe8bc07a602ee0c266"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1208,
-      "sha256": "8e8434d7a8fe65153d16c055d2117547cd869df1e30a39c03c433bef4d407d7a"
+      "lines": 1201,
+      "sha256": "9211ce7e918fdce7ec17a9b48cd8c1658d70cd6879106cae92432fa3aefa9a81"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

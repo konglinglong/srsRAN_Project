@@ -1,0 +1,108 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": false,
+    "direct_cpp_objects_reduced_by_7_to_949": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "ofh_and_srsvec_helpers_inline_in_headers": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87w_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 177,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/ofh/ethernet/ethernet_frame_builder_impl.cpp",
+      "lib/ofh/compression/iq_decompressor_selector.cpp",
+      "lib/ofh/ofh_metrics_collector_impl.cpp",
+      "lib/ru/ofh/ru_ofh_controller_impl.cpp",
+      "lib/support/tracing/resource_usage.cpp",
+      "lib/srsvec/circ_shift.cpp",
+      "lib/srsvec/mean.cpp"
+    ],
+    "target_sources": 956,
+    "unique_direct_cpp_objects": 949
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "82fd3cce6f4e75fc3877cf2fc376bb892f0004706b0809c21b10815eaf345e2d",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 54.0 Mbps; crc=OK 12406 / KO 0"
+  },
+  "files": {
+    "include/srsran/srsvec/circ_shift.h": {
+      "lines": 148,
+      "sha256": "73f1f412ac2f2bf30655777730837d162c318a7e851a3d3a64a90dc6461d03e7"
+    },
+    "include/srsran/srsvec/mean.h": {
+      "lines": 96,
+      "sha256": "5f6200728617c1d3628c68f683aeda78c764d3fd4664d34939a56e47ace2431b"
+    },
+    "include/srsran/support/tracing/resource_usage.h": {
+      "lines": 137,
+      "sha256": "928c6b04f59625808195785439fe4c80222a8e781d265c1495e1fbc7d3b3053f"
+    },
+    "lib/ofh/CMakeLists.txt": {
+      "lines": 35,
+      "sha256": "5592b2186f7690a24e4cc7c651f3352d5d184e93507a31ea707fab9227d2f5d3"
+    },
+    "lib/ofh/compression/CMakeLists.txt": {
+      "lines": 49,
+      "sha256": "97cbb941ba4787bebade93768c472dd1d6d5ae8d2d58bd55579bf9d31d87b1ff"
+    },
+    "lib/ofh/compression/iq_decompressor_selector.h": {
+      "lines": 69,
+      "sha256": "c17c8838782d11723679ded3ac2f4f9401bf3f9dad59ff3c947d31ea3230963c"
+    },
+    "lib/ofh/ethernet/CMakeLists.txt": {
+      "lines": 36,
+      "sha256": "e1e01f8a089379d67138e55bb73cee810451c57ce96e96a70a239487883c53d6"
+    },
+    "lib/ofh/ethernet/ethernet_frame_builder_impl.h": {
+      "lines": 73,
+      "sha256": "8997097ba3f86cc508d9bb1d1545a351f364ef295bdfde1304c1b73c1616b1dd"
+    },
+    "lib/ofh/ofh_metrics_collector_impl.h": {
+      "lines": 85,
+      "sha256": "99dea81dd475ed447ba8e122185407ebdf1d2d789a9d79d38cdce92ee22cc12f"
+    },
+    "lib/ru/ofh/CMakeLists.txt": {
+      "lines": 32,
+      "sha256": "dbbfe8274a4a951a3834b257f0785b7ef7029ef0ef39221bf04e7b43b6b46587"
+    },
+    "lib/ru/ofh/ru_ofh_controller_impl.h": {
+      "lines": 94,
+      "sha256": "17d0050c3f7f17c56ba82648e2a35348daa4cbe891ae9ec66ac75317f7cab9f1"
+    },
+    "lib/srsvec/CMakeLists.txt": {
+      "lines": 52,
+      "sha256": "e56c51851450af8e62c3b799fa29bec6158aeabed1da2941856f2516c2c8cc8c"
+    },
+    "lib/support/CMakeLists.txt": {
+      "lines": 80,
+      "sha256": "bbca6d15fe00029b3f69c531ea544be269e6ce98490ff1fb4115a70032688da6"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1201,
+      "sha256": "9211ce7e918fdce7ec17a9b48cd8c1658d70cd6879106cae92432fa3aefa9a81"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87W",
+  "schema_version": 1,
+  "scope": "M17 P87W direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "incomplete"
+}

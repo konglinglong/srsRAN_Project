@@ -21,8 +21,8 @@
       "lib/phy/lower/processors/adaptors/processor_handler_adaptor.cpp",
       "lib/phy/upper/downlink_processor_pool_impl.cpp"
     ],
-    "target_sources": 963,
-    "unique_direct_cpp_objects": 956
+    "target_sources": 956,
+    "unique_direct_cpp_objects": 949
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -79,8 +79,8 @@
       "sha256": "389bab8b3c8223a54d5e730482e51a5417af7b7875a3ee9d352441153e7817ca"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1208,
-      "sha256": "8e8434d7a8fe65153d16c055d2117547cd869df1e30a39c03c433bef4d407d7a"
+      "lines": 1201,
+      "sha256": "9211ce7e918fdce7ec17a9b48cd8c1658d70cd6879106cae92432fa3aefa9a81"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

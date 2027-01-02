@@ -316,3 +316,5 @@
 - P87U（`69e3f07`）：UDP/E2/F1U/app metrics CLI11 schemas + F1U validator 8 C++ objects 退役且 archive 减 3，manifest 968 sources/181 archives/961 objects；9/9 audit；`M17_P87U_DIRECT_CPP_CUTOVER_BATCH24_AUDIT.json` 9 checks。
 
 - P87V（`5065b0d`）：Logger/worker CLI11 schemas + metrics helpers + app metrics builders 5 C++ objects 退役且 archive 减 4，manifest 963 sources/177 archives/956 objects；9/9 audit；`M17_P87V_DIRECT_CPP_CUTOVER_BATCH25_AUDIT.json` 9 checks。
+
+- P87W（`ae52a04`）：OFH helpers + srsvec circ_shift/mean + resource usage 7 C++ objects 退役，manifest 956 sources/177 archives/949 objects；9/9 audit；`M17_P87W_DIRECT_CPP_CUTOVER_BATCH26_AUDIT.json` 9 checks。

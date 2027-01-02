@@ -23,8 +23,8 @@
       "lib/fapi/loggers/logging_error_notifier_decorator.cpp",
       "lib/fapi/loggers/logging_slot_time_notifier_decorator.cpp"
     ],
-    "target_sources": 963,
-    "unique_direct_cpp_objects": 956
+    "target_sources": 956,
+    "unique_direct_cpp_objects": 949
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -69,8 +69,8 @@
       "sha256": "5a565a8a7b1f5426528ccefe29d6121a878f502e83aef70f7f1278d087f5fde6"
     },
     "lib/ru/ofh/CMakeLists.txt": {
-      "lines": 33,
-      "sha256": "2623742a0184559e6adfc29abbef57ede910fc25b9fdb700a399cc16908ff5d8"
+      "lines": 32,
+      "sha256": "dbbfe8274a4a951a3834b257f0785b7ef7029ef0ef39221bf04e7b43b6b46587"
     },
     "lib/ru/ofh/ru_ofh_error_handler_impl.h": {
       "lines": 67,
@@ -89,8 +89,8 @@
       "sha256": "969df03d8618a198f273ad8350f1026709612eb8aa8dadf75c630d48bb2625bb"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1208,
-      "sha256": "8e8434d7a8fe65153d16c055d2117547cd869df1e30a39c03c433bef4d407d7a"
+      "lines": 1201,
+      "sha256": "9211ce7e918fdce7ec17a9b48cd8c1658d70cd6879106cae92432fa3aefa9a81"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
