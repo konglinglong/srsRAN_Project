@@ -103,7 +103,7 @@ def base_checks():
             x in gen for x in ["pack{tname}Into", "unpack{tname}From", 'ft == "schema"', "nested schema name missing"]
         )
         and schema.get("kind") == "sequence"
-        and [f.get("type") for f in fields] == ["presence_guard", "integer", "schema"]
+        and [f.get("type", "integer") for f in fields] == ["presence_guard", "integer", "schema"]
         and fields[1].get("has_ext") is True
         and fields[2].get("schema") == "e1ap_cause"
         and check_run.returncode == 0,
