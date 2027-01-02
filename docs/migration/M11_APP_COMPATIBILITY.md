@@ -298,3 +298,5 @@
 - P87L（`e06e7a7`）：OFH cplane static compression + RU OFH proxy + receiver controller 3 C++ objects 退役，manifest 1023 sources/189 archives/1016 objects；9/9 audit；`M17_P87L_DIRECT_CPP_CUTOVER_BATCH15_AUDIT.json` 9 checks。
 
 - P87M（`a8ef450`）：OFH compression codecs + NEA1/NEA3 ciphering engines 4 C++ objects 退役，manifest 1019 sources/189 archives/1012 objects；9/9 audit；`M17_P87M_DIRECT_CPP_CUTOVER_BATCH16_AUDIT.json` 9 checks。
+
+- P87N（`36db7a3`）：OFH helpers + IQ death + NRPPa dummy + SR helper 6 C++ objects 退役，manifest 1013 sources/189 archives/1006 objects；9/9 audit；`M17_P87N_DIRECT_CPP_CUTOVER_BATCH17_AUDIT.json` 9 checks。

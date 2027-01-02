@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_1006": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "ofh_and_misc_helpers_inline_in_headers": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87n_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 189,
+    "combos": 65,
+    "removed_cpp": [
+      "lib/ofh/ofh_sector_controller.cpp",
+      "lib/ru/ofh/ru_ofh_rx_symbol_handler_impl.cpp",
+      "lib/ofh/receiver/ofh_rx_symbol_reorderer.cpp",
+      "lib/ofh/compression/iq_compression_death_impl.cpp",
+      "lib/nrppa/nrppa_dummy_impl.cpp",
+      "lib/scheduler/support/sr_helper.cpp"
+    ],
+    "target_sources": 1013,
+    "unique_direct_cpp_objects": 1006
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "df011c44edc802b7c08e0836a2a64705583123370643860c1aeb0a3293b430a4",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 55.0 Mbps; crc=OK 12546 / KO 0"
+  },
+  "files": {
+    "lib/nrppa/CMakeLists.txt": {
+      "lines": 27,
+      "sha256": "ac7c04f867e2590452b53528e76755fb1b13fddc7af6594b0d799ea31ce8c9d0"
+    },
+    "lib/nrppa/nrppa_dummy_impl.h": {
+      "lines": 57,
+      "sha256": "2991655da6bcc21a9aa7a64a645da93debb99aad35894b546c3fd323cf785fcb"
+    },
+    "lib/ofh/CMakeLists.txt": {
+      "lines": 35,
+      "sha256": "75ca87371058004c888653f012768053b7d22e750aa6aa7ae60fea78994720b3"
+    },
+    "lib/ofh/compression/CMakeLists.txt": {
+      "lines": 49,
+      "sha256": "2e4d7f7837097bb04d5a95713b60d609a0dd9bf22a9e01370cec5e1589a3f59c"
+    },
+    "lib/ofh/compression/iq_compression_death_impl.h": {
+      "lines": 53,
+      "sha256": "e4cf6b8b8df531a11dcd4a3826cdcb02b81068ca8c8611a54fa29db18c5e5747"
+    },
+    "lib/ofh/ofh_sector_controller.h": {
+      "lines": 71,
+      "sha256": "6709510a02d01706ad543e0ff951ebd6be54134b80547a2cba4f82d9ef1e3389"
+    },
+    "lib/ofh/receiver/CMakeLists.txt": {
+      "lines": 39,
+      "sha256": "acd7fb046a3bc5ec3cef4d950eac58dfb0546a4eff14f819f18e9cdac2e7c9fe"
+    },
+    "lib/ofh/receiver/ofh_rx_symbol_reorderer.h": {
+      "lines": 81,
+      "sha256": "a59cba2f2d071dbc9446bee1f22568d540a893c6f79aaa44767b6b906b7be27c"
+    },
+    "lib/ru/ofh/CMakeLists.txt": {
+      "lines": 35,
+      "sha256": "ff95ee4ae91f761e1b8ffcaeece7fb83ca4ffc8de9d1c2aa430a1721c2f2fab9"
+    },
+    "lib/ru/ofh/ru_ofh_rx_symbol_handler_impl.h": {
+      "lines": 58,
+      "sha256": "b226bcd533f6b27a666b91d3f1594470dd94a92fb9b00a7cd67adc8fb21ff92c"
+    },
+    "lib/scheduler/support/CMakeLists.txt": {
+      "lines": 42,
+      "sha256": "f6c4c94040c0941da58f639d51eaafa73b68e5bef910d54e1c6a39bd430c5e8f"
+    },
+    "lib/scheduler/support/sr_helper.h": {
+      "lines": 53,
+      "sha256": "f95ab6230368b1bbd971f9f2fc92d295dc98cbe988210e45af771ac64a89b7d5"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1268,
+      "sha256": "925e6cc0499606a604386faba9105ced482e5592b3eb1b0f6ee5e9de73ddda42"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87N",
+  "schema_version": 1,
+  "scope": "M17 P87N direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

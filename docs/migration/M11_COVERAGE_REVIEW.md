@@ -622,3 +622,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.113 M17 P87M Direct C++ Cutover 第十六批：OFH 压缩编解码与 NEA1/NEA3 加密引擎内联化（`a8ef450`）
 
 - OFH compression codecs + NEA1/NEA3 ciphering engines 4 C++ objects 退役，manifest 1019 sources/189 archives/1012 objects；9/9 audit；`M17_P87M_DIRECT_CPP_CUTOVER_BATCH16_AUDIT.json` 9 checks。
+
+### 4.114 M17 P87N Direct C++ Cutover 第十七批：OFH 辅助组件、IQ Death、NRPPa Dummy 与 SR Helper 内联化（`36db7a3`）
+
+- OFH helpers + IQ death + NRPPa dummy + SR helper 6 C++ objects 退役，manifest 1013 sources/189 archives/1006 objects；9/9 audit；`M17_P87N_DIRECT_CPP_CUTOVER_BATCH17_AUDIT.json` 9 checks。

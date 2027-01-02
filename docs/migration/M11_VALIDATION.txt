@@ -2433,3 +2433,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 77036af4ae400e72a79d8c207769eef11e787a580d998ba4ecf066d17002549a
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 52.4 Mbps; crc=OK 12125 crc=KO 0
+
+187. Slice 36db7a3 (M17 P87N Direct C++ Cutover 第十七批：OFH 辅助组件、IQ Death、NRPPa Dummy 与 SR Helper 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch17_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 df011c44edc802b7c08e0836a2a64705583123370643860c1aeb0a3293b430a4
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 55.0 Mbps; crc=OK 12546 crc=KO 0
