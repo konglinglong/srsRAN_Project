@@ -2,7 +2,7 @@
   "audit_date": "2027-01-02",
   "checks": {
     "audit_document_present": true,
-    "canonical_wrap_symbol_file_has_40_unique_symbols": true,
+    "canonical_wrap_symbol_file_has_at_least_40_unique_symbols": true,
     "cmake_reads_canonical_symbol_file_without_hardcoded_wrap_list": true,
     "direct_build_reads_canonical_symbol_file_without_hardcoded_wrap_list": true,
     "p56_primitive_bridge_audit_completed": true,
@@ -32,15 +32,15 @@
       "sha256": "120d805dedb02cd3d114c1b6fe7de12b33aa7aa98bc66d00e70c40452291e408"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
-      "lines": 40,
-      "sha256": "931701300fade09a5a1d1c45a117041f6ea8ea6dc2e5df043e3a7bf2f7088cb0"
+      "lines": 43,
+      "sha256": "19e97893220653cad2f70572a9be4510af5f479eaafc9ab8c88f88a0f1f74db6"
     }
   },
   "phase": "P57",
   "schema_version": 1,
   "scope": "M17 P57 single-source canonical wrap symbol configuration shared by CMake and direct gNB build",
   "status": "completed",
-  "symbol_count": 40,
+  "symbol_count": 43,
   "symbol_file": "zig/asn1/asn1_wrap_symbols.txt",
   "symbols": [
     "_ZN4asn17bit_ref4packEmj",
@@ -82,6 +82,9 @@
     "_ZN4asn19pack_enumERNS_7bit_refEjj",
     "_ZN4asn19pack_enumERNS_7bit_refEjjj",
     "_ZN4asn19pack_enumERNS_7bit_refEjjjb",
-    "_ZN4asn111unpack_enumEjjbRNS_8cbit_refE"
+    "_ZN4asn111unpack_enumEjjbRNS_8cbit_refE",
+    "_ZN4asn115bitstring_utils4packERNS_7bit_refEPKhjjjbb",
+    "_ZN4asn115bitstring_utils20unpack_length_prefixERjRNS_8cbit_refEjjbb",
+    "_ZN4asn115bitstring_utils15unpack_bitfieldEPhRNS_8cbit_refEjjjb"
   ]
 }

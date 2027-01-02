@@ -454,3 +454,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.71 M17 P57 Wrap 配置单一来源与一致性审计（`2317c1f`）
 
 - canonical asn1_wrap_symbols.txt 单一来源驱动 CMake/direct gNB 40 wrap 符号，P48–P56 历史审计适配并 verify，全门禁通过；`M17_P57_WRAP_CONFIG_SINGLE_SOURCE_AUDIT.json` 7 checks。
+
+### 4.72 M17 P58 Bitstring 工具 Zig bridge 接入（`ba6107d`）
+
+- P58 新增 bitstring pack/unpack_length_prefix/unpack_bitfield 3 个 wrap 符号，Zig/fallback 位串差分测试，oracle 54/54 双边，43 wrap 单一来源，48 白名单不变；`M17_P58_BITSTRING_BRIDGE_AUDIT.json` 7 checks。

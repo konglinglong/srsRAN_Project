@@ -1,0 +1,49 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "bitstring_bridge_forwards_pack_unpack_to_zig_primitives": true,
+    "bitstring_conformance_test_present": true,
+    "canonical_wrap_symbols_include_3_bitstring_symbols": true,
+    "p57_wrap_single_source_audit_completed": true,
+    "p58_gate_evidence_complete": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 41",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 54",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "7398f9a31623fe86b5b8b038f43c7724124f85113b87c9fe337dc64c364bda25",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "340/340",
+    "zmq": "three-way ping 0% loss; TCP 36.8 Mbps; crc=OK 10027 / KO 0"
+  },
+  "files": {
+    "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
+      "lines": 657,
+      "sha256": "ec9632f2c73468650fe53efb4191ed9a406b104d3525feca2c9def971bec5c73"
+    },
+    "zig/asn1/asn1_codec_bridge.cpp": {
+      "lines": 805,
+      "sha256": "5922adb11326a6d4881c036a428e66e00a071225df4fc9affa89c50a22909d03"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 43,
+      "sha256": "19e97893220653cad2f70572a9be4510af5f479eaafc9ab8c88f88a0f1f74db6"
+    }
+  },
+  "new_symbols": [
+    "_ZN4asn115bitstring_utils4packERNS_7bit_refEPKhjjjbb",
+    "_ZN4asn115bitstring_utils20unpack_length_prefixERjRNS_8cbit_refEjjbb",
+    "_ZN4asn115bitstring_utils15unpack_bitfieldEPhRNS_8cbit_refEjjjb"
+  ],
+  "phase": "P58",
+  "schema_version": 1,
+  "scope": "M17 P58 bitstring utility Zig bridge wrappers and conformance",
+  "status": "completed",
+  "symbol_count": 43
+}

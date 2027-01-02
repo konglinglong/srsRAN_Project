@@ -2097,3 +2097,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 d94b91037df89ee10cd41916aa457ec04416fcd006c32c1386f69ea482a8b568
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 55.6 Mbps; crc=OK 12631 crc=KO 0
+
+145. Slice ba6107d (M17 P58 Bitstring 工具 Zig bridge 接入)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 340/340; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p58_bitstring_bridge_audit.py --verify: OK checks=7
+   Direct gnb: 1060 objects/192 archives; sha256 7398f9a31623fe86b5b8b038f43c7724124f85113b87c9fe337dc64c364bda25
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 36.8 Mbps; crc=OK 10027 crc=KO 0
