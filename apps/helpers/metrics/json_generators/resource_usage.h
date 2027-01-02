@@ -31,9 +31,6 @@ namespace srsran {
 
 struct resource_usage_metrics;
 
-namespace app_helpers {
-namespace json_generators {
-
 inline void to_json(nlohmann::json& json, const resource_usage_metrics& metrics)
 {
   static constexpr double BYTES_IN_MB = (1 << 20);
@@ -42,6 +39,10 @@ inline void to_json(nlohmann::json& json, const resource_usage_metrics& metrics)
   json["memory_usage_mb"]   = validate_fp_value(mem_usage);
   json["power_consumption_watts"] = validate_fp_value(metrics.power_usage_watts);
 }
+
+
+namespace app_helpers {
+namespace json_generators {
 
 /// Generates a nlohmann JSON object that codifies the given resource usage metrics.
 inline nlohmann::json generate(const resource_usage_metrics& metrics)

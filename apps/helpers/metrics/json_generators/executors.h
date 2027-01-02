@@ -31,9 +31,6 @@ namespace srsran {
 
 struct executor_metrics;
 
-namespace app_helpers {
-namespace json_generators {
-
 inline void to_json(nlohmann::json& json, const executor_metrics& metrics)
 {
   json["name"]                  = metrics.name;
@@ -47,6 +44,10 @@ inline void to_json(nlohmann::json& json, const executor_metrics& metrics)
   json["nof_vol_ctxt_switch"]   = metrics.total_rusg.vol_ctxt_switch_count;
   json["nof_invol_ctxt_switch"] = metrics.total_rusg.invol_ctxt_switch_count;
 }
+
+
+namespace app_helpers {
+namespace json_generators {
 
 /// Generates a nlohmann JSON object that codifies the given executor metrics.
 inline nlohmann::json generate(const executor_metrics& metrics)

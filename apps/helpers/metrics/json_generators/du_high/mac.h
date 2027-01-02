@@ -33,9 +33,6 @@ namespace srsran {
 
 struct mac_dl_metric_report;
 
-namespace app_helpers {
-namespace json_generators {
-
 inline void to_json(nlohmann::json& json, const mac_dl_cell_metric_report& metrics)
 {
   json["pci"] = metrics.pci;
@@ -48,6 +45,10 @@ inline void to_json(nlohmann::json& json, const mac_dl_cell_metric_report& metri
       validate_fp_value(100.0 * static_cast<double>(metrics.wall_clock_latency.average.count()) / metrics_period);
   json["cpu_usage_percent"] = cpu_usage;
 }
+
+
+namespace app_helpers {
+namespace json_generators {
 
 /// Generates a nlohmann JSON object that codifies the given downlink MAC metrics.
 inline nlohmann::json generate(const mac_dl_metric_report& metrics)
