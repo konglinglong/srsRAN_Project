@@ -11,6 +11,7 @@
 #include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/zig/proto.h"
 #include <limits>
+#include <string>
 #include <type_traits>
 
 namespace asn1 {
@@ -326,6 +327,131 @@ struct zig_codec_bridge {
         return rc;
       }
       buf[n_octs - 1U - i] = static_cast<uint8_t>(v);
+    }
+    return SRSASN_SUCCESS;
+  }
+
+  static size_t nof_bits_per_char(size_t lb, size_t ub, bool aligned)
+  {
+    const size_t n = ub - lb + 1U;
+    size_t       b = static_cast<size_t>(std::ceil(std::log2(static_cast<double>(n))));
+    if (aligned) {
+      b = static_cast<size_t>(std::pow(2.0, std::ceil(std::log2(static_cast<double>(b)))));
+    }
+    return b;
+  }
+
+  static bool is_octet_aligned(size_t bits_per_char, size_t alb, size_t aub, bool aligned)
+  {
+    const size_t max_nof_bits = bits_per_char * aub;
+    return aligned and (max_nof_bits > 16U or (alb != aub and max_nof_bits == 16U));
+  }
+
+  static bool is_length_encoded(size_t alb, size_t aub, bool /*aligned*/)
+  {
+    return alb != aub or aub >= 65536U;
+  }
+
+  static SRSASN_CODE pack_string(bit_ref& self,
+                                 const std::string& s,
+                                 size_t lb,
+                                 size_t ub,
+                                 size_t alb,
+                                 size_t aub,
+                                 bool ext,
+                                 bool aligned)
+  {
+    if (s.size() < alb or s.size() > aub) {
+      return SRSASN_ERROR_ENCODE_FAIL;
+    }
+    const size_t b              = nof_bits_per_char(lb, ub, aligned);
+    const bool   octet_aligned  = is_octet_aligned(b, alb, aub, aligned);
+    const bool   length_encoded = is_length_encoded(alb, aub, aligned);
+    if (ext) {
+      auto rc = pack_bits(self, 0, 1);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+    }
+    if (length_encoded) {
+      if (aub >= 65536U) {
+        auto rc = pack_length(self, static_cast<uint32_t>(s.size()), octet_aligned);
+        if (rc != SRSASN_SUCCESS) {
+          return rc;
+        }
+      } else {
+        auto rc = pack_constrained_typed<uint64_t>(
+            self, static_cast<uint64_t>(s.size()), static_cast<uint64_t>(alb), static_cast<uint64_t>(aub), octet_aligned);
+        if (rc != SRSASN_SUCCESS) {
+          return rc;
+        }
+      }
+    }
+    if (octet_aligned) {
+      self.offset = 0;
+    }
+    for (char c : s) {
+      auto rc = pack_bits(self, static_cast<uint8_t>(c), static_cast<uint32_t>(b));
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+    }
+    return SRSASN_SUCCESS;
+  }
+
+  static SRSASN_CODE unpack_string(std::string& s,
+                                   cbit_ref& self,
+                                   size_t lb,
+                                   size_t ub,
+                                   size_t alb,
+                                   size_t aub,
+                                   bool ext,
+                                   bool aligned)
+  {
+    const size_t b              = nof_bits_per_char(lb, ub, aligned);
+    const bool   octet_aligned  = is_octet_aligned(b, alb, aub, aligned);
+    const bool   length_encoded = is_length_encoded(alb, aub, aligned);
+    if (ext) {
+      uint64_t is_ext = 0;
+      auto     rc     = unpack_bits(self, is_ext, 1);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+      if (is_ext != 0) {
+        return SRSASN_ERROR_DECODE_FAIL;
+      }
+    }
+    if (length_encoded) {
+      if (aub >= 65536U) {
+        uint32_t n = 0;
+        auto     rc = unpack_length(n, self, octet_aligned);
+        if (rc != SRSASN_SUCCESS) {
+          return rc;
+        }
+        s.resize(n);
+      } else {
+        uint64_t delta = 0;
+        auto     rc    = unpack_constrained(
+            delta, self, 0, static_cast<uint64_t>(aub - alb), octet_aligned);
+        if (rc != SRSASN_SUCCESS) {
+          return rc;
+        }
+        s.resize(static_cast<size_t>(delta + alb));
+      }
+    }
+    if (octet_aligned) {
+      auto rc = self.align_bytes();
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+    }
+    for (char& c : s) {
+      uint64_t v = 0;
+      auto     rc = unpack_bits(self, v, static_cast<uint32_t>(b));
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+      c = static_cast<char>(v);
     }
     return SRSASN_SUCCESS;
   }
@@ -797,6 +923,30 @@ extern "C" asn1::SRSASN_CODE wrap_bitstring_unpack_bitfield(uint8_t* buf, asn1::
     return real_bitstring_unpack_bitfield(buf, self, n, lb, ub, is_aligned);
   }
   return asn1::zig_codec_bridge::unpack_bitfield(buf, *self, n, lb, ub, is_aligned);
+}
+
+extern "C" asn1::SRSASN_CODE real_string_pack(asn1::bit_ref*, const std::string&, size_t, size_t, size_t, size_t, bool, bool)
+    asm("__real__ZN4asn116asn_string_utils4packERNS_7bit_refERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEmmmmbb");
+extern "C" asn1::SRSASN_CODE wrap_string_pack(asn1::bit_ref* self, const std::string& s, size_t lb, size_t ub, size_t alb, size_t aub, bool ext, bool aligned)
+    asm("__wrap__ZN4asn116asn_string_utils4packERNS_7bit_refERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEmmmmbb");
+extern "C" asn1::SRSASN_CODE wrap_string_pack(asn1::bit_ref* self, const std::string& s, size_t lb, size_t ub, size_t alb, size_t aub, bool ext, bool aligned)
+{
+  if (not asn1::zig_codec_bridge::active()) {
+    return real_string_pack(self, s, lb, ub, alb, aub, ext, aligned);
+  }
+  return asn1::zig_codec_bridge::pack_string(*self, s, lb, ub, alb, aub, ext, aligned);
+}
+
+extern "C" asn1::SRSASN_CODE real_string_unpack(std::string&, asn1::cbit_ref*, size_t, size_t, size_t, size_t, bool, bool)
+    asm("__real__ZN4asn116asn_string_utils6unpackERNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEERNS_8cbit_refEmmmmbb");
+extern "C" asn1::SRSASN_CODE wrap_string_unpack(std::string& s, asn1::cbit_ref* self, size_t lb, size_t ub, size_t alb, size_t aub, bool ext, bool aligned)
+    asm("__wrap__ZN4asn116asn_string_utils6unpackERNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEERNS_8cbit_refEmmmmbb");
+extern "C" asn1::SRSASN_CODE wrap_string_unpack(std::string& s, asn1::cbit_ref* self, size_t lb, size_t ub, size_t alb, size_t aub, bool ext, bool aligned)
+{
+  if (not asn1::zig_codec_bridge::active()) {
+    return real_string_unpack(s, self, lb, ub, alb, aub, ext, aligned);
+  }
+  return asn1::zig_codec_bridge::unpack_string(s, *self, lb, ub, alb, aub, ext, aligned);
 }
 
 #undef SRSRAN_DEFINE_WRAP_PACK

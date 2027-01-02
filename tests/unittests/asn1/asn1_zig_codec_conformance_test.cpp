@@ -622,6 +622,58 @@ TEST(asn1_zig_codec_conformance_test, bitstring_wrapped_backend_matches_fallback
   check({0x7F}, 7, 7, 7, false, false);
 }
 
+TEST(asn1_zig_codec_conformance_test, string_utils_wrapped_backend_matches_fallback)
+{
+  auto vec = [](const srsran::byte_buffer& b) { return std::vector<uint8_t>(b.begin(), b.end()); };
+  auto check = [&](const std::string& input,
+                   size_t lb,
+                   size_t ub,
+                   size_t alb,
+                   size_t aub,
+                   bool ext,
+                   bool aligned,
+                   size_t fixed_size = 0) {
+    auto encode = [&](bool use_zig) {
+      std::optional<zig_codec_scope> scope;
+      if (use_zig) {
+        scope.emplace();
+      }
+      srsran::byte_buffer buf;
+      bit_ref             bref(buf);
+      EXPECT_EQ(asn1::asn_string_utils::pack(bref, input, lb, ub, alb, aub, ext, aligned), SRSASN_SUCCESS);
+      return vec(buf);
+    };
+    const auto cpp_bytes    = encode(false);
+    const auto calls_before = zig_codec_backend_calls();
+    const auto zig_bytes    = encode(true);
+    EXPECT_GT(zig_codec_backend_calls(), calls_before);
+    EXPECT_EQ(cpp_bytes, zig_bytes);
+
+    auto decode = [&](const std::vector<uint8_t>& bytes, bool use_zig) {
+      std::optional<zig_codec_scope> scope;
+      if (use_zig) {
+        scope.emplace();
+      }
+      auto       buf = srsran::byte_buffer::create(bytes).value();
+      cbit_ref   bref{buf};
+      std::string out;
+      if (fixed_size > 0) {
+        out.assign(fixed_size, '\0');
+      }
+      EXPECT_EQ(asn1::asn_string_utils::unpack(out, bref, lb, ub, alb, aub, ext, aligned), SRSASN_SUCCESS);
+      return out;
+    };
+    const auto cpp_decoded = decode(cpp_bytes, false);
+    const auto zig_decoded = decode(cpp_bytes, true);
+    EXPECT_EQ(cpp_decoded, input);
+    EXPECT_EQ(zig_decoded, input);
+  };
+  check("ABC", 32, 122, 1, 10, true, true);
+  check("hello", 32, 126, 1, 16, false, false);
+  check("XYZ", 32, 126, 3, 3, false, false, 3);
+  check("abcdef", 0, 255, 1, 8, true, false);
+}
+
 TEST(asn1_zig_codec_conformance_test, length_determinant_matches_existing)
 {
   const uint32_t values[] = {0, 1, 5, 127, 128, 1000, 16383};
