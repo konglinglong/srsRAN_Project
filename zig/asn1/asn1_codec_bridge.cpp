@@ -10,6 +10,7 @@
 #include "srsran/asn1/asn1_utils.h"
 #include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/zig/proto.h"
+#include <type_traits>
 
 namespace asn1 {
 
@@ -29,6 +30,157 @@ struct zig_codec_bridge {
   static SRSASN_CODE pack_length(bit_ref& self, uint32_t val, bool aligned);
   static SRSASN_CODE unpack_length(uint32_t& val, cbit_ref& self, bool aligned);
   static bool         append_new_bytes(bit_ref& self, const uint8_t* buf, uint32_t len, bool seeded);
+
+  static SRSASN_CODE pack_constrained(bit_ref& self, uint64_t val, uint64_t lb, uint64_t ub, bool aligned);
+  static SRSASN_CODE unpack_constrained(uint64_t& out, cbit_ref& self, uint64_t lb, uint64_t ub, bool aligned);
+  static SRSASN_CODE pack_norm_small(bit_ref& self, uint64_t val);
+  static SRSASN_CODE unpack_norm_small(uint64_t& out, cbit_ref& self);
+
+  static uint32_t ceil_log2_u32(uint64_t v)
+  {
+    if (v <= 1) {
+      return 0;
+    }
+    uint64_t x = v - 1;
+    uint32_t bits = 0;
+    while (x > 0) {
+      x >>= 1;
+      ++bits;
+    }
+    return bits;
+  }
+
+  template <typename T>
+  static SRSASN_CODE pack_constrained_typed(bit_ref& self, T n, T lb, T ub, bool aligned)
+  {
+    if (ub < lb or n < lb or n > ub) {
+      return SRSASN_ERROR_ENCODE_FAIL;
+    }
+    using U = std::make_unsigned_t<T>;
+    const uint64_t ra = static_cast<uint64_t>(static_cast<U>(static_cast<U>(ub) - static_cast<U>(lb))) + 1ULL;
+    if (ra == 0) {
+      return SRSASN_ERROR_ENCODE_FAIL;
+    }
+    if (ra == 1) {
+      return SRSASN_SUCCESS;
+    }
+    const uint64_t delta = static_cast<uint64_t>(static_cast<U>(static_cast<U>(n) - static_cast<U>(lb)));
+    return pack_constrained(self, delta, 0, ra - 1, aligned);
+  }
+
+  template <typename T>
+  static SRSASN_CODE unpack_constrained_typed(T& out, cbit_ref& self, T lb, T ub, bool aligned)
+  {
+    if (ub < lb) {
+      return SRSASN_ERROR_DECODE_FAIL;
+    }
+    using U = std::make_unsigned_t<T>;
+    const uint64_t ra = static_cast<uint64_t>(static_cast<U>(static_cast<U>(ub) - static_cast<U>(lb))) + 1ULL;
+    if (ra == 0) {
+      return SRSASN_ERROR_DECODE_FAIL;
+    }
+    if (ra == 1) {
+      out = lb;
+      return SRSASN_SUCCESS;
+    }
+    uint64_t delta = 0;
+    const auto rc = unpack_constrained(delta, self, 0, ra - 1, aligned);
+    if (rc != SRSASN_SUCCESS) {
+      return rc;
+    }
+    out = static_cast<T>(static_cast<U>(static_cast<U>(lb) + static_cast<U>(delta)));
+    return SRSASN_SUCCESS;
+  }
+
+  template <typename T>
+  static SRSASN_CODE pack_norm_small_typed(bit_ref& self, T n)
+  {
+    if (static_cast<uint64_t>(n) > 63) {
+      return pack_norm_small(self, static_cast<uint64_t>(n));
+    }
+    return pack_norm_small(self, static_cast<uint64_t>(n));
+  }
+
+  template <typename T>
+  static SRSASN_CODE unpack_norm_small_typed(T& out, cbit_ref& self)
+  {
+    uint64_t val = 0;
+    const auto rc = unpack_norm_small(val, self);
+    if (rc == SRSASN_SUCCESS) {
+      out = static_cast<T>(val);
+    }
+    return rc;
+  }
+
+  static SRSASN_CODE pack_enum3(bit_ref& self, uint32_t e, uint32_t nbits)
+  {
+    return pack_bits(self, e, nbits);
+  }
+
+  static SRSASN_CODE pack_enum4(bit_ref& self, uint32_t e, uint32_t nbits, uint32_t nof_noext)
+  {
+    const bool ext = e >= nof_noext;
+    auto       rc  = pack_bits(self, ext ? 1U : 0U, 1);
+    if (rc != SRSASN_SUCCESS) {
+      return rc;
+    }
+    if (not ext) {
+      return pack_bits(self, e, nbits);
+    }
+    return pack_norm_small(self, static_cast<uint64_t>(e - nof_noext));
+  }
+
+  static SRSASN_CODE pack_enum_full(bit_ref& self, uint32_t e, uint32_t nof_types, uint32_t nof_exts, bool has_ext)
+  {
+    if (e >= nof_types) {
+      return SRSASN_ERROR_ENCODE_FAIL;
+    }
+    if (has_ext) {
+      const uint32_t nof_noext = nof_types - nof_exts;
+      const uint32_t nbits     = ceil_log2_u32(nof_noext);
+      return pack_enum4(self, e, nbits, nof_noext);
+    }
+    return pack_bits(self, e, ceil_log2_u32(nof_types));
+  }
+
+  static ValOrError unpack_enum_full(uint32_t nof_types, uint32_t nof_exts, bool has_ext, cbit_ref& self)
+  {
+    ValOrError ret;
+    ret.val  = 0;
+    ret.code = SRSASN_SUCCESS;
+    uint64_t val = 0;
+    if (has_ext) {
+      const uint32_t nof_noext = nof_types - nof_exts;
+      const uint32_t nbits     = ceil_log2_u32(nof_noext);
+      uint64_t       ext       = 0;
+      ret.code                 = unpack_bits(self, ext, 1);
+      if (ret.code != SRSASN_SUCCESS) {
+        return ret;
+      }
+      if (ext == 0) {
+        ret.code = unpack_bits(self, val, nbits);
+        if (ret.code != SRSASN_SUCCESS) {
+          return ret;
+        }
+      } else {
+        ret.code = unpack_norm_small(val, self);
+        if (ret.code != SRSASN_SUCCESS) {
+          return ret;
+        }
+        val += nof_noext;
+      }
+    } else {
+      ret.code = unpack_bits(self, val, ceil_log2_u32(nof_types));
+      if (ret.code != SRSASN_SUCCESS) {
+        return ret;
+      }
+    }
+    ret.val = static_cast<uint32_t>(val);
+    if (val >= nof_types) {
+      ret.code = SRSASN_ERROR_DECODE_FAIL;
+    }
+    return ret;
+  }
 };
 
 zig_codec_scope::zig_codec_scope()
@@ -177,6 +329,114 @@ SRSASN_CODE zig_codec_bridge::unpack_length(uint32_t& val, cbit_ref& self, bool 
   return SRSASN_SUCCESS;
 }
 
+SRSASN_CODE zig_codec_bridge::pack_constrained(bit_ref& self, uint64_t val, uint64_t lb, uint64_t ub, bool aligned)
+{
+  ++zig_codec_calls;
+  uint8_t  buf[32] = {};
+  uint32_t len     = 0;
+  bool     seeded  = false;
+  if (self.offset != 0) {
+    if (self.writer.empty()) {
+      return SRSASN_ERROR_ENCODE_FAIL;
+    }
+    buf[0] = self.writer.back();
+    len    = 1;
+    seeded = true;
+  }
+  srsran_proto_zig_asn1_bit_writer state{};
+  srsran_proto_zig_asn1_bit_writer_init(&state, buf, sizeof(buf));
+  state.len    = len;
+  state.offset = self.offset;
+  const int rc = srsran_proto_zig_asn1_pack_constrained_whole_number(&state, val, lb, ub, aligned ? 1 : 0);
+  if (rc != 0) {
+    return SRSASN_ERROR_ENCODE_FAIL;
+  }
+  if (not append_new_bytes(self, buf, state.len, seeded)) {
+    return SRSASN_ERROR_ENCODE_FAIL;
+  }
+  self.offset = state.offset;
+  return SRSASN_SUCCESS;
+}
+
+SRSASN_CODE zig_codec_bridge::unpack_constrained(uint64_t& out, cbit_ref& self, uint64_t lb, uint64_t ub, bool aligned)
+{
+  ++zig_codec_calls;
+  uint8_t  buf[16] = {};
+  uint32_t len     = 0;
+  auto     it      = self.it;
+  auto     end     = self.buffer.end();
+  while (len < sizeof(buf) and it != end) {
+    buf[len++] = *it;
+    ++it;
+  }
+  srsran_proto_zig_asn1_bit_reader state{};
+  srsran_proto_zig_asn1_bit_reader_init(&state, buf, len);
+  state.offset = self.offset;
+  uint64_t  decoded = 0;
+  const int rc      = srsran_proto_zig_asn1_unpack_constrained_whole_number(&state, lb, ub, aligned ? 1 : 0, &decoded);
+  self.it += state.pos;
+  self.offset = state.offset;
+  if (rc != 0) {
+    return SRSASN_ERROR_DECODE_FAIL;
+  }
+  out = decoded;
+  return SRSASN_SUCCESS;
+}
+
+SRSASN_CODE zig_codec_bridge::pack_norm_small(bit_ref& self, uint64_t val)
+{
+  ++zig_codec_calls;
+  uint8_t  buf[16] = {};
+  uint32_t len     = 0;
+  bool     seeded  = false;
+  if (self.offset != 0) {
+    if (self.writer.empty()) {
+      return SRSASN_ERROR_ENCODE_FAIL;
+    }
+    buf[0] = self.writer.back();
+    len    = 1;
+    seeded = true;
+  }
+  srsran_proto_zig_asn1_bit_writer state{};
+  srsran_proto_zig_asn1_bit_writer_init(&state, buf, sizeof(buf));
+  state.len    = len;
+  state.offset = self.offset;
+  const int rc = srsran_proto_zig_asn1_pack_norm_small_non_neg_whole_number(&state, val);
+  if (rc != 0) {
+    return SRSASN_ERROR_ENCODE_FAIL;
+  }
+  if (not append_new_bytes(self, buf, state.len, seeded)) {
+    return SRSASN_ERROR_ENCODE_FAIL;
+  }
+  self.offset = state.offset;
+  return SRSASN_SUCCESS;
+}
+
+SRSASN_CODE zig_codec_bridge::unpack_norm_small(uint64_t& out, cbit_ref& self)
+{
+  ++zig_codec_calls;
+  uint8_t  buf[10] = {};
+  uint32_t len     = 0;
+  auto     it      = self.it;
+  auto     end     = self.buffer.end();
+  while (len < sizeof(buf) and it != end) {
+    buf[len++] = *it;
+    ++it;
+  }
+  srsran_proto_zig_asn1_bit_reader state{};
+  srsran_proto_zig_asn1_bit_reader_init(&state, buf, len);
+  state.offset = self.offset;
+  uint64_t  decoded = 0;
+  const int rc      = srsran_proto_zig_asn1_unpack_norm_small_non_neg_whole_number(&state, &decoded);
+  self.it += state.pos;
+  self.offset = state.offset;
+  if (rc != 0) {
+    return SRSASN_ERROR_DECODE_FAIL;
+  }
+  out = decoded;
+  return SRSASN_SUCCESS;
+}
+
 } // namespace asn1
 
 #define SRSRAN_DEFINE_WRAP_PACK()                                                                                       \
@@ -246,5 +506,116 @@ SRSRAN_DEFINE_WRAP_UNPACK(i16, int16_t, "_ZN4asn18cbit_ref6unpackIsEENS_11SRSASN
 SRSRAN_DEFINE_WRAP_UNPACK(i32, int32_t, "_ZN4asn18cbit_ref6unpackIiEENS_11SRSASN_CODEERT_j")
 SRSRAN_DEFINE_WRAP_UNPACK(i64, int64_t, "_ZN4asn18cbit_ref6unpackIlEENS_11SRSASN_CODEERT_j")
 
+
+#define SRSRAN_DEFINE_WRAP_CONSTRAINED(SUFFIX, TYPE, MANGLED_PACK, MANGLED_UNPACK)                                       \
+  extern "C" asn1::SRSASN_CODE real_pack_c_##SUFFIX(asn1::bit_ref*, TYPE, TYPE, TYPE, bool)                             \
+      asm("__real_" MANGLED_PACK);                                                                                      \
+  extern "C" asn1::SRSASN_CODE wrap_pack_c_##SUFFIX(asn1::bit_ref* self, TYPE n, TYPE lb, TYPE ub, bool aligned)        \
+      asm("__wrap_" MANGLED_PACK);                                                                                      \
+  extern "C" asn1::SRSASN_CODE wrap_pack_c_##SUFFIX(asn1::bit_ref* self, TYPE n, TYPE lb, TYPE ub, bool aligned)        \
+  {                                                                                                                     \
+    if (not asn1::zig_codec_bridge::active()) {                                                                         \
+      return real_pack_c_##SUFFIX(self, n, lb, ub, aligned);                                                            \
+    }                                                                                                                   \
+    return asn1::zig_codec_bridge::pack_constrained_typed<TYPE>(*self, n, lb, ub, aligned);                             \
+  }                                                                                                                     \
+  extern "C" asn1::SRSASN_CODE real_unpack_c_##SUFFIX(TYPE&, asn1::cbit_ref*, TYPE, TYPE, bool)                         \
+      asm("__real_" MANGLED_UNPACK);                                                                                    \
+  extern "C" asn1::SRSASN_CODE wrap_unpack_c_##SUFFIX(TYPE& out, asn1::cbit_ref* self, TYPE lb, TYPE ub, bool aligned)  \
+      asm("__wrap_" MANGLED_UNPACK);                                                                                    \
+  extern "C" asn1::SRSASN_CODE wrap_unpack_c_##SUFFIX(TYPE& out, asn1::cbit_ref* self, TYPE lb, TYPE ub, bool aligned)  \
+  {                                                                                                                     \
+    if (not asn1::zig_codec_bridge::active()) {                                                                         \
+      return real_unpack_c_##SUFFIX(out, self, lb, ub, aligned);                                                        \
+    }                                                                                                                   \
+    return asn1::zig_codec_bridge::unpack_constrained_typed<TYPE>(out, *self, lb, ub, aligned);                         \
+  }
+
+SRSRAN_DEFINE_WRAP_CONSTRAINED(i8, int8_t, "_ZN4asn129pack_constrained_whole_numberIaEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b", "_ZN4asn131unpack_constrained_whole_numberIaEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b")
+SRSRAN_DEFINE_WRAP_CONSTRAINED(u8, uint8_t, "_ZN4asn129pack_constrained_whole_numberIhEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b", "_ZN4asn131unpack_constrained_whole_numberIhEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b")
+SRSRAN_DEFINE_WRAP_CONSTRAINED(i16, int16_t, "_ZN4asn129pack_constrained_whole_numberIsEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b", "_ZN4asn131unpack_constrained_whole_numberIsEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b")
+SRSRAN_DEFINE_WRAP_CONSTRAINED(u16, uint16_t, "_ZN4asn129pack_constrained_whole_numberItEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b", "_ZN4asn131unpack_constrained_whole_numberItEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b")
+SRSRAN_DEFINE_WRAP_CONSTRAINED(i32, int32_t, "_ZN4asn129pack_constrained_whole_numberIiEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b", "_ZN4asn131unpack_constrained_whole_numberIiEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b")
+SRSRAN_DEFINE_WRAP_CONSTRAINED(u32, uint32_t, "_ZN4asn129pack_constrained_whole_numberIjEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b", "_ZN4asn131unpack_constrained_whole_numberIjEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b")
+SRSRAN_DEFINE_WRAP_CONSTRAINED(i64, int64_t, "_ZN4asn129pack_constrained_whole_numberIlEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b", "_ZN4asn131unpack_constrained_whole_numberIlEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b")
+SRSRAN_DEFINE_WRAP_CONSTRAINED(u64, uint64_t, "_ZN4asn129pack_constrained_whole_numberImEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b", "_ZN4asn131unpack_constrained_whole_numberImEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b")
+
+#define SRSRAN_DEFINE_WRAP_NORM(SUFFIX, TYPE, MANGLED_PACK, MANGLED_UNPACK)                                             \
+  extern "C" asn1::SRSASN_CODE real_pack_n_##SUFFIX(asn1::bit_ref*, TYPE) asm("__real_" MANGLED_PACK);                 \
+  extern "C" asn1::SRSASN_CODE wrap_pack_n_##SUFFIX(asn1::bit_ref* self, TYPE n) asm("__wrap_" MANGLED_PACK);           \
+  extern "C" asn1::SRSASN_CODE wrap_pack_n_##SUFFIX(asn1::bit_ref* self, TYPE n)                                        \
+  {                                                                                                                     \
+    if (not asn1::zig_codec_bridge::active()) {                                                                         \
+      return real_pack_n_##SUFFIX(self, n);                                                                             \
+    }                                                                                                                   \
+    return asn1::zig_codec_bridge::pack_norm_small_typed<TYPE>(*self, n);                                               \
+  }                                                                                                                     \
+  extern "C" asn1::SRSASN_CODE real_unpack_n_##SUFFIX(TYPE&, asn1::cbit_ref*)                                           \
+      asm("__real_" MANGLED_UNPACK);                                                                                    \
+  extern "C" asn1::SRSASN_CODE wrap_unpack_n_##SUFFIX(TYPE& out, asn1::cbit_ref* self)                                  \
+      asm("__wrap_" MANGLED_UNPACK);                                                                                    \
+  extern "C" asn1::SRSASN_CODE wrap_unpack_n_##SUFFIX(TYPE& out, asn1::cbit_ref* self)                                  \
+  {                                                                                                                     \
+    if (not asn1::zig_codec_bridge::active()) {                                                                         \
+      return real_unpack_n_##SUFFIX(out, self);                                                                         \
+    }                                                                                                                   \
+    return asn1::zig_codec_bridge::unpack_norm_small_typed<TYPE>(out, *self);                                           \
+  }
+
+SRSRAN_DEFINE_WRAP_NORM(u8, uint8_t, "_ZN4asn136pack_norm_small_non_neg_whole_numberIhEENS_11SRSASN_CODEERNS_7bit_refET_", "_ZN4asn138unpack_norm_small_non_neg_whole_numberIhEENS_11SRSASN_CODEERT_RNS_8cbit_refE")
+SRSRAN_DEFINE_WRAP_NORM(u16, uint16_t, "_ZN4asn136pack_norm_small_non_neg_whole_numberItEENS_11SRSASN_CODEERNS_7bit_refET_", "_ZN4asn138unpack_norm_small_non_neg_whole_numberItEENS_11SRSASN_CODEERT_RNS_8cbit_refE")
+SRSRAN_DEFINE_WRAP_NORM(u32, uint32_t, "_ZN4asn136pack_norm_small_non_neg_whole_numberIjEENS_11SRSASN_CODEERNS_7bit_refET_", "_ZN4asn138unpack_norm_small_non_neg_whole_numberIjEENS_11SRSASN_CODEERT_RNS_8cbit_refE")
+SRSRAN_DEFINE_WRAP_NORM(u64, uint64_t, "_ZN4asn136pack_norm_small_non_neg_whole_numberImEENS_11SRSASN_CODEERNS_7bit_refET_", "_ZN4asn138unpack_norm_small_non_neg_whole_numberImEENS_11SRSASN_CODEERT_RNS_8cbit_refE")
+
+extern "C" asn1::SRSASN_CODE real_pack_enum3(asn1::bit_ref*, uint32_t, uint32_t)
+    asm("__real__ZN4asn19pack_enumERNS_7bit_refEjj");
+extern "C" asn1::SRSASN_CODE wrap_pack_enum3(asn1::bit_ref* self, uint32_t e, uint32_t nbits)
+    asm("__wrap__ZN4asn19pack_enumERNS_7bit_refEjj");
+extern "C" asn1::SRSASN_CODE wrap_pack_enum3(asn1::bit_ref* self, uint32_t e, uint32_t nbits)
+{
+  if (not asn1::zig_codec_bridge::active()) {
+    return real_pack_enum3(self, e, nbits);
+  }
+  return asn1::zig_codec_bridge::pack_enum3(*self, e, nbits);
+}
+
+extern "C" asn1::SRSASN_CODE real_pack_enum4(asn1::bit_ref*, uint32_t, uint32_t, uint32_t)
+    asm("__real__ZN4asn19pack_enumERNS_7bit_refEjjj");
+extern "C" asn1::SRSASN_CODE wrap_pack_enum4(asn1::bit_ref* self, uint32_t e, uint32_t nbits, uint32_t nof_noext)
+    asm("__wrap__ZN4asn19pack_enumERNS_7bit_refEjjj");
+extern "C" asn1::SRSASN_CODE wrap_pack_enum4(asn1::bit_ref* self, uint32_t e, uint32_t nbits, uint32_t nof_noext)
+{
+  if (not asn1::zig_codec_bridge::active()) {
+    return real_pack_enum4(self, e, nbits, nof_noext);
+  }
+  return asn1::zig_codec_bridge::pack_enum4(*self, e, nbits, nof_noext);
+}
+
+extern "C" asn1::SRSASN_CODE real_pack_enum5(asn1::bit_ref*, uint32_t, uint32_t, uint32_t, bool)
+    asm("__real__ZN4asn19pack_enumERNS_7bit_refEjjjb");
+extern "C" asn1::SRSASN_CODE wrap_pack_enum5(asn1::bit_ref* self, uint32_t e, uint32_t nof_types, uint32_t nof_exts, bool has_ext)
+    asm("__wrap__ZN4asn19pack_enumERNS_7bit_refEjjjb");
+extern "C" asn1::SRSASN_CODE wrap_pack_enum5(asn1::bit_ref* self, uint32_t e, uint32_t nof_types, uint32_t nof_exts, bool has_ext)
+{
+  if (not asn1::zig_codec_bridge::active()) {
+    return real_pack_enum5(self, e, nof_types, nof_exts, has_ext);
+  }
+  return asn1::zig_codec_bridge::pack_enum_full(*self, e, nof_types, nof_exts, has_ext);
+}
+
+extern "C" asn1::ValOrError real_unpack_enum(uint32_t, uint32_t, bool, asn1::cbit_ref*)
+    asm("__real__ZN4asn111unpack_enumEjjbRNS_8cbit_refE");
+extern "C" asn1::ValOrError wrap_unpack_enum(uint32_t nof_types, uint32_t nof_exts, bool has_ext, asn1::cbit_ref* self)
+    asm("__wrap__ZN4asn111unpack_enumEjjbRNS_8cbit_refE");
+extern "C" asn1::ValOrError wrap_unpack_enum(uint32_t nof_types, uint32_t nof_exts, bool has_ext, asn1::cbit_ref* self)
+{
+  if (not asn1::zig_codec_bridge::active()) {
+    return real_unpack_enum(nof_types, nof_exts, has_ext, self);
+  }
+  return asn1::zig_codec_bridge::unpack_enum_full(nof_types, nof_exts, has_ext, *self);
+}
+
 #undef SRSRAN_DEFINE_WRAP_PACK
 #undef SRSRAN_DEFINE_WRAP_UNPACK
+#undef SRSRAN_DEFINE_WRAP_CONSTRAINED
+#undef SRSRAN_DEFINE_WRAP_NORM

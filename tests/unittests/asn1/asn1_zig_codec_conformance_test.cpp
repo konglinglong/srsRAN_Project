@@ -415,6 +415,162 @@ TEST(asn1_zig_codec_conformance_test, rrc_nr_radio_bearer_config_vectors_match_w
   EXPECT_EQ(zig_msg, original);
 }
 
+TEST(asn1_zig_codec_conformance_test, constrained_whole_number_wrapped_backend_matches_fallback)
+{
+  auto vec = [](const srsran::byte_buffer& b) { return std::vector<uint8_t>(b.begin(), b.end()); };
+  auto check = [&](auto n, auto lb, auto ub, bool aligned) {
+    using T = decltype(n);
+    srsran::byte_buffer cpp_buf;
+    bit_ref             cpp_bref(cpp_buf);
+    EXPECT_EQ(pack_constrained_whole_number<T>(cpp_bref, n, lb, ub, aligned), SRSASN_SUCCESS);
+    const auto cpp_bytes = vec(cpp_buf);
+
+    srsran::byte_buffer zig_buf;
+    bit_ref             zig_bref(zig_buf);
+    const auto calls_before = zig_codec_backend_calls();
+    {
+      zig_codec_scope scope;
+      EXPECT_EQ(pack_constrained_whole_number<T>(zig_bref, n, lb, ub, aligned), SRSASN_SUCCESS);
+    }
+    EXPECT_GT(zig_codec_backend_calls(), calls_before);
+    const auto zig_bytes = vec(zig_buf);
+    EXPECT_EQ(cpp_bytes, zig_bytes);
+
+    for (bool use_zig : {false, true}) {
+      std::optional<zig_codec_scope> scope;
+      if (use_zig) {
+        scope.emplace();
+      }
+      auto              buf = srsran::byte_buffer::create(cpp_bytes).value();
+      cbit_ref          bref{buf};
+      T                 out = 0;
+      EXPECT_EQ(unpack_constrained_whole_number<T>(out, bref, lb, ub, aligned), SRSASN_SUCCESS);
+      EXPECT_EQ(out, n);
+    }
+  };
+  check(uint8_t{5}, uint8_t{0}, uint8_t{7}, false);
+  check(uint8_t{5}, uint8_t{0}, uint8_t{7}, true);
+  check(uint8_t{0x5A}, uint8_t{0}, uint8_t{255}, true);
+  check(uint16_t{333}, uint16_t{10}, uint16_t{1000}, true);
+  check(uint16_t{40000}, uint16_t{0}, uint16_t{65535}, false);
+  check(uint32_t{99999}, uint32_t{0}, uint32_t{100000}, true);
+  check(uint32_t{12345}, uint32_t{0}, uint32_t{65535}, true);
+  check(uint64_t{999999}, uint64_t{0}, uint64_t{1000000}, true);
+  check(int8_t{-33}, int8_t{-100}, int8_t{100}, true);
+  check(int8_t{0}, int8_t{-5}, int8_t{5}, false);
+  check(int16_t{-333}, int16_t{-1000}, int16_t{1000}, true);
+  check(int32_t{99999}, int32_t{0}, int32_t{100000}, true);
+  check(int64_t{-999999}, int64_t{-1000000}, int64_t{1000000}, true);
+}
+
+TEST(asn1_zig_codec_conformance_test, norm_small_wrapped_backend_matches_fallback)
+{
+  auto vec = [](const srsran::byte_buffer& b) { return std::vector<uint8_t>(b.begin(), b.end()); };
+  auto check = [&](auto n) {
+    using T = decltype(n);
+    srsran::byte_buffer cpp_buf;
+    bit_ref             cpp_bref(cpp_buf);
+    EXPECT_EQ(pack_norm_small_non_neg_whole_number<T>(cpp_bref, n), SRSASN_SUCCESS);
+    const auto cpp_bytes = vec(cpp_buf);
+
+    srsran::byte_buffer zig_buf;
+    bit_ref             zig_bref(zig_buf);
+    const auto calls_before = zig_codec_backend_calls();
+    {
+      zig_codec_scope scope;
+      EXPECT_EQ(pack_norm_small_non_neg_whole_number<T>(zig_bref, n), SRSASN_SUCCESS);
+    }
+    EXPECT_GT(zig_codec_backend_calls(), calls_before);
+    EXPECT_EQ(cpp_bytes, vec(zig_buf));
+
+    for (bool use_zig : {false, true}) {
+      std::optional<zig_codec_scope> scope;
+      if (use_zig) {
+        scope.emplace();
+      }
+      auto     buf = srsran::byte_buffer::create(cpp_bytes).value();
+      cbit_ref bref{buf};
+      T        out = 0;
+      EXPECT_EQ(unpack_norm_small_non_neg_whole_number<T>(out, bref), SRSASN_SUCCESS);
+      EXPECT_EQ(out, n);
+    }
+  };
+  check(uint8_t{0});
+  check(uint8_t{63});
+  check(uint16_t{1});
+  check(uint16_t{63});
+  check(uint32_t{5});
+  check(uint32_t{63});
+  check(uint64_t{0});
+  check(uint64_t{63});
+}
+
+TEST(asn1_zig_codec_conformance_test, enum_wrapped_backend_matches_fallback)
+{
+  auto vec = [](const srsran::byte_buffer& b) { return std::vector<uint8_t>(b.begin(), b.end()); };
+  auto encode3 = [&](uint32_t e, uint32_t nbits, bool use_zig) {
+    std::optional<zig_codec_scope> scope;
+    if (use_zig) {
+      scope.emplace();
+    }
+    srsran::byte_buffer buf;
+    bit_ref             bref(buf);
+    EXPECT_EQ(pack_enum(bref, e, nbits), SRSASN_SUCCESS);
+    return vec(buf);
+  };
+  EXPECT_EQ(encode3(5, 3, false), encode3(5, 3, true));
+
+  auto encode4 = [&](uint32_t e, uint32_t nbits, uint32_t nof_noext, bool use_zig) {
+    std::optional<zig_codec_scope> scope;
+    if (use_zig) {
+      scope.emplace();
+    }
+    srsran::byte_buffer buf;
+    bit_ref             bref(buf);
+    EXPECT_EQ(pack_enum(bref, e, nbits, nof_noext), SRSASN_SUCCESS);
+    return vec(buf);
+  };
+  EXPECT_EQ(encode4(2, 2, 3, false), encode4(2, 2, 3, true));
+  EXPECT_EQ(encode4(5, 2, 3, false), encode4(5, 2, 3, true));
+
+  auto encode5 = [&](uint32_t e, uint32_t nof_types, uint32_t nof_exts, bool has_ext, bool use_zig) {
+    std::optional<zig_codec_scope> scope;
+    if (use_zig) {
+      scope.emplace();
+    }
+    srsran::byte_buffer buf;
+    bit_ref             bref(buf);
+    EXPECT_EQ(pack_enum(bref, e, nof_types, nof_exts, has_ext), SRSASN_SUCCESS);
+    return vec(buf);
+  };
+  EXPECT_EQ(encode5(2, 5, 0, false, false), encode5(2, 5, 0, false, true));
+  EXPECT_EQ(encode5(2, 5, 2, true, false), encode5(2, 5, 2, true, true));
+  EXPECT_EQ(encode5(4, 5, 2, true, false), encode5(4, 5, 2, true, true));
+
+  auto bytes = encode5(4, 5, 2, true, false);
+  for (bool use_zig : {false, true}) {
+    std::optional<zig_codec_scope> scope;
+    if (use_zig) {
+      scope.emplace();
+    }
+    auto     buf = srsran::byte_buffer::create(bytes).value();
+    cbit_ref bref{buf};
+    auto     ret = unpack_enum(5, 2, true, bref);
+    EXPECT_EQ(ret.code, SRSASN_SUCCESS);
+    EXPECT_EQ(ret.val, 4U);
+  }
+  const auto calls_before = zig_codec_backend_calls();
+  {
+    zig_codec_scope scope;
+    auto            buf = srsran::byte_buffer::create(bytes).value();
+    cbit_ref        bref{buf};
+    auto            ret = unpack_enum(5, 2, true, bref);
+    EXPECT_EQ(ret.code, SRSASN_SUCCESS);
+    EXPECT_EQ(ret.val, 4U);
+  }
+  EXPECT_GT(zig_codec_backend_calls(), calls_before);
+}
+
 TEST(asn1_zig_codec_conformance_test, length_determinant_matches_existing)
 {
   const uint32_t values[] = {0, 1, 5, 127, 128, 1000, 16383};
