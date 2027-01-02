@@ -79,7 +79,7 @@ def base_checks():
         p61.get("status") == "completed"
         and "stability_seconds=180" in b210_summary
         and "rf_failures=0" in b210_summary
-        and "stability_status.log" in text(B210_EVIDENCE / "run_stdout.log")
+        and (B210_EVIDENCE / "stability_status.log").exists()
         and "status=0" in text(B210_EVIDENCE / "run_stdout.log")
     )
     return {
