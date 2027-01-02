@@ -18,14 +18,9 @@
 # and at http://www.gnu.org/licenses/.
 #
 
-set(SOURCES
-        logger_appconfig_cli11_schema.cpp
-)
-
-add_library(srsran_logger_app_helpers STATIC ${SOURCES})
-target_include_directories(srsran_logger_app_helpers PRIVATE ${CMAKE_SOURCE_DIR})
-
+add_library(srsran_logger_app_helpers INTERFACE)
+target_include_directories(srsran_logger_app_helpers INTERFACE ${CMAKE_SOURCE_DIR})
 if (ENABLE_ZIG_CONFIG)
-    target_compile_definitions(srsran_logger_app_helpers PRIVATE SRSRAN_USE_ZIG_CONFIG)
-    target_link_libraries(srsran_logger_app_helpers PRIVATE srsran_config_zig)
+    target_compile_definitions(srsran_logger_app_helpers INTERFACE SRSRAN_USE_ZIG_CONFIG)
+    target_link_libraries(srsran_logger_app_helpers INTERFACE srsran_config_zig)
 endif()

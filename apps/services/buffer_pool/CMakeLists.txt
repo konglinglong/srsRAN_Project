@@ -17,7 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-set(SOURCES
-        metrics/buffer_pool_metrics_builder.cpp)
-add_library(srsran_buffer_pool_app_service STATIC ${SOURCES})
-target_include_directories(srsran_buffer_pool_app_service PRIVATE ${CMAKE_SOURCE_DIR})
+
+add_library(srsran_buffer_pool_app_service INTERFACE)
+target_include_directories(srsran_buffer_pool_app_service INTERFACE ${CMAKE_SOURCE_DIR})

@@ -17,8 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-add_subdirectory(json_generators)
-set(SOURCES
-        metrics_helpers.cpp)
-add_library(srsran_metrics_app_helpers STATIC ${SOURCES})
-target_include_directories(srsran_metrics_app_helpers PRIVATE ${CMAKE_SOURCE_DIR})
+
+add_library(srsran_metrics_app_helpers INTERFACE)
+target_include_directories(srsran_metrics_app_helpers INTERFACE ${CMAKE_SOURCE_DIR})
