@@ -23,11 +23,17 @@
 #pragma once
 
 #include "apps/services/buffer_pool/buffer_pool_appconfig.h"
-#include "apps/services/buffer_pool/metrics/buffer_pool_metrics_builder.h"
+#include "apps/services/metrics/metrics_config.h"
 #include "srsran/adt/detail/byte_buffer_segment_pool.h"
 
 namespace srsran {
+namespace app_helpers {
+struct metrics_config;
+}
 namespace app_services {
+
+class metrics_notifier;
+metrics_config build_buffer_pool_metrics_config(metrics_notifier& notifier, const app_helpers::metrics_config& metrics_cfg);
 
 /// Buffer pool manager for the applications.
 class buffer_pool_manager
