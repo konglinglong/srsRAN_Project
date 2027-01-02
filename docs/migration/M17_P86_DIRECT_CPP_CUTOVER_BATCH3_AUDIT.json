@@ -12,7 +12,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 175,
+    "archives": 174,
     "combos": 67,
     "removed_cpp": [
       "apps/units/flexible_o_du/o_du_high/du_high/metrics/du_high_rlc_metrics_producer.cpp",
@@ -21,8 +21,8 @@
       "apps/units/o_cu_up/cu_up/metrics/cu_up_pdcp_metrics_producer.cpp",
       "apps/units/flexible_o_du/split_helpers/metrics/flexible_o_du_metrics_producer.cpp"
     ],
-    "target_sources": 917,
-    "unique_direct_cpp_objects": 910
+    "target_sources": 911,
+    "unique_direct_cpp_objects": 904
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -59,8 +59,8 @@
       "sha256": "f646e79ce026a51df0f9ec4902ed3f10dc348073fff250db28245f243dc31d33"
     },
     "apps/units/o_cu_cp/cu_cp/metrics/CMakeLists.txt": {
-      "lines": 28,
-      "sha256": "0f8ce9a53aafd357be3807f6567386036562dbeccf65eb390a0bb4ac56bad1d5"
+      "lines": 25,
+      "sha256": "3a3b346e69ece2e034a9299f03b437644b90a3eb895629e286f985375441a317"
     },
     "apps/units/o_cu_cp/cu_cp/metrics/cu_cp_metrics_producer.h": {
       "lines": 51,
@@ -75,8 +75,8 @@
       "sha256": "c8dd113ba6e9ec9dbd31c2998287cc24bec2aa59a875650c0d2374d617dd9265"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1160,
-      "sha256": "312969081ea92a62c60039324c3462eea6eb105d44884a118b585e527a12b992"
+      "lines": 1153,
+      "sha256": "d6cf248895d093875446801e534d3f3fb707f57fb0a24ea426b9219586dd2aa5"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

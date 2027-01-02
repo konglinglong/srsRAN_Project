@@ -1,0 +1,95 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "app_metrics_json_generators_and_consumers_inline_in_headers": true,
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_904_and_archives_174": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87ad_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 174,
+    "combos": 67,
+    "removed_cpp": [
+      "apps/helpers/metrics/json_generators/o_du_high.cpp",
+      "apps/helpers/metrics/json_generators/resource_usage.cpp",
+      "apps/helpers/metrics/json_generators/executors.cpp",
+      "apps/helpers/metrics/json_generators/du_high/mac.cpp",
+      "apps/services/app_resource_usage/metrics/app_resource_usage_metrics_consumer.cpp",
+      "apps/units/o_cu_cp/cu_cp/metrics/cu_cp_metrics_consumers.cpp"
+    ],
+    "target_sources": 911,
+    "unique_direct_cpp_objects": 904
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "d4ab71e5569b7bbe39b6c5fec523a14399a19e3930bd12a7bbcd0e6f37bea13c",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 61.3 Mbps; crc=OK 13409 / KO 0"
+  },
+  "files": {
+    "apps/helpers/metrics/json_generators/CMakeLists.txt": {
+      "lines": 32,
+      "sha256": "ea8914525a07819223ccaa67cf1dbdf150199dfed247bdc5203f97e21ef6cb70"
+    },
+    "apps/helpers/metrics/json_generators/du_high/CMakeLists.txt": {
+      "lines": 24,
+      "sha256": "7d046069b733cbd237b5563ede89f046772a07188839d99285b1124bd63e624a"
+    },
+    "apps/helpers/metrics/json_generators/du_high/mac.h": {
+      "lines": 70,
+      "sha256": "7e2ff751af1a528ada9208e3fda1aa80fde650bde9739dcf7d4d9513063bc5a3"
+    },
+    "apps/helpers/metrics/json_generators/executors.h": {
+      "lines": 69,
+      "sha256": "1545496940956bdca91c81c9272c85d8d80efabc38de4703673278b68da2e730"
+    },
+    "apps/helpers/metrics/json_generators/o_du_high.h": {
+      "lines": 61,
+      "sha256": "5192281b812a4c31da3bafb65c20f90e4cdc5e7520476fc4e299318d3f6dd763"
+    },
+    "apps/helpers/metrics/json_generators/resource_usage.h": {
+      "lines": 64,
+      "sha256": "b1e440fc2fb5e9c173b158b15932420de330f94e79d04075ed7a7fc60f5677e0"
+    },
+    "apps/services/app_resource_usage/CMakeLists.txt": {
+      "lines": 29,
+      "sha256": "221b7973be7d7ff43b15ce324ef1b73e11cdbeba07ffbce4a8a15eea19783983"
+    },
+    "apps/services/app_resource_usage/metrics/app_resource_usage_metrics_consumer.h": {
+      "lines": 77,
+      "sha256": "f92e3d02fe4a9a44a2c2e5ba433842a82561a7288762765d2ab98474cb1e90ae"
+    },
+    "apps/units/o_cu_cp/cu_cp/metrics/CMakeLists.txt": {
+      "lines": 25,
+      "sha256": "3a3b346e69ece2e034a9299f03b437644b90a3eb895629e286f985375441a317"
+    },
+    "apps/units/o_cu_cp/cu_cp/metrics/cu_cp_metrics_consumers.h": {
+      "lines": 85,
+      "sha256": "a5f211555e40d98fdfcfde850c9f97c1b5eed81bf99c93ed48ede6e57fcd881e"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1153,
+      "sha256": "d6cf248895d093875446801e534d3f3fb707f57fb0a24ea426b9219586dd2aa5"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AD",
+  "schema_version": 1,
+  "scope": "M17 P87AD direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

@@ -2561,3 +2561,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 4d067ecfebec6a8d78e01dddac61fc551f5a5bf1cf0c51629bd96278b4e142f0
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 62.1 Mbps; crc=OK 13523 crc=KO 0
+
+203. Slice 8cc3b23 (M17 P87AD Direct C++ Cutover 第三十三批：App Metrics JSON Generators 与 Metrics Consumers 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch33_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 d4ab71e5569b7bbe39b6c5fec523a14399a19e3930bd12a7bbcd0e6f37bea13c
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 61.3 Mbps; crc=OK 13409 crc=KO 0

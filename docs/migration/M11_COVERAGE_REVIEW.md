@@ -686,3 +686,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.129 M17 P87AC Direct C++ Cutover 第三十二批：VLAN Ethernet、Amplitude Clipping、Polar Allocator、FAPI SRS Converters 与 Resource Grid 内联化（`50d2776`）
 
 - VLAN ethernet + amplitude clipping + polar allocator + FAPI SRS converters + resource grid 7 C++ objects 退役，manifest 917 sources/175 archives/910 objects；9/9 audit；`M17_P87AC_DIRECT_CPP_CUTOVER_BATCH32_AUDIT.json` 9 checks。
+
+### 4.130 M17 P87AD Direct C++ Cutover 第三十三批：App Metrics JSON Generators 与 Metrics Consumers 内联化（`8cc3b23`）
+
+- app metrics JSON generators + consumers 6 C++ objects 退役且 archive 减 1，manifest 911 sources/174 archives/904 objects；9/9 audit；`M17_P87AD_DIRECT_CPP_CUTOVER_BATCH33_AUDIT.json` 9 checks。
