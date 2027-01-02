@@ -22,8 +22,8 @@
       "lib/ofh/serdes/ofh_uplane_message_builder_static_compression_impl.cpp",
       "lib/scheduler/support/csi_report_helpers.cpp"
     ],
-    "target_sources": 898,
-    "unique_direct_cpp_objects": 891
+    "target_sources": 893,
+    "unique_direct_cpp_objects": 886
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -84,8 +84,8 @@
       "sha256": "4b798f37f70074080982ab9f5023d6ffc831d9cad8dc214213f01d57f41f31b6"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1139,
-      "sha256": "e743383ff7ad095bdb8118a0131871e10cd6e88dc994603a609a9fdead9215d1"
+      "lines": 1134,
+      "sha256": "f494fad58730605d58a59641cdd5f3976da2350924a02a157fb76599c20f1bf3"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

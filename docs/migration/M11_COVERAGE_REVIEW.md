@@ -698,3 +698,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.132 M17 P87AF Direct C++ Cutover 第三十五批：NEA2、OFH Decoder/RX Buffer/Timing、EVM、Lower PHY Notifier 与 Low-PAPR Collection 内联化（`0754525`）
 
 - NEA2 + OFH decoder/rx buffer/timing + EVM + lower PHY notifier + low-PAPR collection 7 C++ objects 退役且 archive 减 1，manifest 898 sources/173 archives/891 objects；9/9 audit；`M17_P87AF_DIRECT_CPP_CUTOVER_BATCH35_AUDIT.json` 9 checks。
+
+### 4.133 M17 P87AG Direct C++ Cutover 第三十六批：OFH Uplink Dispatcher、Downlink Processor 与 Polar/LDPC/PDSCH Encoder 内联化（`ce3a29d`）
+
+- OFH uplink dispatcher + downlink processor + polar/LDPC/PDSCH encoders 5 C++ objects 退役，manifest 893 sources/173 archives/886 objects；9/9 audit；`M17_P87AG_DIRECT_CPP_CUTOVER_BATCH36_AUDIT.json` 9 checks。
