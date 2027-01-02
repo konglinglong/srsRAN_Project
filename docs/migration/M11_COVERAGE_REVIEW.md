@@ -570,3 +570,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.100 M17 P86 Direct C++ Cutover 第三批：Metrics Producer 头文件内联化（`a696df6`）
 
 - metrics producer 5 C++ 对象退役，manifest 1057 sources/190 archives/1050 objects；9/9 audit；`M17_P86_DIRECT_CPP_CUTOVER_BATCH3_AUDIT.json` 9 checks。
+
+### 4.101 M17 P87 Direct C++ Cutover 第四批：DU-low Metrics Collector 与 YAML Writer 内联化（`ef382e3`）
+
+- du-low metrics collector + yaml writer 5 C++ 对象退役，manifest 1052 sources/190 archives/1045 objects；9/9 audit；`M17_P87_DIRECT_CPP_CUTOVER_BATCH4_AUDIT.json` 9 checks。

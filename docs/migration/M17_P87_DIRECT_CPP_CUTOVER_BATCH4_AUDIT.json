@@ -1,0 +1,90 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_5_to_1045": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "metrics_collectors_and_yaml_writers_inline_in_headers": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 190,
+    "combos": 65,
+    "removed_cpp": [
+      "lib/du/du_low/du_low_metrics_collector_impl.cpp",
+      "lib/du/du_low/o_du_low_metrics_collector_impl.cpp",
+      "apps/helpers/metrics/metrics_config_yaml_writer.cpp",
+      "apps/services/metrics/metrics_config_yaml_writer.cpp",
+      "apps/helpers/tracing/tracer_appconfig_yaml_writer.cpp"
+    ],
+    "target_sources": 1052,
+    "unique_direct_cpp_objects": 1045
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "f5b757d1622084f0a4a20615490127221f546aa927675b674ba28dd41c4102d9",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 53.7 Mbps; crc=OK 12320 / KO 0"
+  },
+  "files": {
+    "apps/helpers/metrics/CMakeLists.txt": {
+      "lines": 25,
+      "sha256": "cc2644b1d8b0846e89ac54ba042fe9e8e9a9978888c3223c26077fc8cef06f0f"
+    },
+    "apps/helpers/metrics/metrics_config_yaml_writer.h": {
+      "lines": 43,
+      "sha256": "be030f4066f8725440a6dcec22d58bc76fc79849a546814daaf7ed4f05ff0324"
+    },
+    "apps/helpers/tracing/CMakeLists.txt": {
+      "lines": 24,
+      "sha256": "75a9c1cc1e8607dadc5b7bfad592d2565d995245722c3a1ec92320ffb0fc84d0"
+    },
+    "apps/helpers/tracing/tracer_appconfig_yaml_writer.h": {
+      "lines": 41,
+      "sha256": "defa45f98d63639bc2b9f98616b76d2564f6f269d682ab45204122d01ec84062"
+    },
+    "apps/services/metrics/CMakeLists.txt": {
+      "lines": 24,
+      "sha256": "39083f6ab37739f663a82057d8e2e1aad2e82e4f9ecc1991e55e10a298d527ab"
+    },
+    "apps/services/metrics/metrics_config_yaml_writer.h": {
+      "lines": 42,
+      "sha256": "e728ef918aa23f32a5d8bd97e82e792117199d7b39f181f20a9a3322a66d95a4"
+    },
+    "lib/du/du_low/CMakeLists.txt": {
+      "lines": 36,
+      "sha256": "28f182136668e1c64f2daa3cfb0531be6270d92bed7d6050ae6d1d4cdebbfb79"
+    },
+    "lib/du/du_low/du_low_metrics_collector_impl.h": {
+      "lines": 68,
+      "sha256": "56312ea590815f612dec0125a2bd97b73e45b1f30b691b308e36b107eedd61fd"
+    },
+    "lib/du/du_low/o_du_low_metrics_collector_impl.h": {
+      "lines": 63,
+      "sha256": "1b06c22788b638c568c628259cf93d39d1c0a2d5c248852a22eadf88f7c74aaa"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1308,
+      "sha256": "5445dce98e6c81abb29a5e79189ee1a6ec1f62aaa15b97983fc56591dec3d138"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87",
+  "schema_version": 1,
+  "scope": "M17 P87 direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

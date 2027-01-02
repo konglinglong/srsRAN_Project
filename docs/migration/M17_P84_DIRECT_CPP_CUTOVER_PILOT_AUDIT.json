@@ -24,8 +24,8 @@
       "lib/instrumentation/traces/ru_traces.cpp",
       "lib/instrumentation/traces/up_traces.cpp"
     ],
-    "target_sources": 1057,
-    "unique_direct_cpp_objects": 1050
+    "target_sources": 1052,
+    "unique_direct_cpp_objects": 1045
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -78,8 +78,8 @@
       "sha256": "2ee6bead84e85f0fd46ed4b572d10b48f11581f7c09d7688f12af9521b94f5ec"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1313,
-      "sha256": "74b787deb324296a5877d7f94162653fa889124ae90724f9fb972eb5aacd1e17"
+      "lines": 1308,
+      "sha256": "5445dce98e6c81abb29a5e79189ee1a6ec1f62aaa15b97983fc56591dec3d138"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

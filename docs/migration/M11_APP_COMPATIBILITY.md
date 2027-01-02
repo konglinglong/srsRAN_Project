@@ -272,3 +272,5 @@
 - P85（`ad68d01`）：logger/pdcp/fapi dummy 6 C++ 对象退役，manifest 1062 sources/190 archives/1055 objects；10/10 audit；`M17_P85_DIRECT_CPP_CUTOVER_BATCH2_AUDIT.json` 10 checks。
 
 - P86（`a696df6`）：metrics producer 5 C++ 对象退役，manifest 1057 sources/190 archives/1050 objects；9/9 audit；`M17_P86_DIRECT_CPP_CUTOVER_BATCH3_AUDIT.json` 9 checks。
+
+- P87（`ef382e3`）：du-low metrics collector + yaml writer 5 C++ 对象退役，manifest 1052 sources/190 archives/1045 objects；9/9 audit；`M17_P87_DIRECT_CPP_CUTOVER_BATCH4_AUDIT.json` 9 checks。
