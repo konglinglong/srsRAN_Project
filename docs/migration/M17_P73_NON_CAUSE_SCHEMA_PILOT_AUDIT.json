@@ -57,8 +57,8 @@
       "sha256": "be740c345f83f944e435e54ebff9b10a96074c3c29335b2cd058d2f6baa4af81"
     },
     "zig/asn1/f1ap_pos_srs_info_schema_bridge.cpp": {
-      "lines": 87,
-      "sha256": "925813d15a1cacc034f474ad740da46b40b7e9d4e087122466531909e61e58fa"
+      "lines": 81,
+      "sha256": "c052cfe357e4a8ffb02b93567055138868f571bebe257d083b51f4faaf92f05c"
     },
     "zig/proto/asn1_schema_pilot_generated.zig": {
       "lines": 407,

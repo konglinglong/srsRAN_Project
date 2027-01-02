@@ -538,3 +538,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.92 M17 P72–P78 最终闭环审计（`da77026`）
 
 - P72–P78 最终闭环：6 schema/12 导出/90 wrap/1174 ABI，51 项审计 verify 通过，按用户指令不执行长稳；`M17_P72_P78_FINAL_CLOSURE_AUDIT.json` 13 checks。
+
+### 4.93 M17 P79 Schema Bit-IO 分块优化与性能回归门禁（`0597a25`）
+
+- 分块 bit IO 优化 + 正确性单测 + 性能回归门禁（6 schema pack <=1.13x、unpack <=1.54x、11/11 audit）；`M17_P79_CHUNKED_BIT_IO_PERF_AUDIT.json` 11 checks。

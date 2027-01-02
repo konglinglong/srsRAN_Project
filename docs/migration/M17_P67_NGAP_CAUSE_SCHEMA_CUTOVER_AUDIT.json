@@ -58,8 +58,8 @@
       "sha256": "be740c345f83f944e435e54ebff9b10a96074c3c29335b2cd058d2f6baa4af81"
     },
     "zig/asn1/ngap_cause_schema_bridge.cpp": {
-      "lines": 191,
-      "sha256": "fa942dfa2a1f141bdbed9399dc0ce598c8c1152bb0a661ba06ba25d9da0f941c"
+      "lines": 185,
+      "sha256": "8d44c587d306d204e7ce6ea1096964b4e1419218e799392f0c075f096c78d319"
     }
   },
   "new_symbols": [

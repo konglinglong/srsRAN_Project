@@ -256,3 +256,5 @@
 - P77（`9be96a9`）：schema codec 性能基准 + flat adapter 对比 + ABI 增长评估（6 schema、11/11 audit、45.2 Mbps ZMQ）；`M17_P77_SCHEMA_CODEC_PERF_ABI_AUDIT.json` 11 checks。
 
 - P78（`da77026`）：P72–P78 最终闭环：6 schema/12 导出/90 wrap/1174 ABI，51 项审计 verify 通过，按用户指令不执行长稳；`M17_P72_P78_FINAL_CLOSURE_AUDIT.json` 13 checks。
+
+- P79（`0597a25`）：分块 bit IO 优化 + 正确性单测 + 性能回归门禁（6 schema pack <=1.13x、unpack <=1.54x、11/11 audit）；`M17_P79_CHUNKED_BIT_IO_PERF_AUDIT.json` 11 checks。

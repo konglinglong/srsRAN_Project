@@ -45,8 +45,8 @@
       "sha256": "f55608060ccfe85d815419da8cd5d538bb634904331aaec1b7f8db63dc3ed0b5"
     },
     "tests/unittests/asn1/asn1_e1ap_test.cpp": {
-      "lines": 453,
-      "sha256": "80afd809c0506232bde1b1d37187552ef296c27e940b3eed55fe53e8b720654e"
+      "lines": 488,
+      "sha256": "6060ebee0d16bb4923568c335d98f8d9c7d68173b435f88eb3ef67d98981f9ba"
     },
     "zig/apps/cpp_build_manifest.txt": {
       "lines": 1332,
@@ -57,8 +57,8 @@
       "sha256": "be740c345f83f944e435e54ebff9b10a96074c3c29335b2cd058d2f6baa4af81"
     },
     "zig/asn1/e1ap_cause_schema_bridge.cpp": {
-      "lines": 183,
-      "sha256": "4718e1df7b8c2794c105948522ca2c866d20c50082f286845e3eaefdf0b9acc9"
+      "lines": 177,
+      "sha256": "32ff820ec3dbd67eaabdad1103400fa565c5c36f8c0310d9d0ca50829b6631fe"
     },
     "zig/proto/asn1_schema_pilot_generated.zig": {
       "lines": 407,

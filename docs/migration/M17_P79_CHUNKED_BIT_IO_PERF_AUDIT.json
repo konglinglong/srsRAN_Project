@@ -1,0 +1,246 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "all_schema_bridges_use_chunked_bit_io": true,
+    "audit_document_present": true,
+    "chunked_bit_io_helper_present_and_bounded": true,
+    "chunked_bit_io_perf_regression_gate_pass": true,
+    "chunked_bit_io_unit_test_present": true,
+    "generator_and_manifest_deterministic_checks_pass": true,
+    "historical_bridge_audits_verify_pass": true,
+    "p76_p77_p78_audits_completed": true,
+    "p79_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "benchmark_meta": {
+      "binary": "build-zig/cmake-test/tests/benchmarks/asn1_schema_codec_bench",
+      "failure_markers": [],
+      "reps": 100000,
+      "runs": 3
+    },
+    "benchmark_run_ok": true,
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "03db8b0b7f2a015b4f723cbaea0b943da5dfd7b0f97e038f0472713010056dc2",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "p77_baseline": {
+      "e1ap_cause": {
+        "pack": 2.603,
+        "unpack": 1.124
+      },
+      "e1ap_drb_failed_item_ng_ran": {
+        "pack": 2.769,
+        "unpack": 0.934
+      },
+      "f1ap_cause": {
+        "pack": 2.412,
+        "unpack": 0.976
+      },
+      "f1ap_nr_cgi": {
+        "pack": 7.535,
+        "unpack": 11.054
+      },
+      "f1ap_pos_srs_info": {
+        "pack": 2.601,
+        "unpack": 1.513
+      },
+      "ngap_cause": {
+        "pack": 2.797,
+        "unpack": 1.042
+      }
+    },
+    "perf_ns_per_op": {
+      "e1ap_cause": {
+        "adapter_pack": 7.211,
+        "adapter_unpack": 8.689,
+        "cpp_pack": 36.913,
+        "cpp_unpack": 28.379,
+        "zig_pack": 41.687,
+        "zig_unpack": 31.146
+      },
+      "e1ap_drb_failed_item_ng_ran": {
+        "adapter_pack": 13.574,
+        "adapter_unpack": 12.435,
+        "cpp_pack": 61.752,
+        "cpp_unpack": 51.092,
+        "zig_pack": 49.962,
+        "zig_unpack": 46.438
+      },
+      "f1ap_cause": {
+        "adapter_pack": 3.596,
+        "adapter_unpack": 4.443,
+        "cpp_pack": 34.79,
+        "cpp_unpack": 27.448,
+        "zig_pack": 34.937,
+        "zig_unpack": 27.885
+      },
+      "f1ap_nr_cgi": {
+        "adapter_pack": 8.991,
+        "adapter_unpack": 17.868,
+        "cpp_pack": 72.377,
+        "cpp_unpack": 57.283,
+        "zig_pack": 80.139,
+        "zig_unpack": 83.036
+      },
+      "f1ap_pos_srs_info": {
+        "adapter_pack": 6.128,
+        "adapter_unpack": 1.706,
+        "cpp_pack": 29.556,
+        "cpp_unpack": 14.69,
+        "zig_pack": 31.191,
+        "zig_unpack": 22.6
+      },
+      "ngap_cause": {
+        "adapter_pack": 5.448,
+        "adapter_unpack": 5.367,
+        "cpp_pack": 36.293,
+        "cpp_unpack": 27.552,
+        "zig_pack": 37.426,
+        "zig_unpack": 28.373
+      }
+    },
+    "perf_ratios": {
+      "e1ap_cause": {
+        "adapter_pack_ops_per_sec": 138677021.2,
+        "adapter_unpack_ops_per_sec": 115088042.4,
+        "pack_improvement_vs_p77": 0.566,
+        "pack_zig_over_cpp": 1.129,
+        "unpack_delta_vs_p77": -0.026,
+        "unpack_zig_over_cpp": 1.098
+      },
+      "e1ap_drb_failed_item_ng_ran": {
+        "adapter_pack_ops_per_sec": 73670252.0,
+        "adapter_unpack_ops_per_sec": 80418174.5,
+        "pack_improvement_vs_p77": 0.708,
+        "pack_zig_over_cpp": 0.809,
+        "unpack_delta_vs_p77": -0.025,
+        "unpack_zig_over_cpp": 0.909
+      },
+      "f1ap_cause": {
+        "adapter_pack_ops_per_sec": 278086763.1,
+        "adapter_unpack_ops_per_sec": 225073148.8,
+        "pack_improvement_vs_p77": 0.584,
+        "pack_zig_over_cpp": 1.004,
+        "unpack_delta_vs_p77": 0.04,
+        "unpack_zig_over_cpp": 1.016
+      },
+      "f1ap_nr_cgi": {
+        "adapter_pack_ops_per_sec": 111222333.4,
+        "adapter_unpack_ops_per_sec": 55965972.7,
+        "pack_improvement_vs_p77": 0.853,
+        "pack_zig_over_cpp": 1.107,
+        "unpack_delta_vs_p77": -9.604,
+        "unpack_zig_over_cpp": 1.45
+      },
+      "f1ap_pos_srs_info": {
+        "adapter_pack_ops_per_sec": 163185378.6,
+        "adapter_unpack_ops_per_sec": 586166471.3,
+        "pack_improvement_vs_p77": 0.594,
+        "pack_zig_over_cpp": 1.055,
+        "unpack_delta_vs_p77": 0.025,
+        "unpack_zig_over_cpp": 1.538
+      },
+      "ngap_cause": {
+        "adapter_pack_ops_per_sec": 183553597.7,
+        "adapter_unpack_ops_per_sec": 186323830.8,
+        "pack_improvement_vs_p77": 0.631,
+        "pack_zig_over_cpp": 1.031,
+        "unpack_delta_vs_p77": -0.012,
+        "unpack_zig_over_cpp": 1.03
+      }
+    },
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "346/346",
+    "zmq": "three-way ping 0% loss; TCP 53.4 Mbps; crc=OK 12338 / KO 0"
+  },
+  "files": {
+    "include/srsran/asn1/generated_schema_adapters.h": {
+      "lines": 76,
+      "sha256": "02e927baa2f9c0eabc27de2e0fa3d761a96834bbd508bb71703a0007bc955853"
+    },
+    "include/srsran/asn1/schema_codec_bit_io.h": {
+      "lines": 84,
+      "sha256": "cd73dbc81b1c396867a855400924bf45f5eaf5c141e50769575f2a2c1370526d"
+    },
+    "scripts/gen_asn1_schema_codec.py": {
+      "lines": 645,
+      "sha256": "f55608060ccfe85d815419da8cd5d538bb634904331aaec1b7f8db63dc3ed0b5"
+    },
+    "scripts/m16_schema_bridge_rules.py": {
+      "lines": 46,
+      "sha256": "1d868ca8e7664645e9e95c7ee06c08574632258584a50dc18b2edf7e3039a6f7"
+    },
+    "tests/benchmarks/CMakeLists.txt": {
+      "lines": 42,
+      "sha256": "0579d046f2461a8ad2185b2ffabf8d9418a77c5eb522721774e82e878ebe91ba"
+    },
+    "tests/benchmarks/schema_codec_bench.cpp": {
+      "lines": 288,
+      "sha256": "5dc6be0f174052e4246c765dd9107d47eff51a6fc769ecef77cb633586370fc7"
+    },
+    "tests/unittests/asn1/asn1_e1ap_test.cpp": {
+      "lines": 488,
+      "sha256": "6060ebee0d16bb4923568c335d98f8d9c7d68173b435f88eb3ef67d98981f9ba"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1332,
+      "sha256": "a1747433fc51b38a734f2985de3efca6016bf98a810cc012e7ba0a9fb0fa905f"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 90,
+      "sha256": "be740c345f83f944e435e54ebff9b10a96074c3c29335b2cd058d2f6baa4af81"
+    },
+    "zig/asn1/e1ap_cause_schema_bridge.cpp": {
+      "lines": 177,
+      "sha256": "32ff820ec3dbd67eaabdad1103400fa565c5c36f8c0310d9d0ca50829b6631fe"
+    },
+    "zig/asn1/e1ap_drb_failed_item_schema_bridge.cpp": {
+      "lines": 197,
+      "sha256": "15b342d3667c9d049a8ceacd5493f4b24444e7adf277c2e4afaa6f2f272bf058"
+    },
+    "zig/asn1/f1ap_cause_schema_bridge.cpp": {
+      "lines": 177,
+      "sha256": "ab5d83afd2323c01d3b274f465929696e35c286062214388a698ec883ac992f7"
+    },
+    "zig/asn1/f1ap_nr_cgi_schema_bridge.cpp": {
+      "lines": 111,
+      "sha256": "045d2f8b8bbe5bae00b0a39a40dc35f65779647b4a7c41af648844d67834b92f"
+    },
+    "zig/asn1/f1ap_pos_srs_info_schema_bridge.cpp": {
+      "lines": 81,
+      "sha256": "c052cfe357e4a8ffb02b93567055138868f571bebe257d083b51f4faaf92f05c"
+    },
+    "zig/asn1/ngap_cause_schema_bridge.cpp": {
+      "lines": 185,
+      "sha256": "8d44c587d306d204e7ce6ea1096964b4e1419218e799392f0c075f096c78d319"
+    },
+    "zig/proto/asn1_schema_pilot_generated.zig": {
+      "lines": 407,
+      "sha256": "c3e17a25204ef6cb01a3f8e0716185acd8cd64e45d11f1f5e6047ad99a3f8524"
+    },
+    "zig/schema/asn1_schema_pilot.json": {
+      "lines": 119,
+      "sha256": "8c87576d47b3ca48f1e3a0493365a93747d971a454d66df65d8c452e67bed71a"
+    }
+  },
+  "historical_verify": {
+    "scripts/m17_p67_ngap_cause_schema_cutover_audit.py": true,
+    "scripts/m17_p69_schema_codec_generator_audit.py": true,
+    "scripts/m17_p70_protocol_schema_pilot_audit.py": true,
+    "scripts/m17_p73_non_cause_schema_pilot_audit.py": true,
+    "scripts/m17_p74_fixed_octet_bitstring_pilot_audit.py": true,
+    "scripts/m17_p75_nested_schema_coverage_audit.py": true,
+    "scripts/m17_p76_generated_cpp_adapter_audit.py": true,
+    "scripts/m17_p77_schema_codec_perf_abi_audit.py": true
+  },
+  "phase": "P79",
+  "schema_version": 1,
+  "scope": "M17 P79 chunked schema bit-IO optimization, correctness tests and performance regression gate",
+  "status": "completed"
+}

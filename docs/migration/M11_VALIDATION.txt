@@ -2265,3 +2265,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 07d7aaf9a79b2811a63fc8d2cabfb67cdb475d5b954b1db6a5fdc88b48ab86a5
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 42.1 Mbps; crc=OK 10802 crc=KO 0
+
+166. Slice 0597a25 (M17 P79 Schema Bit-IO 分块优化与性能回归门禁)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 346/346; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p79_chunked_bit_io_perf_audit.py --verify: OK checks=11
+   Direct gnb: 1060 objects/192 archives; sha256 03db8b0b7f2a015b4f723cbaea0b943da5dfd7b0f97e038f0472713010056dc2
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 53.4 Mbps; crc=OK 12338 crc=KO 0
