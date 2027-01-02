@@ -26,8 +26,8 @@
       "apps/services/worker_manager/worker_manager_appconfig_validator.cpp",
       "apps/units/o_cu_cp/e2/o_cu_cp_e2_config_cli11_schema.cpp"
     ],
-    "target_sources": 875,
-    "unique_direct_cpp_objects": 868
+    "target_sources": 869,
+    "unique_direct_cpp_objects": 862
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -120,8 +120,8 @@
       "sha256": "863a3c143ad011d28e3ebdff8ebf42caec0923b7197511cb83b63f52a5cf73ca"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1116,
-      "sha256": "40ae6566cae62279d35338bcff8375cedf10e2248e502bcaab3e2611dec94c68"
+      "lines": 1110,
+      "sha256": "06bfd42e5aa440efd19a5f98cf16a99cd4769291f534cb53d0a92697fc13fbec"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

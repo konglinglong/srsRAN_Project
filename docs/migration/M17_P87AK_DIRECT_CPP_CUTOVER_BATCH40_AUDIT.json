@@ -1,0 +1,99 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_862": true,
+    "e1ap_bearer_cuup_loss_du_f1c_reset_and_f1ap_config_error_inline_in_headers": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87ak_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 173,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/e1ap/cu_cp/procedures/bearer_context_release_procedure.cpp",
+      "lib/cu_up/routines/cu_up_e1_connection_loss_routine.cpp",
+      "lib/du/du_high/du_manager/procedures/f1c_disconnection_handling_procedure.cpp",
+      "lib/du/du_high/du_manager/procedures/du_ue_reset_procedure.cpp",
+      "lib/f1ap/du/ue_context/f1ap_du_ue_config_update.cpp",
+      "lib/f1ap/f1ap_common_messages.cpp"
+    ],
+    "target_sources": 869,
+    "unique_direct_cpp_objects": 862
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "6cf8a832e598c8cffb07825001f1f87c5ae8a08de748b797efbf40c4cddb008c",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 60.6 Mbps; crc=OK 13302 / KO 0"
+  },
+  "files": {
+    "lib/cu_up/CMakeLists.txt": {
+      "lines": 55,
+      "sha256": "f66f29047d15170cb2dd2385a467e7689e4653df7442f37179e15920b1096acd"
+    },
+    "lib/cu_up/routines/cu_up_e1_connection_loss_routine.h": {
+      "lines": 97,
+      "sha256": "ab4c6f64cea95d366992dc095f83162d016076b0a949b25808a7cf6512a99812"
+    },
+    "lib/du/du_high/du_manager/procedures/CMakeLists.txt": {
+      "lines": 35,
+      "sha256": "7eddd705dba63fbc0d60dc76a928f76d56508c711d4177f4f7e488ed4a2409a6"
+    },
+    "lib/du/du_high/du_manager/procedures/du_ue_reset_procedure.h": {
+      "lines": 103,
+      "sha256": "45b007b9b45535a53618f16db43ac7a1cdf93ff2946ee32cde5d3c0590bd4555"
+    },
+    "lib/du/du_high/du_manager/procedures/f1c_disconnection_handling_procedure.h": {
+      "lines": 86,
+      "sha256": "c0cfa36f1cc79fc1f19461a4a5bcc98920d5cc5fae2858032c43e427ba9bccf1"
+    },
+    "lib/e1ap/cu_cp/CMakeLists.txt": {
+      "lines": 33,
+      "sha256": "15ce0aeecdf51da23850ecbb96632ea8d75bc72b53f0a2064bd16f1e6590fed1"
+    },
+    "lib/e1ap/cu_cp/procedures/bearer_context_release_procedure.h": {
+      "lines": 95,
+      "sha256": "34061aacc512e3faf827e73d4233e44252e3142eb7070bdb8b341a15faa92334"
+    },
+    "lib/f1ap/CMakeLists.txt": {
+      "lines": 28,
+      "sha256": "e01fd95592815b3fd2a33e637f382adc3eaa7ba4884ed96af388b96da8c2bdc6"
+    },
+    "lib/f1ap/du/CMakeLists.txt": {
+      "lines": 36,
+      "sha256": "8ce70299781e5b403aaf7f0117c9c48a832cadb0e186a730519ab9332bc5d435"
+    },
+    "lib/f1ap/du/ue_context/f1ap_du_ue_config_update.h": {
+      "lines": 89,
+      "sha256": "c6d410ae72c1e3c73bae1c56842496cec087711641b9cbb1dea9dc654378b517"
+    },
+    "lib/f1ap/f1ap_common_messages.h": {
+      "lines": 76,
+      "sha256": "025b976f7e011103dd315f90c993f38f926160858fd8afd9c34517a6d23a947b"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1110,
+      "sha256": "06bfd42e5aa440efd19a5f98cf16a99cd4769291f534cb53d0a92697fc13fbec"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AK",
+  "schema_version": 1,
+  "scope": "M17 P87AK direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

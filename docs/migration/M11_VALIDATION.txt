@@ -2617,3 +2617,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 7bdc5d3c7690601685a85249b4b351b25e14d0db0afb32e322b2b80077954fba
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 61.0 Mbps; crc=OK 13441 crc=KO 0
+
+210. Slice 778ff6e (M17 P87AK Direct C++ Cutover 第四十批：E1AP Bearer Release、CU-UP E1 Loss、DU F1-C Disconnection/Reset、F1AP UE Config 与 F1AP Error Indication 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch40_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 6cf8a832e598c8cffb07825001f1f87c5ae8a08de748b797efbf40c4cddb008c
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 60.6 Mbps; crc=OK 13302 crc=KO 0
