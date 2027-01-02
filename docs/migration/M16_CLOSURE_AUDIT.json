@@ -35,31 +35,31 @@
     },
     "docs/migration/M16_P47_ASN1_CODEC_CONFORMANCE_AUDIT.json": {
       "lines": 85,
-      "sha256": "7fac9573e8445f09e9a8f3537c2688899d07d1d16e304285d1d9ef38c82a8fa0"
+      "sha256": "d71f7e372111c852c38301a15cf32a4f4a1ab29bb48513fcf0d5d772ecc9dd45"
     },
     "docs/migration/M16_P48_E2AP_E2SM_CODEC_AUDIT.json": {
       "lines": 102,
-      "sha256": "b6a346aea5a7372f61676f28cbb73805e37cb1ed4af60608783f8c1bbb83a870"
+      "sha256": "7baea519328301d534121e81cbd298f8834402b06f661b6e6a6cd5e08949a055"
     },
     "docs/migration/M16_P49_F1AP_CODEC_AUDIT.json": {
       "lines": 86,
-      "sha256": "74161cec99d88883dcfb5031e761285977406935206f614f17fa2e4798fbb047"
+      "sha256": "c09cf2fcb3789f504a202d8f3468403a2848fa793df8912caa8efd89972b4c10"
     },
     "docs/migration/M16_P50_NGAP_CODEC_AUDIT.json": {
       "lines": 72,
-      "sha256": "098af380eeccbdb292b0327455ba12605c4c37d75889a0e112af2b59be6b74d8"
+      "sha256": "3d0a1f15baadc4df121ff7e418dedde5181fc0f12e03ade5d361afbd69a4b0fa"
     },
     "docs/migration/M16_P51_E1AP_CODEC_AUDIT.json": {
       "lines": 80,
-      "sha256": "fcf1ecc6616246dc72270f2e82d3752b46ef7dc02f6e788674633465227101dc"
+      "sha256": "21d62c908c1020d70f9c42c6b3da498605f6b8ec64ef2abe7154d5fea62ca718"
     },
     "docs/migration/M16_P52_RRC_OTHER_CODEC_AUDIT.json": {
       "lines": 155,
-      "sha256": "e1e031ba85d168eb59fc6c53c305358267c024df8c43df022591b76870a8a8b1"
+      "sha256": "7ca2164019d7f619b8004393afbec06a332c20d15fbfe682e7ed4d82e351f2e2"
     },
     "docs/migration/M16_P53_ASN1_FUTURE_REPLACEMENT_CLOSURE_AUDIT.json": {
       "lines": 193,
-      "sha256": "1f7dcf67e3d3dadb8e86efeaef4f2bae775d9b47443d5312f895f669b53633f3"
+      "sha256": "40584d9cf27aed988f56d6b582b88c7fbbf3a11cdbc86e05938231cb442dde4a"
     },
     "docs/migration/M16_P54_B210_FINAL_AUDIT.json": {
       "lines": 107,

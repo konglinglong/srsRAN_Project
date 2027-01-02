@@ -2081,3 +2081,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 026b96bd9229d7a925d45be1faa43f7245bc4f779d74e751e4a12061b598617c
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 52.8 Mbps; crc=OK 12179 crc=KO 0
+
+143. Slice 5f65756 (M17 P56 Zig PER 原语 bridge 扩展（constrained/norm-small/enum）)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 340/340; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p56_per_primitive_bridge_audit.py --verify: OK checks=8
+   Direct gnb: 1060 objects/192 archives; sha256 baf2ccf758aa373759b5e6f3f747bcb736b546d2f589b005a623ae52da7d4267
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 52.0 Mbps; crc=OK 12127 crc=KO 0

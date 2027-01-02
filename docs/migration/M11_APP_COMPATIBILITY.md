@@ -210,3 +210,5 @@
 - P54（`abc5abd`）：M16 最终闭包 8/8：M15 手工闭包 + P46–P53 ASN.1 Zig codec 全协议闭环（future replacement 剩余 0）+ P54 双 B210 1921s/rf=0/双向 1919/1919 0% loss，48 白名单保持不变；`M16_CLOSURE_AUDIT.json` 8 checks。
 
 - P55（`d62b2fd`）：direct gNB manifest/build/wrap 接入 Zig ASN.1 codec bridge，直接 gNB 含 bridge 符号，B210 1920s/rf0/双向 1919/1919 0% loss，48 白名单与历史审计保持不变；`M17_P55_DIRECT_GNB_CODEC_BRIDGE_AUDIT.json` 8 checks。
+
+- P56（`5f65756`）：P56 新增 constrained whole number 16、norm-small 8、enum 4 个 wrap 符号，Zig/fallback 字节级差分测试 53/53 oracle，40 wrap 同步 CMake/direct gNB，48 白名单不变；`M17_P56_PER_PRIMITIVE_BRIDGE_AUDIT.json` 8 checks。

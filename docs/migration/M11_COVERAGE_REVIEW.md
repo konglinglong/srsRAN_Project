@@ -446,3 +446,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.69 M17 P55 Direct gNB Zig ASN.1 codec bridge 接入与双 B210 回归（`d62b2fd`）
 
 - direct gNB manifest/build/wrap 接入 Zig ASN.1 codec bridge，直接 gNB 含 bridge 符号，B210 1920s/rf0/双向 1919/1919 0% loss，48 白名单与历史审计保持不变；`M17_P55_DIRECT_GNB_CODEC_BRIDGE_AUDIT.json` 8 checks。
+
+### 4.70 M17 P56 Zig PER 原语 bridge 扩展（constrained/norm-small/enum）（`5f65756`）
+
+- P56 新增 constrained whole number 16、norm-small 8、enum 4 个 wrap 符号，Zig/fallback 字节级差分测试 53/53 oracle，40 wrap 同步 CMake/direct gNB，48 白名单不变；`M17_P56_PER_PRIMITIVE_BRIDGE_AUDIT.json` 8 checks。

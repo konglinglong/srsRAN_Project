@@ -1,0 +1,92 @@
+{
+  "audit_date": "2027-01-02",
+  "bridge": {
+    "cmake_wrap_count": 40,
+    "direct_binary_bridge_symbols": true,
+    "direct_build_wrap_count": 40,
+    "new_wrap_symbols": 28
+  },
+  "checks": {
+    "audit_document_present": true,
+    "bridge_calls_zig_whole_number_norm_small_enum_primitives": true,
+    "conformance_tests_cover_constrained_norm_small_enum": true,
+    "direct_manifest_and_binary_include_bridge": true,
+    "p53_and_p55_closures_completed": true,
+    "p56_gate_evidence_complete": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true,
+    "wrap_symbols_match_cmake_and_direct_build_total_40": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 41",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 53",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "baf2ccf758aa373759b5e6f3f747bcb736b546d2f589b005a623ae52da7d4267",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "340/340",
+    "zmq": "three-way ping 0% loss; TCP 52.0 Mbps; crc=OK 12127 / KO 0"
+  },
+  "files": {
+    "lib/asn1/CMakeLists.txt": {
+      "lines": 100,
+      "sha256": "05af382eb621a165cd9fe261f0ed73f0572dce51c9f8bddf145c8d889bc13744"
+    },
+    "scripts/build_gnb_direct.py": {
+      "lines": 285,
+      "sha256": "46d68a109359ce79bedb4286db93567599655663c23e1d3c50c8e7c17fc26104"
+    },
+    "tests/unittests/asn1/CMakeLists.txt": {
+      "lines": 78,
+      "sha256": "49dd4107c9c579d644800cfb49de37e36a7243e666a8725b5eea7ef2956157a8"
+    },
+    "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
+      "lines": 606,
+      "sha256": "a7e357c347d7f7b8a73b7aae3bc64ce9541cf155907ca046f78f5265027fb6e3"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1325,
+      "sha256": "4cc18fc71f4c40e4bafcc6bab43b13d520d352975e3a3b2f5bd785c844c824f2"
+    },
+    "zig/asn1/asn1_codec_bridge.cpp": {
+      "lines": 621,
+      "sha256": "2964370cfe60e3d1fecaa2be4a69e6a33b4f31cda1ae64b849fcb1507e66aebf"
+    }
+  },
+  "new_wrap_symbols": [
+    "_ZN4asn129pack_constrained_whole_numberIaEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
+    "_ZN4asn129pack_constrained_whole_numberIhEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
+    "_ZN4asn129pack_constrained_whole_numberIsEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
+    "_ZN4asn129pack_constrained_whole_numberItEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
+    "_ZN4asn129pack_constrained_whole_numberIiEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
+    "_ZN4asn129pack_constrained_whole_numberIjEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
+    "_ZN4asn129pack_constrained_whole_numberIlEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
+    "_ZN4asn129pack_constrained_whole_numberImEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
+    "_ZN4asn131unpack_constrained_whole_numberIaEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
+    "_ZN4asn131unpack_constrained_whole_numberIhEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
+    "_ZN4asn131unpack_constrained_whole_numberIsEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
+    "_ZN4asn131unpack_constrained_whole_numberItEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
+    "_ZN4asn131unpack_constrained_whole_numberIiEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
+    "_ZN4asn131unpack_constrained_whole_numberIjEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
+    "_ZN4asn131unpack_constrained_whole_numberIlEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
+    "_ZN4asn131unpack_constrained_whole_numberImEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
+    "_ZN4asn136pack_norm_small_non_neg_whole_numberIhEENS_11SRSASN_CODEERNS_7bit_refET_",
+    "_ZN4asn136pack_norm_small_non_neg_whole_numberItEENS_11SRSASN_CODEERNS_7bit_refET_",
+    "_ZN4asn136pack_norm_small_non_neg_whole_numberIjEENS_11SRSASN_CODEERNS_7bit_refET_",
+    "_ZN4asn136pack_norm_small_non_neg_whole_numberImEENS_11SRSASN_CODEERNS_7bit_refET_",
+    "_ZN4asn138unpack_norm_small_non_neg_whole_numberIhEENS_11SRSASN_CODEERT_RNS_8cbit_refE",
+    "_ZN4asn138unpack_norm_small_non_neg_whole_numberItEENS_11SRSASN_CODEERT_RNS_8cbit_refE",
+    "_ZN4asn138unpack_norm_small_non_neg_whole_numberIjEENS_11SRSASN_CODEERT_RNS_8cbit_refE",
+    "_ZN4asn138unpack_norm_small_non_neg_whole_numberImEENS_11SRSASN_CODEERT_RNS_8cbit_refE",
+    "_ZN4asn19pack_enumERNS_7bit_refEjj",
+    "_ZN4asn19pack_enumERNS_7bit_refEjjj",
+    "_ZN4asn19pack_enumERNS_7bit_refEjjjb",
+    "_ZN4asn111unpack_enumEjjbRNS_8cbit_refE"
+  ],
+  "phase": "P56",
+  "schema_version": 1,
+  "scope": "M17 P56 Zig PER whole-number/norm-small/enum primitive wrapping via existing P47 Zig codec core",
+  "status": "completed"
+}
