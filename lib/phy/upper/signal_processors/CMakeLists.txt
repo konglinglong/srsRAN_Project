@@ -60,7 +60,6 @@ add_library(srsran_ptrs_generator STATIC
 add_library(srsran_srs_estimator STATIC
     srs/srs_estimator_factory.cpp
     srs/srs_estimator_generic_impl.cpp
-    srs/srs_validator_generic_impl.cpp
 )
 target_link_libraries(srsran_srs_estimator srsran_ran)
 add_library(srsran_ssb_generators STATIC

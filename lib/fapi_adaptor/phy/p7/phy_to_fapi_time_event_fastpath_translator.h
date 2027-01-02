@@ -25,9 +25,27 @@
 #include "srsran/fapi/slot_time_message_notifier.h"
 #include "srsran/phy/upper/upper_phy_timing_handler.h"
 #include "srsran/phy/upper/upper_phy_timing_notifier.h"
+#include "fapi_to_phy_fastpath_translator.h"
+#include "srsran/fapi/message_builders.h"
+#include "srsran/phy/upper/upper_phy_timing_context.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 namespace srsran {
 namespace fapi_adaptor {
+
+class phy_to_fapi_slot_time_notifier_dummy : public fapi::slot_time_message_notifier
+{
+public:
+  void on_slot_indication(const fapi::slot_indication_message& msg) override {}
+};
+
+inline phy_to_fapi_slot_time_notifier_dummy& get_phy_to_fapi_time_dummy_notifier()
+{
+  static phy_to_fapi_slot_time_notifier_dummy dummy_time_notifier;
+  return dummy_time_notifier;
+}
 
 class fapi_to_phy_fastpath_translator;
 
@@ -41,10 +59,25 @@ public:
   /// \brief Constructor for the PHY-to-FAPI time event fastpath translator.
   ///
   /// \param[in] translator_ FAPI-to-PHY translator.
-  explicit phy_to_fapi_time_event_fastpath_translator(fapi_to_phy_fastpath_translator& translator_);
+  explicit phy_to_fapi_time_event_fastpath_translator(fapi_to_phy_fastpath_translator& translator_) :
+    translator(translator_), time_notifier(&get_phy_to_fapi_time_dummy_notifier())
+  {
+  }
 
   // See interface for documentation.
-  void on_tti_boundary(const upper_phy_timing_context& context) override;
+  void on_tti_boundary(const upper_phy_timing_context& context) override
+  {
+    translator.handle_new_slot(context.slot);
+#ifdef SRSRAN_USE_ZIG_FAPI
+    if (srsran_fapi_zig_p4_ptr_valid(time_notifier) != 0) {
+      time_notifier->on_slot_indication(
+          fapi::build_slot_indication_message(context.slot.sfn(), context.slot.slot_index(), context.time_point));
+    }
+#else
+    time_notifier->on_slot_indication(
+        fapi::build_slot_indication_message(context.slot.sfn(), context.slot.slot_index(), context.time_point));
+#endif
+  }
 
   /// \brief Configures the FAPI slot-based, time-specific notifier to the given one.
   void set_slot_time_message_notifier(fapi::slot_time_message_notifier& fapi_time_slot_notifier)

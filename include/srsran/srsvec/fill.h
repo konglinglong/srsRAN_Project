@@ -28,13 +28,30 @@
 #include <iterator>
 #include <memory>
 #include <type_traits>
+#include <cstring>
+#include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+#include "srsran/zig/srsvec.h"
+#endif
 
 namespace srsran {
 namespace srsvec {
 
 namespace detail {
 
-void fill_bytes(void* dst, std::size_t nof_bytes, const void* value, std::size_t value_size);
+inline void fill_bytes(void* dst, std::size_t nof_bytes, const void* value, std::size_t value_size)
+{
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_fill_bytes(reinterpret_cast<uint8_t*>(dst), nof_bytes, value, value_size);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec fill_bytes failed with status {}", status);
+#else
+  auto*       out = static_cast<uint8_t*>(dst);
+  const auto* val = static_cast<const uint8_t*>(value);
+  for (std::size_t i = 0; i != nof_bytes; i += value_size) {
+    std::memcpy(out + i, val, value_size);
+  }
+#endif
+}
 
 } // namespace detail
 

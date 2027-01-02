@@ -27,13 +27,26 @@
 #include <cstddef>
 #include <iterator>
 #include <type_traits>
+#include <cstring>
+#include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+#include "srsran/zig/srsvec.h"
+#endif
 
 namespace srsran {
 namespace srsvec {
 
 namespace detail {
 
-void zero_bytes(void* dst, std::size_t nof_bytes);
+inline void zero_bytes(void* dst, std::size_t nof_bytes)
+{
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_zero_bytes(reinterpret_cast<uint8_t*>(dst), nof_bytes);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec zero_bytes failed with status {}", status);
+#else
+  std::memset(dst, 0, nof_bytes);
+#endif
+}
 
 } // namespace detail
 

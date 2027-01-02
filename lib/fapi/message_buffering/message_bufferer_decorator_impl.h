@@ -22,6 +22,11 @@
 
 #pragma once
 
+#include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
+
 #include "decorator_helpers/error_notifier_dispatcher.h"
 #include "decorator_helpers/slot_data_message_notifier_dispatcher.h"
 #include "decorator_helpers/slot_last_message_notifier_dispatcher.h"
@@ -53,29 +58,53 @@ public:
   }
 
   // See interface for documentation.
-  slot_message_gateway& get_slot_message_gateway() override;
+  slot_message_gateway& get_slot_message_gateway() override
+  {
+#ifdef SRSRAN_USE_ZIG_FAPI
+    srsran_assert(srsran_fapi_zig_p4_ptr_valid(&dispatcher) != 0, "Invalid FAPI message dispatcher");
+#endif
+    return dispatcher;
+  }
 
   // See interface for documentation.
-  slot_last_message_notifier& get_slot_last_message_notifier() override;
+  slot_last_message_notifier& get_slot_last_message_notifier() override { return last_msg_notifier; }
 
   // See interface for documentation.
-  void set_slot_time_message_notifier(slot_time_message_notifier& notifier) override;
+  void set_slot_time_message_notifier(slot_time_message_notifier& notifier) override
+  {
+    time_notifier.set_slot_time_notifier(notifier);
+  }
 
   // See interface for documentation.
-  void set_slot_data_message_notifier(slot_data_message_notifier& notifier) override;
+  void set_slot_data_message_notifier(slot_data_message_notifier& notifier) override
+  {
+    data_notifier.set_slot_data_message_notifier(notifier);
+  }
 
   // See interface for documentation.
-  void set_error_message_notifier(error_message_notifier& notifier) override;
+  void set_error_message_notifier(error_message_notifier& notifier) override
+  {
+    error_notifier.set_error_message_notifier(notifier);
+  }
 
 private:
   // See interface for documentation.
-  slot_time_message_notifier& get_slot_time_message_notifier_from_this_decorator() override;
+  slot_time_message_notifier& get_slot_time_message_notifier_from_this_decorator() override
+  {
+    return time_notifier;
+  }
 
   // See interface for documentation.
-  slot_data_message_notifier& get_slot_data_message_notifier_from_this_decorator() override;
+  slot_data_message_notifier& get_slot_data_message_notifier_from_this_decorator() override
+  {
+    return data_notifier;
+  }
 
   // See interface for documentation.
-  error_message_notifier& get_error_message_notifier_from_this_decorator() override;
+  error_message_notifier& get_error_message_notifier_from_this_decorator() override
+  {
+    return error_notifier;
+  }
 
 private:
   message_bufferer_slot_gateway_task_dispatcher dispatcher;

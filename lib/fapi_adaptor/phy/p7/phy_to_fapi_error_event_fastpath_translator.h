@@ -24,9 +24,25 @@
 
 #include "srsran/fapi/error_message_notifier.h"
 #include "srsran/phy/upper/upper_phy_error_notifier.h"
+#include "srsran/fapi/message_builders.h"
+#ifdef SRSRAN_USE_ZIG_FAPI
+#include "srsran/zig/fapi.h"
+#endif
 
 namespace srsran {
 namespace fapi_adaptor {
+
+class phy_to_fapi_error_notifier_dummy : public fapi::error_message_notifier
+{
+public:
+  void on_error_indication(const fapi::error_indication_message& msg) override {}
+};
+
+inline phy_to_fapi_error_notifier_dummy& get_phy_to_fapi_error_dummy_notifier()
+{
+  static phy_to_fapi_error_notifier_dummy dummy_notifier;
+  return dummy_notifier;
+}
 
 /// \brief PHY-to-FAPI error event fastpath translator.
 ///
@@ -35,16 +51,31 @@ namespace fapi_adaptor {
 class phy_to_fapi_error_event_fastpath_translator : public upper_phy_error_notifier
 {
 public:
-  phy_to_fapi_error_event_fastpath_translator();
+  phy_to_fapi_error_event_fastpath_translator() : error_notifier(&get_phy_to_fapi_error_dummy_notifier()) {}
 
   // See interface for documentation.
-  void on_late_downlink_message(slot_point dl_frame_slot) override;
+  void on_late_downlink_message(slot_point dl_frame_slot) override
+  {
+#ifdef SRSRAN_USE_ZIG_FAPI
+    if (srsran_fapi_zig_p4_ptr_valid(error_notifier) != 0) {
+      error_notifier->on_error_indication(fapi::build_msg_error_indication(
+          dl_frame_slot.sfn(), dl_frame_slot.slot_index(), fapi::message_type_id::dl_tti_request));
+    }
+#else
+    error_notifier->on_error_indication(fapi::build_msg_error_indication(
+        dl_frame_slot.sfn(), dl_frame_slot.slot_index(), fapi::message_type_id::dl_tti_request));
+#endif
+  }
 
   // See interface for documentation.
-  void on_late_uplink_message(slot_point ul_frame_slot) override;
+  void on_late_uplink_message(slot_point ul_frame_slot) override
+  {
+    error_notifier->on_error_indication(fapi::build_msg_error_indication(
+        ul_frame_slot.sfn(), ul_frame_slot.slot_index(), fapi::message_type_id::ul_tti_request));
+  }
 
   // See interface for documentation.
-  void on_late_prach_message(slot_point prach_msg_slot) override;
+  void on_late_prach_message(slot_point prach_msg_slot) override {}
 
   /// Configures the FAPI error-specific notifier to the given one.
   void set_error_message_notifier(fapi::error_message_notifier& fapi_error_notifier)

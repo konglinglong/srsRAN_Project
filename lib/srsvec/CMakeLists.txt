@@ -26,8 +26,6 @@ set(SOURCES
         compare.cpp
         conversion.cpp
         convolution.cpp
-        copy.cpp
-        division.cpp
         dot_prod.cpp
         modulus_square.cpp
         prod.cpp

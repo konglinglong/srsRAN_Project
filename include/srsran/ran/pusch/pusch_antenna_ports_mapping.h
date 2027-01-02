@@ -25,6 +25,10 @@
 #include "srsran/adt/static_vector.h"
 #include "srsran/ran/srs/srs_resource_configuration.h"
 #include "srsran/scheduler/config/dmrs.h"
+#include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 namespace srsran {
 
@@ -34,19 +38,49 @@ namespace srsran {
 /// \param[in] dmrs_cfg_type      PUSCH DM-RS configuration type.
 /// \param[in] dmrs_max_len       PUSCH DM-RS maximum number of OFDM symbols.
 /// \return The PUSCH antenna ports mapping row index.
-unsigned get_pusch_antenna_port_mapping_row_index(unsigned         nof_layers,
-                                                  bool             transform_precoder,
-                                                  dmrs_config_type dmrs_cfg_type,
-                                                  dmrs_max_length  dmrs_max_len);
+inline unsigned get_pusch_antenna_port_mapping_row_index(unsigned         nof_layers,
+                                                         bool             transform_precoder,
+                                                         dmrs_config_type dmrs_cfg_type,
+                                                         dmrs_max_length  dmrs_max_len)
+{
+#ifndef SRSRAN_HAS_ENTERPRISE
+  srsran_assert(nof_layers == 1, "The number of layers (i.e., {}) must be one.", nof_layers);
+  srsran_assert(dmrs_cfg_type == dmrs_config_type::type1, "Only DM-RS type 1 is supported.");
+  srsran_assert(dmrs_max_len == dmrs_max_length::len1, "Only DM-RS maximum length 1 is supported.");
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_get_pusch_antenna_port_mapping_row_index(transform_precoder ? 1 : 0);
+#else
+  if (transform_precoder) {
+    return 0;
+  }
+  return 2;
+#endif
+#else
+  return 0;
+#endif
+}
 
 /// \brief Returns the PUSCH precoding information mapping row index in TS 38.212, table 7.3.1.1.2-2/3/4/5.
 /// \param[in] nof_layers Number of layers.
 /// \param[in] max_rank   Maximum number of transmission layers.
 /// \param[in] tpmi       PUSCH TPMI.
 /// \return The PUSCH precoding information mapping row index.
-unsigned get_pusch_precoding_info_row_index(unsigned                                      nof_layers,
-                                            unsigned                                      max_rank,
-                                            srs_resource_configuration::one_two_four_enum nof_srs_ports,
-                                            unsigned                                      tpmi);
+inline unsigned get_pusch_precoding_info_row_index(unsigned                               nof_layers,
+                                                   unsigned                               max_rank,
+                                                   srs_resource_configuration::one_two_four_enum nof_srs_ports,
+                                                   unsigned                               tpmi)
+{
+#ifndef SRSRAN_HAS_ENTERPRISE
+  srsran_assert(nof_layers == 1, "The number of layers (i.e., {}) must be one.", nof_layers);
+  srsran_assert(max_rank == 1, "The maximum rank (i.e., {}) must be one.", max_rank);
+#ifdef SRSRAN_USE_ZIG_RAN
+  return srsran_ran_zig_get_pusch_precoding_info_row_index(tpmi);
+#else
+  return tpmi;
+#endif
+#else
+  return 0;
+#endif
+}
 
 } // namespace srsran

@@ -30,13 +30,27 @@
 #include <cstddef>
 #include <iterator>
 #include <type_traits>
+#include <cstring>
+#include "srsran/support/srsran_assert.h"
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+#include "srsran/zig/srsvec.h"
+#endif
 
 namespace srsran {
 namespace srsvec {
 
 namespace detail {
 
-void copy_bytes(void* dst, const void* src, std::size_t nof_bytes);
+inline void copy_bytes(void* dst, const void* src, std::size_t nof_bytes)
+{
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_copy_bytes(
+      reinterpret_cast<uint8_t*>(dst), reinterpret_cast<const uint8_t*>(src), nof_bytes);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec copy_bytes failed with status {}", status);
+#else
+  std::memcpy(dst, src, nof_bytes);
+#endif
+}
 
 } // namespace detail
 
