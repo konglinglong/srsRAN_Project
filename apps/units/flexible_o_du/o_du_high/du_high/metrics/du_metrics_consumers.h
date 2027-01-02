@@ -40,7 +40,21 @@ class du_metrics_consumer_stdout : public app_services::metrics_consumer
 {
 public:
   // See interface for documentation.
-  void handle_metric(const app_services::metrics_set& metric) override;
+  void handle_metric(const app_services::metrics_set& metric) override
+  {
+    const srs_du::du_metrics_report& report = static_cast<const du_metrics_impl&>(metric).get_report();
+#ifdef SRSRAN_USE_ZIG_APPS
+    if (srsran_apps_zig_p5_bool_identity(static_cast<double>((!print_metrics.load(std::memory_order_relaxed)) ? 1 : 0)) != 0) {
+#else
+    if (!print_metrics.load(std::memory_order_relaxed)) {
+#endif
+      return;
+    }
+    if (!report.mac) {
+      return;
+    }
+    sched_consumer.handle_metric(report.mac->sched);
+  }
 
   /// This can be called from another execution context to turn on the actual plotting.
   void enable() { print_metrics.store(true, std::memory_order_relaxed); }
