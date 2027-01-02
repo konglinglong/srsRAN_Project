@@ -13,8 +13,8 @@
 ## Schema Codec 最终形态
 
 - 生成器 `scripts/gen_asn1_schema_codec.py` 支持 CHOICE（extensible ENUMERATED）、SEQUENCE（INTEGER/OPTIONAL/`has_ext`/fixed_octstring/fixed_bitstring/presence_guard/嵌套 schema），由 `zig/schema/asn1_schema_pilot.json` 同时生成 `zig/proto/asn1_schema_pilot_generated.zig` 与 `include/srsran/asn1/generated_schema_adapters.h`，`--check/--cpp-check` 逐字节可复现。
-- 当前 18 个 schema C ABI 导出（6 个桥接 schema：NGAP Cause 手写 + E1AP/F1AP Cause、F1AP PosSRSInfo、F1AP NR-CGI、E1AP DRB-Failed-Item；其余为生成器自检 schema）；6 个生产 link-wrap bridge 统一经生成式 C++ flat adapter 调用，并按共享规则模块 `scripts/m16_schema_bridge_rules.py` 审计。
-- P8D ABI 最终值：**1180 exports / 1179 header decls**（missing 0/0）；canonical wrap **90**；direct manifest **65 combos / 1074 sources / 192 archives**；48 个 `lib/asn1` 白名单生成文件保持不变。
+- 当前 20 个 schema C ABI 导出（6 个桥接 schema：NGAP Cause 手写 + E1AP/F1AP Cause、F1AP PosSRSInfo、F1AP NR-CGI、E1AP DRB-Failed-Item；其余为生成器自检 schema）；6 个生产 link-wrap bridge 统一经生成式 C++ flat adapter 调用，并按共享规则模块 `scripts/m16_schema_bridge_rules.py` 审计。
+- P8D ABI 最终值：**1182 exports / 1181 header decls**（missing 0/0）；canonical wrap **90**；direct manifest **65 combos / 1074 sources / 192 archives**；48 个 `lib/asn1` 白名单生成文件保持不变。
 
 ## 历史与阶段审计复核
 

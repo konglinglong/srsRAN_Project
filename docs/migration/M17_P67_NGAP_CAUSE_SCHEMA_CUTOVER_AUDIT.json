@@ -34,8 +34,8 @@
       "sha256": "5f5ddd01c7597cd0f77039e1d8c5a695cb6705637c811d3310778a2885a8847e"
     },
     "lib/asn1/CMakeLists.txt": {
-      "lines": 96,
-      "sha256": "37b767000833b173204fe20deea7c91663342ce568beee136879799ec65c9f4e"
+      "lines": 98,
+      "sha256": "4ae50e414c0ad7b779fbd2ab4eea9c537746964155c5c381844deb60d3e12a35"
     },
     "tests/unittests/ngap/CMakeLists.txt": {
       "lines": 53,
@@ -46,16 +46,16 @@
       "sha256": "221d12156cf862ca989a0dc94e4c75c47da9b1001df0e9046abe7bdf480d2e9f"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1332,
-      "sha256": "a1747433fc51b38a734f2985de3efca6016bf98a810cc012e7ba0a9fb0fa905f"
+      "lines": 1333,
+      "sha256": "16d80cb330245008fd8b54b8a19f4591828180445952b470b86db2f52e6f0fd6"
     },
     "zig/asn1/asn1_codec_bridge.cpp": {
       "lines": 1440,
       "sha256": "d5aa4d9b0d0c71516a495b57404bf22e4461c2dd635a6dec82e11afb00050db8"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
-      "lines": 90,
-      "sha256": "be740c345f83f944e435e54ebff9b10a96074c3c29335b2cd058d2f6baa4af81"
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
     },
     "zig/asn1/ngap_cause_schema_bridge.cpp": {
       "lines": 185,
@@ -89,5 +89,5 @@
   "schema_version": 1,
   "scope": "M17 P67 NGAP Cause schema codec production link-wrap integration with offset-safe bit copies and choice-Extensions fallback",
   "status": "completed",
-  "symbol_count": 90
+  "symbol_count": 92
 }

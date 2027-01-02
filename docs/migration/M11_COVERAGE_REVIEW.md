@@ -132,7 +132,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 | P8a | 最终边界与白名单冻结审计 | **已完成 `66b7b91`**：`M11_P8A_FINAL_WHITELIST.json` total=1143/migrated=1095/whitelist=48/unbranched=0/missing_calls=0 | M11 收口 |
 | P8b | 最终收口验证 | **已完成 `5c277b5`**：`M11_P8B_CLOSURE.json` status=completed，12/12 checks | M11 收口 |
 | P8c | 第三方/生成代码边界审计 | **已完成 `5d34f4d`**：`M11_P8C_THIRD_PARTY_AUDIT.json` status=completed，5/5 checks | M11 收口 |
-| P8d | C ABI 导出/头文件一致性审计 | **已完成 `500170c`**：1180 Zig exports / 1179 header decls，5/5 checks，missing=0/0 | M11 收口 |
+| P8d | C ABI 导出/头文件一致性审计 | **已完成 `500170c`**：1182 Zig exports / 1181 header decls，5/5 checks，missing=0/0 | M11 收口 |
 
 ### 4.3 批次验收建议
 - 批次定义：同一目录或同一公开接口组（建议 5–20 个相关文件/逻辑单元），统一 C ABI facade 与综合测试；
@@ -241,7 +241,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 
 ### 4.19 P8d C ABI 导出/头文件一致性审计（`500170c`）
 
-- `scripts/m11_p8d_abi_audit.py --verify` 通过（5/5 checks）：1180 Zig C ABI exports、1179 C header declarations、missing_in_zig=0、missing_in_header=0、仅 `main` 无 header 声明；`docs/migration/M11_P8D_ABI_AUDIT.json` status=completed。
+- `scripts/m11_p8d_abi_audit.py --verify` 通过（5/5 checks）：1182 Zig C ABI exports、1181 C header declarations、missing_in_zig=0、missing_in_header=0、仅 `main` 无 header 声明；`docs/migration/M11_P8D_ABI_AUDIT.json` status=completed。
 
 ### 4.20 M12 P9a OFH BFP 真实算法迁移（`37fd911`）
 
@@ -546,3 +546,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.94 M17 P80 变长 OCTET/BIT STRING 与 SEQUENCE OF 生成支持（`024f9aa`）
 
 - 变长 OCTET/BIT STRING + SEQUENCE OF 生成支持、自检 schema、Zig/C++ 差分与历史审计动态兼容（1180/1179 ABI、349/349 Zig）；`M17_P80_VARIABLE_LENGTH_SEQOF_AUDIT.json` 12 checks。
+
+### 4.95 M17 P81 真实 IE 生产试点：F1AP SuccessfulHOReportInformation-Item（`21f2729`）
+
+- 真实 F1AP IE 生产 schema wrap + extension-container fallback 差分；manifest 1075 sources/92 wrap/1182 ABI；`M17_P81_EXTENSION_FALLBACK_IE_PILOT_AUDIT.json` 14 checks。

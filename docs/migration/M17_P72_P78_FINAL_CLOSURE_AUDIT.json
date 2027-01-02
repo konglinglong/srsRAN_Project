@@ -2,7 +2,7 @@
   "audit_date": "2027-01-02",
   "b210_long_stability_executed": false,
   "b210_policy": "Per user directive, P72-P78 do not run dual B210 long-stability tests; only scripts/test_b210_tooling.sh tooling selftest is executed and P61 180s/rf=0 evidence is preserved.",
-  "canonical_wrap_symbols": 90,
+  "canonical_wrap_symbols": 92,
   "checks": {
     "all_historical_and_schema_pilot_audits_verify_pass": true,
     "audit_document_present": true,
@@ -56,6 +56,8 @@
       "srsran_proto_zig_asn1_schema_f1ap_nr_cgi_unpack",
       "srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack",
       "srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_unpack",
+      "srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_pack",
+      "srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_unpack",
       "srsran_proto_zig_asn1_schema_ngap_cause_pack",
       "srsran_proto_zig_asn1_schema_ngap_cause_unpack",
       "srsran_proto_zig_asn1_schema_selftest_seqof_pack",
@@ -66,12 +68,12 @@
       "srsran_proto_zig_asn1_schema_selftest_var_octs_unpack"
     ],
     "verify_outputs": {
-      "P71": "P71 final closure audit verify: OK checks=11 passed=11 symbols=90",
+      "P71": "P71 final closure audit verify: OK checks=11 passed=11 symbols=92",
       "P72": "P72 schema generator types audit verify: OK checks=8 passed=8",
-      "P73": "P73 non-Cause schema pilot audit verify: OK checks=12 passed=12 symbols=90",
-      "P74": "P74 fixed octet/bitstring pilot audit verify: OK checks=12 passed=12 symbols=90",
-      "P75": "P75 nested schema coverage audit verify: OK checks=13 passed=13 symbols=90",
-      "P76": "P76 generated C++ adapter audit verify: OK checks=14 passed=14 symbols=90",
+      "P73": "P73 non-Cause schema pilot audit verify: OK checks=12 passed=12 symbols=92",
+      "P74": "P74 fixed octet/bitstring pilot audit verify: OK checks=12 passed=12 symbols=92",
+      "P75": "P75 nested schema coverage audit verify: OK checks=13 passed=13 symbols=92",
+      "P76": "P76 generated C++ adapter audit verify: OK checks=14 passed=14 symbols=92",
       "P77": "P77 schema codec perf/ABI audit verify: OK checks=11 passed=11 schemas=6"
     },
     "zig_build_test": "196/196",
@@ -81,39 +83,39 @@
   "files": {
     "docs/migration/M17_P72_SCHEMA_GENERATOR_TYPES_AUDIT.json": {
       "lines": 50,
-      "sha256": "4d74d65d477cc0077c359bb35a1dd887ae4676fd519365fdee5c7ae2fe54f975"
+      "sha256": "1c0183e80c4d879626eb81bc8608ad2882ded587451411577ed8870769b08427"
     },
     "docs/migration/M17_P73_NON_CAUSE_SCHEMA_PILOT_AUDIT.json": {
       "lines": 103,
-      "sha256": "2992df1cbd07a66181044e406adcb0fdf10941714a765175ea886a332bd9ab00"
+      "sha256": "331847a9966ee19880b706c585cfc2ee0915ccf21e09fee71f3bfe9386695593"
     },
     "docs/migration/M17_P74_FIXED_OCTET_BITSTRING_PILOT_AUDIT.json": {
       "lines": 105,
-      "sha256": "8ab33c7174940798676d937bfefc31e7b31baeafc40456cf15f63726b27c51db"
+      "sha256": "57f7d0bbc5f05840291d923c6a634e640e7d93b3cfdce695e2c25f82aa569af6"
     },
     "docs/migration/M17_P75_NESTED_SCHEMA_COVERAGE_AUDIT.json": {
       "lines": 111,
-      "sha256": "33a7ba4432ea26e4206683175f9ef4cb5cd5b0778eeef26eaba6cd8f71909032"
+      "sha256": "a1c814b25ec83e8c636abfba6e9157088b654f7ab80d406ec7872baa942b23d6"
     },
     "docs/migration/M17_P76_GENERATED_CPP_ADAPTER_AUDIT.json": {
       "lines": 130,
-      "sha256": "40957a6c9874d47b9e13488efc75a7595f93866eb5369f183da262cbc8d81429"
+      "sha256": "69618f4a8e43cafeaf0069508eb3556567a964babd2fe175f324966ebe5c9e7f"
     },
     "docs/migration/M17_P77_SCHEMA_CODEC_PERF_ABI_AUDIT.json": {
-      "lines": 233,
-      "sha256": "c13bf6bc5b91dc16f1f96e707ebdc2f9c8d5d6fe97a8bbcfcde2c14765529830"
+      "lines": 235,
+      "sha256": "108567ba62e80450fc5728d7fa6ac997c5a039dc3b10b5f60aeeec7935fd8a34"
     },
     "docs/migration/M18_SCHEMA_CODEC_COVERAGE.md": {
       "lines": 14,
-      "sha256": "26a05a78bf0372597cbcb75f72ed7e76295bde273cf15c0962f375ea9745b6e3"
+      "sha256": "45485ebcf059d4b38b6fc22ca69986bd14b1161a13892e29c618a0a2b1e95daa"
     },
     "include/srsran/asn1/generated_schema_adapters.h": {
-      "lines": 106,
-      "sha256": "14333d3d31d4286235305f311e49aa0d99f2c819ec44c5d4a8d3db420cd183b3"
+      "lines": 116,
+      "sha256": "362a63fb14ed5ea169e951a85181699ee9b279e939f003627d6dc84ef374eec9"
     },
     "include/srsran/zig/proto.h": {
-      "lines": 1012,
-      "sha256": "253b723c8f566c033215aee4e27ad5f0d37dec91d50015aea619dbbc456e15ec"
+      "lines": 1014,
+      "sha256": "152cc13fa84e331be6bf6917848da5ed7d94ef3a16756709108c1128f9e2adc0"
     },
     "scripts/gen_asn1_schema_codec.py": {
       "lines": 983,
@@ -136,24 +138,24 @@
       "sha256": "5dc6be0f174052e4246c765dd9107d47eff51a6fc769ecef77cb633586370fc7"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1332,
-      "sha256": "a1747433fc51b38a734f2985de3efca6016bf98a810cc012e7ba0a9fb0fa905f"
+      "lines": 1333,
+      "sha256": "16d80cb330245008fd8b54b8a19f4591828180445952b470b86db2f52e6f0fd6"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
-      "lines": 90,
-      "sha256": "be740c345f83f944e435e54ebff9b10a96074c3c29335b2cd058d2f6baa4af81"
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
     },
     "zig/proto/asn1_schema_pilot_generated.zig": {
-      "lines": 699,
-      "sha256": "706cc55bae8c0bd2842a89fe2967e6ae97915a3c3a716bdf99878f7bdcf84a28"
+      "lines": 759,
+      "sha256": "2e8e0eb14208bca3229a7ce0249beda99ef40902cc563a590432b0f6577e5d7f"
     },
     "zig/proto/root.zig": {
-      "lines": 2799,
-      "sha256": "57189352397d431121d5103177d6ae03c4f07628249c6a2bece19728d261d254"
+      "lines": 2801,
+      "sha256": "c3822a796f56e8d66d3b8412f5f2cdc976539bb351166faa4004853ac2a9bd18"
     },
     "zig/schema/asn1_schema_pilot.json": {
-      "lines": 192,
-      "sha256": "9b8cd062d5083e445b75ad14be4b175f9a84afdd8dfc634ae3e588d13742ee16"
+      "lines": 209,
+      "sha256": "7f81635f6fd9bb9e417dfad113371494a6f667675fd79d5c0c2b3b582eeca347"
     }
   },
   "historical_audit_count": 44,
@@ -170,11 +172,11 @@
     "expected_runtime_export_without_header": [
       "main"
     ],
-    "header_declared_functions": 1179,
+    "header_declared_functions": 1181,
     "headers": 14,
     "missing_in_header": 0,
     "missing_in_zig": 0,
-    "zig_pub_export_functions": 1180
+    "zig_pub_export_functions": 1182
   },
   "phase": "P78",
   "schema_c_abi_exports": [
@@ -188,6 +190,8 @@
     "srsran_proto_zig_asn1_schema_f1ap_nr_cgi_unpack",
     "srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack",
     "srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_unpack",
+    "srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_pack",
+    "srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_unpack",
     "srsran_proto_zig_asn1_schema_ngap_cause_pack",
     "srsran_proto_zig_asn1_schema_ngap_cause_unpack",
     "srsran_proto_zig_asn1_schema_selftest_seqof_pack",
@@ -238,5 +242,5 @@
     }
   },
   "status": "completed",
-  "symbol_count": 90
+  "symbol_count": 92
 }

@@ -1,0 +1,120 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "canonical_wrap_symbols_include_new_ie_total_92": true,
+    "cpp_differential_and_extension_fallback_tests_present": true,
+    "generated_exports_and_cpp_adapter_present": true,
+    "generator_and_manifest_deterministic_checks_pass": true,
+    "historical_audits_verify_pass": true,
+    "p64_p76_p77_p78_p79_p80_audits_completed": true,
+    "p81_gate_evidence_complete": true,
+    "p8d_abi_synced_with_new_ie_exports": true,
+    "production_bridge_uses_generated_adapter_and_extension_fallback": true,
+    "root_and_proto_header_reexport_ie": true,
+    "schema_defined_and_generator_supports_real_ie": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true,
+    "zig_selftest_present": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "f7b8497bfce298cd5c7c1e27e50074b1db01795116724284462bd62a717ce644",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "350/350",
+    "zmq": "three-way ping 0% loss; TCP 25.4 Mbps; crc=OK 8210 / KO 0"
+  },
+  "files": {
+    "include/srsran/asn1/f1ap/f1ap_successful_ho_report_info_item_schema_bridge.h": {
+      "lines": 13,
+      "sha256": "6d5f4a1a0769f7c9580eeb242d2dce639d6c9107f53ccd7fe0ac26302c942bfa"
+    },
+    "include/srsran/asn1/generated_schema_adapters.h": {
+      "lines": 116,
+      "sha256": "362a63fb14ed5ea169e951a85181699ee9b279e939f003627d6dc84ef374eec9"
+    },
+    "include/srsran/zig/proto.h": {
+      "lines": 1014,
+      "sha256": "152cc13fa84e331be6bf6917848da5ed7d94ef3a16756709108c1128f9e2adc0"
+    },
+    "lib/asn1/CMakeLists.txt": {
+      "lines": 98,
+      "sha256": "4ae50e414c0ad7b779fbd2ab4eea9c537746964155c5c381844deb60d3e12a35"
+    },
+    "scripts/gen_asn1_schema_codec.py": {
+      "lines": 983,
+      "sha256": "b72eb6d114b00dbcd520694616812fe2856b66a435087bba1b6abb8399179733"
+    },
+    "scripts/m16_schema_bridge_rules.py": {
+      "lines": 46,
+      "sha256": "1d868ca8e7664645e9e95c7ee06c08574632258584a50dc18b2edf7e3039a6f7"
+    },
+    "tests/unittests/asn1/asn1_f1ap_test.cpp": {
+      "lines": 666,
+      "sha256": "225392a6f892a0dfeb95c23e3dbfc7e9d64be7f0346ed75727b4020f0a2ceec3"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1333,
+      "sha256": "16d80cb330245008fd8b54b8a19f4591828180445952b470b86db2f52e6f0fd6"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    },
+    "zig/asn1/f1ap_successful_ho_report_info_item_schema_bridge.cpp": {
+      "lines": 143,
+      "sha256": "c5192e1bd0d76edfde95f45f3376dfc0bd5d9dd7a15f2054bf7d59fbedf35715"
+    },
+    "zig/proto/asn1_schema_pilot_generated.zig": {
+      "lines": 759,
+      "sha256": "2e8e0eb14208bca3229a7ce0249beda99ef40902cc563a590432b0f6577e5d7f"
+    },
+    "zig/proto/root.zig": {
+      "lines": 2801,
+      "sha256": "c3822a796f56e8d66d3b8412f5f2cdc976539bb351166faa4004853ac2a9bd18"
+    },
+    "zig/schema/asn1_schema_pilot.json": {
+      "lines": 209,
+      "sha256": "7f81635f6fd9bb9e417dfad113371494a6f667675fd79d5c0c2b3b582eeca347"
+    },
+    "zig/tests/proto_tests.zig": {
+      "lines": 1532,
+      "sha256": "8595199d2bc5604de2de7b72e7a10c6636ff8f7cde261f4ad3bc30b32dc1fd37"
+    }
+  },
+  "historical_verify": {
+    "scripts/m17_p64_manifest_generation_audit.py": true,
+    "scripts/m17_p76_generated_cpp_adapter_audit.py": true,
+    "scripts/m17_p77_schema_codec_perf_abi_audit.py": true,
+    "scripts/m17_p78_final_closure_audit.py": true,
+    "scripts/m17_p79_chunked_bit_io_perf_audit.py": true,
+    "scripts/m17_p80_variable_length_seqof_audit.py": true
+  },
+  "manifest_line": "# generated direct-build manifest: 65 combos, 1075 target-sources, 192 archives (P64 auto bridge=1, scoped-sources=30)",
+  "new_exports": [
+    "srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_pack",
+    "srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_unpack"
+  ],
+  "new_symbols": [
+    "_ZNK4asn14f1ap32successful_ho_report_info_item_s4packERNS_7bit_refE",
+    "_ZN4asn14f1ap32successful_ho_report_info_item_s6unpackERNS_8cbit_refE"
+  ],
+  "phase": "P81",
+  "schema_pilot": {
+    "fields": [
+      "presence_guard ie_exts_present",
+      "unbounded aligned OCTET STRING"
+    ],
+    "name": "f1ap_successful_ho_report_info_item",
+    "production_path": "f1ap_asn1 linker --wrap successful_ho_report_info_item_s::pack/unpack",
+    "protocol": "F1AP"
+  },
+  "schema_version": 1,
+  "scope": "M17 P81 real F1AP SuccessfulHOReportInformation-Item schema codec production wrap with extension-container fallback",
+  "status": "completed"
+}

@@ -40,8 +40,8 @@
       "sha256": "8ea25d0ab8cae46f577f55055fb73b24c5f91c1d6e4fb6487a29c4e11e039e99"
     },
     "lib/asn1/CMakeLists.txt": {
-      "lines": 96,
-      "sha256": "37b767000833b173204fe20deea7c91663342ce568beee136879799ec65c9f4e"
+      "lines": 98,
+      "sha256": "4ae50e414c0ad7b779fbd2ab4eea9c537746964155c5c381844deb60d3e12a35"
     },
     "lib/e2/CMakeLists.txt": {
       "lines": 64,

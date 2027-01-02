@@ -32,8 +32,8 @@
       "sha256": "d5aa4d9b0d0c71516a495b57404bf22e4461c2dd635a6dec82e11afb00050db8"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
-      "lines": 90,
-      "sha256": "be740c345f83f944e435e54ebff9b10a96074c3c29335b2cd058d2f6baa4af81"
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
     }
   },
   "new_symbols": [
@@ -66,5 +66,5 @@
   "schema_version": 1,
   "scope": "M17 P62 unconstrained whole-number and integer Zig bridge wrappers and conformance",
   "status": "completed",
-  "symbol_count": 90
+  "symbol_count": 92
 }

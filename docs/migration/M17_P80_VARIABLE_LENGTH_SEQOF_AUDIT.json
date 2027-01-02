@@ -29,12 +29,12 @@
   },
   "files": {
     "include/srsran/asn1/generated_schema_adapters.h": {
-      "lines": 106,
-      "sha256": "14333d3d31d4286235305f311e49aa0d99f2c819ec44c5d4a8d3db420cd183b3"
+      "lines": 116,
+      "sha256": "362a63fb14ed5ea169e951a85181699ee9b279e939f003627d6dc84ef374eec9"
     },
     "include/srsran/zig/proto.h": {
-      "lines": 1012,
-      "sha256": "253b723c8f566c033215aee4e27ad5f0d37dec91d50015aea619dbbc456e15ec"
+      "lines": 1014,
+      "sha256": "152cc13fa84e331be6bf6917848da5ed7d94ef3a16756709108c1128f9e2adc0"
     },
     "scripts/gen_asn1_schema_codec.py": {
       "lines": 983,
@@ -49,28 +49,28 @@
       "sha256": "b46ad119f6e1900a8dc5749d041569f2e8da8bda8566de620067e1c4deaf339b"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1332,
-      "sha256": "a1747433fc51b38a734f2985de3efca6016bf98a810cc012e7ba0a9fb0fa905f"
+      "lines": 1333,
+      "sha256": "16d80cb330245008fd8b54b8a19f4591828180445952b470b86db2f52e6f0fd6"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
-      "lines": 90,
-      "sha256": "be740c345f83f944e435e54ebff9b10a96074c3c29335b2cd058d2f6baa4af81"
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
     },
     "zig/proto/asn1_schema_pilot_generated.zig": {
-      "lines": 699,
-      "sha256": "706cc55bae8c0bd2842a89fe2967e6ae97915a3c3a716bdf99878f7bdcf84a28"
+      "lines": 759,
+      "sha256": "2e8e0eb14208bca3229a7ce0249beda99ef40902cc563a590432b0f6577e5d7f"
     },
     "zig/proto/root.zig": {
-      "lines": 2799,
-      "sha256": "57189352397d431121d5103177d6ae03c4f07628249c6a2bece19728d261d254"
+      "lines": 2801,
+      "sha256": "c3822a796f56e8d66d3b8412f5f2cdc976539bb351166faa4004853ac2a9bd18"
     },
     "zig/schema/asn1_schema_pilot.json": {
-      "lines": 192,
-      "sha256": "9b8cd062d5083e445b75ad14be4b175f9a84afdd8dfc634ae3e588d13742ee16"
+      "lines": 209,
+      "sha256": "7f81635f6fd9bb9e417dfad113371494a6f667675fd79d5c0c2b3b582eeca347"
     },
     "zig/tests/proto_tests.zig": {
-      "lines": 1515,
-      "sha256": "f38f63fb31003d036e319c7d016927410c55173f450c4a26ba52ad90cf7aae05"
+      "lines": 1532,
+      "sha256": "8595199d2bc5604de2de7b72e7a10c6636ff8f7cde261f4ad3bc30b32dc1fd37"
     }
   },
   "historical_verify": {
@@ -80,7 +80,7 @@
     "scripts/m17_p79_chunked_bit_io_perf_audit.py": true
   },
   "phase": "P80",
-  "schema_export_count": 16,
+  "schema_export_count": 18,
   "schema_version": 1,
   "scope": "M17 P80 generator support for variable-length OCTET/BIT STRING and SEQUENCE OF with Zig and C++ differential tests",
   "selftest_exports": [

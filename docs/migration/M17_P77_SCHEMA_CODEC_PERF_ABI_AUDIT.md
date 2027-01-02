@@ -10,12 +10,12 @@
 
 | schema | cpp_pack ns | zig_pack ns | pack ratio | cpp_unpack ns | zig_unpack ns | unpack ratio | adapter pack ops/s | adapter unpack ops/s |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `ngap_cause` | 40.115 | 38.746 | 0.97x | 28.676 | 30.179 | 1.05x | 195,350,654 | 188,217,580 |
-| `e1ap_cause` | 41.698 | 44.282 | 1.06x | 29.099 | 33.710 | 1.16x | 141,442,716 | 119,118,523 |
-| `f1ap_cause` | 35.647 | 34.643 | 0.97x | 27.026 | 28.669 | 1.06x | 282,725,474 | 246,791,708 |
-| `f1ap_pos_srs_info` | 31.002 | 34.229 | 1.10x | 15.196 | 24.281 | 1.60x | 166,361,670 | 586,166,471 |
-| `f1ap_nr_cgi` | 76.780 | 94.530 | 1.23x | 64.759 | 101.749 | 1.57x | 111,495,150 | 55,657,594 |
-| `e1ap_drb_failed_item_ng_ran` | 77.318 | 51.261 | 0.66x | 57.746 | 45.974 | 0.80x | 73,599,764 | 78,027,466 |
+| `ngap_cause` | 51.289 | 51.374 | 1.00x | 39.515 | 40.360 | 1.02x | 147,972,773 | 135,372,952 |
+| `e1ap_cause` | 53.295 | 63.071 | 1.18x | 39.184 | 44.597 | 1.14x | 102,322,726 | 85,418,980 |
+| `f1ap_cause` | 50.065 | 50.579 | 1.01x | 38.178 | 38.518 | 1.01x | 204,164,965 | 178,507,676 |
+| `f1ap_pos_srs_info` | 41.126 | 44.831 | 1.09x | 20.822 | 32.310 | 1.55x | 121,138,704 | 423,549,344 |
+| `f1ap_nr_cgi` | 99.159 | 109.908 | 1.11x | 77.108 | 112.369 | 1.46x | 81,063,554 | 40,358,382 |
+| `e1ap_drb_failed_item_ng_ran` | 84.776 | 69.451 | 0.82x | 71.419 | 60.904 | 0.85x | 54,430,655 | 58,210,606 |
 
 ### 结果分析
 
@@ -26,8 +26,8 @@
 ## ABI 增长评估
 
 - P71 基线：**1168 exports / 1167 header decls / 84 wrap**。
-- 当前：**1180 exports / 1179 header decls / 90 wrap**；相对 P71 增量 **+12 exports / +12 header decls / +6 wrap**（来自 P73–P75 新增 3 个 schema 各 1 对 C ABI 导出与 1 对 link-wrap）。
-- schema C ABI 导出总数：**18**（9 个 schema × pack/unpack）；P76 生成式 C++ flat adapter 头文件 **106 行 / 5014 字节**，新增 C ABI 导出 **0**、wrap **0**、编译源 **0**（header-only inline）。
+- 当前：**1182 exports / 1181 header decls / 92 wrap**；相对 P71 增量 **+14 exports / +14 header decls / +8 wrap**（来自 P73–P75 新增 3 个 schema 各 1 对 C ABI 导出与 1 对 link-wrap）。
+- schema C ABI 导出总数：**20**（10 个 schema × pack/unpack）；P76 生成式 C++ flat adapter 头文件 **116 行 / 5589 字节**，新增 C ABI 导出 **0**、wrap **0**、编译源 **0**（header-only inline）。
 - 代码体积成本集中在每个 schema 的 2 个 Zig C ABI 导出 + 2 个 wrap bridge 符号（固定 90 wrap 中 12 个 schema 相关）；生成 adapter 不改变 ABI surface，后续扩展 PDU 前应先批量生成并由 wrapper 直接调用 flat adapter 以摊薄 bridge 维护成本。
 
 - **P77 门禁**：Zig **346/346**、`zig build test` **196/196**、M11 **307/307**、fallback **153/153**、ASN.1 oracle Zig ON **100% tests passed, 0 tests failed out of 64**、fallback **100% tests passed, 0 tests failed out of 43**、32/32 配置矩阵、aarch64/native rc 0、ZeroMQ TCP **45.2 Mbps** / crc=OK 11148 KO 0、直接 gNB `05925ece56b1a2098833f67d472500669e35737aa7ab46c3d1459947d77ac3ec`；证据 `results_zmq/m11_p77/`。

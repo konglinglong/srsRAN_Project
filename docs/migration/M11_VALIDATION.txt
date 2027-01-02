@@ -1663,7 +1663,7 @@ Zig test declarations: 213 tests
    docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json status=completed; external_components=8; generated_asn1_cpp=48; manifest_asn1=43
 
 92. Slice 500170c (M11 P8d C ABI export/header consistency audit)
-   scripts/m11_p8d_abi_audit.py --verify: P8d ABI audit verify OK checks=5 passed=5 exports=1180 headers=1179
+   scripts/m11_p8d_abi_audit.py --verify: P8d ABI audit verify OK checks=5 passed=5 exports=1182 headers=1181
    docs/migration/M11_P8D_ABI_AUDIT.json status=completed; missing_in_zig=0; missing_in_header=0; only main no header
 
 87. P6 final gate (final code 0e5a437)
@@ -2281,3 +2281,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 dd16490bd2ad59246dabf93ae775473fe26ea91c52d4f38e9a1bded4c4d9b15c
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 45.5 Mbps; crc=OK 11142 crc=KO 0
+
+168. Slice 21f2729 (M17 P81 真实 IE 生产试点：F1AP SuccessfulHOReportInformation-Item)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 350/350; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p81_extension_fallback_ie_pilot_audit.py --verify: OK checks=14
+   Direct gnb: 1060 objects/192 archives; sha256 f7b8497bfce298cd5c7c1e27e50074b1db01795116724284462bd62a717ce644
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 25.4 Mbps; crc=OK 8210 crc=KO 0

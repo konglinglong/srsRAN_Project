@@ -41,7 +41,7 @@
   "files": {
     "docs/migration/M15_CLOSURE_AUDIT.json": {
       "lines": 129,
-      "sha256": "762542454bf719135f5482c86910ba8d67fd4b1b43f6895ca214077ac10fa4de"
+      "sha256": "e8bc577e78ad2c454e15ee3068484743d34a635a652653fa5bd04c1e6e0a398a"
     },
     "docs/migration/M16_CLOSURE_AUDIT.json": {
       "lines": 89,
@@ -53,15 +53,15 @@
     },
     "docs/migration/M16_P47_ASN1_CODEC_CONFORMANCE_AUDIT.json": {
       "lines": 85,
-      "sha256": "d03e3809f259c645ba3a427907d9a92f238cb59e840c6f917150612a0ee12f0b"
+      "sha256": "28d21e072fe3f8b5d7acb20472fb4575c8714fd89511d6db30abaa03f2eb3a9c"
     },
     "docs/migration/M16_P48_E2AP_E2SM_CODEC_AUDIT.json": {
       "lines": 102,
-      "sha256": "9dce89368a2de34e23e822f7bcfbf7e0173cebbf76169019b4aca7f524105242"
+      "sha256": "4ee8e5639caa9b3e7789b6c01e4cbffe0ff16c29e2a41cfb59552fd11a752553"
     },
     "docs/migration/M16_P49_F1AP_CODEC_AUDIT.json": {
       "lines": 86,
-      "sha256": "b8c6c00a1d6d7f588c4c3b2e90e5dbdd86235fb7e1ca643cdc010f0738173c7e"
+      "sha256": "9566e1df32e1f2badb6fd77681be5f120ed33600afd765898ad3dae5ca15771c"
     },
     "docs/migration/M16_P50_NGAP_CODEC_AUDIT.json": {
       "lines": 72,
@@ -77,7 +77,7 @@
     },
     "docs/migration/M16_P53_ASN1_FUTURE_REPLACEMENT_CLOSURE_AUDIT.json": {
       "lines": 194,
-      "sha256": "6920b82e5fbb33091e973d9334bb8feb1af19f6174efc594fdde2bffbecf2691"
+      "sha256": "62794cfc1b7bad656dfa8fce5dbc54b280722a0da4af3ac1e70e7fc11f319622"
     },
     "docs/migration/M17_P55_DIRECT_GNB_CODEC_BRIDGE_AUDIT.json": {
       "lines": 104,
@@ -85,23 +85,23 @@
     },
     "docs/migration/M17_P56_PER_PRIMITIVE_BRIDGE_AUDIT.json": {
       "lines": 92,
-      "sha256": "61668c3c4849583616c1cd411a0a31c82935c534a7be4a98c8a3931c82351a44"
+      "sha256": "2f304f3a78f3d7b9b05c3126c8ec03fa5721b8138146499c8437f9e9eee2e6aa"
     },
     "docs/migration/M17_P57_WRAP_CONFIG_SINGLE_SOURCE_AUDIT.json": {
-      "lines": 137,
-      "sha256": "ad041195d5e95e9ad58eb72f2322404d56920e88e92f4ca0d82ac3d7b8d9598b"
+      "lines": 139,
+      "sha256": "edd7213735096a7da0d7c2914772ceab558de5a5b460549968ee2c6d7cfa458f"
     },
     "docs/migration/M17_P58_BITSTRING_BRIDGE_AUDIT.json": {
       "lines": 49,
-      "sha256": "f4c50908cab26021ae5edb502dc4a19c73da5771302a3b37415d5e4ddc499e8a"
+      "sha256": "4265d934661e2c6c4a53aae07e411eca26f7ca9113837a41449d255c607917e9"
     },
     "docs/migration/M17_P59_STRING_BRIDGE_AUDIT.json": {
       "lines": 48,
-      "sha256": "7de9e048361c9b0419fa1d605fabe762631d4313b9a830c83908d285099cad50"
+      "sha256": "a615befa899101ad372363a182ad5503bb3fb221012735ca904ec8b2ec587ffb"
     },
     "docs/migration/M17_P60_REAL_BRIDGE_AUDIT.json": {
       "lines": 48,
-      "sha256": "68d77eb55918a15c93d187862ba827d076b40f5c73b59ccf9f2afc64ae7f9211"
+      "sha256": "5323ff0bca62879a82fe638627bf3ad764c2a24718d409d0e3b02e9949671a33"
     }
   },
   "full_repo_manual_migration_closed": true,
