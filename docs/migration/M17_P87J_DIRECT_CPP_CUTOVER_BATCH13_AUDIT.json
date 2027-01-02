@@ -18,8 +18,8 @@
       "lib/ru/sdr/ru_lower_phy_downlink_handler_impl.cpp",
       "lib/ofh/timing/ofh_timing_manager_impl.cpp"
     ],
-    "target_sources": 997,
-    "unique_direct_cpp_objects": 990
+    "target_sources": 990,
+    "unique_direct_cpp_objects": 983
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -44,16 +44,16 @@
       "sha256": "38173b92c0f85c0b7749c7a7261bd2a3f331d90106fbf1c7d86afe10cba05346"
     },
     "lib/ru/sdr/CMakeLists.txt": {
-      "lines": 32,
-      "sha256": "719e016ba4a7ee7e6d49be3dc1d97d75c389a2b6fa3f20152c3e692ae865bcd8"
+      "lines": 31,
+      "sha256": "6bf35773b4b60372476f3fee9ddfc97ac2cd77be2b9cfbada38d5edb95c85ab2"
     },
     "lib/ru/sdr/ru_lower_phy_downlink_handler_impl.h": {
       "lines": 55,
       "sha256": "b3abd0542f280e636087a60ffcea286003dd97ceb405ad7a22353d766c0302d0"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1251,
-      "sha256": "59d45d1ad0a7c6dcb6d1a7262c9e9da349ea9734df81b27fe92b671d1e78d275"
+      "lines": 1244,
+      "sha256": "5a73ebcce39a7088909476e80c3b222df1dff66fa6078d755d4d69658c2cfc6e"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

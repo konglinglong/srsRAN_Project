@@ -1,0 +1,104 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_7_to_983": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87r_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "ru_fapi_phy_helpers_inline_in_headers": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 188,
+    "combos": 65,
+    "removed_cpp": [
+      "lib/ru/dummy/ru_dummy_executor_mapper.cpp",
+      "lib/ru/ofh/ru_ofh_error_handler_impl.cpp",
+      "lib/ru/ofh/ru_ofh_uplink_plane_handler_proxy.cpp",
+      "lib/ru/sdr/ru_radio_metrics_collector.cpp",
+      "lib/phy/upper/metrics/upper_phy_metrics_collector_impl.cpp",
+      "lib/fapi/loggers/logging_error_notifier_decorator.cpp",
+      "lib/fapi/loggers/logging_slot_time_notifier_decorator.cpp"
+    ],
+    "target_sources": 990,
+    "unique_direct_cpp_objects": 983
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "3aa736d22fde1e82ba583334d212032fc3512d32445e08d550083207931c66f8",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 53.4 Mbps; crc=OK 12319 / KO 0"
+  },
+  "files": {
+    "include/srsran/ru/dummy/ru_dummy_executor_mapper.h": {
+      "lines": 61,
+      "sha256": "718b582dbf1c1b52df4fed8cc7e6ef391335cc14315aa037fffc4636cd7d3c22"
+    },
+    "lib/fapi/loggers/CMakeLists.txt": {
+      "lines": 27,
+      "sha256": "f4c5cd6de29358239c37143828d4aa51a208adcb0363e68c28a4113f2d7574f2"
+    },
+    "lib/fapi/loggers/logging_error_notifier_decorator.h": {
+      "lines": 76,
+      "sha256": "48e8195d45307f4df21b52a24e223cad4fca8527be12b51e10fb7198b45740e4"
+    },
+    "lib/fapi/loggers/logging_slot_time_notifier_decorator.h": {
+      "lines": 73,
+      "sha256": "a290842be301a6fdb5560044e19d2be5ca3d10fdeeb43785064439fa7f1a6fdd"
+    },
+    "lib/phy/upper/metrics/CMakeLists.txt": {
+      "lines": 27,
+      "sha256": "99048a28294aeaed271db81ac2efcd1f397cccdc80635b5ed4bb9ecd65f87dc2"
+    },
+    "lib/phy/upper/metrics/upper_phy_metrics_collector_impl.h": {
+      "lines": 215,
+      "sha256": "c6dc727e587c2341b28810822f558474bbb11233bdf7696227d75a47fd35c843"
+    },
+    "lib/ru/dummy/CMakeLists.txt": {
+      "lines": 25,
+      "sha256": "5a565a8a7b1f5426528ccefe29d6121a878f502e83aef70f7f1278d087f5fde6"
+    },
+    "lib/ru/ofh/CMakeLists.txt": {
+      "lines": 33,
+      "sha256": "2623742a0184559e6adfc29abbef57ede910fc25b9fdb700a399cc16908ff5d8"
+    },
+    "lib/ru/ofh/ru_ofh_error_handler_impl.h": {
+      "lines": 67,
+      "sha256": "25c734d3b565ed1bbdefca516aee626d5661176377d7023abcfa1380fed8c6bb"
+    },
+    "lib/ru/ofh/ru_ofh_uplink_plane_handler_proxy.h": {
+      "lines": 77,
+      "sha256": "c4a9e25302fd5c014f0916e7bb50bab3e162a1fc5511e6834879cc5be2aa6e90"
+    },
+    "lib/ru/sdr/CMakeLists.txt": {
+      "lines": 31,
+      "sha256": "6bf35773b4b60372476f3fee9ddfc97ac2cd77be2b9cfbada38d5edb95c85ab2"
+    },
+    "lib/ru/sdr/ru_radio_metrics_collector.h": {
+      "lines": 70,
+      "sha256": "969df03d8618a198f273ad8350f1026709612eb8aa8dadf75c630d48bb2625bb"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1244,
+      "sha256": "5a73ebcce39a7088909476e80c3b222df1dff66fa6078d755d4d69658c2cfc6e"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87R",
+  "schema_version": 1,
+  "scope": "M17 P87R direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}
