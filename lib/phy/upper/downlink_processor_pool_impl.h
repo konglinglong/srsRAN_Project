@@ -24,6 +24,8 @@
 
 #include "processor_pool_helpers.h"
 #include "srsran/phy/upper/downlink_processor.h"
+#include "srsran/ran/slot_point.h"
+#include "srsran/support/error_handling.h"
 
 namespace srsran {
 
@@ -48,13 +50,23 @@ public:
   /// \brief Constructs a downlink processor pool using the given configuration.
   ///
   /// \param[in] dl_processors Pool configuration.
-  explicit downlink_processor_pool_impl(downlink_processor_pool_impl_config dl_processors);
+  explicit downlink_processor_pool_impl(downlink_processor_pool_impl_config dl_processors)
+  {
+    for (auto& proc : dl_processors.procs) {
+      srsran_assert(!proc.procs.empty(), "Cannot store an empty processor pool");
+      processors.insert(proc.scs, std::move(proc.procs));
+    }
+  }
 
   // See interface for documentation.
-  downlink_processor_controller& get_processor_controller(slot_point slot) override;
+  downlink_processor_controller& get_processor_controller(slot_point slot) override
+  {
+    srsran_assert(slot.valid(), "Invalid slot ({}) when requesting a downlink processor", slot);
+    return processors.get_processor(slot).get_controller();
+  }
 
   // See interface for documentation.
-  void stop() override;
+  void stop() override { processors.stop(); }
 
 private:
   /// Container for downlink processors. Each entry belongs to a different sector.

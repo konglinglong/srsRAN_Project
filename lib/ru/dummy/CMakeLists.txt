@@ -17,12 +17,10 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         ru_dummy_executor_mapper.cpp
         ru_dummy_factory.cpp
         ru_dummy_impl.cpp
-        ru_dummy_metrics_collector.cpp)
-
+)
 add_library(srsran_ru_dummy STATIC ${SOURCES})
 target_link_libraries(srsran_ru_dummy srslog)

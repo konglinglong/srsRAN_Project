@@ -25,6 +25,7 @@
 #include "ru_dummy_sector.h"
 #include "srsran/adt/span.h"
 #include "srsran/ru/ru_metrics_collector.h"
+#include "srsran/ru/ru_metrics.h"
 #include <vector>
 
 namespace srsran {
@@ -38,7 +39,17 @@ public:
   explicit ru_dummy_metrics_collector(std::vector<ru_dummy_sector*> sectors_) : sectors(std::move(sectors_)) {}
 
   // See interface for documentation.
-  void collect_metrics(ru_metrics& metrics) override;
+  void collect_metrics(ru_metrics& metrics) override
+  {
+    auto& dummy_metrics = metrics.metrics.emplace<ru_dummy_metrics>();
+    dummy_metrics.sectors.resize(sectors.size());
+    unsigned i = 0;
+    for (auto& sector : sectors) {
+      ru_dummy_sector_metrics& cell_metrics = dummy_metrics.sectors[i];
+      cell_metrics.sector_id                = i++;
+      sector->collect_metrics(cell_metrics);
+    }
+  }
 };
 
 } // namespace srsran

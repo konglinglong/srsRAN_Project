@@ -1,4 +1,4 @@
-# generated direct-build manifest: 65 combos, 1002 target-sources, 188 archives (P64 auto bridge=1, scoped-sources=30)
+# generated direct-build manifest: 65 combos, 997 target-sources, 188 archives (P64 auto bridge=1, scoped-sources=30)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -144,7 +144,6 @@ SRC apps/services/worker_manager/libsrsran_worker_manager_app_service.a apps/ser
 SRC lib/ru/dummy/libsrsran_ru_dummy.a lib/ru/dummy/ru_dummy_executor_mapper.cpp 6
 SRC lib/ru/dummy/libsrsran_ru_dummy.a lib/ru/dummy/ru_dummy_factory.cpp 6
 SRC lib/ru/dummy/libsrsran_ru_dummy.a lib/ru/dummy/ru_dummy_impl.cpp 6
-SRC lib/ru/dummy/libsrsran_ru_dummy.a lib/ru/dummy/ru_dummy_metrics_collector.cpp 6
 SRC lib/ngap/libsrsran_ngap.a lib/ngap/ngap_asn1_packer.cpp 39
 SRC lib/ngap/libsrsran_ngap.a lib/ngap/ngap_asn1_utils.cpp 39
 SRC lib/ngap/libsrsran_ngap.a lib/ngap/log_helpers.cpp 39
@@ -265,14 +264,12 @@ SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/lower_phy/lower_phy_sector_timing_h
 SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/lower_phy/lower_phy_factory.cpp 6
 SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/ru_controller_sdr_impl.cpp 6
 SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/ru_factory_sdr_impl.cpp 6
-SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/ru_metrics_collector_sdr_impl.cpp 6
 SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/ru_radio_metrics_collector.cpp 6
 SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/ru_sdr_executor_mapper.cpp 6
 SRC lib/ru/sdr/libsrsran_ru_sdr.a lib/ru/sdr/ru_sdr_impl.cpp 6
 SRC lib/phy/lower/libsrsran_lower_phy.a lib/phy/lower/lower_phy_baseband_processor.cpp 6
 SRC lib/phy/lower/libsrsran_lower_phy.a lib/phy/lower/lower_phy_factory.cpp 6
 SRC lib/phy/lower/libsrsran_lower_phy.a lib/phy/lower/lower_phy_impl.cpp 6
-SRC lib/phy/lower/processors/adaptors/libsrsran_lower_phy_adaptors.a lib/phy/lower/processors/adaptors/processor_handler_adaptor.cpp 11
 SRC lib/phy/lower/processors/adaptors/libsrsran_lower_phy_adaptors.a lib/phy/lower/processors/adaptors/processor_notifier_adaptor.cpp 11
 SRC lib/phy/lower/amplitude_controller/libsrsran_lower_phy_amplitude_controller.a lib/phy/lower/amplitude_controller/amplitude_controller_clipping_impl.cpp 6
 SRC lib/phy/lower/amplitude_controller/libsrsran_lower_phy_amplitude_controller.a lib/phy/lower/amplitude_controller/amplitude_controller_factories.cpp 6
@@ -438,7 +435,6 @@ SRC lib/phy/upper/libsrsran_upper_phy.a lib/phy/upper/upper_phy_rx_symbol_handle
 SRC lib/phy/upper/equalization/libsrsran_channel_equalizer.a lib/phy/upper/equalization/channel_equalizer_generic_impl.cpp 6
 SRC lib/phy/upper/equalization/libsrsran_channel_equalizer.a lib/phy/upper/equalization/equalization_factories.cpp 6
 SRC lib/phy/upper/libsrsran_downlink_processor.a lib/phy/upper/downlink_processor_multi_executor_impl.cpp 6
-SRC lib/phy/upper/libsrsran_downlink_processor.a lib/phy/upper/downlink_processor_pool_impl.cpp 6
 SRC lib/phy/metrics/libsrsran_phy_metrics.a lib/phy/metrics/phy_metrics_factories.cpp 11
 SRC lib/phy/generic_functions/transform_precoding/libsrsran_transform_precoding.a lib/phy/generic_functions/transform_precoding/transform_precoder_dft_impl.cpp 11
 SRC lib/phy/generic_functions/transform_precoding/libsrsran_transform_precoding.a lib/phy/generic_functions/transform_precoding/transform_precoding_factories.cpp 11
@@ -544,7 +540,6 @@ SRC lib/phy/upper/channel_coding/libsrsran_crc_calculator.a lib/phy/upper/channe
 SRC lib/phy/upper/channel_coding/libsrsran_crc_calculator.a lib/phy/upper/channel_coding/crc_calculator_clmul_impl.cpp 51
 SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_coding/polar/polar_allocator_impl.cpp 6
 SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_coding/polar/polar_code_impl.cpp 6
-SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_coding/polar/polar_deallocator_impl.cpp 6
 SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_coding/polar/polar_decoder_impl.cpp 6
 SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_coding/polar/polar_encoder_impl.cpp 6
 SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_coding/polar/polar_interleaver_impl.cpp 6

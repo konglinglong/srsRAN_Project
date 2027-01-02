@@ -17,7 +17,5 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_library(srsran_lower_phy_adaptors STATIC
-        processor_handler_adaptor.cpp
         processor_notifier_adaptor.cpp)

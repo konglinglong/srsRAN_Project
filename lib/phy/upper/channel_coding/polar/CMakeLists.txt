@@ -17,11 +17,9 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_library(srsran_polar STATIC
         polar_allocator_impl.cpp
         polar_code_impl.cpp
-        polar_deallocator_impl.cpp
         polar_decoder_impl.cpp
         polar_encoder_impl.cpp
         polar_interleaver_impl.cpp
@@ -29,7 +27,6 @@ add_library(srsran_polar STATIC
         polar_rate_matcher_impl.cpp
         )
 target_link_libraries(srsran_polar log_likelihood_ratio srslog)
-
 if (ENABLE_ZIG_PHY)
     target_compile_definitions(srsran_polar PRIVATE SRSRAN_USE_ZIG_PHY)
     target_link_libraries(srsran_polar srsran_phy_zig)

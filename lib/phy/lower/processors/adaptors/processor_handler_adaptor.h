@@ -27,6 +27,7 @@
 #include "srsran/phy/lower/processors/downlink/pdxch/pdxch_processor_request_handler.h"
 #include "srsran/phy/lower/processors/uplink/prach/prach_processor_request_handler.h"
 #include "srsran/phy/lower/processors/uplink/puxch/puxch_processor_request_handler.h"
+#include "srsran/phy/support/shared_resource_grid.h"
 
 namespace srsran {
 
@@ -61,7 +62,10 @@ private:
     }
 
     // See interface for documentation.
-    void handle_resource_grid(const resource_grid_context& context, const shared_resource_grid& grid) override;
+    void handle_resource_grid(const resource_grid_context& context, const shared_resource_grid& grid) override
+    {
+      pdxch_handler.handle_request(grid, context);
+    }
 
   private:
     /// Actual PDxCH processor request handler.
@@ -80,10 +84,16 @@ private:
     }
 
     // See interface for documentation.
-    void request_prach_window(const prach_buffer_context& context, shared_prach_buffer buffer) override;
+    void request_prach_window(const prach_buffer_context& context, shared_prach_buffer buffer) override
+    {
+      prach_handler.handle_request(std::move(buffer), context);
+    }
 
     // See interface for documentation.
-    void request_uplink_slot(const resource_grid_context& context, const shared_resource_grid& grid) override;
+    void request_uplink_slot(const resource_grid_context& context, const shared_resource_grid& grid) override
+    {
+      puxch_handler.handle_request(grid, context);
+    }
 
   private:
     /// Actual PRACH processor request handler.

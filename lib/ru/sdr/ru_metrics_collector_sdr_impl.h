@@ -24,6 +24,8 @@
 
 #include "lower_phy/lower_phy_sector.h"
 #include "srsran/ru/ru_metrics_collector.h"
+#include "srsran/ru/ru_metrics.h"
+#include "ru_radio_metrics_collector.h"
 #include <vector>
 
 namespace srsran {
@@ -46,7 +48,18 @@ public:
   }
 
   // See interface for documentation.
-  void collect_metrics(ru_metrics& metrics) override;
+  void collect_metrics(ru_metrics& metrics) override
+  {
+    auto& ru_metrics = metrics.metrics.emplace<ru_sdr_metrics>();
+    radio.collect_metrics(ru_metrics.radio);
+    ru_metrics.cells.resize(sector_metrics_collectors.size());
+    unsigned sector_id = 0;
+    for (auto* collector : sector_metrics_collectors) {
+      ru_sdr_sector_metrics& cell_metric = ru_metrics.cells[sector_id];
+      cell_metric.sector_id              = sector_id++;
+      collector->collect_metrics(cell_metric);
+    }
+  }
 };
 
 } // namespace srsran
