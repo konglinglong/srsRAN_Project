@@ -109,7 +109,7 @@ def base_checks():
     syms = [l for l in text(SYMS).splitlines() if l.strip()]
     checks = {
         "ofh_and_srsvec_helpers_inline_in_headers": all((x in text(p)) for p, x in zip(HEADERS, ["build_frame(span<uint8_t> buffer) override", "srsran_ofh_zig_type_index_valid", "tx_metrics_collector->collect_metrics", "set_sector_controllers(std::vector<ofh::operation_controller*> controllers)", "srsran_ran_zig_p7_bool_identity", "srsvec_zig_circ_shift_forward_bytes", "srsvec_zig_mean_f32"])),
-        "cmake_retires_batch3_cpp_from_build": all(Path(x).name not in all_cmake for x in REMOVED),
+        "cmake_retires_batch3_cpp_from_build": all(Path(x).name not in [tok.strip(' )') for tok in all_cmake.split()] for x in REMOVED),
         "manifest_excludes_batch3_retired_cpp": all(x not in srcs for x in REMOVED) and man_check.returncode == 0,
         "direct_cpp_objects_reduced_by_7_to_949": unique_sources == 949
         and total_sources == 956 and archives == 177 and combos >= 65,

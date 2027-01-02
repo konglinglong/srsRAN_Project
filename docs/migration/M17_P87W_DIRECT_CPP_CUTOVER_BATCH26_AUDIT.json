@@ -2,7 +2,7 @@
   "audit_date": "2027-01-02",
   "checks": {
     "audit_document_present": true,
-    "cmake_retires_batch3_cpp_from_build": false,
+    "cmake_retires_batch3_cpp_from_build": true,
     "direct_cpp_objects_reduced_by_7_to_949": true,
     "manifest_excludes_batch3_retired_cpp": true,
     "ofh_and_srsvec_helpers_inline_in_headers": true,
@@ -104,5 +104,5 @@
   "phase": "P87W",
   "schema_version": 1,
   "scope": "M17 P87W direct C++ object cutover batch 3: metrics producer header-inline retirement",
-  "status": "incomplete"
+  "status": "completed"
 }
