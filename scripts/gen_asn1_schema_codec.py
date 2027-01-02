@@ -221,7 +221,7 @@ def validate_sequence_schema(schema: dict) -> None:
                 raise SystemExit(f"{schema['name']} field {i}: unsupported seq_of item type {itype}")
 
 
-def emit_sequence_schema(schema: dict) -> list[str]:
+def emit_sequence_schema(schema: dict, schemas: dict) -> list[str]:
     validate_sequence_schema(schema)
     name = schema["name"]
     tname = camel(name)
@@ -232,6 +232,145 @@ def emit_sequence_schema(schema: dict) -> list[str]:
 
     def field_type(fld: dict) -> str:
         return fld.get("type", "integer")
+
+    def nested_sequence_target(fld: dict):
+        target = schemas.get(fld.get("schema"))
+        if target is None:
+            raise SystemExit(f"{name}: nested schema {fld.get('schema')} not defined")
+        if target.get("kind", "choice") != "sequence":
+            return None
+        return target
+
+    def flatten_nested_pack(prefix: str, target: dict):
+        decls: list[str] = []
+        args: list[str] = []
+        if target.get("extension_bit", False):
+            decls.append(f"{prefix}_ext: u32")
+            args.append(f"{prefix}_ext")
+        for j, cf in enumerate(target.get("fields", [])):
+            ft = cf.get("type", "integer")
+            cp = f"{prefix}_{j}"
+            if ft == "integer":
+                if cf.get("optional", False) or cf.get("has_ext", False):
+                    raise SystemExit(f"{name}: nested sequence integer {cp} optional/has_ext unsupported")
+                decls.append(f"{cp}_value: i64")
+                args.append(f"{cp}_value")
+            elif ft == "schema":
+                t2 = schemas.get(cf.get("schema"))
+                if t2 is None:
+                    raise SystemExit(f"{name}: nested schema {cf.get('schema')} not defined")
+                kind = t2.get("kind", "choice")
+                if kind == "choice":
+                    decls += [f"{cp}_choice: u32", f"{cp}_value: u32"]
+                    args += [f"{cp}_choice", f"{cp}_value"]
+                elif kind == "sequence":
+                    d, a = flatten_nested_pack(cp, t2)
+                    decls += d
+                    args += a
+                else:
+                    raise SystemExit(f"{name}: unsupported nested schema kind {kind} at {cp}")
+            else:
+                raise SystemExit(f"{name}: nested sequence field type {ft} unsupported at {cp}")
+        return decls, args
+
+    def flatten_nested_unpack(prefix: str, target: dict):
+        decls: list[str] = []
+        args: list[str] = []
+        if target.get("extension_bit", False):
+            decls.append(f"{prefix}_ext_opt: ?*u32")
+            args.append(f"{prefix}_ext_opt")
+        for j, cf in enumerate(target.get("fields", [])):
+            ft = cf.get("type", "integer")
+            cp = f"{prefix}_{j}"
+            if ft == "integer":
+                if cf.get("optional", False) or cf.get("has_ext", False):
+                    raise SystemExit(f"{name}: nested sequence integer {cp} optional/has_ext unsupported")
+                decls.append(f"{cp}_value_opt: ?*i64")
+                args.append(f"{cp}_value_opt")
+            elif ft == "schema":
+                t2 = schemas.get(cf.get("schema"))
+                if t2 is None:
+                    raise SystemExit(f"{name}: nested schema {cf.get('schema')} not defined")
+                kind = t2.get("kind", "choice")
+                if kind == "choice":
+                    decls += [f"{cp}_choice_opt: ?*u32", f"{cp}_value_opt: ?*u32"]
+                    args += [f"{cp}_choice_opt", f"{cp}_value_opt"]
+                elif kind == "sequence":
+                    d, a = flatten_nested_unpack(cp, t2)
+                    decls += d
+                    args += a
+                else:
+                    raise SystemExit(f"{name}: unsupported nested schema kind {kind} at {cp}")
+            else:
+                raise SystemExit(f"{name}: nested sequence field type {ft} unsupported at {cp}")
+        return decls, args
+
+    def emit_nested_pack(prefix: str, target: dict) -> list[str]:
+        out: list[str] = []
+        if target.get("extension_bit", False):
+            out.append(f"    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, if ({prefix}_ext != 0) 1 else 0, 1) != 0) return -1;")
+        for j, cf in enumerate(target.get("fields", [])):
+            ft = cf.get("type", "integer")
+            cp = f"{prefix}_{j}"
+            if ft == "integer":
+                lb = int(cf["lb"])
+                ub = int(cf["ub"])
+                aligned = 1 if cf.get("aligned", False) else 0
+                ripple = ub - lb
+                out += [
+                    f"    if ({cp}_value < ({lb}) or {cp}_value > ({ub})) return -1;",
+                    f"    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, @intCast({cp}_value - ({lb})), 0, {ripple}, {aligned}) != 0) return -1;",
+                ]
+            elif ft == "schema":
+                t2 = schemas.get(cf.get("schema"))
+                kind = t2.get("kind", "choice")
+                if kind == "choice":
+                    nested = camel(cf["schema"])
+                    out.append(f"    if (pack{nested}Into(st, {cp}_choice, {cp}_value) != 0) return -1;")
+                elif kind == "sequence":
+                    out.extend(emit_nested_pack(cp, t2))
+        return out
+
+    def emit_nested_unpack(prefix: str, target: dict) -> list[str]:
+        out: list[str] = []
+        if target.get("extension_bit", False):
+            out += [
+                f"    const {prefix}_ext_out = {prefix}_ext_opt orelse return -1;",
+                f"    var {prefix}_ext_val: u64 = 0;",
+                f"    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &{prefix}_ext_val, 1) != 0) return -1;",
+                f"    {prefix}_ext_out.* = @intCast({prefix}_ext_val);",
+            ]
+        for j, cf in enumerate(target.get("fields", [])):
+            ft = cf.get("type", "integer")
+            cp = f"{prefix}_{j}"
+            if ft == "integer":
+                lb = int(cf["lb"])
+                ub = int(cf["ub"])
+                aligned = 1 if cf.get("aligned", False) else 0
+                ripple = ub - lb
+                out += [
+                    f"    const {cp}_value_out = {cp}_value_opt orelse return -1;",
+                    f"    var {cp}_delta: u64 = 0;",
+                    f"    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, {ripple}, {aligned}, &{cp}_delta) != 0) return -1;",
+                    f"    {cp}_value_out.* = ({lb}) + @as(i64, @intCast({cp}_delta));",
+                ]
+            elif ft == "schema":
+                t2 = schemas.get(cf.get("schema"))
+                kind = t2.get("kind", "choice")
+                if kind == "choice":
+                    nested = camel(cf["schema"])
+                    out += [
+                        f"    const {cp}_choice_out = {cp}_choice_opt orelse return -1;",
+                        f"    const {cp}_value_out = {cp}_value_opt orelse return -1;",
+                        f"    var {cp}_choice_val: u32 = 0;",
+                        f"    var {cp}_value_val: u32 = 0;",
+                        f"    if (unpack{nested}From(st, &{cp}_choice_val, &{cp}_value_val) != 0) return -1;",
+                        f"    {cp}_choice_out.* = {cp}_choice_val;",
+                        f"    {cp}_value_out.* = {cp}_value_val;",
+                    ]
+                elif kind == "sequence":
+                    out.extend(emit_nested_unpack(cp, t2))
+        return out
 
     def pack_params() -> list[str]:
         args = []
@@ -246,8 +385,13 @@ def emit_sequence_schema(schema: dict) -> list[str]:
             elif ft in ("fixed_octstring", "fixed_bitstring"):
                 args.append(f"data_{i}: ?[*]const u8")
             elif ft == "schema":
-                args.append(f"choice_{i}: u32")
-                args.append(f"value_{i}: u32")
+                target = nested_sequence_target(fld)
+                if target is None:
+                    args.append(f"choice_{i}: u32")
+                    args.append(f"value_{i}: u32")
+                else:
+                    decls, _ = flatten_nested_pack(f"nested_{i}", target)
+                    args.extend(decls)
             elif ft in ("variable_octstring", "variable_bitstring"):
                 args.append(f"data_{i}: ?[*]const u8")
                 args.append(f"len_{i}: u32")
@@ -277,8 +421,13 @@ def emit_sequence_schema(schema: dict) -> list[str]:
             elif ft in ("fixed_octstring", "fixed_bitstring"):
                 args.append(f"data_{i}_opt: ?[*]u8")
             elif ft == "schema":
-                args.append(f"choice_{i}_opt: ?*u32")
-                args.append(f"value_{i}_opt: ?*u32")
+                target = nested_sequence_target(fld)
+                if target is None:
+                    args.append(f"choice_{i}_opt: ?*u32")
+                    args.append(f"value_{i}_opt: ?*u32")
+                else:
+                    decls, _ = flatten_nested_unpack(f"nested_{i}", target)
+                    args.extend(decls)
             elif ft in ("variable_octstring", "variable_bitstring"):
                 args.append(f"data_{i}_opt: ?[*]u8")
                 args.append(f"cap_{i}: u32")
@@ -369,10 +518,14 @@ def emit_sequence_schema(schema: dict) -> list[str]:
                     "    }",
                 ]
         elif ft == "schema":
-            nested = camel(fld["schema"])
-            lines += [
-                f"    if (pack{nested}Into(st, choice_{i}, value_{i}) != 0) return -1;",
-            ]
+            target = nested_sequence_target(fld)
+            if target is None:
+                nested = camel(fld["schema"])
+                lines += [
+                    f"    if (pack{nested}Into(st, choice_{i}, value_{i}) != 0) return -1;",
+                ]
+            else:
+                lines.extend(emit_nested_pack(f"nested_{i}", target))
         elif ft == "variable_octstring":
             unbounded = bool(fld.get("unbounded", False))
             aligned = 1 if fld.get("aligned", False) else 0
@@ -582,16 +735,20 @@ def emit_sequence_schema(schema: dict) -> list[str]:
                     "    }",
                 ]
         elif ft == "schema":
-            nested = camel(fld["schema"])
-            lines += [
-                f"    const choice_{i}_out = choice_{i}_opt orelse return -1;",
-                f"    const value_{i}_out = value_{i}_opt orelse return -1;",
-                f"    var nested_choice_{i}: u32 = 0;",
-                f"    var nested_value_{i}: u32 = 0;",
-                f"    if (unpack{nested}From(st, &nested_choice_{i}, &nested_value_{i}) != 0) return -1;",
-                f"    choice_{i}_out.* = nested_choice_{i};",
-                f"    value_{i}_out.* = nested_value_{i};",
-            ]
+            target = nested_sequence_target(fld)
+            if target is None:
+                nested = camel(fld["schema"])
+                lines += [
+                    f"    const choice_{i}_out = choice_{i}_opt orelse return -1;",
+                    f"    const value_{i}_out = value_{i}_opt orelse return -1;",
+                    f"    var nested_choice_{i}: u32 = 0;",
+                    f"    var nested_value_{i}: u32 = 0;",
+                    f"    if (unpack{nested}From(st, &nested_choice_{i}, &nested_value_{i}) != 0) return -1;",
+                    f"    choice_{i}_out.* = nested_choice_{i};",
+                    f"    value_{i}_out.* = nested_value_{i};",
+                ]
+            else:
+                lines.extend(emit_nested_unpack(f"nested_{i}", target))
         elif ft == "variable_octstring":
             unbounded = bool(fld.get("unbounded", False))
             aligned = 1 if fld.get("aligned", False) else 0
@@ -763,9 +920,9 @@ def emit_sequence_schema(schema: dict) -> list[str]:
     return lines
 
 
-def emit_schema(schema: dict) -> list[str]:
+def emit_schema(schema: dict, schemas: dict) -> list[str]:
     if schema.get("kind", "choice") == "sequence":
-        return emit_sequence_schema(schema)
+        return emit_sequence_schema(schema, schemas)
     return emit_choice_schema(schema)
 
 
@@ -802,8 +959,9 @@ def generate(spec: dict, spec_label: str = "zig/schema/asn1_schema_pilot.json") 
         "}",
         "",
     ]
+    schemas = {s["name"]: s for s in spec.get("schemas", [])}
     for schema in spec.get("schemas", []):
-        lines.extend(emit_schema(schema))
+        lines.extend(emit_schema(schema, schemas))
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -825,6 +983,36 @@ def generate_cpp_adapters(spec: dict, spec_label: str = "zig/schema/asn1_schema_
         "namespace srsran::asn1_schema_adapters {",
         "",
     ]
+
+    schemas = {s["name"]: s for s in spec.get("schemas", [])}
+
+    def flatten_nested_cpp(prefix: str, target: dict, unpack: bool, decls: list, args: list):
+        ptr = "*" if unpack else ""
+        if target.get("extension_bit", False):
+            decls.append(f"uint32_t{ptr} {prefix}_ext")
+            args.append(f"{prefix}_ext")
+        for j, cf in enumerate(target.get("fields", [])):
+            ft = cf.get("type", "integer")
+            cp = f"{prefix}_{j}"
+            if ft == "integer":
+                if cf.get("optional", False) or cf.get("has_ext", False):
+                    raise SystemExit(f"nested sequence integer {cp} optional/has_ext unsupported")
+                decls.append(f"int64_t{ptr} {cp}_value")
+                args.append(f"{cp}_value")
+            elif ft == "schema":
+                t2 = schemas.get(cf.get("schema"))
+                if t2 is None:
+                    raise SystemExit(f"nested schema {cf.get('schema')} not defined")
+                kind = t2.get("kind", "choice")
+                if kind == "choice":
+                    decls += [f"uint32_t{ptr} {cp}_choice", f"uint32_t{ptr} {cp}_value"]
+                    args += [f"{cp}_choice", f"{cp}_value"]
+                elif kind == "sequence":
+                    flatten_nested_cpp(cp, t2, unpack, decls, args)
+                else:
+                    raise SystemExit(f"unsupported nested schema kind {kind}")
+            else:
+                raise SystemExit(f"nested sequence field type {ft} unsupported")
 
     for schema in spec.get("schemas", []):
         name = schema["name"]
@@ -871,10 +1059,15 @@ def generate_cpp_adapters(spec: dict, spec_label: str = "zig/schema/asn1_schema_
                 unpack_decls.append(f"uint8_t* data_{i}")
                 unpack_args.append(f"data_{i}")
             elif ft == "schema":
-                pack_decls += [f"uint32_t choice_{i}", f"uint32_t value_{i}"]
-                pack_args += [f"choice_{i}", f"value_{i}"]
-                unpack_decls += [f"uint32_t* choice_{i}", f"uint32_t* value_{i}"]
-                unpack_args += [f"choice_{i}", f"value_{i}"]
+                target = schemas.get(fld.get("schema"))
+                if target is not None and target.get("kind", "choice") == "sequence":
+                    flatten_nested_cpp(f"nested_{i}", target, False, pack_decls, pack_args)
+                    flatten_nested_cpp(f"nested_{i}", target, True, unpack_decls, unpack_args)
+                else:
+                    pack_decls += [f"uint32_t choice_{i}", f"uint32_t value_{i}"]
+                    pack_args += [f"choice_{i}", f"value_{i}"]
+                    unpack_decls += [f"uint32_t* choice_{i}", f"uint32_t* value_{i}"]
+                    unpack_args += [f"choice_{i}", f"value_{i}"]
             elif ft in ("variable_octstring", "variable_bitstring"):
                 pack_decls += [f"const uint8_t* data_{i}", f"uint32_t len_{i}"]
                 pack_args += [f"data_{i}", f"len_{i}"]

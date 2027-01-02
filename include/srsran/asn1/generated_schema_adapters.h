@@ -103,6 +103,46 @@ inline int unpack_f1ap_successful_ho_report_info_item(const uint8_t* in, uint32_
   return srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_unpack(in, len, present_0, data_1, cap_1, len_1);
 }
 
+inline int pack_selftest_nested_leaf(uint8_t* out, uint32_t cap, uint32_t ext, int64_t value_0, uint32_t* out_len)
+{
+  return srsran_proto_zig_asn1_schema_selftest_nested_leaf_pack(out, cap, ext, value_0, out_len);
+}
+
+inline int unpack_selftest_nested_leaf(const uint8_t* in, uint32_t len, uint32_t* ext, int64_t* value_0)
+{
+  return srsran_proto_zig_asn1_schema_selftest_nested_leaf_unpack(in, len, ext, value_0);
+}
+
+inline int pack_selftest_nested_mid(uint8_t* out, uint32_t cap, uint32_t ext, uint32_t nested_0_ext, int64_t nested_0_0_value, int64_t value_1, uint32_t* out_len)
+{
+  return srsran_proto_zig_asn1_schema_selftest_nested_mid_pack(out, cap, ext, nested_0_ext, nested_0_0_value, value_1, out_len);
+}
+
+inline int unpack_selftest_nested_mid(const uint8_t* in, uint32_t len, uint32_t* ext, uint32_t* nested_0_ext, int64_t* nested_0_0_value, int64_t* value_1)
+{
+  return srsran_proto_zig_asn1_schema_selftest_nested_mid_unpack(in, len, ext, nested_0_ext, nested_0_0_value, value_1);
+}
+
+inline int pack_selftest_nested_root(uint8_t* out, uint32_t cap, uint32_t nested_0_ext, uint32_t nested_0_0_ext, int64_t nested_0_0_0_value, int64_t nested_0_1_value, int64_t value_1, uint32_t* out_len)
+{
+  return srsran_proto_zig_asn1_schema_selftest_nested_root_pack(out, cap, nested_0_ext, nested_0_0_ext, nested_0_0_0_value, nested_0_1_value, value_1, out_len);
+}
+
+inline int unpack_selftest_nested_root(const uint8_t* in, uint32_t len, uint32_t* nested_0_ext, uint32_t* nested_0_0_ext, int64_t* nested_0_0_0_value, int64_t* nested_0_1_value, int64_t* value_1)
+{
+  return srsran_proto_zig_asn1_schema_selftest_nested_root_unpack(in, len, nested_0_ext, nested_0_0_ext, nested_0_0_0_value, nested_0_1_value, value_1);
+}
+
+inline int pack_selftest_top_container(uint8_t* out, uint32_t cap, uint32_t nested_0_ext, uint32_t nested_0_0_ext, int64_t nested_0_0_0_value, int64_t nested_0_1_value, const uint32_t* choice_1, const uint32_t* value_1, uint32_t count_1, uint32_t* out_len)
+{
+  return srsran_proto_zig_asn1_schema_selftest_top_container_pack(out, cap, nested_0_ext, nested_0_0_ext, nested_0_0_0_value, nested_0_1_value, choice_1, value_1, count_1, out_len);
+}
+
+inline int unpack_selftest_top_container(const uint8_t* in, uint32_t len, uint32_t* nested_0_ext, uint32_t* nested_0_0_ext, int64_t* nested_0_0_0_value, int64_t* nested_0_1_value, uint32_t* choice_1, uint32_t* value_1, uint32_t cap_1, uint32_t* count_1)
+{
+  return srsran_proto_zig_asn1_schema_selftest_top_container_unpack(in, len, nested_0_ext, nested_0_0_ext, nested_0_0_0_value, nested_0_1_value, choice_1, value_1, cap_1, count_1);
+}
+
 inline int pack_ngap_cause(uint8_t* out, uint32_t cap, uint32_t choice, uint32_t value, uint32_t* out_len)
 {
   return srsran_proto_zig_asn1_schema_ngap_cause_pack(out, cap, choice, value, out_len);

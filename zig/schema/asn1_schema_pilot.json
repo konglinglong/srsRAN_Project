@@ -201,6 +201,78 @@
           "aligned": true
         }
       ]
+    },
+    {
+      "name": "selftest_nested_leaf",
+      "kind": "sequence",
+      "extension_bit": true,
+      "fields": [
+        {
+          "name": "id",
+          "lb": 0,
+          "ub": 15,
+          "aligned": false
+        }
+      ]
+    },
+    {
+      "name": "selftest_nested_mid",
+      "kind": "sequence",
+      "extension_bit": true,
+      "fields": [
+        {
+          "name": "leaf",
+          "type": "schema",
+          "schema": "selftest_nested_leaf"
+        },
+        {
+          "name": "tag",
+          "lb": 0,
+          "ub": 7,
+          "aligned": false
+        }
+      ]
+    },
+    {
+      "name": "selftest_nested_root",
+      "kind": "sequence",
+      "extension_bit": false,
+      "fields": [
+        {
+          "name": "mid",
+          "type": "schema",
+          "schema": "selftest_nested_mid"
+        },
+        {
+          "name": "trailer",
+          "lb": 0,
+          "ub": 3,
+          "aligned": false
+        }
+      ]
+    },
+    {
+      "name": "selftest_top_container",
+      "kind": "sequence",
+      "extension_bit": false,
+      "fields": [
+        {
+          "name": "mid",
+          "type": "schema",
+          "schema": "selftest_nested_mid"
+        },
+        {
+          "name": "causes",
+          "type": "seq_of",
+          "lb": 0,
+          "ub": 2,
+          "aligned": false,
+          "item": {
+            "type": "schema",
+            "schema": "e1ap_cause"
+          }
+        }
+      ]
     }
   ],
   "external_schema_adapters": [

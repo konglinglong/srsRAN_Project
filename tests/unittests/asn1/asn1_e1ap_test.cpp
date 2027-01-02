@@ -603,4 +603,38 @@ TEST(asn1_e1ap_schema_codec_pilot_test, selftest_variable_and_seqof_adapters_mat
     EXPECT_EQ(e1ap_cause_value(causes_out[1]), values[1]);
   }
 }
+
+TEST(asn1_e1ap_schema_codec_pilot_test, selftest_multilevel_nested_sequence_matches_cpp_bitstream)
+{
+  uint8_t  packet[16] = {};
+  uint32_t packet_len = 0;
+  ASSERT_EQ(srsran::asn1_schema_adapters::pack_selftest_nested_root(
+                packet, sizeof(packet), 1, 0, 9, 5, 2, &packet_len),
+            0);
+  srsran::byte_buffer cpp_buf;
+  asn1::bit_ref       wref(cpp_buf);
+  wref.pack(1, 1); // mid extension bit
+  wref.pack(0, 1); // leaf extension bit
+  asn1::pack_integer(wref, (uint8_t)9, (uint8_t)0, (uint8_t)15, false, false);
+  asn1::pack_integer(wref, (uint8_t)5, (uint8_t)0, (uint8_t)7, false, false);
+  asn1::pack_integer(wref, (uint8_t)2, (uint8_t)0, (uint8_t)3, false, false);
+  EXPECT_EQ(std::vector<uint8_t>(packet, packet + packet_len), e1ap_bytes(cpp_buf));
+
+  auto        zbuf = srsran::byte_buffer::create(std::vector<uint8_t>(packet, packet + packet_len)).value();
+  asn1::cbit_ref rref(zbuf);
+  uint64_t      bit = 0;
+  ASSERT_EQ(rref.unpack(bit, 1), asn1::SRSASN_SUCCESS);
+  EXPECT_EQ(bit, 1U);
+  ASSERT_EQ(rref.unpack(bit, 1), asn1::SRSASN_SUCCESS);
+  EXPECT_EQ(bit, 0U);
+  uint8_t id = 0;
+  uint8_t tag = 0;
+  uint8_t trailer = 0;
+  ASSERT_EQ(asn1::unpack_integer(id, rref, (uint8_t)0, (uint8_t)15, false, false), asn1::SRSASN_SUCCESS);
+  ASSERT_EQ(asn1::unpack_integer(tag, rref, (uint8_t)0, (uint8_t)7, false, false), asn1::SRSASN_SUCCESS);
+  ASSERT_EQ(asn1::unpack_integer(trailer, rref, (uint8_t)0, (uint8_t)3, false, false), asn1::SRSASN_SUCCESS);
+  EXPECT_EQ(id, 9U);
+  EXPECT_EQ(tag, 5U);
+  EXPECT_EQ(trailer, 2U);
+}
 #endif

@@ -1530,3 +1530,56 @@ test "M17 P81 generated F1AP SuccessfulHOReportInformation-Item schema codec" {
     try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_pack(&buf, buf.len, 1, &container, 4, &len));
     try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_unpack(&buf, len, &present, &out, 3, &out_len));
 }
+
+test "M17 P82 generated multi-level nested sequence schema codec" {
+    var buf: [16]u8 = @splat(0);
+    var len: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_selftest_nested_root_pack(&buf, buf.len, 1, 0, 9, 5, 2, &len));
+    var mid_ext: u32 = 9;
+    var leaf_ext: u32 = 9;
+    var leaf_id: i64 = -1;
+    var tag: i64 = -1;
+    var trailer: i64 = -1;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_selftest_nested_root_unpack(&buf, len, &mid_ext, &leaf_ext, &leaf_id, &tag, &trailer));
+    try std.testing.expectEqual(@as(u32, 1), mid_ext);
+    try std.testing.expectEqual(@as(u32, 0), leaf_ext);
+    try std.testing.expectEqual(@as(i64, 9), leaf_id);
+    try std.testing.expectEqual(@as(i64, 5), tag);
+    try std.testing.expectEqual(@as(i64, 2), trailer);
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_selftest_nested_root_pack(&buf, buf.len, 1, 0, 9, 5, 4, &len));
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_selftest_nested_root_pack(&buf, buf.len, 1, 0, 16, 5, 2, &len));
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_selftest_nested_mid_pack(&buf, buf.len, 1, 1, 7, 3, &len));
+    var ext: u32 = 9;
+    var nested_ext: u32 = 9;
+    var nested_id: i64 = -1;
+    var mid_tag: i64 = -1;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_selftest_nested_mid_unpack(&buf, len, &ext, &nested_ext, &nested_id, &mid_tag));
+    try std.testing.expectEqual(@as(u32, 1), ext);
+    try std.testing.expectEqual(@as(u32, 1), nested_ext);
+    try std.testing.expectEqual(@as(i64, 7), nested_id);
+    try std.testing.expectEqual(@as(i64, 3), mid_tag);
+}
+
+test "M17 P82 generated top-level IE container composition schema codec" {
+    const choices = [_]u32{ 0, 2 };
+    const values = [_]u32{ 24, 6 };
+    var buf: [32]u8 = @splat(0);
+    var len: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_selftest_top_container_pack(&buf, buf.len, 1, 0, 3, 4, &choices, &values, 2, &len));
+    var mid_ext: u32 = 9;
+    var leaf_ext: u32 = 9;
+    var leaf_id: i64 = -1;
+    var tag: i64 = -1;
+    var c_out: [4]u32 = @splat(0);
+    var v_out: [4]u32 = @splat(0);
+    var count: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_selftest_top_container_unpack(&buf, len, &mid_ext, &leaf_ext, &leaf_id, &tag, &c_out, &v_out, v_out.len, &count));
+    try std.testing.expectEqual(@as(u32, 1), mid_ext);
+    try std.testing.expectEqual(@as(u32, 0), leaf_ext);
+    try std.testing.expectEqual(@as(i64, 3), leaf_id);
+    try std.testing.expectEqual(@as(i64, 4), tag);
+    try std.testing.expectEqual(@as(u32, 2), count);
+    try std.testing.expectEqualSlices(u32, &choices, c_out[0..2]);
+    try std.testing.expectEqualSlices(u32, &values, v_out[0..2]);
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_selftest_top_container_pack(&buf, buf.len, 1, 0, 3, 4, &choices, &values, 3, &len));
+}

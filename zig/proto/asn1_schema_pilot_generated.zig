@@ -757,3 +757,239 @@ pub export fn srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_u
     len_1_out.* = len_1_actual;
     return 0;
 }
+
+pub export fn srsran_proto_zig_asn1_schema_selftest_nested_leaf_pack(
+    out_opt: ?[*]u8,
+    cap: u32,
+    ext: u32,
+    value_0: i64,
+    out_len_opt: ?*u32,
+) callconv(.c) c_int {
+    const out = out_opt orelse return -1;
+    const out_len = out_len_opt orelse return -1;
+    var state = BitWriter{ .data = out, .cap = cap, .len = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, if (ext != 0) 1 else 0, 1) != 0) return -1;
+    if (value_0 < (0) or value_0 > (15)) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, @intCast(value_0 - (0)), 0, 15, 0) != 0) return -1;
+    out_len.* = state.len;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_asn1_schema_selftest_nested_leaf_unpack(
+    in_opt: ?[*]const u8,
+    len: u32,
+    ext_opt: ?*u32,
+    value_0_opt: ?*i64,
+) callconv(.c) c_int {
+    const in = in_opt orelse return -1;
+    var state = BitReader{ .data = in, .len = len, .pos = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    var ext: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &ext, 1) != 0) return -1;
+    const ext_out = ext_opt orelse return -1;
+    ext_out.* = @intCast(ext);
+    const value_0_out = value_0_opt orelse return -1;
+    var delta_0: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, 15, 0, &delta_0) != 0) return -1;
+    value_0_out.* = (0) + @as(i64, @intCast(delta_0));
+    return 0;
+}
+
+pub export fn srsran_proto_zig_asn1_schema_selftest_nested_mid_pack(
+    out_opt: ?[*]u8,
+    cap: u32,
+    ext: u32,
+    nested_0_ext: u32,
+    nested_0_0_value: i64,
+    value_1: i64,
+    out_len_opt: ?*u32,
+) callconv(.c) c_int {
+    const out = out_opt orelse return -1;
+    const out_len = out_len_opt orelse return -1;
+    var state = BitWriter{ .data = out, .cap = cap, .len = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, if (ext != 0) 1 else 0, 1) != 0) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, if (nested_0_ext != 0) 1 else 0, 1) != 0) return -1;
+    if (nested_0_0_value < (0) or nested_0_0_value > (15)) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, @intCast(nested_0_0_value - (0)), 0, 15, 0) != 0) return -1;
+    if (value_1 < (0) or value_1 > (7)) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, @intCast(value_1 - (0)), 0, 7, 0) != 0) return -1;
+    out_len.* = state.len;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_asn1_schema_selftest_nested_mid_unpack(
+    in_opt: ?[*]const u8,
+    len: u32,
+    ext_opt: ?*u32,
+    nested_0_ext_opt: ?*u32,
+    nested_0_0_value_opt: ?*i64,
+    value_1_opt: ?*i64,
+) callconv(.c) c_int {
+    const in = in_opt orelse return -1;
+    var state = BitReader{ .data = in, .len = len, .pos = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    var ext: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &ext, 1) != 0) return -1;
+    const ext_out = ext_opt orelse return -1;
+    ext_out.* = @intCast(ext);
+    const nested_0_ext_out = nested_0_ext_opt orelse return -1;
+    var nested_0_ext_val: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &nested_0_ext_val, 1) != 0) return -1;
+    nested_0_ext_out.* = @intCast(nested_0_ext_val);
+    const nested_0_0_value_out = nested_0_0_value_opt orelse return -1;
+    var nested_0_0_delta: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, 15, 0, &nested_0_0_delta) != 0) return -1;
+    nested_0_0_value_out.* = (0) + @as(i64, @intCast(nested_0_0_delta));
+    const value_1_out = value_1_opt orelse return -1;
+    var delta_1: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, 7, 0, &delta_1) != 0) return -1;
+    value_1_out.* = (0) + @as(i64, @intCast(delta_1));
+    return 0;
+}
+
+pub export fn srsran_proto_zig_asn1_schema_selftest_nested_root_pack(
+    out_opt: ?[*]u8,
+    cap: u32,
+    nested_0_ext: u32,
+    nested_0_0_ext: u32,
+    nested_0_0_0_value: i64,
+    nested_0_1_value: i64,
+    value_1: i64,
+    out_len_opt: ?*u32,
+) callconv(.c) c_int {
+    const out = out_opt orelse return -1;
+    const out_len = out_len_opt orelse return -1;
+    var state = BitWriter{ .data = out, .cap = cap, .len = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, if (nested_0_ext != 0) 1 else 0, 1) != 0) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, if (nested_0_0_ext != 0) 1 else 0, 1) != 0) return -1;
+    if (nested_0_0_0_value < (0) or nested_0_0_0_value > (15)) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, @intCast(nested_0_0_0_value - (0)), 0, 15, 0) != 0) return -1;
+    if (nested_0_1_value < (0) or nested_0_1_value > (7)) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, @intCast(nested_0_1_value - (0)), 0, 7, 0) != 0) return -1;
+    if (value_1 < (0) or value_1 > (3)) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, @intCast(value_1 - (0)), 0, 3, 0) != 0) return -1;
+    out_len.* = state.len;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_asn1_schema_selftest_nested_root_unpack(
+    in_opt: ?[*]const u8,
+    len: u32,
+    nested_0_ext_opt: ?*u32,
+    nested_0_0_ext_opt: ?*u32,
+    nested_0_0_0_value_opt: ?*i64,
+    nested_0_1_value_opt: ?*i64,
+    value_1_opt: ?*i64,
+) callconv(.c) c_int {
+    const in = in_opt orelse return -1;
+    var state = BitReader{ .data = in, .len = len, .pos = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    const nested_0_ext_out = nested_0_ext_opt orelse return -1;
+    var nested_0_ext_val: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &nested_0_ext_val, 1) != 0) return -1;
+    nested_0_ext_out.* = @intCast(nested_0_ext_val);
+    const nested_0_0_ext_out = nested_0_0_ext_opt orelse return -1;
+    var nested_0_0_ext_val: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &nested_0_0_ext_val, 1) != 0) return -1;
+    nested_0_0_ext_out.* = @intCast(nested_0_0_ext_val);
+    const nested_0_0_0_value_out = nested_0_0_0_value_opt orelse return -1;
+    var nested_0_0_0_delta: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, 15, 0, &nested_0_0_0_delta) != 0) return -1;
+    nested_0_0_0_value_out.* = (0) + @as(i64, @intCast(nested_0_0_0_delta));
+    const nested_0_1_value_out = nested_0_1_value_opt orelse return -1;
+    var nested_0_1_delta: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, 7, 0, &nested_0_1_delta) != 0) return -1;
+    nested_0_1_value_out.* = (0) + @as(i64, @intCast(nested_0_1_delta));
+    const value_1_out = value_1_opt orelse return -1;
+    var delta_1: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, 3, 0, &delta_1) != 0) return -1;
+    value_1_out.* = (0) + @as(i64, @intCast(delta_1));
+    return 0;
+}
+
+pub export fn srsran_proto_zig_asn1_schema_selftest_top_container_pack(
+    out_opt: ?[*]u8,
+    cap: u32,
+    nested_0_ext: u32,
+    nested_0_0_ext: u32,
+    nested_0_0_0_value: i64,
+    nested_0_1_value: i64,
+    choice_1: ?[*]const u32,
+    value_1: ?[*]const u32,
+    count_1: u32,
+    out_len_opt: ?*u32,
+) callconv(.c) c_int {
+    const out = out_opt orelse return -1;
+    const out_len = out_len_opt orelse return -1;
+    var state = BitWriter{ .data = out, .cap = cap, .len = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, if (nested_0_ext != 0) 1 else 0, 1) != 0) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, if (nested_0_0_ext != 0) 1 else 0, 1) != 0) return -1;
+    if (nested_0_0_0_value < (0) or nested_0_0_0_value > (15)) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, @intCast(nested_0_0_0_value - (0)), 0, 15, 0) != 0) return -1;
+    if (nested_0_1_value < (0) or nested_0_1_value > (7)) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, @intCast(nested_0_1_value - (0)), 0, 7, 0) != 0) return -1;
+    if (count_1 < (0) or count_1 > (2)) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, count_1, 0, 2, 0) != 0) return -1;
+    if (count_1 != 0) {
+        const choice_1_ptr = choice_1 orelse return -1;
+        const value_1_ptr = value_1 orelse return -1;
+        for (0..count_1) |j| {
+            if (packE1apCauseInto(st, choice_1_ptr[j], value_1_ptr[j]) != 0) return -1;
+        }
+    }
+    out_len.* = state.len;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_asn1_schema_selftest_top_container_unpack(
+    in_opt: ?[*]const u8,
+    len: u32,
+    nested_0_ext_opt: ?*u32,
+    nested_0_0_ext_opt: ?*u32,
+    nested_0_0_0_value_opt: ?*i64,
+    nested_0_1_value_opt: ?*i64,
+    choice_1_opt: ?[*]u32,
+    value_1_opt: ?[*]u32,
+    cap_1: u32,
+    count_1_opt: ?*u32,
+) callconv(.c) c_int {
+    const in = in_opt orelse return -1;
+    var state = BitReader{ .data = in, .len = len, .pos = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    const nested_0_ext_out = nested_0_ext_opt orelse return -1;
+    var nested_0_ext_val: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &nested_0_ext_val, 1) != 0) return -1;
+    nested_0_ext_out.* = @intCast(nested_0_ext_val);
+    const nested_0_0_ext_out = nested_0_0_ext_opt orelse return -1;
+    var nested_0_0_ext_val: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &nested_0_0_ext_val, 1) != 0) return -1;
+    nested_0_0_ext_out.* = @intCast(nested_0_0_ext_val);
+    const nested_0_0_0_value_out = nested_0_0_0_value_opt orelse return -1;
+    var nested_0_0_0_delta: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, 15, 0, &nested_0_0_0_delta) != 0) return -1;
+    nested_0_0_0_value_out.* = (0) + @as(i64, @intCast(nested_0_0_0_delta));
+    const nested_0_1_value_out = nested_0_1_value_opt orelse return -1;
+    var nested_0_1_delta: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, 7, 0, &nested_0_1_delta) != 0) return -1;
+    nested_0_1_value_out.* = (0) + @as(i64, @intCast(nested_0_1_delta));
+    const count_1_out = count_1_opt orelse return -1;
+    var count_1_val: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, 2, 0, &count_1_val) != 0) return -1;
+    if (count_1_val > cap_1) return -1;
+    const count_1_actual: u32 = @intCast(count_1_val);
+    const choice_1_out = choice_1_opt orelse return -1;
+    const value_1_out = value_1_opt orelse return -1;
+    for (0..count_1_actual) |j| {
+        var c: u32 = 0;
+        var v: u32 = 0;
+        if (unpackE1apCauseFrom(st, &c, &v) != 0) return -1;
+        choice_1_out[j] = c;
+        value_1_out[j] = v;
+    }
+    count_1_out.* = count_1_actual;
+    return 0;
+}
