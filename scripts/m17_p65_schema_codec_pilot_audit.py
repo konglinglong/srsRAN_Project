@@ -180,7 +180,7 @@ def main() -> int:
         "- 一致性验证：新增 `ngap_schema_codec_pilot_test`（C++）覆盖 14 组值（含扩展枚举值 45–56、NAS 扩展值、无扩展枚举边界）与生成 C++ codec 逐字节对比及双向解析；新增 Zig 单测覆盖 8 组值及非法 choice/value 拒绝。",
         f"- **P65 门禁**：Zig **341/341**、`zig build test` **196/196**、M11 **307/307**、fallback **153/153**、ASN.1 oracle Zig ON **{evidence['asn1_oracle_zig_on']}**、fallback **{evidence['asn1_oracle_fallback']}**、32/32 配置矩阵、aarch64/native rc 0、ZeroMQ TCP **{gate.get('zmq_tcp_mbps')} Mbps** / crc=OK {gate.get('zmq_crc_ok')} KO 0、直接 gNB `{evidence['direct_gnb_sha256']}`；证据 `results_zmq/m11_p65/`。",
         "- **ABI 与白名单**：P8D ABI 审计更新为 **1164 exports / 1163 header decls**；48 个白名单哈希不变。",
-        "- **审计**：`M17_P65_SCHEMA_CODEC_PILOT_AUDIT.json` **9/9 checks**。",
+        "- **审计**：`M17_P65_SCHEMA_CODEC_PILOT_AUDIT.json` **10/10 checks**。",
     ]
     MD.write_text("\n".join(md) + "\n")
     checks["audit_document_present"] = "P65" in MD.read_text()

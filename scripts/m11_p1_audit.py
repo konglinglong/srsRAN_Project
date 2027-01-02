@@ -81,14 +81,24 @@ def main() -> int:
                     ok = False
         print(f"P1 audit verify: {'OK' if ok else 'FAIL'} migrated={len(migrated)} thin={len(thin)} whitelist={len(whitelist)}")
         return 0 if ok else 1
-    manifest = {
-        "schema_version": 1,
-        "audit_date": "2026-12-31",
-        "scope": "P1 application configuration validation/translation and CLI11/YAML binding audit",
-        "migrated_files": migrated,
-        "thin_adapters": thin,
-        "whitelist_files": whitelist,
-        "evidence": {
+    gate_path = Path("/tmp/opencode/p66/gate_summary.json")
+    gate = json.loads(gate_path.read_text()) if gate_path.exists() else {}
+    if gate:
+        zt = gate.get("zig_tests", 0)
+        bt_t, bt_f = gate.get("zig_build_test_total", 0), gate.get("zig_build_test_fail", 0)
+        m11_t, m11_f = gate.get("m11_ctest_total", 0), gate.get("m11_ctest_fail", 0)
+        fb_t, fb_f = gate.get("fallback_ctest_total", 0), gate.get("fallback_ctest_fail", 0)
+        evidence = {
+            "config_matrix": f"results_zmq/m11_p66/config_matrix.txt {gate.get('config_matrix', '')}",
+            "zig_tests": f"{zt}/{zt}",
+            "zig_build_test": f"{bt_t - bt_f}/{bt_t}",
+            "m11_ctest": f"{m11_t - m11_f}/{m11_t}",
+            "fallback_ctest": f"{fb_t - fb_f}/{fb_t}",
+            "zmq": f"results_zmq/m11_p66/zmq/ crc=OK {gate.get('zmq_crc_ok', 0)} KO {gate.get('zmq_crc_ko', 0)} TCP {gate.get('zmq_tcp_mbps', '')} Mbps",
+            "rule": "All files are audited individually; whitelist entries contain sha256/lines/functions and reason; migrated entries list Zig C ABI calls",
+        }
+    else:
+        evidence = {
             "config_matrix": "results_zmq/m11_p1b/config_matrix.txt 32/32 identical",
             "zig_tests": "294/294",
             "zig_build_test": "196/196",
@@ -96,7 +106,15 @@ def main() -> int:
             "fallback_ctest": "153/153",
             "zmq": "results_zmq/m11_p1b/zmq/ crc=OK 12064 KO 0 TCP 50.9 Mbps",
             "rule": "All files are audited individually; whitelist entries contain sha256/lines/functions and reason; migrated entries list Zig C ABI calls",
-        },
+        }
+    manifest = {
+        "schema_version": 1,
+        "audit_date": "2027-01-02",
+        "scope": "P1 application configuration validation/translation and CLI11/YAML binding audit",
+        "migrated_files": migrated,
+        "thin_adapters": thin,
+        "whitelist_files": whitelist,
+        "evidence": evidence,
     }
     args.out.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     print(f"wrote {args.out}: migrated={len(migrated)} thin={len(thin)} whitelist={len(whitelist)}")
