@@ -422,3 +422,89 @@ pub export fn srsran_proto_zig_asn1_unpack_length_determinant(
     }
     return -1;
 }
+
+// M17 P65 schema codec pilot: NGAP Cause (CHOICE of extensible ENUMERATEDs) generated Zig codec.
+const NgapCauseEnumSpec = struct {
+    nof_types: u32,
+    nof_exts: u32,
+};
+
+fn ngapCauseEnumSpec(choice: u32) ?NgapCauseEnumSpec {
+    return switch (choice) {
+        0 => .{ .nof_types = 57, .nof_exts = 12 }, // CauseRadioNetwork
+        1 => .{ .nof_types = 2, .nof_exts = 0 }, // CauseTransport
+        2 => .{ .nof_types = 5, .nof_exts = 1 }, // CauseNas
+        3 => .{ .nof_types = 7, .nof_exts = 0 }, // CauseProtocol
+        4 => .{ .nof_types = 6, .nof_exts = 0 }, // CauseMisc
+        else => null, // choice-Extensions not covered by this pilot
+    };
+}
+
+fn packNgapCauseEnum(state: ?*anyopaque, value: u32, spec: NgapCauseEnumSpec) c_int {
+    const nof_noext = spec.nof_types - spec.nof_exts;
+    if (value >= spec.nof_types) return -1;
+    if (value < nof_noext) {
+        if (srsran_proto_zig_asn1_bit_writer_pack(state, 0, 1) != 0) return -1;
+        return srsran_proto_zig_asn1_bit_writer_pack(state, value, ceilLog2(nof_noext));
+    }
+    if (srsran_proto_zig_asn1_bit_writer_pack(state, 1, 1) != 0) return -1;
+    return srsran_proto_zig_asn1_pack_norm_small_non_neg_whole_number(state, value - nof_noext);
+}
+
+fn unpackNgapCauseEnum(state: ?*anyopaque, spec: NgapCauseEnumSpec, out: *u32) c_int {
+    const nof_noext = spec.nof_types - spec.nof_exts;
+    var ext: u64 = 0;
+    if (srsran_proto_zig_asn1_bit_reader_unpack(state, &ext, 1) != 0) return -1;
+    var value: u64 = 0;
+    if (ext == 0) {
+        if (srsran_proto_zig_asn1_bit_reader_unpack(state, &value, ceilLog2(nof_noext)) != 0) return -1;
+        if (value >= nof_noext) return -1;
+    } else {
+        if (srsran_proto_zig_asn1_unpack_norm_small_non_neg_whole_number(state, &value) != 0) return -1;
+        value += nof_noext;
+        if (value >= spec.nof_types) return -1;
+    }
+    out.* = @intCast(value);
+    return 0;
+}
+
+pub export fn srsran_proto_zig_asn1_schema_ngap_cause_pack(
+    out_opt: ?[*]u8,
+    cap: u32,
+    choice: u32,
+    value: u32,
+    out_len_opt: ?*u32,
+) callconv(.c) c_int {
+    const out = out_opt orelse return -1;
+    const out_len = out_len_opt orelse return -1;
+    const spec = ngapCauseEnumSpec(choice) orelse return -1;
+    if (value >= spec.nof_types) return -1;
+    var state = BitWriter{ .data = out, .cap = cap, .len = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    if (srsran_proto_zig_asn1_bit_writer_pack(st, choice, 3) != 0) return -1;
+    if (packNgapCauseEnum(st, value, spec) != 0) return -1;
+    out_len.* = state.len;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_asn1_schema_ngap_cause_unpack(
+    in_opt: ?[*]const u8,
+    len: u32,
+    choice_opt: ?*u32,
+    value_opt: ?*u32,
+) callconv(.c) c_int {
+    const in = in_opt orelse return -1;
+    const out_choice = choice_opt orelse return -1;
+    const out_value = value_opt orelse return -1;
+    var state = BitReader{ .data = in, .len = len, .pos = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    var choice: u64 = 0;
+    if (srsran_proto_zig_asn1_bit_reader_unpack(st, &choice, 3) != 0) return -1;
+    if (choice > 4) return -1;
+    const spec = ngapCauseEnumSpec(@intCast(choice)) orelse return -1;
+    var value: u32 = 0;
+    if (unpackNgapCauseEnum(st, spec, &value) != 0) return -1;
+    out_choice.* = @intCast(choice);
+    out_value.* = value;
+    return 0;
+}

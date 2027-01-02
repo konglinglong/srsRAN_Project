@@ -988,6 +988,8 @@ int  srsran_proto_zig_asn1_pack_unconstrained_whole_number(void* state, uint64_t
 int  srsran_proto_zig_asn1_unpack_unconstrained_whole_number(void* state, uint32_t len_bytes, int aligned, uint64_t* out);
 int  srsran_proto_zig_asn1_pack_length_determinant(void* state, uint32_t val, int aligned);
 int  srsran_proto_zig_asn1_unpack_length_determinant(void* state, int aligned, uint32_t* out);
+int  srsran_proto_zig_asn1_schema_ngap_cause_pack(uint8_t* out, uint32_t cap, uint32_t choice, uint32_t value, uint32_t* out_len);
+int  srsran_proto_zig_asn1_schema_ngap_cause_unpack(const uint8_t* in, uint32_t len, uint32_t* choice, uint32_t* value);
 
 #ifdef __cplusplus
 }

@@ -28,6 +28,10 @@
 #include "srsran/asn1/ngap/ngap_pdu_contents.h"
 #include "srsran/ngap/ngap_types.h"
 #include "srsran/ran/cu_types.h"
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
+#include <vector>
 
 using namespace srsran;
 using namespace srsran::srs_cu_cp;
@@ -51,6 +55,122 @@ const char* srsran::srs_cu_cp::asn1_utils::get_cause_str(const asn1::ngap::cause
       break;
   }
   return "unknown";
+}
+
+namespace {
+
+bool ngap_cause_to_pilot_fields(const asn1::ngap::cause_c& cause, uint32_t& choice, uint32_t& value)
+{
+  switch (cause.type()) {
+    case asn1::ngap::cause_c::types_opts::radio_network:
+      choice = 0;
+      value  = static_cast<uint32_t>(cause.radio_network().value);
+      return true;
+    case asn1::ngap::cause_c::types_opts::transport:
+      choice = 1;
+      value  = static_cast<uint32_t>(cause.transport().value);
+      return true;
+    case asn1::ngap::cause_c::types_opts::nas:
+      choice = 2;
+      value  = static_cast<uint32_t>(cause.nas().value);
+      return true;
+    case asn1::ngap::cause_c::types_opts::protocol:
+      choice = 3;
+      value  = static_cast<uint32_t>(cause.protocol().value);
+      return true;
+    case asn1::ngap::cause_c::types_opts::misc:
+      choice = 4;
+      value  = static_cast<uint32_t>(cause.misc().value);
+      return true;
+    default:
+      return false;
+  }
+}
+
+#ifdef SRSRAN_USE_ZIG_PROTO
+bool pilot_fields_to_ngap_cause(uint32_t choice, uint32_t value, asn1::ngap::cause_c& cause)
+{
+  switch (choice) {
+    case 0:
+      if (value >= static_cast<uint32_t>(asn1::ngap::cause_radio_network_opts::nulltype)) {
+        return false;
+      }
+      cause.set_radio_network() = static_cast<asn1::ngap::cause_radio_network_opts::options>(value);
+      return true;
+    case 1:
+      if (value >= static_cast<uint32_t>(asn1::ngap::cause_transport_opts::nulltype)) {
+        return false;
+      }
+      cause.set_transport() = static_cast<asn1::ngap::cause_transport_opts::options>(value);
+      return true;
+    case 2:
+      if (value >= static_cast<uint32_t>(asn1::ngap::cause_nas_opts::nulltype)) {
+        return false;
+      }
+      cause.set_nas() = static_cast<asn1::ngap::cause_nas_opts::options>(value);
+      return true;
+    case 3:
+      if (value >= static_cast<uint32_t>(asn1::ngap::cause_protocol_opts::nulltype)) {
+        return false;
+      }
+      cause.set_protocol() = static_cast<asn1::ngap::cause_protocol_opts::options>(value);
+      return true;
+    case 4:
+      if (value >= static_cast<uint32_t>(asn1::ngap::cause_misc_opts::nulltype)) {
+        return false;
+      }
+      cause.set_misc() = static_cast<asn1::ngap::cause_misc_opts::options>(value);
+      return true;
+    default:
+      return false;
+  }
+}
+#endif
+
+} // namespace
+
+bool srsran::srs_cu_cp::asn1_utils::pack_ngap_cause_schema_pilot(const asn1::ngap::cause_c& cause, byte_buffer& out)
+{
+  uint32_t choice = 0;
+  uint32_t value  = 0;
+  if (not ngap_cause_to_pilot_fields(cause, choice, value)) {
+    return false;
+  }
+  out.clear();
+#ifdef SRSRAN_USE_ZIG_PROTO
+  uint8_t  buf[16] = {};
+  uint32_t len     = 0;
+  if (srsran_proto_zig_asn1_schema_ngap_cause_pack(buf, sizeof(buf), choice, value, &len) != 0) {
+    return false;
+  }
+  return out.append(span<const uint8_t>(buf, len));
+#else
+  asn1::bit_ref bref(out);
+  return cause.pack(bref) == asn1::SRSASN_SUCCESS;
+#endif
+}
+
+bool srsran::srs_cu_cp::asn1_utils::unpack_ngap_cause_schema_pilot(byte_buffer_view     bytes,
+                                                                   asn1::ngap::cause_c& cause)
+{
+#ifdef SRSRAN_USE_ZIG_PROTO
+  std::vector<uint8_t> tmp(bytes.begin(), bytes.end());
+  uint32_t             choice = 0;
+  uint32_t             value  = 0;
+  if (srsran_proto_zig_asn1_schema_ngap_cause_unpack(tmp.data(), static_cast<uint32_t>(tmp.size()), &choice, &value) !=
+      0) {
+    return false;
+  }
+  return pilot_fields_to_ngap_cause(choice, value, cause);
+#else
+  asn1::cbit_ref bref{bytes};
+  if (cause.unpack(bref) != asn1::SRSASN_SUCCESS) {
+    return false;
+  }
+  uint32_t choice = 0;
+  uint32_t value  = 0;
+  return ngap_cause_to_pilot_fields(cause, choice, value);
+#endif
 }
 
 const char* srsran::srs_cu_cp::asn1_utils::get_message_type_str(const asn1::ngap::ngap_pdu_c& pdu)

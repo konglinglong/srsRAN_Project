@@ -50,6 +50,10 @@ namespace asn1_utils {
 /// Get string with NGAP error cause.
 const char* get_cause_str(const asn1::ngap::cause_c& cause);
 
+/// M17 P65 schema-level Zig codec pilot: pack/unpack NGAP Cause with C++ fallback.
+bool pack_ngap_cause_schema_pilot(const asn1::ngap::cause_c& cause, byte_buffer& out);
+bool unpack_ngap_cause_schema_pilot(byte_buffer_view bytes, asn1::ngap::cause_c& cause);
+
 /// Extracts message type.
 const char* get_message_type_str(const asn1::ngap::ngap_pdu_c& pdu);
 
