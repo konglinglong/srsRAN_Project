@@ -10,6 +10,7 @@
 #include "srsran/asn1/asn1_utils.h"
 #include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/zig/proto.h"
+#include <limits>
 #include <type_traits>
 
 namespace asn1 {
@@ -180,6 +181,153 @@ struct zig_codec_bridge {
       ret.code = SRSASN_ERROR_DECODE_FAIL;
     }
     return ret;
+  }
+
+  static SRSASN_CODE pack_length_prefix(bit_ref& self,
+                                        uint32_t len,
+                                        uint32_t lb,
+                                        uint32_t ub,
+                                        bool has_ext,
+                                        bool is_aligned)
+  {
+    if (has_ext and ub == std::numeric_limits<uint32_t>::max()) {
+      return SRSASN_ERROR_ENCODE_FAIL;
+    }
+    const bool within_bounds = len >= lb and len <= ub;
+    if (not within_bounds and not has_ext) {
+      return SRSASN_ERROR_ENCODE_FAIL;
+    }
+    if (has_ext) {
+      auto rc = pack_bits(self, within_bounds ? 0U : 1U, 1);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+    }
+    if (lb == ub and within_bounds) {
+      return SRSASN_SUCCESS;
+    }
+    if (ub == std::numeric_limits<uint32_t>::max() or not within_bounds) {
+      return pack_length(self, len, false);
+    }
+    const uint32_t len_bits = ceil_log2_u32(ub - lb);
+    auto           rc       = pack_bits(self, len - lb, len_bits);
+    if (rc != SRSASN_SUCCESS) {
+      return rc;
+    }
+    if (is_aligned) {
+      self.offset = 0;
+    }
+    return SRSASN_SUCCESS;
+  }
+
+  static SRSASN_CODE unpack_length_prefix(uint32_t& len,
+                                          cbit_ref& self,
+                                          uint32_t lb,
+                                          uint32_t ub,
+                                          bool has_ext,
+                                          bool is_aligned)
+  {
+    bool ext = false;
+    if (has_ext) {
+      uint64_t ev = 0;
+      auto     rc = unpack_bits(self, ev, 1);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+      ext = ev != 0;
+    }
+    if (ub == std::numeric_limits<uint32_t>::max() or ext) {
+      return unpack_length(len, self, is_aligned);
+    }
+    if (lb == ub) {
+      len = lb;
+      return SRSASN_SUCCESS;
+    }
+    if (ub >= 65536U) {
+      return unpack_length(len, self, is_aligned);
+    }
+    uint64_t delta = 0;
+    auto     rc    = unpack_constrained(delta, self, 0, ub - lb, is_aligned);
+    if (rc != SRSASN_SUCCESS) {
+      return rc;
+    }
+    len = static_cast<uint32_t>(delta + lb);
+    return SRSASN_SUCCESS;
+  }
+
+  static SRSASN_CODE pack_bitfield(bit_ref& self, const uint8_t* buf, uint32_t nbits, uint32_t lb, uint32_t ub, bool is_aligned)
+  {
+    if (nbits == 0) {
+      return SRSASN_ERROR_ENCODE_FAIL;
+    }
+    if (is_aligned and (lb != ub or ub > 16)) {
+      self.offset = 0;
+    }
+    const uint32_t n_octs = (nbits + 7U) / 8U;
+    const uint32_t offset = ((nbits - 1U) % 8U) + 1U;
+    auto           rc     = pack_bits(self, buf[n_octs - 1U], offset);
+    if (rc != SRSASN_SUCCESS) {
+      return rc;
+    }
+    for (uint32_t i = 1; i < n_octs; ++i) {
+      rc = pack_bits(self, buf[n_octs - 1U - i], 8);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+    }
+    return SRSASN_SUCCESS;
+  }
+
+  static SRSASN_CODE pack_bitstring(bit_ref& self,
+                                    const uint8_t* data,
+                                    uint32_t len,
+                                    uint32_t lb,
+                                    uint32_t ub,
+                                    bool has_ext,
+                                    bool is_aligned)
+  {
+    auto rc = pack_length_prefix(self, len, lb, ub, has_ext, is_aligned);
+    if (rc != SRSASN_SUCCESS) {
+      return rc;
+    }
+    return pack_bitfield(self, data, len, lb, ub, is_aligned);
+  }
+
+  static SRSASN_CODE unpack_bitfield(uint8_t* buf,
+                                     cbit_ref& self,
+                                     uint32_t n,
+                                     uint32_t lb,
+                                     uint32_t ub,
+                                     bool is_aligned)
+  {
+    if (n > 65536U) {
+      return SRSASN_ERROR_DECODE_FAIL;
+    }
+    if (n == 0) {
+      return SRSASN_SUCCESS;
+    }
+    if (is_aligned and (lb != ub or ub > 16)) {
+      auto rc = self.align_bytes();
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+    }
+    const uint32_t n_octs = (n + 7U) / 8U;
+    const uint32_t offset = ((n - 1U) % 8U) + 1U;
+    uint64_t       v      = 0;
+    auto           rc     = unpack_bits(self, v, offset);
+    if (rc != SRSASN_SUCCESS) {
+      return rc;
+    }
+    buf[n_octs - 1U] = static_cast<uint8_t>(v);
+    for (uint32_t i = 1; i < n_octs; ++i) {
+      rc = unpack_bits(self, v, 8);
+      if (rc != SRSASN_SUCCESS) {
+        return rc;
+      }
+      buf[n_octs - 1U - i] = static_cast<uint8_t>(v);
+    }
+    return SRSASN_SUCCESS;
   }
 };
 
@@ -613,6 +761,42 @@ extern "C" asn1::ValOrError wrap_unpack_enum(uint32_t nof_types, uint32_t nof_ex
     return real_unpack_enum(nof_types, nof_exts, has_ext, self);
   }
   return asn1::zig_codec_bridge::unpack_enum_full(nof_types, nof_exts, has_ext, *self);
+}
+
+extern "C" asn1::SRSASN_CODE real_bitstring_pack(asn1::bit_ref*, const uint8_t*, uint32_t, uint32_t, uint32_t, bool, bool)
+    asm("__real__ZN4asn115bitstring_utils4packERNS_7bit_refEPKhjjjbb");
+extern "C" asn1::SRSASN_CODE wrap_bitstring_pack(asn1::bit_ref* self, const uint8_t* data, uint32_t len, uint32_t lb, uint32_t ub, bool has_ext, bool is_aligned)
+    asm("__wrap__ZN4asn115bitstring_utils4packERNS_7bit_refEPKhjjjbb");
+extern "C" asn1::SRSASN_CODE wrap_bitstring_pack(asn1::bit_ref* self, const uint8_t* data, uint32_t len, uint32_t lb, uint32_t ub, bool has_ext, bool is_aligned)
+{
+  if (not asn1::zig_codec_bridge::active()) {
+    return real_bitstring_pack(self, data, len, lb, ub, has_ext, is_aligned);
+  }
+  return asn1::zig_codec_bridge::pack_bitstring(*self, data, len, lb, ub, has_ext, is_aligned);
+}
+
+extern "C" asn1::SRSASN_CODE real_bitstring_unpack_length_prefix(uint32_t&, asn1::cbit_ref*, uint32_t, uint32_t, bool, bool)
+    asm("__real__ZN4asn115bitstring_utils20unpack_length_prefixERjRNS_8cbit_refEjjbb");
+extern "C" asn1::SRSASN_CODE wrap_bitstring_unpack_length_prefix(uint32_t& len, asn1::cbit_ref* self, uint32_t lb, uint32_t ub, bool has_ext, bool is_aligned)
+    asm("__wrap__ZN4asn115bitstring_utils20unpack_length_prefixERjRNS_8cbit_refEjjbb");
+extern "C" asn1::SRSASN_CODE wrap_bitstring_unpack_length_prefix(uint32_t& len, asn1::cbit_ref* self, uint32_t lb, uint32_t ub, bool has_ext, bool is_aligned)
+{
+  if (not asn1::zig_codec_bridge::active()) {
+    return real_bitstring_unpack_length_prefix(len, self, lb, ub, has_ext, is_aligned);
+  }
+  return asn1::zig_codec_bridge::unpack_length_prefix(len, *self, lb, ub, has_ext, is_aligned);
+}
+
+extern "C" asn1::SRSASN_CODE real_bitstring_unpack_bitfield(uint8_t*, asn1::cbit_ref*, uint32_t, uint32_t, uint32_t, bool)
+    asm("__real__ZN4asn115bitstring_utils15unpack_bitfieldEPhRNS_8cbit_refEjjjb");
+extern "C" asn1::SRSASN_CODE wrap_bitstring_unpack_bitfield(uint8_t* buf, asn1::cbit_ref* self, uint32_t n, uint32_t lb, uint32_t ub, bool is_aligned)
+    asm("__wrap__ZN4asn115bitstring_utils15unpack_bitfieldEPhRNS_8cbit_refEjjjb");
+extern "C" asn1::SRSASN_CODE wrap_bitstring_unpack_bitfield(uint8_t* buf, asn1::cbit_ref* self, uint32_t n, uint32_t lb, uint32_t ub, bool is_aligned)
+{
+  if (not asn1::zig_codec_bridge::active()) {
+    return real_bitstring_unpack_bitfield(buf, self, n, lb, ub, is_aligned);
+  }
+  return asn1::zig_codec_bridge::unpack_bitfield(buf, *self, n, lb, ub, is_aligned);
 }
 
 #undef SRSRAN_DEFINE_WRAP_PACK

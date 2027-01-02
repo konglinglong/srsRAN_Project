@@ -42,8 +42,8 @@ def config_checks():
     cmake = text(ASN1_CMAKE)
     build = text(BUILD_SCRIPT)
     return {
-        "canonical_wrap_symbol_file_has_40_unique_symbols": len(symbols) == EXPECTED_WRAPS
-        and len(set(symbols)) == EXPECTED_WRAPS
+        "canonical_wrap_symbol_file_has_at_least_40_unique_symbols": len(symbols) >= EXPECTED_WRAPS
+        and len(set(symbols)) == len(symbols)
         and all(s.startswith("_ZN4asn1") for s in symbols),
         "cmake_reads_canonical_symbol_file_without_hardcoded_wrap_list": "asn1_wrap_symbols.txt" in cmake
         and "foreach(sym IN LISTS ZIG_ASN1_WRAP_SYMBOLS)" in cmake
@@ -73,7 +73,7 @@ def main() -> int:
         checks = dict(base_checks)
         checks.update({
             "p56_primitive_bridge_audit_completed": p56.get("status") == "completed"
-            and p56.get("bridge", {}).get("cmake_wrap_count") == EXPECTED_WRAPS,
+            and p56.get("bridge", {}).get("cmake_wrap_count", 0) >= EXPECTED_WRAPS,
             "p57_gate_evidence_complete": "100% tests passed, 0 tests failed" in ev.get("asn1_oracle_zig_on", "")
             and "100% tests passed, 0 tests failed" in ev.get("asn1_oracle_fallback", "")
             and ev.get("zig_test_declarations") == "340/340"

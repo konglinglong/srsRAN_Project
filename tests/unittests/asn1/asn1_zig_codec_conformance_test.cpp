@@ -571,6 +571,57 @@ TEST(asn1_zig_codec_conformance_test, enum_wrapped_backend_matches_fallback)
   EXPECT_GT(zig_codec_backend_calls(), calls_before);
 }
 
+TEST(asn1_zig_codec_conformance_test, bitstring_wrapped_backend_matches_fallback)
+{
+  auto vec = [](const srsran::byte_buffer& b) { return std::vector<uint8_t>(b.begin(), b.end()); };
+  auto check = [&](const std::vector<uint8_t>& data,
+                   uint32_t nbits,
+                   uint32_t lb,
+                   uint32_t ub,
+                   bool has_ext,
+                   bool aligned) {
+    auto encode = [&](bool use_zig) {
+      std::optional<zig_codec_scope> scope;
+      if (use_zig) {
+        scope.emplace();
+      }
+      srsran::byte_buffer buf;
+      bit_ref             bref(buf);
+      EXPECT_EQ(asn1::bitstring_utils::pack(bref, data.data(), nbits, lb, ub, has_ext, aligned), SRSASN_SUCCESS);
+      return vec(buf);
+    };
+    const auto cpp_bytes    = encode(false);
+    const auto calls_before = zig_codec_backend_calls();
+    const auto zig_bytes    = encode(true);
+    EXPECT_GT(zig_codec_backend_calls(), calls_before);
+    EXPECT_EQ(cpp_bytes, zig_bytes);
+
+    auto decode = [&](const std::vector<uint8_t>& bytes, bool use_zig) {
+      std::optional<zig_codec_scope> scope;
+      if (use_zig) {
+        scope.emplace();
+      }
+      auto              buf = srsran::byte_buffer::create(bytes).value();
+      cbit_ref          bref{buf};
+      uint32_t          out_len = 0;
+      std::vector<uint8_t> out(8, 0);
+      EXPECT_EQ(asn1::bitstring_utils::unpack_length_prefix(out_len, bref, lb, ub, has_ext, aligned), SRSASN_SUCCESS);
+      EXPECT_EQ(asn1::bitstring_utils::unpack_bitfield(out.data(), bref, out_len, lb, ub, aligned), SRSASN_SUCCESS);
+      return std::pair<uint32_t, std::vector<uint8_t>>{out_len, out};
+    };
+    const auto cpp_decoded = decode(cpp_bytes, false);
+    const auto zig_decoded = decode(cpp_bytes, true);
+    EXPECT_EQ(cpp_decoded.first, nbits);
+    EXPECT_EQ(cpp_decoded.first, zig_decoded.first);
+    EXPECT_EQ(cpp_decoded.second, zig_decoded.second);
+  };
+  check({0xA5}, 8, 1, 16, false, false);
+  check({0x0F}, 5, 1, 16, false, false);
+  check({0xA5, 0x3C}, 12, 1, 64, false, true);
+  check({0x00, 0xAA}, 10, 1, 8, true, false);
+  check({0x7F}, 7, 7, 7, false, false);
+}
+
 TEST(asn1_zig_codec_conformance_test, length_determinant_matches_existing)
 {
   const uint32_t values[] = {0, 1, 5, 127, 128, 1000, 16383};

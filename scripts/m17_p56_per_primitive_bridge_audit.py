@@ -101,7 +101,7 @@ def bridge_checks() -> dict:
         ]
     )
     flags_ok = (
-        len(cmake_flags) == EXPECTED_WRAP_COUNT
+        len(cmake_flags) >= EXPECTED_WRAP_COUNT
         and cmake_flags == build_flags
         and all(s in cmake_flags for s in NEW_SYMBOLS)
         and "asn1_wrap_symbols.txt" in text(ASN1_CMAKE)
