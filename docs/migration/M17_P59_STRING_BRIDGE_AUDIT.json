@@ -32,8 +32,8 @@
       "sha256": "d5aa4d9b0d0c71516a495b57404bf22e4461c2dd635a6dec82e11afb00050db8"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
-      "lines": 86,
-      "sha256": "9cd89d8627a53c486157ee7784c0456c7d2b6d7fb25238f5ab41aea191cedb1b"
+      "lines": 88,
+      "sha256": "c20121de54d40f0a73a522357da5ca859f1935cbc119483fda65b4af3f5c1576"
     }
   },
   "new_symbols": [
@@ -44,5 +44,5 @@
   "schema_version": 1,
   "scope": "M17 P59 restricted-string utility Zig bridge wrappers and conformance",
   "status": "completed",
-  "symbol_count": 86
+  "symbol_count": 88
 }

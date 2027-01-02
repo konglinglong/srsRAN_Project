@@ -132,7 +132,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 | P8a | 最终边界与白名单冻结审计 | **已完成 `66b7b91`**：`M11_P8A_FINAL_WHITELIST.json` total=1143/migrated=1095/whitelist=48/unbranched=0/missing_calls=0 | M11 收口 |
 | P8b | 最终收口验证 | **已完成 `5c277b5`**：`M11_P8B_CLOSURE.json` status=completed，12/12 checks | M11 收口 |
 | P8c | 第三方/生成代码边界审计 | **已完成 `5d34f4d`**：`M11_P8C_THIRD_PARTY_AUDIT.json` status=completed，5/5 checks | M11 收口 |
-| P8d | C ABI 导出/头文件一致性审计 | **已完成 `500170c`**：1170 Zig exports / 1169 header decls，5/5 checks，missing=0/0 | M11 收口 |
+| P8d | C ABI 导出/头文件一致性审计 | **已完成 `500170c`**：1172 Zig exports / 1171 header decls，5/5 checks，missing=0/0 | M11 收口 |
 
 ### 4.3 批次验收建议
 - 批次定义：同一目录或同一公开接口组（建议 5–20 个相关文件/逻辑单元），统一 C ABI facade 与综合测试；
@@ -241,7 +241,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 
 ### 4.19 P8d C ABI 导出/头文件一致性审计（`500170c`）
 
-- `scripts/m11_p8d_abi_audit.py --verify` 通过（5/5 checks）：1170 Zig C ABI exports、1169 C header declarations、missing_in_zig=0、missing_in_header=0、仅 `main` 无 header 声明；`docs/migration/M11_P8D_ABI_AUDIT.json` status=completed。
+- `scripts/m11_p8d_abi_audit.py --verify` 通过（5/5 checks）：1172 Zig C ABI exports、1171 C header declarations、missing_in_zig=0、missing_in_header=0、仅 `main` 无 header 声明；`docs/migration/M11_P8D_ABI_AUDIT.json` status=completed。
 
 ### 4.20 M12 P9a OFH BFP 真实算法迁移（`37fd911`）
 
@@ -518,3 +518,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.87 M17 P73 非 Cause Schema 生产试点：F1AP PosSRSInfo（`75d0052`）
 
 - F1AP PosSRSInfo SEQUENCE 生成/生产 wrap 接入（总 86 wrap、344/344 Zig、1170/1169 ABI），48 白名单不变；`M17_P73_NON_CAUSE_SCHEMA_PILOT_AUDIT.json` 12 checks。
+
+### 4.88 M17 P74 fixed OCTET STRING / BIT STRING 生成试点：F1AP NR-CGI（`7873961`）
+
+- 生成器支持 fixed octet/bitstring 与 presence guard；F1AP NR-CGI 生成/生产 wrap 接入（88 wrap、345/345 Zig、1172/1171 ABI），48 白名单不变；`M17_P74_FIXED_OCTET_BITSTRING_PILOT_AUDIT.json` 12 checks。

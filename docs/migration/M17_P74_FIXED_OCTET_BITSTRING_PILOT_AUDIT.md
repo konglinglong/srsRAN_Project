@@ -1,0 +1,7 @@
+# M17 P74 fixed OCTET STRING / fixed BIT STRING 生成试点：F1AP NR-CGI
+
+- **生成器扩展**：`gen_asn1_schema_codec.py` 的 SEQUENCE 支持 `fixed_octstring`（对齐规则 `aligned && size > 2`）、`fixed_bitstring`（`aligned && size > 16` 及 LSB-first 字节序位域读写）与 `presence_guard`（复杂扩展容器缺省 0，非 0 返回 fallback）。
+- **生产试点**：`f1ap_nr_cgi` schema（ext bit + presence guard + fixed_octstring<3,true> PLMN + fixed_bitstring<36,false,true> NR-CGI）生成 2 个 C ABI 导出（P8D **1172 exports / 1171 header decls**）；新增 `zig/asn1/f1ap_nr_cgi_schema_bridge.cpp` 通过 linker `--wrap` 包装 `nr_cgi_s::pack/unpack`（新增 2 wrap，总 **88**），处理任意 bit offset 的字节对齐间隙，`ie_exts_present=true` 回退 C++ 原实现。
+- **验证**：新增 Zig 单测 `M17 P74 generated F1AP NR-CGI fixed octet and bitstring sequence codec` 与 C++ `f1ap_nr_cgi_wrapper_uses_generated_zig_octet_bitstring_codec`（4 组 ext/PLMN/NR-CGI/前缀位偏移 0/3/5 差分与双向解析）、`f1ap_nr_cgi_wrapper_preserves_extension_container_fallback`（presence guard fallback）；direct manifest 更新为 65 combos / 1073 sources / 192 archives。
+- **P74 门禁**：Zig **345/345**、`zig build test` **196/196**、M11 **307/307**、fallback **153/153**、ASN.1 oracle Zig ON **100% tests passed, 0 tests failed out of 64**、fallback **100% tests passed, 0 tests failed out of 43**、32/32 配置矩阵、aarch64/native rc 0、ZeroMQ TCP **46.9 Mbps** / crc=OK 11434 KO 0、直接 gNB `3c9dfb3347e82f62ce1f17f6188dbb94ebdc2e9211c0af16301c88030b72f382`；证据 `results_zmq/m11_p74/`。
+- **审计**：`M17_P74_FIXED_OCTET_BITSTRING_PILOT_AUDIT.json` **12/12 checks**；48 个 `lib/asn1` 白名单生成文件保持不变。

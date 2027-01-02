@@ -42,7 +42,7 @@
   "files": {
     "docs/migration/M17_P63_BRIDGE_COVERAGE.md": {
       "lines": 20,
-      "sha256": "7945db4a9459e29b2a5c0eb29c51c280627d1a889ccd92c35d4c38b968b874ff"
+      "sha256": "057ce830c21ee1bbc84534626c2c21f7ee6dc9205fe435529474885b97f2a869"
     },
     "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
       "lines": 966,
@@ -53,8 +53,8 @@
       "sha256": "d5aa4d9b0d0c71516a495b57404bf22e4461c2dd635a6dec82e11afb00050db8"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
-      "lines": 86,
-      "sha256": "9cd89d8627a53c486157ee7784c0456c7d2b6d7fb25238f5ab41aea191cedb1b"
+      "lines": 88,
+      "sha256": "c20121de54d40f0a73a522357da5ca859f1935cbc119483fda65b4af3f5c1576"
     }
   },
   "new_symbols": [
@@ -70,5 +70,5 @@
   "schema_version": 1,
   "scope": "M17 P63 octet-string and bytes IO Zig bridge wrappers, conformance and bridge coverage report",
   "status": "completed",
-  "symbol_count": 86
+  "symbol_count": 88
 }

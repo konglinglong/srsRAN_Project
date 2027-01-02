@@ -24,23 +24,23 @@
   },
   "files": {
     "lib/asn1/CMakeLists.txt": {
-      "lines": 90,
-      "sha256": "683c9e6c6e6a0dc3cbbba3cb5b7d9db61393cac662c4bcb5c409cda540e62866"
+      "lines": 92,
+      "sha256": "c1f4dce3a41ef3e1fedc091e1a531c90d3a998c3f72194148417e4d2775f4586"
     },
     "scripts/build_gnb_direct.py": {
       "lines": 251,
       "sha256": "120d805dedb02cd3d114c1b6fe7de12b33aa7aa98bc66d00e70c40452291e408"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
-      "lines": 86,
-      "sha256": "9cd89d8627a53c486157ee7784c0456c7d2b6d7fb25238f5ab41aea191cedb1b"
+      "lines": 88,
+      "sha256": "c20121de54d40f0a73a522357da5ca859f1935cbc119483fda65b4af3f5c1576"
     }
   },
   "phase": "P57",
   "schema_version": 1,
   "scope": "M17 P57 single-source canonical wrap symbol configuration shared by CMake and direct gNB build",
   "status": "completed",
-  "symbol_count": 86,
+  "symbol_count": 88,
   "symbol_file": "zig/asn1/asn1_wrap_symbols.txt",
   "symbols": [
     "_ZN4asn17bit_ref4packEmj",
@@ -128,6 +128,8 @@
     "_ZNK4asn14f1ap7cause_c4packERNS_7bit_refE",
     "_ZN4asn14f1ap7cause_c6unpackERNS_8cbit_refE",
     "_ZNK4asn14f1ap14pos_srs_info_s4packERNS_7bit_refE",
-    "_ZN4asn14f1ap14pos_srs_info_s6unpackERNS_8cbit_refE"
+    "_ZN4asn14f1ap14pos_srs_info_s6unpackERNS_8cbit_refE",
+    "_ZNK4asn14f1ap8nr_cgi_s4packERNS_7bit_refE",
+    "_ZN4asn14f1ap8nr_cgi_s6unpackERNS_8cbit_refE"
   ]
 }

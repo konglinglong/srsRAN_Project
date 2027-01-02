@@ -65,8 +65,8 @@
       "sha256": "49dd4107c9c579d644800cfb49de37e36a7243e666a8725b5eea7ef2956157a8"
     },
     "tests/unittests/asn1/asn1_f1ap_test.cpp": {
-      "lines": 495,
-      "sha256": "af73558093b4261acac5c07db87da5fceceaadc72eac0af6ec2d9cfbff15288e"
+      "lines": 586,
+      "sha256": "575737616771ffa80ef0d0663039a2eb4f6e07aa6ac32fecf436afe3b2870d19"
     },
     "tests/unittests/asn1/asn1_zig_codec_conformance_test.cpp": {
       "lines": 966,

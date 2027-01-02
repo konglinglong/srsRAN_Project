@@ -31,11 +31,11 @@
   "files": {
     "docs/migration/M17_SCHEMA_CODEC_PILOT_REPORT.md": {
       "lines": 18,
-      "sha256": "7233b3bd2ee5ba5bc05a687d19ac8e2ba8500b47dc520b165f23f5319662d693"
+      "sha256": "5a1ccbb7efb82e11023e8f9551295fe6b6118a7d40c81c25eba53808d1d6f058"
     },
     "scripts/gen_asn1_schema_codec.py": {
-      "lines": 351,
-      "sha256": "84c4968351430d6735638f407f474d3f9a34a157dbc82ab6656f46e330594682"
+      "lines": 451,
+      "sha256": "2f8c9f1b59125d4897c29f1758c955eb9dcf5948a5804d96a7d19cae46258af1"
     },
     "scripts/gen_cpp_build_manifest.py": {
       "lines": 233,
@@ -46,20 +46,20 @@
       "sha256": "a42a27e3ee2c39d009f9557b723313528e31db60c9be78c43f8166380b82e9dc"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1330,
-      "sha256": "7b784fbe240e30a2f82e2ae664348f43d6ce13b1b5676c8684a488d1b391278d"
+      "lines": 1331,
+      "sha256": "5c9fbdd87766394fb140487378545915e024bf920ac1fe4b980c191bf465326f"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
-      "lines": 86,
-      "sha256": "9cd89d8627a53c486157ee7784c0456c7d2b6d7fb25238f5ab41aea191cedb1b"
+      "lines": 88,
+      "sha256": "c20121de54d40f0a73a522357da5ca859f1935cbc119483fda65b4af3f5c1576"
     },
     "zig/proto/asn1_schema_pilot_generated.zig": {
-      "lines": 235,
-      "sha256": "78eb132d8bb117cc7fe99ad2d0f3914b77d8e278b744d93fd6751f34dffb5391"
+      "lines": 306,
+      "sha256": "f5b809c976263d644efbc05ae3f4fcf11d6b9aaec9efff110befd7e390b795c8"
     },
     "zig/schema/asn1_schema_pilot.json": {
-      "lines": 70,
-      "sha256": "846e482bde52809e4c40438a8a1019b1f402ed5963361e3641f619684da8797f"
+      "lines": 93,
+      "sha256": "3022033a57a6069d56a2e7d811563204191d55a8e9cae7472a9bf0021a8e6454"
     }
   },
   "historical_audit_count": 44,
@@ -74,7 +74,7 @@
   "schema_version": 1,
   "scope": "M17 P67-P71 final closure: schema codec production pilots (NGAP/E1AP/F1AP Cause), schema generator, gate/manifest hardening, B210 tooling archived, no new B210 long-stability run",
   "status": "completed",
-  "symbol_count": 86,
+  "symbol_count": 88,
   "verification": {
     "generator_check": "schema codec generated file up to date: /data/workspace/srs/srsRAN_Project/zig/proto/asn1_schema_pilot_generated.zig",
     "historical_audit_verify": "verified=44/44",

@@ -1,0 +1,105 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "canonical_wrap_symbols_include_nr_cgi_total_88": true,
+    "cpp_nr_cgi_wrapper_tests_present": true,
+    "f1ap_nr_cgi_production_wrapper_wired": true,
+    "generated_zig_nr_cgi_exports_and_fixed_data_logic": true,
+    "generator_supports_fixed_octstring_fixed_bitstring_and_presence_guard": true,
+    "p73_non_cause_schema_pilot_audit_completed": true,
+    "p74_gate_evidence_complete": true,
+    "p8d_abi_exports_and_headers_in_sync": true,
+    "root_and_proto_header_reexport_nr_cgi": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true,
+    "zig_nr_cgi_schema_test_present": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "3c9dfb3347e82f62ce1f17f6188dbb94ebdc2e9211c0af16301c88030b72f382",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "345/345",
+    "zmq": "three-way ping 0% loss; TCP 46.9 Mbps; crc=OK 11434 / KO 0"
+  },
+  "files": {
+    "include/srsran/asn1/f1ap/f1ap_nr_cgi_schema_bridge.h": {
+      "lines": 13,
+      "sha256": "6a2b7135914a2c140c9eb238bde61a748bb1f80e7c89e680703a3dfb436377f7"
+    },
+    "include/srsran/zig/proto.h": {
+      "lines": 1004,
+      "sha256": "3463ed94b861a59a074685f1754d85907372aa63d9dc7141ed379a0b243724c5"
+    },
+    "lib/asn1/CMakeLists.txt": {
+      "lines": 92,
+      "sha256": "c1f4dce3a41ef3e1fedc091e1a531c90d3a998c3f72194148417e4d2775f4586"
+    },
+    "scripts/gen_asn1_schema_codec.py": {
+      "lines": 451,
+      "sha256": "2f8c9f1b59125d4897c29f1758c955eb9dcf5948a5804d96a7d19cae46258af1"
+    },
+    "tests/unittests/asn1/asn1_f1ap_test.cpp": {
+      "lines": 586,
+      "sha256": "575737616771ffa80ef0d0663039a2eb4f6e07aa6ac32fecf436afe3b2870d19"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1331,
+      "sha256": "5c9fbdd87766394fb140487378545915e024bf920ac1fe4b980c191bf465326f"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 88,
+      "sha256": "c20121de54d40f0a73a522357da5ca859f1935cbc119483fda65b4af3f5c1576"
+    },
+    "zig/asn1/f1ap_nr_cgi_schema_bridge.cpp": {
+      "lines": 138,
+      "sha256": "c51c01b60a74afc9d6211b17eafe10d4905cf6e638b702621a5d42915739e31d"
+    },
+    "zig/proto/asn1_schema_pilot_generated.zig": {
+      "lines": 306,
+      "sha256": "f5b809c976263d644efbc05ae3f4fcf11d6b9aaec9efff110befd7e390b795c8"
+    },
+    "zig/proto/root.zig": {
+      "lines": 2791,
+      "sha256": "af96bed75dd6ed514038387c3da899f34d8ae18434af6b43403db25a371d7a9c"
+    },
+    "zig/schema/asn1_schema_pilot.json": {
+      "lines": 93,
+      "sha256": "3022033a57a6069d56a2e7d811563204191d55a8e9cae7472a9bf0021a8e6454"
+    },
+    "zig/tests/proto_tests.zig": {
+      "lines": 1405,
+      "sha256": "f17dec3b7f377c53e466f97f42a4448d173064bdd087b69411e4522117316977"
+    }
+  },
+  "new_exports": [
+    "srsran_proto_zig_asn1_schema_f1ap_nr_cgi_pack",
+    "srsran_proto_zig_asn1_schema_f1ap_nr_cgi_unpack"
+  ],
+  "new_symbols": [
+    "_ZNK4asn14f1ap8nr_cgi_s4packERNS_7bit_refE",
+    "_ZN4asn14f1ap8nr_cgi_s6unpackERNS_8cbit_refE"
+  ],
+  "phase": "P74",
+  "schema_pilot": {
+    "fields": [
+      "ext bit",
+      "presence guard (fallback if extension container present)",
+      "fixed_octstring<3,aligned>",
+      "fixed_bitstring<36,aligned>"
+    ],
+    "kind": "SEQUENCE",
+    "name": "f1ap_nr_cgi",
+    "production_path": "f1ap_asn1 linker --wrap nr_cgi_s::pack/unpack",
+    "protocol": "F1AP"
+  },
+  "schema_version": 1,
+  "scope": "M17 P74 fixed OCTET STRING / fixed BIT STRING / presence-guard schema generator support and F1AP NR-CGI production pilot",
+  "status": "completed",
+  "symbol_count": 88
+}

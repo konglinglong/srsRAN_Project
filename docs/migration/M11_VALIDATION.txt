@@ -1663,7 +1663,7 @@ Zig test declarations: 213 tests
    docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json status=completed; external_components=8; generated_asn1_cpp=48; manifest_asn1=43
 
 92. Slice 500170c (M11 P8d C ABI export/header consistency audit)
-   scripts/m11_p8d_abi_audit.py --verify: P8d ABI audit verify OK checks=5 passed=5 exports=1170 headers=1169
+   scripts/m11_p8d_abi_audit.py --verify: P8d ABI audit verify OK checks=5 passed=5 exports=1172 headers=1171
    docs/migration/M11_P8D_ABI_AUDIT.json status=completed; missing_in_zig=0; missing_in_header=0; only main no header
 
 87. P6 final gate (final code 0e5a437)
@@ -2225,3 +2225,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 d525e8b6a5a125b5427235e63df1bbc7244d71ef42c93a75dd2eb7c8220c8836
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 47.9 Mbps; crc=OK 11524 crc=KO 0
+
+161. Slice 7873961 (M17 P74 fixed OCTET STRING / BIT STRING 生成试点：F1AP NR-CGI)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 345/345; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p74_fixed_octet_bitstring_pilot_audit.py --verify: OK checks=12
+   Direct gnb: 1060 objects/192 archives; sha256 3c9dfb3347e82f62ce1f17f6188dbb94ebdc2e9211c0af16301c88030b72f382
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 46.9 Mbps; crc=OK 11434 crc=KO 0
