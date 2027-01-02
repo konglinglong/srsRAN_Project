@@ -40,7 +40,7 @@ inline void to_json(nlohmann::json& json, const executor_metrics& metrics)
   json["enqueue_max"]           = metrics.max_enqueue_latency_us.count();
   json["task_avg"]              = metrics.avg_task_us.count();
   json["task_max"]              = metrics.max_task_us.count();
-  json["cpu_load"]              = validate_fp_value(metrics.cpu_load);
+  json["cpu_load"]              = app_helpers::validate_fp_value(metrics.cpu_load);
   json["nof_vol_ctxt_switch"]   = metrics.total_rusg.vol_ctxt_switch_count;
   json["nof_invol_ctxt_switch"] = metrics.total_rusg.invol_ctxt_switch_count;
 }

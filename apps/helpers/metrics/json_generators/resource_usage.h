@@ -34,10 +34,10 @@ struct resource_usage_metrics;
 inline void to_json(nlohmann::json& json, const resource_usage_metrics& metrics)
 {
   static constexpr double BYTES_IN_MB = (1 << 20);
-  double mem_usage = validate_fp_value(static_cast<double>(metrics.memory_stats.memory_usage.value()) / BYTES_IN_MB);
-  json["cpu_usage_percent"] = validate_fp_value(validate_fp_value(metrics.cpu_stats.cpu_usage_percentage * 100.0));
-  json["memory_usage_mb"]   = validate_fp_value(mem_usage);
-  json["power_consumption_watts"] = validate_fp_value(metrics.power_usage_watts);
+  double mem_usage = app_helpers::validate_fp_value(static_cast<double>(metrics.memory_stats.memory_usage.value()) / BYTES_IN_MB);
+  json["cpu_usage_percent"] = app_helpers::validate_fp_value(app_helpers::validate_fp_value(metrics.cpu_stats.cpu_usage_percentage * 100.0));
+  json["memory_usage_mb"]   = app_helpers::validate_fp_value(mem_usage);
+  json["power_consumption_watts"] = app_helpers::validate_fp_value(metrics.power_usage_watts);
 }
 
 
