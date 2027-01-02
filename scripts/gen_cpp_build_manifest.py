@@ -137,6 +137,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--build-dir", type=pathlib.Path, default=DEFAULT_BUILD)
     parser.add_argument("--output", type=pathlib.Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--check", action="store_true", help="verify an existing manifest without rewriting it")
     args = parser.parse_args()
     build_dir = args.build_dir.resolve()
     output = args.output.resolve()
@@ -212,8 +213,15 @@ def main() -> int:
         lines.append(f"ARCHIVE {key}")
     lines.append("ARCHIVE @EXE@")
 
+    content = "\n".join(lines) + "\n"
+    if args.check:
+        if output.exists() and output.read_text() == content:
+            print(f"manifest up to date: {output}")
+            return 0
+        print(f"manifest drift detected: {output}", file=sys.stderr)
+        return 1
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text("\n".join(lines) + "\n")
+    output.write_text(content)
     print(
         f"wrote {output}: {len(combos)} combos, {total_sources} target-sources, "
         f"{len(archives) + 1} archives"

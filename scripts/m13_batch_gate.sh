@@ -19,17 +19,25 @@ mkdir -p "$OUT"
 zig fmt --check build.zig zig > "$OUT/zig_fmt_check.log" 2>&1
 ./scripts/zig-fast.sh build test-fast --summary all > "$OUT/m11_fast_debug.log" 2>&1
 ./scripts/zig-fast.sh build test-fast -Dtest-optimize=ReleaseSafe --summary all > "$OUT/m11_fast_releasesafe.log" 2>&1
+python3 scripts/gen_cpp_build_manifest.py --check --output zig/apps/cpp_build_manifest.txt > "$OUT/manifest_check.log" 2>&1
 ./scripts/zig-fast.sh build -Dcmake=false > "$OUT/direct_gnb.log" 2>&1
 ./scripts/zig-fast.sh build test > "$OUT/zig_build_test.log" 2>&1
 
 cmake -S . -B build-zig/cmake-test \
+  -DSRSRAN_ZIG_SRSVEC_LIB="$PWD/zig-out/lib/libsrsvec_zig.a" \
+  -DSRSRAN_ZIG_SUPPORT_LIB="$PWD/zig-out/lib/libsrsran_support_zig.a" \
+  -DSRSRAN_ZIG_SRSLOG_LIB="$PWD/zig-out/lib/libsrslog_zig.a" \
+  -DSRSRAN_ZIG_PCAP_LIB="$PWD/zig-out/lib/libsrsran_pcap_zig.a" \
+  -DSRSRAN_ZIG_CONFIG_LIB="$PWD/zig-out/lib/libsrsran_config_zig.a" \
   -DSRSRAN_ZIG_RAN_LIB="$PWD/zig-out/lib/libsrsran_ran_zig.a" \
-  -DSRSRAN_ZIG_MAC_LIB="$PWD/zig-out/lib/libsrsran_mac_zig.a" \
   -DSRSRAN_ZIG_FAPI_LIB="$PWD/zig-out/lib/libsrsran_fapi_zig.a" \
+  -DSRSRAN_ZIG_PROTO_LIB="$PWD/zig-out/lib/libsrsran_proto_zig.a" \
   -DSRSRAN_ZIG_UP_LIB="$PWD/zig-out/lib/libsrsran_up_zig.a" \
+  -DSRSRAN_ZIG_MAC_LIB="$PWD/zig-out/lib/libsrsran_mac_zig.a" \
   -DSRSRAN_ZIG_PHY_LIB="$PWD/zig-out/lib/libsrsran_phy_zig.a" \
-  -DSRSRAN_ZIG_APPS_LIB="$PWD/zig-out/lib/libsrsran_apps_zig.a" \
-  -DSRSRAN_ZIG_OFH_LIB="$PWD/zig-out/lib/libsrsran_ofh_zig.a" > "$OUT/cmake_reconfigure.log" 2>&1
+  -DSRSRAN_ZIG_OFH_LIB="$PWD/zig-out/lib/libsrsran_ofh_zig.a" \
+  -DSRSRAN_ZIG_RADIO_LIB="$PWD/zig-out/lib/libsrsran_radio_zig.a" \
+  -DSRSRAN_ZIG_APPS_LIB="$PWD/zig-out/lib/libsrsran_apps_zig.a" > "$OUT/cmake_reconfigure.log" 2>&1
 
 if [[ -n "$ORACLE_TARGETS" ]]; then
   # shellcheck disable=SC2086
