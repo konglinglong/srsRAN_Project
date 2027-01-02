@@ -1,4 +1,4 @@
-# generated direct-build manifest: 67 combos, 963 target-sources, 177 archives (P64 auto bridge=1, scoped-sources=30)
+# generated direct-build manifest: 67 combos, 956 target-sources, 177 archives (P64 auto bridge=1, scoped-sources=30)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -290,13 +290,11 @@ SRC lib/radio/zmq/libsrsran_radio_zmq.a lib/radio/zmq/radio_zmq_rx_stream.cpp 58
 SRC lib/radio/zmq/libsrsran_radio_zmq.a lib/radio/zmq/radio_zmq_tx_channel.cpp 58
 SRC lib/radio/zmq/libsrsran_radio_zmq.a lib/radio/zmq/radio_zmq_tx_stream.cpp 58
 SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_config_validator.cpp 43
-SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_controller_impl.cpp 43
 SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_executor_mapper.cpp 43
 SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_factory.cpp 43
 SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_impl.cpp 43
 SRC lib/ru/ofh/libsrsran_ru_ofh.a lib/ru/ofh/ru_ofh_timing_notifier_impl.cpp 43
 SRC lib/ofh/libsrsran_ofh.a lib/ofh/ofh_factories.cpp 43
-SRC lib/ofh/libsrsran_ofh.a lib/ofh/ofh_metrics_collector_impl.cpp 43
 SRC lib/ofh/receiver/libsrsran_ofh_receiver.a lib/ofh/receiver/ofh_closed_rx_window_handler.cpp 47
 SRC lib/ofh/receiver/libsrsran_ofh_receiver.a lib/ofh/receiver/ofh_data_flow_uplane_uplink_data_impl.cpp 47
 SRC lib/ofh/receiver/libsrsran_ofh_receiver.a lib/ofh/receiver/ofh_data_flow_uplane_uplink_prach_impl.cpp 47
@@ -328,13 +326,11 @@ SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/compress
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compression_none_impl.cpp 43
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compression_bfp_impl.cpp 43
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compressor_selector.cpp 43
-SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_decompressor_selector.cpp 43
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compression_bfp_avx2.cpp 44
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compression_bfp_avx512.cpp 45
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compression_none_avx512.cpp 46
 SRC lib/ofh/compression/libsrsran_ofh_compression.a lib/ofh/compression/iq_compression_none_avx2.cpp 44
 SRC lib/ofh/ethernet/libsrsran_ofh_ethernet.a lib/ofh/ethernet/ethernet_factories.cpp 43
-SRC lib/ofh/ethernet/libsrsran_ofh_ethernet.a lib/ofh/ethernet/ethernet_frame_builder_impl.cpp 43
 SRC lib/ofh/ethernet/libsrsran_ofh_ethernet.a lib/ofh/ethernet/ethernet_transmitter_impl.cpp 43
 SRC lib/ofh/ethernet/libsrsran_ofh_ethernet.a lib/ofh/ethernet/ethernet_receiver_impl.cpp 43
 SRC lib/ofh/ethernet/libsrsran_ofh_ethernet.a lib/ofh/ethernet/ethernet_rx_buffer_impl.cpp 43
@@ -879,7 +875,6 @@ SRC lib/support/libsrsran_support.a lib/support/network/sctp_socket.cpp 64
 SRC lib/support/libsrsran_support.a lib/support/network/sockets.cpp 64
 SRC lib/support/libsrsran_support.a lib/support/network/transport_layer_address.cpp 64
 SRC lib/support/libsrsran_support.a lib/support/synchronization/futex_util.cpp 64
-SRC lib/support/libsrsran_support.a lib/support/tracing/resource_usage.cpp 64
 SRC lib/support/libsrsran_support.a lib/support/tracing/event_tracing.cpp 64
 SRC lib/support/libsrsran_support.a lib/support/backtrace.cpp 65
 SRC lib/support/libsrsran_support.a lib/support/bit_encoding.cpp 64
@@ -1006,7 +1001,6 @@ SRC lib/srsvec/libsrsvec.a lib/srsvec/accumulate.cpp 63
 SRC lib/srsvec/libsrsvec.a lib/srsvec/add.cpp 63
 SRC lib/srsvec/libsrsvec.a lib/srsvec/binary.cpp 63
 SRC lib/srsvec/libsrsvec.a lib/srsvec/bit.cpp 63
-SRC lib/srsvec/libsrsvec.a lib/srsvec/circ_shift.cpp 63
 SRC lib/srsvec/libsrsvec.a lib/srsvec/clip.cpp 63
 SRC lib/srsvec/libsrsvec.a lib/srsvec/compare.cpp 63
 SRC lib/srsvec/libsrsvec.a lib/srsvec/conversion.cpp 63
@@ -1014,7 +1008,6 @@ SRC lib/srsvec/libsrsvec.a lib/srsvec/convolution.cpp 63
 SRC lib/srsvec/libsrsvec.a lib/srsvec/copy.cpp 63
 SRC lib/srsvec/libsrsvec.a lib/srsvec/division.cpp 63
 SRC lib/srsvec/libsrsvec.a lib/srsvec/dot_prod.cpp 63
-SRC lib/srsvec/libsrsvec.a lib/srsvec/mean.cpp 63
 SRC lib/srsvec/libsrsvec.a lib/srsvec/modulus_square.cpp 63
 SRC lib/srsvec/libsrsvec.a lib/srsvec/prod.cpp 63
 SRC lib/srsvec/libsrsvec.a lib/srsvec/sc_prod.cpp 63

@@ -23,7 +23,7 @@ set(SOURCES
         iq_compression_none_impl.cpp
         iq_compression_bfp_impl.cpp
         iq_compressor_selector.cpp
-        iq_decompressor_selector.cpp)
+)
 if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
     list(APPEND SOURCES
             iq_compression_bfp_avx2.cpp

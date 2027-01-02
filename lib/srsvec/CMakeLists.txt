@@ -17,13 +17,11 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         accumulate.cpp
         add.cpp
         binary.cpp
         bit.cpp
-        circ_shift.cpp
         clip.cpp
         compare.cpp
         conversion.cpp
@@ -31,17 +29,14 @@ set(SOURCES
         copy.cpp
         division.cpp
         dot_prod.cpp
-        mean.cpp
         modulus_square.cpp
         prod.cpp
         sc_prod.cpp
         subtract.cpp
         unwrap.cpp
 )
-
 add_library(srsvec STATIC ${SOURCES})
 target_link_libraries(srsvec srslog)
-
 if (ENABLE_ZIG_SRSVEC)
     if (NOT SRSRAN_ZIG_SRSVEC_LIB)
         message(FATAL_ERROR "ENABLE_ZIG_SRSVEC requires SRSRAN_ZIG_SRSVEC_LIB to point to libsrsvec_zig.a")
@@ -54,5 +49,4 @@ if (ENABLE_ZIG_SRSVEC)
     target_compile_definitions(srsvec PRIVATE SRSRAN_USE_ZIG_SRSVEC)
     target_link_libraries(srsvec srsvec_zig)
 endif()
-
 add_to_exported_libs(srsvec)

@@ -26,6 +26,8 @@
 #include "srsran/ofh/ofh_controller.h"
 #include "srsran/ru/ru_controller.h"
 #include "srsran/srslog/logger.h"
+#include "srsran/support/srsran_assert.h"
+#include <algorithm>
 #include <memory>
 
 namespace srsran {
@@ -39,10 +41,24 @@ public:
   ru_ofh_controller_impl(srslog::basic_logger& logger_) : logger(logger_) {}
 
   // See the ru_operation_controller interface for documentation.
-  void start() override;
+  void start() override
+  {
+    logger.info("Starting the operation of the Open Fronthaul interface");
+    for (auto* sector : sector_controllers) {
+      sector->start();
+    }
+    logger.info("Started the operation of the Open Fronthaul interface");
+  }
 
   // See the ru_operation_controller interface for documentation.
-  void stop() override;
+  void stop() override
+  {
+    logger.info("Stopping the operation of the Open Fronthaul interface");
+    for (auto* sector : sector_controllers) {
+      sector->stop();
+    }
+    logger.info("Stopped the operation of the Open Fronthaul interface");
+  }
 
   // See the ru_controller interface for documentation.
   ru_operation_controller& get_operation_controller() override { return *this; }
@@ -60,7 +76,15 @@ public:
   ru_tx_time_offset_controller* get_tx_time_offset_controller() override { return nullptr; }
 
   /// Sets the sectors controllers.
-  void set_sector_controllers(std::vector<ofh::operation_controller*> controllers);
+  void set_sector_controllers(std::vector<ofh::operation_controller*> controllers)
+  {
+    srsran_assert(!controllers.empty(), "Invalid sector controllers");
+    sector_controllers = std::move(controllers);
+    srsran_assert(std::all_of(sector_controllers.begin(),
+                              sector_controllers.end(),
+                              [](const auto& elem) { return elem != nullptr; }),
+                  "Invalid sector controller");
+  }
 
 private:
   srslog::basic_logger&                   logger;

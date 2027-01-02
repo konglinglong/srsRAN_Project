@@ -22,6 +22,12 @@
 
 #pragma once
 
+#include <cerrno>
+#include <sys/resource.h>
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
+
 #include "srsran/adt/expected.h"
 #include "srsran/support/format/fmt_basic_parser.h"
 #include <chrono>
@@ -75,11 +81,40 @@ struct snapshot {
 
   /// \brief Computes the difference between two resource_usage::snapshot points.
   /// \remark Both snapshots should be captured in the same thread.
-  resource_usage::diff operator-(const resource_usage::snapshot& rhs) const;
+  resource_usage::diff operator-(const resource_usage::snapshot& rhs) const
+  {
+    diff ret;
+    ret.vol_ctxt_switch_count   = vol_ctxt_switch_count - rhs.vol_ctxt_switch_count;
+    ret.invol_ctxt_switch_count = invol_ctxt_switch_count - rhs.invol_ctxt_switch_count;
+    ret.user_time               = user_time - rhs.user_time;
+    ret.sys_time                = sys_time - rhs.sys_time;
+    return ret;
+  }
 };
 
+inline snapshot rusage_to_snapshot(const ::rusage& rusg)
+{
+  snapshot s;
+  s.vol_ctxt_switch_count   = rusg.ru_nvcsw;
+  s.invol_ctxt_switch_count = rusg.ru_nivcsw;
+  s.user_time = std::chrono::seconds{rusg.ru_utime.tv_sec} + std::chrono::microseconds{rusg.ru_utime.tv_usec};
+  s.sys_time  = std::chrono::seconds{rusg.ru_stime.tv_sec} + std::chrono::microseconds{rusg.ru_stime.tv_usec};
+  return s;
+}
+
 /// Collect a new snapshot for the caller thread.
-srsran::expected<snapshot, int> now();
+inline srsran::expected<snapshot, int> now()
+{
+  ::rusage ret;
+#ifdef SRSRAN_USE_ZIG_RAN
+  if (srsran_ran_zig_p7_bool_identity(static_cast<double>((::getrusage(RUSAGE_THREAD, &ret) == 0) ? 1 : 0)) != 0) {
+#else
+  if (::getrusage(RUSAGE_THREAD, &ret) == 0) {
+#endif
+    return rusage_to_snapshot(ret);
+  }
+  return make_unexpected(errno);
+}
 
 } // namespace resource_usage
 } // namespace srsran

@@ -27,14 +27,39 @@
 #include "srsran/support/srsran_assert.h"
 #include <numeric>
 #include <type_traits>
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+#include "srsran/zig/srsvec.h"
+#endif
 
 namespace srsran {
 namespace srsvec {
 
 namespace detail {
 
-float mean_f32(span<const float> x);
-cf_t  mean_cf32(span<const cf_t> x);
+inline float mean_f32(span<const float> x)
+{
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  float result = 0.0F;
+  int   status = srsvec_zig_mean_f32(x.data(), x.size(), &result);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec mean_f32 failed with status {}", status);
+  return result;
+#else
+  return std::accumulate(x.begin(), x.end(), 0.0F) / static_cast<float>(x.size());
+#endif
+}
+
+inline cf_t mean_cf32(span<const cf_t> x)
+{
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  float re     = 0.0F;
+  float im     = 0.0F;
+  int   status = srsvec_zig_mean_cf32(reinterpret_cast<const float*>(x.data()), x.size(), &re, &im);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec mean_cf32 failed with status {}", status);
+  return cf_t(re, im);
+#else
+  return std::accumulate(x.begin(), x.end(), cf_t(0.0F, 0.0F)) / static_cast<float>(x.size());
+#endif
+}
 
 } // namespace detail
 

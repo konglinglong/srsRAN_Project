@@ -27,6 +27,11 @@
 
 #include "srsran/adt/span.h"
 #include "srsran/srsvec/copy.h"
+#include "srsran/support/srsran_assert.h"
+#include <cstring>
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+#include "srsran/zig/srsvec.h"
+#endif
 #include <cstddef>
 #include <iterator>
 #include <type_traits>
@@ -36,16 +41,42 @@ namespace srsvec {
 
 namespace detail {
 
-void circ_shift_forward_bytes(void* out,
-                              const void* in,
-                              std::size_t nof_bytes,
-                              std::size_t elem_size,
-                              unsigned    shift);
-void circ_shift_backward_bytes(void* out,
-                               const void* in,
-                               std::size_t nof_bytes,
-                               std::size_t elem_size,
-                               unsigned    shift);
+inline void circ_shift_forward_bytes(void* out,
+                                     const void* in,
+                                     std::size_t nof_bytes,
+                                     std::size_t elem_size,
+                                     unsigned    shift)
+{
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_circ_shift_forward_bytes(
+      reinterpret_cast<uint8_t*>(out), reinterpret_cast<const uint8_t*>(in), nof_bytes, elem_size, shift);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec circ_shift_forward_bytes failed with status {}", status);
+#else
+  auto*       dst = static_cast<uint8_t*>(out);
+  const auto* src = static_cast<const uint8_t*>(in);
+  const std::size_t head = static_cast<std::size_t>(shift) * elem_size;
+  std::memcpy(dst, src + nof_bytes - head, head);
+  std::memcpy(dst + head, src, nof_bytes - head);
+#endif
+}
+inline void circ_shift_backward_bytes(void* out,
+                                      const void* in,
+                                      std::size_t nof_bytes,
+                                      std::size_t elem_size,
+                                      unsigned    shift)
+{
+#ifdef SRSRAN_USE_ZIG_SRSVEC
+  int status = srsvec_zig_circ_shift_backward_bytes(
+      reinterpret_cast<uint8_t*>(out), reinterpret_cast<const uint8_t*>(in), nof_bytes, elem_size, shift);
+  srsran_assert(status == SRSVEC_ZIG_OK, "Zig srsvec circ_shift_backward_bytes failed with status {}", status);
+#else
+  auto*       dst = static_cast<uint8_t*>(out);
+  const auto* src = static_cast<const uint8_t*>(in);
+  const std::size_t first = (nof_bytes / elem_size - shift) * elem_size;
+  std::memcpy(dst, src + static_cast<std::size_t>(shift) * elem_size, first);
+  std::memcpy(dst + first, src, static_cast<std::size_t>(shift) * elem_size);
+#endif
+}
 
 } // namespace detail
 

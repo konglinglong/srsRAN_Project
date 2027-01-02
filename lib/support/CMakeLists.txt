@@ -17,9 +17,7 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_subdirectory(versioning)
-
 set(SOURCES
         executors/metrics/executor_metrics_backend.cpp
         executors/metrics/executor_metrics_channel.cpp
@@ -38,7 +36,6 @@ set(SOURCES
         network/sockets.cpp
         network/transport_layer_address.cpp
         synchronization/futex_util.cpp
-        tracing/resource_usage.cpp
         tracing/event_tracing.cpp
         backtrace.cpp
         bit_encoding.cpp
@@ -56,7 +53,6 @@ set(SOURCES
         timers.cpp
         math_utils.cpp
 )
-
 add_library(srsran_support STATIC ${SOURCES})
 target_link_libraries(srsran_support PRIVATE ${CMAKE_THREAD_LIBS_INIT} ${YAML_CPP_LIBRARIES}
 	${NUMA_LIBRARIES} srslog srsvec)
@@ -77,10 +73,8 @@ if (ENABLE_ZIG_APPS)
     target_link_libraries(srsran_support PRIVATE srsran_apps_zig)
 endif()
 add_backward(srsran_support)
-
 if (Backward_FOUND AND BACKWARD_HAS_EXTERNAL_LIBRARIES)
     set_source_files_properties(backtrace.cpp APPEND PROPERTIES COMPILE_DEFINITIONS "HAVE_BACKWARD")
     set_source_files_properties(backtrace.cpp APPEND PROPERTIES INCLUDE_DIRECTORIES ${CMAKE_SOURCE_DIR}/external)
 endif (Backward_FOUND AND BACKWARD_HAS_EXTERNAL_LIBRARIES)
-
 add_to_exported_libs(srsran_support)

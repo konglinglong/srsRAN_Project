@@ -23,6 +23,11 @@
 #pragma once
 
 #include "srsran/ofh/ethernet/ethernet_frame_builder.h"
+#include "../support/network_order_binary_serializer.h"
+#include "ethernet_constants.h"
+#ifdef SRSRAN_USE_ZIG_OFH
+#include "srsran/zig/ofh.h"
+#endif
 
 namespace srsran {
 namespace ether {
@@ -34,13 +39,30 @@ public:
   /// Constructor.
   ///
   /// \param[in] eth_params Ethernet message parameters.
-  explicit frame_builder_impl(const vlan_frame_params& eth_params);
+  explicit frame_builder_impl(const vlan_frame_params& eth_params) : eth_params(eth_params) {}
 
   // See interface for documentation.
-  units::bytes get_header_size() const override;
+  units::bytes get_header_size() const override { return ETH_HEADER_SIZE; }
 
   // See interface for documentation.
-  void build_frame(span<uint8_t> buffer) override;
+  void build_frame(span<uint8_t> buffer) override
+  {
+#ifdef SRSRAN_USE_ZIG_OFH
+    int32_t written = srsran_ofh_zig_build_eth_header(buffer.data(),
+                                                     buffer.size(),
+                                                     eth_params.mac_dst_address.data(),
+                                                     eth_params.mac_src_address.data(),
+                                                     0,
+                                                     0,
+                                                     eth_params.eth_type);
+    srsran_assert(written == static_cast<int32_t>(ETH_HEADER_SIZE.value()), "Zig Ethernet header build failed");
+#else
+    ofh::network_order_binary_serializer serializer(buffer.data());
+    serializer.write(eth_params.mac_dst_address);
+    serializer.write(eth_params.mac_src_address);
+    serializer.write(eth_params.eth_type);
+#endif
+  }
 
 private:
   /// Ethernet message parameters.

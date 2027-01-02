@@ -19,7 +19,6 @@
 #
 set(SOURCES
         ru_ofh_config_validator.cpp
-        ru_ofh_controller_impl.cpp
         ru_ofh_executor_mapper.cpp
         ru_ofh_factory.cpp
         ru_ofh_impl.cpp
