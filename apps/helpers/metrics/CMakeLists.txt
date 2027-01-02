@@ -18,5 +18,7 @@
 # and at http://www.gnu.org/licenses/.
 #
 
+add_subdirectory(json_generators)
+
 add_library(srsran_metrics_app_helpers INTERFACE)
 target_include_directories(srsran_metrics_app_helpers INTERFACE ${CMAKE_SOURCE_DIR})
