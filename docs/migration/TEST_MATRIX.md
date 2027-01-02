@@ -140,3 +140,4 @@
 - M17 P68 门禁固化与 B210 工具自检（`3ec7baf`），`M17_P68_GATE_HARDENING_AUDIT.json` 8 checks、Zig 341/341、直接 gNB `08f455d9...`、ZeroMQ 46.1 Mbps/crc=OK 11326；证据 `results_zmq/m11_p68/`。
 - M17 P69 Schema Codec 生成器与 E1AP Cause 第二协议试点（`8cabb2d`），`M17_P69_SCHEMA_CODEC_GENERATOR_AUDIT.json` 12 checks、Zig 342/342、直接 gNB `15af6716...`、ZeroMQ 53.2 Mbps/crc=OK 12324；证据 `results_zmq/m11_p69/`。
 - M17 P70 多协议 Schema Codec 生成扩展与 F1AP Cause 生产试点（`946142c`），`M17_P70_PROTOCOL_SCHEMA_PILOT_AUDIT.json` 13 checks、Zig 343/343、直接 gNB `a0925a0b...`、ZeroMQ 53.2 Mbps/crc=OK 12277；证据 `results_zmq/m11_p70/`。
+- M17 P71 P67–P71 最终闭包审计（`be08259`），`M17_P67_P71_FINAL_CLOSURE_AUDIT.json` 11 checks、Zig 343/343、直接 gNB `5383e6e5...`、ZeroMQ 53.5 Mbps/crc=OK 12312；证据 `results_zmq/m11_p71/`。

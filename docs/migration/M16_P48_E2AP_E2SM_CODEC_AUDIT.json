@@ -32,16 +32,16 @@
   },
   "files": {
     "include/srsran/asn1/asn1_codec_bridge.h": {
-      "lines": 38,
-      "sha256": "1d3c8f0a6c743863c37bbd04bde39b6da45080405ff8243ef0636390fd926dab"
+      "lines": 41,
+      "sha256": "a7f0c5cbe2e45bc5bfb35c60947304fa400cd8ea338af317f9cf16d0c20c4cfd"
     },
     "include/srsran/asn1/asn1_utils.h": {
       "lines": 1902,
       "sha256": "8ea25d0ab8cae46f577f55055fb73b24c5f91c1d6e4fb6487a29c4e11e039e99"
     },
     "lib/asn1/CMakeLists.txt": {
-      "lines": 65,
-      "sha256": "1717c5941b1520ad961932481110b2adcda20263d3780a29291911522be11870"
+      "lines": 86,
+      "sha256": "06bff76a373f70ff8b6a3fcf8a674ab4d6059d463b649537b4178803899eb446"
     },
     "lib/e2/CMakeLists.txt": {
       "lines": 64,
@@ -84,8 +84,8 @@
       "sha256": "db51ba6a1836255fff308cc29dfaf867539a75a436354a01f76968cbaa657fa2"
     },
     "zig/asn1/asn1_codec_bridge.cpp": {
-      "lines": 1435,
-      "sha256": "a791eab5fea6d2edc24097227a0f43dae1a1c274467b6b4d2f4fc78e81b99f5d"
+      "lines": 1440,
+      "sha256": "d5aa4d9b0d0c71516a495b57404bf22e4461c2dd635a6dec82e11afb00050db8"
     }
   },
   "guard_call_sites": {

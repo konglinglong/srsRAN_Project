@@ -2201,3 +2201,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 a0925a0ba9254baeb81eb0d57c11a3e4cc7349eecafe90fcdea8774055789c44
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 53.2 Mbps; crc=OK 12277 crc=KO 0
+
+158. Slice be08259 (M17 P71 P67–P71 最终闭包审计)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 343/343; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p71_final_closure_audit.py --verify: OK checks=11
+   Direct gnb: 1060 objects/192 archives; sha256 5383e6e5f0998481d202dc11ad0f7a69b8091e3d07575d25b1c47b302aab0f7d
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 53.5 Mbps; crc=OK 12312 crc=KO 0

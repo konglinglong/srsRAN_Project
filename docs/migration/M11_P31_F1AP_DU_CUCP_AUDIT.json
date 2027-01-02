@@ -20,8 +20,8 @@
   },
   "files": {
     "include/srsran/zig/proto.h": {
-      "lines": 996,
-      "sha256": "805dc7369a81a77bb20468fe4ddf16a5ea6c5c0af37c07dc671cda286cc3dcc6"
+      "lines": 1000,
+      "sha256": "89440fbde2cfa75562b7d4abd8d65140e9452a38021a799a63641a739378feae"
     },
     "lib/f1ap/cu_cp/procedures/f1_removal_procedure.cpp": {
       "lines": 105,
@@ -40,12 +40,12 @@
       "sha256": "00f5ab10029650e8fba692a82ba145b40d9bfa78b586290786193ea3cca92587"
     },
     "zig/proto/root.zig": {
-      "lines": 2782,
-      "sha256": "c59c44800c5ad3739c078684965bbd73979caf070bbf4a332ff904d6e1b32d21"
+      "lines": 2787,
+      "sha256": "76217801f07b92823336a90d4e8bcdb6f8762131010761b459747b5cf8bf86e9"
     },
     "zig/tests/proto_tests.zig": {
-      "lines": 1308,
-      "sha256": "7ad33c664306f1fc617686b035699325046f3daa8733c1fe155d114526c187a0"
+      "lines": 1364,
+      "sha256": "e937ec2f822c350b69f746c376280927cbb6a1041462b66bfc57bdd35fabb5a2"
     }
   },
   "helper_count": 5,

@@ -506,3 +506,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.84 M17 P70 多协议 Schema Codec 生成扩展与 F1AP Cause 生产试点（`946142c`）
 
 - 生成器同时生成 E1AP/F1AP Cause（总 84 wrap）、F1AP link-wrap 生产接入（343/343 Zig、64/64 oracle、1168/1167 ABI），三协议评估报告，48 白名单不变；`M17_P70_PROTOCOL_SCHEMA_PILOT_AUDIT.json` 13 checks。
+
+### 4.85 M17 P71 P67–P71 最终闭包审计（`be08259`）
+
+- P67–P71 闭环：NGAP/E1AP/F1AP Cause 生产 schema codec（84 wrap、1168/1167 ABI）、生成器 --check、gate/manifest 固化、B210 工具自检，11/11 checks，无新增长稳测试；`M17_P67_P71_FINAL_CLOSURE_AUDIT.json` 11 checks。

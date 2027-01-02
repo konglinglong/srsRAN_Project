@@ -240,3 +240,5 @@
 - P69（`8cabb2d`）：schema codec 生成器（--check 可复现）+ E1AP Cause 生成/生产 wrap 接入（总 82 wrap），342/342 Zig、64/64 oracle、1166/1165 ABI，48 白名单不变；`M17_P69_SCHEMA_CODEC_GENERATOR_AUDIT.json` 12 checks。
 
 - P70（`946142c`）：生成器同时生成 E1AP/F1AP Cause（总 84 wrap）、F1AP link-wrap 生产接入（343/343 Zig、64/64 oracle、1168/1167 ABI），三协议评估报告，48 白名单不变；`M17_P70_PROTOCOL_SCHEMA_PILOT_AUDIT.json` 13 checks。
+
+- P71（`be08259`）：P67–P71 闭环：NGAP/E1AP/F1AP Cause 生产 schema codec（84 wrap、1168/1167 ABI）、生成器 --check、gate/manifest 固化、B210 工具自检，11/11 checks，无新增长稳测试；`M17_P67_P71_FINAL_CLOSURE_AUDIT.json` 11 checks。
