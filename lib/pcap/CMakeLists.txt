@@ -17,18 +17,14 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         backend_pcap_writer.cpp
-        dlt_pcap_impl.cpp
         mac_pcap_impl.cpp
         pcap_file_writer.cpp
         rlc_pcap_impl.cpp
         pcap_rlc_pdu_context.cpp
 )
-
 add_library(srsran_pcap STATIC ${SOURCES})
-
 if (ENABLE_ZIG_PCAP)
     if (NOT SRSRAN_ZIG_PCAP_LIB)
         message(FATAL_ERROR "ENABLE_ZIG_PCAP requires SRSRAN_ZIG_PCAP_LIB to point to libsrsran_pcap_zig.a")

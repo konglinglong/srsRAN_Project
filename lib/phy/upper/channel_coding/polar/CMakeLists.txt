@@ -21,8 +21,7 @@ add_library(srsran_polar STATIC
         polar_code_impl.cpp
         polar_decoder_impl.cpp
         polar_rate_dematcher_impl.cpp
-        polar_rate_matcher_impl.cpp
-        )
+)
 target_link_libraries(srsran_polar log_likelihood_ratio srslog)
 if (ENABLE_ZIG_PHY)
     target_compile_definitions(srsran_polar PRIVATE SRSRAN_USE_ZIG_PHY)

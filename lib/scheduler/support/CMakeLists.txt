@@ -20,8 +20,6 @@
 add_library(sched_support STATIC
         pdsch/pdsch_default_time_allocation.cpp
         pdsch/pdsch_config_params.cpp
-        pucch/pucch_default_resource.cpp
-        pucch/pucch_guardbands.cpp
         pusch/pusch_default_time_allocation.cpp
 	paging_helpers.cpp
         mcs_tbs_calculator.cpp

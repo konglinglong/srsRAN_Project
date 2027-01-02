@@ -72,3 +72,5 @@ public:
 };
 
 } // namespace srsran
+
+#include "../../../lib/pcap/dlt_pcap_impl.h"

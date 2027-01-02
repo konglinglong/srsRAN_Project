@@ -22,7 +22,6 @@ add_library(srsran_pdsch_processor STATIC
         pdsch_block_processor_impl.cpp
         pdsch_block_processor_hw_impl.cpp
         pdsch_encoder_hw_impl.cpp
-        pdsch_modulator_impl.cpp
         pdsch_processor_flexible_impl.cpp
         pdsch_processor_impl.cpp
         pdsch_processor_validator_impl.cpp)

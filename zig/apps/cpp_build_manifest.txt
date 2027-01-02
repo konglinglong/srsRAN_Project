@@ -1,4 +1,4 @@
-# generated direct-build manifest: 65 combos, 760 target-sources, 165 archives (P64 auto bridge=1, scoped-sources=25)
+# generated direct-build manifest: 65 combos, 754 target-sources, 165 archives (P64 auto bridge=1, scoped-sources=25)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_ASN1_ZIG_BRIDGE -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_PROTO -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_ASN1_ZIG_BRIDGE -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_PROTO -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -336,7 +336,6 @@ SRC lib/phy/upper/channel_processors/pdsch/libsrsran_pdsch_processor.a lib/phy/u
 SRC lib/phy/upper/channel_processors/pdsch/libsrsran_pdsch_processor.a lib/phy/upper/channel_processors/pdsch/pdsch_block_processor_impl.cpp 5
 SRC lib/phy/upper/channel_processors/pdsch/libsrsran_pdsch_processor.a lib/phy/upper/channel_processors/pdsch/pdsch_block_processor_hw_impl.cpp 5
 SRC lib/phy/upper/channel_processors/pdsch/libsrsran_pdsch_processor.a lib/phy/upper/channel_processors/pdsch/pdsch_encoder_hw_impl.cpp 5
-SRC lib/phy/upper/channel_processors/pdsch/libsrsran_pdsch_processor.a lib/phy/upper/channel_processors/pdsch/pdsch_modulator_impl.cpp 5
 SRC lib/phy/upper/channel_processors/pdsch/libsrsran_pdsch_processor.a lib/phy/upper/channel_processors/pdsch/pdsch_processor_flexible_impl.cpp 5
 SRC lib/phy/upper/channel_processors/pdsch/libsrsran_pdsch_processor.a lib/phy/upper/channel_processors/pdsch/pdsch_processor_impl.cpp 5
 SRC lib/phy/upper/channel_processors/pdsch/libsrsran_pdsch_processor.a lib/phy/upper/channel_processors/pdsch/pdsch_processor_validator_impl.cpp 5
@@ -410,7 +409,6 @@ SRC lib/phy/upper/channel_coding/libsrsran_crc_calculator.a lib/phy/upper/channe
 SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_coding/polar/polar_code_impl.cpp 5
 SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_coding/polar/polar_decoder_impl.cpp 5
 SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_coding/polar/polar_rate_dematcher_impl.cpp 5
-SRC lib/phy/upper/channel_coding/polar/libsrsran_polar.a lib/phy/upper/channel_coding/polar/polar_rate_matcher_impl.cpp 5
 SRC lib/phy/upper/channel_coding/ldpc/libsrsran_ldpc.a lib/phy/upper/channel_coding/ldpc/ldpc_luts_impl.cpp 5
 SRC lib/phy/upper/channel_coding/ldpc/libsrsran_ldpc.a lib/phy/upper/channel_coding/ldpc/ldpc_encoder_generic.cpp 5
 SRC lib/phy/upper/channel_coding/ldpc/libsrsran_ldpc.a lib/phy/upper/channel_coding/ldpc/ldpc_decoder_impl.cpp 5
@@ -418,7 +416,6 @@ SRC lib/phy/upper/channel_coding/ldpc/libsrsran_ldpc.a lib/phy/upper/channel_cod
 SRC lib/phy/upper/channel_coding/ldpc/libsrsran_ldpc.a lib/phy/upper/channel_coding/ldpc/ldpc_rate_matcher_impl.cpp 5
 SRC lib/phy/upper/channel_coding/ldpc/libsrsran_ldpc.a lib/phy/upper/channel_coding/ldpc/ldpc_rate_dematcher_impl.cpp 5
 SRC lib/phy/upper/channel_coding/ldpc/libsrsran_ldpc.a lib/phy/upper/channel_coding/ldpc/ldpc_segmenter_tx_impl.cpp 5
-SRC lib/phy/upper/channel_coding/ldpc/libsrsran_ldpc.a lib/phy/upper/channel_coding/ldpc/ldpc_segmenter_rx_impl.cpp 5
 SRC lib/phy/upper/channel_coding/ldpc/libsrsran_ldpc.a lib/phy/upper/channel_coding/ldpc/ldpc_encoder_avx2.cpp 52
 SRC lib/phy/upper/channel_coding/ldpc/libsrsran_ldpc.a lib/phy/upper/channel_coding/ldpc/ldpc_decoder_avx2.cpp 52
 SRC lib/phy/upper/channel_coding/ldpc/libsrsran_ldpc.a lib/phy/upper/channel_coding/ldpc/ldpc_decoder_avx512.cpp 53
@@ -529,7 +526,6 @@ SRC lib/mac/libsrsran_mac.a lib/mac/mac_sched/srsran_scheduler_adapter.cpp 27
 SRC lib/mac/libsrsran_mac.a lib/mac/mac_sched/mac_rach_handler.cpp 27
 SRC lib/mac/libsrsran_mac.a lib/mac/mac_sched/uci_cell_decoder.cpp 27
 SRC lib/pcap/libsrsran_pcap.a lib/pcap/backend_pcap_writer.cpp 46
-SRC lib/pcap/libsrsran_pcap.a lib/pcap/dlt_pcap_impl.cpp 46
 SRC lib/pcap/libsrsran_pcap.a lib/pcap/mac_pcap_impl.cpp 46
 SRC lib/pcap/libsrsran_pcap.a lib/pcap/pcap_file_writer.cpp 46
 SRC lib/pcap/libsrsran_pcap.a lib/pcap/rlc_pcap_impl.cpp 46
@@ -729,8 +725,6 @@ SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/cell/resource_g
 SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/cell/cell_harq_manager.cpp 58
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pdsch/pdsch_default_time_allocation.cpp 58
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pdsch/pdsch_config_params.cpp 58
-SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pucch/pucch_default_resource.cpp 58
-SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pucch/pucch_guardbands.cpp 58
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pusch/pusch_default_time_allocation.cpp 58
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/paging_helpers.cpp 58
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/mcs_tbs_calculator.cpp 58
