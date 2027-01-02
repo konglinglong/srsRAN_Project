@@ -26,6 +26,11 @@ unsigned long zig_codec_backend_calls()
   return zig_codec_calls;
 }
 
+bool zig_codec_bridge_active()
+{
+  return zig_codec_depth != 0;
+}
+
 struct zig_codec_bridge {
   static bool active() { return zig_codec_depth != 0; }
 

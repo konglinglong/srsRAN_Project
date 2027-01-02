@@ -11,6 +11,9 @@ namespace asn1 {
 /// Number of Zig PER primitive calls made through the bridge (diagnostics/conformance).
 unsigned long zig_codec_backend_calls();
 
+/// Returns true when a Zig PER codec scope is currently active.
+bool zig_codec_bridge_active();
+
 /// Activates the Zig PER codec backend for the lifetime of this scope.
 /// Nested scopes are supported; when all scopes are destroyed the C++ fallback is restored.
 class zig_codec_scope

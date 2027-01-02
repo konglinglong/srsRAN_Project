@@ -4,7 +4,9 @@
  */
 
 #include "lib/ngap/ngap_asn1_utils.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
 #include "srsran/asn1/ngap/ngap.h"
+#include "srsran/asn1/ngap/ngap_cause_schema_bridge.h"
 #include <gtest/gtest.h>
 #include <vector>
 
@@ -104,3 +106,78 @@ TEST(ngap_schema_codec_pilot_test, ngap_cause_choice_extensions_remain_explicitl
   cause_c                    parsed;
   EXPECT_FALSE(unpack_ngap_cause_schema_pilot(srsran::byte_buffer_view(truncated_buf), parsed));
 }
+
+#if defined(SRSRAN_USE_ZIG_PROTO)
+TEST(ngap_schema_codec_pilot_test, ngap_cause_wrapper_uses_zig_schema_codec)
+{
+  const std::vector<std::pair<uint32_t, uint32_t>> cases = {
+      {0, 0}, {0, 44}, {0, 45}, {0, 56}, {1, 0}, {1, 1}, {2, 0}, {2, 3}, {2, 4}, {3, 0}, {3, 6}, {4, 0}, {4, 5},
+  };
+  for (const auto& [choice, value] : cases) {
+    cause_c cause;
+    set_cause(cause, choice, value);
+
+    srsran::byte_buffer fallback_bytes;
+    {
+      asn1::bit_ref wref(fallback_bytes);
+      ASSERT_EQ(cause.pack(wref), asn1::SRSASN_SUCCESS);
+    }
+    srsran::byte_buffer schema_bytes;
+    const auto before_pack = asn1::ngap::ngap_cause_schema_backend_calls();
+    {
+      asn1::zig_codec_scope scope;
+      asn1::bit_ref          wref(schema_bytes);
+      ASSERT_EQ(cause.pack(wref), asn1::SRSASN_SUCCESS);
+    }
+    EXPECT_GT(asn1::ngap::ngap_cause_schema_backend_calls(), before_pack);
+    EXPECT_EQ(to_bytes(schema_bytes), to_bytes(fallback_bytes));
+
+    cause_c decoded;
+    const auto before_unpack = asn1::ngap::ngap_cause_schema_backend_calls();
+    {
+      asn1::zig_codec_scope scope;
+      srsran::byte_buffer_view view = schema_bytes;
+      asn1::cbit_ref           rref(view);
+      ASSERT_EQ(decoded.unpack(rref), asn1::SRSASN_SUCCESS);
+    }
+    EXPECT_GT(asn1::ngap::ngap_cause_schema_backend_calls(), before_unpack);
+    EXPECT_EQ(static_cast<uint32_t>(decoded.type()), choice);
+    EXPECT_EQ(cause_value(decoded), value);
+  }
+}
+
+TEST(ngap_schema_codec_pilot_test, ngap_cause_wrapper_preserves_choice_extensions_fallback)
+{
+  cause_c ext_cause;
+  ext_cause.set_choice_exts();
+  srsran::byte_buffer fallback_bytes;
+  asn1::bit_ref        fallback_wref(fallback_bytes);
+  const auto           fallback_rc = ext_cause.pack(fallback_wref);
+
+  srsran::byte_buffer schema_bytes;
+  const auto before = asn1::ngap::ngap_cause_schema_backend_calls();
+  {
+    asn1::zig_codec_scope scope;
+    asn1::bit_ref          wref(schema_bytes);
+    EXPECT_EQ(ext_cause.pack(wref), fallback_rc);
+  }
+  EXPECT_EQ(asn1::ngap::ngap_cause_schema_backend_calls(), before);
+
+  const std::vector<uint8_t> crafted = {0xa0, 0x00, 0x00, 0x00, 0x00};
+  auto                       crafted_buf = srsran::byte_buffer::create(crafted).value();
+  cause_c                    fallback_out;
+  asn1::cbit_ref             fallback_rref{srsran::byte_buffer_view(crafted_buf)};
+  const auto                 decode_fallback_rc = fallback_out.unpack(fallback_rref);
+
+  cause_c        schema_out;
+  asn1::cbit_ref schema_rref{srsran::byte_buffer_view(crafted_buf)};
+  asn1::SRSASN_CODE decode_schema_rc = asn1::SRSASN_SUCCESS;
+  {
+    asn1::zig_codec_scope scope;
+    decode_schema_rc = schema_out.unpack(schema_rref);
+  }
+  EXPECT_EQ(decode_schema_rc, decode_fallback_rc);
+  EXPECT_EQ(static_cast<uint32_t>(schema_out.type()), static_cast<uint32_t>(fallback_out.type()));
+  EXPECT_EQ(schema_rref.distance(), fallback_rref.distance());
+}
+#endif

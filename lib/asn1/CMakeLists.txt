@@ -58,6 +58,13 @@ target_link_libraries(e2ap_asn1 asn1_utils)
 add_library(ngap_asn1 STATIC ngap/common.cpp ngap/ngap_ies.cpp ngap/ngap_pdu_contents.cpp ngap/ngap.cpp)
 target_compile_options(ngap_asn1 PRIVATE -Os -fno-exceptions)
 target_link_libraries(ngap_asn1 asn1_utils)
+if (ENABLE_ZIG_PROTO)
+  target_sources(ngap_asn1 PRIVATE ${CMAKE_SOURCE_DIR}/zig/asn1/ngap_cause_schema_bridge.cpp)
+  set_source_files_properties(${CMAKE_SOURCE_DIR}/zig/asn1/ngap_cause_schema_bridge.cpp
+    PROPERTIES COMPILE_DEFINITIONS "SRSRAN_USE_ZIG_PROTO;SRSRAN_ASN1_ZIG_BRIDGE")
+  target_include_directories(ngap_asn1 PRIVATE ${CMAKE_SOURCE_DIR})
+  target_link_libraries(ngap_asn1 srsran_proto_zig)
+endif()
 
 # XnAP ASN1
 add_library(xnap_asn1 STATIC xnap/common.cpp xnap/xnap_ies.cpp xnap/xnap_pdu_contents.cpp xnap/xnap.cpp)
