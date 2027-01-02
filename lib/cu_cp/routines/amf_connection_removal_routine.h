@@ -35,17 +35,8 @@
 namespace srsran {
 namespace srs_cu_cp {
 
-#ifndef SRSRAN_HAS_ENTERPRISE
-inline async_task<void> start_amf_connection_removal(ngap_repository&                                    ngap_db,
-                                                     std::unordered_map<amf_index_t, std::atomic<bool>>& amfs_connected)
-{
-  return launch_async<amf_connection_removal_routine>(ngap_db.get_ngaps().begin()->second,
-                                                      amfs_connected.begin()->second);
-}
-#else
 async_task<void> start_amf_connection_removal(ngap_repository&                                    ngap_db,
                                               std::unordered_map<amf_index_t, std::atomic<bool>>& amfs_connected);
-#endif
 
 /// \brief Handles the setup of the connection between the CU-CP and AMF, handling in particular the NG Setup procedure.
 class amf_connection_removal_routine
@@ -77,6 +68,15 @@ private:
   std::atomic<bool>&    amf_connected;
   srslog::basic_logger& logger;
 };
+
+#ifndef SRSRAN_HAS_ENTERPRISE
+inline async_task<void> start_amf_connection_removal(ngap_repository&                                    ngap_db,
+                                                     std::unordered_map<amf_index_t, std::atomic<bool>>& amfs_connected)
+{
+  return launch_async<amf_connection_removal_routine>(ngap_db.get_ngaps().begin()->second,
+                                                      amfs_connected.begin()->second);
+}
+#endif
 
 } // namespace srs_cu_cp
 } // namespace srsran
