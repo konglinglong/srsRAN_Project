@@ -22,8 +22,8 @@
       "lib/ngap/procedures/ngap_handover_resource_allocation_procedure.cpp",
       "lib/fapi/loggers/logging_slot_data_notifier_decorator.cpp"
     ],
-    "target_sources": 748,
-    "unique_direct_cpp_objects": 742
+    "target_sources": 742,
+    "unique_direct_cpp_objects": 736
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -68,8 +68,8 @@
       "sha256": "f1b3e6b80cd4be73621a0620ccef9807b9330e808fa92da84f795c2763661010"
     },
     "lib/ngap/CMakeLists.txt": {
-      "lines": 44,
-      "sha256": "48ae9231448c2155e1f6b40d966828c950ba0a38f428bae048787d254fd916fb"
+      "lines": 43,
+      "sha256": "7346c65b4a18fb1cfb31924659bbeaed63a133337b41b126250c311e9a0ed6e4"
     },
     "lib/ngap/procedures/ngap_dl_ran_status_transfer_procedure.h": {
       "lines": 51,
@@ -84,8 +84,8 @@
       "sha256": "dc0fec574ad5b60417db4407aecd59b0004b0dc42b961e4d21152b63097345dc"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 977,
-      "sha256": "e2174b28acdcd782e0168000cd7d51bb769619bb183e4faa90dd5d1f5556b91c"
+      "lines": 971,
+      "sha256": "d4d4cb861dbae2a4efc129af4f9160ab1680209db2273f1cf28b2405377dcd76"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

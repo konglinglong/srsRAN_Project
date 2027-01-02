@@ -798,3 +798,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.157 M17 P87BE Direct C++ Cutover 第六十批：E1AP Bearer Context Modification、MAC UE Reconfiguration、RRC Reconfiguration、ZMQ RX Stream、OFH U-Plane Writer 与 UE Security Manager 内联化（`eec5acf2`）
 
 - E1AP bearer context mod + MAC UE reconfig + RRC reconfig + ZMQ RX stream + OFH U-plane writer + UE security manager 6 C++ objects 退役且 archive 减 1，manifest 748 sources/164 archives/742 objects；9/9 audit；`M17_P87BE_DIRECT_CPP_CUTOVER_BATCH60_AUDIT.json` 9 checks。
+
+### 4.158 M17 P87BF Direct C++ Cutover 第六十一批：ZMQ TX Stream、MAC UE Creation、gNB-CU Configuration Update、NG Reset、E1AP Bearer Setup 与 OFH U-Plane Uplink Data 内联化（`c6ff5a72`）
+
+- ZMQ TX stream + MAC UE creation + gNB-CU config update + NG reset + E1AP bearer setup + OFH U-plane uplink data 6 C++ objects 退役，manifest 742 sources/164 archives/736 objects；9/9 audit；`M17_P87BF_DIRECT_CPP_CUTOVER_BATCH61_AUDIT.json` 9 checks。

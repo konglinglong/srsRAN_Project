@@ -22,8 +22,8 @@
       "lib/ofh/receiver/ofh_uplane_rx_symbol_data_flow_writer.cpp",
       "lib/cu_cp/ue_security_manager/ue_security_manager_impl.cpp"
     ],
-    "target_sources": 748,
-    "unique_direct_cpp_objects": 742
+    "target_sources": 742,
+    "unique_direct_cpp_objects": 736
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -48,24 +48,24 @@
       "sha256": "505b77a278861a67f569883b7f37cb5f5dc2fa8b87a75a61ff8f0ed39042c8b9"
     },
     "lib/e1ap/cu_cp/CMakeLists.txt": {
-      "lines": 31,
-      "sha256": "d1532d64249114a0db955dcfea96bde7b5cb9f56f0956f0d53b61e1ec58277b6"
+      "lines": 30,
+      "sha256": "b314bd6e18166d85c7793264ab2f76115a57f79870ec91f712a5825ed1dd04ff"
     },
     "lib/e1ap/cu_cp/procedures/bearer_context_modification_procedure.h": {
       "lines": 126,
       "sha256": "29f3cdf1b2a11f6e143b6c34808f30efbf189d8a92b0e539f207c59d6ac6f032"
     },
     "lib/mac/CMakeLists.txt": {
-      "lines": 59,
-      "sha256": "e5ac81725debaae25fb24803bf28e7856788f5b66c710607b4f2140840053302"
+      "lines": 58,
+      "sha256": "d2a63448e62d6facb58880fd5290b9287a261259b92d5b5c512dbe4f124c093a"
     },
     "lib/mac/mac_ctrl/ue_reconfiguration_procedure.h": {
       "lines": 130,
       "sha256": "77158c86d67bf6f8ce15b5f42aded5a89091bff8acb4baa1b6cfdcb06d7039b7"
     },
     "lib/ofh/receiver/CMakeLists.txt": {
-      "lines": 36,
-      "sha256": "cff2365b7b5d1b8db14cb611b702cc4c506ea216b1e9fbc24a47d800e4dd7180"
+      "lines": 35,
+      "sha256": "89924c8a6ba8b0e6ff235778f9b15a9acf73c9a22473fe937447a329e03c7a5d"
     },
     "lib/ofh/receiver/ofh_uplane_rx_symbol_data_flow_writer.h": {
       "lines": 142,
@@ -73,7 +73,7 @@
     },
     "lib/radio/zmq/CMakeLists.txt": {
       "lines": 32,
-      "sha256": "86c9f2e098a8b6bb679c0f93affd5818505a6898c9f34e444f73c40138e36709"
+      "sha256": "f333c908086952167473aafff213d1e101c7314a43a5999dae42dfab9d6c183e"
     },
     "lib/radio/zmq/radio_zmq_rx_stream.h": {
       "lines": 164,
@@ -88,8 +88,8 @@
       "sha256": "f58751f90c99b079496e2476f0f9cfd161b2a0135e5af160332659caab9ed097"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 977,
-      "sha256": "e2174b28acdcd782e0168000cd7d51bb769619bb183e4faa90dd5d1f5556b91c"
+      "lines": 971,
+      "sha256": "d4d4cb861dbae2a4efc129af4f9160ab1680209db2273f1cf28b2405377dcd76"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

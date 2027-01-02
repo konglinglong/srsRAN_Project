@@ -83,8 +83,8 @@
       "sha256": "598eca7701862da3589d478511ba177ece1c9cd40dec98cc3dabf2c2a900a1eb"
     },
     "lib/mac/CMakeLists.txt": {
-      "lines": 59,
-      "sha256": "e5ac81725debaae25fb24803bf28e7856788f5b66c710607b4f2140840053302"
+      "lines": 58,
+      "sha256": "d2a63448e62d6facb58880fd5290b9287a261259b92d5b5c512dbe4f124c093a"
     },
     "lib/mac/mac_dl/paging_pdu_assembler.cpp": {
       "lines": 121,

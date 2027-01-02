@@ -22,8 +22,8 @@
       "lib/mac/mac_dl/mac_dl_ue_repository.cpp",
       "lib/cu_cp/cu_cp_controller/cu_cp_controller.cpp"
     ],
-    "target_sources": 748,
-    "unique_direct_cpp_objects": 742
+    "target_sources": 742,
+    "unique_direct_cpp_objects": 736
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -68,8 +68,8 @@
       "sha256": "c505522bb3afe97ed363483b8b03ddde4ce7d3e0323624711e8d16f134c09cfc"
     },
     "lib/mac/CMakeLists.txt": {
-      "lines": 59,
-      "sha256": "e5ac81725debaae25fb24803bf28e7856788f5b66c710607b4f2140840053302"
+      "lines": 58,
+      "sha256": "d2a63448e62d6facb58880fd5290b9287a261259b92d5b5c512dbe4f124c093a"
     },
     "lib/mac/mac_dl/mac_dl_processor.h": {
       "lines": 156,
@@ -80,8 +80,8 @@
       "sha256": "a46176d06f2db33ef0b0f1593fc94c4b8a73830626581c807ea93dde284b46d9"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 977,
-      "sha256": "e2174b28acdcd782e0168000cd7d51bb769619bb183e4faa90dd5d1f5556b91c"
+      "lines": 971,
+      "sha256": "d4d4cb861dbae2a4efc129af4f9160ab1680209db2273f1cf28b2405377dcd76"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

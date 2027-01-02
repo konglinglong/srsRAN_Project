@@ -22,8 +22,8 @@
       "lib/f1ap/log_helpers.cpp",
       "lib/phy/upper/channel_modulation/demodulation_mapper_impl.cpp"
     ],
-    "target_sources": 748,
-    "unique_direct_cpp_objects": 742
+    "target_sources": 742,
+    "unique_direct_cpp_objects": 736
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -48,8 +48,8 @@
       "sha256": "974d9bfdf5922f8fe62a828f8666cb783eefb1b79bdf17a5a14e753933faec9d"
     },
     "lib/e1ap/cu_cp/CMakeLists.txt": {
-      "lines": 31,
-      "sha256": "d1532d64249114a0db955dcfea96bde7b5cb9f56f0956f0d53b61e1ec58277b6"
+      "lines": 30,
+      "sha256": "b314bd6e18166d85c7793264ab2f76115a57f79870ec91f712a5825ed1dd04ff"
     },
     "lib/e1ap/cu_cp/procedures/e1_release_procedure.h": {
       "lines": 128,
@@ -88,8 +88,8 @@
       "sha256": "b2c3ee866933f394a54b66c20020db51e7172cb8bdacfdfa3639698690b75bf9"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 977,
-      "sha256": "e2174b28acdcd782e0168000cd7d51bb769619bb183e4faa90dd5d1f5556b91c"
+      "lines": 971,
+      "sha256": "d4d4cb861dbae2a4efc129af4f9160ab1680209db2273f1cf28b2405377dcd76"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

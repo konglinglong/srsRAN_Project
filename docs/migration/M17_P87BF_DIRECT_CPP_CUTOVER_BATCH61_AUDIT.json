@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_736": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87bf_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true,
+    "zmq_tx_mac_ue_creation_gnb_cfg_update_ng_reset_e1ap_setup_and_ofh_uplink_inline_in_headers": true
+  },
+  "cutover_metrics": {
+    "archives": 164,
+    "combos": 64,
+    "removed_cpp": [
+      "lib/radio/zmq/radio_zmq_tx_stream.cpp",
+      "lib/mac/mac_ctrl/ue_creation_procedure.cpp",
+      "lib/f1ap/du/procedures/gnb_cu_configuration_update_procedure.cpp",
+      "lib/ngap/procedures/ng_reset_procedure.cpp",
+      "lib/e1ap/cu_cp/procedures/bearer_context_setup_procedure.cpp",
+      "lib/ofh/receiver/ofh_data_flow_uplane_uplink_data_impl.cpp"
+    ],
+    "target_sources": 742,
+    "unique_direct_cpp_objects": 736
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "5b8b7a78a8a0685964d986b363797c18b8b51e8102962d92bc083892038e830c",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 60.9 Mbps; crc=OK 13408 / KO 0"
+  },
+  "files": {
+    "lib/e1ap/cu_cp/CMakeLists.txt": {
+      "lines": 30,
+      "sha256": "b314bd6e18166d85c7793264ab2f76115a57f79870ec91f712a5825ed1dd04ff"
+    },
+    "lib/e1ap/cu_cp/procedures/bearer_context_setup_procedure.h": {
+      "lines": 137,
+      "sha256": "be337c5573eac42342f5867900c5834ffd4b1c75ce2b86b016f7110123aedf98"
+    },
+    "lib/f1ap/du/procedures/CMakeLists.txt": {
+      "lines": 35,
+      "sha256": "310492425a5e9b61f6d0c00c8f7366a58bf82d09d27b8f79c8b5d53ffa8e39f0"
+    },
+    "lib/f1ap/du/procedures/gnb_cu_configuration_update_procedure.h": {
+      "lines": 147,
+      "sha256": "24fe7f11f0c25809fe58d105f83da3b9cd8bda8a284a7219fe771f71e386a42f"
+    },
+    "lib/mac/CMakeLists.txt": {
+      "lines": 58,
+      "sha256": "d2a63448e62d6facb58880fd5290b9287a261259b92d5b5c512dbe4f124c093a"
+    },
+    "lib/mac/mac_ctrl/ue_creation_procedure.h": {
+      "lines": 157,
+      "sha256": "a8dd7318fdcd8950f85800982c592612dda4d1d8394b43a0ea0e3e92d782077e"
+    },
+    "lib/ngap/CMakeLists.txt": {
+      "lines": 43,
+      "sha256": "7346c65b4a18fb1cfb31924659bbeaed63a133337b41b126250c311e9a0ed6e4"
+    },
+    "lib/ngap/procedures/ng_reset_procedure.h": {
+      "lines": 143,
+      "sha256": "674b5066e0f7596ecadfd3bc029abe84ce13e576b99645887b6892096407f582"
+    },
+    "lib/ofh/receiver/CMakeLists.txt": {
+      "lines": 35,
+      "sha256": "89924c8a6ba8b0e6ff235778f9b15a9acf73c9a22473fe937447a329e03c7a5d"
+    },
+    "lib/ofh/receiver/ofh_data_flow_uplane_uplink_data_impl.h": {
+      "lines": 178,
+      "sha256": "4ba49084d57e76bed7a81db2463f34c0664211b1f3dae4946791e8e62f60a954"
+    },
+    "lib/radio/zmq/CMakeLists.txt": {
+      "lines": 32,
+      "sha256": "f333c908086952167473aafff213d1e101c7314a43a5999dae42dfab9d6c183e"
+    },
+    "lib/radio/zmq/radio_zmq_tx_stream.h": {
+      "lines": 165,
+      "sha256": "5a5c0db62e65980162da0801d692f25b4b35a357281aad475c05ce1eee82b519"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 971,
+      "sha256": "d4d4cb861dbae2a4efc129af4f9160ab1680209db2273f1cf28b2405377dcd76"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87BF",
+  "schema_version": 1,
+  "scope": "M17 P87BF direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

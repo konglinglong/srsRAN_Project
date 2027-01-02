@@ -2785,3 +2785,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 e43d966899b01d42767507f628d8bd3bf4c99e6cffa34e0250ed6e6553180d51
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 59.7 Mbps; crc=OK 13148 crc=KO 0
+
+231. Slice c6ff5a72 (M17 P87BF Direct C++ Cutover 第六十一批：ZMQ TX Stream、MAC UE Creation、gNB-CU Configuration Update、NG Reset、E1AP Bearer Setup 与 OFH U-Plane Uplink Data 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch61_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 5b8b7a78a8a0685964d986b363797c18b8b51e8102962d92bc083892038e830c
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 60.9 Mbps; crc=OK 13408 crc=KO 0
