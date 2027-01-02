@@ -1,4 +1,4 @@
-# generated direct-build manifest: 67 combos, 845 target-sources, 168 archives (P64 auto bridge=1, scoped-sources=26)
+# generated direct-build manifest: 67 combos, 838 target-sources, 168 archives (P64 auto bridge=1, scoped-sources=26)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -338,7 +338,6 @@ SRC apps/units/flexible_o_du/o_du_low/libsrsran_o_du_low_unit_helpers.a apps/uni
 SRC apps/units/flexible_o_du/o_du_low/libsrsran_o_du_low_unit_helpers.a apps/units/flexible_o_du/o_du_low/o_du_low_unit_factory.cpp 11
 SRC lib/du/du_low/libsrsran_o_du_low.a lib/du/du_low/du_low_executor_mapper.cpp 5
 SRC lib/du/du_low/libsrsran_o_du_low.a lib/du/du_low/du_low_factory.cpp 5
-SRC lib/du/du_low/libsrsran_o_du_low.a lib/du/du_low/du_low_impl.cpp 5
 SRC lib/du/du_low/libsrsran_o_du_low.a lib/du/du_low/o_du_low_factory.cpp 5
 SRC lib/du/du_low/libsrsran_o_du_low.a lib/du/du_low/o_du_low_impl.cpp 5
 SRC lib/fapi_adaptor/phy/p7/libsrsran_phy_to_fapi_p7_sector_fastpath_adaptor.a lib/fapi_adaptor/phy/p7/phy_fapi_p7_sector_fastpath_adaptor_impl.cpp 5
@@ -586,7 +585,6 @@ SRC lib/mac/libsrsran_mac.a lib/mac/mac_ul/mac_ul_ue_manager.cpp 29
 SRC lib/mac/libsrsran_mac.a lib/mac/mac_sched/srsran_scheduler_adapter.cpp 29
 SRC lib/mac/libsrsran_mac.a lib/mac/mac_sched/mac_rach_handler.cpp 29
 SRC lib/mac/libsrsran_mac.a lib/mac/mac_sched/uci_cell_decoder.cpp 29
-SRC lib/mac/libsrsran_mac.a lib/mac/mac_sched/positioning_handler.cpp 29
 SRC lib/pcap/libsrsran_pcap.a lib/pcap/backend_pcap_writer.cpp 48
 SRC lib/pcap/libsrsran_pcap.a lib/pcap/dlt_pcap_impl.cpp 48
 SRC lib/pcap/libsrsran_pcap.a lib/pcap/mac_pcap_impl.cpp 48
@@ -714,7 +712,6 @@ SRC lib/scheduler/libsrsran_sched.a lib/scheduler/config/du_cell_group_config_po
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/cell/vrb_alloc.cpp 60
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/cell/resource_block_group.cpp 60
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/cell/resource_grid.cpp 60
-SRC lib/scheduler/libsrsran_sched.a lib/scheduler/cell/scheduler_prb.cpp 60
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/cell/cell_harq_manager.cpp 60
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/common_scheduling/ra_scheduler.cpp 60
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/common_scheduling/si_scheduler.cpp 60
@@ -804,16 +801,13 @@ SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/ue_context/ue_c
 SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/cell/vrb_alloc.cpp 60
 SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/cell/resource_block_group.cpp 60
 SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/cell/resource_grid.cpp 60
-SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/cell/scheduler_prb.cpp 60
 SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/cell/cell_harq_manager.cpp 60
-SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pdcch/pdcch_type0_helpers.cpp 60
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pdsch/pdsch_default_time_allocation.cpp 60
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pdsch/pdsch_dmrs_symbol_mask.cpp 60
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pdsch/pdsch_config_params.cpp 60
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pucch/pucch_default_resource.cpp 60
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pucch/pucch_guardbands.cpp 60
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pusch/pusch_default_time_allocation.cpp 60
-SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pusch/pusch_dmrs_symbol_mask.cpp 60
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/paging_helpers.cpp 60
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/mcs_tbs_calculator.cpp 60
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/prbs_calculator.cpp 60
@@ -826,7 +820,6 @@ SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pucch_power_c
 SRC apps/units/flexible_o_du/o_du_high/du_high/metrics/consumers/libsrsran_du_high_unit_metrics_consumers.a apps/units/flexible_o_du/o_du_high/du_high/metrics/consumers/mac_metrics_consumers.cpp 6
 SRC apps/units/flexible_o_du/o_du_high/du_high/metrics/consumers/libsrsran_du_high_unit_metrics_consumers.a apps/units/flexible_o_du/o_du_high/du_high/metrics/consumers/scheduler_metrics_consumers.cpp 6
 SRC lib/phy/upper/channel_processors/pusch/libsrsran_pusch_processor.a lib/phy/upper/channel_processors/pusch/factories.cpp 5
-SRC lib/phy/upper/channel_processors/pusch/libsrsran_pusch_processor.a lib/phy/upper/channel_processors/pusch/pusch_codeblock_decoder.cpp 5
 SRC lib/phy/upper/channel_processors/pusch/libsrsran_pusch_processor.a lib/phy/upper/channel_processors/pusch/pusch_decoder_empty_impl.cpp 5
 SRC lib/phy/upper/channel_processors/pusch/libsrsran_pusch_processor.a lib/phy/upper/channel_processors/pusch/pusch_decoder_hw_impl.cpp 5
 SRC lib/phy/upper/channel_processors/pusch/libsrsran_pusch_processor.a lib/phy/upper/channel_processors/pusch/pusch_decoder_impl.cpp 5

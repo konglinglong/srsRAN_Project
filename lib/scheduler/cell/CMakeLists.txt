@@ -17,14 +17,11 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_library(sched_cell OBJECT
         vrb_alloc.cpp
         resource_block_group.cpp
         resource_grid.cpp
-        scheduler_prb.cpp
         cell_harq_manager.cpp)
-
 if (ENABLE_ZIG_MAC)
     target_compile_definitions(sched_cell PRIVATE SRSRAN_USE_ZIG_MAC)
     target_link_libraries(sched_cell srsran_mac_zig)

@@ -28,7 +28,11 @@
 #include "srsran/phy/upper/channel_coding/ldpc/ldpc_segmenter_rx.h"
 #include "srsran/phy/upper/channel_processors/pusch/pusch_decoder.h"
 #include "srsran/ran/pusch/pusch_constants.h"
+#include "srsran/support/srsran_assert.h"
 #include <memory>
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
 
 namespace srsran {
 
@@ -99,7 +103,10 @@ public:
   void rate_match(span<log_likelihood_ratio>       rm_buffer,
                   span<const log_likelihood_ratio> cb_llrs,
                   bool                             new_data,
-                  const codeblock_metadata&        metadata);
+                  const codeblock_metadata&        metadata)
+  {
+    dematcher->rate_dematch(rm_buffer, cb_llrs, new_data, metadata);
+  }
 
   /// \brief Rate matches.
   ///
@@ -123,7 +130,42 @@ public:
                                  bool                             use_early_stop,
                                  unsigned                         nof_ldpc_iterations,
                                  bool                             force_decoding,
-                                 const codeblock_metadata&        metadata);
+                                 const codeblock_metadata&        metadata)
+  {
+    rate_match(rm_buffer, cb_llrs, new_data, metadata);
+
+    // Prepare LDPC decoder configuration.
+    ldpc_decoder::configuration decoder_config;
+    decoder_config.base_graph      = metadata.tb_common.base_graph;
+    decoder_config.lifting_size    = metadata.tb_common.lifting_size;
+    decoder_config.nof_filler_bits = metadata.cb_specific.nof_filler_bits;
+    decoder_config.nof_crc_bits    = metadata.cb_specific.nof_crc_bits;
+    decoder_config.max_iterations  = nof_ldpc_iterations;
+
+    // Select CRC calculator.
+    crc_calculator* crc = select_crc(crc_poly);
+    srsran_assert(crc != nullptr, "Invalid CRC calculator.");
+
+    // Decode with early stop.
+#ifdef SRSRAN_USE_ZIG_PHY
+    if (srsran_phy_zig_p4_bool_identity(static_cast<double>((use_early_stop) ? 1 : 0)) != 0) {
+#else
+    if (use_early_stop) {
+#endif
+      return decoder->decode(cb_data, rm_buffer, crc, decoder_config);
+    }
+
+    // Without early stop, first decode and then check the CRC.
+    decoder->decode(cb_data, rm_buffer, nullptr, decoder_config);
+
+    // Discard filler bits for the CRC.
+    unsigned nof_significant_bits = cb_data.size() - metadata.cb_specific.nof_filler_bits;
+    if (crc->calculate(cb_data.first(nof_significant_bits)) == 0) {
+      return nof_ldpc_iterations;
+    }
+
+    return std::nullopt;
+  }
 
 private:
   /// Pointer to an LDPC rate-dematcher.

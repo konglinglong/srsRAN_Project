@@ -27,6 +27,7 @@
 #include "srsran/mac/mac_positioning_measurement_handler.h"
 #include "srsran/srslog/logger.h"
 #include "srsran/support/timers.h"
+#include "srsran/support/async/async_no_op_task.h"
 
 namespace srsran {
 
@@ -51,9 +52,42 @@ public:
   virtual std::unique_ptr<cell_positioning_handler> add_cell(du_cell_index_t cell_index) = 0;
 };
 
-std::unique_ptr<positioning_handler> create_positioning_handler(scheduler_positioning_handler& sched,
-                                                                task_executor&                 ctrl_exec,
-                                                                timer_manager&                 timers,
-                                                                srslog::basic_logger&          logger);
+#ifndef SRSRAN_HAS_ENTERPRISE
+/// Positioning handler when feature is not available.
+class disabled_positioning_handler final : public positioning_handler
+{
+public:
+  class disabled_cell_positioning_handler final : public cell_positioning_handler
+  {
+    void handle_srs_indication(const mac_srs_indication_message& msg) override
+    {
+      // do nothing.
+    }
+  };
+
+  std::unique_ptr<cell_positioning_handler> add_cell(du_cell_index_t cell_index) override
+  {
+    return std::make_unique<disabled_cell_positioning_handler>();
+  }
+
+  async_task<mac_positioning_measurement_response>
+  handle_positioning_measurement_request(const mac_positioning_measurement_request& req) override
+  {
+    return launch_no_op_task(mac_positioning_measurement_response{});
+  }
+};
+#endif
+
+inline std::unique_ptr<positioning_handler> create_positioning_handler(scheduler_positioning_handler& sched,
+                                                                       task_executor&                 ctrl_exec,
+                                                                       timer_manager&                 timers,
+                                                                       srslog::basic_logger&          logger)
+{
+#ifndef SRSRAN_HAS_ENTERPRISE
+  return std::make_unique<disabled_positioning_handler>();
+#else
+  return nullptr;
+#endif
+}
 
 } // namespace srsran

@@ -20,7 +20,6 @@
 set(SOURCES
         du_low_executor_mapper.cpp
         du_low_factory.cpp
-        du_low_impl.cpp
         o_du_low_factory.cpp
         o_du_low_impl.cpp
 )

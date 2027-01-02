@@ -26,6 +26,7 @@
 #include "srsran/du/du_low/du_low.h"
 #include "srsran/du/du_operation_controller.h"
 #include "srsran/phy/upper/upper_phy.h"
+#include "srsran/support/srsran_assert.h"
 #include <memory>
 #include <vector>
 
@@ -36,22 +37,43 @@ namespace srs_du {
 class du_low_impl final : public du_low, public du_operation_controller
 {
 public:
-  explicit du_low_impl(std::vector<std::unique_ptr<upper_phy>> upper_);
+  explicit du_low_impl(std::vector<std::unique_ptr<upper_phy>> upper_) : upper(std::move(upper_))
+  {
+    srsran_assert(!upper.empty(), "Invalid upper PHY");
+    // All the upper PHYs share the same metrics collector. Use the first one to configure the DU low metrics collector.
+    metrics_collector = du_low_metrics_collector_impl(upper.front()->get_metrics_collector());
+  }
 
   // See interface for documentation.
-  upper_phy& get_upper_phy(unsigned cell_id) override;
+  upper_phy& get_upper_phy(unsigned cell_id) override
+  {
+    srsran_assert(cell_id < upper.size(), "Invalid cell index '{}'. Valid cell indexes [0-{})", cell_id, upper.size());
+
+    return *upper[cell_id];
+  }
 
   // See interface for documentation.
   du_operation_controller& get_operation_controller() override { return *this; }
 
   // See interface for documentation.
-  du_low_metrics_collector* get_metrics_collector() override;
+  du_low_metrics_collector* get_metrics_collector() override
+  {
+    return metrics_collector.enabled() ? &metrics_collector : nullptr;
+  }
 
   // See interface for documentation.
-  void start() override;
+  void start() override
+  {
+    // Nothing to do as the Upper PHY is stateless.
+  }
 
   // See interface for documentation.
-  void stop() override;
+  void stop() override
+  {
+    for (auto& cell : upper) {
+      cell->stop();
+    }
+  }
 
 private:
   std::vector<std::unique_ptr<upper_phy>> upper;

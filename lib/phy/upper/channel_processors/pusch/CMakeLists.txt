@@ -19,7 +19,6 @@
 #
 add_library(srsran_pusch_processor STATIC
         factories.cpp
-        pusch_codeblock_decoder.cpp
         pusch_decoder_empty_impl.cpp
         pusch_decoder_hw_impl.cpp
         pusch_decoder_impl.cpp

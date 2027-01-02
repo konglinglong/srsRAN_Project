@@ -23,6 +23,9 @@
 #pragma once
 
 #include "srsran/scheduler/config/dmrs.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 namespace srsran {
 
@@ -52,7 +55,54 @@ struct pusch_dmrs_symbol_mask_mapping_type_A_single_configuration {
 /// It is implemented as per TS38.211 Table 6.4.1.1.3-3.
 ///
 /// Any configuration that is not covered in the table triggers an assertion.
-dmrs_symbol_mask pusch_dmrs_symbol_mask_mapping_type_A_single_get(
-    const pusch_dmrs_symbol_mask_mapping_type_A_single_configuration& config);
+inline dmrs_symbol_mask pusch_dmrs_symbol_mask_mapping_type_A_single_get(
+    const pusch_dmrs_symbol_mask_mapping_type_A_single_configuration& config)
+{
+#ifdef SRSRAN_USE_ZIG_MAC
+  const uint32_t bits = srsran_mac_zig_pusch_dmrs_type_a_single_mask(static_cast<uint32_t>(config.typeA_pos),
+                                                                     static_cast<uint32_t>(config.additional_position),
+                                                                     config.last_symbol.to_uint());
+  dmrs_symbol_mask mask(14);
+  for (unsigned i_symbol = 0; i_symbol != 14; ++i_symbol) {
+    if ((bits & (1U << i_symbol)) != 0) {
+      mask.set(i_symbol);
+    }
+  }
+  return mask;
+#else
+  unsigned l0 = static_cast<unsigned>(config.typeA_pos);
+
+  dmrs_symbol_mask mask(14);
+  mask.set(l0);
+
+  if (config.last_symbol < 8 || config.additional_position == dmrs_additional_positions::pos0) {
+    return mask;
+  }
+
+  if (config.last_symbol < 10) {
+    mask.set(7);
+    return mask;
+  }
+
+  if (config.last_symbol < 13 &&
+      (config.last_symbol != 12 || config.additional_position < dmrs_additional_positions::pos3)) {
+    mask.set(9);
+    if (config.additional_position >= dmrs_additional_positions::pos2) {
+      mask.set(6);
+    }
+    return mask;
+  }
+
+  mask.set(11);
+  if (config.additional_position == dmrs_additional_positions::pos2) {
+    mask.set(7);
+  } else if (config.additional_position == dmrs_additional_positions::pos3) {
+    mask.set(5);
+    mask.set(8);
+  }
+
+  return mask;
+#endif
+}
 
 } // namespace srsran
