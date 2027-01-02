@@ -10,8 +10,8 @@
 
 ## 量化基线
 
-- Schema C ABI 导出：当前 **12**（NGAP Cause 2 手写 + 5 个生成 schema × 2；P70 基线为 6）。
-- P8D ABI 总计：**1174 exports / 1173 header decls**，missing_in_zig=0，missing_in_header=0。
+- Schema C ABI 导出：当前 **18**（NGAP Cause 2 手写 + 8 个生成 schema × 2；P70 基线为 6）。
+- P8D ABI 总计：**1180 exports / 1179 header decls**，missing_in_zig=0，missing_in_header=0。
 - Canonical wrap 符号：**90**（P70 基线 84；当前包含后续 schema wrap）。
 - 生成器：`zig/schema/asn1_schema_pilot.json` → `scripts/gen_asn1_schema_codec.py` → `zig/proto/asn1_schema_pilot_generated.zig`，`--check` 逐字节校验。
 - Fallback 策略：`ENABLE_ZIG_PROTO=OFF`/无 `zig_codec_scope` 使用原 C++ 生成 codec；`choice-Extensions` 空扩展集显式回退原 C++ codec；48 个 `lib/asn1` 白名单生成文件哈希保持不变。
