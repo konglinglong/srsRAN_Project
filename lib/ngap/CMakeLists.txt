@@ -29,8 +29,7 @@ set(SOURCES
         procedures/ngap_pdu_session_resource_setup_procedure.cpp
         procedures/ngap_pdu_session_resource_modify_procedure.cpp
         procedures/ngap_pdu_session_resource_release_procedure.cpp
-        procedures/ngap_ue_context_release_procedure.cpp
-    )
+)
 add_library(srsran_ngap STATIC ${SOURCES})
 target_link_libraries(srsran_ngap
 	srsran_cu_cp

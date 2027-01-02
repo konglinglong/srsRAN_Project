@@ -29,6 +29,11 @@
 #include "srsran/ran/du_types.h"
 #include "srsran/ran/rnti.h"
 #include "srsran/scheduler/scheduler_configurator.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
+#include "srsran/srslog/srslog.h"
+#include "srsran/support/srsran_assert.h"
 
 namespace srsran {
 
@@ -36,10 +41,20 @@ namespace srsran {
 class mac_test_mode_ue_repository
 {
 public:
-  mac_test_mode_ue_repository(mac_test_mode_event_handler& event_handler,
+  mac_test_mode_ue_repository(mac_test_mode_event_handler& event_handler_,
                               rnti_t                       rnti_start_,
                               uint16_t                     nof_ues_,
-                              uint16_t                     nof_cells_);
+                              uint16_t                     nof_cells) :
+    event_handler(event_handler_),
+    rnti_start(static_cast<unsigned>(rnti_start_)),
+    nof_ues(nof_ues_),
+    rnti_end(rnti_start + nof_ues * nof_cells)
+  {
+    cells.reserve(nof_cells);
+    for (unsigned i = 0, e = nof_cells; i < e; ++i) {
+      cells.emplace_back(std::make_unique<cell_info>());
+    }
+  }
 
   bool is_test_ue(du_ue_index_t ue_idx) const { return ue_idx < nof_ues * cells.size(); }
 
@@ -55,19 +70,74 @@ public:
     return rnti_val / nof_ues == cell_idx;
   }
 
-  const sched_ue_config_request& get_sched_ue_cfg_request(rnti_t rnti) const;
+  const sched_ue_config_request& get_sched_ue_cfg_request(rnti_t rnti) const
+  {
+    return cells[get_cell_index(rnti)]->rnti_to_ue_info_lookup.at(rnti).sched_ue_cfg_req;
+  }
 
-  const sched_ue_config_request* find_sched_ue_cfg_request(rnti_t rnti) const;
+  const sched_ue_config_request* find_sched_ue_cfg_request(rnti_t rnti) const
+  {
+    unsigned cell_idx = get_cell_index(rnti);
+    auto     it       = cells[cell_idx]->rnti_to_ue_info_lookup.find(rnti);
+    return it != cells[cell_idx]->rnti_to_ue_info_lookup.end() ? &it->second.sched_ue_cfg_req : nullptr;
+  }
 
-  bool is_msg4_rxed(rnti_t rnti) const;
+  bool is_msg4_rxed(rnti_t rnti) const
+  {
+    unsigned cell_idx = get_cell_index(rnti);
+    if (cells[cell_idx]->rnti_to_ue_info_lookup.find(rnti) != cells[cell_idx]->rnti_to_ue_info_lookup.end()) {
+      return cells[cell_idx]->rnti_to_ue_info_lookup.at(rnti).msg4_rx_flag;
+    }
+    return false;
+  }
 
-  void msg4_rxed(rnti_t rnti, bool msg4_rx_flag_);
+  void msg4_rxed(rnti_t rnti, bool msg4_rx_flag_)
+  {
+    unsigned cell_idx = get_cell_index(rnti);
+    if (cells[cell_idx]->rnti_to_ue_info_lookup.find(rnti) != cells[cell_idx]->rnti_to_ue_info_lookup.end()) {
+      cells[cell_idx]->rnti_to_ue_info_lookup.at(rnti).msg4_rx_flag = msg4_rx_flag_;
+    }
+  }
 
-  void add_ue(rnti_t rnti, du_ue_index_t ue_idx_, const sched_ue_config_request& sched_ue_cfg_req_);
+  void add_ue(rnti_t rnti, du_ue_index_t ue_idx_, const sched_ue_config_request& sched_ue_cfg_req_)
+  {
+    if (not is_test_ue(rnti) or not is_test_ue(ue_idx_)) {
+      return;
+    }
+    const du_cell_index_t pcell_index = sched_ue_cfg_req_.cells.value()[0].serv_cell_cfg.cell_index;
+    srsran_assert(is_cell_test_ue(pcell_index, rnti), "Invalid rnti={} for cell={}", rnti, fmt::underlying(pcell_index));
 
-  void remove_ue(rnti_t rnti);
+    while (not event_handler.schedule(pcell_index, [this, rnti, ue_idx_, cfg = sched_ue_cfg_req_]() mutable {
+      const du_cell_index_t cellidx = cfg.cells.value()[0].serv_cell_cfg.cell_index;
+      cells[cellidx]->rnti_to_ue_info_lookup.emplace(
+          rnti, test_ue_info{.ue_idx = ue_idx_, .sched_ue_cfg_req = std::move(cfg), .msg4_rx_flag = false});
+    })) {
+      srslog::fetch_basic_logger("MAC").warning("Failed to add test mode UE. Retrying...");
+    }
+  }
 
-  du_ue_index_t rnti_to_du_ue_idx(rnti_t rnti) const;
+  void remove_ue(rnti_t rnti)
+  {
+    unsigned cell_idx = get_cell_index(rnti);
+    while (not event_handler.schedule(to_du_cell_index(cell_idx), [this, rnti]() {
+      unsigned idx = get_cell_index(rnti);
+      if (cells[idx]->rnti_to_ue_info_lookup.find(rnti) != cells[idx]->rnti_to_ue_info_lookup.end()) {
+        cells[idx]->rnti_to_ue_info_lookup.erase(rnti);
+      }
+    })) {
+      srslog::fetch_basic_logger("MAC").warning("Failed to remove test mode UE. Retrying...");
+    }
+  }
+
+  du_ue_index_t rnti_to_du_ue_idx(rnti_t rnti) const
+  {
+    unsigned cell_idx = get_cell_index(rnti);
+    auto     it       = cells[cell_idx]->rnti_to_ue_info_lookup.find(rnti);
+    if (it == cells[cell_idx]->rnti_to_ue_info_lookup.end()) {
+      return INVALID_DU_UE_INDEX;
+    }
+    return it->second.ue_idx;
+  }
 
 private:
   using cell_event_queue =
@@ -86,7 +156,20 @@ private:
     cell_info() { rnti_to_ue_info_lookup.reserve(MAX_NOF_DU_UES); }
   };
 
-  unsigned get_cell_index(rnti_t rnti) const;
+  unsigned get_cell_index(rnti_t rnti) const
+  {
+#ifdef SRSRAN_USE_ZIG_RAN
+    const int32_t cell_idx = srsran_ran_zig_mac_test_mode_cell_index(
+        static_cast<unsigned>(rnti), static_cast<unsigned>(rnti_start), nof_ues);
+    srsran_assert(cell_idx >= 0 and static_cast<unsigned>(cell_idx) < cells.size(), "Invalid RNTI {}", rnti);
+    return static_cast<unsigned>(cell_idx);
+#else
+    unsigned rnti_idx = static_cast<unsigned>(rnti) - static_cast<unsigned>(rnti_start);
+    unsigned cell_idx = rnti_idx / nof_ues;
+    srsran_assert(cell_idx < cells.size(), "Invalid RNTI {}", rnti);
+    return cell_idx;
+#endif
+  }
 
   // Parameters received from configuration.
   mac_test_mode_event_handler& event_handler;

@@ -36,7 +36,6 @@ set(SOURCES
         du_processor/du_processor_repository.cpp
         metrics_handler/metrics_handler_impl.cpp
         ngap_repository.cpp
-        routines/cell_activation_routine.cpp
         routines/cell_deactivation_routine.cpp
         routines/initial_context_setup_routine.cpp
         routines/pdu_session_routine_helpers.cpp

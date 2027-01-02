@@ -17,12 +17,9 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         ecpri_factories.cpp
-        ecpri_packet_builder_impl.cpp
         ecpri_packet_decoder_impl.cpp)
-
 add_library(srsran_ofh_ecpri STATIC ${SOURCES})
 target_link_libraries(srsran_ofh_ecpri srslog)
 if (ENABLE_ZIG_OFH)
