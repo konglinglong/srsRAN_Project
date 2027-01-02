@@ -17,19 +17,15 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         logical_channel_system.cpp
         ta_manager.cpp
-        ue_channel_state_manager.cpp
         ue_link_adaptation_controller.cpp
         ue_drx_controller.cpp
         ue.cpp
         ue_cell.cpp)
-
 add_library(sched_ue_context STATIC ${SOURCES})
 target_link_libraries(sched_ue_context srsran_ran sched_support sched_cell)
-
 if (ENABLE_ZIG_MAC)
     target_compile_definitions(sched_ue_context PRIVATE SRSRAN_USE_ZIG_MAC)
     target_link_libraries(sched_ue_context srsran_mac_zig)

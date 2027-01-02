@@ -26,6 +26,14 @@
 #include "srsran/phy/upper/channel_processors/pusch/pusch_decoder_buffer.h"
 #include "srsran/phy/upper/unique_rx_buffer.h"
 #include "srsran/ran/pusch/pusch_constants.h"
+#ifdef SRSRAN_USE_ZIG_PHY
+#include "srsran/zig/phy.h"
+#endif
+#include "srsran/phy/upper/channel_coding/ldpc/ldpc.h"
+#include "srsran/phy/upper/channel_processors/pusch/pusch_decoder_notifier.h"
+#include "srsran/phy/upper/channel_processors/pusch/pusch_decoder_result.h"
+#include "srsran/srsvec/zero.h"
+#include "srsran/support/srsran_assert.h"
 
 namespace srsran {
 
@@ -42,16 +50,23 @@ public:
   ///
   /// \param[in] nof_prb    Resource grid maximum number of physical resource blocks.
   /// \param[in] nof_layers Maximum number of layers.
-  pusch_decoder_empty_impl(unsigned nof_prb, unsigned nof_layers);
+  pusch_decoder_empty_impl(unsigned nof_prb, unsigned nof_layers) : decoder_buffer(nof_prb, nof_layers) {}
 
   // See interface for documentation.
   pusch_decoder_buffer& new_data(span<uint8_t>           transport_block,
                                  unique_rx_buffer        rm_buffer,
                                  pusch_decoder_notifier& notifier,
-                                 const configuration&    cfg) override;
+                                 const configuration&    cfg) override
+  {
+    decoder_buffer.new_data(transport_block, std::move(rm_buffer), notifier, cfg);
+    return decoder_buffer;
+  }
 
   // See interface for documentation.
-  void set_nof_softbits(units::bits nof_softbits) override;
+  void set_nof_softbits(units::bits nof_softbits) override
+  {
+    // Do nothing.
+  }
 
 private:
   /// Implements the decoder buffer interface.
@@ -66,18 +81,71 @@ private:
 
     /// Configures the decoder buffer for a new transmission.
     void new_data(span<uint8_t>           transport_block,
-                  unique_rx_buffer        rm_buffer,
-                  pusch_decoder_notifier& notifier,
-                  const configuration&    cfg);
+                  unique_rx_buffer        rm_buffer_,
+                  pusch_decoder_notifier& notifier_,
+                  const configuration&    cfg)
+    {
+      units::bytes tb_size = units::bytes(transport_block.size());
+
+      // Erase transport block contents from a previous transmission.
+      srsvec::zero(transport_block);
+
+      // Save inputs.
+      rm_buffer = std::move(rm_buffer_);
+      srsran_assert(rm_buffer, "Invalid buffer.");
+      notifier       = &notifier_;
+      is_new_data    = cfg.new_data;
+      softbits_count = 0;
+      nof_codeblocks = ldpc::compute_nof_codeblocks(tb_size.to_bits(), cfg.base_graph);
+
+      // Calculate full code block size.
+      unsigned lifting_size = ldpc::compute_lifting_size(tb_size.to_bits(), cfg.base_graph, nof_codeblocks);
+      codeblock_size        = ldpc::compute_codeblock_size(cfg.base_graph, lifting_size);
+    }
 
     // See interface for documentation.
-    span<log_likelihood_ratio> get_next_block_view(unsigned block_size) override;
+    span<log_likelihood_ratio> get_next_block_view(unsigned block_size) override
+    {
+      // Return always the first softbits, the decoder will ignore the soft bits.
+      return span<log_likelihood_ratio>(softbits_buffer).first(block_size);
+    }
 
     // See interface for documentation.
-    void on_new_softbits(span<const log_likelihood_ratio> softbits) override;
+    void on_new_softbits(span<const log_likelihood_ratio> softbits) override
+    {
+      // Accumulate the count of softbits.
+      softbits_count += softbits.size();
+    }
 
     // See interface for documentation.
-    void on_end_softbits() override;
+    void on_end_softbits() override
+    {
+      // Make sure the notifier is valid.
+      srsran_assert(notifier != nullptr, "Invalid notifier.");
+
+      // Prepare failed transport block.
+      pusch_decoder_result result;
+      result.ldpc_decoder_stats.reset();
+      result.nof_codeblocks_total = 0;
+      result.tb_crc_ok            = false;
+
+      // Reset rate matching data if it a new transmission.
+#ifdef SRSRAN_USE_ZIG_PHY
+      if (srsran_phy_zig_p4_bool_identity(static_cast<double>((is_new_data) ? 1 : 0)) != 0) {
+#else
+      if (is_new_data) {
+#endif
+        for (unsigned i_cb = 0; i_cb != nof_codeblocks; ++i_cb) {
+          srsvec::zero(rm_buffer->get_codeblock_soft_bits(i_cb, codeblock_size.value()));
+        }
+      }
+
+      // Unlock buffer for a retransmissions.
+      rm_buffer.unlock();
+
+      // Notify completion.
+      notifier->on_sch_data(result);
+    }
 
   private:
     /// Soft bit buffer.

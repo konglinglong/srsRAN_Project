@@ -33,6 +33,9 @@
 #include "srsran/scheduler/result/pdsch_info.h"
 #include "srsran/srslog/logger.h"
 #include "srsran/support/math/exponential_averager.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 namespace srsran {
 
@@ -41,7 +44,23 @@ namespace srsran {
 class ue_channel_state_manager
 {
 public:
-  ue_channel_state_manager(const scheduler_ue_expert_config& expert_cfg_, unsigned nof_dl_ports_);
+  ue_channel_state_manager(const scheduler_ue_expert_config& expert_cfg, unsigned nof_dl_ports_) :
+    nof_dl_ports(nof_dl_ports_),
+    pusch_snr_db(expert_cfg.initial_ul_sinr),
+    average_pusch_sinr_dB(alpha_ema_sinr),
+    wideband_cqi(expert_cfg.initial_cqi)
+  {
+    // Set initial precoding value when no CSI has yet been received.
+    if (nof_dl_ports == 2) {
+      recommended_prg_info.resize(2,
+                                  pdsch_precoding_info::prg_info{pdsch_precoding_info::prg_info::two_antenna_port{0}});
+    } else if (nof_dl_ports == 4) {
+      recommended_prg_info.resize(
+          4,
+          pdsch_precoding_info::prg_info{
+              pdsch_precoding_info::prg_info::typeI_single_panel_4ports_mode1{0, std::nullopt, 0}});
+    }
+  }
 
   const std::optional<csi_report_data>& get_latest_csi_report() const { return latest_csi_report; }
 
@@ -50,7 +69,11 @@ public:
     return last_pusch_tpmi_select_info;
   }
 
-  void update_pusch_snr(float snr_db);
+  void update_pusch_snr(float snr_db)
+  {
+    pusch_snr_db = snr_db;
+    average_pusch_sinr_dB.push(static_cast<float>(snr_db));
+  }
 
   /// \brief Get PUSCH SNR in dB.
   float get_pusch_snr() const { return pusch_snr_db; }
@@ -67,7 +90,14 @@ public:
   unsigned get_nof_ul_layers() const;
 
   /// Gets the most suitable TPMI for a given number of layers.
-  unsigned get_recommended_pusch_tpmi(unsigned nof_layers) const;
+  unsigned get_recommended_pusch_tpmi(unsigned nof_layers) const
+  {
+    if (last_pusch_tpmi_select_info.has_value() &&
+        (nof_layers <= last_pusch_tpmi_select_info.value().get_max_nof_layers())) {
+      return last_pusch_tpmi_select_info.value().get_tpmi_select(nof_layers).tpmi;
+    }
+    return 0;
+  }
 
   /// \brief Fetches the precoding codebook to be used in DL based on reported PMI and the chosen nof layers.
   std::optional<pdsch_precoding_info> get_precoding(unsigned chosen_nof_layers, unsigned nof_rbs) const
@@ -85,10 +115,49 @@ public:
   }
 
   /// Update UE with the latest CSI report for a given cell.
-  bool handle_csi_report(const csi_report_data& csi_report);
+  bool handle_csi_report(const csi_report_data& csi_report)
+  {
+    latest_csi_report = csi_report;
+
+    // Set wideband CQI.
+    if (csi_report.first_tb_wideband_cqi.has_value()) {
+      wideband_cqi = csi_report.first_tb_wideband_cqi.value();
+    }
+
+    // Update recommended number of layers based on RI.
+    if (csi_report.ri.has_value()) {
+#ifdef SRSRAN_USE_ZIG_MAC
+      if (srsran_mac_zig_p4_csi_ri_exceeds(static_cast<uint32_t>(csi_report.ri.value().to_uint()), nof_dl_ports) != 0) {
+#else
+      if (csi_report.ri.value() > nof_dl_ports) {
+#endif
+        return false;
+      }
+      recommended_dl_layers = csi_report.ri.value().to_uint();
+    }
+
+    if (csi_report.pmi.has_value()) {
+      if (nof_dl_ports <= 1) {
+        return false;
+      }
+      const unsigned table_idx        = nof_layers_to_index(recommended_dl_layers);
+      recommended_prg_info[table_idx] = csi_report.pmi.value();
+    }
+
+    return true;
+  }
 
   /// Update UE with the latest Sounding Reference Signal (SRS) channel matrix.
-  void update_srs_channel_matrix(const srs_channel_matrix& channel_matrix, tx_scheme_codebook codebook_cfg);
+  void update_srs_channel_matrix(const srs_channel_matrix& channel_matrix, tx_scheme_codebook codebook_cfg)
+  {
+    // [Implementation-defined] Assume noise variance is 30dB below the average received power.
+    float norm      = channel_matrix.frobenius_norm();
+    float noise_var = norm * norm / (1000 * channel_matrix.get_nof_tx_ports());
+
+    // Calculate TPMI information.
+    last_pusch_tpmi_select_info =
+        get_tpmi_select_info(channel_matrix, noise_var, codebook_cfg.max_rank.value(), codebook_cfg.codebook_subset);
+  }
 
 private:
   /// \brief Number of indexes -> nof_layers for precoding (Options: 1, 2, 3, 4 layers).
@@ -128,5 +197,12 @@ private:
   /// Set to \c std::nullopt if no SRS channel coefficients have been reported.
   std::optional<pusch_tpmi_select_info> last_pusch_tpmi_select_info;
 };
+
+#ifndef SRSRAN_HAS_ENTERPRISE
+inline unsigned ue_channel_state_manager::get_nof_ul_layers() const
+{
+  return 1;
+}
+#endif
 
 } // namespace srsran

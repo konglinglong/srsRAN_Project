@@ -1,4 +1,4 @@
-# generated direct-build manifest: 66 combos, 778 target-sources, 166 archives (P64 auto bridge=1, scoped-sources=26)
+# generated direct-build manifest: 66 combos, 772 target-sources, 166 archives (P64 auto bridge=1, scoped-sources=26)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -144,7 +144,6 @@ SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/du_processor/du_processor_impl.cpp 20
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/du_processor/du_processor_repository.cpp 20
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/metrics_handler/metrics_handler_impl.cpp 20
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/ngap_repository.cpp 20
-SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/amf_connection_setup_routine.cpp 20
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/cell_activation_routine.cpp 20
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/cell_deactivation_routine.cpp 20
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/initial_context_setup_routine.cpp 20
@@ -372,7 +371,6 @@ SRC lib/phy/upper/channel_processors/pucch/libsrsran_pucch_processor.a lib/phy/u
 SRC lib/phy/upper/channel_processors/pucch/libsrsran_pucch_processor.a lib/phy/upper/channel_processors/pucch/pucch_processor_impl.cpp 9
 SRC lib/phy/upper/channel_processors/ssb/libsrsran_ssb_tx_processor.a lib/phy/upper/channel_processors/ssb/factories.cpp 5
 SRC lib/phy/upper/channel_processors/ssb/libsrsran_ssb_tx_processor.a lib/phy/upper/channel_processors/ssb/pbch_encoder_impl.cpp 5
-SRC lib/phy/upper/channel_processors/ssb/libsrsran_ssb_tx_processor.a lib/phy/upper/channel_processors/ssb/pbch_modulator_impl.cpp 5
 SRC lib/phy/upper/channel_processors/ssb/libsrsran_ssb_tx_processor.a lib/phy/upper/channel_processors/ssb/ssb_processor_impl.cpp 5
 SRC lib/phy/upper/signal_processors/libsrsran_channel_estimator.a lib/phy/upper/signal_processors/channel_estimator/factories.cpp 5
 SRC lib/phy/upper/signal_processors/libsrsran_channel_estimator.a lib/phy/upper/signal_processors/channel_estimator/port_channel_estimator_average_impl.cpp 5
@@ -443,7 +441,6 @@ SRC apps/units/flexible_o_du/o_du_high/libsrsran_o_du_high_unit_helpers.a apps/u
 SRC lib/du/du_high/libsrsran_o_du_high.a lib/du/du_high/o_du_high_factory.cpp 27
 SRC lib/du/du_high/libsrsran_o_du_high.a lib/du/du_high/o_du_high_impl.cpp 27
 SRC lib/e2/libsrsran_e2.a lib/e2/procedures/e2_setup_procedure.cpp 32
-SRC lib/e2/libsrsran_e2.a lib/e2/procedures/e2_subscription_setup_procedure.cpp 32
 SRC lib/e2/libsrsran_e2.a lib/e2/procedures/e2_indication_procedure.cpp 32
 SRC lib/e2/libsrsran_e2.a lib/e2/procedures/e2_ric_control_procedure.cpp 32
 SRC lib/e2/libsrsran_e2.a lib/e2/common/e2_connection_handler.cpp 32
@@ -623,7 +620,6 @@ SRC lib/du/du_high/du_manager/ran_resource_management/libdu_resource_manager.a l
 SRC lib/du/du_high/du_manager/ran_resource_management/libdu_resource_manager.a lib/du/du_high/du_manager/ran_resource_management/du_pucch_resource_manager.cpp 29
 SRC lib/du/du_high/du_manager/ran_resource_management/libdu_resource_manager.a lib/du/du_high/du_manager/ran_resource_management/du_ran_resource_manager_impl.cpp 29
 SRC lib/du/du_high/du_manager/ran_resource_management/libdu_resource_manager.a lib/du/du_high/du_manager/ran_resource_management/du_srs_resource_manager.cpp 29
-SRC lib/du/du_high/du_manager/ran_resource_management/libdu_resource_manager.a lib/du/du_high/du_manager/ran_resource_management/srs_resource_generator.cpp 29
 SRC lib/du/du_high/du_manager/ran_resource_management/libdu_resource_manager.a lib/du/du_high/du_manager/ran_resource_management/ue_capability_manager.cpp 29
 SRC lib/du/du_high/du_manager/ran_resource_management/libdu_resource_manager.a lib/du/du_high/du_manager/ran_resource_management/du_drx_resource_manager.cpp 29
 SRC lib/du/du_high/du_manager/ran_resource_management/libdu_resource_manager.a lib/du/du_high/du_manager/ran_resource_management/du_meas_config_manager.cpp 29
@@ -736,7 +732,6 @@ SRC lib/support/libsrsran_support.a lib/support/math_utils.cpp 63
 SRC lib/du/du_high/du_manager/cbs/libsrsran_cbs_encoder.a lib/du/du_high/du_manager/cbs/cbs_encoder_impl.cpp 9
 SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/ue_context/logical_channel_system.cpp 27
 SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/ue_context/ta_manager.cpp 27
-SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/ue_context/ue_channel_state_manager.cpp 27
 SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/ue_context/ue_link_adaptation_controller.cpp 27
 SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/ue_context/ue_drx_controller.cpp 27
 SRC lib/scheduler/ue_context/libsched_ue_context.a lib/scheduler/ue_context/ue.cpp 27
@@ -761,7 +756,6 @@ SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pusch_power_c
 SRC lib/scheduler/support/libsched_support.a lib/scheduler/support/pucch_power_controller.cpp 59
 SRC apps/units/flexible_o_du/o_du_high/du_high/metrics/consumers/libsrsran_du_high_unit_metrics_consumers.a apps/units/flexible_o_du/o_du_high/du_high/metrics/consumers/scheduler_metrics_consumers.cpp 7
 SRC lib/phy/upper/channel_processors/pusch/libsrsran_pusch_processor.a lib/phy/upper/channel_processors/pusch/factories.cpp 5
-SRC lib/phy/upper/channel_processors/pusch/libsrsran_pusch_processor.a lib/phy/upper/channel_processors/pusch/pusch_decoder_empty_impl.cpp 5
 SRC lib/phy/upper/channel_processors/pusch/libsrsran_pusch_processor.a lib/phy/upper/channel_processors/pusch/pusch_decoder_hw_impl.cpp 5
 SRC lib/phy/upper/channel_processors/pusch/libsrsran_pusch_processor.a lib/phy/upper/channel_processors/pusch/pusch_decoder_impl.cpp 5
 SRC lib/phy/upper/channel_processors/pusch/libsrsran_pusch_processor.a lib/phy/upper/channel_processors/pusch/pusch_demodulator_impl.cpp 5

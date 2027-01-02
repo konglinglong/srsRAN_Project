@@ -19,7 +19,6 @@
 #
 set(SOURCES
         procedures/e2_setup_procedure.cpp
-        procedures/e2_subscription_setup_procedure.cpp
         procedures/e2_indication_procedure.cpp
         procedures/e2_ric_control_procedure.cpp
         common/e2_connection_handler.cpp
