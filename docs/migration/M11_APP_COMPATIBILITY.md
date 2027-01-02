@@ -290,3 +290,5 @@
 - P87H（`d0cfc49`）：FAPI sector/fastpath adaptor impl 3 C++ objects 退役，manifest 1031 sources/189 archives/1024 objects；9/9 audit；`M17_P87H_DIRECT_CPP_CUTOVER_BATCH11_AUDIT.json` 9 checks。
 
 - P87I（`b58468f`）：PHY capability + amplitude controller 2 C++ objects 退役，manifest 1029 sources/189 archives/1022 objects；9/9 audit；`M17_P87I_DIRECT_CPP_CUTOVER_BATCH12_AUDIT.json` 9 checks。
+
+- P87J（`387fcbd`）：RU downlink handler + OFH timing manager 2 C++ objects 退役，manifest 1027 sources/189 archives/1020 objects；9/9 audit；`M17_P87J_DIRECT_CPP_CUTOVER_BATCH13_AUDIT.json` 9 checks。

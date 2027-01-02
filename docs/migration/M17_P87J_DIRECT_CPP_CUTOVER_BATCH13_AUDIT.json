@@ -1,0 +1,67 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_2_to_1020": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87j_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "ru_handler_and_ofh_timing_manager_inline_in_headers": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 189,
+    "combos": 65,
+    "removed_cpp": [
+      "lib/ru/sdr/ru_lower_phy_downlink_handler_impl.cpp",
+      "lib/ofh/timing/ofh_timing_manager_impl.cpp"
+    ],
+    "target_sources": 1027,
+    "unique_direct_cpp_objects": 1020
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "2144418f0c3f5cd515f5c2117e83fcf00a9884a5f4114436e9ffbc3859747cff",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 52.4 Mbps; crc=OK 12144 / KO 0"
+  },
+  "files": {
+    "lib/ofh/timing/CMakeLists.txt": {
+      "lines": 24,
+      "sha256": "d8b9aa804666c6a6ff97d0e681e7fbea5f485d01c5291862f3eb6c9f5fa63a1b"
+    },
+    "lib/ofh/timing/ofh_timing_manager_impl.h": {
+      "lines": 52,
+      "sha256": "38173b92c0f85c0b7749c7a7261bd2a3f331d90106fbf1c7d86afe10cba05346"
+    },
+    "lib/ru/sdr/CMakeLists.txt": {
+      "lines": 34,
+      "sha256": "fbb2579675b6d27b8cc899279763daed6b2ef514ba2c79874b9ef90242f17cf1"
+    },
+    "lib/ru/sdr/ru_lower_phy_downlink_handler_impl.h": {
+      "lines": 55,
+      "sha256": "b3abd0542f280e636087a60ffcea286003dd97ceb405ad7a22353d766c0302d0"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1282,
+      "sha256": "d5ad9e1c1c4115b8b3387c15439dc72497973bf8c772b9c63f9b57a56729741d"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87J",
+  "schema_version": 1,
+  "scope": "M17 P87J direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

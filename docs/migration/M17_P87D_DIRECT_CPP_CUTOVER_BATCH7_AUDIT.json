@@ -22,8 +22,8 @@
       "apps/units/o_cu_cp/e2/o_cu_cp_e2_config_yaml_writer.cpp",
       "apps/units/o_cu_up/e2/o_cu_up_e2_config_yaml_writer.cpp"
     ],
-    "target_sources": 1029,
-    "unique_direct_cpp_objects": 1022
+    "target_sources": 1027,
+    "unique_direct_cpp_objects": 1020
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -88,8 +88,8 @@
       "sha256": "8af0f66ac992e39b7751663adc76ce0e6934ce109dd253beb0f7351cd1ea8a6f"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1284,
-      "sha256": "28b6386ef39a2017ac5685806bc69730bb4994ae0b85996b7709a22ca565e2d8"
+      "lines": 1282,
+      "sha256": "d5ad9e1c1c4115b8b3387c15439dc72497973bf8c772b9c63f9b57a56729741d"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

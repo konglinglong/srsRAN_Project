@@ -2401,3 +2401,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 c7351e86a7c7a25bbdd950bd8e5ec363c99731d8189943f9806c4cea0e858fde
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 54.2 Mbps; crc=OK 12376 crc=KO 0
+
+183. Slice 387fcbd (M17 P87J Direct C++ Cutover 第十三批：RU Downlink Handler 与 OFH Timing Manager 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch13_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 2144418f0c3f5cd515f5c2117e83fcf00a9884a5f4114436e9ffbc3859747cff
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 52.4 Mbps; crc=OK 12144 crc=KO 0
