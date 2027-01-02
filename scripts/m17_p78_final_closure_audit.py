@@ -330,6 +330,7 @@ def main() -> int:
         "stage_audits": meta["stage_audits"],
         "historical_verify": meta["verify_results"],
         "p8d_totals": p8d.get("totals", {}),
+        "symbol_count": len([l for l in text(SYMS).splitlines() if l.strip()]),
         "canonical_wrap_symbols": len([l for l in text(SYMS).splitlines() if l.strip()]),
         "schema_c_abi_exports": meta["schema_exports"],
         "b210_long_stability_executed": False,
