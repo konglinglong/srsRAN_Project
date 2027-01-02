@@ -17,18 +17,13 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_subdirectory(cu_cp)
 add_subdirectory(cu_up)
 add_subdirectory(du_high)
 add_subdirectory(ru)
-
 set(SOURCES
-        executors.cpp
-        o_du_high.cpp
         o_du_low.cpp
-        resource_usage.cpp)
-
+)
 add_library(srsran_metrics_json_generators STATIC ${SOURCES})
 target_include_directories(srsran_metrics_json_generators PRIVATE ${CMAKE_SOURCE_DIR})
 target_link_libraries(srsran_metrics_json_generators PRIVATE srsran_cu_cp_metrics_json_generators_helpers

@@ -23,6 +23,8 @@
 #pragma once
 
 #include "external/nlohmann/json.hpp"
+#include "apps/helpers/metrics/helpers.h"
+#include "srsran/support/executors/metrics/executor_metrics.h"
 #include <string>
 
 namespace srsran {
@@ -32,11 +34,34 @@ struct executor_metrics;
 namespace app_helpers {
 namespace json_generators {
 
+inline void to_json(nlohmann::json& json, const executor_metrics& metrics)
+{
+  json["name"]                  = metrics.name;
+  json["nof_executes"]          = metrics.nof_executes;
+  json["nof_defers"]            = metrics.nof_defers;
+  json["enqueue_avg"]           = metrics.avg_enqueue_latency_us.count();
+  json["enqueue_max"]           = metrics.max_enqueue_latency_us.count();
+  json["task_avg"]              = metrics.avg_task_us.count();
+  json["task_max"]              = metrics.max_task_us.count();
+  json["cpu_load"]              = validate_fp_value(metrics.cpu_load);
+  json["nof_vol_ctxt_switch"]   = metrics.total_rusg.vol_ctxt_switch_count;
+  json["nof_invol_ctxt_switch"] = metrics.total_rusg.invol_ctxt_switch_count;
+}
+
 /// Generates a nlohmann JSON object that codifies the given executor metrics.
-nlohmann::json generate(const executor_metrics& metrics);
+inline nlohmann::json generate(const executor_metrics& metrics)
+{
+  nlohmann::json json;
+  json["timestamp"]        = get_time_stamp();
+  json["executor_metrics"] = metrics;
+  return json;
+}
 
 /// Generates a string in JSON format that codifies the given executor metrics.
-std::string generate_string(const executor_metrics& metrics, int indent = -1);
+inline std::string generate_string(const executor_metrics& metrics, int indent = -1)
+{
+  return generate(metrics).dump(indent);
+}
 
 } // namespace json_generators
 } // namespace app_helpers

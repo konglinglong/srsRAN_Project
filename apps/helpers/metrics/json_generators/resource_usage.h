@@ -23,6 +23,8 @@
 #pragma once
 
 #include "external/nlohmann/json.hpp"
+#include "apps/helpers/metrics/helpers.h"
+#include "srsran/support/resource_usage/resource_usage_metrics.h"
 #include <string>
 
 namespace srsran {
@@ -32,11 +34,29 @@ struct resource_usage_metrics;
 namespace app_helpers {
 namespace json_generators {
 
+inline void to_json(nlohmann::json& json, const resource_usage_metrics& metrics)
+{
+  static constexpr double BYTES_IN_MB = (1 << 20);
+  double mem_usage = validate_fp_value(static_cast<double>(metrics.memory_stats.memory_usage.value()) / BYTES_IN_MB);
+  json["cpu_usage_percent"] = validate_fp_value(validate_fp_value(metrics.cpu_stats.cpu_usage_percentage * 100.0));
+  json["memory_usage_mb"]   = validate_fp_value(mem_usage);
+  json["power_consumption_watts"] = validate_fp_value(metrics.power_usage_watts);
+}
+
 /// Generates a nlohmann JSON object that codifies the given resource usage metrics.
-nlohmann::json generate(const resource_usage_metrics& metrics);
+inline nlohmann::json generate(const resource_usage_metrics& metrics)
+{
+  nlohmann::json json;
+  json["timestamp"]          = get_time_stamp();
+  json["app_resource_usage"] = metrics;
+  return json;
+}
 
 /// Generates a string in JSON format that codifies the given resource usage metrics.
-std::string generate_string(const resource_usage_metrics& metrics, int indent = -1);
+inline std::string generate_string(const resource_usage_metrics& metrics, int indent = -1)
+{
+  return generate(metrics).dump(indent);
+}
 
 } // namespace json_generators
 } // namespace app_helpers

@@ -24,6 +24,11 @@
 
 #include "apps/services/app_resource_usage/metrics/app_resource_usage_metrics.h"
 #include "srsran/srslog/log_channel.h"
+#include "apps/helpers/metrics/json_generators/resource_usage.h"
+#include "srsran/support/format/fmt_to_c_str.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 
 namespace srsran {
 
@@ -34,7 +39,19 @@ public:
   explicit resource_usage_metrics_consumer_log(srslog::log_channel& log_chan_) : log_chan(log_chan_) {}
 
   // See interface for documentation.
-  void handle_metric(const app_services::metrics_set& metric) override;
+  void handle_metric(const app_services::metrics_set& metric) override
+  {
+    const resource_usage_metrics& sys_metrics = static_cast<const resource_usage_metrics_impl&>(metric).get_metrics();
+    static constexpr double BYTES_IN_MB = (1 << 20);
+    double mem_usage = static_cast<double>(sys_metrics.memory_stats.memory_usage.value()) / BYTES_IN_MB;
+    fmt::memory_buffer buffer;
+    fmt::format_to(std::back_inserter(buffer),
+                   "App resource usage: cpu_usage={:.2f}%, memory_usage={:.2f} MB, power_consumption={:.2f} Watts",
+                   sys_metrics.cpu_stats.cpu_usage_percentage * 100.0,
+                   mem_usage,
+                   sys_metrics.power_usage_watts);
+    log_chan("{}", to_c_str(buffer));
+  }
 
 private:
   srslog::log_channel& log_chan;
@@ -47,7 +64,11 @@ public:
   explicit resource_usage_metrics_consumer_json(srslog::log_channel& log_chan_) : log_chan(log_chan_) {}
 
   // See interface for documentation.
-  void handle_metric(const app_services::metrics_set& metric) override;
+  void handle_metric(const app_services::metrics_set& metric) override
+  {
+    const resource_usage_metrics& sys_metrics = static_cast<const resource_usage_metrics_impl&>(metric).get_metrics();
+    log_chan("{}", app_helpers::json_generators::generate_string(sys_metrics, 2));
+  }
 
 private:
   srslog::log_channel& log_chan;
