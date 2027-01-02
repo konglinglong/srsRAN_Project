@@ -1,0 +1,91 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "cucp_routines_du_stop_and_f1ap_positioning_inline_in_headers": true,
+    "direct_cpp_objects_reduced_by_6_to_880": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87ah_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 173,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/cu_cp/routines/mobility/inter_cu_handover_source_routine.cpp",
+      "lib/cu_cp/routines/mobility/inter_cu_handover_target_routine.cpp",
+      "lib/cu_cp/routines/ue_amf_context_release_request_routine.cpp",
+      "lib/cu_cp/routines/amf_connection_removal_routine.cpp",
+      "lib/du/du_high/du_manager/procedures/du_stop_procedure.cpp",
+      "lib/f1ap/du/procedures/f1ap_du_positioning_procedures.cpp"
+    ],
+    "target_sources": 887,
+    "unique_direct_cpp_objects": 880
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "b34d62a62fa32fd8044c98059cec7e002f7e118aa07004934ec87e58aff53e06",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 61.3 Mbps; crc=OK 13381 / KO 0"
+  },
+  "files": {
+    "lib/cu_cp/CMakeLists.txt": {
+      "lines": 87,
+      "sha256": "4d932a355e1c2b57bce8a1c9f5ffa732980873f36926b238f090383a12e026e0"
+    },
+    "lib/cu_cp/routines/amf_connection_removal_routine.h": {
+      "lines": 82,
+      "sha256": "fb3681953758d7ce65b0661005ecaa6584d5ee81d90036ec5f1546efed7761ac"
+    },
+    "lib/cu_cp/routines/mobility/inter_cu_handover_source_routine.h": {
+      "lines": 61,
+      "sha256": "20d8ce87c1682305d08864e9bfcee34aa2f32d3baab88dac8849bc7342790b19"
+    },
+    "lib/cu_cp/routines/mobility/inter_cu_handover_target_routine.h": {
+      "lines": 68,
+      "sha256": "8a481f5fce6a0a6e70744ab1c9ac2cf0502c8a92a897339053be4c12ef9d8c7e"
+    },
+    "lib/cu_cp/routines/ue_amf_context_release_request_routine.h": {
+      "lines": 85,
+      "sha256": "5afe93219d9af1b550bdbbb7259179eb641e4f3ea22d73ff44cbf4de841303dc"
+    },
+    "lib/du/du_high/du_manager/procedures/CMakeLists.txt": {
+      "lines": 37,
+      "sha256": "f5e82a994fd249e8554a04a63ae566d141718ac7b1a3d931e185b956adb69a4b"
+    },
+    "lib/du/du_high/du_manager/procedures/du_stop_procedure.h": {
+      "lines": 81,
+      "sha256": "9ce9d6c58bf42dd664741c315b297294cd1130280866274e245e9097993f363b"
+    },
+    "lib/f1ap/du/procedures/CMakeLists.txt": {
+      "lines": 36,
+      "sha256": "2b0347634b695ecfbfdf6d95a70e31da9702dae253cb1f5f5d2373301897e453"
+    },
+    "lib/f1ap/du/procedures/f1ap_du_positioning_procedures.h": {
+      "lines": 87,
+      "sha256": "5eae65414c0cd1376f329b11f152ebb5095a6f680aadc5b61a53801bba73e147"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1128,
+      "sha256": "d10c1aa4652702cbe129338ebbbf031903b4cbaea1352d018740ed59763e864a"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AH",
+  "schema_version": 1,
+  "scope": "M17 P87AH direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

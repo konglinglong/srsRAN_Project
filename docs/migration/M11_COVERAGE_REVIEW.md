@@ -702,3 +702,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.133 M17 P87AG Direct C++ Cutover 第三十六批：OFH Uplink Dispatcher、Downlink Processor 与 Polar/LDPC/PDSCH Encoder 内联化（`ce3a29d`）
 
 - OFH uplink dispatcher + downlink processor + polar/LDPC/PDSCH encoders 5 C++ objects 退役，manifest 893 sources/173 archives/886 objects；9/9 audit；`M17_P87AG_DIRECT_CPP_CUTOVER_BATCH36_AUDIT.json` 9 checks。
+
+### 4.134 M17 P87AH Direct C++ Cutover 第三十七批：CU-CP Handover/AMF Routines、DU Stop Procedure 与 F1AP Positioning Procedures 内联化（`b90f4f5`）
+
+- CU-CP handover/AMF routines + DU stop procedure + F1AP positioning procedures 6 C++ objects 退役，manifest 887 sources/173 archives/880 objects；9/9 audit；`M17_P87AH_DIRECT_CPP_CUTOVER_BATCH37_AUDIT.json` 9 checks。

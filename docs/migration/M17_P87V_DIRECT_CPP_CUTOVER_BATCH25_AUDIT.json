@@ -21,8 +21,8 @@
       "apps/services/buffer_pool/metrics/buffer_pool_metrics_builder.cpp",
       "apps/services/app_execution_metrics/metrics/app_execution_metrics_builder.cpp"
     ],
-    "target_sources": 893,
-    "unique_direct_cpp_objects": 886
+    "target_sources": 887,
+    "unique_direct_cpp_objects": 880
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -79,8 +79,8 @@
       "sha256": "3b371b7e0fcf7815c3dc90cc003b78a7199e12488be44e1279fed455864cf968"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1134,
-      "sha256": "f494fad58730605d58a59641cdd5f3976da2350924a02a157fb76599c20f1bf3"
+      "lines": 1128,
+      "sha256": "d10c1aa4652702cbe129338ebbbf031903b4cbaea1352d018740ed59763e864a"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
