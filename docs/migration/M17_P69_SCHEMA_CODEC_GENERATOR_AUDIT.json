@@ -33,20 +33,20 @@
       "sha256": "ff34cdfcbb2562463eb4c1eddeac4be23bdae4a31b1435b6e099df8b79596090"
     },
     "include/srsran/zig/proto.h": {
-      "lines": 1014,
-      "sha256": "152cc13fa84e331be6bf6917848da5ed7d94ef3a16756709108c1128f9e2adc0"
+      "lines": 1022,
+      "sha256": "17d8e012890ca335cb6b42ebbb7a170fd0973f33c41e6cef557b45d442089846"
     },
     "lib/asn1/CMakeLists.txt": {
       "lines": 98,
       "sha256": "4ae50e414c0ad7b779fbd2ab4eea9c537746964155c5c381844deb60d3e12a35"
     },
     "scripts/gen_asn1_schema_codec.py": {
-      "lines": 983,
-      "sha256": "b72eb6d114b00dbcd520694616812fe2856b66a435087bba1b6abb8399179733"
+      "lines": 1176,
+      "sha256": "0470e55ee43b560dbf26286b061c9fc9d3f99112a86342e08caa61498f0fe7bf"
     },
     "tests/unittests/asn1/asn1_e1ap_test.cpp": {
-      "lines": 606,
-      "sha256": "b46ad119f6e1900a8dc5749d041569f2e8da8bda8566de620067e1c4deaf339b"
+      "lines": 640,
+      "sha256": "b3b4490f482baa091966b1e7a985abac090a66e53094a68122f92ee1f545a79d"
     },
     "zig/apps/cpp_build_manifest.txt": {
       "lines": 1333,
@@ -61,20 +61,20 @@
       "sha256": "32ff820ec3dbd67eaabdad1103400fa565c5c36f8c0310d9d0ca50829b6631fe"
     },
     "zig/proto/asn1_schema_pilot_generated.zig": {
-      "lines": 759,
-      "sha256": "2e8e0eb14208bca3229a7ce0249beda99ef40902cc563a590432b0f6577e5d7f"
+      "lines": 995,
+      "sha256": "4b885390c90edfb8ed415397c86a37dd9b7f152aefe1e5a6dfc6da2aff0917a8"
     },
     "zig/proto/root.zig": {
-      "lines": 2801,
-      "sha256": "c3822a796f56e8d66d3b8412f5f2cdc976539bb351166faa4004853ac2a9bd18"
+      "lines": 2809,
+      "sha256": "e250bc4fa596f078d3de6e74a8598408fbabdd54173fcbf455a0d062c0089354"
     },
     "zig/schema/asn1_schema_pilot.json": {
-      "lines": 209,
-      "sha256": "7f81635f6fd9bb9e417dfad113371494a6f667675fd79d5c0c2b3b582eeca347"
+      "lines": 281,
+      "sha256": "4aa8ec7f1e9f8ee803709abaaaf8f2d9485bac881d1b7839e9849bc006b46872"
     },
     "zig/tests/proto_tests.zig": {
-      "lines": 1532,
-      "sha256": "8595199d2bc5604de2de7b72e7a10c6636ff8f7cde261f4ad3bc30b32dc1fd37"
+      "lines": 1585,
+      "sha256": "77b8afdf6318a7fba609110646389bbc0fb87ba0dc206d2eb031ee3032162645"
     }
   },
   "generator": {
@@ -89,7 +89,11 @@
       "selftest_var_octs",
       "selftest_var_bits",
       "selftest_seqof",
-      "f1ap_successful_ho_report_info_item"
+      "f1ap_successful_ho_report_info_item",
+      "selftest_nested_leaf",
+      "selftest_nested_mid",
+      "selftest_nested_root",
+      "selftest_top_container"
     ],
     "script": "scripts/gen_asn1_schema_codec.py",
     "spec": "zig/schema/asn1_schema_pilot.json"

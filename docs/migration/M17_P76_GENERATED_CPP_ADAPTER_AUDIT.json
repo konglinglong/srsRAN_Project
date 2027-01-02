@@ -39,24 +39,24 @@
   },
   "files": {
     "include/srsran/asn1/generated_schema_adapters.h": {
-      "lines": 116,
-      "sha256": "362a63fb14ed5ea169e951a85181699ee9b279e939f003627d6dc84ef374eec9"
+      "lines": 156,
+      "sha256": "f333283c494c3e64a6c9c71ef31a38b5f19050ae576b8a6d25d31579a94a2148"
     },
     "include/srsran/zig/proto.h": {
-      "lines": 1014,
-      "sha256": "152cc13fa84e331be6bf6917848da5ed7d94ef3a16756709108c1128f9e2adc0"
+      "lines": 1022,
+      "sha256": "17d8e012890ca335cb6b42ebbb7a170fd0973f33c41e6cef557b45d442089846"
     },
     "scripts/gen_asn1_schema_codec.py": {
-      "lines": 983,
-      "sha256": "b72eb6d114b00dbcd520694616812fe2856b66a435087bba1b6abb8399179733"
+      "lines": 1176,
+      "sha256": "0470e55ee43b560dbf26286b061c9fc9d3f99112a86342e08caa61498f0fe7bf"
     },
     "scripts/m16_schema_bridge_rules.py": {
       "lines": 46,
       "sha256": "1d868ca8e7664645e9e95c7ee06c08574632258584a50dc18b2edf7e3039a6f7"
     },
     "tests/unittests/asn1/asn1_e1ap_test.cpp": {
-      "lines": 606,
-      "sha256": "b46ad119f6e1900a8dc5749d041569f2e8da8bda8566de620067e1c4deaf339b"
+      "lines": 640,
+      "sha256": "b3b4490f482baa091966b1e7a985abac090a66e53094a68122f92ee1f545a79d"
     },
     "zig/apps/cpp_build_manifest.txt": {
       "lines": 1333,
@@ -91,16 +91,16 @@
       "sha256": "8d44c587d306d204e7ce6ea1096964b4e1419218e799392f0c075f096c78d319"
     },
     "zig/proto/asn1_schema_pilot_generated.zig": {
-      "lines": 759,
-      "sha256": "2e8e0eb14208bca3229a7ce0249beda99ef40902cc563a590432b0f6577e5d7f"
+      "lines": 995,
+      "sha256": "4b885390c90edfb8ed415397c86a37dd9b7f152aefe1e5a6dfc6da2aff0917a8"
     },
     "zig/proto/root.zig": {
-      "lines": 2801,
-      "sha256": "c3822a796f56e8d66d3b8412f5f2cdc976539bb351166faa4004853ac2a9bd18"
+      "lines": 2809,
+      "sha256": "e250bc4fa596f078d3de6e74a8598408fbabdd54173fcbf455a0d062c0089354"
     },
     "zig/schema/asn1_schema_pilot.json": {
-      "lines": 209,
-      "sha256": "7f81635f6fd9bb9e417dfad113371494a6f667675fd79d5c0c2b3b582eeca347"
+      "lines": 281,
+      "sha256": "4aa8ec7f1e9f8ee803709abaaaf8f2d9485bac881d1b7839e9849bc006b46872"
     }
   },
   "generated_adapter_header": "include/srsran/asn1/generated_schema_adapters.h",

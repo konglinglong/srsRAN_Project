@@ -41,7 +41,7 @@
   "files": {
     "docs/migration/M15_CLOSURE_AUDIT.json": {
       "lines": 129,
-      "sha256": "e8bc577e78ad2c454e15ee3068484743d34a635a652653fa5bd04c1e6e0a398a"
+      "sha256": "3503fe097358413471f614f3722faf66d3ea071a67276cbfc38d43497be7acb0"
     },
     "docs/migration/M16_CLOSURE_AUDIT.json": {
       "lines": 89,
@@ -53,7 +53,7 @@
     },
     "docs/migration/M16_P47_ASN1_CODEC_CONFORMANCE_AUDIT.json": {
       "lines": 85,
-      "sha256": "28d21e072fe3f8b5d7acb20472fb4575c8714fd89511d6db30abaa03f2eb3a9c"
+      "sha256": "1117258579764629ccd6b429ae33c1b931b5b852d8ff39680c31871f2aa5fa2c"
     },
     "docs/migration/M16_P48_E2AP_E2SM_CODEC_AUDIT.json": {
       "lines": 102,
@@ -69,7 +69,7 @@
     },
     "docs/migration/M16_P51_E1AP_CODEC_AUDIT.json": {
       "lines": 80,
-      "sha256": "ac9a03a912da592e5546144dbf370d3f9447ff563b28a0dd82864e835eaa96d1"
+      "sha256": "534960c6089ef4edded145f614e8c2509019c3954bc944a2d4b7897fb5f54eb9"
     },
     "docs/migration/M16_P52_RRC_OTHER_CODEC_AUDIT.json": {
       "lines": 155,
