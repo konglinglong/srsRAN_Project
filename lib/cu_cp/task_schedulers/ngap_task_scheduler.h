@@ -23,6 +23,7 @@
 #pragma once
 
 #include "srsran/adt/slotted_array.h"
+#include "srsran/srslog/srslog.h"
 #include "srsran/cu_cp/cu_cp_types.h"
 #include "srsran/support/async/fifo_async_task_scheduler.h"
 #include "srsran/support/executors/task_executor.h"
@@ -39,14 +40,25 @@ public:
   explicit ngap_task_scheduler(timer_manager&        timers_,
                                task_executor&        exec_,
                                uint16_t              max_nof_amfs,
-                               srslog::basic_logger& logger_);
+                               srslog::basic_logger& logger_) :
+    timers(timers_), exec(exec_), logger(logger_)
+  {
+    const size_t number_of_pending_amf_procedures = 16;
+    for (size_t i = 0; i < max_nof_amfs; ++i) {
+      amf_ctrl_loop.emplace(uint_to_amf_index(i), number_of_pending_amf_procedures);
+    }
+  }
   ~ngap_task_scheduler() = default;
 
   // CU-UP task scheduler
-  void handle_amf_async_task(amf_index_t amf_index, async_task<void>&& task);
+  void handle_amf_async_task(amf_index_t amf_index, async_task<void>&& task)
+  {
+    logger.debug("amf={}: Scheduling async task", amf_index);
+    amf_ctrl_loop.at(amf_index).schedule(std::move(task));
+  }
 
-  unique_timer   make_unique_timer();
-  timer_manager& get_timer_manager();
+  unique_timer make_unique_timer() { return timers.create_unique_timer(exec); }
+  timer_manager& get_timer_manager() { return timers; }
 
 private:
   timer_manager&        timers;

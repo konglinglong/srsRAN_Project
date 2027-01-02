@@ -25,6 +25,10 @@
 #include "srsran/support/executors/detail/priority_task_queue.h"
 #include "srsran/support/executors/task_executor.h"
 #include "srsran/support/executors/unique_thread.h"
+#include "srsran/srslog/srslog.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 namespace srsran {
 
@@ -50,7 +54,10 @@ public:
                        span<const concurrent_queue_params> task_queue_params,
                        std::chrono::microseconds           wait_interval,
                        os_thread_realtime_priority         prio = os_thread_realtime_priority::no_realtime(),
-                       const os_sched_affinity_bitmask&    mask = {});
+                       const os_sched_affinity_bitmask&    mask = {}) :
+    task_queue(task_queue_params, wait_interval), t_handle(thread_name, prio, mask, [this]() { run_pop_task_loop(); })
+  {
+  }
 
   ~priority_task_worker() { stop(); }
 
@@ -73,14 +80,33 @@ public:
   size_t nof_priority_levels() const { return task_queue.nof_priority_levels(); }
 
   /// Stop task worker, if running.
-  void stop();
+  void stop()
+  {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((t_handle.running()) ? 1 : 0)) != 0) {
+#else
+    if (t_handle.running()) {
+#endif
+      task_queue.request_stop();
+      t_handle.join();
+    }
+  }
 
 private:
   /// \brief Task run in instantiated thread. It will keep popping tasks until the worker is stopped.
   ///
   /// The prioritization is achieved via multiple queues. The pop functions will always start with the highest priority
   /// queue until it is depleted, and then move to the second highest priority queue, and so on.
-  void run_pop_task_loop();
+  void run_pop_task_loop()
+  {
+    auto consumer = task_queue.create_consumer();
+    unique_task t;
+    while (consumer.pop_blocking(t)) {
+      t();
+      t = {};
+    }
+    srslog::fetch_basic_logger("ALL").info("Task worker \"{}\" finished.", this_thread_name());
+  }
 
   // Task queues with different priorities. The first queue is the highest priority queue.
   detail::priority_task_queue task_queue;

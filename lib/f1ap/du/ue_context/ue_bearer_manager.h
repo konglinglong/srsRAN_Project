@@ -22,6 +22,10 @@
 
 #pragma once
 
+#include "f1c_du_bearer_impl.h"
+#include "../procedures/f1ap_du_event_manager.h"
+#include "srsran/support/error_handling.h"
+
 #include "f1ap_ue_context.h"
 #include "srsran/adt/slotted_array.h"
 #include "srsran/f1ap/du/f1c_bearer.h"
@@ -61,9 +65,27 @@ public:
   void add_srb0_f1c_bearer(f1c_rx_sdu_notifier&       f1c_rx_sdu_notif,
                            const nr_cell_global_id_t& pcell_cgi,
                            const byte_buffer&         du_cu_rrc_container,
-                           f1ap_event_manager&        ev_mng);
+                           f1ap_event_manager&        ev_mng)
+  {
+    f1c_bearers.emplace(0,
+                        std::make_unique<f1c_srb0_du_bearer>(ue_ctx,
+                                                             pcell_cgi,
+                                                             du_cu_rrc_container,
+                                                             f1ap_notifier,
+                                                             f1c_rx_sdu_notif,
+                                                             ev_mng,
+                                                             du_configurator,
+                                                             ctrl_exec,
+                                                             ue_exec));
+  }
 
-  void add_f1c_bearer(srb_id_t srb_id, f1c_rx_sdu_notifier& rx_sdu_notif);
+  void add_f1c_bearer(srb_id_t srb_id, f1c_rx_sdu_notifier& rx_sdu_notif)
+  {
+    srsran_assert(srb_id != srb_id_t::srb0, "This function is only for SRB1, SRB2 or SRB3");
+    f1c_bearers.emplace(srb_id_to_uint(srb_id),
+                        std::make_unique<f1c_other_srb_du_bearer>(
+                            ue_ctx, srb_id, f1ap_notifier, rx_sdu_notif, du_configurator, ctrl_exec, ue_exec, timers));
+  }
 
   f1c_bearer* find_srb(srb_id_t srb_id)
   {

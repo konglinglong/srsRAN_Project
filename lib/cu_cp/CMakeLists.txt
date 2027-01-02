@@ -17,12 +17,10 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_subdirectory(cell_meas_manager)
 add_subdirectory(mobility_manager)
 add_subdirectory(up_resource_manager)
 add_subdirectory(ue_security_manager)
-
 set(SOURCES
         cu_cp_factory.cpp
         cu_cp_impl.cpp
@@ -64,15 +62,12 @@ set(SOURCES
         routines/mobility/inter_cu_handover_target_routine.cpp
         routines/mobility/inter_cu_handover_execution_target_routine.cpp
         routines/mobility/handover_reconfiguration_routine.cpp
-        task_schedulers/ngap_task_scheduler.cpp
         ue_manager/cu_cp_ue_impl.cpp
         ue_manager/ue_manager_impl.cpp
         ue_manager/ue_task_scheduler_impl.cpp
         paging/paging_message_handler.cpp
 )
-
 add_library(srsran_cu_cp STATIC ${SOURCES})
-
 target_link_libraries(srsran_cu_cp
         srsran_cu_cp_cell_meas_manager
         srsran_cu_cp_mobility_manager
@@ -89,10 +84,8 @@ target_link_libraries(srsran_cu_cp
         srsran_e2
         ${CMAKE_DL_LIBS}
 )
-
 add_library(srsran_o_cu_cp o_cu_cp_factory.cpp o_cu_cp_impl.cpp)
 target_link_libraries(srsran_o_cu_cp PRIVATE srsran_cu_cp)
-
 if (ENABLE_ZIG_PROTO)
     target_compile_definitions(srsran_cu_cp PRIVATE SRSRAN_USE_ZIG_PROTO SRSRAN_ASN1_ZIG_BRIDGE)
     target_link_libraries(srsran_cu_cp srsran_proto_zig)

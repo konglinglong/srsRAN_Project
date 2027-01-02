@@ -22,7 +22,6 @@ set(SOURCES
         executors/metrics/executor_metrics_backend.cpp
         executors/metrics/executor_metrics_channel.cpp
         executors/priority_task_queue.cpp
-        executors/priority_task_worker.cpp
         executors/task_execution_manager.cpp
         executors/task_worker.cpp
         executors/task_worker_pool.cpp

@@ -17,7 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         ngap_asn1_packer.cpp
         ngap_asn1_utils.cpp
@@ -36,21 +35,14 @@ set(SOURCES
         procedures/ngap_pdu_session_resource_modify_procedure.cpp
         procedures/ngap_pdu_session_resource_release_procedure.cpp
         procedures/ngap_handover_preparation_procedure.cpp
-        procedures/ngap_handover_resource_allocation_procedure.cpp
-        procedures/ngap_dl_ran_status_transfer_procedure.cpp
         procedures/ngap_ue_context_release_procedure.cpp
     )
-
-
 add_library(srsran_ngap STATIC ${SOURCES})
-
 target_link_libraries(srsran_ngap
 	srsran_cu_cp
 	ngap_asn1
 	srsran_support)
-
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
-
 if (ENABLE_ZIG_PROTO)
     target_compile_definitions(srsran_ngap PRIVATE SRSRAN_USE_ZIG_PROTO SRSRAN_ASN1_ZIG_BRIDGE)
     target_link_libraries(srsran_ngap srsran_proto_zig)
