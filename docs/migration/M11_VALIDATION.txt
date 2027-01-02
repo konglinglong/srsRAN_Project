@@ -2801,3 +2801,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 942498c8e8d91d365756c59be0429f53105b367eaedb41b48bb364d36a5a5cfd
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 60.5 Mbps; crc=OK 13327 crc=KO 0
+
+233. Slice 41b96a13 (M17 P87BH Direct C++ Cutover 第六十三批：MAC FAPI Adaptor、CU-UP Processor、CU Configurator、MAC/PHY PDCCH Converter 与 SSB Processor 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch63_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 cbbcfb83b8e9e91a050b1dfa7b9447dfc2a66f9cdb4c57280d43a6c923221d14
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 61.0 Mbps; crc=OK 13377 crc=KO 0

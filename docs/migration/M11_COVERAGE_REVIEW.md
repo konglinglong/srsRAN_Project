@@ -806,3 +806,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.159 M17 P87BG Direct C++ Cutover 第六十二批：eCPRI Builder、MAC Test Mode Repository、CSI-RS FAPI Converter、E1AP CU-UP Release、NGAP UE Release 与 Cell Activation Routine 内联化（`b593bede`）
 
 - eCPRI builder + MAC test mode repository + CSI-RS FAPI converter + E1AP CU-UP release + NGAP UE release + cell activation routine 6 C++ objects 退役，manifest 736 sources/164 archives/730 objects；9/9 audit；`M17_P87BG_DIRECT_CPP_CUTOVER_BATCH62_AUDIT.json` 9 checks。
+
+### 4.160 M17 P87BH Direct C++ Cutover 第六十三批：MAC FAPI Adaptor、CU-UP Processor、CU Configurator、MAC/PHY PDCCH Converter 与 SSB Processor 内联化（`41b96a13`）
+
+- MAC FAPI adaptor + CU-UP processor + CU configurator + MAC/PHY PDCCH converters + SSB processor 6 C++ objects 退役，manifest 730 sources/164 archives/724 objects；9/9 audit；`M17_P87BH_DIRECT_CPP_CUTOVER_BATCH63_AUDIT.json` 9 checks。
