@@ -17,7 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         cu_up_executor_mapper.cpp
         cu_up_factory.cpp
@@ -25,13 +24,11 @@ set(SOURCES
         cu_up_manager_impl.cpp
         ue_manager.cpp
         pdu_session_manager_impl.cpp
-        ngu_session_manager_impl.cpp
         routines/cu_up_setup_routine.cpp
         routines/cu_up_e1_connection_loss_routine.cpp
         routines/cu_up_bearer_context_modification_routine.cpp
         routines/cu_up_test_mode_routines.cpp
 )
-
 add_library(srsran_cu_up STATIC ${SOURCES})
 target_link_libraries(srsran_cu_up
         srsran_e1ap_common
@@ -45,17 +42,14 @@ target_link_libraries(srsran_cu_up
         srsran_security
         srsran_support
         srslog)
-
 add_library(srsran_o_cu_up STATIC
         o_cu_up_factory.cpp
         o_cu_up_impl.cpp)
 target_link_libraries(srsran_o_cu_up PRIVATE srsran_cu_up srsran_e2)
-
 if (ENABLE_ZIG_PROTO)
     target_compile_definitions(srsran_cu_up PRIVATE SRSRAN_USE_ZIG_PROTO)
     target_link_libraries(srsran_cu_up srsran_proto_zig)
 endif()
-
 if (ENABLE_ZIG_UP)
     target_compile_definitions(srsran_cu_up PRIVATE SRSRAN_USE_ZIG_UP)
     target_link_libraries(srsran_cu_up srsran_up_zig)
