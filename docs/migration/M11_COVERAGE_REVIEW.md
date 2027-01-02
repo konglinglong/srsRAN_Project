@@ -490,3 +490,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.80 M17 P62–P66 工程闭包与 B210 工具收口（`97bb5ae`）
 
 - P62–P66 闭环：78 wrap、manifest 自动生成防漂移、NGAP Cause schema codec 试点、B210 工具入库、P1 审计修复，11/11 checks；`M17_P62_P66_CLOSURE_AUDIT.json` 11 checks。
+
+### 4.81 M17 P67 NGAP Cause Schema Codec 生产路径接入（`1f43ffe`）
+
+- NGAP Cause 生产路径 link-wrap 接入（80 wrap、位偏移兼容、choice-Extensions fallback、64/64 oracle），48 白名单不变；`M17_P67_NGAP_CAUSE_SCHEMA_CUTOVER_AUDIT.json` 9 checks。

@@ -46,12 +46,12 @@
       "sha256": "bc6c2200d93eb6c2e0a5762b03946f793240d33b0f7c6afe76822232b5fb4fbf"
     },
     "tests/unittests/ngap/CMakeLists.txt": {
-      "lines": 52,
-      "sha256": "1ce435bcac5ef84a08d9ebcc6736a626b4df0b297e0b0cc6d36bdb6b207eb669"
+      "lines": 53,
+      "sha256": "c19cc58b0056205edc1970074d0fe11fd1f2fa074959dd861c788f092bc24d27"
     },
     "tests/unittests/ngap/ngap_schema_codec_pilot_test.cpp": {
-      "lines": 106,
-      "sha256": "c358a52ff05f413c9d4abafc4507216df44e4f299e1247cc5c6deabd2c33da5f"
+      "lines": 183,
+      "sha256": "221d12156cf862ca989a0dc94e4c75c47da9b1001df0e9046abe7bdf480d2e9f"
     },
     "zig/proto/asn1_codec.zig": {
       "lines": 510,

@@ -136,3 +136,4 @@
 - M17 P64 Direct gNB Manifest 自动生成与漂移校验（`34a48cc`），`M17_P64_MANIFEST_GENERATION_AUDIT.json` 8 checks、Zig 340/340、直接 gNB `de6e5897...`、ZeroMQ 52.1 Mbps/crc=OK 12153；证据 `results_zmq/m11_p64/`。
 - M17 P65 NGAP Cause Schema 级 Zig Codec 试点（`1c9df72`），`M17_P65_SCHEMA_CODEC_PILOT_AUDIT.json` 10 checks、Zig 341/341、直接 gNB `b9ab23a5...`、ZeroMQ 54.2 Mbps/crc=OK 12465；证据 `results_zmq/m11_p65/`。
 - M17 P62–P66 工程闭包与 B210 工具收口（`97bb5ae`），`M17_P62_P66_CLOSURE_AUDIT.json` 11 checks、Zig 341/341、直接 gNB `a214e49c...`、ZeroMQ 54.5 Mbps/crc=OK 12474；证据 `results_zmq/m11_p66/`。
+- M17 P67 NGAP Cause Schema Codec 生产路径接入（`1f43ffe`），`M17_P67_NGAP_CAUSE_SCHEMA_CUTOVER_AUDIT.json` 9 checks、Zig 341/341、直接 gNB `5e7ffa49...`、ZeroMQ 56.0 Mbps/crc=OK 12707；证据 `results_zmq/m11_p67/`。

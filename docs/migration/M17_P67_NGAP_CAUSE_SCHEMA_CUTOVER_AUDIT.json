@@ -1,0 +1,93 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "canonical_wrap_symbols_include_cause_pack_unpack_total_80": true,
+    "cmake_and_manifest_wire_ngap_cause_bridge": true,
+    "p66_p62_p66_closure_completed": true,
+    "p67_gate_evidence_complete": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true,
+    "wrapper_and_choice_extension_tests_present": true,
+    "wrapper_header_and_active_helper_present": true,
+    "zig_wrapper_uses_schema_codec_with_offset_safe_bit_io": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "5e7ffa49166655d5584feb453fcc295e37a6b67d98093d223007709d309547d8",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "341/341",
+    "zmq": "three-way ping 0% loss; TCP 56.0 Mbps; crc=OK 12707 / KO 0"
+  },
+  "files": {
+    "include/srsran/asn1/asn1_codec_bridge.h": {
+      "lines": 41,
+      "sha256": "a7f0c5cbe2e45bc5bfb35c60947304fa400cd8ea338af317f9cf16d0c20c4cfd"
+    },
+    "include/srsran/asn1/ngap/ngap_cause_schema_bridge.h": {
+      "lines": 13,
+      "sha256": "5f5ddd01c7597cd0f77039e1d8c5a695cb6705637c811d3310778a2885a8847e"
+    },
+    "lib/asn1/CMakeLists.txt": {
+      "lines": 72,
+      "sha256": "fafb7437acbdf2b7184430745b3ce28d7bc21246083184d3818ceafe7019d6fb"
+    },
+    "tests/unittests/ngap/CMakeLists.txt": {
+      "lines": 53,
+      "sha256": "c19cc58b0056205edc1970074d0fe11fd1f2fa074959dd861c788f092bc24d27"
+    },
+    "tests/unittests/ngap/ngap_schema_codec_pilot_test.cpp": {
+      "lines": 183,
+      "sha256": "221d12156cf862ca989a0dc94e4c75c47da9b1001df0e9046abe7bdf480d2e9f"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1327,
+      "sha256": "72af60ef4b5ba6cb12252595c339aada89d852015a71ce191c43d2e889e12864"
+    },
+    "zig/asn1/asn1_codec_bridge.cpp": {
+      "lines": 1440,
+      "sha256": "d5aa4d9b0d0c71516a495b57404bf22e4461c2dd635a6dec82e11afb00050db8"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 80,
+      "sha256": "c08d378a208b9435df0638c7495fdb9dc5da4407c43140d6653dd10e56ef2c0c"
+    },
+    "zig/asn1/ngap_cause_schema_bridge.cpp": {
+      "lines": 191,
+      "sha256": "83bf2df22c7bc175712d6382c8769e7ae82c6e0c2058c7084dac016c48f22b0a"
+    }
+  },
+  "new_symbols": [
+    "_ZNK4asn14ngap7cause_c4packERNS_7bit_refE",
+    "_ZN4asn14ngap7cause_c6unpackERNS_8cbit_refE"
+  ],
+  "phase": "P67",
+  "production_path": {
+    "arbitrary_bit_offset": "bit-by-bit pack into target bit_ref; probe copy + advance_bits for unpack",
+    "fallback_branches": [
+      "choice-Extensions (empty extension object set)",
+      "invalid input",
+      "inactive zig_codec_scope"
+    ],
+    "wrap_targets": [
+      "asn1::ngap::cause_c::pack",
+      "asn1::ngap::cause_c::unpack"
+    ],
+    "zig_schema_branches": [
+      "radioNetwork",
+      "transport",
+      "nas",
+      "protocol",
+      "misc"
+    ]
+  },
+  "schema_version": 1,
+  "scope": "M17 P67 NGAP Cause schema codec production link-wrap integration with offset-safe bit copies and choice-Extensions fallback",
+  "status": "completed",
+  "symbol_count": 80
+}
