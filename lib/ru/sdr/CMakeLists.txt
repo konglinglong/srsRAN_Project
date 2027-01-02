@@ -22,6 +22,6 @@ set(SOURCES
         ru_controller_sdr_impl.cpp
         ru_factory_sdr_impl.cpp
         ru_sdr_executor_mapper.cpp
-        ru_sdr_impl.cpp)
+)
 add_library(srsran_ru_sdr STATIC ${SOURCES})
 target_link_libraries(srsran_ru_sdr srsran_lower_phy srsran_radio srslog)

@@ -23,20 +23,80 @@
 #pragma once
 
 #include "external/nlohmann/json.hpp"
+#include "../../helpers.h"
+#include "srsran/rlc/rlc_metrics.h"
 #include <string>
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 
 namespace srsran {
 
-struct rlc_metrics;
+inline nlohmann::json generate_rlc_tx_low_pdu_latency_histogram(unsigned id, unsigned count)
+{
+  nlohmann::json json;
+
+  json["pull_latency_bin_start_usec"] = id * rlc_tx_metrics_lower::nof_usec_per_bin;
+  json["pull_latency_bin_count"]      = count;
+
+  return json;
+}
+
+inline void to_json(nlohmann::json& json, const rlc_rx_metrics& metrics)
+{
+  json["num_sdus"]           = metrics.num_sdus;
+  json["num_sdu_bytes"]      = metrics.num_sdu_bytes;
+  json["num_pdus"]           = metrics.num_pdus;
+  json["num_pdu_bytes"]      = metrics.num_pdu_bytes;
+  json["num_lost_pdus"]      = metrics.num_lost_pdus;
+  json["num_malformed_pdus"] = metrics.num_malformed_pdus;
+}
+
+inline void to_json(nlohmann::json& json, const rlc_tx_metrics& metrics)
+{
+  json["num_sdus"]             = metrics.tx_high.num_sdus;
+  json["num_sdu_bytes"]        = metrics.tx_high.num_sdu_bytes;
+  json["num_dropped_sdus"]     = metrics.tx_high.num_dropped_sdus;
+  json["num_discarded_sdus"]   = metrics.tx_high.num_discarded_sdus;
+  json["num_discard_failures"] = metrics.tx_high.num_discard_failures;
+  json["sum_sdu_latency_us"]   = metrics.tx_low.sum_sdu_latency_us;
+  json["sum_pdu_latency_ns"]   = metrics.tx_low.sum_pdu_latency_ns;
+  json["max_pdu_latency_ns"]   = metrics.tx_low.max_pdu_latency_ns;
+
+  for (unsigned i = 0; i != rlc_tx_metrics_lower::pdu_latency_hist_bins; ++i) {
+    json["pull_latency_histogram"].emplace_back(
+        generate_rlc_tx_low_pdu_latency_histogram(i, metrics.tx_low.pdu_latency_hist_ns[i]));
+  }
+}
+
+inline void to_json(nlohmann::json& json, const rlc_metrics& metrics)
+{
+  json["du_id"]  = metrics.du_index;
+  json["ue_id"]  = metrics.ue_index;
+  json["drb_id"] = metrics.rb_id.get_drb_id();
+  json["tx"]     = metrics.tx;
+  json["rx"]     = metrics.rx;
+}
 
 namespace app_helpers {
 namespace json_generators {
 
 /// Generates a nlohmann JSON object that codifies the given RLC metrics.
-nlohmann::json generate(const rlc_metrics& metrics);
+inline nlohmann::json generate(const rlc_metrics& metrics)
+{
+  nlohmann::json json;
+
+  json["timestamp"]   = get_time_stamp();
+  json["rlc_metrics"] = metrics;
+
+  return json;
+}
 
 /// Generates a string in JSON format that codifies the given RLC metrics.
-std::string generate_string(const rlc_metrics& metrics, int indent = -1);
+inline std::string generate_string(const rlc_metrics& metrics, int indent = -1)
+{
+  return generate(metrics).dump(indent);
+}
 
 } // namespace json_generators
 } // namespace app_helpers

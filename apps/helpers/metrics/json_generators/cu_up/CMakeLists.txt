@@ -17,9 +17,5 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
-set(SOURCES
-        pdcp.cpp)
-
-add_library(srsran_cu_up_metrics_json_generators_helpers STATIC ${SOURCES})
-target_include_directories(srsran_cu_up_metrics_json_generators_helpers PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/apps/helpers/metrics)
+add_library(srsran_cu_up_metrics_json_generators_helpers INTERFACE)
+target_include_directories(srsran_cu_up_metrics_json_generators_helpers INTERFACE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/apps/helpers/metrics)

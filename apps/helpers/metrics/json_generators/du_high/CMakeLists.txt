@@ -18,7 +18,6 @@
 # and at http://www.gnu.org/licenses/.
 #
 set(SOURCES
-        rlc.cpp
         scheduler.cpp)
 add_library(srsran_du_high_metrics_json_generators_helpers STATIC ${SOURCES})
 target_include_directories(srsran_du_high_metrics_json_generators_helpers PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/apps/helpers/metrics)

@@ -24,7 +24,6 @@ target_link_libraries(srsran_mac_to_fapi_p7_fastpath_translator PRIVATE srsran_m
                                                                         srsran_fapi)
 set(SOURCES
         fapi_to_mac_data_msg_fastpath_translator.cpp
-        fapi_to_mac_error_msg_fastpath_translator.cpp
 )
 add_library(srsran_fapi_to_mac_p7_fastpath_translator STATIC ${SOURCES})
 target_link_libraries(srsran_fapi_to_mac_p7_fastpath_translator PRIVATE srsvec srsran_support)

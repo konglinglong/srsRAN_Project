@@ -28,6 +28,10 @@
 #include "srsran/pdcp/pdcp_sn_size.h"
 #include "srsran/security/security.h"
 #include "srsran/support/sdu_window.h"
+#ifdef SRSRAN_USE_ZIG_UP
+#include "srsran/zig/up.h"
+#endif
+#include <utility>
 
 namespace srsran {
 
@@ -59,9 +63,19 @@ struct pdcp_tx_window_element {
 class pdcp_tx_window
 {
 public:
-  pdcp_tx_window(pdcp_rb_type rb_type_, pdcp_rlc_mode rlc_mode_, pdcp_sn_size sn_size_, pdcp_bearer_logger logger_);
+  pdcp_tx_window(pdcp_rb_type       rb_type_,
+                 pdcp_rlc_mode      rlc_mode_,
+                 pdcp_sn_size       sn_size_,
+                 pdcp_bearer_logger logger_) :
+    logger(std::move(logger_)),
+    tx_window(logger, pdcp_window_size(pdcp_sn_size_to_uint(sn_size_))),
+    rb_type(rb_type_),
+    rlc_mode(rlc_mode_),
+    sn_size(sn_size_)
+  {
+  }
 
-  bool has_sn(uint32_t count) const;
+  bool has_sn(uint32_t count) const { return tx_window.has_sn(count); }
 
   /// \brief Add SDU info to TX window
   ///
@@ -71,23 +85,55 @@ public:
   ///
   /// \param sdu_info The SDU info that shall be stored in the TX window.
   /// \param sdu_length The length of the SDU (regardless of the presence of a SDU buffer copy in the SDU info).
-  void add_sdu(pdcp_tx_window_sdu_info&& sdu_info, uint32_t sdu_length);
+  void add_sdu(pdcp_tx_window_sdu_info&& sdu_info, uint32_t sdu_length)
+  {
+    pdcp_tx_window_element& elem = tx_window.add_sn(sdu_info.count);
+    elem.sdu_info                = std::move(sdu_info);
+    elem.sdu_length              = sdu_length;
+
+    sdu_bytes += elem.sdu_length;
+    nof_sdus++;
+  }
 
   /// \brief Remove SDU from TX window
   /// This method removes an SDU from the TX window. It will keep track of the PDU bytes in the window.
   ///
   /// \return true if the SDU exists in the window and was removed, false otherwise.
-  void remove_sdu(uint32_t count);
+  void remove_sdu(uint32_t count)
+  {
+    if (tx_window.has_sn(count)) {
+      sdu_bytes -= tx_window[count].sdu_length;
+      nof_sdus--;
+      tx_window.remove_sn(count);
+    }
+  }
 
-  pdcp_tx_window_element& operator[](uint32_t count);
+  pdcp_tx_window_element& operator[](uint32_t count) { return tx_window[count]; }
 
-  void clear();
+  void clear()
+  {
+    sdu_bytes = 0;
+    nof_sdus  = 0;
+    tx_window.clear();
+  }
 
-  uint32_t get_nof_sdus() const;
+  uint32_t get_nof_sdus() const { return nof_sdus; }
 
-  uint32_t get_sdu_bytes() const;
+  uint32_t get_sdu_bytes() const { return sdu_bytes; }
 
-  uint32_t get_pdu_bytes(security::integrity_enabled integrity) const;
+  uint32_t get_pdu_bytes(security::integrity_enabled integrity) const
+  {
+#ifdef SRSRAN_USE_ZIG_UP
+    return srsran_up_zig_pdcp_tx_window_pdu_bytes(sdu_bytes,
+                                                  nof_sdus,
+                                                  static_cast<uint32_t>(sn_size),
+                                                  rb_type == pdcp_rb_type::srb ? 1 : 0,
+                                                  integrity == security::integrity_enabled::on ? 1 : 0);
+#else
+    return sdu_bytes + nof_sdus * (pdcp_data_header_size(sn_size) +
+                                   pdcp_data_trailer_size(rb_type, integrity == security::integrity_enabled::on));
+#endif
+  }
 
 private:
   pdcp_bearer_logger logger;
