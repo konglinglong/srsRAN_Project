@@ -17,10 +17,7 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
-        mac_metrics_consumers.cpp
         scheduler_metrics_consumers.cpp)
-
 add_library(srsran_du_high_unit_metrics_consumers STATIC ${SOURCES})
 target_include_directories(srsran_du_high_unit_metrics_consumers PRIVATE ${CMAKE_SOURCE_DIR})

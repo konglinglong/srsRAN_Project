@@ -17,12 +17,9 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
-set(SOURCES pdcp_factory.cpp pdcp_entity_tx.cpp pdcp_entity_rx.cpp pdcp_tx_window.cpp pdcp_metrics_aggregator.cpp)
-
+set(SOURCES pdcp_factory.cpp pdcp_entity_tx.cpp pdcp_entity_rx.cpp pdcp_tx_window.cpp )
 add_library(srsran_pdcp STATIC ${SOURCES})
 target_link_libraries(srsran_pdcp srsran_rohc srsran_security srsran_instrumentation srsran_support)
-
 if (ENABLE_ZIG_UP)
     target_compile_definitions(srsran_pdcp PRIVATE SRSRAN_USE_ZIG_UP)
     target_link_libraries(srsran_pdcp srsran_up_zig)

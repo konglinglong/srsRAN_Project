@@ -17,7 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_library(du_resource_manager
         du_bearer_resource_manager.cpp
         du_pucch_resource_manager.cpp
@@ -27,7 +26,6 @@ add_library(du_resource_manager
         ue_capability_manager.cpp
         du_drx_resource_manager.cpp
         du_meas_config_manager.cpp
-        ra_resource_manager.cpp
 )
 target_link_libraries(
         du_resource_manager
@@ -35,7 +33,6 @@ target_link_libraries(
         srsran_du_config_validators
         mac_configuration_helpers
         sched_config)
-
 if (ENABLE_ZIG_MAC)
     target_compile_definitions(du_resource_manager PRIVATE SRSRAN_USE_ZIG_MAC)
     target_link_libraries(du_resource_manager srsran_mac_zig)

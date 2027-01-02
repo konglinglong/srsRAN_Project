@@ -28,6 +28,9 @@
 #include <chrono>
 #include <cmath>
 #include <map>
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 namespace srsran {
 namespace srs_cu_cp {
@@ -51,22 +54,57 @@ struct rrc_connection_reestablishment_metrics {
 class rrc_du_metrics_aggregator : public rrc_du_metrics_collector
 {
 public:
-  rrc_du_metrics_aggregator();
+  rrc_du_metrics_aggregator() { connection_metrics.reset(); }
   ~rrc_du_metrics_aggregator() = default;
 
-  void aggregate_successful_rrc_setup();
+  void aggregate_successful_rrc_setup() { connection_metrics.add_rrc_connection(); }
 
-  void aggregate_successful_rrc_release();
+  void aggregate_successful_rrc_release() { connection_metrics.remove_rrc_connection(); }
 
-  void aggregate_attempted_connection_establishment(establishment_cause_t cause);
+  void aggregate_attempted_connection_establishment(establishment_cause_t cause)
+  {
+    connection_establishment_metrics.attempted_rrc_connection_establishments.increase(cause);
+  }
 
-  void aggregate_successful_connection_establishment(establishment_cause_t cause);
+  void aggregate_successful_connection_establishment(establishment_cause_t cause)
+  {
+    connection_establishment_metrics.successful_rrc_connection_establishments.increase(cause);
+  }
 
-  void aggregate_attempted_connection_reestablishment();
+  void aggregate_attempted_connection_reestablishment()
+  {
+    ++connection_reestablishment_metrics.attempted_rrc_connection_reestablishments;
+  }
 
-  void aggregate_successful_connection_reestablishment(bool with_ue_context);
+  void aggregate_successful_connection_reestablishment(bool with_ue_context)
+  {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_proto_with_ue_context(with_ue_context ? 1 : 0) != 0) {
+#else
+    if (with_ue_context) {
+#endif
+      ++connection_reestablishment_metrics.successful_rrc_connection_reestablishments_with_ue_context;
+    } else {
+      ++connection_reestablishment_metrics.successful_rrc_connection_reestablishments_without_ue_context;
+    }
+  }
 
-  void collect_metrics(rrc_du_metrics& metrics) override;
+  void collect_metrics(rrc_du_metrics& metrics) override
+  {
+    metrics.mean_nof_rrc_connections = connection_metrics.get_mean_nof_rrc_connections();
+    metrics.max_nof_rrc_connections  = connection_metrics.get_max_nof_rrc_connections();
+    metrics.attempted_rrc_connection_establishments =
+        connection_establishment_metrics.attempted_rrc_connection_establishments;
+    metrics.successful_rrc_connection_establishments =
+        connection_establishment_metrics.successful_rrc_connection_establishments;
+    metrics.attempted_rrc_connection_reestablishments =
+        connection_reestablishment_metrics.attempted_rrc_connection_reestablishments;
+    metrics.successful_rrc_connection_reestablishments_with_ue_context =
+        connection_reestablishment_metrics.successful_rrc_connection_reestablishments_with_ue_context;
+    metrics.successful_rrc_connection_reestablishments_without_ue_context =
+        connection_reestablishment_metrics.successful_rrc_connection_reestablishments_without_ue_context;
+    connection_metrics.reset();
+  }
 
 private:
   /// Aggregator for RRC connection related metrics.
