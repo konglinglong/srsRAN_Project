@@ -22,8 +22,8 @@
       "lib/scheduler/policy/scheduler_time_rr.cpp",
       "lib/scheduler/config/cell_configuration.cpp"
     ],
-    "target_sources": 790,
-    "unique_direct_cpp_objects": 784
+    "target_sources": 784,
+    "unique_direct_cpp_objects": 778
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -56,8 +56,8 @@
       "sha256": "3bab03e9b204040f5f28e3cce2a21fd18796e1c25d492d6c559818b5ceb9a980"
     },
     "lib/phy/upper/signal_processors/CMakeLists.txt": {
-      "lines": 96,
-      "sha256": "2e77fed443604d6f454ea18ee2db0e72c4f56fc5d948499d224e0e84f44bf4ec"
+      "lines": 95,
+      "sha256": "d87c37c6aafaac586d74bbd5d9bbd232776ab07df995b8edc8d35f7586c1339d"
     },
     "lib/phy/upper/signal_processors/ssb/dmrs_pbch_processor_impl.h": {
       "lines": 142,
@@ -88,8 +88,8 @@
       "sha256": "978ab5a6e2ac51d20711ca4053e9bb2148916ba33d65f6b5ae3558f21466fb59"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1025,
-      "sha256": "27b1e36bbc40689d60334c9587ff9a7deb12b19a52716f0b4323689d902e30b9"
+      "lines": 1019,
+      "sha256": "332a03f55469ee4413888b03383a22ccc0330a8eb979b12f026e3b4d28abb85c"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

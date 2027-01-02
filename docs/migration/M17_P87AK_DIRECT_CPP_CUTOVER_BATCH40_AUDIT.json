@@ -22,8 +22,8 @@
       "lib/f1ap/du/ue_context/f1ap_du_ue_config_update.cpp",
       "lib/f1ap/f1ap_common_messages.cpp"
     ],
-    "target_sources": 790,
-    "unique_direct_cpp_objects": 784
+    "target_sources": 784,
+    "unique_direct_cpp_objects": 778
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -48,8 +48,8 @@
       "sha256": "ab4c6f64cea95d366992dc095f83162d016076b0a949b25808a7cf6512a99812"
     },
     "lib/du/du_high/du_manager/procedures/CMakeLists.txt": {
-      "lines": 35,
-      "sha256": "7eddd705dba63fbc0d60dc76a928f76d56508c711d4177f4f7e488ed4a2409a6"
+      "lines": 34,
+      "sha256": "b22d9b25a8bff2562e4052412624541e10e1a46cac2fe276b7a5b7658921fd42"
     },
     "lib/du/du_high/du_manager/procedures/du_ue_reset_procedure.h": {
       "lines": 103,
@@ -84,8 +84,8 @@
       "sha256": "025b976f7e011103dd315f90c993f38f926160858fd8afd9c34517a6d23a947b"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1025,
-      "sha256": "27b1e36bbc40689d60334c9587ff9a7deb12b19a52716f0b4323689d902e30b9"
+      "lines": 1019,
+      "sha256": "332a03f55469ee4413888b03383a22ccc0330a8eb979b12f026e3b4d28abb85c"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

@@ -22,8 +22,8 @@
       "apps/units/flexible_o_du/o_du_high/du_high/metrics/du_high_rlc_metrics_consumers.cpp",
       "apps/units/flexible_o_du/split_helpers/metrics/flexible_o_du_metrics_builder.cpp"
     ],
-    "target_sources": 790,
-    "unique_direct_cpp_objects": 784
+    "target_sources": 784,
+    "unique_direct_cpp_objects": 778
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -76,16 +76,16 @@
       "sha256": "d25b6788148fa91dc28ac86f8485b4c1357afb686d8059c172c6c9a57218b941"
     },
     "apps/units/o_cu_up/CMakeLists.txt": {
-      "lines": 28,
-      "sha256": "9dc2d5255472e97419e6c5c21551db01a5f7c7b742425388b7885b97f63bd319"
+      "lines": 27,
+      "sha256": "7c151e520f786f16e3889a07784a1a581414192d60f706fc921f283e7001722c"
     },
     "apps/units/o_cu_up/o_cu_up_unit_impl.h": {
       "lines": 64,
       "sha256": "79cdf1ab135d635f0fcce92f990dd8dd1886150258782b05bdbe5e15d6bcbb6e"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1025,
-      "sha256": "27b1e36bbc40689d60334c9587ff9a7deb12b19a52716f0b4323689d902e30b9"
+      "lines": 1019,
+      "sha256": "332a03f55469ee4413888b03383a22ccc0330a8eb979b12f026e3b4d28abb85c"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

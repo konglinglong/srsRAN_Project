@@ -22,8 +22,8 @@
       "lib/scheduler/policy/scheduler_policy_factory.cpp",
       "apps/units/o_cu_cp/o_cu_cp_unit_impl.cpp"
     ],
-    "target_sources": 790,
-    "unique_direct_cpp_objects": 784
+    "target_sources": 784,
+    "unique_direct_cpp_objects": 778
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -40,8 +40,8 @@
   },
   "files": {
     "apps/units/o_cu_cp/CMakeLists.txt": {
-      "lines": 28,
-      "sha256": "1187de50a5362e7750cc2b20e7624232d787eef652d337d0ed215c72afd9e89e"
+      "lines": 27,
+      "sha256": "53897124d27fe277b8129f38489e598854a611204d66b053354e044fcb11ed13"
     },
     "apps/units/o_cu_cp/o_cu_cp_unit_impl.h": {
       "lines": 62,
@@ -56,8 +56,8 @@
       "sha256": "2ab6ba6ecf32c8c3bde2a70e5a5f0a8cba4b03d023eb6fd6e210b981252a771a"
     },
     "lib/du/du_high/du_manager/procedures/CMakeLists.txt": {
-      "lines": 35,
-      "sha256": "7eddd705dba63fbc0d60dc76a928f76d56508c711d4177f4f7e488ed4a2409a6"
+      "lines": 34,
+      "sha256": "b22d9b25a8bff2562e4052412624541e10e1a46cac2fe276b7a5b7658921fd42"
     },
     "lib/du/du_high/du_manager/procedures/du_mac_si_pdu_update_procedure.h": {
       "lines": 51,
@@ -88,8 +88,8 @@
       "sha256": "99d4eedd0d56448fd6e089354e1b91243c8370cd271b6e10e52e787b7207c450"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1025,
-      "sha256": "27b1e36bbc40689d60334c9587ff9a7deb12b19a52716f0b4323689d902e30b9"
+      "lines": 1019,
+      "sha256": "332a03f55469ee4413888b03383a22ccc0330a8eb979b12f026e3b4d28abb85c"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

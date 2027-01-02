@@ -2729,3 +2729,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 a2f8913db45a0fe6c623575772d71c593913f3e2b585c9355bbafeefc6f3fc21
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 59.1 Mbps; crc=OK 13079 crc=KO 0
+
+224. Slice bfe7dbf7 (M17 P87AY Direct C++ Cutover 第五十四批：PHY PRACH Converter、O-CU Application Units、CU Configuration Procedure、DMRS PDCCH Processor 与 PDCCH Encoder 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch54_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 e650fecb068c85387d464f526a25625d5d4e344251350238a72d08d69b9c9621
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 60.7 Mbps; crc=OK 13320 crc=KO 0

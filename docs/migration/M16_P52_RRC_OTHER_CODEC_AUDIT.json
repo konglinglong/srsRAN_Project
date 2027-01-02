@@ -59,8 +59,8 @@
       "sha256": "d7cb48639d2690be58ce5861b49fd029f12df367a282d01a0b7a440b94adb69c"
     },
     "lib/du/du_high/du_manager/procedures/CMakeLists.txt": {
-      "lines": 35,
-      "sha256": "7eddd705dba63fbc0d60dc76a928f76d56508c711d4177f4f7e488ed4a2409a6"
+      "lines": 34,
+      "sha256": "b22d9b25a8bff2562e4052412624541e10e1a46cac2fe276b7a5b7658921fd42"
     },
     "lib/du/du_high/du_manager/procedures/ue_configuration_procedure.cpp": {
       "lines": 519,

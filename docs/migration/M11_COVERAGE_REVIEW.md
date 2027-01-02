@@ -770,3 +770,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.150 M17 P87AX Direct C++ Cutover 第五十三批：PDCP TX Window、FAPI Error Translator、JSON Generators、O-DU Impl 与 RU-SDR Impl 内联化（`e7dbdfc8`）
 
 - PDCP TX window + FAPI error translator + JSON generators + O-DU impl + RU-SDR impl 6 C++ objects 退役且 archive 减 1，manifest 790 sources/167 archives/784 objects；9/9 audit；`M17_P87AX_DIRECT_CPP_CUTOVER_BATCH53_AUDIT.json` 9 checks。
+
+### 4.151 M17 P87AY Direct C++ Cutover 第五十四批：PHY PRACH Converter、O-CU Application Units、CU Configuration Procedure、DMRS PDCCH Processor 与 PDCCH Encoder 内联化（`bfe7dbf7`）
+
+- PHY PRACH converter + O-CU app units + CU configuration procedure + DMRS PDCCH processor + PDCCH encoder 6 C++ objects 退役，manifest 784 sources/167 archives/778 objects；9/9 audit；`M17_P87AY_DIRECT_CPP_CUTOVER_BATCH54_AUDIT.json` 9 checks。

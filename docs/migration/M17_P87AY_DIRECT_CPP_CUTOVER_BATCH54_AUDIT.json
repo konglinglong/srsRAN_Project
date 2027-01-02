@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_778": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87ay_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "phy_prach_cu_app_units_cu_cfg_proc_dmrs_pdcch_and_pdcch_encoder_inline_in_headers": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 167,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/fapi_adaptor/phy/p7/messages/prach.cpp",
+      "apps/units/o_cu_cp/o_cu_cp_application_unit_impl.cpp",
+      "apps/units/o_cu_up/o_cu_up_application_unit_impl.cpp",
+      "lib/du/du_high/du_manager/procedures/cu_configuration_procedure.cpp",
+      "lib/phy/upper/signal_processors/pdcch/dmrs_pdcch_processor_impl.cpp",
+      "lib/phy/upper/channel_processors/pdcch/pdcch_encoder_impl.cpp"
+    ],
+    "target_sources": 784,
+    "unique_direct_cpp_objects": 778
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "e650fecb068c85387d464f526a25625d5d4e344251350238a72d08d69b9c9621",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 60.7 Mbps; crc=OK 13320 / KO 0"
+  },
+  "files": {
+    "apps/units/o_cu_cp/CMakeLists.txt": {
+      "lines": 27,
+      "sha256": "53897124d27fe277b8129f38489e598854a611204d66b053354e044fcb11ed13"
+    },
+    "apps/units/o_cu_cp/o_cu_cp_application_unit_impl.h": {
+      "lines": 106,
+      "sha256": "af54c514695df2f24c9658366bdec7f5e120e48f959d4b15922bb42e98ca8bee"
+    },
+    "apps/units/o_cu_up/CMakeLists.txt": {
+      "lines": 27,
+      "sha256": "7c151e520f786f16e3889a07784a1a581414192d60f706fc921f283e7001722c"
+    },
+    "apps/units/o_cu_up/o_cu_up_application_unit_impl.h": {
+      "lines": 109,
+      "sha256": "4f9fa0cc9d1026b7dfefcc4d362ea4989a0061e8c2d529d6072c2c928a1358fc"
+    },
+    "lib/du/du_high/du_manager/procedures/CMakeLists.txt": {
+      "lines": 34,
+      "sha256": "b22d9b25a8bff2562e4052412624541e10e1a46cac2fe276b7a5b7658921fd42"
+    },
+    "lib/du/du_high/du_manager/procedures/cu_configuration_procedure.h": {
+      "lines": 116,
+      "sha256": "8a601e80e5b39ba29f8ea8a3c849036ef4167a80ebfca8063631b91660ff333a"
+    },
+    "lib/fapi_adaptor/phy/p7/messages/CMakeLists.txt": {
+      "lines": 32,
+      "sha256": "53163450312d357ac56b5ef56cc0fdd29c32f9a607fab6a4c174472882657831"
+    },
+    "lib/fapi_adaptor/phy/p7/messages/prach.h": {
+      "lines": 125,
+      "sha256": "090c200170892347b32fff03032ae92d463603ca15ec2cdf24372addcd4fb61c"
+    },
+    "lib/phy/upper/channel_processors/pdcch/CMakeLists.txt": {
+      "lines": 28,
+      "sha256": "90181ae8a37de3ebde88afd640b25b0950123b98d9c62ac04b782b2c92fbd2a5"
+    },
+    "lib/phy/upper/channel_processors/pdcch/pdcch_encoder_impl.h": {
+      "lines": 182,
+      "sha256": "537ba31abec82afd6123043de00c2cfcb924cb0b1096736d545a519959380059"
+    },
+    "lib/phy/upper/signal_processors/CMakeLists.txt": {
+      "lines": 95,
+      "sha256": "d87c37c6aafaac586d74bbd5d9bbd232776ab07df995b8edc8d35f7586c1339d"
+    },
+    "lib/phy/upper/signal_processors/pdcch/dmrs_pdcch_processor_impl.h": {
+      "lines": 164,
+      "sha256": "ee98f5a604cd7b53ae2b4ffbd787b80132656003c0527fbd06c2eac0c3924f77"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1019,
+      "sha256": "332a03f55469ee4413888b03383a22ccc0330a8eb979b12f026e3b4d28abb85c"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AY",
+  "schema_version": 1,
+  "scope": "M17 P87AY direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}
