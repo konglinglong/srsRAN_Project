@@ -113,3 +113,18 @@ private:
 
 } // namespace ether
 } // namespace srsran
+
+namespace srsran {
+namespace ether {
+
+inline std::optional<ethernet_rx_buffer_impl> ethernet_rx_buffer_pool::reserve()
+{
+  unsigned buffer_id;
+  if (free_list.try_pop(buffer_id)) {
+    return std::make_optional<ethernet_rx_buffer_impl>(*this, buffer_id);
+  }
+  return std::nullopt;
+}
+
+} // namespace ether
+} // namespace srsran

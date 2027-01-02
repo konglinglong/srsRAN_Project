@@ -22,7 +22,6 @@
 
 #pragma once
 
-#include "ethernet_rx_buffer_impl.h"
 #include "srsran/adt/mpmc_queue.h"
 #include "srsran/adt/span.h"
 #include "srsran/support/math/math_utils.h"
@@ -33,6 +32,8 @@
 
 namespace srsran {
 namespace ether {
+
+class ethernet_rx_buffer_impl;
 
 /// Pool of buffers accessed by a socket-based Ethernet receiver.
 class ethernet_rx_buffer_pool
@@ -64,14 +65,7 @@ public:
   }
 
   /// Tries to get an ID of a free buffer from the pre-allocated storage.
-  std::optional<ethernet_rx_buffer_impl> reserve()
-  {
-    unsigned buffer_id;
-    if (free_list.try_pop(buffer_id)) {
-      return std::make_optional<ethernet_rx_buffer_impl>(*this, buffer_id);
-    }
-    return std::nullopt;
-  }
+  std::optional<ethernet_rx_buffer_impl> reserve();
 
   /// Marks the buffer with given ID as free.
   void free(unsigned buffer_id)
@@ -91,3 +85,5 @@ public:
 
 } // namespace ether
 } // namespace srsran
+
+#include "ethernet_rx_buffer_impl.h"
