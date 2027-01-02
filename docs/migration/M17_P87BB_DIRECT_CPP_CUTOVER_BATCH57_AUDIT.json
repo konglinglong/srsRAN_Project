@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_760_and_archives_165": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87bb_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "rrc_helpers_e1ap_log_paging_cu_up_setup_ue_release_and_deletion_inline_in_headers": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 165,
+    "combos": 65,
+    "removed_cpp": [
+      "lib/rrc/ue/rrc_ue_helpers.cpp",
+      "lib/e1ap/common/log_helpers.cpp",
+      "lib/mac/mac_dl/paging_pdu_assembler.cpp",
+      "lib/cu_up/routines/cu_up_setup_routine.cpp",
+      "lib/cu_cp/routines/ue_context_release_routine.cpp",
+      "lib/du/du_high/du_manager/procedures/ue_deletion_procedure.cpp"
+    ],
+    "target_sources": 766,
+    "unique_direct_cpp_objects": 760
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "35764d90f9ed391279a50b6c42b28ccb3e9dbc94aa4cad72a779e0dc57705d86",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 58.7 Mbps; crc=OK 12999 / KO 0"
+  },
+  "files": {
+    "lib/cu_cp/CMakeLists.txt": {
+      "lines": 80,
+      "sha256": "490b4e01c93a264ddc74d4c328f82040bee890542074fcb4dc652cc03e54b495"
+    },
+    "lib/cu_cp/routines/ue_context_release_routine.h": {
+      "lines": 135,
+      "sha256": "0e57600406cda72e6c70a019189024641b606cac6725618ca3c5ea0846396d58"
+    },
+    "lib/cu_up/CMakeLists.txt": {
+      "lines": 54,
+      "sha256": "bf74478c7b5477fe20d5469bcca5dcde405ffef443a2e9247ece0cca053a078f"
+    },
+    "lib/cu_up/routines/cu_up_setup_routine.h": {
+      "lines": 116,
+      "sha256": "f5451e0d178ba5fe5008d9771e5f02ba619f7e11c50247399011e63ead4ed9e3"
+    },
+    "lib/du/du_high/du_manager/procedures/CMakeLists.txt": {
+      "lines": 33,
+      "sha256": "49fa5660fbbef7dcb3603255675ea4fb69f2d8338224baa5f7a13c74f8220f19"
+    },
+    "lib/du/du_high/du_manager/procedures/ue_deletion_procedure.h": {
+      "lines": 121,
+      "sha256": "3587728b102731ed5a586ae8a570b84d68946a693a6fe3c0da40a86814cc1a67"
+    },
+    "lib/e1ap/common/CMakeLists.txt": {
+      "lines": 25,
+      "sha256": "059ad31fb22ee4632cc4526890a15b2ded8b9f0faf8e55dec0c1601c034e31a1"
+    },
+    "lib/e1ap/common/log_helpers.h": {
+      "lines": 115,
+      "sha256": "d634e526e76ef36672ca2ff17a7e35e22aaf0fe80448b929b1168fd1fc0b6c57"
+    },
+    "lib/mac/CMakeLists.txt": {
+      "lines": 62,
+      "sha256": "d41a04e82374438f0ee71f2ee43e45dd7565956194e7c2f08efa13a44bfd38d9"
+    },
+    "lib/mac/mac_dl/paging_pdu_assembler.h": {
+      "lines": 137,
+      "sha256": "e7f15786287ffc8b2505098b9446e7e861105cbd0b88f80bcddf3f6bcc9b8dd0"
+    },
+    "lib/rrc/CMakeLists.txt": {
+      "lines": 40,
+      "sha256": "1e77047582473e1f42350841b2e6c4a07636cce964e1663336cc6b418217c696"
+    },
+    "lib/rrc/ue/rrc_ue_helpers.h": {
+      "lines": 89,
+      "sha256": "e1b0153f03eedb332f07d7ae1ee55f3ec472d12661cd853d1c0df227794f15b2"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 997,
+      "sha256": "d0ee657a2691fbb3f6160d5b813fd2b9ef38bfe092e52438d5b317532c19f97f"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87BB",
+  "schema_version": 1,
+  "scope": "M17 P87BB direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

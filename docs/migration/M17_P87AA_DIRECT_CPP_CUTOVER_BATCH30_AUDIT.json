@@ -12,8 +12,8 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 166,
-    "combos": 66,
+    "archives": 165,
+    "combos": 65,
     "removed_cpp": [
       "lib/fapi/message_buffering/message_bufferer_decorator_impl.cpp",
       "lib/fapi_adaptor/phy/p7/phy_to_fapi_time_event_fastpath_translator.cpp",
@@ -23,8 +23,8 @@
       "lib/srsvec/copy.cpp",
       "lib/srsvec/division.cpp"
     ],
-    "target_sources": 772,
-    "unique_direct_cpp_objects": 766
+    "target_sources": 766,
+    "unique_direct_cpp_objects": 760
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -97,8 +97,8 @@
       "sha256": "22b54e45c43ac554c3c998c170258dd24a194259f0d1d18407ead6a21411fdc1"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1005,
-      "sha256": "3b39a2b9f9ee12d6ce024bc01f1f2bfe8e023c193397b27cbfcec59aaddf3f79"
+      "lines": 997,
+      "sha256": "d0ee657a2691fbb3f6160d5b813fd2b9ef38bfe092e52438d5b317532c19f97f"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

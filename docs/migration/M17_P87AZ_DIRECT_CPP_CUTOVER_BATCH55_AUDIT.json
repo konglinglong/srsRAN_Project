@@ -12,8 +12,8 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 166,
-    "combos": 66,
+    "archives": 165,
+    "combos": 65,
     "removed_cpp": [
       "lib/fapi/message_buffering/message_bufferer_slot_gateway_task_dispatcher.cpp",
       "lib/du/du_high/du_manager/du_metrics_aggregator_impl.cpp",
@@ -22,8 +22,8 @@
       "lib/f1ap/log_helpers.cpp",
       "lib/phy/upper/channel_modulation/demodulation_mapper_impl.cpp"
     ],
-    "target_sources": 772,
-    "unique_direct_cpp_objects": 766
+    "target_sources": 766,
+    "unique_direct_cpp_objects": 760
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -88,8 +88,8 @@
       "sha256": "b2c3ee866933f394a54b66c20020db51e7172cb8bdacfdfa3639698690b75bf9"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1005,
-      "sha256": "3b39a2b9f9ee12d6ce024bc01f1f2bfe8e023c193397b27cbfcec59aaddf3f79"
+      "lines": 997,
+      "sha256": "d0ee657a2691fbb3f6160d5b813fd2b9ef38bfe092e52438d5b317532c19f97f"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

@@ -12,8 +12,8 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 166,
-    "combos": 66,
+    "archives": 165,
+    "combos": 65,
     "removed_cpp": [
       "apps/units/o_cu_cp/cu_cp/metrics/consumers/ngap_metrics_consumers.cpp",
       "apps/units/o_cu_cp/cu_cp/metrics/consumers/rrc_metrics_consumers.cpp",
@@ -21,8 +21,8 @@
       "lib/e2/common/e2_du_metrics_connector.cpp",
       "lib/ru/sdr/ru_lower_phy_uplink_request_handler_impl.cpp"
     ],
-    "target_sources": 772,
-    "unique_direct_cpp_objects": 766
+    "target_sources": 766,
+    "unique_direct_cpp_objects": 760
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -71,8 +71,8 @@
       "sha256": "9653471f3388c843e3f7d234524ed44d32f213762c9166d91173f97f5bf1e8d8"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1005,
-      "sha256": "3b39a2b9f9ee12d6ce024bc01f1f2bfe8e023c193397b27cbfcec59aaddf3f79"
+      "lines": 997,
+      "sha256": "d0ee657a2691fbb3f6160d5b813fd2b9ef38bfe092e52438d5b317532c19f97f"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

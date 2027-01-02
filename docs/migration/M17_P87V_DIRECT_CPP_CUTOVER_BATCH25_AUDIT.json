@@ -12,8 +12,8 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 166,
-    "combos": 66,
+    "archives": 165,
+    "combos": 65,
     "removed_cpp": [
       "apps/helpers/logger/logger_appconfig_cli11_schema.cpp",
       "apps/services/worker_manager/worker_manager_cli11_schema.cpp",
@@ -21,8 +21,8 @@
       "apps/services/buffer_pool/metrics/buffer_pool_metrics_builder.cpp",
       "apps/services/app_execution_metrics/metrics/app_execution_metrics_builder.cpp"
     ],
-    "target_sources": 772,
-    "unique_direct_cpp_objects": 766
+    "target_sources": 766,
+    "unique_direct_cpp_objects": 760
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -79,8 +79,8 @@
       "sha256": "3b371b7e0fcf7815c3dc90cc003b78a7199e12488be44e1279fed455864cf968"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1005,
-      "sha256": "3b39a2b9f9ee12d6ce024bc01f1f2bfe8e023c193397b27cbfcec59aaddf3f79"
+      "lines": 997,
+      "sha256": "d0ee657a2691fbb3f6160d5b813fd2b9ef38bfe092e52438d5b317532c19f97f"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

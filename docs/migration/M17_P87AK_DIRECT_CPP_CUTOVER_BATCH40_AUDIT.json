@@ -12,8 +12,8 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 166,
-    "combos": 66,
+    "archives": 165,
+    "combos": 65,
     "removed_cpp": [
       "lib/e1ap/cu_cp/procedures/bearer_context_release_procedure.cpp",
       "lib/cu_up/routines/cu_up_e1_connection_loss_routine.cpp",
@@ -22,8 +22,8 @@
       "lib/f1ap/du/ue_context/f1ap_du_ue_config_update.cpp",
       "lib/f1ap/f1ap_common_messages.cpp"
     ],
-    "target_sources": 772,
-    "unique_direct_cpp_objects": 766
+    "target_sources": 766,
+    "unique_direct_cpp_objects": 760
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -40,16 +40,16 @@
   },
   "files": {
     "lib/cu_up/CMakeLists.txt": {
-      "lines": 55,
-      "sha256": "2a33a052a41504294e8c7b205471ed0df1d17e5eae85a7fdc24b1119f687381f"
+      "lines": 54,
+      "sha256": "bf74478c7b5477fe20d5469bcca5dcde405ffef443a2e9247ece0cca053a078f"
     },
     "lib/cu_up/routines/cu_up_e1_connection_loss_routine.h": {
       "lines": 97,
       "sha256": "ab4c6f64cea95d366992dc095f83162d016076b0a949b25808a7cf6512a99812"
     },
     "lib/du/du_high/du_manager/procedures/CMakeLists.txt": {
-      "lines": 34,
-      "sha256": "b22d9b25a8bff2562e4052412624541e10e1a46cac2fe276b7a5b7658921fd42"
+      "lines": 33,
+      "sha256": "49fa5660fbbef7dcb3603255675ea4fb69f2d8338224baa5f7a13c74f8220f19"
     },
     "lib/du/du_high/du_manager/procedures/du_ue_reset_procedure.h": {
       "lines": 103,
@@ -84,8 +84,8 @@
       "sha256": "025b976f7e011103dd315f90c993f38f926160858fd8afd9c34517a6d23a947b"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1005,
-      "sha256": "3b39a2b9f9ee12d6ce024bc01f1f2bfe8e023c193397b27cbfcec59aaddf3f79"
+      "lines": 997,
+      "sha256": "d0ee657a2691fbb3f6160d5b813fd2b9ef38bfe092e52438d5b317532c19f97f"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

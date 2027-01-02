@@ -12,8 +12,8 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 166,
-    "combos": 66,
+    "archives": 165,
+    "combos": 65,
     "removed_cpp": [
       "lib/cu_cp/routines/mobility/inter_cu_handover_source_routine.cpp",
       "lib/cu_cp/routines/mobility/inter_cu_handover_target_routine.cpp",
@@ -22,8 +22,8 @@
       "lib/du/du_high/du_manager/procedures/du_stop_procedure.cpp",
       "lib/f1ap/du/procedures/f1ap_du_positioning_procedures.cpp"
     ],
-    "target_sources": 772,
-    "unique_direct_cpp_objects": 766
+    "target_sources": 766,
+    "unique_direct_cpp_objects": 760
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -40,8 +40,8 @@
   },
   "files": {
     "lib/cu_cp/CMakeLists.txt": {
-      "lines": 81,
-      "sha256": "58007212dfd0957d202e7bd60e87760524676e845d8d976484d0f45a553fa06f"
+      "lines": 80,
+      "sha256": "490b4e01c93a264ddc74d4c328f82040bee890542074fcb4dc652cc03e54b495"
     },
     "lib/cu_cp/routines/amf_connection_removal_routine.h": {
       "lines": 82,
@@ -60,8 +60,8 @@
       "sha256": "5afe93219d9af1b550bdbbb7259179eb641e4f3ea22d73ff44cbf4de841303dc"
     },
     "lib/du/du_high/du_manager/procedures/CMakeLists.txt": {
-      "lines": 34,
-      "sha256": "b22d9b25a8bff2562e4052412624541e10e1a46cac2fe276b7a5b7658921fd42"
+      "lines": 33,
+      "sha256": "49fa5660fbbef7dcb3603255675ea4fb69f2d8338224baa5f7a13c74f8220f19"
     },
     "lib/du/du_high/du_manager/procedures/du_stop_procedure.h": {
       "lines": 81,
@@ -76,8 +76,8 @@
       "sha256": "5eae65414c0cd1376f329b11f152ebb5095a6f680aadc5b61a53801bba73e147"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1005,
-      "sha256": "3b39a2b9f9ee12d6ce024bc01f1f2bfe8e023c193397b27cbfcec59aaddf3f79"
+      "lines": 997,
+      "sha256": "d0ee657a2691fbb3f6160d5b813fd2b9ef38bfe092e52438d5b317532c19f97f"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

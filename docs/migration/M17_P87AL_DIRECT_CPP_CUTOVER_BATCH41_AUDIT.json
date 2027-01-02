@@ -12,8 +12,8 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 166,
-    "combos": 66,
+    "archives": 165,
+    "combos": 65,
     "removed_cpp": [
       "lib/e1ap/common/e1ap_asn1_packer.cpp",
       "lib/f1ap/f1ap_asn1_packer.cpp",
@@ -22,8 +22,8 @@
       "lib/rrc/ue/rrc_ue_context.cpp",
       "lib/mac/mac_ctrl/mac_ue_removal_procedure.cpp"
     ],
-    "target_sources": 772,
-    "unique_direct_cpp_objects": 766
+    "target_sources": 766,
+    "unique_direct_cpp_objects": 760
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -40,8 +40,8 @@
   },
   "files": {
     "lib/e1ap/common/CMakeLists.txt": {
-      "lines": 27,
-      "sha256": "88003f4cddeb431350a3f7d1f240d246d9023ad72aa1b1d6964ecb412af696e4"
+      "lines": 25,
+      "sha256": "059ad31fb22ee4632cc4526890a15b2ded8b9f0faf8e55dec0c1601c034e31a1"
     },
     "lib/e1ap/common/e1ap_asn1_packer.h": {
       "lines": 81,
@@ -56,8 +56,8 @@
       "sha256": "8978cf5c95b881bd0635b303dc386eb283c2f42c856a65eeb5f2bd42634c8e32"
     },
     "lib/mac/CMakeLists.txt": {
-      "lines": 63,
-      "sha256": "c8f10d82ce3f807de9496d25b7762f50c4a71b94a3f886c69d1c31014a32804c"
+      "lines": 62,
+      "sha256": "d41a04e82374438f0ee71f2ee43e45dd7565956194e7c2f08efa13a44bfd38d9"
     },
     "lib/mac/mac_ctrl/mac_ue_removal_procedure.h": {
       "lines": 77,
@@ -80,16 +80,16 @@
       "sha256": "bc100f16d353df9d56a531f1cba829207ce3a0bf1261615db815c9ecc75e0b45"
     },
     "lib/rrc/CMakeLists.txt": {
-      "lines": 41,
-      "sha256": "534de70c5649ce4bd341b9d835e1d6cfe5e1be41561fe71c97e73a9cc3fcf808"
+      "lines": 40,
+      "sha256": "1e77047582473e1f42350841b2e6c4a07636cce964e1663336cc6b418217c696"
     },
     "lib/rrc/ue/rrc_ue_context.h": {
       "lines": 97,
       "sha256": "42a9223e138318a9663bbedf73e352700ad383a8b7b717e70b031bd843605720"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1005,
-      "sha256": "3b39a2b9f9ee12d6ce024bc01f1f2bfe8e023c193397b27cbfcec59aaddf3f79"
+      "lines": 997,
+      "sha256": "d0ee657a2691fbb3f6160d5b813fd2b9ef38bfe092e52438d5b317532c19f97f"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

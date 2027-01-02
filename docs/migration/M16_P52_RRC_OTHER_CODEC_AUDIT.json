@@ -35,8 +35,8 @@
   },
   "files": {
     "lib/cu_cp/CMakeLists.txt": {
-      "lines": 81,
-      "sha256": "58007212dfd0957d202e7bd60e87760524676e845d8d976484d0f45a553fa06f"
+      "lines": 80,
+      "sha256": "490b4e01c93a264ddc74d4c328f82040bee890542074fcb4dc652cc03e54b495"
     },
     "lib/cu_cp/routines/mobility/handover_reconfiguration_routine.cpp": {
       "lines": 159,
@@ -59,8 +59,8 @@
       "sha256": "d7cb48639d2690be58ce5861b49fd029f12df367a282d01a0b7a440b94adb69c"
     },
     "lib/du/du_high/du_manager/procedures/CMakeLists.txt": {
-      "lines": 34,
-      "sha256": "b22d9b25a8bff2562e4052412624541e10e1a46cac2fe276b7a5b7658921fd42"
+      "lines": 33,
+      "sha256": "49fa5660fbbef7dcb3603255675ea4fb69f2d8338224baa5f7a13c74f8220f19"
     },
     "lib/du/du_high/du_manager/procedures/ue_configuration_procedure.cpp": {
       "lines": 519,
@@ -83,16 +83,16 @@
       "sha256": "598eca7701862da3589d478511ba177ece1c9cd40dec98cc3dabf2c2a900a1eb"
     },
     "lib/mac/CMakeLists.txt": {
-      "lines": 63,
-      "sha256": "c8f10d82ce3f807de9496d25b7762f50c4a71b94a3f886c69d1c31014a32804c"
+      "lines": 62,
+      "sha256": "d41a04e82374438f0ee71f2ee43e45dd7565956194e7c2f08efa13a44bfd38d9"
     },
     "lib/mac/mac_dl/paging_pdu_assembler.cpp": {
       "lines": 121,
       "sha256": "afc9948a5c0eaa03d76d45be476175256274937980886ff2f9b44e284592ccfc"
     },
     "lib/rrc/CMakeLists.txt": {
-      "lines": 41,
-      "sha256": "534de70c5649ce4bd341b9d835e1d6cfe5e1be41561fe71c97e73a9cc3fcf808"
+      "lines": 40,
+      "sha256": "1e77047582473e1f42350841b2e6c4a07636cce964e1663336cc6b418217c696"
     },
     "lib/rrc/rrc_du_impl.cpp": {
       "lines": 295,

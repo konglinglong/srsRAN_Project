@@ -782,3 +782,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.153 M17 P87BA Direct C++ Cutover 第五十六批：E2 Subscription Setup、AMF Connection Setup、PUSCH Empty Decoder、PBCH Modulator、UE Channel State 与 SRS Resource Generator 内联化（`37b79211`）
 
 - E2 subscription setup + AMF connection setup + PUSCH empty decoder + PBCH modulator + UE channel state + SRS resource generator 6 C++ objects 退役，manifest 772 sources/166 archives/766 objects；9/9 audit；`M17_P87BA_DIRECT_CPP_CUTOVER_BATCH56_AUDIT.json` 9 checks。
+
+### 4.154 M17 P87BB Direct C++ Cutover 第五十七批：RRC UE Helpers、E1AP Log Helpers、Paging Assembler、CU-UP Setup、UE Release Routine 与 UE Deletion Procedure 内联化（`48cd3065`）
+
+- RRC UE helpers + E1AP log helpers + paging assembler + CU-UP setup + UE release routine + UE deletion procedure 6 C++ objects 退役且 archive 减 1，manifest 766 sources/165 archives/760 objects/65 combos；9/9 audit；`M17_P87BB_DIRECT_CPP_CUTOVER_BATCH57_AUDIT.json` 9 checks。

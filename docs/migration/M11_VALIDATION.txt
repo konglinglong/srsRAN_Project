@@ -2753,3 +2753,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 4d5ad69f5073ba1c22b4f132a37b800c4c70e4a226bf4ae090e75f2963cb72c1
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 60.1 Mbps; crc=OK 13233 crc=KO 0
+
+227. Slice 48cd3065 (M17 P87BB Direct C++ Cutover 第五十七批：RRC UE Helpers、E1AP Log Helpers、Paging Assembler、CU-UP Setup、UE Release Routine 与 UE Deletion Procedure 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch57_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 35764d90f9ed391279a50b6c42b28ccb3e9dbc94aa4cad72a779e0dc57705d86
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 58.7 Mbps; crc=OK 12999 crc=KO 0
