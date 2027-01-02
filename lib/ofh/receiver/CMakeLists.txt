@@ -25,7 +25,6 @@ set(SOURCES
         ofh_receiver_factories.cpp
         ofh_receiver_impl.cpp
         ofh_rx_window_checker.cpp
-        ofh_uplane_rx_symbol_data_flow_writer.cpp
         ofh_uplane_prach_symbol_data_flow_writer.cpp)
 add_library(srsran_ofh_receiver STATIC ${SOURCES})
 target_include_directories(srsran_ofh_receiver PRIVATE ${CMAKE_SOURCE_DIR}/lib/ofh)

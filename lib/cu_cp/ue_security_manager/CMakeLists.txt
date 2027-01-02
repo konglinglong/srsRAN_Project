@@ -17,11 +17,4 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
-set(SOURCES
-  ue_security_manager_impl.cpp
-)
-
-add_library(srsran_ue_security_manager STATIC ${SOURCES})
-
-include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+add_library(srsran_ue_security_manager INTERFACE)
