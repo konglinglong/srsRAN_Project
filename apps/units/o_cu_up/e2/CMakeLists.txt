@@ -17,13 +17,11 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-set(SOURCES
-        o_cu_up_e2_config_translators.cpp
-)
-add_library(srsran_o_cu_up_app_unit_e2 STATIC ${SOURCES})
-target_include_directories(srsran_o_cu_up_app_unit_e2 PRIVATE ${CMAKE_SOURCE_DIR})
-target_link_libraries(srsran_o_cu_up_app_unit_e2 srsran_e2_app_helpers)
+
+add_library(srsran_o_cu_up_app_unit_e2 INTERFACE)
+target_include_directories(srsran_o_cu_up_app_unit_e2 INTERFACE ${CMAKE_SOURCE_DIR})
+target_link_libraries(srsran_o_cu_up_app_unit_e2 INTERFACE srsran_e2_app_helpers)
 if (ENABLE_ZIG_APPS)
-    target_compile_definitions(srsran_o_cu_up_app_unit_e2 PRIVATE SRSRAN_USE_ZIG_APPS)
-    target_link_libraries(srsran_o_cu_up_app_unit_e2 srsran_apps_zig)
+    target_compile_definitions(srsran_o_cu_up_app_unit_e2 INTERFACE SRSRAN_USE_ZIG_APPS)
+    target_link_libraries(srsran_o_cu_up_app_unit_e2 INTERFACE srsran_apps_zig)
 endif()

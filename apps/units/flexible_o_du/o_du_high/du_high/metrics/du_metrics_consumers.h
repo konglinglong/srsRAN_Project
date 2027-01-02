@@ -26,6 +26,12 @@
 #include "consumers/mac_metrics_consumers.h"
 #include "consumers/scheduler_metrics_consumers.h"
 #include "srsran/srslog/log_channel.h"
+#include "apps/helpers/metrics/json_generators/du_high/scheduler.h"
+#include "apps/helpers/metrics/json_generators/o_du_high.h"
+#include "du_metrics.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 
 namespace srsran {
 
@@ -56,7 +62,17 @@ public:
   explicit du_metrics_consumer_json(srslog::log_channel& log_chan_) : log_chan(log_chan_) {}
 
   // See interface for documentation.
-  void handle_metric(const app_services::metrics_set& metric) override;
+  void handle_metric(const app_services::metrics_set& metric) override
+  {
+    const srs_du::du_metrics_report& report = static_cast<const du_metrics_impl&>(metric).get_report();
+    if (!report.mac) {
+      return;
+    }
+    log_chan("{}", app_helpers::json_generators::generate_string(report, 2));
+    if (report.mac) {
+      log_chan("{}", app_helpers::json_generators::generate_string(report.mac->sched, 2));
+    }
+  }
 
 private:
   srslog::log_channel& log_chan;
@@ -69,7 +85,15 @@ public:
   explicit du_metrics_consumer_log(srslog::log_channel& log_chan) : mac_consumer(log_chan), sched_consumer(log_chan) {}
 
   // See interface for documentation.
-  void handle_metric(const app_services::metrics_set& metric) override;
+  void handle_metric(const app_services::metrics_set& metric) override
+  {
+    const srs_du::du_metrics_report& report = static_cast<const du_metrics_impl&>(metric).get_report();
+    if (!report.mac) {
+      return;
+    }
+    mac_consumer.handle_metric(report.mac->dl);
+    sched_consumer.handle_metric(report.mac->sched);
+  }
 
 private:
   mac_metrics_consumer_log            mac_consumer;
@@ -83,7 +107,14 @@ public:
   explicit du_metrics_consumer_e2(scheduler_metrics_notifier& notifier) : sched_consumer(notifier) {}
 
   // See interface for documentation.
-  void handle_metric(const app_services::metrics_set& metric) override;
+  void handle_metric(const app_services::metrics_set& metric) override
+  {
+    const srs_du::du_metrics_report& report = static_cast<const du_metrics_impl&>(metric).get_report();
+    if (!report.mac) {
+      return;
+    }
+    sched_consumer.handle_metric(report.mac->sched);
+  }
 
 private:
   scheduler_cell_metrics_consumer_e2 sched_consumer;
