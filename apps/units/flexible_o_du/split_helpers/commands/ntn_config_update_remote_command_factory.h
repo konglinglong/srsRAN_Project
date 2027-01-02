@@ -33,7 +33,14 @@ class ntn_configuration_manager;
 /// \brief Adds NTN config update remote command.
 /// \param commands Application unit commands.
 /// \param ntn_manager NTN config manager.
+#ifndef SRSRAN_HAS_ENTERPRISE_NTN
+inline void add_ntn_config_update_remote_command(application_unit_commands&          commands,
+                                                 srs_ntn::ntn_configuration_manager& ntn_manager)
+{
+}
+#else
 void add_ntn_config_update_remote_command(application_unit_commands&          commands,
                                           srs_ntn::ntn_configuration_manager& ntn_manager);
+#endif
 
 } // namespace srsran

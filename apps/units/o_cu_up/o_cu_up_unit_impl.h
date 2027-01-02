@@ -27,6 +27,7 @@
 #include "srsran/cu_up/o_cu_up.h"
 #include "srsran/e2/e2_cu_metrics_connector.h"
 #include "srsran/gtpu/gtpu_gateway.h"
+#include "srsran/support/error_handling.h"
 
 namespace srsran {
 
@@ -41,13 +42,18 @@ class o_cu_up_unit_impl : public srs_cu_up::o_cu_up
 public:
   o_cu_up_unit_impl(std::vector<std::unique_ptr<gtpu_gateway>>       gateways_,
                     std::unique_ptr<e2_cu_metrics_connector_manager> e2_metric_connector_,
-                    std::unique_ptr<srs_cu_up::o_cu_up>              cu_up_);
+                    std::unique_ptr<srs_cu_up::o_cu_up>              cu_up_) :
+    gateways(std::move(gateways_)), e2_metric_connector(std::move(e2_metric_connector_)), cu_up(std::move(cu_up_))
+  {
+    srsran_assert(not gateways.empty(), "Invalid NG-U gateway");
+    srsran_assert(cu_up, "Invalid CU-UP");
+  }
 
   // See interface for documentation.
-  srs_cu_up::cu_up_interface& get_cu_up() override;
+  srs_cu_up::cu_up_interface& get_cu_up() override { return cu_up->get_cu_up(); }
 
   // See interface for documentation.
-  srs_cu_up::cu_up_operation_controller& get_operation_controller() override;
+  srs_cu_up::cu_up_operation_controller& get_operation_controller() override { return cu_up->get_operation_controller(); }
 
 private:
   std::vector<std::unique_ptr<gtpu_gateway>>       gateways;

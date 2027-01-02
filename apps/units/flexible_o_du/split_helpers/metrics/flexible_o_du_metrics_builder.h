@@ -26,6 +26,13 @@
 #include "apps/services/cmdline/stdout_metrics_command.h"
 #include "apps/services/metrics/metrics_config.h"
 #include "srsran/ran/pci.h"
+#include "apps/units/flexible_o_du/flexible_o_du_commands.h"
+#include "apps/helpers/metrics/metrics_helpers.h"
+#include "flexible_o_du_metrics_consumers.h"
+#include "flexible_o_du_metrics_producer.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 
 namespace srsran {
 
@@ -40,13 +47,38 @@ class metrics_notifier;
 }
 
 /// Builds the flexible O-DU metrics configuration.
-flexible_o_du_metrics_notifier* build_flexible_o_du_metrics_config(
+inline flexible_o_du_metrics_notifier* build_flexible_o_du_metrics_config(
     std::vector<app_services::metrics_config>& metrics,
     std::vector<std::unique_ptr<app_services::toggle_stdout_metrics_app_command::metrics_subcommand>>&
                                        metrics_subcommands,
     app_services::metrics_notifier&    notifier,
     const app_helpers::metrics_config& metrics_cfg,
     const std::vector<pci_t>&          pci_cell_map,
-    std::chrono::nanoseconds           symbol_duration);
+    std::chrono::nanoseconds           symbol_duration)
+{
+  flexible_o_du_metrics_notifier* out_value = nullptr;
+  auto& odu_metric = metrics.emplace_back();
+  auto  producer   = std::make_unique<o_du_metrics_producer_impl>(notifier);
+  out_value        = producer.get();
+  odu_metric.producers.push_back(std::move(producer));
+  odu_metric.metric_name = flexible_o_du_app_service_metrics_properties_impl().name();
+  odu_metric.callback    = flexible_o_du_metrics_callback;
+  auto metrics_stdout = std::make_unique<ru_metrics_consumer_stdout>(pci_cell_map, symbol_duration);
+  metrics_subcommands.push_back(std::make_unique<ru_metrics_subcommand_stdout>(*metrics_stdout));
+  odu_metric.consumers.push_back(std::move(metrics_stdout));
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((metrics_cfg.enable_log_metrics) ? 1 : 0)) != 0) {
+#else
+  if (metrics_cfg.enable_log_metrics) {
+#endif
+    odu_metric.consumers.push_back(std::make_unique<flexible_o_du_metrics_consumer_log>(
+        app_helpers::fetch_logger_metrics_log_channel(), pci_cell_map, metrics_cfg.enable_verbose, symbol_duration));
+  }
+  if (metrics_cfg.enable_json_metrics) {
+    odu_metric.consumers.push_back(std::make_unique<flexible_o_du_metrics_consumer_json>(
+        app_helpers::fetch_json_metrics_log_channel(), pci_cell_map, symbol_duration));
+  }
+  return out_value;
+}
 
 } // namespace srsran

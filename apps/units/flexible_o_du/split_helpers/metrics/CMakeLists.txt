@@ -17,14 +17,10 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_subdirectory(consumers)
-
 set(SOURCES
-        flexible_o_du_metrics_builder.cpp
         flexible_o_du_metrics_consumers.cpp
 )
-
 add_library(srsran_flexible_o_du_unit_metrics_helpers STATIC ${SOURCES})
 target_include_directories(srsran_flexible_o_du_unit_metrics_helpers PRIVATE ${CMAKE_SOURCE_DIR})
 target_link_libraries(srsran_flexible_o_du_unit_metrics_helpers PRIVATE srsran_metrics_json_generators srsran_flexible_o_du_split_helpers_metrics_consumers)

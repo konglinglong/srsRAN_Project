@@ -47,6 +47,18 @@ class du_manager_time_mapper_accessor;
 /// \param timers   Timers for the update task.
 /// \param timer_exec Task executor for the periodic SIB19 update task.
 /// \return True on success.
+#ifndef SRSRAN_HAS_ENTERPRISE_NTN
+inline std::unique_ptr<srs_ntn::ntn_configuration_manager>
+create_ntn_configuration_manager(const srs_ntn::ntn_configuration_manager_config& ntn_config,
+                                 srs_du::du_configurator&                         du_cfgtr,
+                                 srs_du::du_manager_time_mapper_accessor&         du_time_mapper_accessor,
+                                 ru_controller&                                   ru_ctrl,
+                                 timer_manager&                                   timers,
+                                 task_executor&                                   executor)
+{
+  return nullptr;
+}
+#else
 std::unique_ptr<srs_ntn::ntn_configuration_manager>
 create_ntn_configuration_manager(const srs_ntn::ntn_configuration_manager_config& ntn_cfg,
                                  srs_du::du_configurator&                         du_cfgtr,
@@ -54,5 +66,6 @@ create_ntn_configuration_manager(const srs_ntn::ntn_configuration_manager_config
                                  ru_controller&                                   ru_ctrl,
                                  timer_manager&                                   timers,
                                  task_executor&                                   timer_exec);
+#endif
 
 } // namespace srsran
