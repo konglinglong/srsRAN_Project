@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "schemas": [
+    {
+      "name": "selftest_seq",
+      "kind": "sequence",
+      "extension_bit": true,
+      "fields": [
+        {"name": "required_id", "lb": 0, "ub": 63, "aligned": true},
+        {"name": "optional_code", "lb": -127, "ub": 127, "aligned": false, "optional": true}
+      ]
+    }
+  ]
+}

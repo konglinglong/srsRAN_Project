@@ -21,7 +21,7 @@ def ceil_log2(v: int) -> int:
     return (v - 1).bit_length()
 
 
-def validate_schema(schema: dict) -> None:
+def validate_choice_schema(schema: dict) -> None:
     if not schema.get("name"):
         raise SystemExit("schema entry missing name")
     choice_nof_types = int(schema["choice_nof_types"])
@@ -35,8 +35,8 @@ def validate_schema(schema: dict) -> None:
             raise SystemExit(f"{schema['name']} branch {i}: invalid nof_types/nof_exts")
 
 
-def emit_schema(schema: dict) -> list[str]:
-    validate_schema(schema)
+def emit_choice_schema(schema: dict) -> list[str]:
+    validate_choice_schema(schema)
     name = schema["name"]
     tname = camel(name)
     fname = tname[:1].lower() + tname[1:]
@@ -135,12 +135,162 @@ def emit_schema(schema: dict) -> list[str]:
     return lines
 
 
-def generate(spec: dict) -> str:
+def validate_sequence_schema(schema: dict) -> None:
+    if not schema.get("name"):
+        raise SystemExit("sequence schema entry missing name")
+    fields = schema.get("fields", [])
+    if not fields:
+        raise SystemExit(f"{schema['name']}: sequence requires at least one field")
+    for i, fld in enumerate(fields):
+        lb = int(fld["lb"])
+        ub = int(fld["ub"])
+        if lb > ub:
+            raise SystemExit(f"{schema['name']} field {i}: lb must be <= ub")
+        if fld.get("type", "integer") != "integer":
+            raise SystemExit(f"{schema['name']} field {i}: unsupported sequence field type")
+
+
+def emit_sequence_schema(schema: dict) -> list[str]:
+    validate_sequence_schema(schema)
+    name = schema["name"]
+    tname = camel(name)
+    fname = tname[:1].lower() + tname[1:]
+    prefix = f"srsran_proto_zig_asn1_schema_{name}"
+    ext_bit = bool(schema.get("extension_bit", False))
+    fields = schema["fields"]
+    lines: list[str] = []
+
+    def pack_params() -> list[str]:
+        args = []
+        if ext_bit:
+            args.append("ext: u32")
+        for i, fld in enumerate(fields):
+            if fld.get("optional", False):
+                args.append(f"present_{i}: u32")
+            args.append(f"value_{i}: i64")
+        return args
+
+    def unpack_params() -> list[str]:
+        args = []
+        if ext_bit:
+            args.append("ext_opt: ?*u32")
+        for i, fld in enumerate(fields):
+            if fld.get("optional", False):
+                args.append(f"present_{i}_opt: ?*u32")
+            args.append(f"value_{i}_opt: ?*i64")
+        return args
+
+    lines += [
+        f"pub export fn {prefix}_pack(",
+        "    out_opt: ?[*]u8,",
+        "    cap: u32,",
+    ]
+    for arg in pack_params():
+        lines.append(f"    {arg},")
+    lines += [
+        "    out_len_opt: ?*u32,",
+        ") callconv(.c) c_int {",
+        "    const out = out_opt orelse return -1;",
+        "    const out_len = out_len_opt orelse return -1;",
+        "    var state = BitWriter{ .data = out, .cap = cap, .len = 0, .offset = 0 };",
+        "    const st: *anyopaque = @ptrCast(&state);",
+    ]
+    if ext_bit:
+        lines += [
+            "    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, if (ext != 0) 1 else 0, 1) != 0) return -1;",
+        ]
+    for i, fld in enumerate(fields):
+        lb = int(fld["lb"])
+        ub = int(fld["ub"])
+        aligned = 1 if fld.get("aligned", False) else 0
+        ripple = ub - lb
+        optional = bool(fld.get("optional", False))
+        indent = "    "
+        if optional:
+            lines.append(f"    if (present_{i} != 0) {{")
+            indent = "        "
+            lines.append(f"{indent}if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, 1, 1) != 0) return -1;")
+        lines += [
+            f"{indent}if (value_{i} < ({lb}) or value_{i} > ({ub})) return -1;",
+            f"{indent}if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, @intCast(value_{i} - ({lb})), 0, {ripple}, {aligned}) != 0) return -1;",
+        ]
+        if optional:
+            lines += [
+                "    } else {",
+                "        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, 0, 1) != 0) return -1;",
+                "    }",
+            ]
+    lines += [
+        "    out_len.* = state.len;",
+        "    return 0;",
+        "}",
+        "",
+        f"pub export fn {prefix}_unpack(",
+        "    in_opt: ?[*]const u8,",
+        "    len: u32,",
+    ]
+    for arg in unpack_params():
+        lines.append(f"    {arg},")
+    lines += [
+        ") callconv(.c) c_int {",
+        "    const in = in_opt orelse return -1;",
+        "    var state = BitReader{ .data = in, .len = len, .pos = 0, .offset = 0 };",
+        "    const st: *anyopaque = @ptrCast(&state);",
+    ]
+    if ext_bit:
+        lines += [
+            "    var ext: u64 = 0;",
+            "    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &ext, 1) != 0) return -1;",
+            "    const ext_out = ext_opt orelse return -1;",
+            "    ext_out.* = @intCast(ext);",
+        ]
+    for i, fld in enumerate(fields):
+        lb = int(fld["lb"])
+        ub = int(fld["ub"])
+        aligned = 1 if fld.get("aligned", False) else 0
+        ripple = ub - lb
+        optional = bool(fld.get("optional", False))
+        lines.append(f"    const value_{i}_out = value_{i}_opt orelse return -1;")
+        if optional:
+            lines += [
+                f"    const present_{i}_out = present_{i}_opt orelse return -1;",
+                f"    var present_{i}: u64 = 0;",
+                f"    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &present_{i}, 1) != 0) return -1;",
+                f"    present_{i}_out.* = @intCast(present_{i});",
+                f"    if (present_{i} != 0) {{",
+                f"        var delta_{i}: u64 = 0;",
+                f"        if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, {ripple}, {aligned}, &delta_{i}) != 0) return -1;",
+                f"        value_{i}_out.* = ({lb}) + @as(i64, @intCast(delta_{i}));",
+                "    } else {",
+                f"        value_{i}_out.* = 0;",
+                "    }",
+            ]
+        else:
+            lines += [
+                f"    var delta_{i}: u64 = 0;",
+                f"    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, {ripple}, {aligned}, &delta_{i}) != 0) return -1;",
+                f"    value_{i}_out.* = ({lb}) + @as(i64, @intCast(delta_{i}));",
+            ]
+    lines += [
+        "    return 0;",
+        "}",
+        "",
+    ]
+    return lines
+
+
+def emit_schema(schema: dict) -> list[str]:
+    if schema.get("kind", "choice") == "sequence":
+        return emit_sequence_schema(schema)
+    return emit_choice_schema(schema)
+
+
+def generate(spec: dict, spec_label: str = "zig/schema/asn1_schema_pilot.json") -> str:
     lines = [
         "// Copyright 2021-2026 Software Radio Systems Limited",
         "// SPDX-License-Identifier: AGPL-3.0-or-later",
         "//",
-        "// GENERATED by scripts/gen_asn1_schema_codec.py from zig/schema/asn1_schema_pilot.json.",
+        f"// GENERATED by scripts/gen_asn1_schema_codec.py from {spec_label}.",
         "// Do not edit by hand; regenerate and commit both the generator inputs and output.",
         "",
         'const asn1_codec = @import("asn1_codec.zig");',
@@ -179,7 +329,12 @@ def main() -> int:
     ap.add_argument("--output", type=pathlib.Path, default=DEFAULT_OUTPUT)
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
-    content = generate(json.loads(args.spec.read_text()))
+    spec = json.loads(args.spec.read_text())
+    try:
+        label = str(args.spec.resolve().relative_to(ROOT))
+    except ValueError:
+        label = str(args.spec)
+    content = generate(spec, label)
     if args.check:
         if args.output.exists() and args.output.read_text() == content:
             print(f"schema codec generated file up to date: {args.output}")
@@ -188,7 +343,7 @@ def main() -> int:
         return 1
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(content)
-    print(f"wrote {args.output}: {len(json.loads(args.spec.read_text()).get('schemas', []))} schema(s)")
+    print(f"wrote {args.output}: {len(spec.get('schemas', []))} schema(s)")
     return 0
 
 
