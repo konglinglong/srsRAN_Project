@@ -19,8 +19,8 @@
       "lib/ru/ofh/ru_ofh_downlink_plane_handler_proxy.cpp",
       "lib/ofh/receiver/ofh_receiver_controller.cpp"
     ],
-    "target_sources": 1013,
-    "unique_direct_cpp_objects": 1006
+    "target_sources": 1007,
+    "unique_direct_cpp_objects": 1000
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -37,32 +37,32 @@
   },
   "files": {
     "lib/ofh/receiver/CMakeLists.txt": {
-      "lines": 39,
-      "sha256": "acd7fb046a3bc5ec3cef4d950eac58dfb0546a4eff14f819f18e9cdac2e7c9fe"
+      "lines": 37,
+      "sha256": "2b7ca700a18628a6a0c23f21f438af61f71e21da2d54cdaa31eeadbc6e9b43f8"
     },
     "lib/ofh/receiver/ofh_receiver_controller.h": {
       "lines": 60,
       "sha256": "54d5d24d63f722648825f9566faec7266cc06da164e361b43c940fe768000dc7"
     },
     "lib/ofh/serdes/CMakeLists.txt": {
-      "lines": 34,
-      "sha256": "ef64764f88749fe41cad21ede1957147eecb749a8cbb9aab5f5359933738e23d"
+      "lines": 33,
+      "sha256": "4e048b318c7ecca4736374afb9248bfc14ad474174c8bac5a7cc5224ae8f341b"
     },
     "lib/ofh/serdes/ofh_cplane_message_builder_static_compression_impl.h": {
       "lines": 47,
       "sha256": "aa9e66924712e81be393b61a819570bc585694fe30bfc3a3ae6ec3c1080a210e"
     },
     "lib/ru/ofh/CMakeLists.txt": {
-      "lines": 35,
-      "sha256": "ff95ee4ae91f761e1b8ffcaeece7fb83ca4ffc8de9d1c2aa430a1721c2f2fab9"
+      "lines": 34,
+      "sha256": "e806b69ca79ac63b36fabb198b9ab18f88d3e938768528c419d3346dd6aedab6"
     },
     "lib/ru/ofh/ru_ofh_downlink_plane_handler_proxy.h": {
       "lines": 66,
       "sha256": "1ef872f567d043ae108ee8e2086e9c31edba4fd17a771efd41066f7af1021e00"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1268,
-      "sha256": "925e6cc0499606a604386faba9105ced482e5592b3eb1b0f6ee5e9de73ddda42"
+      "lines": 1262,
+      "sha256": "1323bf5ffb3e76e17ab4e2e1c94bf51cbb135ccdfc28fa10ae976523c379c451"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

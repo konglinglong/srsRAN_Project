@@ -20,8 +20,8 @@
       "lib/security/ciphering_engine_nea1.cpp",
       "lib/security/ciphering_engine_nea3.cpp"
     ],
-    "target_sources": 1013,
-    "unique_direct_cpp_objects": 1006
+    "target_sources": 1007,
+    "unique_direct_cpp_objects": 1000
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -38,8 +38,8 @@
   },
   "files": {
     "lib/ofh/serdes/CMakeLists.txt": {
-      "lines": 34,
-      "sha256": "ef64764f88749fe41cad21ede1957147eecb749a8cbb9aab5f5359933738e23d"
+      "lines": 33,
+      "sha256": "4e048b318c7ecca4736374afb9248bfc14ad474174c8bac5a7cc5224ae8f341b"
     },
     "lib/ofh/serdes/ofh_cplane_message_builder_dynamic_compression_impl.h": {
       "lines": 64,
@@ -62,8 +62,8 @@
       "sha256": "6dd2fc3da94693f76c83063f332d9294ba2db36cc9fcf04c13e0b6f3982e838e"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1268,
-      "sha256": "925e6cc0499606a604386faba9105ced482e5592b3eb1b0f6ee5e9de73ddda42"
+      "lines": 1262,
+      "sha256": "1323bf5ffb3e76e17ab4e2e1c94bf51cbb135ccdfc28fa10ae976523c379c451"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

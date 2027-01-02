@@ -1,0 +1,99 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_1000": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "ofh_notifiers_sector_metrics_and_csi_helpers_inline_in_headers": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87o_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 189,
+    "combos": 65,
+    "removed_cpp": [
+      "lib/ofh/receiver/ofh_uplane_prach_data_flow_notifier.cpp",
+      "lib/ofh/receiver/ofh_uplane_rx_symbol_data_flow_notifier.cpp",
+      "lib/ofh/ofh_sector_impl.cpp",
+      "lib/ru/ofh/ru_ofh_metrics_collector_impl.cpp",
+      "lib/ofh/serdes/ofh_uplane_message_builder_static_compression_impl.cpp",
+      "lib/scheduler/support/csi_report_helpers.cpp"
+    ],
+    "target_sources": 1007,
+    "unique_direct_cpp_objects": 1000
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "8a436cab1b5be7885ba951d9a7d27b82d273b6642eba3410efa2004263227ff1",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 52.8 Mbps; crc=OK 12241 / KO 0"
+  },
+  "files": {
+    "lib/ofh/CMakeLists.txt": {
+      "lines": 35,
+      "sha256": "65688f189390547ed25ba7a15e25fea39a88361778f03bdf96f15b5efabb9b0f"
+    },
+    "lib/ofh/ofh_sector_impl.h": {
+      "lines": 97,
+      "sha256": "d1dcf932070d8b1f353df01028de060907dcfc2543099bc33210659c9bbec32d"
+    },
+    "lib/ofh/receiver/CMakeLists.txt": {
+      "lines": 37,
+      "sha256": "2b7ca700a18628a6a0c23f21f438af61f71e21da2d54cdaa31eeadbc6e9b43f8"
+    },
+    "lib/ofh/receiver/ofh_uplane_prach_data_flow_notifier.h": {
+      "lines": 75,
+      "sha256": "9724c2e529cfc0ac75cb482472def782c4caba3b60a3d82877f1e20a54cb1ff3"
+    },
+    "lib/ofh/receiver/ofh_uplane_rx_symbol_data_flow_notifier.h": {
+      "lines": 80,
+      "sha256": "f970fe982335dbbdaf80dc168246584a6d4395b0af903f81ca5d292b08b4b83b"
+    },
+    "lib/ofh/serdes/CMakeLists.txt": {
+      "lines": 33,
+      "sha256": "4e048b318c7ecca4736374afb9248bfc14ad474174c8bac5a7cc5224ae8f341b"
+    },
+    "lib/ofh/serdes/ofh_uplane_message_builder_static_compression_impl.h": {
+      "lines": 70,
+      "sha256": "0e295bca95ce30fef8508bc128389dc95ec42d49026a1640d7dcbe87834caad4"
+    },
+    "lib/ru/ofh/CMakeLists.txt": {
+      "lines": 34,
+      "sha256": "e806b69ca79ac63b36fabb198b9ab18f88d3e938768528c419d3346dd6aedab6"
+    },
+    "lib/ru/ofh/ru_ofh_metrics_collector_impl.h": {
+      "lines": 67,
+      "sha256": "549421c41cfe318a87e7303b7ab755c6859edf56f0bbd5f2fdf32eeabf73b472"
+    },
+    "lib/scheduler/support/CMakeLists.txt": {
+      "lines": 41,
+      "sha256": "4c9f40903c1bd2188604efc207316cbb85d8c36f642dba5d19285c73967c08bd"
+    },
+    "lib/scheduler/support/csi_report_helpers.h": {
+      "lines": 59,
+      "sha256": "4b798f37f70074080982ab9f5023d6ffc831d9cad8dc214213f01d57f41f31b6"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1262,
+      "sha256": "1323bf5ffb3e76e17ab4e2e1c94bf51cbb135ccdfc28fa10ae976523c379c451"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87O",
+  "schema_version": 1,
+  "scope": "M17 P87O direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

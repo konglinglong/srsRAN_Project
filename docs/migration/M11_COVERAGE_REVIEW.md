@@ -626,3 +626,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.114 M17 P87N Direct C++ Cutover 第十七批：OFH 辅助组件、IQ Death、NRPPa Dummy 与 SR Helper 内联化（`36db7a3`）
 
 - OFH helpers + IQ death + NRPPa dummy + SR helper 6 C++ objects 退役，manifest 1013 sources/189 archives/1006 objects；9/9 audit；`M17_P87N_DIRECT_CPP_CUTOVER_BATCH17_AUDIT.json` 9 checks。
+
+### 4.115 M17 P87O Direct C++ Cutover 第十八批：OFH Notifier / Sector / Metrics 与 CSI Report Helper 内联化（`c7541fd`）
+
+- OFH notifiers + sector + metrics + CSI report helper 6 C++ objects 退役，manifest 1007 sources/189 archives/1000 objects；9/9 audit；`M17_P87O_DIRECT_CPP_CUTOVER_BATCH18_AUDIT.json` 9 checks。

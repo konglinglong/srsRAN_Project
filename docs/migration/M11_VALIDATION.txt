@@ -2441,3 +2441,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 df011c44edc802b7c08e0836a2a64705583123370643860c1aeb0a3293b430a4
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 55.0 Mbps; crc=OK 12546 crc=KO 0
+
+188. Slice c7541fd (M17 P87O Direct C++ Cutover 第十八批：OFH Notifier / Sector / Metrics 与 CSI Report Helper 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch18_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 8a436cab1b5be7885ba951d9a7d27b82d273b6642eba3410efa2004263227ff1
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 52.8 Mbps; crc=OK 12241 crc=KO 0
