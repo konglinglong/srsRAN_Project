@@ -33,8 +33,8 @@
   },
   "files": {
     "lib/ngap/CMakeLists.txt": {
-      "lines": 57,
-      "sha256": "42ab70b559487762099a42dc1447a02ad3dc33c1e38f28fd3d2b431c38c2adcd"
+      "lines": 49,
+      "sha256": "7e581aff743fd183f12fa0ed2573ca94c776c3498562d037bce7db9e218c5825"
     },
     "lib/ngap/gateways/n2_connection_client_factory.cpp": {
       "lines": 326,

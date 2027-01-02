@@ -678,3 +678,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.127 M17 P87AA Direct C++ Cutover 第三十批：FAPI Bufferer/Translator、SRS Validator、PUSCH Mapping 与 SRSVec Helpers 内联化（`ea946b7`）
 
 - FAPI bufferer/translators + SRS validator + PUSCH mapping + SRSVec helpers 7 C++ objects 退役，manifest 930 sources/175 archives/923 objects；9/9 audit；`M17_P87AA_DIRECT_CPP_CUTOVER_BATCH30_AUDIT.json` 9 checks。
+
+### 4.128 M17 P87AB Direct C++ Cutover 第三十一批：Priority Task Worker、UE Bearer Manager、NGAP Scheduler/Procedures 与 FAPI Data Logger 内联化（`dec1915`）
+
+- priority task worker + ue bearer manager + NGAP scheduler/procedures + FAPI data logger 6 C++ objects 退役，manifest 924 sources/175 archives/917 objects；9/9 audit；`M17_P87AB_DIRECT_CPP_CUTOVER_BATCH31_AUDIT.json` 9 checks。

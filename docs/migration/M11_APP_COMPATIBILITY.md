@@ -326,3 +326,5 @@
 - P87Z（`fd0da90`）：upper PHY handlers/metrics + OFH timing metrics + lower PHY timing handler 7 C++ objects 退役，manifest 937 sources/175 archives/930 objects；9/9 audit；`M17_P87Z_DIRECT_CPP_CUTOVER_BATCH29_AUDIT.json` 9 checks。
 
 - P87AA（`ea946b7`）：FAPI bufferer/translators + SRS validator + PUSCH mapping + SRSVec helpers 7 C++ objects 退役，manifest 930 sources/175 archives/923 objects；9/9 audit；`M17_P87AA_DIRECT_CPP_CUTOVER_BATCH30_AUDIT.json` 9 checks。
+
+- P87AB（`dec1915`）：priority task worker + ue bearer manager + NGAP scheduler/procedures + FAPI data logger 6 C++ objects 退役，manifest 924 sources/175 archives/917 objects；9/9 audit；`M17_P87AB_DIRECT_CPP_CUTOVER_BATCH31_AUDIT.json` 9 checks。

@@ -1,0 +1,99 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_917": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87ab_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "task_worker_bearer_manager_ngap_and_fapi_data_logger_inline_in_headers": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 175,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/support/executors/priority_task_worker.cpp",
+      "lib/f1ap/du/ue_context/ue_bearer_manager.cpp",
+      "lib/cu_cp/task_schedulers/ngap_task_scheduler.cpp",
+      "lib/ngap/procedures/ngap_dl_ran_status_transfer_procedure.cpp",
+      "lib/ngap/procedures/ngap_handover_resource_allocation_procedure.cpp",
+      "lib/fapi/loggers/logging_slot_data_notifier_decorator.cpp"
+    ],
+    "target_sources": 924,
+    "unique_direct_cpp_objects": 917
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "52e179007fe3eafd73ac96e4a44b292b48545822be0161add4df914ed4453484",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 58.8 Mbps; crc=OK 13043 / KO 0"
+  },
+  "files": {
+    "include/srsran/support/executors/priority_task_worker.h": {
+      "lines": 184,
+      "sha256": "fc431f6f07b316e9a3a2a02e1a631be566e1a674d0014f1a13ff145e24a21bbf"
+    },
+    "lib/cu_cp/CMakeLists.txt": {
+      "lines": 92,
+      "sha256": "2776e2aef2fb505c99549bda012849f6024ba9fc60fa77c45585948be82624a4"
+    },
+    "lib/cu_cp/task_schedulers/ngap_task_scheduler.h": {
+      "lines": 73,
+      "sha256": "4829bcb1f764c2cdba3577f2b39c0d411b32ec14eaed998211918d82f832d31e"
+    },
+    "lib/f1ap/du/CMakeLists.txt": {
+      "lines": 37,
+      "sha256": "55ff72edfb3b9420c5939204e64b231bb1afe919efe98150f87b101b5cd09679"
+    },
+    "lib/f1ap/du/ue_context/ue_bearer_manager.h": {
+      "lines": 111,
+      "sha256": "6247e84b2ddbfc87394f71176097294508ab17dcbb39e5c4bbc8d02fa08d73ba"
+    },
+    "lib/fapi/loggers/CMakeLists.txt": {
+      "lines": 25,
+      "sha256": "9e0d11f62d36080f8e63598b15198869768e16165e33628c01b4c531194a6475"
+    },
+    "lib/fapi/loggers/logging_slot_data_notifier_decorator.h": {
+      "lines": 105,
+      "sha256": "f1b3e6b80cd4be73621a0620ccef9807b9330e808fa92da84f795c2763661010"
+    },
+    "lib/ngap/CMakeLists.txt": {
+      "lines": 49,
+      "sha256": "7e581aff743fd183f12fa0ed2573ca94c776c3498562d037bce7db9e218c5825"
+    },
+    "lib/ngap/procedures/ngap_dl_ran_status_transfer_procedure.h": {
+      "lines": 51,
+      "sha256": "c5042335c150e9ddb3f28d54bbd2ec6865cfc583d9552591b0ec7c332b2a5ebc"
+    },
+    "lib/ngap/procedures/ngap_handover_resource_allocation_procedure.h": {
+      "lines": 52,
+      "sha256": "c22a5f8c0903308f94309164c2fd4b99ab28bde6259a176d2bb85fca860ece5f"
+    },
+    "lib/support/CMakeLists.txt": {
+      "lines": 78,
+      "sha256": "190dcee942b72b934dba167f7079dd57f24407791bde0f82a489e23d2b732a3a"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1167,
+      "sha256": "b68a22e005eda34949b8e5595710e4520e91db89930efab9e395f223034e9f70"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AB",
+  "schema_version": 1,
+  "scope": "M17 P87AB direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

@@ -23,8 +23,8 @@
       "lib/ofh/serdes/ofh_uplane_message_builder_dynamic_compression_impl.cpp",
       "lib/support/synchronization/futex_util.cpp"
     ],
-    "target_sources": 930,
-    "unique_direct_cpp_objects": 923
+    "target_sources": 924,
+    "unique_direct_cpp_objects": 917
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -45,8 +45,8 @@
       "sha256": "320aa5e063e350c5a5fd84c542485473169993c8755dc738b6d95f8e4c531248"
     },
     "lib/fapi/loggers/CMakeLists.txt": {
-      "lines": 26,
-      "sha256": "5693b4b158b6a350eb2e6d1da76134c8e844c419ef9990d7f7ed19ec8f85fee7"
+      "lines": 25,
+      "sha256": "9e0d11f62d36080f8e63598b15198869768e16165e33628c01b4c531194a6475"
     },
     "lib/fapi/loggers/logging_slot_gateway_decorator.h": {
       "lines": 85,
@@ -89,12 +89,12 @@
       "sha256": "bfcb8142e039e57c77a5bc6c9318269daf9af559ebf9866776aa8c089746cdbc"
     },
     "lib/support/CMakeLists.txt": {
-      "lines": 79,
-      "sha256": "f1b73124ac61b3c71621291cffec10e94adbd3949f52e83caa0530365cd71297"
+      "lines": 78,
+      "sha256": "190dcee942b72b934dba167f7079dd57f24407791bde0f82a489e23d2b732a3a"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1173,
-      "sha256": "98289973d7d423186ee482daa392bbd3ec39a209ddbf645070979fec5f75a94d"
+      "lines": 1167,
+      "sha256": "b68a22e005eda34949b8e5595710e4520e91db89930efab9e395f223034e9f70"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
