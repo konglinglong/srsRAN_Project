@@ -340,3 +340,5 @@
 - P87AG（`ce3a29d`）：OFH uplink dispatcher + downlink processor + polar/LDPC/PDSCH encoders 5 C++ objects 退役，manifest 893 sources/173 archives/886 objects；9/9 audit；`M17_P87AG_DIRECT_CPP_CUTOVER_BATCH36_AUDIT.json` 9 checks。
 
 - P87AH（`b90f4f5`）：CU-CP handover/AMF routines + DU stop procedure + F1AP positioning procedures 6 C++ objects 退役，manifest 887 sources/173 archives/880 objects；9/9 audit；`M17_P87AH_DIRECT_CPP_CUTOVER_BATCH37_AUDIT.json` 9 checks。
+
+- P87AI（`180682b`）：AMF loss + E1AP/F1AP stop/release + NGAP DL NAS + E2 connection update 6 C++ objects 退役，manifest 881 sources/173 archives/874 objects；9/9 audit；`M17_P87AI_DIRECT_CPP_CUTOVER_BATCH38_AUDIT.json` 9 checks。

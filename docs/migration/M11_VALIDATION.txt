@@ -2601,3 +2601,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 b34d62a62fa32fd8044c98059cec7e002f7e118aa07004934ec87e58aff53e06
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 61.3 Mbps; crc=OK 13381 crc=KO 0
+
+208. Slice 180682b (M17 P87AI Direct C++ Cutover 第三十八批：AMF Loss、E1AP/F1AP Stop/Release、NGAP DL NAS 与 E2 Connection Update Procedures 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch38_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 fcce5b528a631019ab9e3716a839ab4faf13e13be675b4e28723fc3c8ec47c52
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 61.8 Mbps; crc=OK 13549 crc=KO 0

@@ -21,8 +21,8 @@
       "lib/phy/upper/channel_coding/ldpc/ldpc_encoder_impl.cpp",
       "lib/phy/upper/channel_processors/pdsch/pdsch_encoder_impl.cpp"
     ],
-    "target_sources": 887,
-    "unique_direct_cpp_objects": 880
+    "target_sources": 881,
+    "unique_direct_cpp_objects": 874
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -79,8 +79,8 @@
       "sha256": "2f97b7067124c9c620ec21d081e6979f1d89f6b501b68f549e2b6e916f895c3c"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1128,
-      "sha256": "d10c1aa4652702cbe129338ebbbf031903b4cbaea1352d018740ed59763e864a"
+      "lines": 1122,
+      "sha256": "61bee2cc1eea9bddd187997dc86d71be7783176aaf13ebae9f7fcc4351ce7b97"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

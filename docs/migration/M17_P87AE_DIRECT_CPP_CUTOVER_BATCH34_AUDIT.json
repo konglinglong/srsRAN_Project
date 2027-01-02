@@ -22,8 +22,8 @@
       "lib/scheduler/policy/scheduler_policy_factory.cpp",
       "apps/units/o_cu_cp/o_cu_cp_unit_impl.cpp"
     ],
-    "target_sources": 887,
-    "unique_direct_cpp_objects": 880
+    "target_sources": 881,
+    "unique_direct_cpp_objects": 874
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -48,8 +48,8 @@
       "sha256": "7dd3422fc453333dcf3b600249614557896cd0434b0f41720e4d38ed96da921f"
     },
     "lib/cu_cp/CMakeLists.txt": {
-      "lines": 87,
-      "sha256": "4d932a355e1c2b57bce8a1c9f5ffa732980873f36926b238f090383a12e026e0"
+      "lines": 86,
+      "sha256": "6081fc7cad27e811b0d7584fab661acce331118f496bb3e1d56619a075b6d8c5"
     },
     "lib/cu_cp/routines/mobility/inter_cu_handover_execution_target_routine.h": {
       "lines": 49,
@@ -72,8 +72,8 @@
       "sha256": "ced9df822f218aa240985faae7e3101055e4b84aa69818996a3520c44e0ca4d5"
     },
     "lib/ngap/CMakeLists.txt": {
-      "lines": 48,
-      "sha256": "6707a61a45f924bcdfe886c797c9cf4c23dd7114ff83bb3d2b88cf88dfd1397c"
+      "lines": 47,
+      "sha256": "f26931a6bda5e1b4ba285914fed378fa1eba9d8bff783b654c3e80edb96f9bdf"
     },
     "lib/ngap/procedures/ngap_handover_preparation_procedure.h": {
       "lines": 58,
@@ -88,8 +88,8 @@
       "sha256": "99d4eedd0d56448fd6e089354e1b91243c8370cd271b6e10e52e787b7207c450"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1128,
-      "sha256": "d10c1aa4652702cbe129338ebbbf031903b4cbaea1352d018740ed59763e864a"
+      "lines": 1122,
+      "sha256": "61bee2cc1eea9bddd187997dc86d71be7783176aaf13ebae9f7fcc4351ce7b97"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

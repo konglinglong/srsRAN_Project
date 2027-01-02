@@ -706,3 +706,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.134 M17 P87AH Direct C++ Cutover 第三十七批：CU-CP Handover/AMF Routines、DU Stop Procedure 与 F1AP Positioning Procedures 内联化（`b90f4f5`）
 
 - CU-CP handover/AMF routines + DU stop procedure + F1AP positioning procedures 6 C++ objects 退役，manifest 887 sources/173 archives/880 objects；9/9 audit；`M17_P87AH_DIRECT_CPP_CUTOVER_BATCH37_AUDIT.json` 9 checks。
+
+### 4.135 M17 P87AI Direct C++ Cutover 第三十八批：AMF Loss、E1AP/F1AP Stop/Release、NGAP DL NAS 与 E2 Connection Update Procedures 内联化（`180682b`）
+
+- AMF loss + E1AP/F1AP stop/release + NGAP DL NAS + E2 connection update 6 C++ objects 退役，manifest 881 sources/173 archives/874 objects；9/9 audit；`M17_P87AI_DIRECT_CPP_CUTOVER_BATCH38_AUDIT.json` 9 checks。
