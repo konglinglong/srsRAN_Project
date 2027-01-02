@@ -2641,3 +2641,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 3e49983723432730ed1b2e84d29734806c1338ed1bd3e60598b64f8141728b68
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 60.1 Mbps; crc=OK 13237 crc=KO 0
+
+213. Slice ed4c1b15 (M17 P87AN Direct C++ Cutover 第四十三批：E2 配置 Translator 与 Flexible O-DU Metrics Helpers 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch43_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 d95a2b45407d14a70aa2474c947374fc07118bd2de0c75667350a405f707d5a6
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 61.1 Mbps; crc=OK 13405 crc=KO 0

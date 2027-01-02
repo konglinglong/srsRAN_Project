@@ -12,7 +12,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 173,
+    "archives": 168,
     "combos": 67,
     "removed_cpp": [
       "apps/helpers/network/udp_cli11_schema.cpp",
@@ -24,8 +24,8 @@
       "apps/units/flexible_o_du/o_du_high/e2/o_du_high_e2_config_cli11_schema.cpp",
       "apps/units/o_cu_up/e2/o_cu_up_e2_config_cli11_schema.cpp"
     ],
-    "target_sources": 857,
-    "unique_direct_cpp_objects": 850
+    "target_sources": 851,
+    "unique_direct_cpp_objects": 844
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -86,24 +86,24 @@
       "sha256": "a8e2c55d0470e83af16812add3f4a6d3d5544db4a241aef23fa676d2bafc9897"
     },
     "apps/units/flexible_o_du/o_du_high/e2/CMakeLists.txt": {
-      "lines": 29,
-      "sha256": "830948da323df89eb01bfe4dd4193d2f61d32e76bc3e51ff92004bacbdd0f62d"
+      "lines": 27,
+      "sha256": "34f8fe949348682e9a05fddad0c37c26ce11919424cb9b3e5b13b6edcbb2a34e"
     },
     "apps/units/flexible_o_du/o_du_high/e2/o_du_high_e2_config_cli11_schema.h": {
       "lines": 49,
       "sha256": "87b1627cf065e1144302f73c43ea44c57f0a10b57bfa68de9b695b6a654f594a"
     },
     "apps/units/o_cu_up/e2/CMakeLists.txt": {
-      "lines": 29,
-      "sha256": "cae920aefa30fb337f0a3898fc72ee8be01b91dbcbd08f9773b58ca7e4ec973d"
+      "lines": 27,
+      "sha256": "709c5a4acc103436dce2d3f3207fc70f2e3be2b16b67d935aa29ca519c962923"
     },
     "apps/units/o_cu_up/e2/o_cu_up_e2_config_cli11_schema.h": {
       "lines": 49,
       "sha256": "05a255ff9008ecab1dc4c3cf312823ecdbd3f154562c46affa97a5225880178f"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1098,
-      "sha256": "2fb9e8502d094bdab72d1c7cc72a55489cc9456e77329a4fcd417dcf2fdc9e74"
+      "lines": 1087,
+      "sha256": "a2989b641410a8580d4b61589f4b2129636aabcaa9dfac169c8a2420814cf2b1"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

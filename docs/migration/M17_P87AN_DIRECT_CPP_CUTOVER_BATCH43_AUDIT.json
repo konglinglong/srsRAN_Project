@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_844_and_archives_168": true,
+    "e2_translators_du_metrics_and_flexible_metrics_inline_in_headers": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87an_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 168,
+    "combos": 67,
+    "removed_cpp": [
+      "apps/units/flexible_o_du/o_du_high/e2/o_du_high_e2_config_translators.cpp",
+      "apps/units/o_cu_cp/e2/o_cu_cp_e2_config_translators.cpp",
+      "apps/units/o_cu_up/e2/o_cu_up_e2_config_translators.cpp",
+      "apps/units/flexible_o_du/o_du_high/du_high/metrics/du_metrics_consumers.cpp",
+      "apps/units/flexible_o_du/split_helpers/metrics/flexible_o_du_metrics_consumers.cpp",
+      "apps/units/flexible_o_du/split_helpers/flexible_o_du_metrics_aggregator.cpp"
+    ],
+    "target_sources": 851,
+    "unique_direct_cpp_objects": 844
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "d95a2b45407d14a70aa2474c947374fc07118bd2de0c75667350a405f707d5a6",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 61.1 Mbps; crc=OK 13405 / KO 0"
+  },
+  "files": {
+    "apps/units/flexible_o_du/o_du_high/du_high/metrics/CMakeLists.txt": {
+      "lines": 25,
+      "sha256": "40b1b558090874877b90bb4e45316318815fc54373b9ce01a766dcbc61fa8d1b"
+    },
+    "apps/units/flexible_o_du/o_du_high/du_high/metrics/du_metrics_consumers.h": {
+      "lines": 137,
+      "sha256": "5cb7e181b433bc354f195b8f84655f3226f420c60aabcd17004704375072cfac"
+    },
+    "apps/units/flexible_o_du/o_du_high/e2/CMakeLists.txt": {
+      "lines": 27,
+      "sha256": "34f8fe949348682e9a05fddad0c37c26ce11919424cb9b3e5b13b6edcbb2a34e"
+    },
+    "apps/units/flexible_o_du/o_du_high/e2/o_du_high_e2_config_translators.h": {
+      "lines": 84,
+      "sha256": "9772d7a46a0532a082431338237fd5c4dc050998fe34f934841e2a4b23324e23"
+    },
+    "apps/units/flexible_o_du/split_helpers/CMakeLists.txt": {
+      "lines": 33,
+      "sha256": "793c20afdd3af8b4611a51d89d539c97a93ed198d887ad2456e421dbcd69f42b"
+    },
+    "apps/units/flexible_o_du/split_helpers/flexible_o_du_metrics_aggregator.h": {
+      "lines": 84,
+      "sha256": "77e4589cceebcbae5c462c88cb5c67022512c0e0289c0bb4bb539c75d7ff54f8"
+    },
+    "apps/units/flexible_o_du/split_helpers/metrics/CMakeLists.txt": {
+      "lines": 25,
+      "sha256": "0d76a94275a7c00358e541cc533dc1da9cf7da830d092019f6c94c77bb61fc8a"
+    },
+    "apps/units/flexible_o_du/split_helpers/metrics/flexible_o_du_metrics_consumers.h": {
+      "lines": 153,
+      "sha256": "14e064d533c534fbb4c78ef95e19814654f02e9483d431ac386ad81376909f63"
+    },
+    "apps/units/o_cu_cp/e2/CMakeLists.txt": {
+      "lines": 27,
+      "sha256": "240417855f8e822cfc7c79a7575de37ba887f9d47278ecef9b9c4010e371177a"
+    },
+    "apps/units/o_cu_cp/e2/o_cu_cp_e2_config_translators.h": {
+      "lines": 78,
+      "sha256": "51e5657933d0b11dcd07fd6340351e2f8f962c3d7055197f4be78357c86b2021"
+    },
+    "apps/units/o_cu_up/e2/CMakeLists.txt": {
+      "lines": 27,
+      "sha256": "709c5a4acc103436dce2d3f3207fc70f2e3be2b16b67d935aa29ca519c962923"
+    },
+    "apps/units/o_cu_up/e2/o_cu_up_e2_config_translators.h": {
+      "lines": 86,
+      "sha256": "0b55f70087436462e1881a56193e8de952d361db6e6bc272ab16aafeb3f241b8"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1087,
+      "sha256": "a2989b641410a8580d4b61589f4b2129636aabcaa9dfac169c8a2420814cf2b1"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AN",
+  "schema_version": 1,
+  "scope": "M17 P87AN direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

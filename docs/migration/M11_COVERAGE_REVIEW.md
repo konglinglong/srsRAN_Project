@@ -726,3 +726,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.139 M17 P87AM Direct C++ Cutover 第四十二批：NTN Stubs、O-CU-UP Unit Impl、gNB Appconfig Translator 与 App Metrics Helpers 内联化（`5ad2f51e`）
 
 - NTN stubs + O-CU-UP unit impl + gNB appconfig translator + app metrics helpers 6 C++ objects 退役，manifest 857 sources/173 archives/850 objects；9/9 audit；`M17_P87AM_DIRECT_CPP_CUTOVER_BATCH42_AUDIT.json` 9 checks。
+
+### 4.140 M17 P87AN Direct C++ Cutover 第四十三批：E2 配置 Translator 与 Flexible O-DU Metrics Helpers 内联化（`ed4c1b15`）
+
+- E2 translators + DU metrics consumers + flexible O-DU metrics helpers 6 C++ objects 退役且 archive 减 5，manifest 851 sources/168 archives/844 objects；9/9 audit；`M17_P87AN_DIRECT_CPP_CUTOVER_BATCH43_AUDIT.json` 9 checks。
