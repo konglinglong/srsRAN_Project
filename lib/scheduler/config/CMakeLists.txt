@@ -17,7 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES serving_cell_config_factory.cpp
         sched_cell_config_helpers.cpp
         scheduler_cell_config_validator.cpp
@@ -28,20 +27,16 @@ set(SOURCES serving_cell_config_factory.cpp
         rlm_helper.cpp)
 add_library(sched_config STATIC ${SOURCES})
 target_link_libraries(sched_config srsran_ran du_resource_manager)
-
 add_library(sched_config_manager OBJECT
-        cell_configuration.cpp
         ue_configuration.cpp
         sched_config_manager.cpp
         du_cell_group_config_pool.cpp
 )
 target_link_libraries(sched_config_manager srsran_ran)
-
 if (ENABLE_ZIG_MAC)
     target_compile_definitions(sched_config PRIVATE SRSRAN_USE_ZIG_MAC)
     target_link_libraries(sched_config srsran_mac_zig)
 endif()
-
 if (ENABLE_ZIG_MAC)
     target_compile_definitions(sched_config_manager PRIVATE SRSRAN_USE_ZIG_MAC)
     target_link_libraries(sched_config_manager srsran_mac_zig)

@@ -64,7 +64,6 @@ add_library(srsran_srs_estimator STATIC
 target_link_libraries(srsran_srs_estimator srsran_ran)
 add_library(srsran_ssb_generators STATIC
     ssb/factories.cpp
-    ssb/dmrs_pbch_processor_impl.cpp
 )
 target_link_libraries(srsran_ssb_generators srsran_dft)
 add_library(srsran_signal_processors INTERFACE)

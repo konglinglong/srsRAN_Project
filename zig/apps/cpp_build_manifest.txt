@@ -1,4 +1,4 @@
-# generated direct-build manifest: 67 combos, 814 target-sources, 168 archives (P64 auto bridge=1, scoped-sources=26)
+# generated direct-build manifest: 67 combos, 808 target-sources, 168 archives (P64 auto bridge=1, scoped-sources=26)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -422,7 +422,6 @@ SRC lib/phy/upper/signal_processors/libsrsran_ptrs_generator.a lib/phy/upper/sig
 SRC lib/phy/upper/signal_processors/libsrsran_srs_estimator.a lib/phy/upper/signal_processors/srs/srs_estimator_factory.cpp 5
 SRC lib/phy/upper/signal_processors/libsrsran_srs_estimator.a lib/phy/upper/signal_processors/srs/srs_estimator_generic_impl.cpp 5
 SRC lib/phy/upper/signal_processors/libsrsran_ssb_generators.a lib/phy/upper/signal_processors/ssb/factories.cpp 9
-SRC lib/phy/upper/signal_processors/libsrsran_ssb_generators.a lib/phy/upper/signal_processors/ssb/dmrs_pbch_processor_impl.cpp 9
 SRC lib/phy/generic_functions/libsrsran_dft.a lib/phy/generic_functions/dft_processor_generic_impl.cpp 49
 SRC lib/phy/generic_functions/libsrsran_dft.a lib/phy/generic_functions/generic_functions_factories.cpp 49
 SRC lib/phy/generic_functions/libsrsran_dft.a lib/phy/generic_functions/dft_processor_fftw_impl.cpp 49
@@ -608,7 +607,6 @@ SRC lib/fapi_adaptor/mac/p7/messages/libsrsran_mac_fapi_adaptors.a lib/fapi_adap
 SRC lib/fapi_adaptor/mac/p7/messages/libsrsran_mac_fapi_adaptors.a lib/fapi_adaptor/mac/p7/messages/prach.cpp 5
 SRC lib/fapi_adaptor/mac/p7/messages/libsrsran_mac_fapi_adaptors.a lib/fapi_adaptor/mac/p7/messages/pucch.cpp 5
 SRC lib/fapi_adaptor/mac/p7/messages/libsrsran_mac_fapi_adaptors.a lib/fapi_adaptor/mac/p7/messages/pusch.cpp 5
-SRC lib/fapi_adaptor/mac/p7/messages/libsrsran_mac_fapi_adaptors.a lib/fapi_adaptor/mac/p7/messages/ssb.cpp 5
 SRC lib/fapi_adaptor/libsrsran_fapi_precoding_matrix_tools.a lib/fapi_adaptor/precoding_matrix_mapper.cpp 5
 SRC lib/fapi_adaptor/libsrsran_fapi_precoding_matrix_tools.a lib/fapi_adaptor/precoding_matrix_table_generator.cpp 5
 SRC lib/fapi_adaptor/libsrsran_fapi_uci_part2_tools.a lib/fapi_adaptor/uci_part2_correspondence_generator.cpp 5
@@ -662,11 +660,9 @@ SRC lib/du/du_high/du_manager/converters/libdu_manager_converters.a lib/du/du_hi
 SRC lib/du/du_high/du_manager/converters/libdu_manager_converters.a lib/du/du_high/du_manager/converters/asn1_rrc_config_helpers.cpp 28
 SRC lib/du/du_high/du_manager/converters/libdu_manager_converters.a lib/du/du_high/du_manager/converters/asn1_sys_info_packer.cpp 28
 SRC lib/du/du_high/du_manager/converters/libdu_manager_converters.a lib/du/du_high/du_manager/converters/f1ap_configuration_helpers.cpp 28
-SRC lib/du/du_high/du_manager/converters/libdu_manager_converters.a lib/du/du_high/du_manager/converters/rlc_config_helpers.cpp 28
 SRC lib/du/du_high/du_manager/converters/libdu_manager_converters.a lib/du/du_high/du_manager/converters/scheduler_configuration_helpers.cpp 28
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/pdcch_scheduling/pdcch_resource_allocator_impl.cpp 27
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/pdcch_scheduling/pdcch_slot_resource_allocator.cpp 27
-SRC lib/scheduler/libsrsran_sched.a lib/scheduler/policy/scheduler_time_rr.cpp 27
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/policy/scheduler_time_qos.cpp 27
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/pucch_scheduling/pucch_allocator_impl.cpp 27
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/pucch_scheduling/pucch_allocator_helpers.cpp 27
@@ -683,7 +679,6 @@ SRC lib/scheduler/libsrsran_sched.a lib/scheduler/scheduler_factory.cpp 27
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/scheduler_impl.cpp 27
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/support/csi_rs_helper.cpp 27
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/support/pusch/pusch_td_resource_indices.cpp 27
-SRC lib/scheduler/libsrsran_sched.a lib/scheduler/config/cell_configuration.cpp 27
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/config/ue_configuration.cpp 27
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/config/sched_config_manager.cpp 27
 SRC lib/scheduler/libsrsran_sched.a lib/scheduler/config/du_cell_group_config_pool.cpp 27
@@ -759,7 +754,6 @@ SRC lib/support/libsrsran_support.a lib/support/byte_buffer.cpp 64
 SRC lib/support/libsrsran_support.a lib/support/byte_buffer_chain.cpp 64
 SRC lib/support/libsrsran_support.a lib/support/config_yaml.cpp 64
 SRC lib/support/libsrsran_support.a lib/support/cpu_architecture_info.cpp 64
-SRC lib/support/libsrsran_support.a lib/support/resource_usage/powercap_energy_reader_impl.cpp 64
 SRC lib/support/libsrsran_support.a lib/support/resource_usage/rapl_msr_energy_reader_impl.cpp 64
 SRC lib/support/libsrsran_support.a lib/support/resource_usage/power_consumption.cpp 64
 SRC lib/support/libsrsran_support.a lib/support/resource_usage/resource_usage_utils.cpp 64

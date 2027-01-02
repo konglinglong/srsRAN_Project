@@ -23,7 +23,7 @@ set(SOURCES
         prach.cpp
         pucch.cpp
         pusch.cpp
-        ssb.cpp)
+)
 add_library(srsran_mac_fapi_adaptors STATIC ${SOURCES})
 target_link_libraries(srsran_mac_fapi_adaptors srsran_fapi_precoding_matrix_tools srsran_fapi_uci_part2_tools srslog)
 if (ENABLE_ZIG_FAPI)
