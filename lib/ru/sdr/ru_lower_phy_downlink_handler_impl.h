@@ -25,6 +25,8 @@
 #include "srsran/phy/support/shared_resource_grid.h"
 #include "srsran/ru/ru_downlink_plane.h"
 #include "srsran/support/error_handling.h"
+#include "srsran/phy/lower/lower_phy_downlink_handler.h"
+#include "srsran/phy/support/shared_resource_grid.h"
 
 namespace srsran {
 
