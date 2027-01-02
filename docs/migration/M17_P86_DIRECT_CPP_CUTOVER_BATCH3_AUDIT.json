@@ -12,7 +12,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 181,
+    "archives": 177,
     "combos": 67,
     "removed_cpp": [
       "apps/units/flexible_o_du/o_du_high/du_high/metrics/du_high_rlc_metrics_producer.cpp",
@@ -21,8 +21,8 @@
       "apps/units/o_cu_up/cu_up/metrics/cu_up_pdcp_metrics_producer.cpp",
       "apps/units/flexible_o_du/split_helpers/metrics/flexible_o_du_metrics_producer.cpp"
     ],
-    "target_sources": 968,
-    "unique_direct_cpp_objects": 961
+    "target_sources": 963,
+    "unique_direct_cpp_objects": 956
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -75,8 +75,8 @@
       "sha256": "c8dd113ba6e9ec9dbd31c2998287cc24bec2aa59a875650c0d2374d617dd9265"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1217,
-      "sha256": "91c8cc36c38e6fca0518b6e8d00020ec5be0deda87c959dd63a6c732282d6b75"
+      "lines": 1208,
+      "sha256": "8e8434d7a8fe65153d16c055d2117547cd869df1e30a39c03c433bef4d407d7a"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

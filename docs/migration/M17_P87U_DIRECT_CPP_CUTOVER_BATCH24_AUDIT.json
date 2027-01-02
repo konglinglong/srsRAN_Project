@@ -12,7 +12,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 181,
+    "archives": 177,
     "combos": 67,
     "removed_cpp": [
       "apps/helpers/network/udp_cli11_schema.cpp",
@@ -24,8 +24,8 @@
       "apps/units/flexible_o_du/o_du_high/e2/o_du_high_e2_config_cli11_schema.cpp",
       "apps/units/o_cu_up/e2/o_cu_up_e2_config_cli11_schema.cpp"
     ],
-    "target_sources": 968,
-    "unique_direct_cpp_objects": 961
+    "target_sources": 963,
+    "unique_direct_cpp_objects": 956
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -70,16 +70,16 @@
       "sha256": "4aa8a325fcf6ce694ee13178fd0b03efe2e806e127d71ce85865d53e0a9d89f0"
     },
     "apps/services/app_execution_metrics/CMakeLists.txt": {
-      "lines": 24,
-      "sha256": "f81cc0e7a79f9cbe72121e700d513aef6c1d652be9533659c71734a4572699dd"
+      "lines": 23,
+      "sha256": "8c95279aad0cc46682e19c23f4e9e4c4248c63fe5bb11dc463f057e664076c42"
     },
     "apps/services/app_execution_metrics/executor_metrics_config_cli11_schema.h": {
       "lines": 58,
       "sha256": "1d9208a86a0e51d5d6c0a3cfafded2af55e6b2b77b46e5c95e59e428592921f4"
     },
     "apps/services/buffer_pool/CMakeLists.txt": {
-      "lines": 23,
-      "sha256": "2dbfc9c9bacd79a06979b9517738784be3d38608115448aa705df78bf727a071"
+      "lines": 22,
+      "sha256": "af00ce38b6d2bac48e51817bbd5b31b113682dfce1748980a2984a99e49b384f"
     },
     "apps/services/buffer_pool/buffer_pool_appconfig_cli11_schema.h": {
       "lines": 51,
@@ -102,8 +102,8 @@
       "sha256": "05a255ff9008ecab1dc4c3cf312823ecdbd3f154562c46affa97a5225880178f"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1217,
-      "sha256": "91c8cc36c38e6fca0518b6e8d00020ec5be0deda87c959dd63a6c732282d6b75"
+      "lines": 1208,
+      "sha256": "8e8434d7a8fe65153d16c055d2117547cd869df1e30a39c03c433bef4d407d7a"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

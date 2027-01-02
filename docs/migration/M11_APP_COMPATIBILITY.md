@@ -314,3 +314,5 @@
 - P87T（`deaea70`）：App CLI11 schemas + FAPI config/translator + worker validator 10 C++ objects 退役且 archive 减 4，manifest 976 sources/184 archives/969 objects；9/9 audit；`M17_P87T_DIRECT_CPP_CUTOVER_BATCH23_AUDIT.json` 9 checks。
 
 - P87U（`69e3f07`）：UDP/E2/F1U/app metrics CLI11 schemas + F1U validator 8 C++ objects 退役且 archive 减 3，manifest 968 sources/181 archives/961 objects；9/9 audit；`M17_P87U_DIRECT_CPP_CUTOVER_BATCH24_AUDIT.json` 9 checks。
+
+- P87V（`5065b0d`）：Logger/worker CLI11 schemas + metrics helpers + app metrics builders 5 C++ objects 退役且 archive 减 4，manifest 963 sources/177 archives/956 objects；9/9 audit；`M17_P87V_DIRECT_CPP_CUTOVER_BATCH25_AUDIT.json` 9 checks。

@@ -12,7 +12,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 181,
+    "archives": 177,
     "combos": 67,
     "removed_cpp": [
       "apps/helpers/hal/hal_cli11_schema.cpp",
@@ -26,8 +26,8 @@
       "apps/services/worker_manager/worker_manager_appconfig_validator.cpp",
       "apps/units/o_cu_cp/e2/o_cu_cp_e2_config_cli11_schema.cpp"
     ],
-    "target_sources": 968,
-    "unique_direct_cpp_objects": 961
+    "target_sources": 963,
+    "unique_direct_cpp_objects": 956
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -53,7 +53,7 @@
     },
     "apps/helpers/metrics/CMakeLists.txt": {
       "lines": 24,
-      "sha256": "23fb3be71262ce4d01b9ab641728756f5fb566f876f4540231785c1641527895"
+      "sha256": "40402ae7a8157effc8de35d5e90809ee3dbf3a6561f62c0d87ad7b9c3044d9e5"
     },
     "apps/helpers/metrics/metrics_config_cli11_schema.h": {
       "lines": 47,
@@ -92,8 +92,8 @@
       "sha256": "8dadcbbad6dce78ed643b64cd42c18609efa6324e71e722b1fef339d8ac81f37"
     },
     "apps/services/worker_manager/CMakeLists.txt": {
-      "lines": 43,
-      "sha256": "787ad84420b7e1fd4f23ec93cc7f605cf1237726568249d3dc266029c7135931"
+      "lines": 42,
+      "sha256": "5650376c7f2fe04037851a0f73d683f25ffd5a097d5ef9ce27fe5d73d6b3be58"
     },
     "apps/services/worker_manager/worker_manager_appconfig_validator.h": {
       "lines": 56,
@@ -120,8 +120,8 @@
       "sha256": "863a3c143ad011d28e3ebdff8ebf42caec0923b7197511cb83b63f52a5cf73ca"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1217,
-      "sha256": "91c8cc36c38e6fca0518b6e8d00020ec5be0deda87c959dd63a6c732282d6b75"
+      "lines": 1208,
+      "sha256": "8e8434d7a8fe65153d16c055d2117547cd869df1e30a39c03c433bef4d407d7a"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

@@ -13,7 +13,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 181,
+    "archives": 177,
     "combos": 67,
     "removed_cpp": [
       "lib/pdcp/pdcp_pdu.cpp",
@@ -23,8 +23,8 @@
       "lib/fapi/decorator_helpers/slot_last_message_notifier_dummy.cpp",
       "lib/fapi/decorator_helpers/slot_time_notifier_dummy.cpp"
     ],
-    "target_sources": 968,
-    "unique_direct_cpp_objects": 961
+    "target_sources": 963,
+    "unique_direct_cpp_objects": 956
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -41,8 +41,8 @@
   },
   "files": {
     "apps/helpers/logger/CMakeLists.txt": {
-      "lines": 31,
-      "sha256": "5a5e219733e2529faa09a96fac2d8b8d6a324b2bf6dddd8c4020fce6aa2fa225"
+      "lines": 26,
+      "sha256": "a03c9f74632eecd6153839f7c40ffb61bc8608bf83b3e0f99a4870060f9b08f0"
     },
     "apps/helpers/logger/logger_appconfig_validator.h": {
       "lines": 44,
@@ -73,8 +73,8 @@
       "sha256": "4d6d4efbe5461d8aedc87845af9e84b96a8b80e52d8c197d9f129912265d1c72"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1217,
-      "sha256": "91c8cc36c38e6fca0518b6e8d00020ec5be0deda87c959dd63a6c732282d6b75"
+      "lines": 1208,
+      "sha256": "8e8434d7a8fe65153d16c055d2117547cd869df1e30a39c03c433bef4d407d7a"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

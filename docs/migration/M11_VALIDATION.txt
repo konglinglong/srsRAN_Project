@@ -2497,3 +2497,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 0e46d8bcbca8d13e2be9bdbf9abadc61830368c4ee117494f5c5c7d10dfc970c
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 53.2 Mbps; crc=OK 12297 crc=KO 0
+
+195. Slice 5065b0d (M17 P87V Direct C++ Cutover 第二十五批：Logger/Worker CLI11 Schema、Metrics Helpers 与 App Metrics Builder 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch25_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 41c4688e28d0fd57c4358e47a23d80bc1ade381c48b40443153852f655460d2d
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 52.6 Mbps; crc=OK 12191 crc=KO 0

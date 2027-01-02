@@ -1,0 +1,94 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_5_to_956_and_archives_177": true,
+    "logger_worker_metrics_helpers_and_builders_inline_in_headers": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87v_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 177,
+    "combos": 67,
+    "removed_cpp": [
+      "apps/helpers/logger/logger_appconfig_cli11_schema.cpp",
+      "apps/services/worker_manager/worker_manager_cli11_schema.cpp",
+      "apps/helpers/metrics/metrics_helpers.cpp",
+      "apps/services/buffer_pool/metrics/buffer_pool_metrics_builder.cpp",
+      "apps/services/app_execution_metrics/metrics/app_execution_metrics_builder.cpp"
+    ],
+    "target_sources": 963,
+    "unique_direct_cpp_objects": 956
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "41c4688e28d0fd57c4358e47a23d80bc1ade381c48b40443153852f655460d2d",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 52.6 Mbps; crc=OK 12191 / KO 0"
+  },
+  "files": {
+    "apps/helpers/logger/CMakeLists.txt": {
+      "lines": 26,
+      "sha256": "a03c9f74632eecd6153839f7c40ffb61bc8608bf83b3e0f99a4870060f9b08f0"
+    },
+    "apps/helpers/logger/logger_appconfig_cli11_schema.h": {
+      "lines": 95,
+      "sha256": "17de55f94bf3d9d7a820db9a8b66bda1a5c5708ec7fbb4d92be50e7d69c8b029"
+    },
+    "apps/helpers/metrics/CMakeLists.txt": {
+      "lines": 24,
+      "sha256": "40402ae7a8157effc8de35d5e90809ee3dbf3a6561f62c0d87ad7b9c3044d9e5"
+    },
+    "apps/helpers/metrics/metrics_helpers.h": {
+      "lines": 79,
+      "sha256": "9b36affb46723cc9ec7bbb35efa2b59ef54c28b5e66a2e001b435d6ee708bdf2"
+    },
+    "apps/services/app_execution_metrics/CMakeLists.txt": {
+      "lines": 23,
+      "sha256": "8c95279aad0cc46682e19c23f4e9e4c4248c63fe5bb11dc463f057e664076c42"
+    },
+    "apps/services/app_execution_metrics/metrics/app_execution_metrics_builder.h": {
+      "lines": 77,
+      "sha256": "fff2fe88f08eac11a3c6cba8f5773f328efbaca78d7a7bf06a6a223d83b6f47d"
+    },
+    "apps/services/buffer_pool/CMakeLists.txt": {
+      "lines": 22,
+      "sha256": "af00ce38b6d2bac48e51817bbd5b31b113682dfce1748980a2984a99e49b384f"
+    },
+    "apps/services/buffer_pool/metrics/buffer_pool_metrics_builder.h": {
+      "lines": 73,
+      "sha256": "1901f0d0a522c2f8e61c9120f8b3e30112f8c04cef3c7b1b9a84e15d29257b2d"
+    },
+    "apps/services/worker_manager/CMakeLists.txt": {
+      "lines": 42,
+      "sha256": "5650376c7f2fe04037851a0f73d683f25ffd5a097d5ef9ce27fe5d73d6b3be58"
+    },
+    "apps/services/worker_manager/worker_manager_cli11_schema.h": {
+      "lines": 80,
+      "sha256": "3b371b7e0fcf7815c3dc90cc003b78a7199e12488be44e1279fed455864cf968"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1208,
+      "sha256": "8e8434d7a8fe65153d16c055d2117547cd869df1e30a39c03c433bef4d407d7a"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87V",
+  "schema_version": 1,
+  "scope": "M17 P87V direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}
