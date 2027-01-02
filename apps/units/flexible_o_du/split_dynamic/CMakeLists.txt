@@ -17,15 +17,13 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         dynamic_o_du_application_unit_impl.cpp
         dynamic_o_du_factory.cpp
         dynamic_o_du_translators.cpp
         dynamic_o_du_unit_cli11_schema.cpp
         dynamic_o_du_unit_config_validator.cpp
-        dynamic_o_du_unit_config_yaml_writer.cpp)
-
+)
 add_library(srsran_flexible_o_du_split_dynamic STATIC ${SOURCES})
 target_include_directories(srsran_flexible_o_du_split_dynamic PRIVATE ${CMAKE_SOURCE_DIR})
 target_link_libraries(srsran_flexible_o_du_split_dynamic
@@ -33,7 +31,6 @@ target_link_libraries(srsran_flexible_o_du_split_dynamic
         srsran_split_8_app_unit_helpers
         srsran_split_7_2_app_unit_helpers
         srsran_flexible_o_du_helpers)
-
 if (ENABLE_ZIG_APPS)
     target_compile_definitions(srsran_flexible_o_du_split_dynamic PRIVATE SRSRAN_USE_ZIG_APPS)
     target_link_libraries(srsran_flexible_o_du_split_dynamic srsran_apps_zig)

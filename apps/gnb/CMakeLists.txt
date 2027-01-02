@@ -17,13 +17,11 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         gnb_appconfig_cli11_schema.cpp
         gnb_appconfig_validators.cpp
         gnb_appconfig_translators.cpp
-        gnb_appconfig_yaml_writer.cpp)
-
+)
 add_library(gnb_base STATIC ${SOURCES})
 target_include_directories(gnb_base PRIVATE ${CMAKE_SOURCE_DIR})
 target_link_libraries(gnb_base PRIVATE
@@ -42,14 +40,11 @@ target_link_libraries(gnb_base PRIVATE
         srsran_o_cu_cp_app_unit
         srsran_o_cu_up_app_unit
 )
-
 if (DPDK_FOUND)
     add_definitions(-DDPDK_FOUND)
     target_link_libraries(gnb_base PRIVATE hal_dpdk)
 endif (DPDK_FOUND)
-
 target_include_directories(gnb_base PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/external)
-
 # Default gNB target with dynamic split.
 add_executable(gnb gnb.cpp)
 add_backward(gnb)
@@ -61,11 +56,9 @@ if (ENABLE_ZIG_APPS)
     target_link_libraries(gnb PRIVATE srsran_apps_zig)
 endif()
 notify_binary_target(gnb)
-
 # Add the targets for the rest of the splits.
 set(EXTENSIONS gnb_split_6 gnb_split_7_2 gnb_split_8)
 set(LIBRARIES srsran_flexible_o_du_split_6 srsran_flexible_o_du_split_7_2 srsran_flexible_o_du_split_8)
-
 foreach (NAME LIB IN ZIP_LISTS EXTENSIONS LIBRARIES)
     add_executable(${NAME} gnb.cpp)
     add_backward(${NAME})
@@ -81,12 +74,10 @@ foreach (NAME LIB IN ZIP_LISTS EXTENSIONS LIBRARIES)
             EXCLUDE_FROM_ALL 1)                                                 # Do not build by default.
     notify_binary_target(${NAME})
 endforeach ()
-
 if (ENABLE_ZIG_CONFIG)
     target_compile_definitions(gnb_base PRIVATE SRSRAN_USE_ZIG_CONFIG)
     target_link_libraries(gnb_base PRIVATE srsran_config_zig)
 endif()
-
 if (ENABLE_ZIG_APPS)
     target_compile_definitions(gnb_base PRIVATE SRSRAN_USE_ZIG_APPS)
     target_link_libraries(gnb_base PRIVATE srsran_apps_zig)
