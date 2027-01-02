@@ -27,6 +27,14 @@
 #include "srsran/support/async/async_task.h"
 #include "srsran/support/async/manual_event.h"
 #include <vector>
+#include "srsran/du/du_high/du_manager/du_manager_params.h"
+#include "srsran/support/async/coroutine.h"
+#include "../du_ue/du_ue_manager.h"
+#include "await_all_ues.h"
+#include "ue_deletion_procedure.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 namespace srsran {
 namespace srs_du {
@@ -44,15 +52,46 @@ public:
   /// \param[in] du_params DU manager parameters.
   /// \param[in] cause Optional cause for the F1 Reset. If provided, an F1 Reset will be triggered towards the CU.
   /// This is not always desired, e.g. when the reset is triggered by an F1 Reset received from the CU.
-  du_ue_reset_procedure(const std::vector<du_ue_index_t>&                  ues_to_reset,
+  du_ue_reset_procedure(const std::vector<du_ue_index_t>&                  ues_to_reset_,
                         du_ue_manager&                                     ue_mng_,
-                        const du_manager_params&                           du_params,
-                        const std::optional<f1_reset_request::cause_type>& cause = std::nullopt);
+                        const du_manager_params&                           du_params_,
+                        const std::optional<f1_reset_request::cause_type>& cause_ = std::nullopt) :
+    ues_to_reset(ues_to_reset_), ue_mng(ue_mng_), du_params(du_params_), cause(cause_)
+  {
+  }
 
-  void operator()(coro_context<async_task<void>>& ctx);
+  void operator()(coro_context<async_task<void>>& ctx)
+  {
+    CORO_BEGIN(ctx);
+    CORO_AWAIT(reset_ues());
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_du_ue_reset_cause_present(cause.has_value() ? 1 : 0) != 0) {
+#else
+    if (cause.has_value()) {
+#endif
+      CORO_AWAIT(du_params.f1ap.conn_mng.handle_f1_reset_request(f1_reset_request{ues_to_reset, cause.value()}));
+    }
+    CORO_RETURN();
+  }
 
 private:
-  async_task<void> reset_ues();
+  async_task<void> reset_ues()
+  {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_du_ue_reset_needs_all(static_cast<uint32_t>(ues_to_reset.size())) != 0) {
+#else
+    if (ues_to_reset.empty()) {
+#endif
+      auto& ue_db = ue_mng.get_du_ues();
+      ues_to_reset.reserve(ue_db.size());
+      for (const auto& u : ue_db) {
+        ues_to_reset.push_back(u.ue_index);
+      }
+    }
+    return await_all_ues(ue_mng, ues_to_reset, [this](du_ue& u) {
+      return launch_async<ue_deletion_procedure>(u.ue_index, ue_mng, du_params);
+    });
+  }
 
   std::vector<du_ue_index_t> ues_to_reset;
   du_ue_manager&             ue_mng;

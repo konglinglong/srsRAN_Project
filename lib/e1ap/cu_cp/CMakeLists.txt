@@ -20,7 +20,6 @@
 add_library(srsran_e1ap_cu_cp
         e1ap_cu_cp_factory.cpp
         e1ap_cu_cp_impl.cpp
-        procedures/bearer_context_release_procedure.cpp
         procedures/bearer_context_setup_procedure.cpp
         procedures/bearer_context_modification_procedure.cpp
         procedures/cu_cp_e1_reset_procedure.cpp
