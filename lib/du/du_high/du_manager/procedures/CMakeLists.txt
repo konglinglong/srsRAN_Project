@@ -18,7 +18,6 @@
 # and at http://www.gnu.org/licenses/.
 #
 set(SOURCES
-        du_stop_procedure.cpp
         du_cell_stop_procedure.cpp
         du_ue_ric_configuration_procedure.cpp
         du_param_config_procedure.cpp

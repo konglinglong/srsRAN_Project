@@ -17,7 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         gnb_cu_configuration_update_procedure.cpp
         f1ap_du_setup_procedure.cpp
@@ -28,12 +27,9 @@ set(SOURCES
         f1ap_du_reset_procedure.cpp
         f1ap_du_initiated_reset_procedure.cpp
         f1ap_du_gnbdu_config_update_procedure.cpp
-        f1ap_du_positioning_procedures.cpp
 )
-
 add_library(srsran_f1ap_du_procedures STATIC ${SOURCES})
 target_link_libraries(srsran_f1ap_du_procedures srsran_f1ap_common srsran_f1ap_du_helpers f1ap_asn1)
-
 if (ENABLE_ZIG_PROTO)
     target_compile_definitions(srsran_f1ap_du_procedures PRIVATE SRSRAN_USE_ZIG_PROTO)
     target_link_libraries(srsran_f1ap_du_procedures srsran_proto_zig)

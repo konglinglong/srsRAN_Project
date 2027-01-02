@@ -41,7 +41,6 @@ set(SOURCES
         ngap_repository.cpp
         routines/amf_connection_loss_routine.cpp
         routines/amf_connection_setup_routine.cpp
-        routines/amf_connection_removal_routine.cpp
         routines/amf_reconnection_routine.cpp
         routines/cell_activation_routine.cpp
         routines/cell_deactivation_routine.cpp
@@ -54,12 +53,9 @@ set(SOURCES
         routines/reestablishment_context_modification_routine.cpp
         routines/ue_removal_routine.cpp
         routines/ue_transaction_info_release_routine.cpp
-        routines/ue_amf_context_release_request_routine.cpp
         routines/mobility/mobility_helpers.cpp
         routines/mobility/intra_cu_handover_routine.cpp
         routines/mobility/intra_cu_handover_target_routine.cpp
-        routines/mobility/inter_cu_handover_source_routine.cpp
-        routines/mobility/inter_cu_handover_target_routine.cpp
         routines/mobility/handover_reconfiguration_routine.cpp
         ue_manager/cu_cp_ue_impl.cpp
         ue_manager/ue_manager_impl.cpp

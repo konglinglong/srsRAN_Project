@@ -24,6 +24,8 @@
 
 #include "srsran/asn1/f1ap/f1ap.h"
 #include "srsran/support/async/async_task.h"
+#include "srsran/support/async/coroutine.h"
+#include "srsran/srslog/srslog.h"
 
 namespace srsran {
 
@@ -34,19 +36,52 @@ namespace srs_du {
 class f1ap_du_configurator;
 class f1ap_du_ue;
 
-/// Initiate F1AP Positioning Information Exchange Procedure as per TS 38.473, Section 8.13.3.
+#ifndef SRSRAN_HAS_ENTERPRISE
+inline async_task<void> start_positioning_measurement_procedure(const asn1::f1ap::positioning_meas_request_s& msg,
+                                                                f1ap_du_configurator&                         du_mng,
+                                                                f1ap_message_notifier&                        cu_notifier)
+{
+  return launch_async([](coro_context<async_task<void>>& ctx) {
+    CORO_BEGIN(ctx);
+    srslog::fetch_basic_logger("DU-F1").error(
+        "Positioning Measurement Procedure Failed. Cause: Feature only supported in Enterprise version.");
+    CORO_RETURN();
+  });
+}
+
+inline async_task<void> start_trp_information_exchange_procedure(const asn1::f1ap::trp_info_request_s& msg,
+                                                                 f1ap_du_configurator&                 du_mng,
+                                                                 f1ap_message_notifier&                cu_notifier)
+{
+  return launch_async([](coro_context<async_task<void>>& ctx) {
+    CORO_BEGIN(ctx);
+    srslog::fetch_basic_logger("DU-F1").error(
+        "TRP Information Exchange Procedure Failed. Cause: Feature only supported in Enterprise version.");
+    CORO_RETURN();
+  });
+}
+
+inline async_task<void> start_positioning_exchange_procedure(const asn1::f1ap::positioning_info_request_s& msg,
+                                                             f1ap_du_configurator&                         du_mng,
+                                                             f1ap_du_ue&                                   ue)
+{
+  return launch_async([](coro_context<async_task<void>>& ctx) {
+    CORO_BEGIN(ctx);
+    srslog::fetch_basic_logger("DU-F1").error(
+        "Positioning Exchange Procedure Failed. Cause: Feature only supported in Enterprise version.");
+    CORO_RETURN();
+  });
+}
+#else
 async_task<void> start_positioning_measurement_procedure(const asn1::f1ap::positioning_meas_request_s& msg,
                                                          f1ap_du_configurator&                         du_mng,
                                                          f1ap_message_notifier&                        cu_notifier);
-
-/// Initiate F1AP TRP Information Exchange Procedure as per TS 38.473, Section 8.13.8.
 async_task<void> start_trp_information_exchange_procedure(const asn1::f1ap::trp_info_request_s& msg,
                                                           f1ap_du_configurator&                 du_mng,
                                                           f1ap_message_notifier&                cu_notifier);
-
-/// Initiate F1AP Positioning Information Exchange Procedure as per TS 38.473, Section 8.13.9.
 async_task<void> start_positioning_exchange_procedure(const asn1::f1ap::positioning_info_request_s& msg,
                                                       f1ap_du_configurator&                         du_mng,
                                                       f1ap_du_ue&                                   ue);
+#endif
 } // namespace srs_du
 } // namespace srsran
