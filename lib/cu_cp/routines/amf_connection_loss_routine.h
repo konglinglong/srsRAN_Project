@@ -26,6 +26,11 @@
 #include "../ue_manager/ue_manager_impl.h"
 #include "srsran/support/async/async_task.h"
 #include "srsran/support/timers.h"
+#include "cell_deactivation_routine.h"
+#include "srsran/support/async/coroutine.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 namespace srsran {
 namespace srs_cu_cp {
@@ -41,11 +46,32 @@ public:
                               cu_cp_ue_context_release_handler& ue_release_handler_,
                               ue_manager&                       ue_mng_,
                               cu_cp_controller&                 controller_,
-                              srslog::basic_logger&             logger_);
+                              srslog::basic_logger&             logger_) :
+    amf_index(amf_index_),
+    cu_cp_cfg(cu_cp_cfg_),
+    plmns(plmns_),
+    du_db(du_db_),
+    ue_release_handler(ue_release_handler_),
+    ue_mng(ue_mng_),
+    controller(controller_),
+    logger(logger_)
+  {
+  }
 
   static std::string name() { return "AMF Connection Loss Routine"; }
 
-  void operator()(coro_context<async_task<void>>& ctx);
+  void operator()(coro_context<async_task<void>>& ctx)
+  {
+    CORO_BEGIN(ctx);
+    logger.info("\"{}\" started...", name());
+    controller.amf_connection_handler().handle_amf_connection_loss(amf_index);
+    ue_mng.add_blocked_plmns(plmns);
+    CORO_AWAIT(launch_async<cell_deactivation_routine>(cu_cp_cfg, plmns, du_db, ue_release_handler, ue_mng, logger));
+    controller.amf_connection_handler().reconnect_to_amf(
+        amf_index, &ue_mng, cu_cp_cfg.ngap.amf_reconnection_retry_time);
+    logger.info("\"{}\" finished successfully", name());
+    CORO_RETURN();
+  }
 
 private:
   const amf_index_t                 amf_index;
