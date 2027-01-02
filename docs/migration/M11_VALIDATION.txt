@@ -2681,3 +2681,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 55735fc4104318633069647f3f96a5a698709831172a3865675e5b37ba67e6d6
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 60.7 Mbps; crc=OK 13270 crc=KO 0
+
+218. Slice 14aff716 (M17 P87AS Direct C++ Cutover 第四十八批：RA Resource Manager、RRC Metrics、MAC Metrics Consumer、PDCP Metrics、O-DU Proxy 与 E2SM CCC 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch48_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 8c3900aa64965e4a63b4c643cbf4fa6cc693dd5716f08d1fe1863b2046fff47e
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 56.2 Mbps; crc=OK 12676 crc=KO 0

@@ -360,3 +360,5 @@
 - P87AQ（`637b6dd5`）：O-CU-CP/MAC impls + lower PHY sector + channel precoder + positioning factory + F1AP metrics 6 C++ objects 退役，manifest 832 sources/168 archives/826 objects；9/9 audit；`M17_P87AQ_DIRECT_CPP_CUTOVER_BATCH46_AUDIT.json` 9 checks。
 
 - P87AR（`a6df3013`）：RU factories + channel precoder generic + lower PHY impl + FAPI slot decorator + O-DU-low impl 6 C++ objects 退役，manifest 826 sources/168 archives/820 objects；9/9 audit；`M17_P87AR_DIRECT_CPP_CUTOVER_BATCH47_AUDIT.json` 9 checks。
+
+- P87AS（`14aff716`）：RA resource manager + RRC metrics + MAC metrics consumer + PDCP metrics + O-DU proxy + E2SM CCC 6 C++ objects 退役，manifest 820 sources/168 archives/814 objects；9/9 audit；`M17_P87AS_DIRECT_CPP_CUTOVER_BATCH48_AUDIT.json` 9 checks。

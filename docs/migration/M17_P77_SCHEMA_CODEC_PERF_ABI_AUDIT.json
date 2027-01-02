@@ -90,90 +90,90 @@
     "native_restore_rc": 0,
     "perf_ns_per_op": {
       "e1ap_cause": {
-        "adapter_pack": 7.224,
-        "adapter_unpack": 8.868,
-        "cpp_pack": 36.677,
-        "cpp_unpack": 27.467,
-        "zig_pack": 41.934,
-        "zig_unpack": 34.419
+        "adapter_pack": 7.503,
+        "adapter_unpack": 9.032,
+        "cpp_pack": 39.945,
+        "cpp_unpack": 29.404,
+        "zig_pack": 43.618,
+        "zig_unpack": 37.318
       },
       "e1ap_drb_failed_item_ng_ran": {
-        "adapter_pack": 13.651,
-        "adapter_unpack": 12.881,
-        "cpp_pack": 61.314,
-        "cpp_unpack": 51.943,
-        "zig_pack": 48.497,
-        "zig_unpack": 44.888
+        "adapter_pack": 13.878,
+        "adapter_unpack": 13.026,
+        "cpp_pack": 63.546,
+        "cpp_unpack": 52.723,
+        "zig_pack": 49.595,
+        "zig_unpack": 45.909
       },
       "f1ap_cause": {
-        "adapter_pack": 3.676,
-        "adapter_unpack": 4.822,
-        "cpp_pack": 35.262,
-        "cpp_unpack": 27.182,
-        "zig_pack": 34.648,
-        "zig_unpack": 28.151
+        "adapter_pack": 3.718,
+        "adapter_unpack": 4.232,
+        "cpp_pack": 37.742,
+        "cpp_unpack": 29.014,
+        "zig_pack": 36.807,
+        "zig_unpack": 28.716
       },
       "f1ap_nr_cgi": {
-        "adapter_pack": 9.034,
-        "adapter_unpack": 17.951,
-        "cpp_pack": 70.899,
-        "cpp_unpack": 56.889,
-        "zig_pack": 80.698,
-        "zig_unpack": 82.986
+        "adapter_pack": 9.247,
+        "adapter_unpack": 18.451,
+        "cpp_pack": 73.993,
+        "cpp_unpack": 55.309,
+        "zig_pack": 82.575,
+        "zig_unpack": 85.682
       },
       "f1ap_pos_srs_info": {
-        "adapter_pack": 6.114,
-        "adapter_unpack": 1.744,
-        "cpp_pack": 29.5,
-        "cpp_unpack": 14.707,
-        "zig_pack": 30.85,
-        "zig_unpack": 23.792
+        "adapter_pack": 6.379,
+        "adapter_unpack": 1.782,
+        "cpp_pack": 31.322,
+        "cpp_unpack": 15.633,
+        "zig_pack": 32.852,
+        "zig_unpack": 23.949
       },
       "ngap_cause": {
-        "adapter_pack": 4.794,
-        "adapter_unpack": 5.403,
-        "cpp_pack": 36.461,
-        "cpp_unpack": 27.906,
-        "zig_pack": 37.952,
-        "zig_unpack": 28.33
+        "adapter_pack": 5.177,
+        "adapter_unpack": 5.569,
+        "cpp_pack": 36.512,
+        "cpp_unpack": 27.942,
+        "zig_pack": 39.063,
+        "zig_unpack": 29.982
       }
     },
     "perf_ratios": {
       "e1ap_cause": {
-        "adapter_pack_ops_per_sec": 138427464.0,
-        "adapter_unpack_ops_per_sec": 112764997.7,
-        "pack_zig_over_cpp": 1.143,
-        "unpack_zig_over_cpp": 1.253
+        "adapter_pack_ops_per_sec": 133280021.3,
+        "adapter_unpack_ops_per_sec": 110717449.1,
+        "pack_zig_over_cpp": 1.092,
+        "unpack_zig_over_cpp": 1.269
       },
       "e1ap_drb_failed_item_ng_ran": {
-        "adapter_pack_ops_per_sec": 73254706.6,
-        "adapter_unpack_ops_per_sec": 77633724.1,
-        "pack_zig_over_cpp": 0.791,
-        "unpack_zig_over_cpp": 0.864
+        "adapter_pack_ops_per_sec": 72056492.3,
+        "adapter_unpack_ops_per_sec": 76769537.8,
+        "pack_zig_over_cpp": 0.78,
+        "unpack_zig_over_cpp": 0.871
       },
       "f1ap_cause": {
-        "adapter_pack_ops_per_sec": 272034820.5,
-        "adapter_unpack_ops_per_sec": 207382828.7,
-        "pack_zig_over_cpp": 0.983,
-        "unpack_zig_over_cpp": 1.036
+        "adapter_pack_ops_per_sec": 268961807.4,
+        "adapter_unpack_ops_per_sec": 236294896.0,
+        "pack_zig_over_cpp": 0.975,
+        "unpack_zig_over_cpp": 0.99
       },
       "f1ap_nr_cgi": {
-        "adapter_pack_ops_per_sec": 110692937.8,
-        "adapter_unpack_ops_per_sec": 55707202.9,
-        "pack_zig_over_cpp": 1.138,
-        "unpack_zig_over_cpp": 1.459
+        "adapter_pack_ops_per_sec": 108143181.6,
+        "adapter_unpack_ops_per_sec": 54197604.5,
+        "pack_zig_over_cpp": 1.116,
+        "unpack_zig_over_cpp": 1.549
       },
       "f1ap_pos_srs_info": {
-        "adapter_pack_ops_per_sec": 163559044.8,
-        "adapter_unpack_ops_per_sec": 573394495.4,
-        "pack_zig_over_cpp": 1.046,
-        "unpack_zig_over_cpp": 1.618
+        "adapter_pack_ops_per_sec": 156764383.1,
+        "adapter_unpack_ops_per_sec": 561167227.8,
+        "pack_zig_over_cpp": 1.049,
+        "unpack_zig_over_cpp": 1.532
       },
       "ngap_cause": {
-        "adapter_pack_ops_per_sec": 208594075.9,
-        "adapter_unpack_ops_per_sec": 185082361.7,
-        "pack_zig_over_cpp": 1.041,
-        "unpack_zig_over_cpp": 1.015
+        "adapter_pack_ops_per_sec": 193162063.0,
+        "adapter_unpack_ops_per_sec": 179565451.6,
+        "pack_zig_over_cpp": 1.07,
+        "unpack_zig_over_cpp": 1.073
       }
     },
     "zig_build_test": "196/196",
@@ -206,8 +206,8 @@
       "sha256": "5dc6be0f174052e4246c765dd9107d47eff51a6fc769ecef77cb633586370fc7"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1062,
-      "sha256": "ee485fac363247aceeb22739e82eb2e40ffde5759b62219be109155c866675da"
+      "lines": 1056,
+      "sha256": "ebf8dd86585b2336db0403811cf3b1f64ade8dd5ebd55b034d8fbaba6ab2dcd8"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

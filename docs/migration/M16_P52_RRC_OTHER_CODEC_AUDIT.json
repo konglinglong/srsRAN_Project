@@ -71,8 +71,8 @@
       "sha256": "15aeef1453e5d639a767919b580c5bfdf50d52218ed4019e9e5e78495378d144"
     },
     "lib/du/du_high/du_manager/ran_resource_management/CMakeLists.txt": {
-      "lines": 46,
-      "sha256": "b458975021a2b46fa118a550100aca9342e6152a17b044761efcb1ffd72c820c"
+      "lines": 43,
+      "sha256": "286dcb079c02b20e8488373c69f80709aba54daa13cc9c8329a7e776bdf2149f"
     },
     "lib/du/du_high/du_manager/ran_resource_management/du_meas_config_manager.cpp": {
       "lines": 148,
@@ -91,8 +91,8 @@
       "sha256": "afc9948a5c0eaa03d76d45be476175256274937980886ff2f9b44e284592ccfc"
     },
     "lib/rrc/CMakeLists.txt": {
-      "lines": 42,
-      "sha256": "88f017148f9f29dfc0a03027ae8ede2021b52812509c69e20871cfd9154cb6b8"
+      "lines": 41,
+      "sha256": "534de70c5649ce4bd341b9d835e1d6cfe5e1be41561fe71c97e73a9cc3fcf808"
     },
     "lib/rrc/rrc_du_impl.cpp": {
       "lines": 295,
