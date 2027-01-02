@@ -31,6 +31,9 @@
 #include "apps/services/metrics/metrics_config_yaml_writer.h"
 #include "fmt/format.h"
 #include "gnb_appconfig.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
 #include "srsran/adt/span.h"
 #include <optional>
 
