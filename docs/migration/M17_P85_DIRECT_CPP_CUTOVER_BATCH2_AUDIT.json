@@ -23,8 +23,8 @@
       "lib/fapi/decorator_helpers/slot_last_message_notifier_dummy.cpp",
       "lib/fapi/decorator_helpers/slot_time_notifier_dummy.cpp"
     ],
-    "target_sources": 990,
-    "unique_direct_cpp_objects": 983
+    "target_sources": 986,
+    "unique_direct_cpp_objects": 979
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -73,8 +73,8 @@
       "sha256": "4d6d4efbe5461d8aedc87845af9e84b96a8b80e52d8c197d9f129912265d1c72"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1244,
-      "sha256": "5a73ebcce39a7088909476e80c3b222df1dff66fa6078d755d4d69658c2cfc6e"
+      "lines": 1240,
+      "sha256": "10c832bd4711c9ca06a1710a0f1f00fd928a6f5feb0966824647a20db5c9669e"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

@@ -91,8 +91,8 @@
       "sha256": "afc9948a5c0eaa03d76d45be476175256274937980886ff2f9b44e284592ccfc"
     },
     "lib/rrc/CMakeLists.txt": {
-      "lines": 48,
-      "sha256": "907c53e3548b27ee9341f9fe8f006c58afeec9443d148b6093ff41afe856a882"
+      "lines": 43,
+      "sha256": "71ad5b24bb43eb5d031100fd39a10c632b69368ef20677ec2bedc8b7e74fe575"
     },
     "lib/rrc/rrc_du_impl.cpp": {
       "lines": 295,

@@ -20,8 +20,8 @@
       "apps/helpers/network/udp_config_yaml_writer.cpp",
       "apps/services/app_resource_usage/app_resource_usage_config_yaml_writer.cpp"
     ],
-    "target_sources": 990,
-    "unique_direct_cpp_objects": 983
+    "target_sources": 986,
+    "unique_direct_cpp_objects": 979
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -70,8 +70,8 @@
       "sha256": "30ed8fd865e932f307f0250a4599ce9db1d5b8e2fec7f5453c2ba41f987e0631"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1244,
-      "sha256": "5a73ebcce39a7088909476e80c3b222df1dff66fa6078d755d4d69658c2cfc6e"
+      "lines": 1240,
+      "sha256": "10c832bd4711c9ca06a1710a0f1f00fd928a6f5feb0966824647a20db5c9669e"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

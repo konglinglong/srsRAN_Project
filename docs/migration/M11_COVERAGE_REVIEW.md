@@ -642,3 +642,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.118 M17 P87R Direct C++ Cutover 第二十一批：RU Dummy/OFH/SDR 辅助组件、Upper PHY Metrics 与 FAPI Logging Decorator 内联化（`e97b589`）
 
 - RU dummy/OFH/SDR helpers + upper PHY metrics + FAPI logging decorators 7 C++ objects 退役，manifest 990 sources/188 archives/983 objects；9/9 audit；`M17_P87R_DIRECT_CPP_CUTOVER_BATCH21_AUDIT.json` 9 checks。
+
+### 4.119 M17 P87S Direct C++ Cutover 第二十二批：PSS/SSS Processor、PRS Converter 与 RRC Meas Validator 内联化（`bfca519`）
+
+- PSS/SSS processors + PRS converter + RRC meas validators 4 C++ objects 退役，manifest 986 sources/188 archives/979 objects；9/9 audit；`M17_P87S_DIRECT_CPP_CUTOVER_BATCH22_AUDIT.json` 9 checks。

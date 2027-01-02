@@ -1,0 +1,81 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_4_to_979": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87s_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "pss_sss_prs_and_rrc_validators_inline_in_headers": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 188,
+    "combos": 65,
+    "removed_cpp": [
+      "lib/phy/upper/signal_processors/ssb/pss_processor_impl.cpp",
+      "lib/phy/upper/signal_processors/ssb/sss_processor_impl.cpp",
+      "lib/fapi_adaptor/phy/p7/messages/prs.cpp",
+      "lib/rrc/ue/meas_types_validators.cpp"
+    ],
+    "target_sources": 986,
+    "unique_direct_cpp_objects": 979
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "86a29980c532bc45feb369962cbc355943e8a3eb41ee865e13e21f26f1824880",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 52.6 Mbps; crc=OK 12191 / KO 0"
+  },
+  "files": {
+    "include/srsran/rrc/meas_types_validators.h": {
+      "lines": 58,
+      "sha256": "0ebd1bdf396005cecc92d10218e2c62d1334e146d27f5f7c8dbf0312bbaca07b"
+    },
+    "lib/fapi_adaptor/phy/p7/messages/CMakeLists.txt": {
+      "lines": 34,
+      "sha256": "ab432716b62571e1fbfdf33a3188c242ba999ac2e0ef31e7a2a07ad39d1978ba"
+    },
+    "lib/fapi_adaptor/phy/p7/messages/prs.h": {
+      "lines": 75,
+      "sha256": "b4524895f49fc6a5f585c2ce8c6c01ae62481808693812ac301f6323acc9068a"
+    },
+    "lib/phy/upper/signal_processors/CMakeLists.txt": {
+      "lines": 98,
+      "sha256": "964abf548da99309b7176237dd99d5c4187879ccbdacb77185177810db084029"
+    },
+    "lib/phy/upper/signal_processors/ssb/pss_processor_impl.h": {
+      "lines": 69,
+      "sha256": "6af0ddd77433099e16715be1fc53a84be61cac716d7390f6496fef755ee4dfd3"
+    },
+    "lib/phy/upper/signal_processors/ssb/sss_processor_impl.h": {
+      "lines": 68,
+      "sha256": "6a875e1e1f09f666a8cac4b0e8ea9a608733b287ae5c2dfff43c61c1eb212115"
+    },
+    "lib/rrc/CMakeLists.txt": {
+      "lines": 43,
+      "sha256": "71ad5b24bb43eb5d031100fd39a10c632b69368ef20677ec2bedc8b7e74fe575"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1240,
+      "sha256": "10c832bd4711c9ca06a1710a0f1f00fd928a6f5feb0966824647a20db5c9669e"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87S",
+  "schema_version": 1,
+  "scope": "M17 P87S direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

@@ -2473,3 +2473,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 3aa736d22fde1e82ba583334d212032fc3512d32445e08d550083207931c66f8
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 53.4 Mbps; crc=OK 12319 crc=KO 0
+
+192. Slice bfca519 (M17 P87S Direct C++ Cutover 第二十二批：PSS/SSS Processor、PRS Converter 与 RRC Meas Validator 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch22_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 86a29980c532bc45feb369962cbc355943e8a3eb41ee865e13e21f26f1824880
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 52.6 Mbps; crc=OK 12191 crc=KO 0

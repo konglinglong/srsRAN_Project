@@ -308,3 +308,5 @@
 - P87Q（`b2e7f2f`）：RU metrics collectors + polar deallocator + PHY processor helpers 5 C++ objects 退役，manifest 997 sources/188 archives/990 objects；9/9 audit；`M17_P87Q_DIRECT_CPP_CUTOVER_BATCH20_AUDIT.json` 9 checks。
 
 - P87R（`e97b589`）：RU dummy/OFH/SDR helpers + upper PHY metrics + FAPI logging decorators 7 C++ objects 退役，manifest 990 sources/188 archives/983 objects；9/9 audit；`M17_P87R_DIRECT_CPP_CUTOVER_BATCH21_AUDIT.json` 9 checks。
+
+- P87S（`bfca519`）：PSS/SSS processors + PRS converter + RRC meas validators 4 C++ objects 退役，manifest 986 sources/188 archives/979 objects；9/9 audit；`M17_P87S_DIRECT_CPP_CUTOVER_BATCH22_AUDIT.json` 9 checks。

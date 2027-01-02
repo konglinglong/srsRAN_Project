@@ -57,102 +57,102 @@
     },
     "perf_ns_per_op": {
       "e1ap_cause": {
-        "adapter_pack": 7.324,
-        "adapter_unpack": 8.684,
-        "cpp_pack": 36.627,
-        "cpp_unpack": 27.73,
-        "zig_pack": 41.956,
-        "zig_unpack": 36.515
+        "adapter_pack": 8.304,
+        "adapter_unpack": 9.93,
+        "cpp_pack": 38.473,
+        "cpp_unpack": 29.662,
+        "zig_pack": 45.266,
+        "zig_unpack": 38.847
       },
       "e1ap_drb_failed_item_ng_ran": {
-        "adapter_pack": 13.647,
-        "adapter_unpack": 12.997,
-        "cpp_pack": 63.198,
-        "cpp_unpack": 52.211,
-        "zig_pack": 48.846,
-        "zig_unpack": 45.777
+        "adapter_pack": 15.656,
+        "adapter_unpack": 14.698,
+        "cpp_pack": 70.905,
+        "cpp_unpack": 60.137,
+        "zig_pack": 56.077,
+        "zig_unpack": 52.083
       },
       "f1ap_cause": {
-        "adapter_pack": 3.75,
-        "adapter_unpack": 4.184,
-        "cpp_pack": 35.947,
-        "cpp_unpack": 27.546,
-        "zig_pack": 35.298,
-        "zig_unpack": 29.438
+        "adapter_pack": 4.135,
+        "adapter_unpack": 4.777,
+        "cpp_pack": 40.212,
+        "cpp_unpack": 31.148,
+        "zig_pack": 39.568,
+        "zig_unpack": 32.304
       },
       "f1ap_nr_cgi": {
-        "adapter_pack": 9.226,
-        "adapter_unpack": 18.009,
-        "cpp_pack": 71.9,
-        "cpp_unpack": 58.934,
-        "zig_pack": 80.982,
-        "zig_unpack": 87.157
+        "adapter_pack": 10.401,
+        "adapter_unpack": 20.747,
+        "cpp_pack": 82.532,
+        "cpp_unpack": 66.212,
+        "zig_pack": 92.62,
+        "zig_unpack": 93.527
       },
       "f1ap_pos_srs_info": {
-        "adapter_pack": 6.472,
+        "adapter_pack": 7.03,
         "adapter_unpack": 2.005,
-        "cpp_pack": 30.501,
-        "cpp_unpack": 15.384,
-        "zig_pack": 31.987,
-        "zig_unpack": 23.597
+        "cpp_pack": 34.167,
+        "cpp_unpack": 17.183,
+        "zig_pack": 35.8,
+        "zig_unpack": 27.186
       },
       "ngap_cause": {
-        "adapter_pack": 4.901,
-        "adapter_unpack": 5.364,
-        "cpp_pack": 36.43,
-        "cpp_unpack": 27.753,
-        "zig_pack": 36.97,
-        "zig_unpack": 28.218
+        "adapter_pack": 5.655,
+        "adapter_unpack": 6.265,
+        "cpp_pack": 39.33,
+        "cpp_unpack": 30.538,
+        "zig_pack": 38.838,
+        "zig_unpack": 30.047
       }
     },
     "perf_ratios": {
       "e1ap_cause": {
-        "adapter_pack_ops_per_sec": 136537411.3,
-        "adapter_unpack_ops_per_sec": 115154306.8,
-        "pack_improvement_vs_p77": 0.56,
-        "pack_zig_over_cpp": 1.145,
-        "unpack_delta_vs_p77": 0.193,
-        "unpack_zig_over_cpp": 1.317
+        "adapter_pack_ops_per_sec": 120423892.1,
+        "adapter_unpack_ops_per_sec": 100704934.5,
+        "pack_improvement_vs_p77": 0.548,
+        "pack_zig_over_cpp": 1.177,
+        "unpack_delta_vs_p77": 0.186,
+        "unpack_zig_over_cpp": 1.31
       },
       "e1ap_drb_failed_item_ng_ran": {
-        "adapter_pack_ops_per_sec": 73276177.9,
-        "adapter_unpack_ops_per_sec": 76940832.5,
-        "pack_improvement_vs_p77": 0.721,
-        "pack_zig_over_cpp": 0.773,
-        "unpack_delta_vs_p77": -0.057,
-        "unpack_zig_over_cpp": 0.877
+        "adapter_pack_ops_per_sec": 63873275.4,
+        "adapter_unpack_ops_per_sec": 68036467.5,
+        "pack_improvement_vs_p77": 0.714,
+        "pack_zig_over_cpp": 0.791,
+        "unpack_delta_vs_p77": -0.068,
+        "unpack_zig_over_cpp": 0.866
       },
       "f1ap_cause": {
-        "adapter_pack_ops_per_sec": 266666666.7,
-        "adapter_unpack_ops_per_sec": 239005736.1,
-        "pack_improvement_vs_p77": 0.593,
-        "pack_zig_over_cpp": 0.982,
-        "unpack_delta_vs_p77": 0.093,
-        "unpack_zig_over_cpp": 1.069
+        "adapter_pack_ops_per_sec": 241837968.6,
+        "adapter_unpack_ops_per_sec": 209336403.6,
+        "pack_improvement_vs_p77": 0.592,
+        "pack_zig_over_cpp": 0.984,
+        "unpack_delta_vs_p77": 0.061,
+        "unpack_zig_over_cpp": 1.037
       },
       "f1ap_nr_cgi": {
-        "adapter_pack_ops_per_sec": 108389334.5,
-        "adapter_unpack_ops_per_sec": 55527791.7,
+        "adapter_pack_ops_per_sec": 96144601.5,
+        "adapter_unpack_ops_per_sec": 48199739.7,
         "pack_improvement_vs_p77": 0.851,
-        "pack_zig_over_cpp": 1.126,
-        "unpack_delta_vs_p77": -9.575,
-        "unpack_zig_over_cpp": 1.479
+        "pack_zig_over_cpp": 1.122,
+        "unpack_delta_vs_p77": -9.641,
+        "unpack_zig_over_cpp": 1.413
       },
       "f1ap_pos_srs_info": {
-        "adapter_pack_ops_per_sec": 154511742.9,
+        "adapter_pack_ops_per_sec": 142247510.7,
         "adapter_unpack_ops_per_sec": 498753117.2,
         "pack_improvement_vs_p77": 0.597,
-        "pack_zig_over_cpp": 1.049,
-        "unpack_delta_vs_p77": 0.021,
-        "unpack_zig_over_cpp": 1.534
+        "pack_zig_over_cpp": 1.048,
+        "unpack_delta_vs_p77": 0.069,
+        "unpack_zig_over_cpp": 1.582
       },
       "ngap_cause": {
-        "adapter_pack_ops_per_sec": 204039991.8,
-        "adapter_unpack_ops_per_sec": 186428038.8,
-        "pack_improvement_vs_p77": 0.637,
-        "pack_zig_over_cpp": 1.015,
-        "unpack_delta_vs_p77": -0.025,
-        "unpack_zig_over_cpp": 1.017
+        "adapter_pack_ops_per_sec": 176834659.6,
+        "adapter_unpack_ops_per_sec": 159616919.4,
+        "pack_improvement_vs_p77": 0.647,
+        "pack_zig_over_cpp": 0.987,
+        "unpack_delta_vs_p77": -0.058,
+        "unpack_zig_over_cpp": 0.984
       }
     },
     "zig_build_test": "196/196",
@@ -189,8 +189,8 @@
       "sha256": "b3b4490f482baa091966b1e7a985abac090a66e53094a68122f92ee1f545a79d"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1244,
-      "sha256": "5a73ebcce39a7088909476e80c3b222df1dff66fa6078d755d4d69658c2cfc6e"
+      "lines": 1240,
+      "sha256": "10c832bd4711c9ca06a1710a0f1f00fd928a6f5feb0966824647a20db5c9669e"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
