@@ -48,6 +48,13 @@ target_link_libraries(f1ap_asn1 asn1_utils)
 add_library(e1ap_asn1 STATIC e1ap/e1ap.cpp e1ap/e1ap_ies.cpp e1ap/e1ap_pdu_contents.cpp)
 target_compile_options(e1ap_asn1 PRIVATE -Os -fno-exceptions)
 target_link_libraries(e1ap_asn1 asn1_utils)
+if (ENABLE_ZIG_PROTO)
+  target_sources(e1ap_asn1 PRIVATE ${CMAKE_SOURCE_DIR}/zig/asn1/e1ap_cause_schema_bridge.cpp)
+  set_source_files_properties(${CMAKE_SOURCE_DIR}/zig/asn1/e1ap_cause_schema_bridge.cpp
+    PROPERTIES COMPILE_DEFINITIONS "SRSRAN_USE_ZIG_PROTO;SRSRAN_ASN1_ZIG_BRIDGE")
+  target_include_directories(e1ap_asn1 PRIVATE ${CMAKE_SOURCE_DIR})
+  target_link_libraries(e1ap_asn1 srsran_proto_zig)
+endif()
 
 # E2AP ASN1
 add_library(e2ap_asn1 STATIC e2ap/e2ap.cpp e2sm/e2sm_common_ies.cpp e2sm/e2sm_kpm_ies.cpp e2sm/e2sm_rc_ies.cpp e2sm/e2sm_ccc.cpp)

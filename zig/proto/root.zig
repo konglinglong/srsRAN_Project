@@ -259,6 +259,7 @@ comptime {
     _ = @import("security_zuc.zig");
     _ = @import("security_snow3g.zig");
     _ = @import("asn1_codec.zig");
+    _ = @import("asn1_schema_pilot_generated.zig");
 }
 
 pub const srsran_proto_zig_asn1_bit_writer_init = @import("asn1_codec.zig").srsran_proto_zig_asn1_bit_writer_init;
@@ -284,6 +285,8 @@ pub const srsran_proto_zig_asn1_pack_length_determinant = @import("asn1_codec.zi
 pub const srsran_proto_zig_asn1_unpack_length_determinant = @import("asn1_codec.zig").srsran_proto_zig_asn1_unpack_length_determinant;
 pub const srsran_proto_zig_asn1_schema_ngap_cause_pack = @import("asn1_codec.zig").srsran_proto_zig_asn1_schema_ngap_cause_pack;
 pub const srsran_proto_zig_asn1_schema_ngap_cause_unpack = @import("asn1_codec.zig").srsran_proto_zig_asn1_schema_ngap_cause_unpack;
+pub const srsran_proto_zig_asn1_schema_e1ap_cause_pack = @import("asn1_schema_pilot_generated.zig").srsran_proto_zig_asn1_schema_e1ap_cause_pack;
+pub const srsran_proto_zig_asn1_schema_e1ap_cause_unpack = @import("asn1_schema_pilot_generated.zig").srsran_proto_zig_asn1_schema_e1ap_cause_unpack;
 pub const srsran_proto_zig_s3g_initialize = @import("security_snow3g.zig").srsran_proto_zig_s3g_initialize;
 pub const srsran_proto_zig_s3g_generate_keystream = @import("security_snow3g.zig").srsran_proto_zig_s3g_generate_keystream;
 pub const srsran_proto_zig_s3g_f9 = @import("security_snow3g.zig").srsran_proto_zig_s3g_f9;

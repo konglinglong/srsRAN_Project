@@ -1306,3 +1306,31 @@ test "M17 P65 NGAP Cause schema codec pilot" {
     try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_ngap_cause_pack(&buf, buf.len, 5, 0, &len));
     try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_ngap_cause_pack(&buf, buf.len, 0, 57, &len));
 }
+
+test "M17 P69 generated E1AP Cause schema codec" {
+    const cases = [_]struct { choice: u32, value: u32 }{
+        .{ .choice = 0, .value = 0 },
+        .{ .choice = 0, .value = 24 },
+        .{ .choice = 0, .value = 25 },
+        .{ .choice = 0, .value = 39 },
+        .{ .choice = 1, .value = 0 },
+        .{ .choice = 1, .value = 2 },
+        .{ .choice = 2, .value = 6 },
+        .{ .choice = 3, .value = 4 },
+    };
+    for (cases) |c| {
+        var buf: [16]u8 = @splat(0);
+        var len: u32 = 0;
+        try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_e1ap_cause_pack(&buf, buf.len, c.choice, c.value, &len));
+        try std.testing.expect(len > 0 and len < buf.len);
+        var choice: u32 = 0;
+        var value: u32 = 0;
+        try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_e1ap_cause_unpack(&buf, len, &choice, &value));
+        try std.testing.expectEqual(c.choice, choice);
+        try std.testing.expectEqual(c.value, value);
+    }
+    var buf: [16]u8 = @splat(0);
+    var len: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_e1ap_cause_pack(&buf, buf.len, 4, 0, &len));
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_e1ap_cause_pack(&buf, buf.len, 0, 40, &len));
+}

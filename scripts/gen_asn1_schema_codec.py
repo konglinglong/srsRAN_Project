@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Generate Zig schema-level PER codecs from a compact JSON schema specification."""
+from __future__ import annotations
+import argparse
+import json
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DEFAULT_SPEC = ROOT / "zig" / "schema" / "asn1_schema_pilot.json"
+DEFAULT_OUTPUT = ROOT / "zig" / "proto" / "asn1_schema_pilot_generated.zig"
+
+
+def camel(name: str) -> str:
+    return "".join(p[:1].upper() + p[1:] for p in name.split("_") if p)
+
+
+def ceil_log2(v: int) -> int:
+    if v <= 1:
+        return 0
+    return (v - 1).bit_length()
+
+
+def validate_schema(schema: dict) -> None:
+    if not schema.get("name"):
+        raise SystemExit("schema entry missing name")
+    choice_nof_types = int(schema["choice_nof_types"])
+    branches = schema.get("branches", [])
+    if choice_nof_types <= len(branches):
+        raise SystemExit(f"{schema['name']}: choice_nof_types must exceed supported branch count")
+    for i, br in enumerate(branches):
+        nof_types = int(br["nof_types"])
+        nof_exts = int(br["nof_exts"])
+        if nof_types <= nof_exts or nof_exts < 0:
+            raise SystemExit(f"{schema['name']} branch {i}: invalid nof_types/nof_exts")
+
+
+def emit_schema(schema: dict) -> list[str]:
+    validate_schema(schema)
+    name = schema["name"]
+    tname = camel(name)
+    fname = tname[:1].lower() + tname[1:]
+    prefix = f"srsran_proto_zig_asn1_schema_{name}"
+    choice_bits = ceil_log2(int(schema["choice_nof_types"]))
+    branches = schema["branches"]
+    lines: list[str] = []
+    lines += [
+        f"const {tname}Branch = struct {{",
+        "    nof_types: u32,",
+        "    nof_exts: u32,",
+        "};",
+        "",
+        f"fn {fname}Branch(choice: u32) ?{tname}Branch {{",
+        "    return switch (choice) {",
+    ]
+    for idx, br in enumerate(branches):
+        lines.append(
+            f"        {idx} => .{{ .nof_types = {int(br['nof_types'])}, .nof_exts = {int(br['nof_exts'])} }},"
+        )
+    lines += [
+        "        else => null,",
+        "    };",
+        "}",
+        "",
+        f"fn pack{tname}Enum(state: ?*anyopaque, value: u32, spec: {tname}Branch) c_int {{",
+        "    const nof_noext = spec.nof_types - spec.nof_exts;",
+        "    if (value >= spec.nof_types) return -1;",
+        "    if (value < nof_noext) {",
+        "        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(state, 0, 1) != 0) return -1;",
+        "        return asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(state, value, ceilLog2(nof_noext));",
+        "    }",
+        "    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(state, 1, 1) != 0) return -1;",
+        "    return asn1_codec.srsran_proto_zig_asn1_pack_norm_small_non_neg_whole_number(state, value - nof_noext);",
+        "}",
+        "",
+        f"fn unpack{tname}Enum(state: ?*anyopaque, spec: {tname}Branch, out: *u32) c_int {{",
+        "    const nof_noext = spec.nof_types - spec.nof_exts;",
+        "    var ext: u64 = 0;",
+        "    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(state, &ext, 1) != 0) return -1;",
+        "    var value: u64 = 0;",
+        "    if (ext == 0) {",
+        "        if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(state, &value, ceilLog2(nof_noext)) != 0) return -1;",
+        "        if (value >= nof_noext) return -1;",
+        "    } else {",
+        "        if (asn1_codec.srsran_proto_zig_asn1_unpack_norm_small_non_neg_whole_number(state, &value) != 0) return -1;",
+        "        value += nof_noext;",
+        "        if (value >= spec.nof_types) return -1;",
+        "    }",
+        "    out.* = @intCast(value);",
+        "    return 0;",
+        "}",
+        "",
+        f"pub export fn {prefix}_pack(",
+        "    out_opt: ?[*]u8,",
+        "    cap: u32,",
+        "    choice: u32,",
+        "    value: u32,",
+        "    out_len_opt: ?*u32,",
+        ") callconv(.c) c_int {",
+        "    const out = out_opt orelse return -1;",
+        "    const out_len = out_len_opt orelse return -1;",
+        f"    const spec = {fname}Branch(choice) orelse return -1;",
+        "    if (value >= spec.nof_types) return -1;",
+        "    var state = BitWriter{ .data = out, .cap = cap, .len = 0, .offset = 0 };",
+        "    const st: *anyopaque = @ptrCast(&state);",
+        f"    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, choice, {choice_bits}) != 0) return -1;",
+        f"    if (pack{tname}Enum(st, value, spec) != 0) return -1;",
+        "    out_len.* = state.len;",
+        "    return 0;",
+        "}",
+        "",
+        f"pub export fn {prefix}_unpack(",
+        "    in_opt: ?[*]const u8,",
+        "    len: u32,",
+        "    choice_opt: ?*u32,",
+        "    value_opt: ?*u32,",
+        ") callconv(.c) c_int {",
+        "    const in = in_opt orelse return -1;",
+        "    const out_choice = choice_opt orelse return -1;",
+        "    const out_value = value_opt orelse return -1;",
+        "    var state = BitReader{ .data = in, .len = len, .pos = 0, .offset = 0 };",
+        "    const st: *anyopaque = @ptrCast(&state);",
+        "    var choice: u64 = 0;",
+        f"    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &choice, {choice_bits}) != 0) return -1;",
+        f"    if (choice >= {len(branches)}) return -1;",
+        f"    const spec = {fname}Branch(@intCast(choice)) orelse return -1;",
+        "    var value: u32 = 0;",
+        f"    if (unpack{tname}Enum(st, spec, &value) != 0) return -1;",
+        "    out_choice.* = @intCast(choice);",
+        "    out_value.* = value;",
+        "    return 0;",
+        "}",
+        "",
+    ]
+    return lines
+
+
+def generate(spec: dict) -> str:
+    lines = [
+        "// Copyright 2021-2026 Software Radio Systems Limited",
+        "// SPDX-License-Identifier: AGPL-3.0-or-later",
+        "//",
+        "// GENERATED by scripts/gen_asn1_schema_codec.py from zig/schema/asn1_schema_pilot.json.",
+        "// Do not edit by hand; regenerate and commit both the generator inputs and output.",
+        "",
+        'const asn1_codec = @import("asn1_codec.zig");',
+        "",
+        "const BitWriter = extern struct {",
+        "    data: ?[*]u8,",
+        "    cap: u32,",
+        "    len: u32,",
+        "    offset: u8,",
+        "};",
+        "",
+        "const BitReader = extern struct {",
+        "    data: ?[*]const u8,",
+        "    len: u32,",
+        "    pos: u32,",
+        "    offset: u8,",
+        "};",
+        "",
+        "fn ceilLog2(v: u32) u32 {",
+        "    if (v <= 1) return 0;",
+        "    var x = v - 1;",
+        "    var bits: u32 = 0;",
+        "    while (x > 0) : (x >>= 1) bits += 1;",
+        "    return bits;",
+        "}",
+        "",
+    ]
+    for schema in spec.get("schemas", []):
+        lines.extend(emit_schema(schema))
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--spec", type=pathlib.Path, default=DEFAULT_SPEC)
+    ap.add_argument("--output", type=pathlib.Path, default=DEFAULT_OUTPUT)
+    ap.add_argument("--check", action="store_true")
+    args = ap.parse_args()
+    content = generate(json.loads(args.spec.read_text()))
+    if args.check:
+        if args.output.exists() and args.output.read_text() == content:
+            print(f"schema codec generated file up to date: {args.output}")
+            return 0
+        print(f"schema codec generated file drift: {args.output}", file=sys.stderr)
+        return 1
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(content)
+    print(f"wrote {args.output}: {len(json.loads(args.spec.read_text()).get('schemas', []))} schema(s)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

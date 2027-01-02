@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "schemas": [
+    {
+      "name": "e1ap_cause",
+      "choice_nof_types": 5,
+      "branches": [
+        {"zig_name": "radio_network", "nof_types": 40, "nof_exts": 15},
+        {"zig_name": "transport", "nof_types": 3, "nof_exts": 1},
+        {"zig_name": "protocol", "nof_types": 7, "nof_exts": 0},
+        {"zig_name": "misc", "nof_types": 5, "nof_exts": 0}
+      ]
+    }
+  ]
+}

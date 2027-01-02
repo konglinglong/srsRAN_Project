@@ -82,8 +82,10 @@ def base_checks():
         and (ROOT / "tests/unittests/ngap/ngap_schema_codec_pilot_test.cpp").exists(),
         "p64_manifest_generation_audit_completed": json.loads(P64.read_text()).get("status") == "completed",
         "p8d_abi_exports_and_headers_in_sync": p8d.get("status") == "completed"
-        and p8d.get("totals", {}).get("zig_pub_export_functions") == 1164
-        and p8d.get("totals", {}).get("header_declared_functions") == 1163,
+        and p8d.get("totals", {}).get("zig_pub_export_functions", 0) >= 1164
+        and p8d.get("totals", {}).get("header_declared_functions", 0) >= 1163
+        and p8d.get("totals", {}).get("missing_in_zig") == 0
+        and p8d.get("totals", {}).get("missing_in_header") == 0,
         "whitelisted_48_lib_asn1_files_unchanged": whitelist_unchanged(json.loads(P8A.read_text())),
     }
 
