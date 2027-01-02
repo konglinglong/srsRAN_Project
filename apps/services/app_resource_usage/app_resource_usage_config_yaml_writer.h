@@ -23,6 +23,7 @@
 #pragma once
 
 #include <yaml-cpp/yaml.h>
+#include "apps/helpers/metrics/metrics_config_yaml_writer.h"
 #include "app_resource_usage_config.h"
 
 namespace srsran {
