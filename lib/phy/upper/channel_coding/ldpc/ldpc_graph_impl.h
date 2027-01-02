@@ -39,21 +39,21 @@ constexpr uint8_t VOID_LIFTSIZE = 255;
 constexpr uint16_t NO_EDGE = 0xffff;
 
 /// Number of parity-check nodes in base graph BG1.
-constexpr unsigned ldpc::BG1_M = 46;
+constexpr unsigned BG1_M = 46;
 /// Number of variable nodes in base graph BG1, before shortening.
-constexpr unsigned ldpc::BG1_N_FULL = 68;
+constexpr unsigned BG1_N_FULL = 68;
 /// Number of variable nodes in base graph BG1, after shortening.
-constexpr unsigned ldpc::BG1_N_SHORT = 66;
+constexpr unsigned BG1_N_SHORT = 66;
 /// Number of parity-check nodes in base graph BG2.
-constexpr unsigned ldpc::BG2_M = 42;
+constexpr unsigned BG2_M = 42;
 /// Number of variable nodes in base graph BG2, before shortening.
-constexpr unsigned ldpc::BG2_N_FULL = 52;
+constexpr unsigned BG2_N_FULL = 52;
 /// Number of variable nodes in base graph BG2, after shortening.
-constexpr unsigned ldpc::BG2_N_SHORT = 50;
+constexpr unsigned BG2_N_SHORT = 50;
 /// Maximum number of variable nodes in a base graph.
-constexpr unsigned MAX_BG_N_FULL = std::max(ldpc::BG1_N_FULL, ldpc::BG2_N_FULL);
+constexpr unsigned MAX_BG_N_FULL = std::max(BG1_N_FULL, BG2_N_FULL);
 /// Maximum number of parity check nodes in a base graph.
-constexpr unsigned MAX_BG_M = std::max(ldpc::BG1_M, ldpc::BG2_M);
+constexpr unsigned MAX_BG_M = std::max(BG1_M, BG2_M);
 /// Maximum lifting size.
 constexpr unsigned MAX_LIFTING_SIZE = 384;
 
