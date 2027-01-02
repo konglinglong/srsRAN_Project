@@ -34,6 +34,12 @@ struct pusch_processor_phy_capabilities {
 };
 
 /// Gets the physical layer PUSCH processor capabilities.
-pusch_processor_phy_capabilities get_pusch_processor_phy_capabilities();
+inline pusch_processor_phy_capabilities get_pusch_processor_phy_capabilities()
+{
+#ifndef PUSCH_PROCESSOR_MAX_NOF_LAYERS
+#define PUSCH_PROCESSOR_MAX_NOF_LAYERS 1
+#endif
+  return {.max_nof_layers = PUSCH_PROCESSOR_MAX_NOF_LAYERS};
+}
 
 } // namespace srsran

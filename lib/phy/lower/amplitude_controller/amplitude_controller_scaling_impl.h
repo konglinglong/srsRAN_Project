@@ -27,6 +27,7 @@
 
 #include "srsran/phy/lower/amplitude_controller/amplitude_controller.h"
 #include "srsran/support/math/math_utils.h"
+#include "srsran/srsvec/sc_prod.h"
 
 namespace srsran {
 
@@ -45,7 +46,12 @@ public:
   }
 
   // See interface for documentation.
-  amplitude_controller_metrics process(span<cf_t> output, span<const cf_t> input) override;
+  amplitude_controller_metrics process(span<cf_t> output, span<const cf_t> input) override
+  {
+    srsran_srsvec_assert_size(output, input);
+    srsvec::sc_prod(output, input, amplitude_gain);
+    return {0.0F, 0.0F, 0.0F, 0.0F, 0UL, 0UL, 0.0, false};
+  }
 };
 
 } // namespace srsran.

@@ -17,7 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_library(srsran_pusch_processor STATIC
         factories.cpp
         pusch_codeblock_decoder.cpp
@@ -26,13 +25,10 @@ add_library(srsran_pusch_processor STATIC
         pusch_decoder_impl.cpp
         pusch_demodulator_impl.cpp
         pusch_processor_impl.cpp
-        pusch_processor_phy_capabilities.cpp
         pusch_processor_validator_impl.cpp
         ulsch_demultiplex_impl.cpp)
 set(SRSRAN_PUSCH_LIBS srsran_upper_phy_support srsran_ran)
-
 target_link_libraries(srsran_pusch_processor ${SRSRAN_PUSCH_LIBS})
-
 if (ENABLE_ZIG_PHY)
     target_compile_definitions(srsran_pusch_processor PRIVATE SRSRAN_USE_ZIG_PHY)
     target_link_libraries(srsran_pusch_processor srsran_phy_zig)
