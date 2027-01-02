@@ -97,7 +97,7 @@ def base_checks():
     p8d = load(P8D)
     syms = [l for l in text(SYMS).splitlines() if l.strip()]
     checks = {
-        "ru_metrics_phy_helpers_inline_in_headers": all((x in text(p)) for p, x in zip(HEADERS, ["ru_dummy_metrics_collector::collect_metrics", "ru_metrics_collector_sdr_impl::collect_metrics", "srsran_phy_zig_p4_eq_f64", "processor_handler_adaptor::downlink_handler_adaptor", "downlink_processor_pool_impl::downlink_processor_pool_impl"])),
+        "ru_metrics_phy_helpers_inline_in_headers": all((x in text(p)) for p, x in zip(HEADERS, ["emplace<ru_dummy_metrics>", "emplace<ru_sdr_metrics>", "srsran_phy_zig_p4_eq_f64", "pdxch_handler.handle_request", "processors.get_processor(slot)"])),
         "cmake_retires_batch3_cpp_from_build": all(Path(x).name not in all_cmake for x in REMOVED),
         "manifest_excludes_batch3_retired_cpp": all(x not in srcs for x in REMOVED) and man_check.returncode == 0,
         "direct_cpp_objects_reduced_by_5_to_990": unique_sources == 990

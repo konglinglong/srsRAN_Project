@@ -8,7 +8,7 @@
     "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
     "p87q_gate_evidence_complete": true,
     "p8d_abi_and_wrap_unchanged": true,
-    "ru_metrics_phy_helpers_inline_in_headers": false,
+    "ru_metrics_phy_helpers_inline_in_headers": true,
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
@@ -90,5 +90,5 @@
   "phase": "P87Q",
   "schema_version": 1,
   "scope": "M17 P87Q direct C++ object cutover batch 3: metrics producer header-inline retirement",
-  "status": "incomplete"
+  "status": "completed"
 }
