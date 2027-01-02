@@ -20,6 +20,7 @@ P83 = ROOT / "docs/migration/M17_P83_PROTOCOL_IE_CONTAINER_AUDIT.json"
 P84 = ROOT / "docs/migration/M17_P84_DIRECT_CPP_CUTOVER_PILOT_AUDIT.json"
 P85 = ROOT / "docs/migration/M17_P85_DIRECT_CPP_CUTOVER_BATCH2_AUDIT.json"
 P86 = ROOT / "docs/migration/M17_P86_DIRECT_CPP_CUTOVER_BATCH3_AUDIT.json"
+P87 = ROOT / "docs/migration/M17_P87_DIRECT_CPP_CUTOVER_BATCH4_AUDIT.json"
 HEADERS = [
     ROOT / "lib/fapi/decorator_helpers/error_notifier_dispatcher.h",
     ROOT / "lib/fapi/decorator_helpers/slot_data_message_notifier_dispatcher.h",
@@ -85,10 +86,10 @@ def base_checks():
     return checks, {"combos": combos, "target_sources": total_sources, "unique_direct_cpp_objects": unique_sources, "archives": archives, "removed_cpp": REMOVED}
 
 def gate_evidence():
-    gp = Path("/tmp/opencode/p87bb/gate_summary.json")
+    gp = Path("/tmp/opencode/p87b/gate_summary.json")
     gate = json.loads(gp.read_text()) if gp.exists() else {}
     fb = ""
-    log = Path("/tmp/opencode/p87bb/oracle_fallback_ctest.log")
+    log = Path("/tmp/opencode/p87b/oracle_fallback_ctest.log")
     if log.exists():
         for line in log.read_text(errors="ignore").splitlines():
             if "tests passed" in line: fb = line.strip()
