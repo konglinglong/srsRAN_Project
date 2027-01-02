@@ -12,8 +12,8 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 167,
-    "combos": 67,
+    "archives": 166,
+    "combos": 66,
     "removed_cpp": [
       "apps/units/flexible_o_du/split_7_2/helpers/ru_ofh_factories.cpp",
       "apps/units/flexible_o_du/split_8/helpers/ru_sdr_factories.cpp",
@@ -22,8 +22,8 @@
       "lib/fapi/message_buffering/message_bufferer_slot_time_notifier_decorator.cpp",
       "lib/du/du_low/o_du_low_impl.cpp"
     ],
-    "target_sources": 784,
-    "unique_direct_cpp_objects": 778
+    "target_sources": 778,
+    "unique_direct_cpp_objects": 772
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -64,8 +64,8 @@
       "sha256": "9e3e754f520a5f3ba8b5b8b28e24c7ed89f212bb69240b92f846f79cb20d0d92"
     },
     "lib/fapi/message_buffering/CMakeLists.txt": {
-      "lines": 26,
-      "sha256": "e18eb2c18629081117b4db165f2cf4da7a27da344ddf9e6850f52439389851be"
+      "lines": 25,
+      "sha256": "fb9d929edcd50b2c0b3d370f7d443ea7f07135b33491d6c94ed29c790f592742"
     },
     "lib/fapi/message_buffering/message_bufferer_slot_time_notifier_decorator.h": {
       "lines": 106,
@@ -88,8 +88,8 @@
       "sha256": "692fb0ca9621ae981c4acc2e177655e63bd01188e9dc03f77535382c747d2de2"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1019,
-      "sha256": "332a03f55469ee4413888b03383a22ccc0330a8eb979b12f026e3b4d28abb85c"
+      "lines": 1011,
+      "sha256": "5e54d4efaf5d0276d3017a93f44c9935a78d008be11de73e2f195de11bb90140"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

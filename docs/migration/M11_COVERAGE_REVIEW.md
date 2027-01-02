@@ -774,3 +774,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.151 M17 P87AY Direct C++ Cutover 第五十四批：PHY PRACH Converter、O-CU Application Units、CU Configuration Procedure、DMRS PDCCH Processor 与 PDCCH Encoder 内联化（`bfe7dbf7`）
 
 - PHY PRACH converter + O-CU app units + CU configuration procedure + DMRS PDCCH processor + PDCCH encoder 6 C++ objects 退役，manifest 784 sources/167 archives/778 objects；9/9 audit；`M17_P87AY_DIRECT_CPP_CUTOVER_BATCH54_AUDIT.json` 9 checks。
+
+### 4.152 M17 P87AZ Direct C++ Cutover 第五十五批：FAPI Dispatcher、DU Metrics Aggregator、E1 Release、F1AP Converters/Log Helpers 与 Demodulation Mapper 内联化（`a99bf75e`）
+
+- FAPI dispatcher + DU metrics aggregator + E1 release + F1AP converters/log helpers + demod mapper 6 C++ objects 退役且 archive 减 1，manifest 778 sources/166 archives/772 objects/66 combos；9/9 audit；`M17_P87AZ_DIRECT_CPP_CUTOVER_BATCH55_AUDIT.json` 9 checks。

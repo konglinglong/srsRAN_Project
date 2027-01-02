@@ -12,15 +12,15 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 167,
-    "combos": 67,
+    "archives": 166,
+    "combos": 66,
     "removed_cpp": [
       "lib/fapi_adaptor/mac/mac_fapi_sector_fastpath_adaptor_impl.cpp",
       "lib/fapi_adaptor/phy/phy_fapi_sector_fastpath_adaptor_impl.cpp",
       "lib/fapi_adaptor/phy/phy_fapi_fastpath_adaptor_impl.cpp"
     ],
-    "target_sources": 784,
-    "unique_direct_cpp_objects": 778
+    "target_sources": 778,
+    "unique_direct_cpp_objects": 772
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -57,8 +57,8 @@
       "sha256": "ca17ba0bb2d5d3311a7ff810790fe212fd1d65cc157f2afe8bc07a602ee0c266"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1019,
-      "sha256": "332a03f55469ee4413888b03383a22ccc0330a8eb979b12f026e3b4d28abb85c"
+      "lines": 1011,
+      "sha256": "5e54d4efaf5d0276d3017a93f44c9935a78d008be11de73e2f195de11bb90140"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

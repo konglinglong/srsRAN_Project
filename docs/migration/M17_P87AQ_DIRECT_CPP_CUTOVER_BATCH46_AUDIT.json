@@ -12,8 +12,8 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 167,
-    "combos": 67,
+    "archives": 166,
+    "combos": 66,
     "removed_cpp": [
       "lib/cu_cp/o_cu_cp_impl.cpp",
       "lib/mac/mac_impl.cpp",
@@ -22,8 +22,8 @@
       "lib/du/du_high/du_manager/du_positioning_handler_factory.cpp",
       "lib/f1ap/du/f1ap_du_metrics_collector_impl.cpp"
     ],
-    "target_sources": 784,
-    "unique_direct_cpp_objects": 778
+    "target_sources": 778,
+    "unique_direct_cpp_objects": 772
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -48,16 +48,16 @@
       "sha256": "217f443e98e63cb069110fb5e4ce6ff56afbe4ad9110dffcbf6cbdc8b6f34556"
     },
     "lib/du/du_high/du_manager/CMakeLists.txt": {
-      "lines": 40,
-      "sha256": "ecc9fa3bb19e63a738c663d41596ab8a98879185940f463a8fe7b99806b3e0cd"
+      "lines": 39,
+      "sha256": "140838a3dc2da04d48c3f0b01057ea22e1def770e025682f9f61a45d4429b380"
     },
     "lib/du/du_high/du_manager/du_positioning_handler_factory.h": {
       "lines": 79,
       "sha256": "038eb6110a1e401aee31121cb00f842ea62407e6934ba11f4e201c0218eb0742"
     },
     "lib/f1ap/du/CMakeLists.txt": {
-      "lines": 35,
-      "sha256": "0734f5ae6a7c7743ccd94932e126f3a1a705f5013403c2e9e41d55d1854664a4"
+      "lines": 34,
+      "sha256": "f26a2c10d7f23f7084f5cf1a1afa8257d4c4f224275cd9a4a01aff55f0600643"
     },
     "lib/f1ap/du/f1ap_du_metrics_collector_impl.h": {
       "lines": 106,
@@ -88,8 +88,8 @@
       "sha256": "c7783433334a6cbbc064ebceaec6264a83819171cbf2e1eb9206b80582fa217a"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1019,
-      "sha256": "332a03f55469ee4413888b03383a22ccc0330a8eb979b12f026e3b4d28abb85c"
+      "lines": 1011,
+      "sha256": "5e54d4efaf5d0276d3017a93f44c9935a78d008be11de73e2f195de11bb90140"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

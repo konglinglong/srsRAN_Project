@@ -12,16 +12,16 @@
     "yaml_writers_inline_in_headers": true
   },
   "cutover_metrics": {
-    "archives": 167,
-    "combos": 67,
+    "archives": 166,
+    "combos": 66,
     "removed_cpp": [
       "apps/helpers/logger/logger_appconfig_yaml_writer.cpp",
       "apps/units/flexible_o_du/o_du_high/fapi/fapi_config_yaml_writer.cpp",
       "apps/helpers/network/udp_config_yaml_writer.cpp",
       "apps/services/app_resource_usage/app_resource_usage_config_yaml_writer.cpp"
     ],
-    "target_sources": 784,
-    "unique_direct_cpp_objects": 778
+    "target_sources": 778,
+    "unique_direct_cpp_objects": 772
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -70,8 +70,8 @@
       "sha256": "30ed8fd865e932f307f0250a4599ce9db1d5b8e2fec7f5453c2ba41f987e0631"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1019,
-      "sha256": "332a03f55469ee4413888b03383a22ccc0330a8eb979b12f026e3b4d28abb85c"
+      "lines": 1011,
+      "sha256": "5e54d4efaf5d0276d3017a93f44c9935a78d008be11de73e2f195de11bb90140"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

@@ -12,8 +12,8 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 167,
-    "combos": 67,
+    "archives": 166,
+    "combos": 66,
     "removed_cpp": [
       "lib/fapi/validators/tx_precoding_and_beamforming_pdu.cpp",
       "lib/scheduler/slicing/ran_slice_instance.cpp",
@@ -22,8 +22,8 @@
       "lib/e2/e2sm/e2sm_rc/e2sm_rc_impl.cpp",
       "lib/fapi_adaptor/mac/p7/messages/prach.cpp"
     ],
-    "target_sources": 784,
-    "unique_direct_cpp_objects": 778
+    "target_sources": 778,
+    "unique_direct_cpp_objects": 772
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -88,8 +88,8 @@
       "sha256": "4c2d7eaac29cc106b878ffe1d55c8e7001b5d89adf5eafaf2a8d90da5336f6ec"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1019,
-      "sha256": "332a03f55469ee4413888b03383a22ccc0330a8eb979b12f026e3b4d28abb85c"
+      "lines": 1011,
+      "sha256": "5e54d4efaf5d0276d3017a93f44c9935a78d008be11de73e2f195de11bb90140"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

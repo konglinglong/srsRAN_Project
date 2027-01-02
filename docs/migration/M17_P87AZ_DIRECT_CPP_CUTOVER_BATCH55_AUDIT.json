@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_772_and_archives_166": true,
+    "fapi_dispatcher_du_metrics_e1_release_f1ap_converters_log_and_demod_mapper_inline_in_headers": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87az_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 166,
+    "combos": 66,
+    "removed_cpp": [
+      "lib/fapi/message_buffering/message_bufferer_slot_gateway_task_dispatcher.cpp",
+      "lib/du/du_high/du_manager/du_metrics_aggregator_impl.cpp",
+      "lib/e1ap/cu_cp/procedures/e1_release_procedure.cpp",
+      "lib/f1ap/du/f1ap_asn1_converters.cpp",
+      "lib/f1ap/log_helpers.cpp",
+      "lib/phy/upper/channel_modulation/demodulation_mapper_impl.cpp"
+    ],
+    "target_sources": 778,
+    "unique_direct_cpp_objects": 772
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "31863f0d3864e1ebcadf0a34b593cb0a51cd56aa4ac7dde8808e517bcced7fb6",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 57.7 Mbps; crc=OK 12929 / KO 0"
+  },
+  "files": {
+    "lib/du/du_high/du_manager/CMakeLists.txt": {
+      "lines": 39,
+      "sha256": "140838a3dc2da04d48c3f0b01057ea22e1def770e025682f9f61a45d4429b380"
+    },
+    "lib/du/du_high/du_manager/du_metrics_aggregator_impl.h": {
+      "lines": 133,
+      "sha256": "974d9bfdf5922f8fe62a828f8666cb783eefb1b79bdf17a5a14e753933faec9d"
+    },
+    "lib/e1ap/cu_cp/CMakeLists.txt": {
+      "lines": 32,
+      "sha256": "f5ffe0f0ace45bad651bafded23a0c338739d4e788a771a6373b50eb9d0bb83a"
+    },
+    "lib/e1ap/cu_cp/procedures/e1_release_procedure.h": {
+      "lines": 128,
+      "sha256": "2f6f0d6056cc75956ee6f0f68bfe37ddbb21d7599af1f1500de29947b124f0de"
+    },
+    "lib/f1ap/CMakeLists.txt": {
+      "lines": 28,
+      "sha256": "a2b9d1fa064867182f23706aa205e1fcf952d9e4c271af19c41be1e07f10da08"
+    },
+    "lib/f1ap/du/CMakeLists.txt": {
+      "lines": 34,
+      "sha256": "f26a2c10d7f23f7084f5cf1a1afa8257d4c4f224275cd9a4a01aff55f0600643"
+    },
+    "lib/f1ap/du/f1ap_asn1_converters.h": {
+      "lines": 121,
+      "sha256": "3015cdc9f3c4baa400135cbe8ebff7fd962c8e59c901081708bb294afd6cd8fb"
+    },
+    "lib/f1ap/log_helpers.h": {
+      "lines": 97,
+      "sha256": "d02944f1f37e484a472e40240b3042ebe0f3717caa25d596512ba3d18d431c04"
+    },
+    "lib/fapi/message_buffering/CMakeLists.txt": {
+      "lines": 25,
+      "sha256": "fb9d929edcd50b2c0b3d370f7d443ea7f07135b33491d6c94ed29c790f592742"
+    },
+    "lib/fapi/message_buffering/message_bufferer_slot_gateway_task_dispatcher.h": {
+      "lines": 138,
+      "sha256": "6339880e382b1334a68c6c8808dd882abca18bcb436b7a7af0c12e9a9fc2c8b5"
+    },
+    "lib/phy/upper/channel_modulation/CMakeLists.txt": {
+      "lines": 41,
+      "sha256": "42ca057861a014395d4e6c8bb07f3ad510b8f050cf80ddf303d8ecfcdb7adfb1"
+    },
+    "lib/phy/upper/channel_modulation/demodulation_mapper_impl.h": {
+      "lines": 135,
+      "sha256": "b2c3ee866933f394a54b66c20020db51e7172cb8bdacfdfa3639698690b75bf9"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1011,
+      "sha256": "5e54d4efaf5d0276d3017a93f44c9935a78d008be11de73e2f195de11bb90140"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AZ",
+  "schema_version": 1,
+  "scope": "M17 P87AZ direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

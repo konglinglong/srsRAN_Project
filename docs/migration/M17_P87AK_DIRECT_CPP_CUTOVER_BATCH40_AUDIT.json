@@ -12,8 +12,8 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 167,
-    "combos": 67,
+    "archives": 166,
+    "combos": 66,
     "removed_cpp": [
       "lib/e1ap/cu_cp/procedures/bearer_context_release_procedure.cpp",
       "lib/cu_up/routines/cu_up_e1_connection_loss_routine.cpp",
@@ -22,8 +22,8 @@
       "lib/f1ap/du/ue_context/f1ap_du_ue_config_update.cpp",
       "lib/f1ap/f1ap_common_messages.cpp"
     ],
-    "target_sources": 784,
-    "unique_direct_cpp_objects": 778
+    "target_sources": 778,
+    "unique_direct_cpp_objects": 772
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -60,8 +60,8 @@
       "sha256": "c0cfa36f1cc79fc1f19461a4a5bcc98920d5cc5fae2858032c43e427ba9bccf1"
     },
     "lib/e1ap/cu_cp/CMakeLists.txt": {
-      "lines": 33,
-      "sha256": "15ce0aeecdf51da23850ecbb96632ea8d75bc72b53f0a2064bd16f1e6590fed1"
+      "lines": 32,
+      "sha256": "f5ffe0f0ace45bad651bafded23a0c338739d4e788a771a6373b50eb9d0bb83a"
     },
     "lib/e1ap/cu_cp/procedures/bearer_context_release_procedure.h": {
       "lines": 95,
@@ -69,11 +69,11 @@
     },
     "lib/f1ap/CMakeLists.txt": {
       "lines": 28,
-      "sha256": "69e15c26df2b32b864c3cd392c75f983683b3214c462818bcbf2b1a6483c2889"
+      "sha256": "a2b9d1fa064867182f23706aa205e1fcf952d9e4c271af19c41be1e07f10da08"
     },
     "lib/f1ap/du/CMakeLists.txt": {
-      "lines": 35,
-      "sha256": "0734f5ae6a7c7743ccd94932e126f3a1a705f5013403c2e9e41d55d1854664a4"
+      "lines": 34,
+      "sha256": "f26a2c10d7f23f7084f5cf1a1afa8257d4c4f224275cd9a4a01aff55f0600643"
     },
     "lib/f1ap/du/ue_context/f1ap_du_ue_config_update.h": {
       "lines": 89,
@@ -84,8 +84,8 @@
       "sha256": "025b976f7e011103dd315f90c993f38f926160858fd8afd9c34517a6d23a947b"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1019,
-      "sha256": "332a03f55469ee4413888b03383a22ccc0330a8eb979b12f026e3b4d28abb85c"
+      "lines": 1011,
+      "sha256": "5e54d4efaf5d0276d3017a93f44c9935a78d008be11de73e2f195de11bb90140"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
