@@ -44,8 +44,8 @@
       "sha256": "4ae50e414c0ad7b779fbd2ab4eea9c537746964155c5c381844deb60d3e12a35"
     },
     "lib/e2/CMakeLists.txt": {
-      "lines": 64,
-      "sha256": "ba3c6b3f25897e98ea5c5be9f2a76dadf27812cc19b8864ff48de8d1ea3a00e4"
+      "lines": 58,
+      "sha256": "1e32fb1bfa08bf2b9c042a9c5c73eaff51eef20e09ac4f8d97b978347d6f3497"
     },
     "lib/e2/e2sm/e2sm_kpm/e2sm_kpm_asn1_packer.cpp": {
       "lines": 207,

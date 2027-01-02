@@ -1,0 +1,86 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_5_to_995_and_archive_188": true,
+    "e2_connectors_metrics_consumers_and_ru_handler_inline_in_headers": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87p_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 188,
+    "combos": 65,
+    "removed_cpp": [
+      "apps/units/o_cu_cp/cu_cp/metrics/consumers/ngap_metrics_consumers.cpp",
+      "apps/units/o_cu_cp/cu_cp/metrics/consumers/rrc_metrics_consumers.cpp",
+      "lib/e2/common/e2_cu_metrics_connector.cpp",
+      "lib/e2/common/e2_du_metrics_connector.cpp",
+      "lib/ru/sdr/ru_lower_phy_uplink_request_handler_impl.cpp"
+    ],
+    "target_sources": 1002,
+    "unique_direct_cpp_objects": 995
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "9dc1561b70566184c7a7844a753a2047feb844c314136724b870c05b4628851c",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 54.4 Mbps; crc=OK 12451 / KO 0"
+  },
+  "files": {
+    "apps/units/o_cu_cp/cu_cp/metrics/consumers/CMakeLists.txt": {
+      "lines": 21,
+      "sha256": "ab1a0224850c4eaf7dbd6ac70ed1990e6231c75408347897110c34f8ddae170e"
+    },
+    "apps/units/o_cu_cp/cu_cp/metrics/consumers/ngap_metrics_consumers.h": {
+      "lines": 65,
+      "sha256": "9cc0e2bd0800a8a9ff142192b5c7cd6e794b4d1f7c5b5b02f2e4367eb1764c0a"
+    },
+    "apps/units/o_cu_cp/cu_cp/metrics/consumers/rrc_metrics_consumers.h": {
+      "lines": 64,
+      "sha256": "eb38d068f6da79be8c8fab7ad7b60fe19685484ac4c9e706a3d26c6288e6b7f1"
+    },
+    "include/srsran/e2/e2_cu_metrics_connector.h": {
+      "lines": 64,
+      "sha256": "f0a4960430c54d465976f4b5d84e33846dda41357e2de1c7e20416202f2dd77b"
+    },
+    "include/srsran/e2/e2_du_metrics_connector.h": {
+      "lines": 70,
+      "sha256": "b023edf13512f39434e433c81ce29fa3fbfe6dfa1f12fbb476848da1a704e0c8"
+    },
+    "lib/e2/CMakeLists.txt": {
+      "lines": 58,
+      "sha256": "1e32fb1bfa08bf2b9c042a9c5c73eaff51eef20e09ac4f8d97b978347d6f3497"
+    },
+    "lib/ru/sdr/CMakeLists.txt": {
+      "lines": 33,
+      "sha256": "329a12f05b09ea53b84989e2cbfb8e9ea316b2fa3cf8f27cf70eebb26d7f9492"
+    },
+    "lib/ru/sdr/ru_lower_phy_uplink_request_handler_impl.h": {
+      "lines": 65,
+      "sha256": "9653471f3388c843e3f7d234524ed44d32f213762c9166d91173f97f5bf1e8d8"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1256,
+      "sha256": "5fbcc0b211dfe516e03c66e3b9ebda5b26fe8f5b9b7fa77c881c20eb9655252b"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87P",
+  "schema_version": 1,
+  "scope": "M17 P87P direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

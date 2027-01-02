@@ -12,15 +12,15 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 189,
+    "archives": 188,
     "combos": 65,
     "removed_cpp": [
       "lib/ofh/serdes/ofh_cplane_message_builder_static_compression_impl.cpp",
       "lib/ru/ofh/ru_ofh_downlink_plane_handler_proxy.cpp",
       "lib/ofh/receiver/ofh_receiver_controller.cpp"
     ],
-    "target_sources": 1007,
-    "unique_direct_cpp_objects": 1000
+    "target_sources": 1002,
+    "unique_direct_cpp_objects": 995
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -61,8 +61,8 @@
       "sha256": "1ef872f567d043ae108ee8e2086e9c31edba4fd17a771efd41066f7af1021e00"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1262,
-      "sha256": "1323bf5ffb3e76e17ab4e2e1c94bf51cbb135ccdfc28fa10ae976523c379c451"
+      "lines": 1256,
+      "sha256": "5fbcc0b211dfe516e03c66e3b9ebda5b26fe8f5b9b7fa77c881c20eb9655252b"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

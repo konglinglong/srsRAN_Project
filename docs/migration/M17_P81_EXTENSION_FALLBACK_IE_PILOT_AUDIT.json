@@ -59,8 +59,8 @@
       "sha256": "1213e6bd72bfb081f6fef9e3aea50ea21c3685776f37a07b3f1704797ea3c153"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1262,
-      "sha256": "1323bf5ffb3e76e17ab4e2e1c94bf51cbb135ccdfc28fa10ae976523c379c451"
+      "lines": 1256,
+      "sha256": "5fbcc0b211dfe516e03c66e3b9ebda5b26fe8f5b9b7fa77c881c20eb9655252b"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
@@ -88,7 +88,7 @@
     }
   },
   "historical_verify": {},
-  "manifest_line": "# generated direct-build manifest: 65 combos, 1007 target-sources, 189 archives (P64 auto bridge=1, scoped-sources=30)",
+  "manifest_line": "# generated direct-build manifest: 65 combos, 1002 target-sources, 188 archives (P64 auto bridge=1, scoped-sources=30)",
   "new_exports": [
     "srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_pack",
     "srsran_proto_zig_asn1_schema_f1ap_successful_ho_report_info_item_unpack"

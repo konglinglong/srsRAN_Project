@@ -2449,3 +2449,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 8a436cab1b5be7885ba951d9a7d27b82d273b6642eba3410efa2004263227ff1
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 52.8 Mbps; crc=OK 12241 crc=KO 0
+
+189. Slice a91c5b8 (M17 P87P Direct C++ Cutover 第十九批：E2 Metrics Connector、CU-CP Metrics Consumer 与 RU Uplink Handler 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch19_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 9dc1561b70566184c7a7844a753a2047feb844c314136724b870c05b4628851c
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 54.4 Mbps; crc=OK 12451 crc=KO 0
