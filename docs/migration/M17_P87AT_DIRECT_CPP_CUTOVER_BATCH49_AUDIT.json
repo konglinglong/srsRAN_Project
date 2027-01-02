@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_6_to_808": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "ngap_metrics_dft_precoder_ofh_packing_pdsch_metrics_dmrs_and_bearer_manager_inline_in_headers": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87at_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 168,
+    "combos": 67,
+    "removed_cpp": [
+      "lib/ngap/metrics/ngap_metrics_aggregator.cpp",
+      "lib/phy/generic_functions/transform_precoding/transform_precoder_dft_impl.cpp",
+      "lib/ofh/compression/packing_utils_generic.cpp",
+      "lib/phy/upper/metrics/upper_phy_pdsch_metrics_collector.cpp",
+      "lib/scheduler/support/pdsch/pdsch_dmrs_symbol_mask.cpp",
+      "lib/du/du_high/du_manager/du_ue/du_ue_bearer_manager.cpp"
+    ],
+    "target_sources": 814,
+    "unique_direct_cpp_objects": 808
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "9f25e4cee56bf80a7d6ddbbd59cfb8ad0afd586129770252e1386f277916d6db",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 50.8 Mbps; crc=OK 11954 / KO 0"
+  },
+  "files": {
+    "lib/du/du_high/du_manager/du_ue/CMakeLists.txt": {
+      "lines": 27,
+      "sha256": "5b7b0b38c45588a7a136e61b34c118b38680ff2a68a67fa590d72a28ef56cb6d"
+    },
+    "lib/du/du_high/du_manager/du_ue/du_ue_bearer_manager.h": {
+      "lines": 109,
+      "sha256": "38be9891b548f31ae8a7990126203442ab3c48d31939ecfde42797dc54780310"
+    },
+    "lib/ngap/CMakeLists.txt": {
+      "lines": 45,
+      "sha256": "6d8b9d84df2255fa9155ca6bb59d2c5b72cf779a692ee8e6a187ac6d1d780e58"
+    },
+    "lib/ngap/metrics/ngap_metrics_aggregator.h": {
+      "lines": 99,
+      "sha256": "e7bf9af06ad31843ac9d8bab2b6dfabb74ccded0e832006b7751ec9fa4074477"
+    },
+    "lib/ofh/compression/CMakeLists.txt": {
+      "lines": 47,
+      "sha256": "6f1d4fa194ea412a16833557b6ff35ebfdac90896a8644827ff6da2ce68a78e4"
+    },
+    "lib/ofh/compression/packing_utils_generic.h": {
+      "lines": 104,
+      "sha256": "6c54330fb54414ec0951697aebf7d50fb4010eff8dfabd4c948470b7aa2094ae"
+    },
+    "lib/phy/generic_functions/transform_precoding/CMakeLists.txt": {
+      "lines": 23,
+      "sha256": "662870d66e8978824b2a9e4951fee6e73808e188d7299371f2a740370adee7c2"
+    },
+    "lib/phy/generic_functions/transform_precoding/transform_precoder_dft_impl.h": {
+      "lines": 136,
+      "sha256": "7d0e0b5c681e0485d2412656711a1f69b0a7eea1030ac3cebef4008a42216f1f"
+    },
+    "lib/phy/upper/metrics/CMakeLists.txt": {
+      "lines": 25,
+      "sha256": "739ca763f7c1a5a88d2d563314db0534aee324a91b72c99803af6c5294ae508a"
+    },
+    "lib/phy/upper/metrics/upper_phy_pdsch_metrics_collector.h": {
+      "lines": 141,
+      "sha256": "103e3f4e49f2a59fd06bcb16cfbc584c294c979237808cfb8779cda5cf555119"
+    },
+    "lib/scheduler/support/CMakeLists.txt": {
+      "lines": 38,
+      "sha256": "7ae026bace89f235f5c2389b34deeb261c5182ca6c3a82b47f27d5ffbf335f9b"
+    },
+    "lib/scheduler/support/pdsch/pdsch_dmrs_symbol_mask.h": {
+      "lines": 134,
+      "sha256": "3c2830cdc98cee73b28c164509da48790c9b0a3f152b3f3f37084242ed03df29"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1050,
+      "sha256": "01781104a42f68c11b4cceacd26266018cb0874739c4ed2902e9e0379a0aa388"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87AT",
+  "schema_version": 1,
+  "scope": "M17 P87AT direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

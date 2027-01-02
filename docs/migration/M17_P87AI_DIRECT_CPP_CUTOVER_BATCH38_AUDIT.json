@@ -22,8 +22,8 @@
       "lib/ngap/procedures/ngap_dl_nas_message_transfer_procedure.cpp",
       "lib/e2/procedures/e2_connection_update_procedure.cpp"
     ],
-    "target_sources": 820,
-    "unique_direct_cpp_objects": 814
+    "target_sources": 814,
+    "unique_direct_cpp_objects": 808
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -80,16 +80,16 @@
       "sha256": "50e5f27dd2af44ddcacd60eff22e0ffb7f31de5fbf0eba9acff64f4c81374380"
     },
     "lib/ngap/CMakeLists.txt": {
-      "lines": 46,
-      "sha256": "fca88759803b19b4291a8868bdf4defaceef332bbe62080b811a74f3ea4d3e1e"
+      "lines": 45,
+      "sha256": "6d8b9d84df2255fa9155ca6bb59d2c5b72cf779a692ee8e6a187ac6d1d780e58"
     },
     "lib/ngap/procedures/ngap_dl_nas_message_transfer_procedure.h": {
       "lines": 93,
       "sha256": "adb4ef9b5b178844bb9892eef3d2c2b8328ef4fc3a58d6635871396d0a03b100"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1056,
-      "sha256": "ebf8dd86585b2336db0403811cf3b1f64ade8dd5ebd55b034d8fbaba6ab2dcd8"
+      "lines": 1050,
+      "sha256": "01781104a42f68c11b4cceacd26266018cb0874739c4ed2902e9e0379a0aa388"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

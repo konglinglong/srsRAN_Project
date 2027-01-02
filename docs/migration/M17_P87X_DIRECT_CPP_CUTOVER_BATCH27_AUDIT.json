@@ -23,8 +23,8 @@
       "lib/ofh/serdes/ofh_uplane_message_builder_dynamic_compression_impl.cpp",
       "lib/support/synchronization/futex_util.cpp"
     ],
-    "target_sources": 820,
-    "unique_direct_cpp_objects": 814
+    "target_sources": 814,
+    "unique_direct_cpp_objects": 808
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -73,8 +73,8 @@
       "sha256": "6e3fc3a7d7051addfb5a8d635db9d7c3f5e6f2983491de1230ef4a5873eea0db"
     },
     "lib/ofh/compression/CMakeLists.txt": {
-      "lines": 48,
-      "sha256": "a1ffc45f3f07071048c76a0a22b840d735a2bdb1f991ca94b91876cb8648dd13"
+      "lines": 47,
+      "sha256": "6f1d4fa194ea412a16833557b6ff35ebfdac90896a8644827ff6da2ce68a78e4"
     },
     "lib/ofh/compression/iq_compressor_selector.h": {
       "lines": 69,
@@ -93,8 +93,8 @@
       "sha256": "190dcee942b72b934dba167f7079dd57f24407791bde0f82a489e23d2b732a3a"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1056,
-      "sha256": "ebf8dd86585b2336db0403811cf3b1f64ade8dd5ebd55b034d8fbaba6ab2dcd8"
+      "lines": 1050,
+      "sha256": "01781104a42f68c11b4cceacd26266018cb0874739c4ed2902e9e0379a0aa388"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

@@ -23,8 +23,8 @@
       "lib/srsvec/copy.cpp",
       "lib/srsvec/division.cpp"
     ],
-    "target_sources": 820,
-    "unique_direct_cpp_objects": 814
+    "target_sources": 814,
+    "unique_direct_cpp_objects": 808
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -97,8 +97,8 @@
       "sha256": "22b54e45c43ac554c3c998c170258dd24a194259f0d1d18407ead6a21411fdc1"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1056,
-      "sha256": "ebf8dd86585b2336db0403811cf3b1f64ade8dd5ebd55b034d8fbaba6ab2dcd8"
+      "lines": 1050,
+      "sha256": "01781104a42f68c11b4cceacd26266018cb0874739c4ed2902e9e0379a0aa388"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

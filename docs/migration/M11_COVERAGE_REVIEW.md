@@ -750,3 +750,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.145 M17 P87AS Direct C++ Cutover 第四十八批：RA Resource Manager、RRC Metrics、MAC Metrics Consumer、PDCP Metrics、O-DU Proxy 与 E2SM CCC 内联化（`14aff716`）
 
 - RA resource manager + RRC metrics + MAC metrics consumer + PDCP metrics + O-DU proxy + E2SM CCC 6 C++ objects 退役，manifest 820 sources/168 archives/814 objects；9/9 audit；`M17_P87AS_DIRECT_CPP_CUTOVER_BATCH48_AUDIT.json` 9 checks。
+
+### 4.146 M17 P87AT Direct C++ Cutover 第四十九批：NGAP Metrics、DFT Precoder、OFH Packing、PDSCH Metrics/DMRS 与 DU Bearer Manager 内联化（`3d06fde3`）
+
+- NGAP metrics + DFT precoder + OFH packing + PDSCH metrics/DMRS + DU bearer manager 6 C++ objects 退役，manifest 814 sources/168 archives/808 objects；9/9 audit；`M17_P87AT_DIRECT_CPP_CUTOVER_BATCH49_AUDIT.json` 9 checks。

@@ -23,8 +23,8 @@
       "lib/phy/upper/metrics/upper_phy_ldpc_metrics_collector.cpp",
       "lib/ru/sdr/lower_phy/lower_phy_sector_timing_handler.cpp"
     ],
-    "target_sources": 820,
-    "unique_direct_cpp_objects": 814
+    "target_sources": 814,
+    "unique_direct_cpp_objects": 808
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -53,8 +53,8 @@
       "sha256": "179ff2d8aba1b151f00e9be528a17093b5f6afc3a183b53cd3b203004f1a0820"
     },
     "lib/phy/upper/metrics/CMakeLists.txt": {
-      "lines": 26,
-      "sha256": "d9ef10c1980f21d3094b25f25f17c0610d78dabfcf0a515342b0453a3923bb26"
+      "lines": 25,
+      "sha256": "739ca763f7c1a5a88d2d563314db0534aee324a91b72c99803af6c5294ae508a"
     },
     "lib/phy/upper/metrics/upper_phy_ldpc_metrics_collector.h": {
       "lines": 93,
@@ -85,8 +85,8 @@
       "sha256": "7a84bf7a9087e4629a9d08d919a3b8d3bb86ab104e21a54b24ea51189c4de15c"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1056,
-      "sha256": "ebf8dd86585b2336db0403811cf3b1f64ade8dd5ebd55b034d8fbaba6ab2dcd8"
+      "lines": 1050,
+      "sha256": "01781104a42f68c11b4cceacd26266018cb0874739c4ed2902e9e0379a0aa388"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

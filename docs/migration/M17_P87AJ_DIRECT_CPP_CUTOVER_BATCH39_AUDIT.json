@@ -22,8 +22,8 @@
       "lib/f1ap/cu_cp/ue_context/ue_ul_bearer_manager.cpp",
       "lib/e1ap/common/e1ap_common_messages.cpp"
     ],
-    "target_sources": 820,
-    "unique_direct_cpp_objects": 814
+    "target_sources": 814,
+    "unique_direct_cpp_objects": 808
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -80,8 +80,8 @@
       "sha256": "9d127aadfbc21ffe9d8d031591a81d604dfc9539c0c45c126f4d912586b044c8"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1056,
-      "sha256": "ebf8dd86585b2336db0403811cf3b1f64ade8dd5ebd55b034d8fbaba6ab2dcd8"
+      "lines": 1050,
+      "sha256": "01781104a42f68c11b4cceacd26266018cb0874739c4ed2902e9e0379a0aa388"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,
