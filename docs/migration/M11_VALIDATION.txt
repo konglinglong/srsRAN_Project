@@ -2369,3 +2369,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 dbb9c2ea23e59c6dfec098ff56a99c140f58cfd70c5a32f7fe60ae712f2d90d1
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 55.5 Mbps; crc=OK 12621 crc=KO 0
+
+179. Slice 3a0fb59 (M17 P87F Direct C++ Cutover 第九批：GNB/Dynamic O-DU YAML Writer 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch9_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 d7a71e72465169122216edd0e0202fb792a77e0e96f4b80652c0ee40810fe227
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 52.4 Mbps; crc=OK 12151 crc=KO 0

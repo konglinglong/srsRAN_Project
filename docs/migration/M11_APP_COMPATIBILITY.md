@@ -282,3 +282,5 @@
 - P87D（`f2bf56b`）：e2/buffer/executor 6 YAML writer C++ 对象退役，manifest 1039 sources/189 archives/1032 objects；9/9 audit；`M17_P87D_DIRECT_CPP_CUTOVER_BATCH7_AUDIT.json` 9 checks。
 
 - P87E（`292085f`）：f1u YAML writer C++ 对象退役，manifest 1038 sources/189 archives/1031 objects；9/9 audit；`M17_P87E_DIRECT_CPP_CUTOVER_BATCH8_AUDIT.json` 9 checks。
+
+- P87F（`3a0fb59`）：gnb/dynamic yaml writer 2 C++ 对象退役，manifest 1036 sources/189 archives/1029 objects；9/9 audit；`M17_P87F_DIRECT_CPP_CUTOVER_BATCH9_AUDIT.json` 9 checks。
