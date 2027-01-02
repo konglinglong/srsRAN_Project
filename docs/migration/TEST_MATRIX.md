@@ -157,3 +157,4 @@
 - M17 P85 Direct C++ Cutover 第二批：Logger/PDCP/FAPI Dummy 头文件内联化（`ad68d01`），`M17_P85_DIRECT_CPP_CUTOVER_BATCH2_AUDIT.json` 10 checks、Zig 353/353、直接 gNB `78a052b2...`、ZeroMQ 51.5 Mbps/crc=OK 12017；证据 `results_zmq/m11_p85/`。
 - M17 P86 Direct C++ Cutover 第三批：Metrics Producer 头文件内联化（`a696df6`），`M17_P86_DIRECT_CPP_CUTOVER_BATCH3_AUDIT.json` 9 checks、Zig 353/353、直接 gNB `42129123...`、ZeroMQ 52.1 Mbps/crc=OK 12083；证据 `results_zmq/m11_p86/`。
 - M17 P87 Direct C++ Cutover 第四批：DU-low Metrics Collector 与 YAML Writer 内联化（`ef382e3`），`M17_P87_DIRECT_CPP_CUTOVER_BATCH4_AUDIT.json` 9 checks、Zig 353/353、直接 gNB `f5b757d1...`、ZeroMQ 53.7 Mbps/crc=OK 12320；证据 `results_zmq/m11_p87/`。
+- M17 P87B Direct C++ Cutover 第五批：FAPI Notifier Dispatcher 内联化（`0656a75`），`M17_P87B_DIRECT_CPP_CUTOVER_BATCH5_AUDIT.json` 9 checks、Zig 353/353、直接 gNB `112368eb...`、ZeroMQ 53.0 Mbps/crc=OK 12286；证据 `results_zmq/m11_p87b/`。

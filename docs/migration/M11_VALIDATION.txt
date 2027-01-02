@@ -2337,3 +2337,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 f5b757d1622084f0a4a20615490127221f546aa927675b674ba28dd41c4102d9
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 53.7 Mbps; crc=OK 12320 crc=KO 0
+
+175. Slice 0656a75 (M17 P87B Direct C++ Cutover 第五批：FAPI Notifier Dispatcher 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch5_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 112368eb37e6011393805613e547217ddf7660ddb59a74f8617be317ca05059f
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 53.0 Mbps; crc=OK 12286 crc=KO 0

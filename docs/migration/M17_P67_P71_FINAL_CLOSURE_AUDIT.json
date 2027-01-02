@@ -46,8 +46,8 @@
       "sha256": "a42a27e3ee2c39d009f9557b723313528e31db60c9be78c43f8166380b82e9dc"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1308,
-      "sha256": "5445dce98e6c81abb29a5e79189ee1a6ec1f62aaa15b97983fc56591dec3d138"
+      "lines": 1304,
+      "sha256": "f3d703281a4142743d8c21c600808dbee4967eba88a1767e89510cf56b606e51"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

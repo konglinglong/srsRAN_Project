@@ -13,7 +13,7 @@
     "whitelisted_48_lib_asn1_files_unchanged": true
   },
   "cutover_metrics": {
-    "archives": 190,
+    "archives": 189,
     "combos": 65,
     "removed_cpp": [
       "lib/pdcp/pdcp_pdu.cpp",
@@ -23,8 +23,8 @@
       "lib/fapi/decorator_helpers/slot_last_message_notifier_dummy.cpp",
       "lib/fapi/decorator_helpers/slot_time_notifier_dummy.cpp"
     ],
-    "target_sources": 1052,
-    "unique_direct_cpp_objects": 1045
+    "target_sources": 1049,
+    "unique_direct_cpp_objects": 1042
   },
   "evidence": {
     "aarch64_cross_rc": 0,
@@ -49,8 +49,8 @@
       "sha256": "97a131c62c52db6fb23bf02ba1c5d197ccda9e618766d5b484db99cdf43aed8f"
     },
     "lib/fapi/decorator_helpers/CMakeLists.txt": {
-      "lines": 27,
-      "sha256": "7a9ddda746958e1dafa17cccc98bc2c86ade6dd000b7797227a7dfbe610a27b4"
+      "lines": 21,
+      "sha256": "b98f958a646c68c7d51a276a67ca8224da4dd8e862739679d0b40a112c1717a8"
     },
     "lib/fapi/decorator_helpers/error_notifier_dummy.h": {
       "lines": 53,
@@ -73,8 +73,8 @@
       "sha256": "4d6d4efbe5461d8aedc87845af9e84b96a8b80e52d8c197d9f129912265d1c72"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1308,
-      "sha256": "5445dce98e6c81abb29a5e79189ee1a6ec1f62aaa15b97983fc56591dec3d138"
+      "lines": 1304,
+      "sha256": "f3d703281a4142743d8c21c600808dbee4967eba88a1767e89510cf56b606e51"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
       "lines": 92,

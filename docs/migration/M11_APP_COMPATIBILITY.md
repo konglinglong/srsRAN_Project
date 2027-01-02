@@ -274,3 +274,5 @@
 - P86（`a696df6`）：metrics producer 5 C++ 对象退役，manifest 1057 sources/190 archives/1050 objects；9/9 audit；`M17_P86_DIRECT_CPP_CUTOVER_BATCH3_AUDIT.json` 9 checks。
 
 - P87（`ef382e3`）：du-low metrics collector + yaml writer 5 C++ 对象退役，manifest 1052 sources/190 archives/1045 objects；9/9 audit；`M17_P87_DIRECT_CPP_CUTOVER_BATCH4_AUDIT.json` 9 checks。
+
+- P87B（`0656a75`）：FAPI notifier dispatcher 3 C++ objects 退役 + INTERFACE target，manifest 1049 sources/189 archives/1042 objects；9/9 audit；`M17_P87B_DIRECT_CPP_CUTOVER_BATCH5_AUDIT.json` 9 checks。

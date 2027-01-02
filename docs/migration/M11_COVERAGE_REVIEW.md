@@ -574,3 +574,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.101 M17 P87 Direct C++ Cutover 第四批：DU-low Metrics Collector 与 YAML Writer 内联化（`ef382e3`）
 
 - du-low metrics collector + yaml writer 5 C++ 对象退役，manifest 1052 sources/190 archives/1045 objects；9/9 audit；`M17_P87_DIRECT_CPP_CUTOVER_BATCH4_AUDIT.json` 9 checks。
+
+### 4.102 M17 P87B Direct C++ Cutover 第五批：FAPI Notifier Dispatcher 内联化（`0656a75`）
+
+- FAPI notifier dispatcher 3 C++ objects 退役 + INTERFACE target，manifest 1049 sources/189 archives/1042 objects；9/9 audit；`M17_P87B_DIRECT_CPP_CUTOVER_BATCH5_AUDIT.json` 9 checks。
