@@ -18,15 +18,9 @@
 # and at http://www.gnu.org/licenses/.
 #
 
-set(SOURCES
-        fapi_config_cli11_schema.cpp
-        fapi_config_translator.cpp
-)
-
-add_library(srsran_fapi_app_unit STATIC ${SOURCES})
-target_include_directories(srsran_fapi_app_unit PRIVATE ${CMAKE_SOURCE_DIR})
-
+add_library(srsran_fapi_app_unit INTERFACE)
+target_include_directories(srsran_fapi_app_unit INTERFACE ${CMAKE_SOURCE_DIR})
 if (ENABLE_ZIG_APPS)
-    target_compile_definitions(srsran_fapi_app_unit PRIVATE SRSRAN_USE_ZIG_APPS)
-    target_link_libraries(srsran_fapi_app_unit PRIVATE srsran_apps_zig)
+    target_compile_definitions(srsran_fapi_app_unit INTERFACE SRSRAN_USE_ZIG_APPS)
+    target_link_libraries(srsran_fapi_app_unit INTERFACE srsran_apps_zig)
 endif()

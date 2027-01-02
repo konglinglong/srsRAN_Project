@@ -23,15 +23,25 @@
 #pragma once
 
 #include "CLI/CLI11.hpp"
+#include "hal_appconfig.h"
+#include "srsran/support/cli11_utils.h"
 
 namespace srsran {
 
 struct hal_appconfig;
 
 /// Configures the given CLI11 application with the HAL application configuration schema.
-void configure_cli11_with_hal_appconfig_schema(CLI::App& app, hal_appconfig& config);
+inline void configure_cli11_with_hal_appconfig_schema(CLI::App& app, hal_appconfig& config)
+{
+  CLI::App* hal_subcmd = add_subcommand(app, "hal", "HAL configuration")->configurable();
+  add_option(*hal_subcmd, "--eal_args", config.eal_args, "EAL configuration parameters used to initialize DPDK");
+}
 
 /// Returns true if the HAL section is present in the given CLI11 application, otherwise false.
-bool is_hal_section_present(CLI::App& app);
+inline bool is_hal_section_present(CLI::App& app)
+{
+  auto subcmd = app.get_subcommand("hal");
+  return subcmd->count_all() != 0;
+}
 
 } // namespace srsran

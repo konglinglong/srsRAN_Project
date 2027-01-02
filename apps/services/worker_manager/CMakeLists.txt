@@ -17,18 +17,15 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         worker_manager.cpp
         worker_manager_cli11_schema.cpp
-        worker_manager_appconfig_validator.cpp)
-
+)
 add_library(srsran_cpu_affinities_helper STATIC cli11_cpu_affinities_parser_helper.cpp)
 if (ENABLE_ZIG_APPS)
     target_compile_definitions(srsran_cpu_affinities_helper PRIVATE SRSRAN_USE_ZIG_APPS)
     target_link_libraries(srsran_cpu_affinities_helper PRIVATE srsran_apps_zig)
 endif()
-
 add_library(srsran_worker_manager_app_service STATIC ${SOURCES})
 target_include_directories(srsran_worker_manager_app_service PRIVATE ${CMAKE_SOURCE_DIR})
 target_link_libraries(srsran_worker_manager_app_service
@@ -40,7 +37,6 @@ target_link_libraries(srsran_worker_manager_app_service
         srsran_ru_dummy   # TODO: Temp
         srsran_ru_sdr     # TODO: Temp
         srsran_ru_ofh)    # TODO: Temp
-
 if (ENABLE_ZIG_CONFIG)
     target_compile_definitions(srsran_worker_manager_app_service PRIVATE SRSRAN_USE_ZIG_CONFIG)
     target_link_libraries(srsran_worker_manager_app_service srsran_config_zig)

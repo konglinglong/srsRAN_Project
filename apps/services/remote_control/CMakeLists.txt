@@ -17,13 +17,9 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_definitions(-DUWS_NO_ZLIB)
-
 set(SOURCES
-        remote_control_appconfig_cli11_schema.cpp
         remote_server.cpp)
-
 add_library(srsran_remote_control_app_service STATIC ${SOURCES})
 target_include_directories(srsran_remote_control_app_service PRIVATE ${CMAKE_SOURCE_DIR})
 target_link_libraries(srsran_remote_control_app_service PRIVATE uSockets)

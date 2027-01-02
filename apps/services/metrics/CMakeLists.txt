@@ -17,8 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-set(SOURCES
-        metrics_config_cli11_schema.cpp
-)
-add_library(srsran_metrics_app_service STATIC ${SOURCES})
-target_include_directories(srsran_metrics_app_service PRIVATE ${CMAKE_SOURCE_DIR})
+
+add_library(srsran_metrics_app_service INTERFACE)
+target_include_directories(srsran_metrics_app_service INTERFACE ${CMAKE_SOURCE_DIR})

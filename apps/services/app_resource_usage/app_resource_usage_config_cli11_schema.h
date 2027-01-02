@@ -23,6 +23,9 @@
 #pragma once
 
 #include "CLI/CLI11.hpp"
+#include "app_resource_usage_config.h"
+#include "apps/helpers/metrics/metrics_config_cli11_schema.h"
+#include "srsran/support/cli11_utils.h"
 
 namespace srsran {
 namespace app_services {
@@ -30,7 +33,14 @@ namespace app_services {
 struct app_resource_usage_config;
 
 /// Configures the given CLI11 application with the application resource usage configuration schema.
-void configure_cli11_with_app_resource_usage_config_schema(CLI::App& app, app_resource_usage_config& config);
+inline void configure_cli11_with_app_resource_usage_config_schema(CLI::App& app, app_resource_usage_config& config)
+{
+  CLI::App* metrics_subcmd = add_subcommand(app, "metrics", "Metrics configuration")->configurable();
+  auto* layers_subcmd = add_subcommand(*metrics_subcmd, "layers", "Layer basis metrics configuration")->configurable();
+  add_option(*layers_subcmd, "--enable_app_usage", config.enable_app_usage, "Enable application usage metrics")
+      ->capture_default_str();
+  app_helpers::configure_cli11_with_metrics_appconfig_schema(app, config.metrics_consumers_cfg);
+}
 
 } // namespace app_services
 } // namespace srsran

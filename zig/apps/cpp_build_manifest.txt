@@ -1,4 +1,4 @@
-# generated direct-build manifest: 65 combos, 986 target-sources, 188 archives (P64 auto bridge=1, scoped-sources=30)
+# generated direct-build manifest: 65 combos, 976 target-sources, 184 archives (P64 auto bridge=1, scoped-sources=30)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -91,7 +91,6 @@ SRC apps/units/o_cu_cp/cu_cp/libsrsran_cu_cp_app_unit.a apps/units/o_cu_cp/cu_cp
 SRC apps/units/o_cu_cp/cu_cp/libsrsran_cu_cp_app_unit.a apps/units/o_cu_cp/cu_cp/cu_cp_unit_config_validator.cpp 8
 SRC apps/units/o_cu_cp/cu_cp/libsrsran_cu_cp_app_unit.a apps/units/o_cu_cp/cu_cp/cu_cp_unit_config_yaml_writer.cpp 8
 SRC apps/units/o_cu_cp/cu_cp/metrics/libsrsran_cu_cp_unit_metrics_helpers.a apps/units/o_cu_cp/cu_cp/metrics/cu_cp_metrics_consumers.cpp 7
-SRC apps/units/o_cu_cp/e2/libsrsran_o_cu_cp_e2_app_unit.a apps/units/o_cu_cp/e2/o_cu_cp_e2_config_cli11_schema.cpp 7
 SRC apps/units/o_cu_cp/e2/libsrsran_o_cu_cp_e2_app_unit.a apps/units/o_cu_cp/e2/o_cu_cp_e2_config_translators.cpp 7
 SRC apps/units/o_cu_up/libsrsran_o_cu_up_app_unit.a apps/units/o_cu_up/o_cu_up_application_unit_impl.cpp 7
 SRC apps/units/o_cu_up/libsrsran_o_cu_up_app_unit.a apps/units/o_cu_up/o_cu_up_builder.cpp 7
@@ -126,8 +125,6 @@ SRC apps/services/buffer_pool/libsrsran_buffer_pool_app_service.a apps/services/
 SRC apps/services/buffer_pool/libsrsran_buffer_pool_app_service.a apps/services/buffer_pool/metrics/buffer_pool_metrics_builder.cpp 7
 SRC apps/services/cmdline/libsrsran_cmdline_app_service.a apps/services/cmdline/cmdline_command_dispatcher.cpp 7
 SRC apps/services/cmdline/libsrsran_cmdline_app_service.a apps/services/cmdline/stdout_metrics_command.cpp 7
-SRC apps/services/metrics/libsrsran_metrics_app_service.a apps/services/metrics/metrics_config_cli11_schema.cpp 7
-SRC apps/services/remote_control/libsrsran_remote_control_app_service.a apps/services/remote_control/remote_control_appconfig_cli11_schema.cpp 10
 SRC apps/services/remote_control/libsrsran_remote_control_app_service.a apps/services/remote_control/remote_server.cpp 10
 SRC external/uWebSockets/uSockets/libuSockets.a external/uWebSockets/uSockets/eventing/epoll_kqueue.c 13
 SRC external/uWebSockets/uSockets/libuSockets.a external/uWebSockets/uSockets/bsd.c 13
@@ -136,11 +133,9 @@ SRC external/uWebSockets/uSockets/libuSockets.a external/uWebSockets/uSockets/lo
 SRC external/uWebSockets/uSockets/libuSockets.a external/uWebSockets/uSockets/socket.c 13
 SRC external/uWebSockets/uSockets/libuSockets.a external/uWebSockets/uSockets/udp.c 13
 SRC apps/services/app_resource_usage/libsrsran_resource_usage_app_service.a apps/services/app_resource_usage/app_resource_usage.cpp 7
-SRC apps/services/app_resource_usage/libsrsran_resource_usage_app_service.a apps/services/app_resource_usage/app_resource_usage_config_cli11_schema.cpp 7
 SRC apps/services/app_resource_usage/libsrsran_resource_usage_app_service.a apps/services/app_resource_usage/metrics/app_resource_usage_metrics_consumer.cpp 7
 SRC apps/services/worker_manager/libsrsran_worker_manager_app_service.a apps/services/worker_manager/worker_manager.cpp 1
 SRC apps/services/worker_manager/libsrsran_worker_manager_app_service.a apps/services/worker_manager/worker_manager_cli11_schema.cpp 1
-SRC apps/services/worker_manager/libsrsran_worker_manager_app_service.a apps/services/worker_manager/worker_manager_appconfig_validator.cpp 1
 SRC lib/ru/dummy/libsrsran_ru_dummy.a lib/ru/dummy/ru_dummy_factory.cpp 6
 SRC lib/ru/dummy/libsrsran_ru_dummy.a lib/ru/dummy/ru_dummy_impl.cpp 6
 SRC lib/ngap/libsrsran_ngap.a lib/ngap/ngap_asn1_packer.cpp 39
@@ -769,14 +764,11 @@ SRC apps/units/flexible_o_du/o_du_high/du_high/libsrsran_du_high_unit_helpers.a 
 SRC apps/units/flexible_o_du/o_du_high/du_high/libsrsran_du_high_unit_helpers.a apps/units/flexible_o_du/o_du_high/du_high/du_high_config_validator.cpp 5
 SRC apps/units/flexible_o_du/o_du_high/du_high/libsrsran_du_high_unit_helpers.a apps/units/flexible_o_du/o_du_high/du_high/du_high_config_yaml_writer.cpp 5
 SRC apps/units/flexible_o_du/o_du_high/du_high/libsrsran_du_high_unit_helpers.a apps/units/flexible_o_du/o_du_high/du_high/commands/du_high_remote_commands.cpp 5
-SRC apps/helpers/metrics/libsrsran_metrics_app_helpers.a apps/helpers/metrics/metrics_config_cli11_schema.cpp 7
 SRC apps/helpers/metrics/libsrsran_metrics_app_helpers.a apps/helpers/metrics/metrics_helpers.cpp 7
 SRC apps/helpers/f1u/libsrsran_f1u_app_helpers.a apps/helpers/f1u/f1u_cli11_schema.cpp 8
 SRC apps/helpers/f1u/libsrsran_f1u_app_helpers.a apps/helpers/f1u/f1u_appconfig_validator.cpp 8
-SRC apps/helpers/hal/libsrsran_hal_app_helpers.a apps/helpers/hal/hal_cli11_schema.cpp 7
 SRC apps/helpers/logger/libsrsran_logger_app_helpers.a apps/helpers/logger/logger_appconfig_cli11_schema.cpp 8
 SRC apps/helpers/network/libsrsran_network_app_helpers.a apps/helpers/network/udp_cli11_schema.cpp 7
-SRC apps/helpers/tracing/libsrsran_tracing_app_helpers.a apps/helpers/tracing/tracer_appconfig_cli11_schema.cpp 7
 SRC apps/services/worker_manager/libsrsran_cpu_affinities_helper.a apps/services/worker_manager/cli11_cpu_affinities_parser_helper.cpp 11
 SRC lib/du/libsrsran_du_config_validators.a lib/du/du_cell_config_validation.cpp 25
 SRC lib/du/libsrsran_du_config_validators.a lib/du/du_update_config_helpers.cpp 25
@@ -957,8 +949,6 @@ SRC lib/phy/upper/channel_processors/pusch/libsrsran_pusch_processor.a lib/phy/u
 SRC lib/phy/upper/channel_processors/pusch/libsrsran_pusch_processor.a lib/phy/upper/channel_processors/pusch/pusch_processor_validator_impl.cpp 6
 SRC lib/phy/upper/channel_processors/pusch/libsrsran_pusch_processor.a lib/phy/upper/channel_processors/pusch/ulsch_demultiplex_impl.cpp 6
 SRC lib/phy/upper/libsrsran_upper_phy_support.a lib/phy/upper/rx_buffer_pool_impl.cpp 11
-SRC apps/units/flexible_o_du/o_du_high/fapi/libsrsran_fapi_app_unit.a apps/units/flexible_o_du/o_du_high/fapi/fapi_config_cli11_schema.cpp 7
-SRC apps/units/flexible_o_du/o_du_high/fapi/libsrsran_fapi_app_unit.a apps/units/flexible_o_du/o_du_high/fapi/fapi_config_translator.cpp 7
 SRC apps/units/flexible_o_du/o_du_high/e2/libsrsran_o_du_high_app_unit_e2.a apps/units/flexible_o_du/o_du_high/e2/o_du_high_e2_config_cli11_schema.cpp 7
 SRC apps/units/flexible_o_du/o_du_high/e2/libsrsran_o_du_high_app_unit_e2.a apps/units/flexible_o_du/o_du_high/e2/o_du_high_e2_config_translators.cpp 7
 SRC apps/helpers/e2/libsrsran_e2_app_helpers.a apps/helpers/e2/e2_cli11_schema.cpp 7
@@ -1072,7 +1062,6 @@ ARCHIVE apps/units/flexible_o_du/split_helpers/libsrsran_flexible_o_du_helpers.a
 ARCHIVE apps/services/app_execution_metrics/libsrsran_exec_metrics_app_service.a
 ARCHIVE apps/services/buffer_pool/libsrsran_buffer_pool_app_service.a
 ARCHIVE apps/services/cmdline/libsrsran_cmdline_app_service.a
-ARCHIVE apps/services/metrics/libsrsran_metrics_app_service.a
 ARCHIVE apps/services/remote_control/libsrsran_remote_control_app_service.a
 ARCHIVE external/uWebSockets/uSockets/libuSockets.a
 ARCHIVE apps/services/app_resource_usage/libsrsran_resource_usage_app_service.a
@@ -1201,10 +1190,8 @@ ARCHIVE lib/fapi/validators/libsrsran_fapi_validators.a
 ARCHIVE apps/units/flexible_o_du/o_du_high/du_high/libsrsran_du_high_unit_helpers.a
 ARCHIVE apps/helpers/metrics/libsrsran_metrics_app_helpers.a
 ARCHIVE apps/helpers/f1u/libsrsran_f1u_app_helpers.a
-ARCHIVE apps/helpers/hal/libsrsran_hal_app_helpers.a
 ARCHIVE apps/helpers/logger/libsrsran_logger_app_helpers.a
 ARCHIVE apps/helpers/network/libsrsran_network_app_helpers.a
-ARCHIVE apps/helpers/tracing/libsrsran_tracing_app_helpers.a
 ARCHIVE apps/services/worker_manager/libsrsran_cpu_affinities_helper.a
 ARCHIVE lib/du/libsrsran_du_config_validators.a
 ARCHIVE lib/scheduler/config/libsched_config.a
@@ -1223,7 +1210,6 @@ ARCHIVE apps/units/flexible_o_du/o_du_high/du_high/metrics/libsrsran_du_high_uni
 ARCHIVE apps/units/flexible_o_du/o_du_high/du_high/metrics/consumers/libsrsran_du_high_unit_metrics_consumers.a
 ARCHIVE lib/phy/upper/channel_processors/pusch/libsrsran_pusch_processor.a
 ARCHIVE lib/phy/upper/libsrsran_upper_phy_support.a
-ARCHIVE apps/units/flexible_o_du/o_du_high/fapi/libsrsran_fapi_app_unit.a
 ARCHIVE apps/units/flexible_o_du/o_du_high/e2/libsrsran_o_du_high_app_unit_e2.a
 ARCHIVE apps/helpers/e2/libsrsran_e2_app_helpers.a
 ARCHIVE apps/units/flexible_o_du/split_helpers/metrics/libsrsran_flexible_o_du_unit_metrics_helpers.a

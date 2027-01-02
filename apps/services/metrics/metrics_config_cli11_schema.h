@@ -23,6 +23,8 @@
 #pragma once
 
 #include "CLI/CLI11.hpp"
+#include "metrics_appconfig.h"
+#include "srsran/support/cli11_utils.h"
 
 namespace srsran {
 namespace app_services {
@@ -30,7 +32,16 @@ namespace app_services {
 struct metrics_appconfig;
 
 /// Configures the given CLI11 application with the metrics logger application configuration schema.
-void configure_cli11_with_metrics_appconfig_schema(CLI::App& app, metrics_appconfig& config);
+inline void configure_cli11_with_metrics_appconfig_schema(CLI::App& app, metrics_appconfig& config)
+{
+  CLI::App* metircs_subcmd = add_subcommand(app, "metrics", "Metrics configuration")->configurable();
+  auto* periodicity_subcmd = add_subcommand(*metircs_subcmd, "periodicity", "Metrics periodicity configuration")->configurable();
+  add_option(*periodicity_subcmd,
+             "--app_usage_report_period",
+             config.app_usage_report_period,
+             "Application resource usage metrics report period (in milliseconds)")
+      ->capture_default_str();
+}
 
 } // namespace app_services
 } // namespace srsran
