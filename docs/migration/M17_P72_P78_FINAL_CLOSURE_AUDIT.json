@@ -1,0 +1,230 @@
+{
+  "audit_date": "2027-01-02",
+  "b210_long_stability_executed": false,
+  "b210_policy": "Per user directive, P72-P78 do not run dual B210 long-stability tests; only scripts/test_b210_tooling.sh tooling selftest is executed and P61 180s/rf=0 evidence is preserved.",
+  "canonical_wrap_symbols": 90,
+  "checks": {
+    "all_historical_and_schema_pilot_audits_verify_pass": true,
+    "audit_document_present": true,
+    "b210_long_stability_not_required_for_p72_p78": true,
+    "b210_tooling_selftest_pass_without_rf_long_stability": true,
+    "generator_cpp_adapter_and_manifest_deterministic_checks_pass": true,
+    "p61_b210_180s_rf0_evidence_preserved": true,
+    "p72_p78_docs_and_coverage_reports_present": true,
+    "p72_to_p77_stage_audits_completed": true,
+    "p77_perf_and_abi_report_completed_and_valid": true,
+    "p78_gate_evidence_complete": true,
+    "schema_codec_final_abi_and_wrap_counts": true,
+    "shared_cpp_adapter_bridge_rule_and_6_bridges_present": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "closed_phases": [
+    "P72",
+    "P73",
+    "P74",
+    "P75",
+    "P76",
+    "P77",
+    "P78"
+  ],
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "b210_selftest_stdout": "B210 tooling selftest OK",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "cpp_adapter_check": "schema cpp adapters up to date: /data/workspace/srs/srsRAN_Project/include/srsran/asn1/generated_schema_adapters.h",
+    "direct_gnb_sha256": "07d7aaf9a79b2811a63fc8d2cabfb67cdb475d5b954b1db6a5fdc88b48ab86a5",
+    "fallback_ctest": "153/153",
+    "generator_check": "schema codec generated file up to date: /data/workspace/srs/srsRAN_Project/zig/proto/asn1_schema_pilot_generated.zig\nschema cpp adapters up to date: /data/workspace/srs/srsRAN_Project/include/srsran/asn1/generated_schema_adapters.h",
+    "m11_ctest": "307/307",
+    "manifest_check": "manifest up to date: /data/workspace/srs/srsRAN_Project/zig/apps/cpp_build_manifest.txt",
+    "native_restore_rc": 0,
+    "p61_run_status_line": [
+      "[b210-stability] finished: 2027-01-02T03:42:30+00:00 status=0"
+    ],
+    "p61_stability_summary": "stability_seconds=180\nrf_failures=0\nue_to_gw_initial: 5 packets transmitted, 5 received, 0% packet loss, time 4020ms\nhost_to_ue_initial: 5 packets transmitted, 5 received, 0% packet loss, time 4020ms\nue_to_gw_extended: 10 packets transmitted, 10 received, 0% packet loss, time 9040ms\nhost_to_ue_extended: 10 packets transmitted, 10 received, 0% packet loss, time 9042ms\nue_to_gw_stability: 180 packets transmitted, 180 received, 0% packet loss, time 179881ms\nhost_to_ue_stability: 180 packets transmitted, 180 received, 0% packet loss, time 179864ms\nue_to_gw_final: 5 packets transmitted, 5 received, 0% packet loss, time 4019ms\nhost_to_ue_final: 5 packets transmitted, 5 received, 0% packet loss, time 4020ms",
+    "p71_historical_audit_verify": "verified=44/44",
+    "schema_exports": [
+      "srsran_proto_zig_asn1_schema_e1ap_cause_pack",
+      "srsran_proto_zig_asn1_schema_e1ap_cause_unpack",
+      "srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_pack",
+      "srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_unpack",
+      "srsran_proto_zig_asn1_schema_f1ap_cause_pack",
+      "srsran_proto_zig_asn1_schema_f1ap_cause_unpack",
+      "srsran_proto_zig_asn1_schema_f1ap_nr_cgi_pack",
+      "srsran_proto_zig_asn1_schema_f1ap_nr_cgi_unpack",
+      "srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack",
+      "srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_unpack",
+      "srsran_proto_zig_asn1_schema_ngap_cause_pack",
+      "srsran_proto_zig_asn1_schema_ngap_cause_unpack"
+    ],
+    "verify_outputs": {
+      "P71": "P71 final closure audit verify: OK checks=11 passed=11 symbols=90",
+      "P72": "P72 schema generator types audit verify: OK checks=8 passed=8",
+      "P73": "P73 non-Cause schema pilot audit verify: OK checks=12 passed=12 symbols=90",
+      "P74": "P74 fixed octet/bitstring pilot audit verify: OK checks=12 passed=12 symbols=90",
+      "P75": "P75 nested schema coverage audit verify: OK checks=13 passed=13 symbols=90",
+      "P76": "P76 generated C++ adapter audit verify: OK checks=14 passed=14 symbols=90",
+      "P77": "P77 schema codec perf/ABI audit verify: OK checks=11 passed=11 schemas=6"
+    },
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "346/346",
+    "zmq": "three-way ping 0% loss; TCP 42.1 Mbps; crc=OK 10802 / KO 0"
+  },
+  "files": {
+    "docs/migration/M17_P72_SCHEMA_GENERATOR_TYPES_AUDIT.json": {
+      "lines": 50,
+      "sha256": "96eb189d126edf5035709c491b1b7afccee798dbea37ef69b6028e37297bbdb9"
+    },
+    "docs/migration/M17_P73_NON_CAUSE_SCHEMA_PILOT_AUDIT.json": {
+      "lines": 103,
+      "sha256": "a9dbf66987eaeccf739eff6ba63b6b5a1bc308e916efa7880c14f938f234b361"
+    },
+    "docs/migration/M17_P74_FIXED_OCTET_BITSTRING_PILOT_AUDIT.json": {
+      "lines": 105,
+      "sha256": "1b327e234ce4d943a5177f483d2fa3a34775acde453d9da9ea54b503553b0636"
+    },
+    "docs/migration/M17_P75_NESTED_SCHEMA_COVERAGE_AUDIT.json": {
+      "lines": 111,
+      "sha256": "001bbff8e13a754aced118417ee7230c6c905845445c451e5580ac19b17e60c2"
+    },
+    "docs/migration/M17_P76_GENERATED_CPP_ADAPTER_AUDIT.json": {
+      "lines": 130,
+      "sha256": "4b26841d124b266a687cb17aa1954ae749d0f5186e2644da4e13666e4d6f15ac"
+    },
+    "docs/migration/M17_P77_SCHEMA_CODEC_PERF_ABI_AUDIT.json": {
+      "lines": 227,
+      "sha256": "50bcc0fef0ec82d6b63d1958db9290b65b0de07c8320c4cb925948525c7894ec"
+    },
+    "docs/migration/M18_SCHEMA_CODEC_COVERAGE.md": {
+      "lines": 14,
+      "sha256": "1ba84205e3df790c526439e46a5b2b9a5f333ac2a10fbc8d79755544a1b60931"
+    },
+    "include/srsran/asn1/generated_schema_adapters.h": {
+      "lines": 76,
+      "sha256": "02e927baa2f9c0eabc27de2e0fa3d761a96834bbd508bb71703a0007bc955853"
+    },
+    "include/srsran/zig/proto.h": {
+      "lines": 1006,
+      "sha256": "6153527be038014e14b3333444d2e7605e8d602ba30a5da85f97f0503749ef9e"
+    },
+    "scripts/gen_asn1_schema_codec.py": {
+      "lines": 645,
+      "sha256": "f55608060ccfe85d815419da8cd5d538bb634904331aaec1b7f8db63dc3ed0b5"
+    },
+    "scripts/gen_cpp_build_manifest.py": {
+      "lines": 233,
+      "sha256": "1c9f9c3268f53afbc350822d1cf9b5b2072eeefecbe02a0ba5d28cf1ca5ab832"
+    },
+    "scripts/m16_schema_bridge_rules.py": {
+      "lines": 43,
+      "sha256": "c9cc788504a7af4025aad98742c2beee9fe62a482be76fbd5155d5ba03be4bd2"
+    },
+    "tests/benchmarks/CMakeLists.txt": {
+      "lines": 42,
+      "sha256": "0579d046f2461a8ad2185b2ffabf8d9418a77c5eb522721774e82e878ebe91ba"
+    },
+    "tests/benchmarks/schema_codec_bench.cpp": {
+      "lines": 288,
+      "sha256": "5dc6be0f174052e4246c765dd9107d47eff51a6fc769ecef77cb633586370fc7"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1332,
+      "sha256": "a1747433fc51b38a734f2985de3efca6016bf98a810cc012e7ba0a9fb0fa905f"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 90,
+      "sha256": "be740c345f83f944e435e54ebff9b10a96074c3c29335b2cd058d2f6baa4af81"
+    },
+    "zig/proto/asn1_schema_pilot_generated.zig": {
+      "lines": 407,
+      "sha256": "c3e17a25204ef6cb01a3f8e0716185acd8cd64e45d11f1f5e6047ad99a3f8524"
+    },
+    "zig/proto/root.zig": {
+      "lines": 2793,
+      "sha256": "1dd9d07e58b3224fcfce074fe1126abc6bf2d6039037536b3c72e580a724abb8"
+    },
+    "zig/schema/asn1_schema_pilot.json": {
+      "lines": 119,
+      "sha256": "8c87576d47b3ca48f1e3a0493365a93747d971a454d66df65d8c452e67bed71a"
+    }
+  },
+  "historical_audit_count": 44,
+  "historical_verify": {
+    "P71": true,
+    "P72": true,
+    "P73": true,
+    "P74": true,
+    "P75": true,
+    "P76": true,
+    "P77": true
+  },
+  "p8d_totals": {
+    "expected_runtime_export_without_header": [
+      "main"
+    ],
+    "header_declared_functions": 1173,
+    "headers": 14,
+    "missing_in_header": 0,
+    "missing_in_zig": 0,
+    "zig_pub_export_functions": 1174
+  },
+  "phase": "P78",
+  "schema_c_abi_exports": [
+    "srsran_proto_zig_asn1_schema_e1ap_cause_pack",
+    "srsran_proto_zig_asn1_schema_e1ap_cause_unpack",
+    "srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_pack",
+    "srsran_proto_zig_asn1_schema_e1ap_drb_failed_item_ng_ran_unpack",
+    "srsran_proto_zig_asn1_schema_f1ap_cause_pack",
+    "srsran_proto_zig_asn1_schema_f1ap_cause_unpack",
+    "srsran_proto_zig_asn1_schema_f1ap_nr_cgi_pack",
+    "srsran_proto_zig_asn1_schema_f1ap_nr_cgi_unpack",
+    "srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack",
+    "srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_unpack",
+    "srsran_proto_zig_asn1_schema_ngap_cause_pack",
+    "srsran_proto_zig_asn1_schema_ngap_cause_unpack"
+  ],
+  "schema_version": 1,
+  "scope": "M17 P72-P78 final closure audit: schema codec generator/nested/PDU pilot, generated C++ adapters, performance and ABI evaluation, historical audit verification",
+  "stage_audits": {
+    "P72": {
+      "checks_passed": 8,
+      "checks_total": 8,
+      "ok": true,
+      "status": "completed"
+    },
+    "P73": {
+      "checks_passed": 12,
+      "checks_total": 12,
+      "ok": true,
+      "status": "completed"
+    },
+    "P74": {
+      "checks_passed": 12,
+      "checks_total": 12,
+      "ok": true,
+      "status": "completed"
+    },
+    "P75": {
+      "checks_passed": 13,
+      "checks_total": 13,
+      "ok": true,
+      "status": "completed"
+    },
+    "P76": {
+      "checks_passed": 14,
+      "checks_total": 14,
+      "ok": true,
+      "status": "completed"
+    },
+    "P77": {
+      "checks_passed": 11,
+      "checks_total": 11,
+      "ok": true,
+      "status": "completed"
+    }
+  },
+  "status": "completed",
+  "symbol_count": 90
+}

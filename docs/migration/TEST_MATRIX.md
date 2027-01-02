@@ -147,3 +147,4 @@
 - M17 P75 嵌套 Schema 组合试点与协议级覆盖评估（`4139ca2`），`M17_P75_NESTED_SCHEMA_COVERAGE_AUDIT.json` 13 checks、Zig 346/346、直接 gNB `6374cbd5...`、ZeroMQ 49.8 Mbps/crc=OK 11551；证据 `results_zmq/m11_p75/`。
 - M17 P76 生成式 C++ Flat ABI Adapter 与历史审计规则收敛（`52be77e`），`M17_P76_GENERATED_CPP_ADAPTER_AUDIT.json` 14 checks、Zig 346/346、直接 gNB `6509c24b...`、ZeroMQ 48.0 Mbps/crc=OK 11565；证据 `results_zmq/m11_p76/`。
 - M17 P77 Schema Codec 性能与 ABI 增长评估（`9be96a9`），`M17_P77_SCHEMA_CODEC_PERF_ABI_AUDIT.json` 11 checks、Zig 346/346、直接 gNB `05925ece...`、ZeroMQ 45.2 Mbps/crc=OK 11148；证据 `results_zmq/m11_p77/`。
+- M17 P72–P78 最终闭环审计（`da77026`），`M17_P72_P78_FINAL_CLOSURE_AUDIT.json` 13 checks、Zig 346/346、直接 gNB `07d7aaf9...`、ZeroMQ 42.1 Mbps/crc=OK 10802；证据 `results_zmq/m11_p78/`。
