@@ -23,12 +23,47 @@
 #pragma once
 
 #include <yaml-cpp/yaml.h>
+#include "apps/helpers/f1u/f1u_appconfig.h"
+#include "apps/helpers/network/udp_config_yaml_writer.h"
+#include "srsran/ran/qos/five_qi.h"
+#ifdef SRSRAN_USE_ZIG_APPS
+#include "srsran/zig/apps.h"
+#endif
+#include <vector>
 
 namespace srsran {
 
-struct f1u_sockets_appconfig;
+inline void fill_f1u_socket_entry_in_yaml(YAML::Node& node, const f1u_socket_appconfig& config)
+{
+  node["bind_addr"] = config.bind_addr;
+  node["ext_addr"]  = config.udp_config.ext_addr;
+#ifdef SRSRAN_USE_ZIG_APPS
+  if (srsran_apps_zig_p5_bool_identity(static_cast<double>((config.sst.has_value()) ? 1 : 0)) != 0) {
+#else
+  if (config.sst.has_value()) {
+#endif
+    node["sst"] = *config.sst;
+  }
+  if (config.sd.has_value()) {
+    node["sd"] = *config.sd;
+  }
+  if (config.five_qi.has_value()) {
+    node["five_qi"] = five_qi_to_uint(*config.five_qi);
+  }
+  fill_udp_config_in_yaml_schema(node["udp"], config.udp_config);
+}
 
-/// Fills the F1-U configuration in the given YAML node.
-void fill_f1u_config_yaml_schema(YAML::Node& node, const f1u_sockets_appconfig& config);
+inline void fill_f1u_config_yaml_schema(YAML::Node& node, const f1u_sockets_appconfig& config)
+{
+  YAML::Node f1u_node = node["f1u"];
+  node["bind_port"]   = config.bind_port;
+  node["peer_port"]   = config.peer_port;
+  auto sock_node      = f1u_node["socket"];
+  for (const auto& cfg : config.f1u_socket_cfg) {
+    YAML::Node node_sock;
+    fill_f1u_socket_entry_in_yaml(node_sock, cfg);
+    sock_node.push_back(node_sock);
+  }
+}
 
 } // namespace srsran
