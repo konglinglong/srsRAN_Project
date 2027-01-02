@@ -634,3 +634,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.116 M17 P87P Direct C++ Cutover 第十九批：E2 Metrics Connector、CU-CP Metrics Consumer 与 RU Uplink Handler 内联化（`a91c5b8`）
 
 - E2 connectors + CU-CP metrics consumers + RU uplink handler 5 C++ objects 退役且 archive 减 1，manifest 1002 sources/188 archives/995 objects；9/9 audit；`M17_P87P_DIRECT_CPP_CUTOVER_BATCH19_AUDIT.json` 9 checks。
+
+### 4.117 M17 P87Q Direct C++ Cutover 第二十批：RU Metrics Collector、Polar Deallocator 与 PHY Processor Helper 内联化（`b2e7f2f`）
+
+- RU metrics collectors + polar deallocator + PHY processor helpers 5 C++ objects 退役，manifest 997 sources/188 archives/990 objects；9/9 audit；`M17_P87Q_DIRECT_CPP_CUTOVER_BATCH20_AUDIT.json` 9 checks。

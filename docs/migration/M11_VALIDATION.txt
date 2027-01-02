@@ -2457,3 +2457,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 9dc1561b70566184c7a7844a753a2047feb844c314136724b870c05b4628851c
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 54.4 Mbps; crc=OK 12451 crc=KO 0
+
+190. Slice b2e7f2f (M17 P87Q Direct C++ Cutover 第二十批：RU Metrics Collector、Polar Deallocator 与 PHY Processor Helper 内联化)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 353/353; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p87_direct_cpp_cutover_batch20_audit.py --verify: OK checks=9
+   Direct gnb: 1060 objects/192 archives; sha256 05f1e23990051ec84e23d30be0e99df95834146cd18f8c1de129d1db1f2e0587
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 55.1 Mbps; crc=OK 12564 crc=KO 0
