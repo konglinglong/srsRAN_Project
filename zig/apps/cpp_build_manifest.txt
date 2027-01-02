@@ -1,4 +1,4 @@
-# generated direct-build manifest: 67 combos, 881 target-sources, 173 archives (P64 auto bridge=1, scoped-sources=30)
+# generated direct-build manifest: 67 combos, 875 target-sources, 173 archives (P64 auto bridge=1, scoped-sources=30)
 COMBO 0 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 1 -DASSERTS_ENABLED -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_CONFIG -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -DSRSRAN_USE_ZIG_UP -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
 COMBO 2 -DASSERTS_ENABLED -DBACKWARD_HAS_BACKTRACE=0 -DBACKWARD_HAS_BACKTRACE_SYMBOL=0 -DBACKWARD_HAS_BFD=0 -DBACKWARD_HAS_DW=1 -DBACKWARD_HAS_DWARF=0 -DBACKWARD_HAS_LIBUNWIND=0 -DBACKWARD_HAS_UNWIND=1 -DSRSRAN_USE_ZIG_APPS -DSRSRAN_USE_ZIG_FAPI -DSRSRAN_USE_ZIG_MAC -DSRSRAN_USE_ZIG_PHY -DSRSRAN_USE_ZIG_RAN -DSRSRAN_USE_ZIG_SRSLOG -I@ROOT@/include -I@ROOT@/external/fmt/include -I@ROOT@/external -I@ROOT@/cmake/modules -I@ROOT@ -Wall -Werror -Wno-error=stringop-overflow -Wnon-virtual-dtor -Wsuggest-override -Wshadow -Wextra-semi -fno-rtti -Wno-maybe-uninitialized -march=native -mtune=generic -march=native -mtune=generic -O3 -DNDEBUG -fno-trapping-math -fno-math-errno -DBUILD_TYPE_RELEASE -std=gnu++17
@@ -165,7 +165,6 @@ SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/du_processor/du_processor_repository.c
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/metrics_handler/metrics_handler_impl.cpp 20
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/ngap_repository.cpp 20
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/amf_connection_setup_routine.cpp 20
-SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/amf_reconnection_routine.cpp 20
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/cell_activation_routine.cpp 20
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/cell_deactivation_routine.cpp 20
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/initial_context_setup_routine.cpp 20
@@ -175,7 +174,6 @@ SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/pdu_session_resource_release_
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/pdu_session_resource_modification_routine.cpp 20
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/ue_context_release_routine.cpp 20
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/reestablishment_context_modification_routine.cpp 20
-SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/ue_removal_routine.cpp 20
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/ue_transaction_info_release_routine.cpp 20
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/mobility/mobility_helpers.cpp 20
 SRC lib/cu_cp/libsrsran_cu_cp.a lib/cu_cp/routines/mobility/intra_cu_handover_routine.cpp 20
@@ -211,8 +209,6 @@ SRC lib/f1ap/cu_cp/libsrsran_f1ap_cu.a lib/f1ap/cu_cp/procedures/gnb_cu_configur
 SRC lib/f1ap/cu_cp/libsrsran_f1ap_cu.a lib/f1ap/cu_cp/procedures/ue_context_setup_procedure.cpp 33
 SRC lib/f1ap/cu_cp/libsrsran_f1ap_cu.a lib/f1ap/cu_cp/procedures/ue_context_modification_procedure.cpp 33
 SRC lib/f1ap/cu_cp/libsrsran_f1ap_cu.a lib/f1ap/cu_cp/procedures/ue_context_release_procedure.cpp 33
-SRC lib/f1ap/cu_cp/libsrsran_f1ap_cu.a lib/f1ap/cu_cp/ue_context/f1ap_cu_ue_context.cpp 33
-SRC lib/f1ap/cu_cp/libsrsran_f1ap_cu.a lib/f1ap/cu_cp/ue_context/ue_ul_bearer_manager.cpp 33
 SRC lib/rrc/libsrsran_rrc.a lib/rrc/rrc_du_factory.cpp 59
 SRC lib/rrc/libsrsran_rrc.a lib/rrc/rrc_du_impl.cpp 59
 SRC lib/rrc/libsrsran_rrc.a lib/rrc/metrics/rrc_du_metrics_aggregator.cpp 59
@@ -330,7 +326,6 @@ SRC lib/e1ap/cu_up/libsrsran_e1ap_cu_up.a lib/e1ap/cu_up/procedures/bearer_conte
 SRC lib/e1ap/cu_up/libsrsran_e1ap_cu_up.a lib/e1ap/cu_up/procedures/e1ap_cu_up_release_procedure.cpp 31
 SRC lib/e1ap/cu_up/libsrsran_e1ap_cu_up.a lib/e1ap/cu_up/procedures/e1ap_cu_up_reset_procedure.cpp 31
 SRC lib/e1ap/common/libsrsran_e1ap_common.a lib/e1ap/common/e1ap_asn1_packer.cpp 28
-SRC lib/e1ap/common/libsrsran_e1ap_common.a lib/e1ap/common/e1ap_common_messages.cpp 28
 SRC lib/e1ap/common/libsrsran_e1ap_common.a lib/e1ap/common/log_helpers.cpp 28
 SRC lib/asn1/libe1ap_asn1.a lib/asn1/e1ap/e1ap.cpp 17
 SRC lib/asn1/libe1ap_asn1.a lib/asn1/e1ap/e1ap_ies.cpp 17
@@ -500,7 +495,6 @@ SRC lib/du/du_high/libsrsran_o_du_high.a lib/du/du_high/o_du_high_impl.cpp 27
 SRC lib/du/du_high/libsrsran_o_du_high.a lib/du/du_high/o_du_high_metrics_notifier_proxy.cpp 27
 SRC lib/e2/libsrsran_e2.a lib/e2/procedures/e2_setup_procedure.cpp 32
 SRC lib/e2/libsrsran_e2.a lib/e2/procedures/e2_subscription_setup_procedure.cpp 32
-SRC lib/e2/libsrsran_e2.a lib/e2/procedures/e2_subscription_delete_procedure.cpp 32
 SRC lib/e2/libsrsran_e2.a lib/e2/procedures/e2_indication_procedure.cpp 32
 SRC lib/e2/libsrsran_e2.a lib/e2/procedures/e2_ric_control_procedure.cpp 32
 SRC lib/e2/libsrsran_e2.a lib/e2/common/e2_connection_handler.cpp 32

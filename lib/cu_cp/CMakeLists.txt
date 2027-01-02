@@ -40,7 +40,6 @@ set(SOURCES
         metrics_handler/metrics_handler_impl.cpp
         ngap_repository.cpp
         routines/amf_connection_setup_routine.cpp
-        routines/amf_reconnection_routine.cpp
         routines/cell_activation_routine.cpp
         routines/cell_deactivation_routine.cpp
         routines/initial_context_setup_routine.cpp
@@ -50,7 +49,6 @@ set(SOURCES
         routines/pdu_session_resource_modification_routine.cpp
         routines/ue_context_release_routine.cpp
         routines/reestablishment_context_modification_routine.cpp
-        routines/ue_removal_routine.cpp
         routines/ue_transaction_info_release_routine.cpp
         routines/mobility/mobility_helpers.cpp
         routines/mobility/intra_cu_handover_routine.cpp

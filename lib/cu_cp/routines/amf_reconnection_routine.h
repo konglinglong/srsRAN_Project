@@ -26,12 +26,18 @@
 #include "srsran/cu_cp/cu_cp_configuration.h"
 #include "srsran/ngap/ngap.h"
 #include "srsran/support/async/async_task.h"
+#include "srsran/support/async/coroutine.h"
+#include "srsran/support/async/async_timer.h"
+#include "srsran/srslog/srslog.h"
+#include <variant>
+#ifdef SRSRAN_USE_ZIG_PROTO
+#include "srsran/zig/proto.h"
+#endif
 
 namespace srsran {
 namespace srs_cu_cp {
 
-async_task<bool>
-start_amf_reconnection(ngap_interface& ngap, timer_factory timers, std::chrono::milliseconds reconnection_retry_time);
+
 
 /// \brief Handles the reconnection between the CU-CP and AMF.
 class amf_reconnection_routine
@@ -39,11 +45,49 @@ class amf_reconnection_routine
 public:
   amf_reconnection_routine(ngap_interface&           ngap_,
                            timer_factory             timers,
-                           std::chrono::milliseconds reconnection_retry_time_);
+                           std::chrono::milliseconds reconnection_retry_time_) :
+    ngap(ngap_),
+    logger(srslog::fetch_basic_logger("CU-CP")),
+    amf_tnl_connection_retry_timer(timers.create_timer()),
+    reconnection_retry_time(reconnection_retry_time_)
+  {
+  }
 
   static std::string name() { return "AMF Reconnection Routine"; }
 
-  void operator()(coro_context<async_task<bool>>& ctx);
+  void operator()(coro_context<async_task<bool>>& ctx)
+  {
+    CORO_BEGIN(ctx);
+    logger.info("\"{}\" started...", name());
+    logger.info("TNL connection establishment to AMF failed. Retrying in {}...", reconnection_retry_time);
+    CORO_AWAIT(async_wait_for(amf_tnl_connection_retry_timer, reconnection_retry_time));
+    while (not ngap.handle_amf_tnl_connection_request()) {
+      logger.info("TNL connection establishment to AMF failed. Retrying in {}...", reconnection_retry_time);
+      CORO_AWAIT(async_wait_for(amf_tnl_connection_retry_timer, reconnection_retry_time));
+    }
+    CORO_AWAIT_VALUE(result_msg, ngap.handle_ng_setup_request(/*max_setup_retries*/ 1));
+    success =
+#ifdef SRSRAN_USE_ZIG_PROTO
+        srsran_proto_zig_cu_cp_ng_setup_result_success_action(
+            std::holds_alternative<ngap_ng_setup_response>(result_msg) ? 1 : 0) != 0;
+#else
+        std::holds_alternative<ngap_ng_setup_response>(result_msg);
+#endif
+    if (success) {
+      if (logger.debug.enabled()) {
+        std::string plmn_list;
+        for (const auto& plmn : ngap.get_ngap_context().get_supported_plmns()) {
+          plmn_list += plmn.to_string() + " ";
+        }
+        logger.debug("Reconnected to AMF. Supported PLMNs: {}", plmn_list);
+      }
+      logger.info("\"{}\" finished successfully", name());
+    } else {
+      logger.info("\"{}\" failed", name());
+      CORO_EARLY_RETURN(false);
+    }
+    CORO_RETURN(success);
+  }
 
 private:
   ngap_interface&       ngap;
@@ -55,6 +99,12 @@ private:
   ngap_ng_setup_result result_msg = {};
   bool                 success    = false;
 };
+
+inline async_task<bool>
+start_amf_reconnection(ngap_interface& ngap, timer_factory timers, std::chrono::milliseconds reconnection_retry_time)
+{
+  return launch_async<amf_reconnection_routine>(ngap, timers, reconnection_retry_time);
+}
 
 } // namespace srs_cu_cp
 } // namespace srsran

@@ -25,12 +25,34 @@
 #include "f1ap_ue_logger.h"
 #include "srsran/adt/byte_buffer.h"
 #include "srsran/adt/slotted_array.h"
+#include "srsran/f1ap/cu_cp/f1ap_rrc_msg_transfer_handling.h"
+#include <memory>
 
 namespace srsran {
 namespace srs_cu_cp {
 
 class f1ap_ul_ccch_notifier;
 class f1ap_ul_dcch_notifier;
+
+class f1c_srb0_ul_handler : public f1c_ul_bearer_handler
+{
+public:
+  explicit f1c_srb0_ul_handler(f1ap_ul_ccch_notifier& ul_ccch_notifier_) : ul_ccch_notifier(ul_ccch_notifier_) {}
+  void handle_ul_rrc_message(byte_buffer pdu) override { ul_ccch_notifier.on_ul_ccch_pdu(std::move(pdu)); }
+
+private:
+  f1ap_ul_ccch_notifier& ul_ccch_notifier;
+};
+
+class f1c_other_cu_bearer : public f1c_ul_bearer_handler
+{
+public:
+  explicit f1c_other_cu_bearer(f1ap_ul_dcch_notifier& ul_dcch_notifier_) : ul_dcch_notifier(ul_dcch_notifier_) {}
+  void handle_ul_rrc_message(byte_buffer pdu) override { ul_dcch_notifier.on_ul_dcch_pdu(std::move(pdu)); }
+
+private:
+  f1ap_ul_dcch_notifier& ul_dcch_notifier;
+};
 
 /// Handles the reception of an UL RRC PDU initiated by an UL RRC message transfer procedure.
 class f1c_ul_bearer_handler
@@ -47,13 +69,22 @@ class ue_ul_bearer_manager
 {
 public:
   /// Activate SRB0.
-  void activate_srb0(f1ap_ul_ccch_notifier& f1ap_srb0_notifier);
+  void activate_srb0(f1ap_ul_ccch_notifier& f1ap_srb0_notifier)
+  {
+    f1c_ul_bearers.emplace(srb_id_to_uint(srb_id_t::srb0), std::make_unique<f1c_srb0_ul_handler>(f1ap_srb0_notifier));
+  }
 
   /// Activate SRB1.
-  void activate_srb1(f1ap_ul_dcch_notifier& f1ap_srb1_notifier);
+  void activate_srb1(f1ap_ul_dcch_notifier& f1ap_srb1_notifier)
+  {
+    f1c_ul_bearers.emplace(srb_id_to_uint(srb_id_t::srb1), std::make_unique<f1c_other_cu_bearer>(f1ap_srb1_notifier));
+  }
 
   /// Activate SRB2.
-  void activate_srb2(f1ap_ul_dcch_notifier& f1ap_srb2_notifier);
+  void activate_srb2(f1ap_ul_dcch_notifier& f1ap_srb2_notifier)
+  {
+    f1c_ul_bearers.emplace(srb_id_to_uint(srb_id_t::srb2), std::make_unique<f1c_other_cu_bearer>(f1ap_srb2_notifier));
+  }
 
   /// Returns a pointer to the SRB bearer handler, or nullptr if the SRB has not been activated.
   f1c_ul_bearer_handler* get_srb(srb_id_t srb_id) { return f1c_ul_bearers[srb_id_to_uint(srb_id)].get(); }

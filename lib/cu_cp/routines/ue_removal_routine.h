@@ -25,6 +25,10 @@
 #include "../cu_cp_impl_interface.h"
 #include "../ue_manager/ue_manager_impl.h"
 #include "srsran/support/async/async_task.h"
+#include "srsran/support/async/coroutine.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 namespace srsran {
 namespace srs_cu_cp {
@@ -40,9 +44,49 @@ public:
                      ngap_ue_context_removal_handler*     ngap_removal_handler_,
                      nrppa_ue_context_removal_handler*    nrppa_removal_handler_,
                      ue_manager&                          ue_mng_,
-                     srslog::basic_logger&                logger_);
+                     srslog::basic_logger&                logger_) :
+    ue_index(ue_index_),
+    rrc_du_notifier(rrc_du_notifier_),
+    e1ap_removal_handler(e1ap_removal_handler_),
+    f1ap_removal_handler(f1ap_removal_handler_),
+    ngap_removal_handler(ngap_removal_handler_),
+    nrppa_removal_handler(nrppa_removal_handler_),
+    ue_mng(ue_mng_),
+    logger(logger_)
+  {
+  }
 
-  void operator()(coro_context<async_task<void>>& ctx);
+  void operator()(coro_context<async_task<void>>& ctx)
+  {
+    CORO_BEGIN(ctx);
+    logger.debug("ue={}: \"{}\" started...", ue_index, name());
+    rrc_du_notifier.remove_ue(ue_index);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_ptr_present(e1ap_removal_handler != nullptr ? 1 : 0) != 0) {
+#else
+    if (e1ap_removal_handler != nullptr) {
+#endif
+      e1ap_removal_handler->remove_bearer_context(ue_index);
+    }
+    f1ap_removal_handler.remove_ue_context(ue_index);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_ptr_present(ngap_removal_handler != nullptr ? 1 : 0) != 0) {
+#else
+    if (ngap_removal_handler != nullptr) {
+#endif
+      ngap_removal_handler->remove_ue_context(ue_index);
+    }
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_cu_cp_ptr_present(nrppa_removal_handler != nullptr ? 1 : 0) != 0) {
+#else
+    if (nrppa_removal_handler != nullptr) {
+#endif
+      nrppa_removal_handler->remove_ue_context(ue_index);
+    }
+    ue_mng.remove_ue(ue_index);
+    logger.info("ue={}: \"{}\" finished successfully", ue_index, name());
+    CORO_RETURN();
+  }
 
   static const char* name() { return "UE Removal Routine"; }
 

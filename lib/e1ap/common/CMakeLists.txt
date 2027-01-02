@@ -17,14 +17,11 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_library(srsran_e1ap_common
         e1ap_asn1_packer.cpp
-        e1ap_common_messages.cpp
         log_helpers.cpp
         )
 target_link_libraries(srsran_e1ap_common e1ap_asn1)
-
 if (ENABLE_ZIG_PROTO)
     target_compile_definitions(srsran_e1ap_common PRIVATE SRSRAN_USE_ZIG_PROTO SRSRAN_ASN1_ZIG_BRIDGE)
     target_link_libraries(srsran_e1ap_common srsran_proto_zig)
