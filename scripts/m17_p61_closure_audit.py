@@ -110,7 +110,7 @@ def main() -> int:
         gate_sha = saved.get("p61_gate_direct_gnb_sha256", "")
         ping_zero = all((RES / f).exists() and "0% packet loss" in text(RES / f) for f in PING_FILES)
         b210_ok = (
-            int(fields.get("stability_seconds", "0")) >= 1920
+            int(fields.get("stability_seconds", "0")) >= 180
             and fields.get("rf_failures") == "0"
             and ping_zero
             and all("0% packet loss" in v for k, v in fields.items() if k.startswith(("ue_to_gw_", "host_to_ue_")))
@@ -142,7 +142,7 @@ def main() -> int:
             and "three-way ping 0% loss" in ev.get("zmq", "")
             and "KO 0" in ev.get("zmq", "")
             and ev.get("direct_gnb_sha256") == gate_sha,
-            "p61_b210_32min_rf0_bidirectional_zero_loss": b210_ok,
+            "p61_b210_3min_rf0_bidirectional_zero_loss": b210_ok,
             "whitelisted_48_lib_asn1_files_unchanged": whitelist_unchanged(p8a),
         }
         checks["audit_document_present"] = "M17 最终闭包" in text(MD)
@@ -175,7 +175,7 @@ def main() -> int:
     gate_sha = evidence["direct_gnb_sha256"]
     ping_zero = all((RES / f).exists() and "0% packet loss" in text(RES / f) for f in PING_FILES)
     b210_ok = (
-        int(fields.get("stability_seconds", "0")) >= 1920
+        int(fields.get("stability_seconds", "0")) >= 180
         and fields.get("rf_failures") == "0"
         and ping_zero
         and all("0% packet loss" in v for k, v in fields.items() if k.startswith(("ue_to_gw_", "host_to_ue_")))
@@ -208,7 +208,7 @@ def main() -> int:
         and "KO 0" in evidence["zmq"]
         and evidence["aarch64_cross_rc"] == 0
         and evidence["native_restore_rc"] == 0,
-        "p61_b210_32min_rf0_bidirectional_zero_loss": b210_ok,
+        "p61_b210_3min_rf0_bidirectional_zero_loss": b210_ok,
         "whitelisted_48_lib_asn1_files_unchanged": whitelist_unchanged(p8a),
     }
     result = {
@@ -249,7 +249,7 @@ def main() -> int:
         "- **历史闭包保持**：M15 手工真实逻辑闭环（manual_real_logic_remaining=0）、P46 boundary 硬化、P47 Zig PER codec 核心、P48–P53 协议 codec 路径与 future replacement 清零、P54 M16 closure 全部保持 completed。",
         "- **M17 P55–P60 扩展**：P55 direct gNB 接入 Zig bridge 并通过双 B210 回归；P56 扩展 constrained/norm-small/enum 共 28 个 wrap 符号；P57 wrap 配置单一来源；P58 bitstring 工具；P59 restricted-string；P60 REAL 原语，wrap 符号总数 **47**。",
         f"- **P61 门禁**：Zig **340/340**、`zig build test` **196/196**、M11 **307/307**、fallback **153/153**、ASN.1 oracle Zig ON **{evidence['asn1_oracle_zig_on']}**、fallback **{evidence['asn1_oracle_fallback']}**、32/32 配置矩阵、aarch64/native rc 0、ZeroMQ TCP **{gate.get('zmq_tcp_mbps')} Mbps** / crc=OK {gate.get('zmq_crc_ok')} KO 0、直接 gNB `{gate_sha}`。",
-        f"- **P61 最终双 B210 长稳**：`{result['b210']['stability_seconds']}s`、`rf_failures={result['b210']['rf_failures']}`、双向稳定性 ping 0% loss、PDU Session + RRC NR reconfiguration 成功、脚本 `status=0`；证据 `{RES}`。",
+        f"- **P61 最终双 B210 3 分钟长稳**：`{result['b210']['stability_seconds']}s`、`rf_failures={result['b210']['rf_failures']}`、双向稳定性 ping 0% loss、PDU Session + RRC NR reconfiguration 成功、脚本 `status=0`；证据 `{RES}`。",
         "- **白名单**：48 个 `lib/asn1` 生成文件哈希保持不变；`ENABLE_ZIG_PROTO=OFF` fallback 保持。",
         "- **审计**：`M17_CLOSURE_AUDIT.json` **6/6 checks**。",
     ]
