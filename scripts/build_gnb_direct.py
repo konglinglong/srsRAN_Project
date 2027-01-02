@@ -38,49 +38,15 @@ ZIG_LIBS = [
     "libsrsvec_zig.a",
 ]
 
-# Linker wrap flags for the Zig PER codec bridge (must match lib/asn1/CMakeLists.txt).
-ZIG_ASN1_WRAP_FLAGS = [
-    "-Wl,--wrap=_ZN4asn17bit_ref4packEmj",
-    "-Wl,--wrap=_ZN4asn111pack_lengthERNS_7bit_refEjb",
-    "-Wl,--wrap=_ZN4asn113unpack_lengthERjRNS_8cbit_refEb",
-    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIbEENS_11SRSASN_CODEERT_j",
-    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIhEENS_11SRSASN_CODEERT_j",
-    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackItEENS_11SRSASN_CODEERT_j",
-    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIjEENS_11SRSASN_CODEERT_j",
-    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackImEENS_11SRSASN_CODEERT_j",
-    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIaEENS_11SRSASN_CODEERT_j",
-    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIsEENS_11SRSASN_CODEERT_j",
-    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIiEENS_11SRSASN_CODEERT_j",
-    "-Wl,--wrap=_ZN4asn18cbit_ref6unpackIlEENS_11SRSASN_CODEERT_j",
-    "-Wl,--wrap=_ZN4asn129pack_constrained_whole_numberIaEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
-    "-Wl,--wrap=_ZN4asn129pack_constrained_whole_numberIhEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
-    "-Wl,--wrap=_ZN4asn129pack_constrained_whole_numberIsEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
-    "-Wl,--wrap=_ZN4asn129pack_constrained_whole_numberItEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
-    "-Wl,--wrap=_ZN4asn129pack_constrained_whole_numberIiEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
-    "-Wl,--wrap=_ZN4asn129pack_constrained_whole_numberIjEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
-    "-Wl,--wrap=_ZN4asn129pack_constrained_whole_numberIlEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
-    "-Wl,--wrap=_ZN4asn129pack_constrained_whole_numberImEENS_11SRSASN_CODEERNS_7bit_refET_S4_S4_b",
-    "-Wl,--wrap=_ZN4asn131unpack_constrained_whole_numberIaEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
-    "-Wl,--wrap=_ZN4asn131unpack_constrained_whole_numberIhEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
-    "-Wl,--wrap=_ZN4asn131unpack_constrained_whole_numberIsEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
-    "-Wl,--wrap=_ZN4asn131unpack_constrained_whole_numberItEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
-    "-Wl,--wrap=_ZN4asn131unpack_constrained_whole_numberIiEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
-    "-Wl,--wrap=_ZN4asn131unpack_constrained_whole_numberIjEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
-    "-Wl,--wrap=_ZN4asn131unpack_constrained_whole_numberIlEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
-    "-Wl,--wrap=_ZN4asn131unpack_constrained_whole_numberImEENS_11SRSASN_CODEERT_RNS_8cbit_refES2_S2_b",
-    "-Wl,--wrap=_ZN4asn136pack_norm_small_non_neg_whole_numberIhEENS_11SRSASN_CODEERNS_7bit_refET_",
-    "-Wl,--wrap=_ZN4asn136pack_norm_small_non_neg_whole_numberItEENS_11SRSASN_CODEERNS_7bit_refET_",
-    "-Wl,--wrap=_ZN4asn136pack_norm_small_non_neg_whole_numberIjEENS_11SRSASN_CODEERNS_7bit_refET_",
-    "-Wl,--wrap=_ZN4asn136pack_norm_small_non_neg_whole_numberImEENS_11SRSASN_CODEERNS_7bit_refET_",
-    "-Wl,--wrap=_ZN4asn138unpack_norm_small_non_neg_whole_numberIhEENS_11SRSASN_CODEERT_RNS_8cbit_refE",
-    "-Wl,--wrap=_ZN4asn138unpack_norm_small_non_neg_whole_numberItEENS_11SRSASN_CODEERT_RNS_8cbit_refE",
-    "-Wl,--wrap=_ZN4asn138unpack_norm_small_non_neg_whole_numberIjEENS_11SRSASN_CODEERT_RNS_8cbit_refE",
-    "-Wl,--wrap=_ZN4asn138unpack_norm_small_non_neg_whole_numberImEENS_11SRSASN_CODEERT_RNS_8cbit_refE",
-    "-Wl,--wrap=_ZN4asn19pack_enumERNS_7bit_refEjj",
-    "-Wl,--wrap=_ZN4asn19pack_enumERNS_7bit_refEjjj",
-    "-Wl,--wrap=_ZN4asn19pack_enumERNS_7bit_refEjjjb",
-    "-Wl,--wrap=_ZN4asn111unpack_enumEjjbRNS_8cbit_refE",
-]
+# Linker wrap flags for the Zig PER codec bridge (single source shared with CMake).
+WRAP_SYMBOLS_FILE = ROOT / "zig" / "asn1" / "asn1_wrap_symbols.txt"
+
+
+def load_wrap_symbols() -> list[str]:
+    return [line.strip() for line in WRAP_SYMBOLS_FILE.read_text().splitlines() if line.strip()]
+
+
+ZIG_ASN1_WRAP_FLAGS = [f"-Wl,--wrap={sym}" for sym in load_wrap_symbols()]
 
 SYSTEM_LIBS = [
     "/usr/lib/x86_64-linux-gnu/libdw.so",
