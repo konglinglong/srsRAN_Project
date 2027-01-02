@@ -2073,3 +2073,11 @@ Zig test declarations: 213 tests
    Direct gnb: 1060 objects/192 archives; sha256 b94051d8e278314f9b321808d97c756bdf5b2d13da59b677d9d29e15c818f1fb
    Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
    ZeroMQ TCP 46.9 Mbps; crc=OK 11416 crc=KO 0
+
+142. Slice d62b2fd (M17 P55 Direct gNB Zig ASN.1 codec bridge 接入与双 B210 回归)
+   test-fast Debug/ReleaseSafe exit 0; Zig tests: 340/340; zig build test: 196/196
+   M11 CTest: 307/307; fallback CTest: 153/153
+   scripts/m17_p55_direct_gnb_codec_bridge_audit.py --verify: OK checks=8
+   Direct gnb: 1060 objects/192 archives; sha256 026b96bd9229d7a925d45be1faa43f7245bc4f779d74e751e4a12061b598617c
+   Config matrix: PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32; aarch64 cross/native restore exit 0
+   ZeroMQ TCP 52.8 Mbps; crc=OK 12179 crc=KO 0

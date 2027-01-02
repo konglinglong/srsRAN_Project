@@ -208,3 +208,5 @@
 - P53（`6bbb2fc`）：12 项 future replacement 全部闭环（6 项 Zig PER guarded / 6 项非 PER 无 codec 调用），lib/asn1 之外 0 未 guard codec 文件，48 白名单保持不变；`M16_P53_ASN1_FUTURE_REPLACEMENT_CLOSURE_AUDIT.json` 9 checks。
 
 - P54（`abc5abd`）：M16 最终闭包 8/8：M15 手工闭包 + P46–P53 ASN.1 Zig codec 全协议闭环（future replacement 剩余 0）+ P54 双 B210 1921s/rf=0/双向 1919/1919 0% loss，48 白名单保持不变；`M16_CLOSURE_AUDIT.json` 8 checks。
+
+- P55（`d62b2fd`）：direct gNB manifest/build/wrap 接入 Zig ASN.1 codec bridge，直接 gNB 含 bridge 符号，B210 1920s/rf0/双向 1919/1919 0% loss，48 白名单与历史审计保持不变；`M17_P55_DIRECT_GNB_CODEC_BRIDGE_AUDIT.json` 8 checks。

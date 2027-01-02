@@ -1,0 +1,104 @@
+{
+  "audit_date": "2027-01-02",
+  "b210": {
+    "attempts_archived": [
+      "/data/workspace/srs/results_b210_m17_final"
+    ],
+    "gnb_sha256": "026b96bd9229d7a925d45be1faa43f7245bc4f779d74e751e4a12061b598617c",
+    "ping_summary": {
+      "host_to_ue_extended": "10 packets transmitted, 10 received, 0% packet loss, time 9010ms",
+      "host_to_ue_final": "5 packets transmitted, 5 received, 0% packet loss, time 4004ms",
+      "host_to_ue_initial": "5 packets transmitted, 5 received, 0% packet loss, time 4004ms",
+      "host_to_ue_stability": "1919 packets transmitted, 1919 received, 0% packet loss, time 1919497ms",
+      "ue_to_gw_extended": "10 packets transmitted, 10 received, 0% packet loss, time 9012ms",
+      "ue_to_gw_final": "5 packets transmitted, 5 received, 0% packet loss, time 4000ms",
+      "ue_to_gw_initial": "5 packets transmitted, 5 received, 0% packet loss, time 4005ms",
+      "ue_to_gw_stability": "1919 packets transmitted, 1919 received, 0% packet loss, time 1919700ms"
+    },
+    "rf_failures": 0,
+    "stability_seconds": 1920,
+    "ue_summary": [
+      "Random Access Transmission: prach_occasion=0, preamble_index=0, ra-rnti=0x39, tti=1134",
+      "Random Access Complete.     c-rnti=0x4601, ta=30",
+      "RRC Connected",
+      "Random Access Transmission: prach_occasion=0, preamble_index=0, ra-rnti=0x39, tti=2574",
+      "Random Access Complete.     c-rnti=0x4601, ta=30",
+      "PDU Session Establishment successful. IP: 10.45.1.2",
+      "RRC NR reconfiguration successful."
+    ]
+  },
+  "b210_evidence_dir": "/data/workspace/srs/results_b210_m17_final",
+  "checks": {
+    "audit_document_present": true,
+    "direct_build_links_all_12_wrap_symbols": true,
+    "direct_gnb_binary_contains_zig_bridge_symbols": true,
+    "direct_manifest_bridge_source_and_scope_macros": true,
+    "p53_and_p54_closure_audits_completed": true,
+    "p55_b210_32min_rf0_bidirectional_zero_loss": true,
+    "p55_gate_evidence_complete": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 41",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 50",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "026b96bd9229d7a925d45be1faa43f7245bc4f779d74e751e4a12061b598617c",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "340/340",
+    "zmq": "three-way ping 0% loss; TCP 52.8 Mbps; crc=OK 12179 / KO 0"
+  },
+  "files": {
+    "include/srsran/asn1/asn1_codec_bridge.h": {
+      "lines": 38,
+      "sha256": "1d3c8f0a6c743863c37bbd04bde39b6da45080405ff8243ef0636390fd926dab"
+    },
+    "scripts/build_gnb_direct.py": {
+      "lines": 257,
+      "sha256": "245a816e1a8e06393452238cce57d7f1f0bd64d8134301397a75b8499a60e4ba"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1325,
+      "sha256": "4cc18fc71f4c40e4bafcc6bab43b13d520d352975e3a3b2f5bd785c844c824f2"
+    },
+    "zig/asn1/asn1_codec_bridge.cpp": {
+      "lines": 250,
+      "sha256": "21f32e3f942a0ad76399f17cb18e6d8893530691678868a189e600ccf8699258"
+    }
+  },
+  "manifest": {
+    "bridge_manifest_entries": [
+      [
+        "lib/asn1/libasn1_utils.a",
+        63
+      ]
+    ],
+    "bridge_targets": [
+      "lib/asn1/libasn1_utils.a"
+    ],
+    "scoped_cpp_files": 30,
+    "scoped_missing": []
+  },
+  "p55_gate_direct_gnb_sha256": "026b96bd9229d7a925d45be1faa43f7245bc4f779d74e751e4a12061b598617c",
+  "phase": "P55",
+  "schema_version": 1,
+  "scope": "M17 P55 direct gNB Zig ASN.1 codec bridge integration + final dual-B210 32-minute regression",
+  "status": "completed",
+  "wrap_symbols": [
+    "_ZN4asn17bit_ref4packEmj",
+    "_ZN4asn111pack_lengthERNS_7bit_refEjb",
+    "_ZN4asn113unpack_lengthERjRNS_8cbit_refEb",
+    "_ZN4asn18cbit_ref6unpackIbEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn18cbit_ref6unpackIhEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn18cbit_ref6unpackItEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn18cbit_ref6unpackIjEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn18cbit_ref6unpackImEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn18cbit_ref6unpackIaEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn18cbit_ref6unpackIsEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn18cbit_ref6unpackIiEENS_11SRSASN_CODEERT_j",
+    "_ZN4asn18cbit_ref6unpackIlEENS_11SRSASN_CODEERT_j"
+  ]
+}

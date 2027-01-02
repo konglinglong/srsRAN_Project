@@ -442,3 +442,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.68 M16 P54 最终闭包与最终双 B210 32 分钟长稳（`abc5abd`）
 
 - M16 最终闭包 8/8：M15 手工闭包 + P46–P53 ASN.1 Zig codec 全协议闭环（future replacement 剩余 0）+ P54 双 B210 1921s/rf=0/双向 1919/1919 0% loss，48 白名单保持不变；`M16_CLOSURE_AUDIT.json` 8 checks。
+
+### 4.69 M17 P55 Direct gNB Zig ASN.1 codec bridge 接入与双 B210 回归（`d62b2fd`）
+
+- direct gNB manifest/build/wrap 接入 Zig ASN.1 codec bridge，直接 gNB 含 bridge 符号，B210 1920s/rf0/双向 1919/1919 0% loss，48 白名单与历史审计保持不变；`M17_P55_DIRECT_GNB_CODEC_BRIDGE_AUDIT.json` 8 checks。
