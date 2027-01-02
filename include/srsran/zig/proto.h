@@ -1016,6 +1016,8 @@ int  srsran_proto_zig_asn1_schema_selftest_nested_root_pack(uint8_t* out, uint32
 int  srsran_proto_zig_asn1_schema_selftest_nested_root_unpack(const uint8_t* in, uint32_t len, uint32_t* nested_0_ext, uint32_t* nested_0_0_ext, int64_t* nested_0_0_0_value, int64_t* nested_0_1_value, int64_t* value_1);
 int  srsran_proto_zig_asn1_schema_selftest_top_container_pack(uint8_t* out, uint32_t cap, uint32_t nested_0_ext, uint32_t nested_0_0_ext, int64_t nested_0_0_0_value, int64_t nested_0_1_value, const uint32_t* choice_1, const uint32_t* value_1, uint32_t count_1, uint32_t* out_len);
 int  srsran_proto_zig_asn1_schema_selftest_top_container_unpack(const uint8_t* in, uint32_t len, uint32_t* nested_0_ext, uint32_t* nested_0_0_ext, int64_t* nested_0_0_0_value, int64_t* nested_0_1_value, uint32_t* choice_1, uint32_t* value_1, uint32_t cap_1, uint32_t* count_1);
+int  srsran_proto_zig_asn1_schema_f1ap_deactiv_trace_ies_container_pack(uint8_t* out, uint32_t cap, int64_t ie_0_0_value, int64_t ie_0_1_value, const uint8_t* ie_0_2_data, uint32_t* out_len);
+int  srsran_proto_zig_asn1_schema_f1ap_deactiv_trace_ies_container_unpack(const uint8_t* in, uint32_t len, int64_t* ie_0_0_value, int64_t* ie_0_1_value, uint8_t* ie_0_2_data);
 
 #ifdef __cplusplus
 }

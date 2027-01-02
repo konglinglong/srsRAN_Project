@@ -21,6 +21,7 @@
  */
 
 #include "srsran/asn1/asn1_codec_bridge.h"
+#include "srsran/asn1/generated_schema_adapters.h"
 #include "srsran/asn1/f1ap/common.h"
 #include "srsran/asn1/f1ap/f1ap.h"
 #include "srsran/asn1/f1ap/f1ap_cause_schema_bridge.h"
@@ -662,5 +663,32 @@ TEST(asn1_f1ap_schema_codec_pilot_test, f1ap_successful_ho_report_info_item_pres
   const auto before = asn1::f1ap::f1ap_successful_ho_report_info_item_schema_backend_calls();
   EXPECT_EQ(encode(true), encode(false));
   EXPECT_EQ(asn1::f1ap::f1ap_successful_ho_report_info_item_schema_backend_calls(), before);
+}
+
+TEST(asn1_f1ap_schema_codec_pilot_test, f1ap_deactiv_trace_ies_container_matches_cpp_protocol_ie_container)
+{
+  asn1::f1ap::deactiv_trace_ies_container cpp;
+  cpp.gnb_cu_ue_f1ap_id = 0x12345678ULL;
+  cpp.gnb_du_ue_f1ap_id = 0x9abcdef0ULL;
+  cpp.trace_id.from_string("0102030405060708");
+  srsran::byte_buffer cpp_buf;
+  asn1::bit_ref       wref(cpp_buf);
+  ASSERT_EQ(cpp.pack(wref), asn1::SRSASN_SUCCESS);
+
+  const uint8_t trace[8] = {0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08};
+  uint8_t       packet[64] = {};
+  uint32_t      packet_len = 0;
+  ASSERT_EQ(srsran::asn1_schema_adapters::pack_f1ap_deactiv_trace_ies_container(
+                packet, sizeof(packet), 0x12345678, 0x9abcdef0, trace, &packet_len),
+            0);
+  EXPECT_EQ(std::vector<uint8_t>(packet, packet + packet_len), f1ap_bytes(cpp_buf));
+
+  auto        zbuf = srsran::byte_buffer::create(std::vector<uint8_t>(packet, packet + packet_len)).value();
+  asn1::cbit_ref rref(zbuf);
+  asn1::f1ap::deactiv_trace_ies_container out;
+  ASSERT_EQ(out.unpack(rref), asn1::SRSASN_SUCCESS);
+  EXPECT_EQ(out.gnb_cu_ue_f1ap_id, cpp.gnb_cu_ue_f1ap_id);
+  EXPECT_EQ(out.gnb_du_ue_f1ap_id, cpp.gnb_du_ue_f1ap_id);
+  EXPECT_EQ(out.trace_id.to_string(), cpp.trace_id.to_string());
 }
 #endif

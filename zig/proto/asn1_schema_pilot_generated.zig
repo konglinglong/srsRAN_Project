@@ -993,3 +993,157 @@ pub export fn srsran_proto_zig_asn1_schema_selftest_top_container_unpack(
     count_1_out.* = count_1_actual;
     return 0;
 }
+
+pub export fn srsran_proto_zig_asn1_schema_f1ap_deactiv_trace_ies_container_pack(
+    out_opt: ?[*]u8,
+    cap: u32,
+    ie_0_0_value: i64,
+    ie_0_1_value: i64,
+    ie_0_2_data: ?[*]const u8,
+    out_len_opt: ?*u32,
+) callconv(.c) c_int {
+    const out = out_opt orelse return -1;
+    const out_len = out_len_opt orelse return -1;
+    var state = BitWriter{ .data = out, .cap = cap, .len = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    var ie_buf_0: [128]u8 = @splat(0);
+    var ie_writer_0 = BitWriter{ .data = &ie_buf_0, .cap = ie_buf_0.len, .len = 0, .offset = 0 };
+    const ie_st_0: *anyopaque = @ptrCast(&ie_writer_0);
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, 3, 0, 65535, 1) != 0) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, 40, 0, 65535, 1) != 0) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, 0, 2) != 0) return -1;
+    ie_writer_0.len = 0;
+    ie_writer_0.offset = 0;
+    if (ie_0_0_value < (0) or ie_0_0_value > (4294967295)) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(ie_st_0, @intCast(ie_0_0_value), 0, 4294967295, 1) != 0) return -1;
+    if (ie_writer_0.offset != 0) {
+        const ie_pad_0_0: u32 = 8 - ie_writer_0.offset;
+        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(ie_st_0, 0, ie_pad_0_0) != 0) return -1;
+    }
+    const ie_len_0_0: u32 = ie_writer_0.len;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_length_determinant(st, ie_len_0_0, 1) != 0) return -1;
+    for (0..ie_len_0_0) |k| {
+        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, ie_buf_0[k], 8) != 0) return -1;
+    }
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, 41, 0, 65535, 1) != 0) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, 0, 2) != 0) return -1;
+    ie_writer_0.len = 0;
+    ie_writer_0.offset = 0;
+    if (ie_0_1_value < (0) or ie_0_1_value > (4294967295)) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(ie_st_0, @intCast(ie_0_1_value), 0, 4294967295, 1) != 0) return -1;
+    if (ie_writer_0.offset != 0) {
+        const ie_pad_0_1: u32 = 8 - ie_writer_0.offset;
+        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(ie_st_0, 0, ie_pad_0_1) != 0) return -1;
+    }
+    const ie_len_0_1: u32 = ie_writer_0.len;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_length_determinant(st, ie_len_0_1, 1) != 0) return -1;
+    for (0..ie_len_0_1) |k| {
+        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, ie_buf_0[k], 8) != 0) return -1;
+    }
+    if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, 243, 0, 65535, 1) != 0) return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, 1, 2) != 0) return -1;
+    ie_writer_0.len = 0;
+    ie_writer_0.offset = 0;
+    const ie_data_0_2 = ie_0_2_data orelse return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_align(ie_st_0) != 0) return -1;
+    for (0..8) |k| {
+        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(ie_st_0, ie_data_0_2[k], 8) != 0) return -1;
+    }
+    if (ie_writer_0.offset != 0) {
+        const ie_pad_0_2: u32 = 8 - ie_writer_0.offset;
+        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(ie_st_0, 0, ie_pad_0_2) != 0) return -1;
+    }
+    const ie_len_0_2: u32 = ie_writer_0.len;
+    if (asn1_codec.srsran_proto_zig_asn1_pack_length_determinant(st, ie_len_0_2, 1) != 0) return -1;
+    for (0..ie_len_0_2) |k| {
+        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, ie_buf_0[k], 8) != 0) return -1;
+    }
+    out_len.* = state.len;
+    return 0;
+}
+
+pub export fn srsran_proto_zig_asn1_schema_f1ap_deactiv_trace_ies_container_unpack(
+    in_opt: ?[*]const u8,
+    len: u32,
+    ie_0_0_value_opt: ?*i64,
+    ie_0_1_value_opt: ?*i64,
+    ie_0_2_data_opt: ?[*]u8,
+) callconv(.c) c_int {
+    const in = in_opt orelse return -1;
+    var state = BitReader{ .data = in, .len = len, .pos = 0, .offset = 0 };
+    const st: *anyopaque = @ptrCast(&state);
+    var ie_buf_0: [128]u8 = @splat(0);
+    var ie_count_0: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, 65535, 1, &ie_count_0) != 0) return -1;
+    if (ie_count_0 != 3) return -1;
+    {
+        var ie_id_0_0: u64 = 0;
+        if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, 65535, 1, &ie_id_0_0) != 0 or ie_id_0_0 != 40) return -1;
+    }
+    {
+        var ie_crit_0_0: u64 = 0;
+        if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &ie_crit_0_0, 2) != 0 or ie_crit_0_0 != 0) return -1;
+    }
+    var ie_len_0_0: u32 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_length_determinant(st, 1, &ie_len_0_0) != 0) return -1;
+    if (ie_len_0_0 > ie_buf_0.len) return -1;
+    for (0..ie_len_0_0) |k| {
+        var bv: u64 = 0;
+        if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &bv, 8) != 0) return -1;
+        ie_buf_0[k] = @intCast(bv);
+    }
+    var ie_reader_0_0 = BitReader{ .data = &ie_buf_0, .len = ie_len_0_0, .pos = 0, .offset = 0 };
+    const ie_rs_0_0: *anyopaque = @ptrCast(&ie_reader_0_0);
+    const ie_out_0_0 = ie_0_0_value_opt orelse return -1;
+    var ie_val_0_0: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(ie_rs_0_0, 0, 4294967295, 1, &ie_val_0_0) != 0) return -1;
+    ie_out_0_0.* = @intCast(ie_val_0_0);
+    {
+        var ie_id_0_1: u64 = 0;
+        if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, 65535, 1, &ie_id_0_1) != 0 or ie_id_0_1 != 41) return -1;
+    }
+    {
+        var ie_crit_0_1: u64 = 0;
+        if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &ie_crit_0_1, 2) != 0 or ie_crit_0_1 != 0) return -1;
+    }
+    var ie_len_0_1: u32 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_length_determinant(st, 1, &ie_len_0_1) != 0) return -1;
+    if (ie_len_0_1 > ie_buf_0.len) return -1;
+    for (0..ie_len_0_1) |k| {
+        var bv: u64 = 0;
+        if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &bv, 8) != 0) return -1;
+        ie_buf_0[k] = @intCast(bv);
+    }
+    var ie_reader_0_1 = BitReader{ .data = &ie_buf_0, .len = ie_len_0_1, .pos = 0, .offset = 0 };
+    const ie_rs_0_1: *anyopaque = @ptrCast(&ie_reader_0_1);
+    const ie_out_0_1 = ie_0_1_value_opt orelse return -1;
+    var ie_val_0_1: u64 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(ie_rs_0_1, 0, 4294967295, 1, &ie_val_0_1) != 0) return -1;
+    ie_out_0_1.* = @intCast(ie_val_0_1);
+    {
+        var ie_id_0_2: u64 = 0;
+        if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, 65535, 1, &ie_id_0_2) != 0 or ie_id_0_2 != 243) return -1;
+    }
+    {
+        var ie_crit_0_2: u64 = 0;
+        if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &ie_crit_0_2, 2) != 0 or ie_crit_0_2 != 1) return -1;
+    }
+    var ie_len_0_2: u32 = 0;
+    if (asn1_codec.srsran_proto_zig_asn1_unpack_length_determinant(st, 1, &ie_len_0_2) != 0) return -1;
+    if (ie_len_0_2 > ie_buf_0.len) return -1;
+    for (0..ie_len_0_2) |k| {
+        var bv: u64 = 0;
+        if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &bv, 8) != 0) return -1;
+        ie_buf_0[k] = @intCast(bv);
+    }
+    var ie_reader_0_2 = BitReader{ .data = &ie_buf_0, .len = ie_len_0_2, .pos = 0, .offset = 0 };
+    const ie_rs_0_2: *anyopaque = @ptrCast(&ie_reader_0_2);
+    const ie_out_0_2 = ie_0_2_data_opt orelse return -1;
+    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_align(ie_rs_0_2) != 0) return -1;
+    for (0..8) |k| {
+        var bv: u64 = 0;
+        if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(ie_rs_0_2, &bv, 8) != 0) return -1;
+        ie_out_0_2[k] = @intCast(bv);
+    }
+    return 0;
+}

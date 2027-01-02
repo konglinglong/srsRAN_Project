@@ -143,6 +143,16 @@ inline int unpack_selftest_top_container(const uint8_t* in, uint32_t len, uint32
   return srsran_proto_zig_asn1_schema_selftest_top_container_unpack(in, len, nested_0_ext, nested_0_0_ext, nested_0_0_0_value, nested_0_1_value, choice_1, value_1, cap_1, count_1);
 }
 
+inline int pack_f1ap_deactiv_trace_ies_container(uint8_t* out, uint32_t cap, int64_t ie_0_0_value, int64_t ie_0_1_value, const uint8_t* ie_0_2_data, uint32_t* out_len)
+{
+  return srsran_proto_zig_asn1_schema_f1ap_deactiv_trace_ies_container_pack(out, cap, ie_0_0_value, ie_0_1_value, ie_0_2_data, out_len);
+}
+
+inline int unpack_f1ap_deactiv_trace_ies_container(const uint8_t* in, uint32_t len, int64_t* ie_0_0_value, int64_t* ie_0_1_value, uint8_t* ie_0_2_data)
+{
+  return srsran_proto_zig_asn1_schema_f1ap_deactiv_trace_ies_container_unpack(in, len, ie_0_0_value, ie_0_1_value, ie_0_2_data);
+}
+
 inline int pack_ngap_cause(uint8_t* out, uint32_t cap, uint32_t choice, uint32_t value, uint32_t* out_len)
 {
   return srsran_proto_zig_asn1_schema_ngap_cause_pack(out, cap, choice, value, out_len);

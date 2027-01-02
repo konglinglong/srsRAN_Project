@@ -1583,3 +1583,19 @@ test "M17 P82 generated top-level IE container composition schema codec" {
     try std.testing.expectEqualSlices(u32, &values, v_out[0..2]);
     try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_selftest_top_container_pack(&buf, buf.len, 1, 0, 3, 4, &choices, &values, 3, &len));
 }
+
+test "M17 P83 generated F1AP deactiv trace protocol IE container schema codec" {
+    const trace = [_]u8{ 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08 };
+    var buf: [64]u8 = @splat(0);
+    var len: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_f1ap_deactiv_trace_ies_container_pack(&buf, buf.len, 0x12345678, 0x9abcdef0, &trace, &len));
+    var cu: i64 = -1;
+    var du: i64 = -1;
+    var tr: [8]u8 = @splat(0);
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_f1ap_deactiv_trace_ies_container_unpack(&buf, len, &cu, &du, &tr));
+    try std.testing.expectEqual(@as(i64, 0x12345678), cu);
+    try std.testing.expectEqual(@as(i64, 0x9abcdef0), du);
+    try std.testing.expectEqualSlices(u8, &trace, &tr);
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_f1ap_deactiv_trace_ies_container_pack(&buf, buf.len, 0x100000000, 1, &trace, &len));
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_f1ap_deactiv_trace_ies_container_pack(&buf, buf.len, 1, 1, null, &len));
+}
