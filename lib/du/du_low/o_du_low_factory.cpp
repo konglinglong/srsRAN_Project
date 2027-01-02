@@ -29,6 +29,7 @@
 #include "srsran/du/du_low/o_du_low_config.h"
 #include "srsran/fapi/messages/config_request_tlvs.h"
 #include "srsran/fapi_adaptor/phy/phy_fapi_fastpath_adaptor_factory.h"
+#include "../../fapi_adaptor/phy/phy_fapi_fastpath_adaptor_factory_impl.h"
 #include "srsran/fapi_adaptor/precoding_matrix_table_generator.h"
 #include "srsran/fapi_adaptor/uci_part2_correspondence_generator.h"
 #ifdef SRSRAN_USE_ZIG_RAN

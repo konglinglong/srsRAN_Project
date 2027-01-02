@@ -31,6 +31,7 @@
 #include "srsran/e2/e2_du_factory.h"
 #include "srsran/fapi/decorator_factory.h"
 #include "srsran/fapi_adaptor/mac/mac_fapi_fastpath_adaptor_factory.h"
+#include "../../fapi_adaptor/mac/mac_fapi_fastpath_adaptor_factory_impl.h"
 #include "srsran/fapi_adaptor/precoding_matrix_table_generator.h"
 #include "srsran/fapi_adaptor/uci_part2_correspondence_generator.h"
 #include "srsran/ran/band_helper.h"
