@@ -17,7 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
   rlc_am_pdu.cpp
   rlc_bearer_metrics_collector.cpp
@@ -26,13 +25,10 @@ set(SOURCES
   rlc_tx_tm_entity.cpp
   rlc_tx_um_entity.cpp
   rlc_rx_am_entity.cpp
-  rlc_rx_tm_entity.cpp
   rlc_rx_um_entity.cpp
 )
-
 add_library(srsran_rlc STATIC ${SOURCES})
 target_link_libraries(srsran_rlc srsran_instrumentation srsran_support srsran_pcap)
-
 if (ENABLE_ZIG_UP)
     target_compile_definitions(srsran_rlc PRIVATE SRSRAN_USE_ZIG_UP)
     target_link_libraries(srsran_rlc srsran_up_zig)

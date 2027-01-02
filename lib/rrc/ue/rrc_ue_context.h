@@ -29,6 +29,11 @@
 #include "srsran/rrc/rrc_cell_context.h"
 #include "srsran/rrc/rrc_ue.h"
 #include "srsran/rrc/rrc_ue_config.h"
+#include "srsran/asn1/asn1_codec_bridge.h"
+#include "srsran/asn1/rrc_nr/rrc_nr.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 
 namespace srsran {
 namespace srs_cu_cp {
@@ -41,7 +46,33 @@ public:
                    const rnti_t                           c_rnti_,
                    const rrc_cell_context&                cell_,
                    const rrc_ue_cfg_t&                    cfg_,
-                   std::optional<rrc_ue_transfer_context> rrc_context_);
+                   std::optional<rrc_ue_transfer_context> rrc_context_) :
+    ue_index(ue_index_),
+    c_rnti(c_rnti_),
+    cell(cell_),
+    cfg(cfg_),
+    transfer_context(rrc_context_),
+    logger(srslog::fetch_basic_logger("RRC"))
+  {
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_proto_flag_true(transfer_context.has_value() ? 1 : 0) != 0) {
+#else
+    if (transfer_context.has_value()) {
+#endif
+      if (!transfer_context.value().handover_preparation_info.empty()) {
+        asn1::rrc_nr::ho_prep_info_s ho_prep;
+        asn1::zig_codec_scope zig_codec_guard_1;
+        asn1::cbit_ref       bref({transfer_context.value().handover_preparation_info.begin(),
+                                   transfer_context.value().handover_preparation_info.end()});
+        if (ho_prep.unpack(bref) != asn1::SRSASN_SUCCESS) {
+          logger.error("Couldn't unpack Handover Preparation Info.");
+          return;
+        }
+        capabilities_list = ho_prep.crit_exts.c1().ho_prep_info().ue_cap_rat_list;
+      }
+      meas_cfg = transfer_context.value().meas_cfg;
+    }
+  }
 
   const ue_index_t                   ue_index; // UE index assigned by the DU processor
   const rnti_t                       c_rnti;   // current C-RNTI

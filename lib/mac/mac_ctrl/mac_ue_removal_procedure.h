@@ -25,6 +25,8 @@
 #include "../mac_config_interfaces.h"
 #include "mac_config.h"
 #include "mac_scheduler_configurator.h"
+#include "proc_logger.h"
+#include "srsran/support/async/coroutine.h"
 
 namespace srsran {
 
@@ -48,7 +50,17 @@ public:
   {
   }
 
-  void operator()(coro_context<async_task<mac_ue_delete_response>>& ctx);
+  void operator()(coro_context<async_task<mac_ue_delete_response>>& ctx)
+  {
+    CORO_BEGIN(ctx);
+    logger.debug("{}: started...", mac_log_prefix(req.ue_index, req.rnti, name()));
+    CORO_AWAIT(sched_configurator.handle_ue_removal_request(req));
+    CORO_AWAIT(dl_mac.remove_ue(req));
+    CORO_AWAIT(ul_mac.remove_ue(req));
+    ctrl_mac.remove_ue(req.ue_index);
+    logger.info("{}: finished successfully", mac_log_prefix(req.ue_index, req.rnti, name()));
+    CORO_RETURN(mac_ue_delete_response{true});
+  }
 
   static const char* name() { return "MAC UE Removal"; }
 

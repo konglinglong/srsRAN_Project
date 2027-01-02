@@ -25,7 +25,6 @@ set(SOURCES
   ue/rrc_asn1_converters.cpp
   ue/rrc_measurement_types_asn1_converters.cpp
   ue/rrc_ue_impl.cpp
-  ue/rrc_ue_context.cpp
   ue/rrc_ue_message_handlers.cpp
   ue/rrc_ue_message_senders.cpp
   ue/rrc_ue_helpers.cpp

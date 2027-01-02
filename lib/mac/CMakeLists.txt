@@ -17,7 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES config/mac_cell_group_config_factory.cpp config/mac_config_helpers.cpp)
 add_library(mac_configuration_helpers STATIC ${SOURCES})
 target_link_libraries(mac_configuration_helpers srsran_support srsran_ran)
@@ -26,7 +25,6 @@ set(SOURCES mac_factory.cpp
         mac_ctrl/mac_controller.cpp
         mac_ctrl/ue_creation_procedure.cpp
         mac_ctrl/ue_reconfiguration_procedure.cpp
-        mac_ctrl/mac_ue_removal_procedure.cpp
         mac_ctrl/mac_metrics_aggregator.cpp
         mac_dl/sib_pdu_assembler.cpp
         mac_dl/mac_dl_processor.cpp
@@ -49,7 +47,6 @@ set(SOURCES mac_factory.cpp
         mac_sched/uci_cell_decoder.cpp
         mac_sched/positioning_handler.cpp
 )
-
 add_library(srsran_mac STATIC ${SOURCES})
 target_link_libraries(srsran_mac
         atomic
@@ -59,7 +56,6 @@ target_link_libraries(srsran_mac
         srsran_pcap
         rrc_nr_asn1
         srsran_instrumentation)
-
 if (ENABLE_ZIG_MAC)
     target_compile_definitions(srsran_mac PUBLIC SRSRAN_USE_ZIG_MAC)
     target_link_libraries(srsran_mac srsran_mac_zig)

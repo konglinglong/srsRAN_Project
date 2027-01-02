@@ -18,7 +18,6 @@
 # and at http://www.gnu.org/licenses/.
 #
 set(SOURCES
-        ngap_asn1_packer.cpp
         ngap_asn1_utils.cpp
         log_helpers.cpp
         ngap_factory.cpp
