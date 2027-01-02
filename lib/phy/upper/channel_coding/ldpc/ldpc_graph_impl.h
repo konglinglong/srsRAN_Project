@@ -39,21 +39,21 @@ constexpr uint8_t VOID_LIFTSIZE = 255;
 constexpr uint16_t NO_EDGE = 0xffff;
 
 /// Number of parity-check nodes in base graph BG1.
-constexpr unsigned BG1_M = 46;
+constexpr unsigned ldpc::BG1_M = 46;
 /// Number of variable nodes in base graph BG1, before shortening.
-constexpr unsigned BG1_N_FULL = 68;
+constexpr unsigned ldpc::BG1_N_FULL = 68;
 /// Number of variable nodes in base graph BG1, after shortening.
-constexpr unsigned BG1_N_SHORT = 66;
+constexpr unsigned ldpc::BG1_N_SHORT = 66;
 /// Number of parity-check nodes in base graph BG2.
-constexpr unsigned BG2_M = 42;
+constexpr unsigned ldpc::BG2_M = 42;
 /// Number of variable nodes in base graph BG2, before shortening.
-constexpr unsigned BG2_N_FULL = 52;
+constexpr unsigned ldpc::BG2_N_FULL = 52;
 /// Number of variable nodes in base graph BG2, after shortening.
-constexpr unsigned BG2_N_SHORT = 50;
+constexpr unsigned ldpc::BG2_N_SHORT = 50;
 /// Maximum number of variable nodes in a base graph.
-constexpr unsigned MAX_BG_N_FULL = std::max(BG1_N_FULL, BG2_N_FULL);
+constexpr unsigned MAX_BG_N_FULL = std::max(ldpc::BG1_N_FULL, ldpc::BG2_N_FULL);
 /// Maximum number of parity check nodes in a base graph.
-constexpr unsigned MAX_BG_M = std::max(BG1_M, BG2_M);
+constexpr unsigned MAX_BG_M = std::max(ldpc::BG1_M, ldpc::BG2_M);
 /// Maximum lifting size.
 constexpr unsigned MAX_LIFTING_SIZE = 384;
 
@@ -82,10 +82,12 @@ constexpr unsigned TOTAL_NOF_GRAPHS = NOF_LIFTING_SIZES * NOF_BASE_GRAPHS;
 
 } // namespace ldpc
 
-BG_matrix_t                get_graph(ldpc_base_graph_type bg, lifting_size_t ls);
-uint8_t                    get_lifting_index(lifting_size_t ls);
-uint8_t                    get_lifting_size_position(lifting_size_t ls);
+namespace ldpc {
+BG_matrix_t                  get_graph(ldpc_base_graph_type bg, lifting_size_t ls);
+uint8_t                      get_lifting_index(lifting_size_t ls);
+uint8_t                      get_lifting_size_position(lifting_size_t ls);
 const BG_adjacency_matrix_t* get_adjacency_matrix(ldpc_base_graph_type bg);
+} // namespace ldpc
 
 /// Describes the Tanner graph of an LDPC code (implementation).
 class ldpc_graph_impl
@@ -97,22 +99,22 @@ public:
   ldpc_graph_impl(ldpc_base_graph_type _bg, ldpc::lifting_size_t _ls) :
     base_graph(_bg),
     lifting_size(_ls),
-    lifting_index(::get_lifting_index(_ls)),
-    parity_check_matrix(get_graph(_bg, _ls)),
-    adjacency_matrix(get_adjacency_matrix(_bg))
+    lifting_index(ldpc::get_lifting_index(_ls)),
+    parity_check_matrix(ldpc::get_graph(_bg, _ls)),
+    adjacency_matrix(ldpc::get_adjacency_matrix(_bg))
   {
 #ifdef SRSRAN_USE_ZIG_PHY
     if (srsran_phy_zig_p4_bool_identity(static_cast<double>((_bg == ldpc_base_graph_type::BG1) ? 1 : 0)) != 0) {
 #else
     if (_bg == ldpc_base_graph_type::BG1) {
 #endif
-      nof_BG_check_nodes     = BG1_M;
-      nof_BG_var_nodes_full  = BG1_N_FULL;
-      nof_BG_var_nodes_short = BG1_N_SHORT;
+      nof_BG_check_nodes     = ldpc::BG1_M;
+      nof_BG_var_nodes_full  = ldpc::BG1_N_FULL;
+      nof_BG_var_nodes_short = ldpc::BG1_N_SHORT;
     } else {
-      nof_BG_check_nodes     = BG2_M;
-      nof_BG_var_nodes_full  = BG2_N_FULL;
-      nof_BG_var_nodes_short = BG2_N_SHORT;
+      nof_BG_check_nodes     = ldpc::BG2_M;
+      nof_BG_var_nodes_full  = ldpc::BG2_N_FULL;
+      nof_BG_var_nodes_short = ldpc::BG2_N_SHORT;
     }
   }
   ldpc_graph_impl() : ldpc_graph_impl(ldpc_base_graph_type::BG1, ldpc::lifting_size_t::LS2) {}
@@ -194,19 +196,19 @@ namespace ldpc {
 /// The graphs will be ordered by base graph and lifting size. For instance, the graph corresponding to BG2 and LS4 will
 /// be at entry ::NOF_LIFTING_SIZES <tt> + 3 </tt>, since \c LS4 is the third one in the list of all possible lifting
 /// sizes (i.e., ::all_lifting_sizes).
-inline std::array<ldpc_graph_impl, TOTAL_NOF_GRAPHS> create_graph_array()
+inline std::array<ldpc_graph_impl, ldpc::TOTAL_NOF_GRAPHS> create_graph_array()
 {
-  std::array<ldpc_graph_impl, TOTAL_NOF_GRAPHS> tmp{};
+  std::array<ldpc_graph_impl, ldpc::TOTAL_NOF_GRAPHS> tmp{};
   for (auto ls : ldpc::all_lifting_sizes) {
-    uint8_t pos                  = get_lifting_size_position(ls);
+    uint8_t pos                  = ldpc::get_lifting_size_position(ls);
     tmp[pos]                     = ldpc_graph_impl(ldpc_base_graph_type::BG1, ls);
-    tmp[pos + NOF_LIFTING_SIZES] = ldpc_graph_impl(ldpc_base_graph_type::BG2, ls);
+    tmp[pos + ldpc::NOF_LIFTING_SIZES] = ldpc_graph_impl(ldpc_base_graph_type::BG2, ls);
   }
   return tmp;
 }
 
 /// An array with all possible LDPC graphs (see create_graph_array()).
-inline const std::array<ldpc_graph_impl, TOTAL_NOF_GRAPHS> graph_array = create_graph_array();
+inline const std::array<ldpc_graph_impl, ldpc::TOTAL_NOF_GRAPHS> graph_array = create_graph_array();
 
 } // namespace ldpc
 
