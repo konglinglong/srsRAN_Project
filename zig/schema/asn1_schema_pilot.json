@@ -65,6 +65,29 @@
           "aligned": true
         }
       ]
+    },
+    {
+      "name": "f1ap_nr_cgi",
+      "kind": "sequence",
+      "extension_bit": true,
+      "fields": [
+        {
+          "name": "ie_exts_present",
+          "type": "presence_guard"
+        },
+        {
+          "name": "plmn_id",
+          "type": "fixed_octstring",
+          "size": 3,
+          "aligned": true
+        },
+        {
+          "name": "nr_cell_id",
+          "type": "fixed_bitstring",
+          "size": 36,
+          "aligned": true
+        }
+      ]
     }
   ]
 }

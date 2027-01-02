@@ -1385,3 +1385,21 @@ test "M17 P73 generated F1AP PosSRSInfo sequence codec" {
     try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack(&buf, buf.len, 0, 64, &len));
     try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack(&buf, buf.len, 0, -1, &len));
 }
+
+test "M17 P74 generated F1AP NR-CGI fixed octet and bitstring sequence codec" {
+    const plmn = [_]u8{ 0x00, 0xF1, 0x10 };
+    const cell = [_]u8{ 0x00, 0x00, 0x0B, 0xC6, 0x04 };
+    var buf: [16]u8 = @splat(0);
+    var len: u32 = 0;
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_f1ap_nr_cgi_pack(&buf, buf.len, 0, 0, &plmn, &cell, &len));
+    var ext: u32 = 0;
+    var present: u32 = 0;
+    var plmn_out: [3]u8 = @splat(0);
+    var cell_out: [5]u8 = @splat(0);
+    try std.testing.expectEqual(@as(c_int, 0), proto.srsran_proto_zig_asn1_schema_f1ap_nr_cgi_unpack(&buf, len, &ext, &present, &plmn_out, &cell_out));
+    try std.testing.expectEqual(@as(u32, 0), ext);
+    try std.testing.expectEqual(@as(u32, 0), present);
+    try std.testing.expectEqualSlices(u8, &plmn, &plmn_out);
+    try std.testing.expectEqualSlices(u8, &cell, &cell_out);
+    try std.testing.expectEqual(@as(c_int, -1), proto.srsran_proto_zig_asn1_schema_f1ap_nr_cgi_pack(&buf, buf.len, 0, 1, &plmn, &cell, &len));
+}

@@ -142,32 +142,47 @@ def validate_sequence_schema(schema: dict) -> None:
     if not fields:
         raise SystemExit(f"{schema['name']}: sequence requires at least one field")
     for i, fld in enumerate(fields):
-        lb = int(fld["lb"])
-        ub = int(fld["ub"])
-        if lb > ub:
-            raise SystemExit(f"{schema['name']} field {i}: lb must be <= ub")
-        if fld.get("type", "integer") != "integer":
-            raise SystemExit(f"{schema['name']} field {i}: unsupported sequence field type")
+        ftype = fld.get("type", "integer")
+        if ftype not in ("integer", "fixed_octstring", "fixed_bitstring", "presence_guard"):
+            raise SystemExit(f"{schema['name']} field {i}: unsupported sequence field type {ftype}")
+        if ftype == "integer":
+            lb = int(fld["lb"])
+            ub = int(fld["ub"])
+            if lb > ub:
+                raise SystemExit(f"{schema['name']} field {i}: lb must be <= ub")
+        elif ftype in ("fixed_octstring", "fixed_bitstring"):
+            if int(fld.get("size", 0)) <= 0:
+                raise SystemExit(f"{schema['name']} field {i}: size must be > 0")
+            if fld.get("optional", False):
+                raise SystemExit(f"{schema['name']} field {i}: optional fixed data is unsupported")
 
 
 def emit_sequence_schema(schema: dict) -> list[str]:
     validate_sequence_schema(schema)
     name = schema["name"]
     tname = camel(name)
-    fname = tname[:1].lower() + tname[1:]
     prefix = f"srsran_proto_zig_asn1_schema_{name}"
     ext_bit = bool(schema.get("extension_bit", False))
     fields = schema["fields"]
     lines: list[str] = []
+
+    def field_type(fld: dict) -> str:
+        return fld.get("type", "integer")
 
     def pack_params() -> list[str]:
         args = []
         if ext_bit:
             args.append("ext: u32")
         for i, fld in enumerate(fields):
-            if fld.get("optional", False):
+            ft = field_type(fld)
+            if ft == "integer":
+                if fld.get("optional", False):
+                    args.append(f"present_{i}: u32")
+                args.append(f"value_{i}: i64")
+            elif ft in ("fixed_octstring", "fixed_bitstring"):
+                args.append(f"data_{i}: ?[*]const u8")
+            else:
                 args.append(f"present_{i}: u32")
-            args.append(f"value_{i}: i64")
         return args
 
     def unpack_params() -> list[str]:
@@ -175,9 +190,15 @@ def emit_sequence_schema(schema: dict) -> list[str]:
         if ext_bit:
             args.append("ext_opt: ?*u32")
         for i, fld in enumerate(fields):
-            if fld.get("optional", False):
+            ft = field_type(fld)
+            if ft == "integer":
+                if fld.get("optional", False):
+                    args.append(f"present_{i}_opt: ?*u32")
+                args.append(f"value_{i}_opt: ?*i64")
+            elif ft in ("fixed_octstring", "fixed_bitstring"):
+                args.append(f"data_{i}_opt: ?[*]u8")
+            else:
                 args.append(f"present_{i}_opt: ?*u32")
-            args.append(f"value_{i}_opt: ?*i64")
         return args
 
     lines += [
@@ -196,30 +217,63 @@ def emit_sequence_schema(schema: dict) -> list[str]:
         "    const st: *anyopaque = @ptrCast(&state);",
     ]
     if ext_bit:
-        lines += [
-            "    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, if (ext != 0) 1 else 0, 1) != 0) return -1;",
-        ]
+        lines.append("    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, if (ext != 0) 1 else 0, 1) != 0) return -1;")
+
     for i, fld in enumerate(fields):
-        lb = int(fld["lb"])
-        ub = int(fld["ub"])
-        aligned = 1 if fld.get("aligned", False) else 0
-        ripple = ub - lb
-        optional = bool(fld.get("optional", False))
-        indent = "    "
-        if optional:
-            lines.append(f"    if (present_{i} != 0) {{")
-            indent = "        "
-            lines.append(f"{indent}if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, 1, 1) != 0) return -1;")
-        lines += [
-            f"{indent}if (value_{i} < ({lb}) or value_{i} > ({ub})) return -1;",
-            f"{indent}if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, @intCast(value_{i} - ({lb})), 0, {ripple}, {aligned}) != 0) return -1;",
-        ]
-        if optional:
+        ft = field_type(fld)
+        if ft == "integer":
+            lb = int(fld["lb"])
+            ub = int(fld["ub"])
+            aligned = 1 if fld.get("aligned", False) else 0
+            ripple = ub - lb
+            optional = bool(fld.get("optional", False))
+            indent = "    "
+            if optional:
+                lines.append(f"    if (present_{i} != 0) {{")
+                indent = "        "
+                lines.append(f"{indent}if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, 1, 1) != 0) return -1;")
             lines += [
-                "    } else {",
-                "        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, 0, 1) != 0) return -1;",
+                f"{indent}if (value_{i} < ({lb}) or value_{i} > ({ub})) return -1;",
+                f"{indent}if (asn1_codec.srsran_proto_zig_asn1_pack_constrained_whole_number(st, @intCast(value_{i} - ({lb})), 0, {ripple}, {aligned}) != 0) return -1;",
+            ]
+            if optional:
+                lines += [
+                    "    } else {",
+                    "        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, 0, 1) != 0) return -1;",
+                    "    }",
+                ]
+        elif ft == "fixed_octstring":
+            size = int(fld["size"])
+            aligned = bool(fld.get("aligned", False))
+            lines.append(f"    const data_{i}_ptr = data_{i} orelse return -1;")
+            if aligned and size > 2:
+                lines.append("    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_align(st) != 0) return -1;")
+            lines += [
+                f"    for (0..{size}) |j| {{",
+                f"        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, data_{i}_ptr[j], 8) != 0) return -1;",
                 "    }",
             ]
+        elif ft == "fixed_bitstring":
+            size = int(fld["size"])
+            aligned = bool(fld.get("aligned", False))
+            n_octs = (size + 7) // 8
+            last_bits = ((size - 1) % 8) + 1
+            lines.append(f"    const data_{i}_ptr = data_{i} orelse return -1;")
+            if aligned and size > 16:
+                lines.append("    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_align(st) != 0) return -1;")
+            lines.append(f"    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, data_{i}_ptr[{n_octs - 1}], {last_bits}) != 0) return -1;")
+            if n_octs > 1:
+                lines += [
+                    f"    for (1..{n_octs}) |j| {{",
+                    f"        if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, data_{i}_ptr[{n_octs - 1} - j], 8) != 0) return -1;",
+                    "    }",
+                ]
+        else:  # presence_guard
+            lines += [
+                f"    if (present_{i} != 0) return -1;",
+                "    if (asn1_codec.srsran_proto_zig_asn1_bit_writer_pack(st, 0, 1) != 0) return -1;",
+            ]
+
     lines += [
         "    out_len.* = state.len;",
         "    return 0;",
@@ -244,33 +298,79 @@ def emit_sequence_schema(schema: dict) -> list[str]:
             "    const ext_out = ext_opt orelse return -1;",
             "    ext_out.* = @intCast(ext);",
         ]
+
     for i, fld in enumerate(fields):
-        lb = int(fld["lb"])
-        ub = int(fld["ub"])
-        aligned = 1 if fld.get("aligned", False) else 0
-        ripple = ub - lb
-        optional = bool(fld.get("optional", False))
-        lines.append(f"    const value_{i}_out = value_{i}_opt orelse return -1;")
-        if optional:
+        ft = field_type(fld)
+        if ft == "integer":
+            lb = int(fld["lb"])
+            ub = int(fld["ub"])
+            aligned = 1 if fld.get("aligned", False) else 0
+            ripple = ub - lb
+            optional = bool(fld.get("optional", False))
+            lines.append(f"    const value_{i}_out = value_{i}_opt orelse return -1;")
+            if optional:
+                lines += [
+                    f"    const present_{i}_out = present_{i}_opt orelse return -1;",
+                    f"    var present_{i}: u64 = 0;",
+                    f"    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &present_{i}, 1) != 0) return -1;",
+                    f"    present_{i}_out.* = @intCast(present_{i});",
+                    f"    if (present_{i} != 0) {{",
+                    f"        var delta_{i}: u64 = 0;",
+                    f"        if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, {ripple}, {aligned}, &delta_{i}) != 0) return -1;",
+                    f"        value_{i}_out.* = ({lb}) + @as(i64, @intCast(delta_{i}));",
+                    "    } else {",
+                    f"        value_{i}_out.* = 0;",
+                    "    }",
+                ]
+            else:
+                lines += [
+                    f"    var delta_{i}: u64 = 0;",
+                    f"    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, {ripple}, {aligned}, &delta_{i}) != 0) return -1;",
+                    f"    value_{i}_out.* = ({lb}) + @as(i64, @intCast(delta_{i}));",
+                ]
+        elif ft == "fixed_octstring":
+            size = int(fld["size"])
+            aligned = bool(fld.get("aligned", False))
+            lines.append(f"    const data_{i}_out = data_{i}_opt orelse return -1;")
+            if aligned and size > 2:
+                lines.append("    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_align(st) != 0) return -1;")
+            lines += [
+                f"    for (0..{size}) |j| {{",
+                "        var v: u64 = 0;",
+                "        if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &v, 8) != 0) return -1;",
+                f"        data_{i}_out[j] = @intCast(v);",
+                "    }",
+            ]
+        elif ft == "fixed_bitstring":
+            size = int(fld["size"])
+            aligned = bool(fld.get("aligned", False))
+            n_octs = (size + 7) // 8
+            last_bits = ((size - 1) % 8) + 1
+            lines.append(f"    const data_{i}_out = data_{i}_opt orelse return -1;")
+            if aligned and size > 16:
+                lines.append("    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_align(st) != 0) return -1;")
+            lines += [
+                "    var last: u64 = 0;",
+                f"    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &last, {last_bits}) != 0) return -1;",
+                f"    data_{i}_out[{n_octs - 1}] = @intCast(last);",
+            ]
+            if n_octs > 1:
+                lines += [
+                    f"    for (1..{n_octs}) |j| {{",
+                    "        var v: u64 = 0;",
+                    "        if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &v, 8) != 0) return -1;",
+                    f"        data_{i}_out[{n_octs - 1} - j] = @intCast(v);",
+                    "    }",
+                ]
+        else:  # presence_guard
             lines += [
                 f"    const present_{i}_out = present_{i}_opt orelse return -1;",
                 f"    var present_{i}: u64 = 0;",
                 f"    if (asn1_codec.srsran_proto_zig_asn1_bit_reader_unpack(st, &present_{i}, 1) != 0) return -1;",
-                f"    present_{i}_out.* = @intCast(present_{i});",
-                f"    if (present_{i} != 0) {{",
-                f"        var delta_{i}: u64 = 0;",
-                f"        if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, {ripple}, {aligned}, &delta_{i}) != 0) return -1;",
-                f"        value_{i}_out.* = ({lb}) + @as(i64, @intCast(delta_{i}));",
-                "    } else {",
-                f"        value_{i}_out.* = 0;",
-                "    }",
+                f"    if (present_{i} != 0) return -1;",
+                f"    present_{i}_out.* = 0;",
             ]
-        else:
-            lines += [
-                f"    var delta_{i}: u64 = 0;",
-                f"    if (asn1_codec.srsran_proto_zig_asn1_unpack_constrained_whole_number(st, 0, {ripple}, {aligned}, &delta_{i}) != 0) return -1;",
-                f"    value_{i}_out.* = ({lb}) + @as(i64, @intCast(delta_{i}));",
-            ]
+
     lines += [
         "    return 0;",
         "}",

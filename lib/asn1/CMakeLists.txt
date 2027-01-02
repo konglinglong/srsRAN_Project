@@ -46,10 +46,12 @@ target_link_libraries(f1ap_asn1 asn1_utils)
 if (ENABLE_ZIG_PROTO)
   target_sources(f1ap_asn1 PRIVATE
     ${CMAKE_SOURCE_DIR}/zig/asn1/f1ap_cause_schema_bridge.cpp
-    ${CMAKE_SOURCE_DIR}/zig/asn1/f1ap_pos_srs_info_schema_bridge.cpp)
+    ${CMAKE_SOURCE_DIR}/zig/asn1/f1ap_pos_srs_info_schema_bridge.cpp
+    ${CMAKE_SOURCE_DIR}/zig/asn1/f1ap_nr_cgi_schema_bridge.cpp)
   set_source_files_properties(
     ${CMAKE_SOURCE_DIR}/zig/asn1/f1ap_cause_schema_bridge.cpp
     ${CMAKE_SOURCE_DIR}/zig/asn1/f1ap_pos_srs_info_schema_bridge.cpp
+    ${CMAKE_SOURCE_DIR}/zig/asn1/f1ap_nr_cgi_schema_bridge.cpp
     PROPERTIES COMPILE_DEFINITIONS "SRSRAN_USE_ZIG_PROTO;SRSRAN_ASN1_ZIG_BRIDGE")
   target_include_directories(f1ap_asn1 PRIVATE ${CMAKE_SOURCE_DIR})
   target_link_libraries(f1ap_asn1 srsran_proto_zig)
