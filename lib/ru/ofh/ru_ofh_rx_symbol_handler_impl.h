@@ -24,6 +24,7 @@
 
 #include "srsran/ofh/ofh_uplane_rx_symbol_notifier.h"
 #include "srsran/ru/ru_uplink_plane.h"
+#include "srsran/phy/support/shared_resource_grid.h"
 
 namespace srsran {
 
@@ -35,10 +36,20 @@ public:
 
   // See interface for documentation.
   void
-  on_new_uplink_symbol(const ofh::uplane_rx_symbol_context& context, shared_resource_grid grid, bool is_valid) override;
+  on_new_uplink_symbol(const ofh::uplane_rx_symbol_context& context, shared_resource_grid grid, bool is_valid) override
+  {
+    ru_uplink_rx_symbol_context ru_context;
+    ru_context.sector    = context.sector;
+    ru_context.slot      = context.slot;
+    ru_context.symbol_id = context.symbol;
+    notifier.on_new_uplink_symbol(ru_context, grid, is_valid);
+  }
 
   // See interface for documentation.
-  void on_new_prach_window_data(const prach_buffer_context& context, shared_prach_buffer buffer) override;
+  void on_new_prach_window_data(const prach_buffer_context& context, shared_prach_buffer buffer) override
+  {
+    notifier.on_new_prach_window_data(context, std::move(buffer));
+  }
 
 private:
   ru_uplink_plane_rx_symbol_notifier& notifier;

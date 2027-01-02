@@ -25,7 +25,6 @@ set(SOURCES
         ru_ofh_factory.cpp
         ru_ofh_impl.cpp
         ru_ofh_metrics_collector_impl.cpp
-        ru_ofh_rx_symbol_handler_impl.cpp
         ru_ofh_timing_notifier_impl.cpp
         ru_ofh_uplink_plane_handler_proxy.cpp)
 add_library(srsran_ru_ofh STATIC ${SOURCES})

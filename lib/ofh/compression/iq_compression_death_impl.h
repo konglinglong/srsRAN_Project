@@ -24,6 +24,7 @@
 
 #include "srsran/ofh/compression/iq_compressor.h"
 #include "srsran/ofh/compression/iq_decompressor.h"
+#include "srsran/support/error_handling.h"
 
 namespace srsran {
 namespace ofh {
@@ -35,11 +36,17 @@ class iq_compression_death_impl : public iq_compressor, public iq_decompressor
 {
 public:
   // See interface for documentation.
-  void compress(span<uint8_t> buffer, span<const cbf16_t> iq_data, const ru_compression_params& params) override;
+  void compress(span<uint8_t> buffer, span<const cbf16_t> iq_data, const ru_compression_params& params) override
+  {
+    report_error("Compression type '{}' is not supported", to_string(params.type));
+  }
 
   // See interface for documentation.
   void
-  decompress(span<cbf16_t> iq_data, span<const uint8_t> compressed_data, const ru_compression_params& params) override;
+  decompress(span<cbf16_t> iq_data, span<const uint8_t> compressed_data, const ru_compression_params& params) override
+  {
+    report_error("Decompression type '{}' is not supported", to_string(params.type));
+  }
 };
 
 } // namespace ofh

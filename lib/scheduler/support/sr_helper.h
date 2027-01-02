@@ -23,12 +23,31 @@
 #pragma once
 
 #include "srsran/scheduler/config/serving_cell_config.h"
+#ifdef SRSRAN_USE_ZIG_MAC
+#include "srsran/zig/mac.h"
+#endif
 
 namespace srsran {
 namespace sr_helper {
 
 /// \brief Helpers that checks if the slot is a candidate for SR reporting for a given user.
-bool is_sr_opportunity_slot(const pucch_config& pucch_cfg, slot_point sl_tx);
+inline bool is_sr_opportunity_slot(const pucch_config& pucch_cfg, slot_point sl_tx)
+{
+  const auto& sr_resource_cfg_list = pucch_cfg.sr_res_list;
+  for (const auto& sr_res : sr_resource_cfg_list) {
+#ifdef SRSRAN_USE_ZIG_MAC
+    if (srsran_mac_zig_sr_diff_mod_zero((sl_tx - sr_res.offset).to_uint(),
+                                        sr_periodicity_to_slot(sr_res.period)) != 0) {
+      return true;
+    }
+#else
+    if ((sl_tx - sr_res.offset).to_uint() % sr_periodicity_to_slot(sr_res.period) == 0) {
+      return true;
+    }
+#endif
+  }
+  return false;
+}
 
 } // namespace sr_helper
 } // namespace srsran

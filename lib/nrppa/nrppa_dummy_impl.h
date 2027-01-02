@@ -23,6 +23,8 @@
 #pragma once
 
 #include "srsran/nrppa/nrppa.h"
+#include "srsran/cu_cp/cu_cp_types.h"
+#include "srsran/srslog/srslog.h"
 #include <memory>
 
 namespace srsran {
@@ -31,15 +33,18 @@ namespace srs_cu_cp {
 class nrppa_dummy_impl : public nrppa_interface, public nrppa_message_handler, public nrppa_ue_context_removal_handler
 {
 public:
-  nrppa_dummy_impl();
-  ~nrppa_dummy_impl();
+  nrppa_dummy_impl() : logger(srslog::fetch_basic_logger("NRPPA")) {}
+  ~nrppa_dummy_impl() {}
 
   // See nrppa_message_handler for documentation.
   void handle_new_nrppa_pdu(const byte_buffer&                    nrppa_pdu,
-                            std::variant<ue_index_t, amf_index_t> ue_or_amf_index) override;
+                            std::variant<ue_index_t, amf_index_t> ue_or_amf_index) override
+  {
+    logger.info("NRPPa messages are not supported");
+  }
 
   // See nrppa_ue_context_removal_handle for documentation.
-  void remove_ue_context(ue_index_t ue_index) override;
+  void remove_ue_context(ue_index_t ue_index) override {}
 
   nrppa_message_handler&            get_nrppa_message_handler() override { return *this; }
   nrppa_ue_context_removal_handler& get_nrppa_ue_context_removal_handler() override { return *this; }

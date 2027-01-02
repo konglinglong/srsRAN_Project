@@ -17,7 +17,6 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 add_library(sched_support STATIC
         pdcch/pdcch_type0_helpers.cpp
         pdsch/pdsch_default_time_allocation.cpp
@@ -32,13 +31,11 @@ add_library(sched_support STATIC
         prbs_calculator.cpp
         mcs_calculator.cpp
         pdcch_aggregation_level_calculator.cpp
-        sr_helper.cpp
         dci_builder.cpp
         sch_pdu_builder.cpp
         csi_report_helpers.cpp
         pusch_power_controller.cpp
         pucch_power_controller.cpp)
-
 if (ENABLE_ZIG_MAC)
     target_compile_definitions(sched_support PRIVATE SRSRAN_USE_ZIG_MAC)
     target_link_libraries(sched_support srsran_mac_zig)

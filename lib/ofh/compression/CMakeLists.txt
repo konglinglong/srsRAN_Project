@@ -17,16 +17,13 @@
 # the LICENSE file in the top-level directory of this distribution
 # and at http://www.gnu.org/licenses/.
 #
-
 set(SOURCES
         packing_utils_generic.cpp
         compression_factory.cpp
         iq_compression_none_impl.cpp
         iq_compression_bfp_impl.cpp
-        iq_compression_death_impl.cpp
         iq_compressor_selector.cpp
         iq_decompressor_selector.cpp)
-
 if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
     list(APPEND SOURCES
             iq_compression_bfp_avx2.cpp
@@ -40,12 +37,10 @@ if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
     set_source_files_properties(iq_compression_none_avx512.cpp PROPERTIES
             COMPILE_OPTIONS "-mavx512f;-mavx512bw;-mavx512vl;-mavx512dq;-mavx512vbmi")
 endif (${CMAKE_SYSTEM_PROCESSOR} MATCHES "x86_64")
-
 if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "aarch64")
     list(APPEND SOURCES iq_compression_bfp_neon.cpp)
     list(APPEND SOURCES iq_compression_none_neon.cpp)
 endif (${CMAKE_SYSTEM_PROCESSOR} MATCHES "aarch64")
-
 add_library(srsran_ofh_compression STATIC ${SOURCES})
 target_link_libraries(srsran_ofh_compression srsvec)
 if (ENABLE_ZIG_OFH)

@@ -24,6 +24,10 @@
 
 #include "../support/uplink_notified_grid_symbol_repository.h"
 #include "srsran/ofh/ofh_uplane_rx_symbol_notifier.h"
+#include "srsran/phy/support/shared_resource_grid.h"
+#ifdef SRSRAN_USE_ZIG_RAN
+#include "srsran/zig/ran.h"
+#endif
 #include <memory>
 
 namespace srsran {
@@ -47,7 +51,23 @@ public:
   }
 
   // See interface for documentation.
-  void on_new_uplink_symbol(const uplane_rx_symbol_context& context, shared_resource_grid grid, bool is_valid) override;
+  void on_new_uplink_symbol(const uplane_rx_symbol_context& context, shared_resource_grid grid, bool is_valid) override
+  {
+    std::optional<uplink_notified_grid_symbol_repository::results> symbols =
+        uplink_symbol_repo->update_rx_symbol_and_compute_symbols_to_notify(context.slot, context.symbol, is_valid);
+#ifdef SRSRAN_USE_ZIG_RAN
+    if (srsran_ran_zig_p7_bool_identity(static_cast<double>((!symbols) ? 1 : 0)) != 0) {
+#else
+    if (!symbols) {
+#endif
+      return;
+    }
+    for (unsigned i = symbols->symbols.start(), e = symbols->symbols.stop(); i != e; ++i) {
+      uplane_rx_symbol_context new_context = context;
+      new_context.symbol                   = i;
+      notifier.on_new_uplink_symbol(new_context, grid.copy(), symbols->valid_symbols.test(i));
+    }
+  }
 
   // See interface for documentation.
   void on_new_prach_window_data(const prach_buffer_context& context, shared_prach_buffer buffer) override

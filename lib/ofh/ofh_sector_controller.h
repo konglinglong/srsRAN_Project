@@ -45,10 +45,20 @@ public:
   }
 
   // See interface for documentation.
-  void start() override;
+  void start() override
+  {
+    ofh_tx.get_operation_controller().start();
+    ofh_rx.get_operation_controller().start();
+  }
 
   // See interface for documentation.
-  void stop() override;
+  void stop() override
+  {
+    ofh_tx.get_operation_controller().stop();
+    ofh_rx.get_operation_controller().stop();
+    slot_repo->clear();
+    prach_repo->clear();
+  }
 
 private:
   transmitter&                               ofh_tx;

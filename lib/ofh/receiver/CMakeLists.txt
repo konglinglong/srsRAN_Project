@@ -24,7 +24,6 @@ set(SOURCES
         ofh_message_receiver_impl.cpp
         ofh_receiver_factories.cpp
         ofh_receiver_impl.cpp
-        ofh_rx_symbol_reorderer.cpp
         ofh_rx_window_checker.cpp
         ofh_uplane_rx_symbol_data_flow_notifier.cpp
         ofh_uplane_rx_symbol_data_flow_writer.cpp
