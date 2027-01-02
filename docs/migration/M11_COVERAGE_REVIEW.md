@@ -598,3 +598,7 @@ M11 应用层迁移切片（P1 配置校验/翻译：`a899ca7` 迁移 RU SDR 参
 ### 4.107 M17 P87G Direct C++ Cutover 第十批：FAPI Repository Getter 内联化（`55e1d37`）
 
 - FAPI repository getter 2 C++ objects 退役，manifest 1034 sources/189 archives/1027 objects；9/9 audit；`M17_P87G_DIRECT_CPP_CUTOVER_BATCH10_AUDIT.json` 9 checks。
+
+### 4.108 M17 P87H Direct C++ Cutover 第十一批：FAPI Sector/Fastpath Adaptor Impl 内联化（`d0cfc49`）
+
+- FAPI sector/fastpath adaptor impl 3 C++ objects 退役，manifest 1031 sources/189 archives/1024 objects；9/9 audit；`M17_P87H_DIRECT_CPP_CUTOVER_BATCH11_AUDIT.json` 9 checks。

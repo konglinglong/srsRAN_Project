@@ -1,0 +1,72 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "cmake_retires_batch3_cpp_from_build": true,
+    "direct_cpp_objects_reduced_by_3_to_1024": true,
+    "fapi_sector_fastpath_adaptor_impls_inline_in_headers": true,
+    "manifest_excludes_batch3_retired_cpp": true,
+    "p64_p76_p77_p78_p79_p80_p81_p82_p83_p84_p85_audits_completed": true,
+    "p87h_gate_evidence_complete": true,
+    "p8d_abi_and_wrap_unchanged": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true
+  },
+  "cutover_metrics": {
+    "archives": 189,
+    "combos": 65,
+    "removed_cpp": [
+      "lib/fapi_adaptor/mac/mac_fapi_sector_fastpath_adaptor_impl.cpp",
+      "lib/fapi_adaptor/phy/phy_fapi_sector_fastpath_adaptor_impl.cpp",
+      "lib/fapi_adaptor/phy/phy_fapi_fastpath_adaptor_impl.cpp"
+    ],
+    "target_sources": 1031,
+    "unique_direct_cpp_objects": 1024
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "bc4fd20cead91813930401f4cbc44fc681ee5364af44166a564accc481f039ab",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "353/353",
+    "zmq": "three-way ping 0% loss; TCP 56.4 Mbps; crc=OK 12812 / KO 0"
+  },
+  "files": {
+    "lib/fapi_adaptor/mac/CMakeLists.txt": {
+      "lines": 26,
+      "sha256": "e748922848e32a302f75ac47d9290b32515ab22e96fa9dfd573badf6d962d71f"
+    },
+    "lib/fapi_adaptor/mac/mac_fapi_sector_fastpath_adaptor_impl.h": {
+      "lines": 69,
+      "sha256": "3e362f5a85decd575f3ed5371695930bd8a071d82544bdccb335f3ace42fea55"
+    },
+    "lib/fapi_adaptor/phy/CMakeLists.txt": {
+      "lines": 28,
+      "sha256": "c7cb0100c83e8a9ab8401ff83d33a7fc73769c6cbe7ebbd0bb3a98c68a1b5d0f"
+    },
+    "lib/fapi_adaptor/phy/phy_fapi_fastpath_adaptor_impl.h": {
+      "lines": 67,
+      "sha256": "78376b3f1e49d88f985c571faee405fe7b6afe6ea776daf4dd356dc69b4965ff"
+    },
+    "lib/fapi_adaptor/phy/phy_fapi_sector_fastpath_adaptor_impl.h": {
+      "lines": 60,
+      "sha256": "ca17ba0bb2d5d3311a7ff810790fe212fd1d65cc157f2afe8bc07a602ee0c266"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1286,
+      "sha256": "e20327ca797110628f55dd82c0f892c30d498f5e9ad3f0aacf250efb8b9446fe"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 92,
+      "sha256": "901aba39788b12a6a2e6360ba507d83863a62da562990d9762fc18f341d68b48"
+    }
+  },
+  "phase": "P87H",
+  "schema_version": 1,
+  "scope": "M17 P87H direct C++ object cutover batch 3: metrics producer header-inline retirement",
+  "status": "completed"
+}

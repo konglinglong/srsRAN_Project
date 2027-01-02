@@ -163,3 +163,4 @@
 - M17 P87E Direct C++ Cutover 第八批：F1-U YAML Writer 内联化（`292085f`），`M17_P87E_DIRECT_CPP_CUTOVER_BATCH8_AUDIT.json` 9 checks、Zig 353/353、直接 gNB `dbb9c2ea...`、ZeroMQ 55.5 Mbps/crc=OK 12621；证据 `results_zmq/m11_p87e/`。
 - M17 P87F Direct C++ Cutover 第九批：GNB/Dynamic O-DU YAML Writer 内联化（`3a0fb59`），`M17_P87F_DIRECT_CPP_CUTOVER_BATCH9_AUDIT.json` 9 checks、Zig 353/353、直接 gNB `d7a71e72...`、ZeroMQ 52.4 Mbps/crc=OK 12151；证据 `results_zmq/m11_p87f/`。
 - M17 P87G Direct C++ Cutover 第十批：FAPI Repository Getter 内联化（`55e1d37`），`M17_P87G_DIRECT_CPP_CUTOVER_BATCH10_AUDIT.json` 9 checks、Zig 353/353、直接 gNB `34352203...`、ZeroMQ 53.6 Mbps/crc=OK 12326；证据 `results_zmq/m11_p87g/`。
+- M17 P87H Direct C++ Cutover 第十一批：FAPI Sector/Fastpath Adaptor Impl 内联化（`d0cfc49`），`M17_P87H_DIRECT_CPP_CUTOVER_BATCH11_AUDIT.json` 9 checks、Zig 353/353、直接 gNB `bc4fd20c...`、ZeroMQ 56.4 Mbps/crc=OK 12812；证据 `results_zmq/m11_p87h/`。
