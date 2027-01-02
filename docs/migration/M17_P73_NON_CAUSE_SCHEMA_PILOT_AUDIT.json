@@ -1,0 +1,103 @@
+{
+  "audit_date": "2027-01-02",
+  "checks": {
+    "audit_document_present": true,
+    "canonical_wrap_symbols_include_pos_srs_info_total_86": true,
+    "cpp_sequence_wrapper_test_present": true,
+    "f1ap_pos_srs_info_production_wrapper_wired": true,
+    "generated_zig_sequence_codec_exports_present": true,
+    "generator_sequence_spec_present_and_check_pass": true,
+    "p72_schema_generator_types_audit_completed": true,
+    "p73_gate_evidence_complete": true,
+    "p8d_abi_exports_and_headers_in_sync": true,
+    "root_and_proto_header_reexport_pos_srs_info": true,
+    "whitelisted_48_lib_asn1_files_unchanged": true,
+    "zig_sequence_schema_test_present": true
+  },
+  "evidence": {
+    "aarch64_cross_rc": 0,
+    "asn1_oracle_fallback": "100% tests passed, 0 tests failed out of 43",
+    "asn1_oracle_zig_on": "100% tests passed, 0 tests failed out of 64",
+    "config_matrix": "PARSE_EXIT_MATCH 32/32 SAME_OUT_NORM 32/32",
+    "direct_gnb_sha256": "d525e8b6a5a125b5427235e63df1bbc7244d71ef42c93a75dd2eb7c8220c8836",
+    "fallback_ctest": "153/153",
+    "m11_ctest": "307/307",
+    "native_restore_rc": 0,
+    "zig_build_test": "196/196",
+    "zig_test_declarations": "344/344",
+    "zmq": "three-way ping 0% loss; TCP 47.9 Mbps; crc=OK 11524 / KO 0"
+  },
+  "files": {
+    "include/srsran/asn1/f1ap/f1ap_pos_srs_info_schema_bridge.h": {
+      "lines": 13,
+      "sha256": "deeab77a3538cf878aee1d5de55ebd48b7c47207e1893ef3acd5ca1fc40bccef"
+    },
+    "include/srsran/zig/proto.h": {
+      "lines": 1002,
+      "sha256": "8c13be62d2cbdbbbf3833ba3a54f2df20ec61b4c97df6276f77b79d392a7afbd"
+    },
+    "lib/asn1/CMakeLists.txt": {
+      "lines": 90,
+      "sha256": "683c9e6c6e6a0dc3cbbba3cb5b7d9db61393cac662c4bcb5c409cda540e62866"
+    },
+    "scripts/gen_asn1_schema_codec.py": {
+      "lines": 351,
+      "sha256": "84c4968351430d6735638f407f474d3f9a34a157dbc82ab6656f46e330594682"
+    },
+    "tests/unittests/asn1/asn1_f1ap_test.cpp": {
+      "lines": 495,
+      "sha256": "af73558093b4261acac5c07db87da5fceceaadc72eac0af6ec2d9cfbff15288e"
+    },
+    "zig/apps/cpp_build_manifest.txt": {
+      "lines": 1330,
+      "sha256": "7b784fbe240e30a2f82e2ae664348f43d6ce13b1b5676c8684a488d1b391278d"
+    },
+    "zig/asn1/asn1_wrap_symbols.txt": {
+      "lines": 86,
+      "sha256": "9cd89d8627a53c486157ee7784c0456c7d2b6d7fb25238f5ab41aea191cedb1b"
+    },
+    "zig/asn1/f1ap_pos_srs_info_schema_bridge.cpp": {
+      "lines": 87,
+      "sha256": "018d25a95b31a8b54362f166c4cfeb1ffab4d767887f356ee4e0a9af4f8f5385"
+    },
+    "zig/proto/asn1_schema_pilot_generated.zig": {
+      "lines": 235,
+      "sha256": "78eb132d8bb117cc7fe99ad2d0f3914b77d8e278b744d93fd6751f34dffb5391"
+    },
+    "zig/proto/root.zig": {
+      "lines": 2789,
+      "sha256": "bb6238aa540e667048fc45ced11a0023963acdeec97ba69809ca639d1c47735e"
+    },
+    "zig/schema/asn1_schema_pilot.json": {
+      "lines": 70,
+      "sha256": "846e482bde52809e4c40438a8a1019b1f402ed5963361e3641f619684da8797f"
+    },
+    "zig/tests/proto_tests.zig": {
+      "lines": 1387,
+      "sha256": "7266dc1948cf91c868c1046d9c425e4814848e7fcd7c496b01fb54b8cc291b09"
+    }
+  },
+  "new_exports": [
+    "srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_pack",
+    "srsran_proto_zig_asn1_schema_f1ap_pos_srs_info_unpack"
+  ],
+  "new_symbols": [
+    "_ZNK4asn14f1ap14pos_srs_info_s4packERNS_7bit_refE",
+    "_ZN4asn14f1ap14pos_srs_info_s6unpackERNS_8cbit_refE"
+  ],
+  "phase": "P73",
+  "schema_pilot": {
+    "fields": [
+      "ext bit",
+      "pos_srs_res_id constrained integer 0..63 aligned"
+    ],
+    "kind": "SEQUENCE",
+    "name": "f1ap_pos_srs_info",
+    "production_path": "f1ap_asn1 linker --wrap pos_srs_info_s::pack/unpack",
+    "protocol": "F1AP"
+  },
+  "schema_version": 1,
+  "scope": "M17 P73 non-Cause generated SEQUENCE schema production pilot (F1AP PosSRSInfo)",
+  "status": "completed",
+  "symbol_count": 86
+}

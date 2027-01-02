@@ -99,7 +99,7 @@
 
 - P8c `docs/migration/M11_P8C_THIRD_PARTY_AUDIT.json`（`scripts/m11_p8c_third_party_audit.py --verify`，5/5 checks）冻结 external 8 组件与系统 UHD/DPDK/ZeroMQ/yaml-cpp/generated ASN.1 白名单，并校验 direct manifest 外部来源边界。
 
-- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1168 个 Zig C ABI 导出与 1167 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
+- P8d `docs/migration/M11_P8D_ABI_AUDIT.json`（`scripts/m11_p8d_abi_audit.py --verify`，5/5 checks）确认 1170 个 Zig C ABI 导出与 1169 个 C 头文件声明一一对应，仅 `main` 运行时入口无 header 声明；C ABI layout smoke 保留。
 
 
 ## P7/P8a 最终边界与第三方白名单冻结
@@ -244,3 +244,5 @@
 - P71（`be08259`）：P67–P71 闭环：NGAP/E1AP/F1AP Cause 生产 schema codec（84 wrap、1168/1167 ABI）、生成器 --check、gate/manifest 固化、B210 工具自检，11/11 checks，无新增长稳测试；`M17_P67_P71_FINAL_CLOSURE_AUDIT.json` 11 checks。
 
 - P72（`3ef17ac`）：生成器支持 SEQUENCE/INTEGER/OPTIONAL 与 selftest 夹具；既有 CHOICE 输出不变，343/343 Zig、64/64 oracle，48 白名单不变；`M17_P72_SCHEMA_GENERATOR_TYPES_AUDIT.json` 8 checks。
+
+- P73（`75d0052`）：F1AP PosSRSInfo SEQUENCE 生成/生产 wrap 接入（总 86 wrap、344/344 Zig、1170/1169 ABI），48 白名单不变；`M17_P73_NON_CAUSE_SCHEMA_PILOT_AUDIT.json` 12 checks。

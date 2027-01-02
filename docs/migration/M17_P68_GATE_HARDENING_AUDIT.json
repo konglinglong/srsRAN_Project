@@ -49,8 +49,8 @@
       "sha256": "a42a27e3ee2c39d009f9557b723313528e31db60c9be78c43f8166380b82e9dc"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1329,
-      "sha256": "bb6aa719ca8df6596a0c5708500183864e14112a9cdcb01b784a7f13f8f363e8"
+      "lines": 1330,
+      "sha256": "7b784fbe240e30a2f82e2ae664348f43d6ce13b1b5676c8684a488d1b391278d"
     }
   },
   "phase": "P68",

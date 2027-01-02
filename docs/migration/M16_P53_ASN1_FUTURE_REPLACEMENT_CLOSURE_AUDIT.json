@@ -123,8 +123,8 @@
       "sha256": "a7f0c5cbe2e45bc5bfb35c60947304fa400cd8ea338af317f9cf16d0c20c4cfd"
     },
     "lib/asn1/CMakeLists.txt": {
-      "lines": 86,
-      "sha256": "06bff76a373f70ff8b6a3fcf8a674ab4d6059d463b649537b4178803899eb446"
+      "lines": 90,
+      "sha256": "683c9e6c6e6a0dc3cbbba3cb5b7d9db61393cac662c4bcb5c409cda540e62866"
     },
     "lib/du/du_high/du_manager/converters/asn1_csi_meas_config_helpers.cpp": {
       "lines": 1324,

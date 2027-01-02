@@ -33,12 +33,12 @@
       "sha256": "ff34cdfcbb2562463eb4c1eddeac4be23bdae4a31b1435b6e099df8b79596090"
     },
     "include/srsran/zig/proto.h": {
-      "lines": 1000,
-      "sha256": "89440fbde2cfa75562b7d4abd8d65140e9452a38021a799a63641a739378feae"
+      "lines": 1002,
+      "sha256": "8c13be62d2cbdbbbf3833ba3a54f2df20ec61b4c97df6276f77b79d392a7afbd"
     },
     "lib/asn1/CMakeLists.txt": {
-      "lines": 86,
-      "sha256": "06bff76a373f70ff8b6a3fcf8a674ab4d6059d463b649537b4178803899eb446"
+      "lines": 90,
+      "sha256": "683c9e6c6e6a0dc3cbbba3cb5b7d9db61393cac662c4bcb5c409cda540e62866"
     },
     "scripts/gen_asn1_schema_codec.py": {
       "lines": 351,
@@ -49,32 +49,32 @@
       "sha256": "d85485f17711bec4b082e3d3c971762eb01289591c26024a6af70ce4454bbd70"
     },
     "zig/apps/cpp_build_manifest.txt": {
-      "lines": 1329,
-      "sha256": "bb6aa719ca8df6596a0c5708500183864e14112a9cdcb01b784a7f13f8f363e8"
+      "lines": 1330,
+      "sha256": "7b784fbe240e30a2f82e2ae664348f43d6ce13b1b5676c8684a488d1b391278d"
     },
     "zig/asn1/asn1_wrap_symbols.txt": {
-      "lines": 84,
-      "sha256": "049bd4a4c943b9b7c6baae68245ccbe4e5558d3ea757ad2d7337df536ef0feb5"
+      "lines": 86,
+      "sha256": "9cd89d8627a53c486157ee7784c0456c7d2b6d7fb25238f5ab41aea191cedb1b"
     },
     "zig/asn1/e1ap_cause_schema_bridge.cpp": {
       "lines": 183,
       "sha256": "d90a2c629d3cde495afcfcc0114e59cf638dc5efc698ea3709fd9c6f4a519060"
     },
     "zig/proto/asn1_schema_pilot_generated.zig": {
-      "lines": 197,
-      "sha256": "d3b53239a3ea86542bbfe50402e537f9869af3c8984477cffd9e299d2ae39a9f"
+      "lines": 235,
+      "sha256": "78eb132d8bb117cc7fe99ad2d0f3914b77d8e278b744d93fd6751f34dffb5391"
     },
     "zig/proto/root.zig": {
-      "lines": 2787,
-      "sha256": "76217801f07b92823336a90d4e8bcdb6f8762131010761b459747b5cf8bf86e9"
+      "lines": 2789,
+      "sha256": "bb6238aa540e667048fc45ced11a0023963acdeec97ba69809ca639d1c47735e"
     },
     "zig/schema/asn1_schema_pilot.json": {
-      "lines": 57,
-      "sha256": "2ae2c964795aa7281f2b9f6f576d8eee82e957014cda568b3c093651eaf362b9"
+      "lines": 70,
+      "sha256": "846e482bde52809e4c40438a8a1019b1f402ed5963361e3641f619684da8797f"
     },
     "zig/tests/proto_tests.zig": {
-      "lines": 1364,
-      "sha256": "e937ec2f822c350b69f746c376280927cbb6a1041462b66bfc57bdd35fabb5a2"
+      "lines": 1387,
+      "sha256": "7266dc1948cf91c868c1046d9c425e4814848e7fcd7c496b01fb54b8cc291b09"
     }
   },
   "generator": {
@@ -82,7 +82,8 @@
     "output": "zig/proto/asn1_schema_pilot_generated.zig",
     "schemas": [
       "e1ap_cause",
-      "f1ap_cause"
+      "f1ap_cause",
+      "f1ap_pos_srs_info"
     ],
     "script": "scripts/gen_asn1_schema_codec.py",
     "spec": "zig/schema/asn1_schema_pilot.json"
@@ -99,5 +100,5 @@
   "schema_version": 1,
   "scope": "M17 P69 JSON-driven Zig ASN.1 schema codec generator and E1AP Cause second-protocol production pilot",
   "status": "completed",
-  "symbol_count": 84
+  "symbol_count": 86
 }

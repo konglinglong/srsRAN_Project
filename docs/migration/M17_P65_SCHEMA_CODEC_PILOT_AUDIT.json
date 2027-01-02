@@ -34,8 +34,8 @@
   },
   "files": {
     "include/srsran/zig/proto.h": {
-      "lines": 1000,
-      "sha256": "89440fbde2cfa75562b7d4abd8d65140e9452a38021a799a63641a739378feae"
+      "lines": 1002,
+      "sha256": "8c13be62d2cbdbbbf3833ba3a54f2df20ec61b4c97df6276f77b79d392a7afbd"
     },
     "lib/ngap/ngap_asn1_utils.cpp": {
       "lines": 458,
@@ -58,12 +58,12 @@
       "sha256": "2bdd2d811765aa7c654206d6142263b3799f7a06753daac7af8891e8c928c426"
     },
     "zig/proto/root.zig": {
-      "lines": 2787,
-      "sha256": "76217801f07b92823336a90d4e8bcdb6f8762131010761b459747b5cf8bf86e9"
+      "lines": 2789,
+      "sha256": "bb6238aa540e667048fc45ced11a0023963acdeec97ba69809ca639d1c47735e"
     },
     "zig/tests/proto_tests.zig": {
-      "lines": 1364,
-      "sha256": "e937ec2f822c350b69f746c376280927cbb6a1041462b66bfc57bdd35fabb5a2"
+      "lines": 1387,
+      "sha256": "7266dc1948cf91c868c1046d9c425e4814848e7fcd7c496b01fb54b8cc291b09"
     }
   },
   "phase": "P65",
